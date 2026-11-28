@@ -28,7 +28,6 @@ export function CreateBatchModalFooter({
         </button>
         <button
           type="submit"
-          name="openBatch"
           formNoValidate
           formAction={openBatchAction}
           disabled={isPending || !canSaveOpenBatch}
@@ -39,7 +38,6 @@ export function CreateBatchModalFooter({
         </button>
         <button
           type="submit"
-          name="immediate"
           formNoValidate
           disabled={isPending}
           className="rounded bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
