@@ -23,7 +23,7 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
           onClick={onOpenModal}
           className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto"
         >
-          + Solicitar Equipamentos
+          + Solicitar Equipamentos / Combo
         </button>
       </div>
 
@@ -38,7 +38,7 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
               <tr>
                 <th className="py-2 font-medium">Data</th>
                 <th className="py-2 font-medium">Modelo Solicitado</th>
-                <th className="py-2 font-medium">Quantidade</th>
+                <th className="py-2 font-medium">Tipo / Quantidade</th>
                 <th className="py-2 font-medium">Destinatário</th>
                 <th className="py-2 font-medium text-right">Status do Pedido</th>
               </tr>
@@ -51,9 +51,21 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
                   </td>
                   <td className="py-3 font-semibold text-[var(--color-text-primary)]">
                     {requestRecord.product.code} — {requestRecord.product.name}
+                    {requestRecord.isCombo && requestRecord.consumerAccount && (
+                      <span className="block text-[11px] font-normal text-indigo-400">
+                        👤 Atendimento: <strong>{requestRecord.consumerAccount.name}</strong>
+                      </span>
+                    )}
                   </td>
-                  <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">
-                    {requestRecord.quantity} totem(s)
+                  <td className="py-3">
+                    <span className="font-mono font-bold text-[var(--color-text-primary)]">
+                      {requestRecord.quantity} totem(s)
+                    </span>
+                    {requestRecord.isCombo && (
+                      <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
+                        COMBO (+{requestRecord.comboCamerasCount ?? 4} Câms)
+                      </span>
+                    )}
                   </td>
                   <td className="py-3 text-[var(--color-text-secondary)]">
                     {requestRecord.targetOrg?.name ?? 'Suporte Central Khroma'}

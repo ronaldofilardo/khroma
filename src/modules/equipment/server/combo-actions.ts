@@ -17,15 +17,21 @@ export async function assembleComboAction(
     const parentSerial = String(formData.get('parentSerial') ?? '');
     const rawComponents = String(formData.get('componentSerialsJson') ?? '[]');
     const integratorOrgId = String(formData.get('integratorOrgId') ?? '');
+    const requestId = String(formData.get('requestId') ?? '') || undefined;
+    const consumerAccountId = String(formData.get('consumerAccountId') ?? '') || undefined;
     const componentSerials = JSON.parse(rawComponents) as string[];
 
     const result = await assembleAndDispatchCombo(session, {
       parentSerial,
       componentSerials,
       integratorOrgId,
+      requestId,
+      consumerAccountId,
     });
 
     revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/equipamentos');
+    revalidatePath('/painel/estoque');
     return {
       ok: true,
       message: `Combo ${result.parentSerial} montado com ${result.componentCount} peças e despachado com sucesso!`,
@@ -51,6 +57,7 @@ export async function verifyComboAction(
     });
 
     revalidatePath('/painel/equipamentos');
+    revalidatePath('/painel/distribuicao');
     return {
       ok: true,
       message: `Combo ${result.parentSerial} conferido com sucesso (${result.verifiedCount} itens consignados)!`,

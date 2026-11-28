@@ -86,6 +86,7 @@ export function DistributorView({
           <DistributorRequestsCard
             requests={receivedRequests}
             readyStock={equipmentList.filter((equipment) => equipment.status === 'ESTOQUE_GESTOR')}
+            integrators={integrators}
             onOpenRequestSuporte={handleEscalateToSuporte}
           />
           <DistributorMyRequestsCard

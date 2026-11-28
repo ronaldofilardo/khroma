@@ -109,3 +109,15 @@ export async function listHardwareProducts(session: Session) {
     });
   });
 }
+
+export async function listIntegratorConsumers(session: Session) {
+  assertAuthorized(session, 'conta:read');
+
+  return executeTenantTransaction(session, 'conta:read', async (tx) => {
+    return tx.consumerAccount.findMany({
+      where: { organizationId: session.organizationId, deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  });
+}

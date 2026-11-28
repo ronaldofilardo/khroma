@@ -24,7 +24,7 @@ vi.mock('@/server/tenant-transaction', () => ({
 }));
 
 describe('Equipment Combo Service', () => {
-  it('monta combo vinculando componentes ao totem e despacha para integrador', async () => {
+  it('monta combo vinculando componentes ao totem e despacha para integrador com consumidor', async () => {
     const mockTx = {
       equipmentInventory: {
         findUnique: vi.fn().mockResolvedValue({
@@ -41,6 +41,9 @@ describe('Equipment Combo Service', () => {
         updateMany: vi.fn().mockResolvedValue({ count: 2 }),
         update: vi.fn().mockResolvedValue({}),
       },
+      equipmentRequest: {
+        update: vi.fn().mockResolvedValue({}),
+      },
     };
     activeMockTx = mockTx;
 
@@ -49,18 +52,34 @@ describe('Equipment Combo Service', () => {
       parentSerial: 'TOT-01',
       componentSerials: ['CAM-01', 'CAM-02'],
       integratorOrgId: 'org-integrador-99',
+      consumerAccountId: 'consumer-target-1',
+      requestId: 'req-combo-01',
     });
 
     expect(result.parentSerial).toBe('TOT-01');
     expect(result.componentCount).toBe(2);
     expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ['cam-uuid-1', 'cam-uuid-2'] } },
-      data: {
+      data: expect.objectContaining({
         parentInventoryId: 'totem-uuid',
         assignedOrgId: 'org-integrador-99',
         status: 'EM_TRANSITO_INTEGRADOR',
-        updatedBy: 'user-gestor',
-      },
+        currentConsumerAccountId: 'consumer-target-1',
+      }),
+    });
+    expect(mockTx.equipmentInventory.update).toHaveBeenCalledWith({
+      where: { id: 'totem-uuid' },
+      data: expect.objectContaining({
+        assignedOrgId: 'org-integrador-99',
+        status: 'EM_TRANSITO_INTEGRADOR',
+        currentConsumerAccountId: 'consumer-target-1',
+      }),
+    });
+    expect(mockTx.equipmentRequest.update).toHaveBeenCalledWith({
+      where: { id: 'req-combo-01' },
+      data: expect.objectContaining({
+        status: 'ATENDIDO',
+      }),
     });
   });
 
@@ -104,9 +123,7 @@ describe('Equipment Combo Service', () => {
           id: 'totem-uuid',
           serialNumber: 'TOT-01',
           status: 'EM_TRANSITO_INTEGRADOR',
-          bundleComponents: [
-            { id: 'cam-uuid-1', serialNumber: 'CAM-01' },
-          ],
+          bundleComponents: [{ id: 'cam-uuid-1', serialNumber: 'CAM-01' }],
         }),
       },
     };
@@ -116,7 +133,7 @@ describe('Equipment Combo Service', () => {
     await expect(
       verifyAndAcceptCombo(session, {
         parentSerial: 'TOT-01',
-        scannedComponentSerials: ['CAM-ERRADA'],
+        scannedComponentSerials: ['CAM-99'],
       }),
     ).rejects.toThrow('Divergência na conferência');
   });

@@ -56,6 +56,11 @@ export function ComboReceiptVerificationModal({ isOpen, onClose, parentEquipment
             <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">Totem Principal Identificado</span>
             <span className="text-sm font-mono font-bold text-[var(--color-text-primary)]">{parentEquipment.serialNumber}</span>
             <span className="text-xs text-[var(--color-text-secondary)] block">— {parentEquipment.product.name}</span>
+            {parentEquipment.currentConsumerAccount && (
+              <span className="mt-1 block text-xs font-semibold text-indigo-400">
+                👤 Consumidor Atendido: {parentEquipment.currentConsumerAccount.name}
+              </span>
+            )}
           </div>
 
           <div>

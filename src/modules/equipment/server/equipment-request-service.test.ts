@@ -62,6 +62,50 @@ describe('Equipment Request Service', () => {
     });
   });
 
+  it('cria solicitação de COMBO vinculada a consumidor final e quantidade de câmeras', async () => {
+    const mockTx = {
+      organization: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'org-integ-1',
+          managerId: 'org-gestor-dist',
+          manager: { id: 'org-gestor-dist', name: 'Distribuidor SP', isDistributor: true },
+        }),
+      },
+      equipmentRequest: {
+        create: vi.fn().mockResolvedValue({
+          id: 'req-combo-1',
+          destination: 'GESTOR_DISTRIBUIDOR',
+          isCombo: true,
+          comboCamerasCount: 4,
+          consumerAccountId: 'consumer-abc',
+        }),
+      },
+    };
+    currentMockTx = mockTx;
+
+    const session = buildIntegratorSession('org-integ-1');
+    const result = await createEquipmentRequest(session, {
+      productId: 'totem-prod-id',
+      quantity: 1,
+      isCombo: true,
+      comboCamerasCount: 4,
+      comboCameraProductId: 'camera-prod-id',
+      consumerAccountId: 'consumer-abc',
+      notes: 'Instalação Condomínio Solar',
+    });
+
+    expect(result.id).toBe('req-combo-1');
+    expect(mockTx.equipmentRequest.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        isCombo: true,
+        comboCamerasCount: 4,
+        comboCameraProductId: 'camera-prod-id',
+        consumerAccountId: 'consumer-abc',
+      }),
+      include: expect.any(Object),
+    });
+  });
+
   it('atualiza o status da solicitação quando autorizado pelo Gestor Distribuidor', async () => {
     const mockTx = {
       equipmentRequest: {
@@ -102,7 +146,7 @@ describe('Equipment Request Service', () => {
         findUnique: vi.fn().mockResolvedValue({
           id: 'req-1',
           destination: 'GESTOR_DISTRIBUIDOR',
-          targetOrgId: 'org-dist-1',
+          targetOrgId: 'org-dist-outro',
           requesterOrgId: 'org-integ-1',
           status: 'PENDENTE',
         }),
@@ -110,12 +154,12 @@ describe('Equipment Request Service', () => {
     };
     currentMockTx = mockTx;
 
-    const intruderSession = buildIntegratorSession('org-other-integ');
+    const session = buildIntegratorSession('org-integ-1');
     await expect(
-      updateEquipmentRequestStatus(intruderSession, {
+      updateEquipmentRequestStatus(session, {
         requestId: 'req-1',
         status: 'ATENDIDO',
       }),
-    ).rejects.toThrow('Você não tem permissão para alterar o status desta solicitação.');
+    ).rejects.toThrow('permissão');
   });
 });

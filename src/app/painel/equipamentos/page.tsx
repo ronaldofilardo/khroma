@@ -3,6 +3,7 @@ import { authenticateRequest } from '@/server/authenticate';
 import {
   listIntegratorEquipment,
   listHardwareProducts,
+  listIntegratorConsumers,
 } from '@/modules/equipment/server/equipment-custody-read';
 import {
   listIntegratorRequests,
@@ -28,11 +29,12 @@ export default async function IntegratorEquipamentosPage() {
     redirect('/painel');
   }
 
-  const [equipmentList, requests, hardwareProducts, routingInfo] = await Promise.all([
+  const [equipmentList, requests, hardwareProducts, routingInfo, consumerAccounts] = await Promise.all([
     listIntegratorEquipment(session),
     listIntegratorRequests(session),
     listHardwareProducts(session),
     getIntegratorRoutingInfo(session),
+    listIntegratorConsumers(session),
   ]);
 
   return (
@@ -56,6 +58,7 @@ export default async function IntegratorEquipamentosPage() {
         requests={requests}
         hardwareProducts={hardwareProducts}
         routingInfo={routingInfo}
+        consumerAccounts={consumerAccounts}
       />
     </div>
   );

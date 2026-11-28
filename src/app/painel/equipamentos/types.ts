@@ -10,11 +10,17 @@ export type EquipmentRequestDto = {
   readonly id: string;
   readonly destination: EquipmentRequestDestination;
   readonly quantity: number;
+  readonly isCombo?: boolean;
+  readonly comboCamerasCount?: number | null;
+  readonly comboCameraProductId?: string | null;
+  readonly consumerAccountId?: string | null;
   readonly notes?: string | null;
   readonly status: EquipmentRequestStatus;
   readonly responseNotes?: string | null;
   readonly createdAt: Date;
   readonly product: { readonly id: string; readonly code: string; readonly name: string };
+  readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
+  readonly comboCameraProduct?: { readonly id: string; readonly code: string; readonly name: string } | null;
   readonly requesterOrg?: { readonly id: string; readonly name: string };
   readonly targetOrg?: { readonly id: string; readonly name: string } | null;
 };

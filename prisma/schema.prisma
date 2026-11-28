@@ -219,6 +219,7 @@ model Product {
   equipmentInventories EquipmentInventory[]
   equipmentBatches     EquipmentBatch[]
   equipmentRequests    EquipmentRequest[]
+  comboCameraEquipmentRequests EquipmentRequest[] @relation("ComboCameraProduct")
 
   @@index([deletedAt])
   @@map("products")
@@ -405,6 +406,7 @@ model ConsumerAccount {
   items ContractItem[]
   charges Charge[]
   equipmentInventories EquipmentInventory[]
+  equipmentRequests    EquipmentRequest[]
 
   @@index([organizationId, deletedAt])
   @@map("consumer_accounts")
@@ -1055,6 +1057,10 @@ model EquipmentRequest {
   targetOrgId           String?                     @map("target_org_id") @db.Uuid
   productId             String                      @map("product_id") @db.Uuid
   quantity              Int                         @map("quantity")
+  consumerAccountId     String?                     @map("consumer_account_id") @db.Uuid
+  isCombo               Boolean                     @default(false) @map("is_combo")
+  comboCamerasCount     Int?                        @map("combo_cameras_count")
+  comboCameraProductId  String?                     @map("combo_camera_product_id") @db.Uuid
   notes                 String?                     @map("notes") @db.Text
   status                EquipmentRequestStatus      @default(PENDENTE) @map("status")
   responseNotes         String?                     @map("response_notes") @db.Text
@@ -1067,10 +1073,13 @@ model EquipmentRequest {
   requesterOrg          Organization                @relation("RequesterEquipmentRequests", fields: [requesterOrgId], references: [id], onDelete: Cascade)
   targetOrg             Organization?               @relation("TargetEquipmentRequests", fields: [targetOrgId], references: [id], onDelete: SetNull)
   product               Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  consumerAccount       ConsumerAccount?            @relation(fields: [consumerAccountId], references: [id], onDelete: SetNull)
+  comboCameraProduct    Product?                    @relation("ComboCameraProduct", fields: [comboCameraProductId], references: [id], onDelete: SetNull)
 
   @@index([requesterOrgId, status])
   @@index([targetOrgId, status])
   @@index([productId])
+  @@index([consumerAccountId])
   @@map("equipment_requests")
 }
 

@@ -10,12 +10,14 @@ import { RequestEquipmentModal } from './RequestEquipmentModal';
 import { IntegratorEquipamentosTabs, type IntegratorTabKey } from './IntegratorEquipamentosTabs';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string };
+type OptionConsumer = { readonly id: string; readonly name: string };
 
 type ViewProps = {
   readonly equipmentList: readonly EquipmentItemDto[];
   readonly requests: readonly EquipmentRequestDto[];
   readonly hardwareProducts: readonly OptionProduct[];
   readonly routingInfo: { readonly destination: string; readonly targetName: string };
+  readonly consumerAccounts?: readonly OptionConsumer[];
 };
 
 export function IntegratorEquipamentosView({
@@ -23,6 +25,7 @@ export function IntegratorEquipamentosView({
   requests,
   hardwareProducts,
   routingInfo,
+  consumerAccounts = [],
 }: ViewProps) {
   const [activeTab, setActiveTab] = useState<IntegratorTabKey>('transito');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,6 +64,7 @@ export function IntegratorEquipamentosView({
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         hardwareProducts={hardwareProducts}
+        consumerAccounts={consumerAccounts}
         routingInfo={routingInfo}
       />
     </div>

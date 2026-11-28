@@ -3,31 +3,28 @@
 import { useActionState, useEffect, useState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import type { EquipmentItemDto } from '../types';
-import { ResolveRequestModal, type ResolveModalTarget } from './ResolveRequestModal';
-import { FulfillRequestModal } from './FulfillRequestModal';
+import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
+import type { ResolveModalTarget } from './ResolveRequestModal';
 import { RequestTableRow } from './RequestTableRow';
 import { RequestTableHeader } from './RequestTableHeader';
+import { DistributorRequestModals } from './DistributorRequestModals';
 
 type CardProps = {
   readonly requests: readonly EquipmentRequestDto[];
   readonly readyStock: readonly EquipmentItemDto[];
+  readonly integrators?: readonly IntegratorOptionDto[];
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto) => void;
 };
 
-export function DistributorRequestsCard({ requests, readyStock, onOpenRequestSuporte }: CardProps) {
-  const [rejectState, rejectFormAction, isRejectPending] = useActionState(
-    resolveEquipmentRequestAction,
-    initialRequestActionState,
-  );
+export function DistributorRequestsCard({ requests, readyStock, integrators = [], onOpenRequestSuporte }: CardProps) {
+  const [rejectState, rejectFormAction, isRejectPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
+  const [comboTarget, setComboTarget] = useState<EquipmentRequestDto | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ResolveModalTarget | null>(null);
   const pendingRequests = requests.filter((req) => req.status === 'PENDENTE');
 
   useEffect(() => {
-    if (rejectState.ok) {
-      setRejectTarget(null);
-    }
+    if (rejectState.ok) setRejectTarget(null);
   }, [rejectState.ok]);
 
   const openReject = (req: EquipmentRequestDto) => setRejectTarget({
@@ -43,10 +40,10 @@ export function DistributorRequestsCard({ requests, readyStock, onOpenRequestSup
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-            4. Solicitações de Remessa Recebidas dos seus Integradores
+            4. Solicitações de Remessa & Combos dos seus Integradores
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Pedidos de hardware enviados por integradores da sua carteira regional aguardando despacho.
+            Pedidos de hardware e combos enviados por integradores da sua carteira regional.
           </p>
         </div>
         <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400 self-start sm:self-auto">
@@ -69,7 +66,7 @@ export function DistributorRequestsCard({ requests, readyStock, onOpenRequestSup
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
               {requests.map((requestRecord) => {
                 const matchingStockCount = readyStock.filter(
-                  (equipment) => equipment.status === 'ESTOQUE_GESTOR' && (equipment.product.id === requestRecord.product.id || equipment.product.code === requestRecord.product.code),
+                  (eq) => eq.status === 'ESTOQUE_GESTOR' && (eq.product.id === requestRecord.product.id || eq.product.code === requestRecord.product.code),
                 ).length;
 
                 return (
@@ -78,6 +75,7 @@ export function DistributorRequestsCard({ requests, readyStock, onOpenRequestSup
                     requestRecord={requestRecord}
                     matchingStockCount={matchingStockCount}
                     onFulfill={setFulfillTarget}
+                    onFulfillCombo={setComboTarget}
                     onReject={openReject}
                   />
                 );
@@ -87,18 +85,19 @@ export function DistributorRequestsCard({ requests, readyStock, onOpenRequestSup
         </div>
       )}
 
-      <FulfillRequestModal
-        target={fulfillTarget}
-        availableStock={readyStock}
-        onClose={() => setFulfillTarget(null)}
+      <DistributorRequestModals
+        fulfillTarget={fulfillTarget}
+        comboTarget={comboTarget}
+        rejectTarget={rejectTarget}
+        readyStock={readyStock}
+        integrators={integrators}
+        isRejectPending={isRejectPending}
+        rejectFormAction={rejectFormAction}
         onOpenReject={openReject}
         onOpenRequestSuporte={onOpenRequestSuporte}
-      />
-      <ResolveRequestModal
-        target={rejectTarget}
-        onClose={() => setRejectTarget(null)}
-        formAction={rejectFormAction}
-        isPending={isRejectPending}
+        onCloseFulfill={() => setFulfillTarget(null)}
+        onCloseCombo={() => setComboTarget(null)}
+        onCloseReject={() => setRejectTarget(null)}
       />
     </section>
   );

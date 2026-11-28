@@ -3,6 +3,12 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { resolveEquipmentRequestDestination } from '../domain/request-rules';
 
+const REQUEST_INCLUDE = {
+  product: { select: { id: true, code: true, name: true } },
+  consumerAccount: { select: { id: true, name: true } },
+  comboCameraProduct: { select: { id: true, code: true, name: true } },
+};
+
 export async function listIntegratorRequests(session: Session) {
   assertAuthorized(session, 'config:read');
 
@@ -11,7 +17,7 @@ export async function listIntegratorRequests(session: Session) {
       where: { requesterOrgId: session.organizationId },
       orderBy: { createdAt: 'desc' },
       include: {
-        product: { select: { id: true, code: true, name: true } },
+        ...REQUEST_INCLUDE,
         targetOrg: { select: { id: true, name: true } },
       },
     });
@@ -35,7 +41,7 @@ export async function listDistributorReceivedRequests(session: Session) {
       where: whereClause,
       orderBy: { createdAt: 'desc' },
       include: {
-        product: { select: { id: true, code: true, name: true } },
+        ...REQUEST_INCLUDE,
         requesterOrg: { select: { id: true, name: true } },
       },
     });
@@ -50,7 +56,7 @@ export async function listSuporteReceivedRequests(session: Session) {
       where: { destination: 'SUPORTE_CENTRAL' },
       orderBy: { createdAt: 'desc' },
       include: {
-        product: { select: { id: true, code: true, name: true } },
+        ...REQUEST_INCLUDE,
         requesterOrg: { select: { id: true, name: true } },
       },
     });

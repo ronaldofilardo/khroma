@@ -10,6 +10,8 @@ export type AssembleComboServiceInput = {
   readonly parentSerial: string;
   readonly componentSerials: readonly string[];
   readonly integratorOrgId: string;
+  readonly requestId?: string;
+  readonly consumerAccountId?: string;
 };
 
 export async function assembleAndDispatchCombo(
@@ -49,6 +51,7 @@ export async function assembleAndDispatchCombo(
     }
 
     const componentIds = components.map((component) => component.id);
+    const consumerUpdate = input.consumerAccountId ? { currentConsumerAccountId: input.consumerAccountId } : {};
 
     await tx.equipmentInventory.updateMany({
       where: { id: { in: componentIds } },
@@ -56,6 +59,7 @@ export async function assembleAndDispatchCombo(
         parentInventoryId: parent.id,
         assignedOrgId: input.integratorOrgId,
         status: 'EM_TRANSITO_INTEGRADOR',
+        ...consumerUpdate,
         updatedBy: session.userId,
       },
     });
@@ -65,9 +69,22 @@ export async function assembleAndDispatchCombo(
       data: {
         assignedOrgId: input.integratorOrgId,
         status: 'EM_TRANSITO_INTEGRADOR',
+        ...consumerUpdate,
         updatedBy: session.userId,
       },
     });
+
+    if (input.requestId) {
+      await tx.equipmentRequest.update({
+        where: { id: input.requestId },
+        data: {
+          status: 'ATENDIDO',
+          responseNotes: `Combo montado (Totem S/N ${parent.serialNumber} + ${components.length} câmeras) e despachado.`,
+          resolvedAt: new Date(),
+          updatedBy: session.userId,
+        },
+      });
+    }
 
     return {
       parentSerial: parent.serialNumber,

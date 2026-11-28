@@ -17,14 +17,26 @@ export async function createEquipmentRequestAction(
     const productId = String(formData.get('productId') ?? '');
     const quantity = Math.max(1, Number(formData.get('quantity')) || 1);
     const notes = String(formData.get('notes') ?? '');
+    const isCombo = formData.get('isCombo') === 'true';
+    const comboCamerasCount = Number(formData.get('comboCamerasCount')) || undefined;
+    const comboCameraProductId = String(formData.get('comboCameraProductId') ?? '') || undefined;
+    const consumerAccountId = String(formData.get('consumerAccountId') ?? '') || undefined;
 
     if (!productId) return { ok: false, message: 'Selecione um produto de hardware para solicitar.' };
 
-    await createEquipmentRequest(session, { productId, quantity, notes });
+    await createEquipmentRequest(session, {
+      productId,
+      quantity,
+      notes,
+      isCombo,
+      comboCamerasCount,
+      comboCameraProductId,
+      consumerAccountId,
+    });
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/estoque');
-    return { ok: true, message: `Pedido de ${quantity} totem(s) registrado com sucesso!` };
+    return { ok: true, message: isCombo ? 'Solicitação de combo enviada ao Gestor!' : `Pedido de ${quantity} item(ns) registrado com sucesso!` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro ao enviar solicitação.' };
   }
