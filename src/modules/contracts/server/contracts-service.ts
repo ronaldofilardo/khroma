@@ -12,6 +12,7 @@ import {
   getEnableValidationError,
 } from '@/modules/contracts/domain/contracts-rules';
 import { checkHardwareServiceCompatibility } from '@/modules/contracts/domain/contract-hardware-services-rules';
+import { ensureConsumerAccountCrmService } from './consumer-crm-service';
 import { randomUUID } from 'node:crypto';
 import {
   createContractItemInputSchema,
@@ -559,6 +560,10 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       now,
     );
 
+    if (product.isHardware) {
+      await ensureConsumerAccountCrmService(tx, session, account.id, now);
+    }
+
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'CREATE_CONTRACT_ASSET',
       entityType: 'ContractItem',
@@ -883,6 +888,8 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
         });
       }
     }
+
+    await ensureConsumerAccountCrmService(tx, session, account.id, new Date());
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'REQUEST_NON_KHROMA_EQUIPMENT_APPROVAL',

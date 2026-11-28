@@ -32,6 +32,7 @@ interface CatalogAssetFormProps {
   readonly selectedServiceIds: string[];
   readonly onServiceIdsChange: (ids: string[]) => void;
   readonly onSubmit: (data: CatalogFormData) => void;
+  readonly hasCrmService?: boolean;
   readonly disabled?: boolean;
 }
 
@@ -123,13 +124,16 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
   selectedServiceIds,
   onServiceIdsChange,
   onSubmit,
+  hasCrmService = false,
   disabled = false,
 }) => {
   const [state, , pending] = useActionState(createContractItemAction, initialFormState);
 
   const selectedProduct = products.find((product) => product.id === selectedProductId);
   const isHardware = selectedProduct?.isHardware ?? false;
-  const associatedServices = selectedProduct?.associatedServices ?? [];
+  const associatedServices = (selectedProduct?.associatedServices ?? []).filter(
+    (srv) => srv.code !== 'KMS-0101',
+  );
   const generalServices = products.filter((product) => !product.isHardware);
   const availableHardwareProducts = products.filter(
     (product) => product.isHardware && (product.availableSerials?.length ?? 0) > 0,
@@ -141,7 +145,8 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
     const foundProduct = products.find((product) => product.id === serviceId);
     return sum + (foundProduct?.currentPrice ?? 0);
   }, 0);
-  const totalMonthlyEstimate = hardwarePrice + servicesPrice;
+  const crmSoftwareFee = (!hasCrmService && isHardware) ? 39 : 0;
+  const totalMonthlyEstimate = hardwarePrice + servicesPrice + crmSoftwareFee;
 
   const availableSerials = selectedProduct?.availableSerials ?? [];
   const hasHardwareStock = !isHardware || availableSerials.length > 0;
@@ -316,10 +321,25 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
       )}
 
       {isHardware && selectedProduct && (
-        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 text-xs">
+        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 text-xs flex flex-col gap-2.5">
+          {hasCrmService ? (
+            <div className="rounded border border-emerald-500/30 bg-emerald-500/10 p-2 text-emerald-400 text-xs flex items-center justify-between">
+              <span className="font-semibold">✓ Licença de Uso do CRM / App Khroma</span>
+              <span className="text-[11px] font-mono font-bold">R$ 39,00/mês (Ativa na Conta)</span>
+            </div>
+          ) : (
+            <div className="rounded border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-indigo-300 text-xs flex items-center justify-between">
+              <div>
+                <span className="font-bold block text-[var(--text-primary)]">🛡️ Licença de Uso do CRM / App Khroma (Obrigatória)</span>
+                <span className="text-[10px] text-[var(--text-secondary)]">Ativação automática na conta deste condomínio no 1º equipamento.</span>
+              </div>
+              <span className="font-mono font-bold text-emerald-400 whitespace-nowrap">+ R$ 39,00/mês</span>
+            </div>
+          )}
+
           <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
             <span className="font-semibold text-[var(--text-primary)]">
-              ⚡ Cardápio de Serviços Homologados para este Equipamento (Opcional):
+              ⚡ Cardápio de Serviços Adicionais Homologados (Opcional):
             </span>
             <span className="text-[10px] text-[var(--text-muted)] font-medium">
               {selectedServiceIds.length} selecionado(s)

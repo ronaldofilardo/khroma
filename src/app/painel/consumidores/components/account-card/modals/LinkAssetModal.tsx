@@ -31,6 +31,13 @@ const LinkAssetModalContent: FC<LinkAssetModalProps> = ({
 
   const generalServices = products.filter((product) => !product.isHardware);
   const parentEquipments = account.items.filter((asset) => asset.parentItemId === null);
+  const crmProduct = products.find((prod) => prod.code === 'KMS-0101');
+  const hasCrmService = account.items.some(
+    (asset) =>
+      (crmProduct !== undefined && asset.productId === crmProduct.id) ||
+      asset.productLabel.toLowerCase().includes('app') ||
+      asset.description.toLowerCase().includes('crm'),
+  );
 
   const handleCatalogSubmit = (data: Parameters<typeof createContractItem.submit>[0]) => {
     createContractItem.submit(data);
@@ -84,6 +91,7 @@ const LinkAssetModalContent: FC<LinkAssetModalProps> = ({
             accountId={account.id}
             products={products}
             parentEquipments={parentEquipments}
+            hasCrmService={hasCrmService}
             selectedProductId={linkModal.state.selectedProductId}
             onProductChange={linkModal.setSelectedProductId}
             serialNumberInput={linkModal.state.serialNumberInput}
