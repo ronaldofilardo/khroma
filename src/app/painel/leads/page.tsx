@@ -1,0 +1,53 @@
+import { redirect } from 'next/navigation';
+import { authenticateRequest } from '@/server/authenticate';
+import { listLeads } from '@/modules/leads/server/lead-service';
+import { listActivePartners } from '@/modules/hierarchy/server/hierarchy-service';
+import { Heading } from '@/design-system/typography/heading';
+import { Text } from '@/design-system/typography/text';
+import { LeadsTable } from '@/app/painel/leads/leads-table';
+
+export const metadata = { title: 'Leads & Roteamento — KHROMA CRM' };
+
+export default async function LeadsPage() {
+  let session;
+  try {
+    session = await authenticateRequest();
+  } catch {
+    redirect('/entrar');
+  }
+
+  if (session.role !== 'SUPORTE') {
+    redirect('/painel/meus-leads');
+  }
+
+  const leads = await listLeads(session);
+  const partners = await listActivePartners(session);
+
+  const unroutedCount = leads.filter((leadItem) => leadItem.status === 'UNROUTED').length;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <Heading as="h1" variant="h2">
+          Leads Recebidos (Landing Page)
+        </Heading>
+        <Text tone="secondary" className="mt-1">
+          Ingestão em tempo real de contatos da landing page e roteamento inteligente por DDD.
+        </Text>
+      </div>
+
+      {unroutedCount > 0 && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+          <div className="font-semibold">
+            Atenção: {unroutedCount} lead(s) pendente(s) de roteamento (DDD sem parceiro configurado).
+          </div>
+          <div className="text-sm text-amber-800">
+            Você pode atribuir manualmente o parceiro na tabela abaixo ou configurar o DDD em &quot;Roteamento por DDD&quot;.
+          </div>
+        </div>
+      )}
+
+      <LeadsTable leads={leads} partners={partners} isSupport={true} />
+    </div>
+  );
+}

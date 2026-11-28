@@ -1,0 +1,52 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { authenticateRequest } from '@/server/authenticate';
+import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
+import { createCoordinator, createEmployee } from '@/modules/hierarchy/server/hierarchy-service';
+
+export async function createCoordinatorAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    const session = await authenticateRequest();
+
+    await createCoordinator(session, {
+      fullName: String(formData.get('fullName') ?? ''),
+      email: String(formData.get('email') ?? ''),
+      password: String(formData.get('password') ?? ''),
+      managerOrganizationId: formData.get('managerOrganizationId')
+        ? String(formData.get('managerOrganizationId'))
+        : undefined,
+    });
+
+    revalidatePath('/painel', 'layout');
+    return successFormState('Coordenador cadastrado com sucesso.');
+  } catch (error) {
+    return failureFormState(error, formData);
+  }
+}
+
+export async function createEmployeeAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    const session = await authenticateRequest();
+
+    await createEmployee(session, {
+      fullName: String(formData.get('fullName') ?? ''),
+      email: String(formData.get('email') ?? ''),
+      password: String(formData.get('password') ?? ''),
+      integratorOrganizationId: formData.get('integratorOrganizationId')
+        ? String(formData.get('integratorOrganizationId'))
+        : undefined,
+    });
+
+    revalidatePath('/painel', 'layout');
+    return successFormState('Funcionário cadastrado com sucesso.');
+  } catch (error) {
+    return failureFormState(error, formData);
+  }
+}

@@ -1,0 +1,70 @@
+import { addDays } from './billing-date-utils';
+
+export type ChargeSnapshot = {
+  readonly id: string;
+  readonly consumerAccountId: string;
+  readonly dueDate: Date;
+  readonly status: string;
+};
+
+export type ReportSnapshot = {
+  readonly id: string;
+  readonly dueDate: Date | null;
+  readonly status: string;
+};
+
+export type AccessEvaluation = {
+  /** Cobranças EMITIDA cujo vencimento passou → VENCIDA. */
+  readonly overdueChargeIds: readonly string[];
+  /** Contas sem quitação até o prazo da política → bloco. */
+  readonly contaBlocks: readonly { readonly consumerAccountId: string; readonly reason: string }[];
+  /** Relatórios AGUARDANDO_PAGAMENTO passados da data limite → VENCIDO. */
+  readonly overdueReportIds: readonly string[];
+  /** Relatório vencido → bloqueio de todo o integrador (D-21). */
+  readonly integradorBlock: boolean;
+};
+
+/**
+ * Avaliação preguiça e idempotente do acesso. Pagamento antes do prazo da
+ * política nunca cria bloco (o bloco só nasce após `blockAfterDays`).
+ */
+export function evaluateAccess(input: {
+  readonly today: Date;
+  readonly charges: readonly ChargeSnapshot[];
+  readonly reports: readonly ReportSnapshot[];
+  readonly blockAfterDays: number;
+}): AccessEvaluation {
+  const overdueChargeIds: string[] = [];
+  const contaBlocks: { consumerAccountId: string; reason: string }[] = [];
+  const blockedAccounts = new Set<string>();
+
+  for (const charge of input.charges) {
+    const pastDue = charge.dueDate.getTime() < input.today.getTime();
+    if (pastDue && charge.status === 'EMITIDA') {
+      overdueChargeIds.push(charge.id);
+    }
+    const unpaid = charge.status === 'EMITIDA' || charge.status === 'VENCIDA';
+    const graceEnd = addDays(charge.dueDate, input.blockAfterDays);
+    if (unpaid && input.today.getTime() > graceEnd.getTime() && !blockedAccounts.has(charge.consumerAccountId)) {
+      blockedAccounts.add(charge.consumerAccountId);
+      contaBlocks.push({
+        consumerAccountId: charge.consumerAccountId,
+        reason: 'Cobrança do consumidor sem quitação após o prazo da política.',
+      });
+    }
+  }
+
+  const overdueReportIds: string[] = [];
+  let integradorBlock = false;
+  for (const report of input.reports) {
+    if (report.dueDate === null) continue;
+    const pastLimit = report.dueDate.getTime() < input.today.getTime();
+    if (!pastLimit) continue;
+    if (report.status === 'AGUARDANDO_PAGAMENTO') overdueReportIds.push(report.id);
+    if (report.status === 'AGUARDANDO_PAGAMENTO' || report.status === 'VENCIDO') {
+      integradorBlock = true;
+    }
+  }
+
+  return { overdueChargeIds, contaBlocks, overdueReportIds, integradorBlock };
+}

@@ -1,0 +1,40 @@
+import { redirect } from 'next/navigation';
+import { authenticateRequest } from '@/server/authenticate';
+import { listDddRoutes } from '@/modules/leads/server/lead-service';
+import { listActivePartners } from '@/modules/hierarchy/server/hierarchy-service';
+import { Heading } from '@/design-system/typography/heading';
+import { Text } from '@/design-system/typography/text';
+import { DddRoutesManager } from '@/app/painel/rotas-ddd/ddd-routes-manager';
+
+export const metadata = { title: 'Roteamento por DDD — KHROMA CRM' };
+
+export default async function RotasDddPage() {
+  let session;
+  try {
+    session = await authenticateRequest();
+  } catch {
+    redirect('/entrar');
+  }
+
+  if (session.role !== 'SUPORTE') {
+    redirect('/painel');
+  }
+
+  const routes = await listDddRoutes(session);
+  const partners = await listActivePartners(session);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <Heading as="h1" variant="h2">
+          Roteamento Regional por DDD
+        </Heading>
+        <Text tone="secondary" className="mt-1">
+          Associação automática de códigos de área (DDDs) aos Gestores e Integradores responsáveis.
+        </Text>
+      </div>
+
+      <DddRoutesManager routes={routes} partners={partners} />
+    </div>
+  );
+}

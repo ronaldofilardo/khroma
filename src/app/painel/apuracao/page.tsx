@@ -1,0 +1,47 @@
+import { redirect } from 'next/navigation';
+import { authenticateRequest } from '@/server/authenticate';
+import { listDistributionPanel } from '@/modules/distribution/server/distribution-service';
+import { Heading } from '@/design-system/typography/heading';
+import { Text } from '@/design-system/typography/text';
+import { DistributionSection } from '@/app/painel/apuracao/components/distribution-section';
+import { ReportsTable } from '@/app/painel/faturamento/sections';
+import { toDistributionDto } from '@/app/painel/apuracao/dto';
+
+export const metadata = { title: 'Apuração & Distribuição — KHROMA CRM' };
+
+/**
+ * Apuração e conciliação do SUPORTE (Sprint I, §6.7). Gera o lote do período,
+ * marca PAGO na transferência e concilia depois (Q-12); os fechamentos ficam
+ * na mesma tela para a conferência pagamento ↔ cobrança ↔ linha ↔ lote.
+ */
+export default async function ApuracaoPage() {
+  let session;
+  try {
+    session = await authenticateRequest();
+  } catch {
+    redirect('/entrar');
+  }
+
+  if (session.scope !== 'SUPORTE') {
+    redirect('/painel');
+  }
+
+  const data = await listDistributionPanel(session);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <Heading as="h1" variant="h2">
+          Apuração & Distribuição de Receitas
+        </Heading>
+        <Text tone="secondary" className="mt-1">
+          Base da distribuição = licenças quitadas nos fechamentos do período. A taxa operacional de
+          R$ 2,00 fica fora da base e vai integralmente ao SUPORTE (D-24).
+        </Text>
+      </div>
+
+      <DistributionSection runs={toDistributionDto(data.runs)} />
+      <ReportsTable reports={data.reports} orgNames={data.orgNames} />
+    </div>
+  );
+}

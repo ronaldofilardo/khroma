@@ -1,0 +1,203 @@
+# KHROMA CRM — Glossário Canônico
+
+**Versão:** 2.0 · **Data:** 2026-11-24
+
+Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda entidade, operação e rótulo de interface entra aqui antes de ser codificado. Sinônimo não registrado é proibido no código, na UI e nos relatórios.
+
+---
+
+## 1. Diretriz de Idioma & Padrão Canônico
+
+- **Identificadores no código:** inglês (`EquipmentInventory`, `EquipmentBatch`, `EquipmentRequest`, `ContractItem`, `UserSeat`, `Charge`, `operationalFee`).
+- **Rótulos na interface:** português pt-BR.
+- **Mensagens de erro e logs:** pt-BR na mensagem, inglês no `code`.
+- **Identificação Canônica de Produto/Hardware:** `{código} — {nome}` em toda a cadeia (ex: `TOT01 — Totem com camera`, `T002 — Totem interno com IA`, `MON01 — Monitoramento`).
+
+---
+
+## 2. Entidades de Domínio
+
+### 2.1 Identidade e hierarquia
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Organização | `organization` | Organização | Pessoa jurídica cadastrada no CRM. É a unidade de tenant. Naturezas: `OPERADORA` (SUPORTE), `PARCEIRA` (Gestor e Integrador), `CONSUMIDORA` (cliente final). |
+| Natureza da organização | `organizationKind` | Natureza | `OPERADORA`, `PARCEIRA`, `CONSUMIDORA`. |
+| Usuário de acesso | `user` | Usuário | Credencial de acesso vinculada a uma organização e a um papel. |
+| SUPORTE | `SUPORTE` | Suporte Global Khroma | Papel da operadora. Homologa produtos, cadastra fornecedores SPE, dá entrada em lotes, gerencia estoque central e parametriza o sistema. |
+| Gestor / Master | `GESTOR` | Gestor | Papel que administra uma carteira comercial de Integradores. |
+| Gestor Distribuidor | `isDistributor: true` | Distribuidor Autorizado | Gestor regional credenciado com armazém físico de hardware, que recebe remessas da Khroma e abastece integradores da sua carteira. |
+| Coordenador | `COORDENADOR` | Coordenador | Papel de equipe do Gestor ou do Integrador, com permissões delegadas. |
+| Integrador | `INTEGRADOR` | Integrador | Papel técnico e comercial credenciado. Mantém estoque consignado de hardware e ativa licenças no consumidor final. |
+| Funcionário | `FUNCIONARIO` | Funcionário | Papel operacional de campo, vinculado a um Integrador. |
+| Consumidor | `role: CONSUMIDOR` | — | **Não é papel do CRM.** Usuário final existe apenas no fluxo de cobrança. Nenhum login é criado para ele. |
+| Delegação de permissão | `permission_delegation` | Delegação | Concessão temporária de permissão atômica de um papel para outro usuário, com prazo. |
+| Carteira | `portfolio` | Carteira | Conjunto de Integradores e organizações consumidoras sob responsabilidade de um Gestor. |
+| Custódia de carteira | `custody` | Custódia | Estado em que o SUPORTE responde por uma carteira cujo Gestor saiu da operação. Não recadastra nada. |
+
+### 2.2 Leads
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Lead | `lead` | Lead | Contato comercial recebido, ainda não qualificado. |
+| Origem do lead | `leadSource` | Origem | `LANDING_EXTERNAL` (API futura), `INDICACAO`, `MANUAL`. |
+| Situação do lead | `leadStatus` | Situação | `NEW` (Novo), `UNROUTED` (Sem Rota), `ASSIGNED` (Atribuído), `CONVERTED` (Convertido), `DISCARDED` (Descartado), `DUPLICATE` (Duplicado). |
+| Triagem | `triage` | Triagem | Ato do SUPORTE de qualificar e atribuir um lead. |
+| Conversão | `convert` | Converter | Vínculo do lead a uma organização consumidora e à primeira cobrança. |
+
+### 2.3 Ativos e Catálogo
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Produto de Catálogo | `product` | Produto / Modelo | Item cadastrado no catálogo oficial. Pode ser Hardware (`isHardware: true`) ou Serviço de Software. |
+| Especificação Técnica | `Product.description` | Especificação Técnica | Detalhes técnicos e de engenharia do modelo cadastrados pelo Suporte no Catálogo. |
+| Local do Ativo | `ContractItem.description` | Identificação / Local do Ativo | Identificação física da instalação no cliente (ex: "Portaria Principal", "Guarita 1"). |
+| Hardware Homologado | `isHardware: true` | Equipamento Khroma | Totem oficial fabricado ou certificado pela Khroma com rastreabilidade de S/N e comodato. |
+| Equipamento de Terceiros | `Product (active: false)` | Equipamento Não-Khroma | Hardware preexistente no cliente cadastrado pelo integrador para homologação do Suporte. |
+| Serviço Acoplado | `parentItemId` | Serviço Acoplado | Serviço de software Khroma vinculado como filho de um equipamento físico (Khroma ou Não-Khroma). |
+| Unidade | `site` | Unidade | Endereço físico da organização consumidora onde há equipamentos. |
+| Sinal operacional | `OperationalSignal` | Sinal | Evento de estado do dispositivo. Sem imagem, sem vídeo. |
+
+### 2.4 Cadeia de Custódia Física de Hardware & Lotes
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Lote de Entrada | `equipment_batch` | Lote de Fabricação / Entrada | Remessa física de fabricação fornecida por uma SPE/Fornecedor, identificada por código/NF. |
+| Inventário de Hardware | `equipment_inventory` | Custódia de Equipamento | Registro físico unitário rastreado por Número de Série (`serial_number`). |
+| Central Khroma | `status: EM_ESTOQUE` | Em Estoque Central | Hardware sob guarda física da operadora Khroma. |
+| Carga em Trânsito Gestor | `status: EM_TRANSITO_GESTOR` | Em Trânsito (p/ Distribuidor) | Despachado pelo Suporte aguardando conferência física e aceite presencial do Distribuidor. |
+| Estoque do Distribuidor | `status: ESTOQUE_GESTOR` | Estoque de Distribuição | Hardware sob custódia física do Gestor Distribuidor pronto para envio regional. |
+| Carga em Trânsito Integrador | `status: EM_TRANSITO_INTEGRADOR` | Em Trânsito (p/ Integrador) | Despachado pelo Distribuidor aguardando conferência física e aceite do Integrador. |
+| Estoque Consignado | `status: CONSIGNADO_INTEGRADOR` | Estoque em Mãos (Consignado) | Hardware sob posse do Integrador pronto para instalação imediata no cliente. |
+| Equipamento Instalado | `status: INSTALADO` | Instalado em Cliente | Totem em operação física vinculado a uma conta de consumidor final. |
+| Defeito / Troca | `status: RMA_DEFEITO` | Manutenção (RMA) | Equipamento com defeito físico em processo de diagnóstico ou substituição. |
+| Baixa Física | `status: BAIXADO` | Baixado / Descartado | Equipamento inutilizado ou sinistrado, encerrando o rastreio ativo. |
+| Ciclo de Comodato | `comodato_months` | Comodato (Meses) | Ciclo padrão de 24 meses de cessão de uso do hardware. Transcorre somente quando o totem está `INSTALADO`. |
+| Logística Reversa | `return_hardware` | Devolução / Recolhimento | Retorno físico do equipamento de campo para o estoque do gestor/suporte com encerramento do comodato. |
+
+### 2.5 Solicitações de Remessa
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Pedido de Remessa | `equipment_request` | Solicitação de Remessa | Requisição formal de hardware enviada quando o estoque local estiver baixo. |
+| Roteamento da Remessa | `destination` | Destinatário | `GESTOR_DISTRIBUIDOR` (se houver gestor distribuidor) ou `SUPORTE_CENTRAL` (fábrica). |
+| Situação do Pedido | `status` | Status do Pedido | `PENDENTE` (Aguardando Atendimento), `ATENDIDO` (Despachado), `RECUSADO` ou `CANCELADO`. |
+| Notas de Despacho | `response_notes` | Notas de Retorno / Despacho | Justificativa de recusa ou lista de números de série despachados para atender o pedido. |
+
+### 2.6 Licenciamento
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Contrato | `contract` | Contrato | Vínculo comercial entre organizações. Possui `version` para concorrência otimista. |
+| Licença | `license` | Licença | Autorização de uso de serviços por uma organização, com vigência. |
+| Item de licença | `LicenseItem` | Item | Serviço licenciado dentro da licença, com quantidade contratada. |
+| Direito de Uso | `UserSeat` | **Direito de Uso** | Licença individual atribuída a uma pessoa física. **Substitui integralmente a palavra "assento" em toda superfície visível.** |
+| Saldo | `balance` | Saldo | Quantidade disponível. **Derivado** como `contratado − ativo`. Nunca digitado, nunca persistido. |
+| Escopo | `scope` | Escopo | Unidade e equipamentos cobertos por um item de licença. |
+| Acesso Efetivo | `effectiveAccess` | Acesso efetivo | Resultado das 7 condições. **Calculado em tempo de leitura, nunca persistido.** |
+| Pagador | `Charge.payerType` | Pagador | `CONSUMIDOR_FINAL` ou `INTEGRADOR`. Derivado do fluxo de pagamento da carteira e congelado na emissão. |
+
+### 2.7 Comercial e financeiro
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Cobrança | `charge` | Cobrança | Documento emitido no Asaas para pagamento de licença ou serviço. |
+| Item de cobrança | `ChargeItem` | Item da cobrança | Linha discriminando serviço e valor dentro de uma cobrança. |
+| Situação da cobrança | `chargeStatus` | Situação | `EMITIDA`, `PAGA`, `VENCIDA`, `CANCELADA`, `ESTORNADA`. |
+| Evento de cobrança | `ChargeStatusEvent` | Evento | Registro append-only de cada transição de situação. Nada é sobrescrito. |
+| Taxa operacional | `operationalFee` | Taxa operacional | R$ 2,00 fixos por pagamento do consumidor final liquidado pelo Asaas. Imutável após a emissão. |
+| Lançamento de taxa | `OperationalFeeEntry` | Lançamento de taxa | Registro append-only de acréscimo (`+R$ 2,00`) ou estorno (`−R$ 2,00`). |
+| Fluxo de pagamento | `paymentFlow` | Fluxo de pagamento | `DIRETO` (Asaas cobra o consumidor final) ou `VIA_INTEGRADOR` (o Integrador cobra por meios próprios). Decidido uma única vez, no cadastro do Integrador, e vale para toda a carteira dele. |
+| Repasse | `settlement` | Repasse | Valor devido a Gestor ou Integrador, calculado sobre a cobrança paga. |
+| Regra de repasse | `settlementRule` | Regra de repasse | Percentual ou valor fixo configurado pelo SUPORTE. |
+| Inadimplência | `delinquency` | Inadimplência | Condição de cobrança vencida que aciona suspensão. |
+| Máquina de inadimplência | `delinquencyPolicy` | Política de inadimplência | Prazos e efeitos configuráveis exclusivamente pelo SUPORTE. |
+
+### 2.8 Operação e governança
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Atendimento | `ticket` | Atendimento | Registro de solicitação ou ocorrência. |
+| Substituição de Integrador | `integrator_replacement` | Substituição | Troca do Integrador responsável por uma carteira ou organização. |
+| Trilha de auditoria | `auditLog` | Auditoria | Registro append-only de ação crítica, com `before` e `after`. |
+| Consentimento | `consentRecord` | Consentimento | Aceite versionado e imutável por finalidade. |
+| Tentativa de login | `loginAttempt` | — | Registro interno de tentativa de autenticação. Não aparece na UI. |
+| Sessão | `session` | — | Credencial de sessão no servidor, revogável. Não aparece na UI. |
+
+---
+
+## 3. Verbos Canônicos
+
+| Verbo | Aplicação | Efeito |
+|---|---|---|
+| `dispatch` | Hardware | Move equipamentos de `ESTOQUE_*` para `EM_TRANSITO_*` atribuindo a organização de destino. |
+| `confirm_receipt` | Lote / Remessa | Confirma a conferência presencial de S/Ns e dá entrada formal na custódia do destinatário. |
+| `request_equipment` | Solicitação | Registra pedido de reposição de hardware direcionado ao distribuidor regional ou ao suporte central. |
+| `fulfill_request` | Pedido de Remessa | Atende uma solicitação de remessa vinculando o despacho físico de seriais disponíveis ao pedido. |
+| `return_hardware` | Logística Reversa | Recolhe o equipamento instalado ou consignado de volta ao estoque, encerrando o comodato. |
+| `link_asset` | Consumidor Final | Vincula um totem ou serviço à ficha de uma organização consumidora. |
+| `couple_service` | Contrato | Acopla uma licença de serviço Khroma como filha (`parentItemId`) de um equipamento físico. |
+| `archive` | Toda entidade com `deletedAt` | Exclusão lógica. Único verbo de remoção. `delete` é proibido na UI. |
+| `emit` | Cobrança | Cria a cobrança no Asaas e grava `ChargeStatusEvent` `EMITIDA`. |
+| `settle` | Cobrança | Marca a cobrança como paga após verificação bidirecional. Reativa o item. |
+| `cancel` | Cobrança, licença | Encerra a vigência sem apagar registro. |
+| `reissue` | Cobrança | Emite nova cobrança com novo identificador. Nunca reutiliza o anterior. |
+| `grant` | Direito de Uso | Atribui o direito a uma pessoa, com bloqueio pessimista no saldo do item. |
+| `revoke` | Direito de Uso, sessão | Remove o direito da pessoa ou invalida a sessão no servidor. |
+| `triage` | Lead | Qualifica o lead e o move de `RECEBIDO` para `EM_TRIAGEM`. |
+| `convert` | Lead | Vincula o lead à organização consumidora e à primeira cobrança. |
+| `transfer` | Carteira, Direito de Uso | Move titularidade preservando histórico. |
+| `delegate` | Permissão | Concede permissão atômica com prazo. |
+
+---
+
+## 4. Termos Proibidos (substituições)
+
+| Proibido | Usar | Motivo |
+|---|---|---|
+| compra de totem, venda de equipamento | Remessa / Comodato de Hardware | A Khroma opera cessão em comodato e custódia física, não venda de hardware. |
+| serial deletado, apagar série | `BAIXADO` / Devolução Reversa | Números de série são imutáveis e auditáveis; nunca são excluídos do banco. |
+| descrição (quando se refere ao local) | Identificação / Local do Ativo | Evita confusão com a especificação técnica do catálogo (`Product.description`). |
+| armazém, depósito | Estoque de Distribuição / Custódia | Vocabulário padronizado do fluxo de parceiros. |
+| assento, assentos, seat (na UI) | Direito de Uso | Aditivo H: terminologia comercial. `UserSeat` só no model. |
+| licença (quando significa o item individual) | Direito de Uso | Ambiguidade com a licença contratual. |
+| cliente | Organização consumidora | "Cliente" não distingue parceiro de consumidor. |
+| usuário (para o consumidor final) | Consumidor final | Consumidor não tem login. |
+| exclusão / deletar | Arquivar | R-33: toda remoção é lógica. |
+| imagem, foto, vídeo, stream | — | Fora de escopo por definição (Aditivo A.2). |
+| gestor de conta, gerente, master | Gestor | Um único rótulo. |
+| revenda, venda | Licenciamento | O CRM licencia, não revende. |
+| `handle*`, `process*`, `manage*`, `helper`, `utils` | Verbo exato da ação | R-02. |
+
+---
+
+## 5. Classificação, Finalidade e Retenção de Dados
+
+Toda coluna que guarda dado entra aqui antes do código (CF-05, CF-06). Campo sem finalidade não é coletado.
+
+| Campo | Entidade | Classificação | Finalidade | Retenção | Controles |
+|---|---|---|---|---|---|
+| `name` | organization | internal | Identificar a organização no contrato e na cobrança | Enquanto houver vínculo comercial | RBAC + RLS |
+| `document` | organization | confidential | Emitir cobrança e nota fiscal | 5 anos após o último lançamento fiscal | RBAC + RLS + `maskDocument()` na listagem |
+| `email` | user | internal | Autenticar e comunicar | Enquanto a conta existir + 6 meses | RBAC + `maskEmail()` em log |
+| `full_name` | user | internal | Identificar a pessoa na conta | Enquanto a conta existir | RBAC |
+| `password_hash` | user | restricted | Autenticar | Enquanto a conta existir | argon2id + nunca serializado em DTO |
+| `mfa_secret_encrypted` | user | restricted | Segundo fator de autenticação | Enquanto o MFA estiver ativo | AES-256-GCM + nunca serializado |
+| `token_hash` | session | restricted | Validar a sessão no servidor | Até `expires_at` + 30 dias | SHA-256; o token bruto só existe no cookie |
+| `ip_address` | login_attempt, session, consent_record | confidential | Detectar acesso anômalo e provar o local do aceite | 12 meses | RBAC + acesso por papel SUPORTE |
+| `user_agent` | session | internal | Detectar sessão suspeita | 90 dias | RBAC |
+| `email` | login_attempt | confidential | Bloquear força bruta | 90 dias | Acesso só por rotina de segurança |
+| `purpose` + `document_version` | consent_record | confidential | Provar o aceite informado | Enquanto durar o tratamento + 5 anos | Append-only + imutável |
+| `before` / `after` | audit_log | confidential | Reconstruir a ação para auditoria e defesa | 5 anos | Append-only + acesso só por SUPORTE |
+| `actor_id` | audit_log | internal | Identificar o autor da ação | 5 anos | Append-only |
+| `operational_fee` | charge | confidential | Faturar a taxa operacional | 5 anos (prazo fiscal) | RBAC + RLS + imutável |
+| `amount` | charge | confidential | Faturar e calcular repasse | 5 anos | RBAC + RLS |
+| `cpf` (pessoa física) | person | restricted | Emitir cobrança do Direito de Uso | 5 anos após o último lançamento fiscal | AES-256-GCM + `cpf_hash` (SHA-256 + pepper) + `maskCpf()` |
+| `asaas_charge_id` | charge | confidential | Conciliar a cobrança com o gateway | 5 anos | RBAC + RLS |
+| `serial_number` | equipment_inventory, contract_item | internal | Rastrear o hardware físico e gerir comodato | Enquanto o hardware existir no ativo | Auditado + Unicidade |
+| `batch_code` | equipment_batch | internal | Rastrear o lote de fornecedor e procedência fiscal | 5 anos após encerramento do lote | Auditado |
+| `payload` | operational_signal | internal | Registrar o estado do dispositivo | 24 meses | Sem campo de imagem (validação de borda) |
+
+---
+
+**Próxima revisão:** ao concluir a automação do gateway Asaas ou novos fluxos de faturamento.

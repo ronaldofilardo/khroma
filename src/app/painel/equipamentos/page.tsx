@@ -1,0 +1,62 @@
+import { redirect } from 'next/navigation';
+import { authenticateRequest } from '@/server/authenticate';
+import {
+  listIntegratorEquipment,
+  listHardwareProducts,
+} from '@/modules/equipment/server/equipment-custody-read';
+import {
+  listIntegratorRequests,
+  getIntegratorRoutingInfo,
+} from '@/modules/equipment/server/equipment-request-read';
+import { IntegratorEquipamentosView } from './components/IntegratorEquipamentosView';
+
+export const metadata = {
+  title: 'Meus Equipamentos — KHROMA CRM',
+};
+
+export const dynamic = 'force-dynamic';
+
+export default async function IntegratorEquipamentosPage() {
+  let session;
+  try {
+    session = await authenticateRequest();
+  } catch {
+    redirect('/entrar');
+  }
+
+  if (session.role !== 'INTEGRADOR' && session.role !== 'SUPORTE') {
+    redirect('/painel');
+  }
+
+  const [equipmentList, requests, hardwareProducts, routingInfo] = await Promise.all([
+    listIntegratorEquipment(session),
+    listIntegratorRequests(session),
+    listHardwareProducts(session),
+    getIntegratorRoutingInfo(session),
+  ]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
+            Gestão de Equipamentos do Integrador
+          </h1>
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            Acompanhe remessas recebidas do distribuidor, estoque consignado em mãos e solicitação de novos totens.
+          </p>
+        </div>
+        <span className="inline-block rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400">
+          Estoque Regional Consignado
+        </span>
+      </div>
+
+      <IntegratorEquipamentosView
+        equipmentList={equipmentList}
+        requests={requests}
+        hardwareProducts={hardwareProducts}
+        routingInfo={routingInfo}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,79 @@
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import type { Session } from '@/server/session';
+
+export async function listBatches(session: Session) {
+  assertAuthorized(session, 'config:read');
+
+  return executeTenantTransaction(session, 'config:read', async (tx) => {
+    return tx.equipmentBatch.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        supplier: { select: { id: true, name: true } },
+        product: { select: { id: true, code: true, name: true, description: true } },
+        inventories: {
+          select: {
+            id: true,
+            status: true,
+            serialNumber: true,
+            distributorOrgId: true,
+            assignedOrgId: true,
+            product: { select: { id: true, code: true, name: true, description: true } },
+          },
+        },
+      },
+    });
+  });
+}
+
+export async function listStockInventory(session: Session) {
+  assertAuthorized(session, 'config:read');
+
+  return executeTenantTransaction(session, 'config:read', async (tx) => {
+    return tx.equipmentInventory.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        batch: { select: { id: true, code: true } },
+        product: { select: { id: true, code: true, name: true, description: true } },
+        distributorOrg: { select: { id: true, name: true } },
+        assignedOrg: { select: { id: true, name: true } },
+        currentConsumerAccount: { select: { id: true, name: true } },
+      },
+    });
+  });
+}
+
+export async function getStockFormData(session: Session) {
+  assertAuthorized(session, 'config:read');
+
+  return executeTenantTransaction(session, 'config:read', async (tx) => {
+    const [suppliers, products, distributors] = await Promise.all([
+      tx.responsibleCompany.findMany({
+        where: { deletedAt: null, active: true },
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      }),
+      tx.product.findMany({
+        where: { deletedAt: null, isHardware: true },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          description: true,
+          companyLinks: {
+            where: { validTo: null },
+            select: { companyId: true },
+          },
+        },
+        orderBy: { name: 'asc' },
+      }),
+      tx.organization.findMany({
+        where: { deletedAt: null, isDistributor: true },
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+
+    return { suppliers, products, distributors };
+  });
+}

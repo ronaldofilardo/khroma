@@ -1,0 +1,119 @@
+import type { Permission } from '@/server/permissions';
+import { ForbiddenError } from '@/server/errors';
+import type { Session, UserRole } from '@/server/session';
+
+/**
+ * RBAC no servidor (R-09). Proibido confiar em verificação da UI.
+ * A matriz é estática e testada. Delegação dinâmica (permission_delegation)
+ * entra na F2 e consulta esta base.
+ */
+
+const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
+  SUPORTE: [
+    'organization:read',
+    'organization:create',
+    'organization:update',
+    'organization:archive',
+    'user:read',
+    'user:create',
+    'user:update',
+    'user:archive',
+    'session:read-own',
+    'session:revoke',
+    'lead:read',
+    'lead:triage',
+    'lead:assign',
+    'lead:delegate',
+    'lead:convert',
+    'audit:read',
+    'consent:read',
+    'config:read',
+    'config:product:manage',
+    'config:company:manage',
+    'config:link:manage',
+    'config:participation:manage',
+    'config:license-price:manage',
+    'config:policy:manage',
+    'conta:read',
+    'billing:read',
+    'distribution:read',
+    'distribution:manage',
+    'route:manage',
+    'compliance:read',
+    'compliance:manage',
+    'outbox:read',
+    'equipment:stock-entry',
+  ],
+  ESTOQUISTA: [
+    'organization:read',
+    'session:read-own',
+    'session:revoke',
+    'config:read',
+    'equipment:stock-entry',
+  ],
+  GESTOR: [
+    'organization:read',
+    'organization:create',
+    'organization:update',
+    'user:read',
+    'user:create',
+    'user:update',
+    'session:read-own',
+    'session:revoke',
+    'lead:read',
+    'lead:delegate',
+    'lead:convert',
+    'compliance:read',
+    'config:read',
+    'distribution:read',
+    'conta:read',
+    'billing:read',
+  ],
+  COORDENADOR: [
+    'organization:read',
+    'user:read',
+    'session:read-own',
+    'session:revoke',
+    'lead:read',
+    'compliance:read',
+    'config:read',
+  ],
+  INTEGRADOR: [
+    'organization:read',
+    'organization:create',
+    'organization:update',
+    'user:read',
+    'user:create',
+    'user:update',
+    'session:read-own',
+    'session:revoke',
+    'lead:read',
+    'lead:delegate',
+    'lead:convert',
+    'compliance:read',
+    'config:read',
+    'conta:read',
+    'conta:manage',
+    'billing:read',
+    'billing:manage',
+  ],
+  FUNCIONARIO: [
+    'organization:read',
+    'session:read-own',
+    'session:revoke',
+    'compliance:read',
+    'config:read',
+    'conta:read',
+    'billing:read',
+  ],
+};
+
+function checkPermission(role: UserRole, permission: Permission): boolean {
+  return ROLE_PERMISSIONS[role].includes(permission);
+}
+
+export function assertAuthorized(session: Session, permission: Permission): void {
+  if (!checkPermission(session.role, permission)) {
+    throw new ForbiddenError(`Ação não autorizada para o papel ${session.role}.`);
+  }
+}

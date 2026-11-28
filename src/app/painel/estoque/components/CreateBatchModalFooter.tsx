@@ -1,0 +1,52 @@
+'use client';
+
+type FooterProps = {
+  readonly isPending: boolean;
+  readonly canSaveOpenBatch: boolean;
+  readonly onClose: () => void;
+  readonly openBatchAction: (formData: FormData) => void;
+};
+
+export function CreateBatchModalFooter({
+  isPending,
+  canSaveOpenBatch,
+  onClose,
+  openBatchAction,
+}: FooterProps) {
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
+      <div className="text-[11px] text-[var(--text-secondary)] italic">
+        * Lotes abertos podem ser bipados no galpão via mobile pelo estoquista.
+      </div>
+      <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded border border-[var(--border-default)] px-3 py-1.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          name="openBatch"
+          formNoValidate
+          formAction={openBatchAction}
+          disabled={isPending || !canSaveOpenBatch}
+          title={!canSaveOpenBatch ? 'Todos os seriais foram preenchidos. Grave no Estoque Central.' : undefined}
+          className="rounded border border-amber-500/50 bg-amber-500/10 px-3.5 py-1.5 font-semibold text-amber-400 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          Salvar Lote em Aberto
+        </button>
+        <button
+          type="submit"
+          name="immediate"
+          formNoValidate
+          disabled={isPending}
+          className="rounded bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+        >
+          {isPending ? 'Gravando...' : 'Gravar no Estoque Central'}
+        </button>
+      </div>
+    </div>
+  );
+}

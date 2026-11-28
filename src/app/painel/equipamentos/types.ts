@@ -1,0 +1,20 @@
+import type { EquipmentRequestDestination, EquipmentRequestStatus } from '@prisma/client';
+
+export type { EquipmentItemDto, CustodyActionState } from '@/app/painel/distribuicao/types';
+export { initialCustodyActionState } from '@/app/painel/distribuicao/types';
+
+export type RequestActionState = { readonly ok: boolean; readonly message: string };
+export const initialRequestActionState: RequestActionState = { ok: false, message: '' };
+
+export type EquipmentRequestDto = {
+  readonly id: string;
+  readonly destination: EquipmentRequestDestination;
+  readonly quantity: number;
+  readonly notes?: string | null;
+  readonly status: EquipmentRequestStatus;
+  readonly responseNotes?: string | null;
+  readonly createdAt: Date;
+  readonly product: { readonly id: string; readonly code: string; readonly name: string };
+  readonly requesterOrg?: { readonly id: string; readonly name: string };
+  readonly targetOrg?: { readonly id: string; readonly name: string } | null;
+};

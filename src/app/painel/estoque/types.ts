@@ -1,0 +1,49 @@
+import type { EquipmentStatus, EquipmentBatchStatus } from '@prisma/client';
+
+export type StockActionState = { readonly ok: boolean; readonly message: string };
+export const initialStockActionState: StockActionState = { ok: false, message: '' };
+
+export type BatchItemDto = {
+  readonly id: string;
+  readonly code: string;
+  readonly status: EquipmentBatchStatus;
+  readonly expectedQuantity: number;
+  readonly receivedAt: Date;
+  readonly notes?: string | null;
+  readonly supplier: { readonly id: string; readonly name: string };
+  readonly product?: { readonly id: string; readonly code: string; readonly name: string } | null;
+  readonly inventories: readonly {
+    readonly id: string;
+    readonly status: EquipmentStatus;
+    readonly serialNumber: string;
+    readonly distributorOrgId?: string | null;
+    readonly assignedOrgId?: string | null;
+    readonly product?: { readonly id: string; readonly code: string; readonly name: string } | null;
+  }[];
+};
+
+export type StockInventoryItemDto = {
+  readonly id: string;
+  readonly serialNumber: string;
+  readonly status: EquipmentStatus;
+  readonly comodatoMonthsTotal: number;
+  readonly comodatoMonthsElapsed: number;
+  readonly batch?: { readonly id: string; readonly code: string } | null;
+  readonly product: {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly description?: string | null;
+  };
+  readonly distributorOrg?: { readonly id: string; readonly name: string } | null;
+  readonly assignedOrg?: { readonly id: string; readonly name: string } | null;
+  readonly currentConsumerAccount?: { readonly id: string; readonly name: string } | null;
+};
+
+export type OptionDto = {
+  readonly id: string;
+  readonly name: string;
+  readonly code?: string;
+  readonly description?: string | null;
+  readonly companyId?: string | null;
+};

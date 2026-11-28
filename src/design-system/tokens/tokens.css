@@ -1,0 +1,232 @@
+/*
+ * TOKENS DE DESIGN SYSTEM KHROMA (Sprint B / Impeccable Architecture)
+ * 
+ * Neutros e perceptualmente uniformes via OKLCH (h: 250, chroma ultrabaixo).
+ * Suporte completo a Modo Claro e Modo Escuro (via [data-theme], .dark e prefers-color-scheme).
+ * A identidade visual proprietária (marca final) substituirá as tonalidades de acento,
+ * preservando 100% dos nomes semânticos aqui definidos.
+ */
+
+:root {
+  /* =========================================================================
+     1. MODO CLARO (LIGHT MODE) - Padrão do Sistema
+     ========================================================================= */
+
+  /* Superfícies & Camadas (Hierarquia Perceptual) */
+  --surface-canvas: oklch(0.985 0.004 250);       /* Fundo geral da aplicação */
+  --surface-subtle: oklch(0.965 0.006 250);       /* Painéis secundários, sidebars, divisores suaves */
+  --surface-card: oklch(0.995 0.002 250);         /* Cartões, blocos e módulos operacionais */
+  --surface-overlay: oklch(1.000 0.000 0);        /* Modais, drawers e popovers flutuantes */
+  --surface-inset: oklch(0.952 0.008 250);        /* Inputs, campos rebaixados e zebra tables */
+
+  /* Contornos e Divisões Físicas (1px structural) */
+  --border-subtle: oklch(0.920 0.008 250);        /* Divisões internas suaves de linhas */
+  --border-default: oklch(0.870 0.012 250);       /* Contornos de cartões, campos e tabelas */
+  --border-strong: oklch(0.720 0.016 250);        /* Foco e separadores principais */
+
+  /* Tipografia & Legibilidade */
+  --text-primary: oklch(0.180 0.020 250);         /* Textos principais, títulos, métricas */
+  --text-secondary: oklch(0.420 0.018 250);       /* Rótulos, metadados e legendas de suporte */
+  --text-muted: oklch(0.580 0.014 250);           /* Placeholders, hints e timestamps */
+  --text-inverse: oklch(0.985 0.004 250);         /* Texto de alto contraste sobre superfícies escuras */
+
+  /* Acentos Neutros (Transição pré-identidade de marca) */
+  --accent-surface: oklch(0.200 0.025 250);       /* Botões primários em alto contraste */
+  --accent-surface-hover: oklch(0.280 0.030 250); /* Hover do botão primário */
+  --accent-text: oklch(0.985 0.004 250);          /* Texto do botão primário */
+  --accent-subtle: oklch(0.920 0.015 250);        /* Badges e destaques neutros suaves */
+
+  /* Semântica Neutra do Sistema (Contraste estrito WCAG AAA) */
+  --status-active-surface: oklch(0.940 0.040 145);
+  --status-active-text: oklch(0.320 0.080 145);
+  --status-active-border: oklch(0.850 0.060 145);
+
+  --status-pending-surface: oklch(0.950 0.040 85);
+  --status-pending-text: oklch(0.380 0.080 85);
+  --status-pending-border: oklch(0.880 0.060 85);
+
+  --status-danger-surface: oklch(0.940 0.040 25);
+  --status-danger-text: oklch(0.380 0.120 25);
+  --status-danger-border: oklch(0.860 0.070 25);
+
+  --status-info-surface: oklch(0.940 0.030 250);
+  --status-info-text: oklch(0.350 0.070 250);
+  --status-info-border: oklch(0.860 0.050 250);
+
+  /* Sombras Físicas (Sem borrões artificiais de IA) */
+  --shadow-sm: 0 1px 2px oklch(0.20 0.02 250 / 0.05);
+  --shadow-md: 0 3px 6px oklch(0.20 0.02 250 / 0.07), 0 1px 2px oklch(0.20 0.02 250 / 0.04);
+  --shadow-lg: 0 8px 16px oklch(0.20 0.02 250 / 0.09), 0 2px 4px oklch(0.20 0.02 250 / 0.05);
+
+  /* =========================================================================
+     2. RETROCOMPATIBILIDADE COM A ESPECIFICAÇÃO F1 (R-12)
+     ========================================================================= */
+  --color-surface-base: var(--surface-canvas);
+  --color-surface: var(--surface-card);
+  --color-surface-elevated: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+
+  --color-primary: var(--accent-surface);
+  --color-primary-hover: var(--accent-surface-hover);
+  --color-primary-contrast: var(--accent-text);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-default);
+
+  --color-feedback-success: var(--status-active-text);
+  --color-feedback-warning: var(--status-pending-text);
+  --color-feedback-error: var(--status-danger-text);
+  --color-feedback-info: var(--status-info-text);
+
+  /* =========================================================================
+     3. TIPOGRAFIA & AJUSTES ÓPTICOS (Impeccable Typography Scale)
+     ========================================================================= */
+  --font-sans: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --line-height-body: 1.45;
+  --line-height-heading: 1.20;
+
+  /* Escala Modular 1.25 (Major Third) para App & Dashboard UIs */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1.0rem;   /* 16px */
+  --text-md: 1.25rem;    /* 20px */
+  --text-lg: 1.5625rem;  /* 25px */
+  --text-xl: 1.953rem;   /* 31px */
+
+  /* =========================================================================
+     4. ESCALA ESPACIAL (Base 4pt Rhythm & Semantic Spacing)
+     ========================================================================= */
+  --space-3xs: 0.125rem; /* 2px */
+  --space-2xs: 0.25rem;  /* 4px */
+  --space-xs:  0.5rem;   /* 8px */
+  --space-sm:  0.75rem;  /* 12px */
+  --space-md:  1.0rem;   /* 16px */
+  --space-lg:  1.5rem;   /* 24px */
+  --space-xl:  2.0rem;   /* 32px */
+  --space-2xl: 3.0rem;   /* 48px */
+  --space-3xl: 4.0rem;   /* 64px */
+
+  /* Retrocompatibilidade com --space-N */
+  --space-1: var(--space-2xs);
+  --space-2: var(--space-xs);
+  --space-3: var(--space-sm);
+  --space-4: var(--space-md);
+  --space-6: var(--space-lg);
+  --space-8: var(--space-xl);
+  --space-12: var(--space-2xl);
+
+  /* Raios de Borda Físicos */
+  --radius-xs: 0.1875rem; /* 3px */
+  --radius-sm: 0.3125rem; /* 5px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+}
+
+/* =========================================================================
+   5. MODO ESCURO (DARK MODE) - NOC, Monitoramento e Operações Noturnas
+   ========================================================================= */
+[data-theme='dark'],
+.dark {
+  /* Superfícies & Camadas */
+  --surface-canvas: oklch(0.140 0.012 250);       /* Fundo principal profundo */
+  --surface-subtle: oklch(0.170 0.014 250);       /* Sidebars e áreas de navegação */
+  --surface-card: oklch(0.200 0.016 250);         /* Cartões e módulos operacionais */
+  --surface-overlay: oklch(0.230 0.018 250);      /* Modais e menus flutuantes */
+  --surface-inset: oklch(0.120 0.010 250);        /* Inputs rebaixados e tabelas */
+
+  /* Linhas Divisórias e Contornos */
+  --border-subtle: oklch(0.240 0.014 250);        /* Divisões quase imperceptíveis */
+  --border-default: oklch(0.280 0.018 250);       /* Contornos estruturais de cartões */
+  --border-strong: oklch(0.380 0.022 250);        /* Foco e separadores principais */
+
+  /* Tipografia & Legibilidade (Acréscimo de 0.07 no leading para evitar fadiga) */
+  --text-primary: oklch(0.930 0.008 250);         /* Textos e métricas chave */
+  --text-secondary: oklch(0.720 0.012 250);       /* Rótulos e metadados */
+  --text-muted: oklch(0.500 0.010 250);           /* Placeholders e legendas auxiliares */
+  --text-inverse: oklch(0.140 0.012 250);         /* Texto sobre acentos claros */
+  --line-height-body: 1.52;
+
+  /* Acentos Neutros */
+  --accent-surface: oklch(0.920 0.008 250);       /* Botões primários em alto contraste */
+  --accent-surface-hover: oklch(0.980 0.004 250);
+  --accent-text: oklch(0.140 0.012 250);
+  --accent-subtle: oklch(0.260 0.020 250);        /* Badges de destaque neutro */
+
+  /* Semântica no Escuro (Chroma controlado para evitar vibração cromática) */
+  --status-active-surface: oklch(0.220 0.040 145);
+  --status-active-text: oklch(0.820 0.070 145);
+  --status-active-border: oklch(0.320 0.050 145);
+
+  --status-pending-surface: oklch(0.230 0.040 85);
+  --status-pending-text: oklch(0.820 0.080 85);
+  --status-pending-border: oklch(0.340 0.050 85);
+
+  --status-danger-surface: oklch(0.230 0.050 25);
+  --status-danger-text: oklch(0.840 0.090 25);
+  --status-danger-border: oklch(0.360 0.060 25);
+
+  --status-info-surface: oklch(0.220 0.030 250);
+  --status-info-text: oklch(0.820 0.060 250);
+  --status-info-border: oklch(0.320 0.040 250);
+
+  /* Sombras de Oclusão no Escuro */
+  --shadow-sm: 0 1px 2px oklch(0.08 0.01 250 / 0.40);
+  --shadow-md: 0 3px 6px oklch(0.08 0.01 250 / 0.50), 0 1px 2px oklch(0.08 0.01 250 / 0.30);
+  --shadow-lg: 0 12px 24px oklch(0.05 0.01 250 / 0.60), 0 2px 6px oklch(0.08 0.01 250 / 0.40);
+}
+
+/* =========================================================================
+   6. ATIVAÇÃO AUTOMÁTICA POR PREFERÊNCIA DO SISTEMA OPERACIONAL
+   (Aplica Dark Mode quando o sistema solicitar e não houver override light)
+   ========================================================================= */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --surface-canvas: oklch(0.140 0.012 250);
+    --surface-subtle: oklch(0.170 0.014 250);
+    --surface-card: oklch(0.200 0.016 250);
+    --surface-overlay: oklch(0.230 0.018 250);
+    --surface-inset: oklch(0.120 0.010 250);
+
+    --border-subtle: oklch(0.240 0.014 250);
+    --border-default: oklch(0.280 0.018 250);
+    --border-strong: oklch(0.380 0.022 250);
+
+    --text-primary: oklch(0.930 0.008 250);
+    --text-secondary: oklch(0.720 0.012 250);
+    --text-muted: oklch(0.500 0.010 250);
+    --text-inverse: oklch(0.140 0.012 250);
+    --line-height-body: 1.52;
+
+    --accent-surface: oklch(0.920 0.008 250);
+    --accent-surface-hover: oklch(0.980 0.004 250);
+    --accent-text: oklch(0.140 0.012 250);
+    --accent-subtle: oklch(0.260 0.020 250);
+
+    --status-active-surface: oklch(0.220 0.040 145);
+    --status-active-text: oklch(0.820 0.070 145);
+    --status-active-border: oklch(0.320 0.050 145);
+
+    --status-pending-surface: oklch(0.230 0.040 85);
+    --status-pending-text: oklch(0.820 0.080 85);
+    --status-pending-border: oklch(0.340 0.050 85);
+
+    --status-danger-surface: oklch(0.230 0.050 25);
+    --status-danger-text: oklch(0.840 0.090 25);
+    --status-danger-border: oklch(0.360 0.060 25);
+
+    --status-info-surface: oklch(0.220 0.030 250);
+    --status-info-text: oklch(0.820 0.060 250);
+    --status-info-border: oklch(0.320 0.040 250);
+
+    --shadow-sm: 0 1px 2px oklch(0.08 0.01 250 / 0.40);
+    --shadow-md: 0 3px 6px oklch(0.08 0.01 250 / 0.50), 0 1px 2px oklch(0.08 0.01 250 / 0.30);
+    --shadow-lg: 0 12px 24px oklch(0.05 0.01 250 / 0.60), 0 2px 6px oklch(0.08 0.01 250 / 0.40);
+  }
+}

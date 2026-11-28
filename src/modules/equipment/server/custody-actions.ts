@@ -1,0 +1,69 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { authenticateRequest } from '@/server/authenticate';
+import type { CustodyActionState } from '@/app/painel/distribuicao/types';
+import {
+  dispatchHardwareFromGestor,
+  confirmHardwareReceipt,
+  returnHardwareToGestor,
+} from './equipment-custody-service';
+
+export type { CustodyActionState };
+
+function parseSerials(raw: FormDataEntryValue | null): string[] {
+  return typeof raw === 'string' ? raw.split(',').map((serial) => serial.trim()).filter(Boolean) : [];
+}
+
+export async function dispatchToIntegratorAction(
+  _prevState: CustodyActionState,
+  formData: FormData,
+): Promise<CustodyActionState> {
+  try {
+    const session = await authenticateRequest();
+    const integratorOrgId = formData.get('integratorOrgId') as string;
+    const serialNumbers = parseSerials(formData.get('serialNumbers'));
+    const requestId = (formData.get('requestId') as string)?.trim() || undefined;
+    if (!integratorOrgId) return { ok: false, message: 'Selecione um integrador da sua equipe regional.' };
+    if (serialNumbers.length === 0) return { ok: false, message: 'Nenhum equipamento selecionado.' };
+    await dispatchHardwareFromGestor(session, { serialNumbers, integratorOrgId, requestId });
+    revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/equipamentos');
+    return { ok: true, message: `${serialNumbers.length} totem(s) despachado(s) em trânsito.` };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao despachar.' };
+  }
+}
+
+export async function confirmReceiptAction(
+  _prevState: CustodyActionState,
+  formData: FormData,
+): Promise<CustodyActionState> {
+  try {
+    const session = await authenticateRequest();
+    const stage = (formData.get('stage') as 'GESTOR' | 'INTEGRADOR') || 'GESTOR';
+    const serialNumbers = parseSerials(formData.get('serialNumbers'));
+    if (serialNumbers.length === 0) return { ok: false, message: 'Nenhum equipamento informado.' };
+    const receiptResult = await confirmHardwareReceipt(session, serialNumbers, stage);
+    revalidatePath('/painel/distribuicao');
+    return { ok: true, message: `Recebimento de ${receiptResult.count} equipamento(s) confirmado.` };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Erro no recebimento.' };
+  }
+}
+
+export async function returnEquipmentAction(
+  _prevState: CustodyActionState,
+  formData: FormData,
+): Promise<CustodyActionState> {
+  try {
+    const session = await authenticateRequest();
+    const serialNumber = (formData.get('serialNumber') as string)?.trim();
+    if (!serialNumber) return { ok: false, message: 'Número de série não informado.' };
+    await returnHardwareToGestor(session, serialNumber);
+    revalidatePath('/painel/distribuicao');
+    return { ok: true, message: `Equipamento ${serialNumber} recolhido para o estoque.` };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Erro na devolução.' };
+  }
+}

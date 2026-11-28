@@ -1,0 +1,84 @@
+'use client';
+
+import type { LeadRowProps } from './lead-types';
+import { LeadPartnerStatusForm, LeadSupportAssignForm } from './lead-action-forms';
+import { LeadGestorDelegateForm } from './lead-gestor-delegate-form';
+import { LeadAssignmentBadges } from './lead-assignment-badges';
+
+export function LeadRow(props: LeadRowProps) {
+  const {
+    lead, partners, isSupport, isGestor, currentOrgId,
+    assignFormAction, isAssignPending,
+    delegateFormAction, isDelegatePending,
+    statusFormAction, isStatusPending,
+    onOpenConvertModal,
+  } = props;
+
+  const isDirectlyWithGestor = isGestor && lead.assignedOrgId === currentOrgId;
+  const assignedPartner = partners.find((partner) => partner.id === lead.assignedOrgId);
+  const partnerName =
+    assignedPartner?.name ?? (isDirectlyWithGestor ? 'Sua Operação Direta' : lead.assignedOrgId ? 'Parceiro Vinculado' : 'Não atribuído');
+
+  const statusForm = (
+    <LeadPartnerStatusForm
+      lead={lead}
+      statusFormAction={statusFormAction}
+      isStatusPending={isStatusPending}
+      onOpenConvertModal={onOpenConvertModal}
+    />
+  );
+
+  return (
+    <tr className="hover:bg-[var(--surface-card)]/50 transition">
+      <td className="p-3 whitespace-nowrap text-xs text-[var(--text-tertiary)]">
+        {new Date(lead.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+      </td>
+      <td className="p-3 font-medium text-[var(--text-primary)]">
+        {lead.name}
+        {lead.message && (
+          <div className="mt-0.5 max-w-xs truncate text-xs text-[var(--text-secondary)]" title={lead.message}>
+            {lead.message}
+          </div>
+        )}
+      </td>
+      <td className="p-3 text-xs">
+        <div className="text-[var(--text-primary)]">{lead.email}</div>
+        <div className="text-[var(--text-secondary)]">{lead.phone}</div>
+      </td>
+      <td className="p-3 font-mono font-bold text-xs text-[var(--text-primary)]">{lead.ddd ? `(${lead.ddd})` : '—'}</td>
+      <td className="p-3 text-xs text-[var(--text-secondary)]">{lead.origin}</td>
+      <LeadAssignmentBadges
+        lead={lead}
+        isGestor={isGestor}
+        isDirectlyWithGestor={isDirectlyWithGestor}
+        assignedPartner={assignedPartner}
+        partnerName={partnerName}
+      />
+      <td className="p-3">
+        {isSupport && (
+          <LeadSupportAssignForm
+            leadId={lead.id}
+            currentOrgId={lead.assignedOrgId}
+            partners={partners}
+            assignFormAction={assignFormAction}
+            isAssignPending={isAssignPending}
+          />
+        )}
+        {isGestor && (
+          <div className="flex flex-col gap-2">
+            <LeadGestorDelegateForm
+              leadId={lead.id}
+              currentAssignedOrgId={lead.assignedOrgId}
+              currentOrgId={currentOrgId}
+              partners={partners}
+              delegateFormAction={delegateFormAction}
+              isDelegatePending={isDelegatePending}
+            />
+            {lead.status === 'ASSIGNED' && statusForm}
+          </div>
+        )}
+        {!isSupport && !isGestor && lead.status === 'ASSIGNED' && statusForm}
+      </td>
+    </tr>
+  );
+}

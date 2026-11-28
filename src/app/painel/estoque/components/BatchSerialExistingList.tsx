@@ -1,0 +1,43 @@
+'use client';
+
+type ExistingItem = {
+  readonly id: string;
+  readonly serialNumber: string;
+};
+
+type ExistingListProps = {
+  readonly inventories: readonly ExistingItem[];
+  readonly totalExpected: number;
+};
+
+export function BatchSerialExistingList({ inventories, totalExpected }: ExistingListProps) {
+  if (inventories.length === 0) {
+    return (
+      <div className="rounded border border-dashed border-[var(--border-subtle)] p-2 text-center text-xs text-[var(--text-muted)]">
+        Nenhum serial conferido anteriormente neste lote.
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between text-xs font-semibold">
+        <span className="text-[var(--text-secondary)]">Seriais já conferidos no lote:</span>
+        <span className="text-emerald-400 font-mono text-[11px]">
+          {inventories.length} de {totalExpected} conferidos
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded border border-[var(--border-subtle)] bg-[var(--surface-inset)]">
+        {inventories.map((inventory) => (
+          <span
+            key={inventory.id}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+          >
+            <span>✓</span>
+            <span>{inventory.serialNumber}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

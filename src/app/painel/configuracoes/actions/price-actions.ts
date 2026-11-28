@@ -1,0 +1,31 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { authenticateRequest } from '@/server/authenticate';
+import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
+import { createLicensePrice } from '@/modules/catalog/server/license-price-service';
+
+/**
+ * Server action de preço de licença por produto (F6).
+ * Contrato F6: falha vira `FormState` com valores preservados; sucesso limpa.
+ */
+
+export async function createLicensePriceAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    const session = await authenticateRequest();
+
+    await createLicensePrice(session, {
+      productId: String(formData.get('productId') ?? ''),
+      amount: String(formData.get('amount') ?? ''),
+      validFrom: String(formData.get('validFrom') ?? ''),
+    });
+
+    revalidatePath('/painel', 'layout');
+    return successFormState('Preço de licença cadastrado com sucesso.');
+  } catch (error) {
+    return failureFormState(error, formData);
+  }
+}

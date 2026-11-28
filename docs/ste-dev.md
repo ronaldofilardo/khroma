@@ -1,0 +1,299 @@
+# KHROMA CRM — Registro de Decisões e Escopo (STE-DEV)
+
+**Versão:** 1.0  
+**Data:** 2026-11-16  
+**Trilha:** Sistema (S) — multiusuário, multitenant, com financeiro  
+**Perfil de stack:** A (Next.js App Router + TypeScript + Prisma + PostgreSQL)
+
+---
+
+## 1. Brief
+
+KHROMA é um CRM puro de licenciamento e gestão comercial para operação de serviços de segurança e automação. O sistema é acessado em cinco níveis hierárquicos: SUPORTE (operadora da plataforma), Gestor/Master (gerente de carteira comercial), Integrador (responsável técnico), Funcionário/Coordenador (equipes delegadas) e Organização consumidora (cliente final).
+
+**Fluxo principal:** O SUPORTE licencia o Gestor, o Gestor licencia o Integrador, o Integrador habilita serviços em equipamentos da organização e vende Direitos de Uso; o vencimento gera cobrança automática no Asaas com taxa operacional de R$ 2,00 por transação do consumidor final, e o pagamento reativa o item automaticamente.
+
+**Tenancy:** Multi-tenant. Cada Organização consumidora é um tenant isolado. Gestor e Integrador também possuem organização própria (Coordenador e Funcionário são usuários da organização do Gestor/Integrador).
+
+**Primeira fatia vertical (Fase 3):** O Integrador cadastra uma Organização e ela aparece na carteira do Gestor — menor fluxo que atravessa os seis pilares e prova leitura hierárquica entre tenants.
+
+---
+
+## 2. Decisões Técnicas
+
+| Decisão | Valor | Motivo / Referência |
+|---|---|---|
+| Stack | Next.js 15 App Router + TypeScript 5.7+ (strict) + Prisma 6 + PostgreSQL 16+ | Perfil A (`agent-os/standards/tech-stack.md`) |
+| Gerenciador de pacotes | pnpm 9+ | R-11 |
+| Identificadores expostos | UUID v4 em toda entidade com rota pública | R-39 (anti-IDOR, não sequencial) |
+| Dinheiro | `Decimal(12,2)` no banco; jamais `float` | Precisão financeira |
+| Datas e timestamps | UTC no banco; conversão para `America/Sao_Paulo` na apresentação | Auditoria determinística |
+| Autenticação | Sessão no servidor (cookie `HttpOnly`/`Secure`), hash argon2id, lockout 5×/15 min, MFA na conta admin | R-41, SB-01 a SB-05 |
+| Autorização | RBAC por permissão atômica (`license:item:create`), nunca `role === 'x'` diretamente | R-09 |
+| Isolamento | RLS `AS RESTRICTIVE` por `organization_id` + policies permissivas por carteira + `executeTenantTransaction` | R-24, revisado §3.2 |
+| Auditoria | `AuditLog` append-only, com `actorId`, `action`, `entityType`, `entityId`, `before`, `after`, `timestamp` UTC | R-44 |
+| Exclusão | Soft delete (`deletedAt` nullable) e verbo `archive`; exclusão física só por rotina de anonimização | R-33 |
+| Idioma de código | Inglês (models, funções, variáveis); UI e mensagens em pt-BR | Convenção |
+| Terminologia | `UserSeat` no model; **"Direito de Uso"** em toda superfície visível (label, tooltip, coluna, relatório) | Aditivo H |
+| Decomposição dos services | Um arquivo = um papel, por sub-domínio funcional (nenhum service acima de ~410 linhas) | R-03; `legado.md` §3 (Strangler) |
+| Baseline de refatoração | Testes de caracterização por serviço antes da 1ª alteração; suíte inteira verde antes e depois de cada fatia | R-15; `legado.md` §1 |
+| Migração sem fachada | O consumidor migra na mesma fatia que move a função; nenhum barrel temporário | Decisão do Dev Solo (2026-11-22); evita código morto transitório (R-48) |
+| Kernel transversal | `src/server/audit.ts` (`recordAudit`) e `src/server/persistence-errors.ts` (`isUniqueConstraintError`) são a fonte única | R-01, R-44 |
+
+---
+
+## 3. Arquitetura e Segurança
+
+### 3.1 Módulos (fatia vertical por capacidade)
+
+```
+src/modules/
+├── hierarchy/      # SUPORTE, Gestor, Coordenador, Integrador, Funcionário, Delegação, custódia
+├── leads/          # Caixa de entrada, triagem, atribuição, conversão
+├── catalog/        # Serviços, Planos, Perfis, Medidores, Políticas de inadimplência
+├── contracts/      # Painel do Integrador: contas de consumidor, ativos (fato gerador), liga/desliga, vencimento
+├── assets/         # Organização, Unidade, Usuário/Pessoa Física, Equipamento, Compatibilidade
+├── licensing/      # Licença, Item, Escopo, Saldo, Contrato, UserSeat
+├── billing/        # Cobrança do consumidor (3 ciclos D-33), taxa R$ 2,00, fechamento (D-16), webhook Asaas, acesso (D-21)
+├── access/         # Cálculo do Acesso Efetivo (7 condições)
+├── distribution/   # Apuração e distribuição (Sprint I): base = licenças quitadas, lotes por produto, extrato do Gestor
+├── service-desk/   # Ticket/Atendimento, Substituição de Integrador, transferência de carteira
+├── audit/          # AuditLog, relatórios de conformidade e segurança
+└── signals/        # OperationalSignal (schema preparado, endpoint futuro)
+```
+
+**Serviços por sub-domínio (decomposição de 2026-11-22, R-03):** os três arquivos monolíticos foram partida por sub-domínio funcional, sem fachada. Consumidores apontam direto para o sub-domínio.
+
+```
+src/modules/catalog/server/            src/modules/billing/server/
+├── catalog-read.ts            (47)   ├── access-state.ts           (146)
+├── product-service.ts        (118)   ├── amount.ts                   (8)
+├── product-full-service.ts   (365)   ├── asaas-webhook-service.ts  (200)
+├── company-service.ts        (410)   ├── billing-panel.ts           (50)
+├── product-link-service.ts   (132)   ├── closing-report-service.ts (220)
+├── license-price-service.ts   (78)   ├── consumer-charge-service.ts(404)
+├── participation-service.ts  (236)   ├── faturable.ts               (85)
+└── delinquency-policy-service.ts (85) ├── integrator-scope.ts       (12)
+                                       └── support-billing.ts        (42)
+
+src/app/painel/configuracoes/actions/  src/server/ (kernel)
+├── product-actions.ts        (118)   ├── audit.ts          (recordAudit canônico)
+├── company-actions.ts        (136)   └── persistence-errors.ts (P2002 → conflito)
+├── participation-actions.ts  (86)
+├── policy-actions.ts         (30)
+├── link-actions.ts           (54)
+├── price-actions.ts          (31)
+└── form-fields.ts            (11)
+```
+
+`catalog-service.ts`, `billing-service.ts` e `configuracoes/actions.ts` foram **removidos**; nenhum import antigo permanece.
+
+### 3.2 RLS e visibilidade hierárquica
+
+A visibilidade opera em **dois eixos**: tenant (`organization_id`) e carteira (`managerId`, `integratorId`, `actor_org_id`). Cada eixo tem sua própria política permissiva, e a ausência de contexto nega tudo.
+
+**Contexto de sessão** — três variáveis, todas com escopo de transação via `set_config(nome, valor, true)`. Escopo de sessão (`SET`) é proibido: um pooler em modo transaction troca a conexão entre transações e vazaria contexto para outro cliente.
+
+| Variável | Conteúdo |
+|---|---|
+| `app.current_organization_id` | UUID da organização do ator (vazio em `AUTH`) |
+| `app.current_actor_id` | UUID do usuário autenticado (vazio em `AUTH`) |
+| `app.current_scope` | `SUPORTE` \| `GESTOR` \| `INTEGRADOR` \| `CONSUMIDOR` \| `AUTH` |
+
+Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem isso, contexto vazio levantaria erro de cast e abortaria a query; com `NULLIF`, a comparação resulta `NULL`, que é falsa — negação silenciosa em vez de falha de servidor.
+
+**Caminhos de acesso (políticas permissivas):**
+
+1. **Tenant** — `organization_id = app.current_organization_id`. Vale para leitura e escrita. Inclui `consumer_accounts` e `contract_items` (painel do Integrador: cada integrador enxerga só as suas contas — Sprints C/D).
+2. **Carteira do Gestor** — `manager_id = app.current_actor_id` com `app.current_scope = 'GESTOR'`.
+3. **Carteira do Integrador** — `integrator_id = app.current_actor_id` com `app.current_scope = 'INTEGRADOR'`.
+4. **Global SUPORTE** — `app.current_scope = 'SUPORTE'`, incluindo carteira em custódia.
+5. **Catálogo do SUPORTE** — tabelas de configuração globais (`products`, `responsible_companies`, `product_company_links`, `license_prices`, `product_participations`, `delinquency_policies`): escrita somente em `SUPORTE`; `products` tem `SELECT` para parceiros autenticados (`config:read`, Sprint B §6.1) e `license_prices` tem `SELECT` adicional para `INTEGRADOR` (o integrador paga esse valor ao SUPORTE e apura o faturamento do seu painel — Sprints C/D). As demais não são lidas por parceiros.
+6. **SYSTEM** — `app.current_scope = 'SYSTEM'` (sem sessão, `executeSystemTransaction`): webhook Asaas e rotinas preguiçosas de bloqueio/liberação de acesso (Sprint F). Alcança `charges`, `charge_items`, `closing_reports`, `closing_report_lines`, `asaas_events`, `operational_fee_entries`, `access_blocks` (políticas `*_system_all`) e leitura de `delinquency_policies` (prazo do bloqueio). O ator é o SISTEMA: `AuditLog.actorId` nulo. `distribution_runs` e `distribution_lines` têm as mesmas políticas `*_system_all` por simetria com as demais tabelas de negócio, mas hoje a apuração é sempre disparada pelo SUPORTE.
+7. **Extrato do Gestor (ator de distribuição)** — `actor_org_id = app.current_organization_id` em `distribution_lines`, com `SELECT` nos `distribution_runs` que contêm alguma linha própria (subconsulta `EXISTS`). É o único caminho de leitura do parceiro nessas tabelas: o Gestor vê só as parcelas da sua carteira regional; o SUPORTE tem `ALL` pela via global e o integrador nenhuma política (não é ator de distribuição, §6.7 do escopo).
+
+**Escopo `AUTH`** — caminho estreito usado por login, logout e validação de sessão, quando ainda não existe ator. Alcança somente:
+
+| Tabela | Operação permitida |
+|---|---|
+| `users` | `SELECT` (leitura de credencial e de papel) |
+| `sessions` | `ALL` (emissão, validação por token, revogação) |
+| `login_attempts` | `ALL` (registro da tentativa) |
+
+`users` é `SELECT`-only em `AUTH`: papel e organização nunca são gravados nesse escopo. Fora dele, o titular também só lê o próprio registro — `users_self_read` é `SELECT`-only, para que ninguém altere o próprio `role` ou `organizationId`.
+
+**Tabelas append-only.** `audit_logs` e `consent_records` têm apenas políticas de `INSERT` e `SELECT`, mais `REVOKE UPDATE, DELETE ... FROM PUBLIC` na migration. Em qualquer escopo, alteração afeta zero linhas.
+
+**Desvio documentado:** `// ste-exception R-24` — o padrão canônico da STE-DEV assume um único caminho de acesso por tabela; este sistema possui sete caminhos de negócio mais um caminho de autenticação, por design.
+
+**Denormalização deliberada:** `integratorId` e `managerId` nas tabelas de carteira (`Organization`, `Contract`, `License`, `Charge`, `Ticket`) para evitar subconsulta por linha e manter performance em listagens.
+
+### 3.3 Custódia de carteira
+
+Gestor possui ciclo de vida: `ACTIVE`, `SUSPENDED`, `DEPARTED`, `IN_CUSTODY`. Ao marcar `DEPARTED`, a carteira inteira entra em custódia do SUPORTE — sem recadastrar organização, Integrador, contrato, licença, histórico financeiro ou atendimento. A transferência para novo Gestor é evento separado, com aprovação e `AuditLog` (`before`/`after`).
+
+### 3.4 Segurança de aplicação (checklist SB)
+
+| Item | Status | Evidência / Implementação |
+|---|:-:|---|
+| SB-01 MFA admin | ⏳ | Campo `mfaSecretEncrypted`/`mfaEnabled` no schema; enrollment e verificação entram na F2. SUPORTE nasce com `mfaEnabled = false` e deve habilitar no primeiro acesso |
+| SB-02 Lockout | ✅ | 5 tentativas em 15 minutos (`MAX_FAILED_ATTEMPTS`/`LOCKOUT_WINDOW_MS`), domínio puro testado; histórico em `LoginAttempt` |
+| SB-03 Hash de senha | ✅ | argon2id (memoryCost 19456, timeCost 2, parallelism 1) via `@node-rs/argon2` |
+| SB-04 Sessão segura | ✅ | Cookie `HttpOnly`/`Secure`/`SameSite=Strict`, TTL 30 min, token opaco de 32 bytes com apenas o SHA-256 no banco |
+| SB-05 Logout revoga | ✅ | `revokeSessionByTokenHash` grava `revokedAt` no servidor antes de limpar o cookie |
+| SB-06 RLS multitenant | ✅ | Políticas em §3.2, com `ENABLE` e `FORCE ROW LEVEL SECURITY` |
+| SB-13 CORS | ✅ | Allowlist via `CORS_ALLOWED_ORIGINS`; middleware rejeita escrita com `Origin` não listada |
+| SB-12 Anti-XSS | ⏳ | Sanitização de exportação (prefixo em fórmulas) entra na F6, junto com os relatórios |
+| SB-14 Rate limit | ⚠️ | Janela deslizante em memória (Map): `login` e `sensitive` 10/min, `global` 100/min. Válido para dev e single-instance; migração para Redis/Upstash KV planejada para ambiente serverless multi-instância antes de Prod (R-40, SB-14) |
+| SB-18 Backup | ⏳ | Restore testado antes do primeiro deploy em produção (F7) |
+| SB-19 Audit trail | ✅ | `AuditLog` append-only, com `correlationId`, `before`/`after` e `UPDATE`/`DELETE` revogados |
+| SB-22 Segredos | ✅ | `.env.example` só com nomes; nenhum literal no código; cofre a definir |
+| SB-23 Ambientes | ⏳ | Dev (local), Staging (preview), Prod — a validar |
+| SB-24 SCA | ✅ | `pnpm audit --audit-level=high` (`audit:security`), exigido no CI |
+
+### 3.5 Auditoria de scripts e dívida aceita (`script_audit`)
+
+Registro R-45. Cada dívida abaixo é conhecida, tem fase de quitação e não é silenciosa.
+
+| # | Dívida | Origem | Quitação |
+|---|---|---|---|
+| A1 | MFA do SUPORTE não implementado (schema pronto) | F1 | F2 |
+| A2 | Sanitização de exportação (CSV/XLSX) não implementada | F1 | F6 |
+| A3 | Identidade visual provisória | Decisão D1 | Quando a marca for entregue |
+| A4 | Sem `prisma/seed.ts` em execução automatizada | F1 | F7 (seed em pipeline de provisionamento) |
+| A5 | Textos legais são rascunho | F1 | Revisão jurídica antes de produção |
+| A6 | Rate limiter em memória (Map) em serverless — migração para Redis/Upstash KV | F1 | F7 (pré-produção serverless, R-40/SB-14) |
+
+### 3.6 Rollback (R-26)
+
+**Migration:** toda migration da F1 é aditiva (cria tabelas, enums e políticas). O rollback seguro é `prisma migrate resolve --rolled-back` seguido de restore do snapshot anterior; nenhuma migration existente é editada depois de aplicada.
+
+**Deploy de aplicação:** imagem anterior mantida pronta; voltar é trocar a referência e reiniciar o processo. Alvo: **menos de 5 minutos** entre a decisão e o tráfego na versão anterior.
+
+**Dado:** nenhuma operação de negócio usa `DELETE` físico. `archive` (soft delete) é reversível por natureza; anonimização é irreversível e exige aprovação explícita.
+
+**Critério de ensaio:** o rollback é cronometrado em ambiente de ensaio antes do primeiro deploy em produção (F7).
+
+**Refatoração de código (2026-11-22):** o projeto **não** é um repositório Git, então não há commit atômico por fatia. Decisão do Dev Solo: a suíte de caracterização (351 testes) é a proteção de regressão — cada fatia só é aceita com a suíte 100% verde antes e depois, mais `tsc --noEmit`, `eslint` e `next build`. Para a próxima rodada, inicializar Git antes de novas refatorações.
+
+---
+
+## 4. Conformidade (checklist CF)
+
+| Item | Status | Evidência / Declaração |
+|---|:-:|---|
+| CF-05 Finalidade | ✅ | Cada campo em `docs/glossario.md` com finalidade e base legal declaradas |
+| CF-06 Retenção | ✅ | Prazo por dado no glossário; retenção fiscal de 5 anos para cobrança |
+| CF-07 Direitos do titular | ⏳ | Acesso e exclusão via fluxo autenticado com RBAC e rate limit — Fase 6 |
+| CF-08 Identificação | ⏳ | Rodapé com razão social, CNPJ, endereço e contato — pendente dados do controlador |
+| CF-09 Incidente | ⏳ | Runbook de comunicação à ANPD em até 3 dias úteis — a documentar antes de Prod |
+| CF-11 Operadores | ⏳ | Asaas, provedor de e-mail (a definir), hospedagem Vercel — contratos a anexar |
+| CF-12 Encarregado | ⏳ | Nome e canal a declarar |
+| CF-13 a CF-16 Cobrança | ✅ | Webhook com verificação bidirecional, idempotência, reativação automática |
+| CF-18 Depoimentos | N/A | Não há depoimentos de clientes no CRM |
+| CF-20 Licenças | ✅ | Todas as dependências FOSS com licença MIT/Apache-2.0; inventário em `package.json` |
+
+---
+
+## 5. Escopo de Regras
+
+Esta seção registra regras SHOULD que o projeto **não** aplica, com justificativa. Regras MUST violadas exigem `// ste-exception R-XX` no código.
+
+| ID | Regra | Aplicável? | Justificativa |
+|---|---|:-:|---|
+| R-24 | RLS `AS RESTRICTIVE` + `executeTenantTransaction` | ⚠️ com desvio | Sete caminhos de acesso (tenant, carteira Gestor, carteira Integrador, global SUPORTE, catálogo do SUPORTE, SYSTEM/webhook, extrato do Gestor na distribuição). Desvio documentado em §3.2 |
+| R-37 | Versionamento de API | ❌ | Cliente único (CRM próprio); sem múltiplos consumidores externos. Se vier integração futura, versionar então |
+| R-47 | Controle de race conditions | ✅ parcial | Optimistic lock (`version`) em `Contract`, `License`; pessimistic lock (`FOR UPDATE`) em `LicenseItem.quantity` ao atribuir `UserSeat` |
+| `legado.md` §5 | Fatias de refatoração com no máximo 3 arquivos | ⚠️ com desvio | Mover a função exigiu migrar o consumidor e o teste na mesma fatia (4–5 arquivos). Mantido 1 sub-domínio por iteração, com suíte 100% verde antes e depois de cada uma |
+
+---
+
+## 6. Fora do Escopo (Aditivo A.2 — Zero Imagem)
+
+Fica expressamente vedada e excluída qualquer funcionalidade voltada à captura, transmissão, processamento, exibição, streaming, gravação ou armazenamento de imagens — estáticas (fotos, capturas de LPR/biometria facial) ou dinâmicas (vídeos de vigilância, videoporteiros, circuitos fechados).
+
+O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos (`ONLINE`, `OFFLINE`, `ERROR`, `ACCESS_GRANTED`). Sinais operacionais são recebidos via integração com sistema externo dedicado (feature futura, não bloqueia implementação).
+
+**Validação de borda:** `OperationalSignal.payload` rejeita qualquer campo `url`, `frame`, `thumbnail`, `imageData` ou `videoData` — teste de contrato obrigatório.
+
+---
+
+## 7. Features Futuras (não bloqueantes)
+
+- Chaves/credenciais técnicas (#12)
+- Módulo de distribuição do flag `isDistributor`
+- Transferência financeira efetiva de repasse a parceiros (cálculo e registro implementados)
+- Endpoint `/api/signals` de ingestão de sinais operacionais
+- Endpoint de ingestão de leads da landing page
+- Recriar `recordAcceptance` (registro de aceite de documento, LGPD) quando houver tela de consentimento — removido por zero uso em 2026-11-22
+- Reavaliar `enqueueOutboxEvent` (outbox) e `prune` (rate limit) — removidos por zero uso em 2026-11-22
+
+---
+
+## 8. Pendências Pré-Produção
+
+1. **Modelo de assinatura no Asaas:** recorrência automática vs. cobrança manual por ciclo (pré-condição de F4/F5).
+2. **Identidade visual:** logotipo, paleta e tipografia KHROMA (tokens provisórios na F1, troca posterior sem redesign).
+3. **Dados do controlador:** razão social, CNPJ, endereço, encarregado/canal (CF-08, CF-12).
+4. **Contratos de operadores:** Asaas, e-mail, hospedagem (CF-11).
+5. **Runbook de incidente:** comunicação à ANPD (CF-09).
+6. **Subconta recebedora no Asaas:** habilitação de split de R$ 2,00 para conta SUPORTE (pendência de infraestrutura, não de código).
+7. **Allowlist de CORS (R-42, SB-13):** declarar as origens permitidas — é o único aviso restante do `scripts/verificar.sh`.
+8. **Revisão do expurgo R-48 (2026-11-22):** `recordAcceptance`, `enqueueOutboxEvent`, `prune`, `newCorrelationId`, `cookieName` e `prismaForMaintenance` foram apagados por zero uso (produção **e** testes). Confirmar com o Dev Solo antes de qualquer feature que os reintroduza.
+9. **Suítes de caracterização grandes:** `catalog-services` (≈1 400 l) e `billing-services` (≈1 170 l) candidatas a divisão por sub-domínio (`legado.md` §6.4); 9 avisos `max-lines-per-function` em componentes de UI.
+10. **Git:** inicializar repositório para permitir commit atômico e rollback por fatia nas próximas refatorações (ver §3.6).
+11. **Rate Limiting Distribuído (R-40, SB-14):** provisionar Upstash Redis / Vercel KV para substituir o rate limiter in-memory antes do tráfego multi-instância em produção.
+
+---
+
+## 9. Matriz de Cadastro (quem cadastra quem)
+
+| Entidade criada | SUPORTE | Gestor | Coordenador | Integrador | Funcionário |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Gestor (Master) | ✅ exclusivo | — | — | — | — |
+| Coordenador | ✅ | ✅ | — | — | — |
+| Integrador | ✅ | ✅ | — | — | — |
+| Funcionário | ✅ | — | — | ✅ | — |
+| Organização consumidora | ✅ | — | — | ✅ | ✅ (se delegado) |
+| Perfil / Permissão / Catálogo | ✅ exclusivo | — | — | — | — |
+| Regra de repasse | ✅ exclusivo | — | — | — | — |
+| Parâmetros de inadimplência | ✅ exclusivo | — | — | — | — |
+| Distribuição de lead | ✅ exclusivo | — | — | — | — |
+
+---
+
+## 10. Taxa Operacional (consolidação final)
+
+**Unidade de incidência:** transação de pagamento do consumidor final liquidada pelo Asaas.
+
+| Cenário | Cobrança no Asaas | Pagador | Taxa |
+|---|:-:|:-:|:-:|
+| `paymentFlow: DIRETO` — consumidor paga boleto/PIX/cartão gerado pelo CRM | Sim | Consumidor final | **R$ 2,00** |
+| `paymentFlow: VIA_INTEGRADOR` — integrador cobra por meios próprios | Sim (B2B) | Integrador | **R$ 0,00** |
+| B2B — Gestor↔Integrador, licenciamento para revenda | Sim | Integrador | **R$ 0,00** |
+
+Valor fixo e imutável: R$ 299,00 ou R$ 1.234,00, a taxa é R$ 2,00. Não é percentual, não varia por meio de pagamento, não entra na base de repasse (D.3/D.5).
+
+**Reemissão:** nova cobrança gera nova taxa; cancelamento antes do pagamento estorna via `OperationalFeeEntry` compensatório (registro append-only, nunca `DELETE` nem mutação de `operationalFee`).
+
+**Split Asaas:** configurado apenas no fluxo `DIRETO`; no `VIA_INTEGRADOR` a taxa é zero por definição.
+
+---
+
+## 11. Ordem de Implementação
+
+| Fase | Status | Entrega |
+|---|:-:|---|
+| F1 Fundação | ✅ | Scaffold, tokens, Prisma singleton, `executeTenantTransaction`, `assertAuthorized`, envelope, logger, auth, CORS, páginas legais |
+| F2 Identidade e hierarquia | ✅ | SUPORTE, Gestor, Coordenador, Integrador, Funcionário, Delegação, custódia |
+| F2b Leads | ⏳ | `Lead`, triagem, atribuição, conversão |
+| F3 Ativos e serviços | ⏳ | Organização, Unidade, Usuário, Equipamento, Serviço, Habilitação, `OperationalSignal` |
+| F4 Licenciamento e acesso | ⏳ | Licença, Item, Escopo, Medidor, Pagador, Saldo, `UserSeat`, 7 condições |
+| F5 Comercial | ⏳ | Asaas, `Charge`, webhook, inadimplência, repasse |
+| F6 Operação | ⏳ | Ticket, Substituição, transferência, relatórios |
+| F7 Entrega | ⏳ | DoD, backup, `script_audit`, rollback |
+
+---
+
+**Última atualização:** 2026-11-16  
+**Próxima revisão:** ao concluir F1 (fundação)

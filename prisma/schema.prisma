@@ -1,0 +1,1078 @@
+// Gera os modelos Prisma. Migrations usam DIRECT_URL (R-40).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Identidade: organização é a unidade de tenant (R-24).
+// ---------------------------------------------------------------------------
+
+enum OrganizationKind {
+  OPERADORA // SUPORTE
+  PARCEIRA // Gestor e Integrador
+  CONSUMIDORA // cliente final
+
+  @@map("organization_kind")
+}
+
+enum PaymentFlow {
+  DIRETO
+  VIA_INTEGRADOR
+
+  @@map("payment_flow")
+}
+
+model Organization {
+  id                String           @id @default(uuid()) @db.Uuid
+  name              String           @map("name") @db.VarChar(160)
+  kind              OrganizationKind @map("kind")
+  documentEncrypted String?          @map("document_encrypted")
+  documentHash      String?          @unique @map("document_hash")
+  isDistributor     Boolean          @default(false) @map("is_distributor")
+  commissionPercent Decimal          @default(0) @map("commission_percent") @db.Decimal(5, 2)
+  paymentFlow       PaymentFlow?     @map("payment_flow")
+  usesAsaas         Boolean          @default(true) @map("uses_asaas")
+  managerId         String?          @map("manager_id") @db.Uuid
+  inCustody         Boolean          @default(false) @map("in_custody")
+  cep               String?          @map("cep") @db.VarChar(12)
+  street            String?          @map("street") @db.VarChar(255)
+  addressNumber     String?          @map("address_number") @db.VarChar(40)
+  phone             String?          @map("phone") @db.VarChar(40)
+  registrationStatus String?       @map("registration_status") @db.VarChar(80)
+  registrationStatusDate String?   @map("registration_status_date") @db.VarChar(30)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(3)
+
+  manager           Organization?    @relation("ManagerToIntegrators", fields: [managerId], references: [id], onDelete: SetNull)
+  integrators       Organization[]   @relation("ManagerToIntegrators")
+  users             User[]
+  equipmentInventories EquipmentInventory[] @relation("OrgEquipmentInventories")
+  distributorEquipmentInventories EquipmentInventory[] @relation("DistributorEquipmentInventories")
+  requesterEquipmentRequests EquipmentRequest[] @relation("RequesterEquipmentRequests")
+  targetEquipmentRequests    EquipmentRequest[] @relation("TargetEquipmentRequests")
+
+  @@index([kind])
+  @@index([managerId])
+  @@index([deletedAt])
+  @@unique([kind, name])
+  @@map("organizations")
+}
+
+enum UserRole {
+  SUPORTE
+  ESTOQUISTA
+  GESTOR
+  COORDENADOR
+  INTEGRADOR
+  FUNCIONARIO
+
+  @@map("user_role")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DEPARTED
+  IN_CUSTODY
+
+  @@map("user_status")
+}
+
+model User {
+  id               String     @id @default(uuid()) @db.Uuid
+  organizationId   String     @map("organization_id") @db.Uuid
+  email            String     @unique @db.VarChar(254)
+  fullName         String     @map("full_name") @db.VarChar(160)
+  passwordHash     String     @map("password_hash")
+  role             UserRole   @map("role")
+  status           UserStatus @default(ACTIVE) @map("status")
+  mfaSecretEncrypted String?  @map("mfa_secret_encrypted")
+  mfaEnabled       Boolean    @default(false) @map("mfa_enabled")
+  lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  onboardedAt            DateTime?  @map("onboarded_at") @db.Timestamptz(3)
+  onboardingDismissedAt   DateTime?  @map("onboarding_dismissed_at") @db.Timestamptz(3)
+  onboardingCompletedSteps String[] @default([]) @map("onboarding_completed_steps")
+  failedLoginCount Int        @default(0) @map("failed_login_count")
+  lockedUntil      DateTime?  @map("locked_until") @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(3)
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sessions         Session[]
+  loginAttempts    LoginAttempt[]
+
+  @@index([organizationId])
+  @@index([role])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  tokenHash    String   @unique @map("token_hash")
+  ipAddress    String?  @map("ip_address") @db.VarChar(45)
+  userAgent    String?  @map("user_agent") @db.VarChar(512)
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model LoginAttempt {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  email      String   @map("email") @db.VarChar(254)
+  succeeded  Boolean  @map("succeeded")
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([email, createdAt])
+  @@index([ipAddress, createdAt])
+  @@map("login_attempts")
+}
+
+// ---------------------------------------------------------------------------
+// Conformidade: consentimento versionado e trilha de auditoria append-only.
+// ---------------------------------------------------------------------------
+
+model ConsentRecord {
+  id              String   @id @default(uuid()) @db.Uuid
+  subjectEmail    String   @map("subject_email") @db.VarChar(254)
+  purpose         String   @map("purpose") @db.VarChar(80)
+  documentVersion String   @map("document_version") @db.VarChar(20)
+  granted         Boolean  @map("granted")
+  ipAddress       String?  @map("ip_address") @db.VarChar(45)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([subjectEmail, purpose])
+  @@index([createdAt])
+  @@map("consent_records")
+}
+
+model AuditLog {
+  id            String   @id @default(uuid()) @db.Uuid
+  actorId       String?  @map("actor_id") @db.Uuid
+  action        String   @map("action") @db.VarChar(80)
+  entityType    String   @map("entity_type") @db.VarChar(80)
+  entityId      String?  @map("entity_id") @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
+  before        Json?    @map("before")
+  after         Json?    @map("after")
+  correlationId String   @map("correlation_id") @db.VarChar(64)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Cadastros do SUPORTE — catálogo, SPE, preço de licença, participações e
+// política de inadimplência (Sprint B, §6.1 do escopo consolidado).
+// Escopo global (não por tenant): somente o SUPORTE escreve; parceiros leem
+// o catálogo de produtos (config:read). Histórico por vigência, sem overwrite.
+// ---------------------------------------------------------------------------
+
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @map("code") @db.VarChar(40)
+  name        String   @map("name") @db.VarChar(160)
+  description String?  @map("description") @db.VarChar(500)
+  active      Boolean  @default(true) @map("active")
+  isHardware  Boolean  @default(false) @map("is_hardware")
+  hasComodato Boolean  @default(false) @map("has_comodato")
+  comodatoMonths Int?  @map("comodato_months")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  companyLinks      ProductCompanyLink[]
+  licensePrices     LicensePrice[]
+  participations    ProductParticipation[]
+  contractItems     ContractItem[]
+  hardwareServiceLinks ProductServiceLink[] @relation("HardwareToServices")
+  serviceHardwareLinks ProductServiceLink[] @relation("ServiceToHardwares")
+  equipmentInventories EquipmentInventory[]
+  equipmentBatches     EquipmentBatch[]
+  equipmentRequests    EquipmentRequest[]
+
+  @@index([deletedAt])
+  @@map("products")
+}
+
+model ResponsibleCompany {
+  id                String   @id @default(uuid()) @db.Uuid
+  name              String   @map("name") @db.VarChar(160)
+  documentEncrypted String?  @map("document_encrypted")
+  documentHash      String?  @unique @map("document_hash")
+  active            Boolean  @default(true) @map("active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  companyLinks ProductCompanyLink[]
+  equipmentBatches EquipmentBatch[]
+
+  @@index([deletedAt])
+  @@map("responsible_companies")
+}
+
+// Uma empresa responsável por produto por faixa de vigência.
+model ProductCompanyLink {
+  id        String    @id @default(uuid()) @db.Uuid
+  productId String    @map("product_id") @db.Uuid
+  companyId String    @map("company_id") @db.Uuid
+  validFrom DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo   DateTime? @map("valid_to") @db.Timestamptz(3)
+  repassAmount Decimal @default(0) @map("repass_amount") @db.Decimal(12, 2)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  product Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  company ResponsibleCompany @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([productId, validFrom])
+  @@index([companyId])
+  @@map("product_company_links")
+}
+
+enum ServiceLinkKind {
+  OBRIGATORIO
+  OPCIONAL
+
+  @@map("service_link_kind")
+}
+
+// Vínculos N:N entre Hardware Khroma e Serviços compatíveis/associados
+model ProductServiceLink {
+  id         String          @id @default(uuid()) @db.Uuid
+  hardwareId String          @map("hardware_id") @db.Uuid
+  serviceId  String          @map("service_id") @db.Uuid
+  kind       ServiceLinkKind @default(OPCIONAL) @map("kind")
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  hardware Product @relation("HardwareToServices", fields: [hardwareId], references: [id], onDelete: Cascade)
+  service  Product @relation("ServiceToHardwares", fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([hardwareId, serviceId])
+  @@index([hardwareId])
+  @@index([serviceId])
+  @@map("product_service_links")
+}
+
+// Preço de licença 1:1 por produto. Sem preço vigente, o licenciamento é recusado.
+model LicensePrice {
+  id        String    @id @default(uuid()) @db.Uuid
+  productId String    @map("product_id") @db.Uuid
+  amount    Decimal   @map("amount") @db.Decimal(12, 2)
+  validFrom DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo   DateTime? @map("valid_to") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId, validFrom])
+  @@map("license_prices")
+}
+
+enum ParticipationActor {
+  SUPORTE
+  SPE
+  GESTOR
+
+  @@map("participation_actor")
+}
+
+enum ParticipationStatus {
+  RASCUNHO
+  APROVADA
+
+  @@map("participation_status")
+}
+
+// Regra de divisão de receita por produto. Só regra APROVADA é usada.
+model ProductParticipation {
+  id          String             @id @default(uuid()) @db.Uuid
+  productId   String             @map("product_id") @db.Uuid
+  actor       ParticipationActor @map("actor")
+  role        String             @map("role") @db.VarChar(80)
+  sharePercent Decimal           @map("share_percent") @db.Decimal(5, 2)
+  shareAmount  Decimal?          @map("share_amount") @db.Decimal(12, 2)
+  status      ParticipationStatus @default(RASCUNHO) @map("status")
+  validFrom   DateTime           @map("valid_from") @db.Timestamptz(3)
+  validTo     DateTime?          @map("valid_to") @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId, status])
+  @@map("product_participations")
+}
+
+// Política de inadimplência versionada. Só SUPORTE altera; vigência por versão.
+model DelinquencyPolicy {
+  id              String    @id @default(uuid()) @db.Uuid
+  version         Int       @unique @map("version")
+  blockAfterDays  Int       @default(5) @map("block_after_days")
+  toleranceDays   Int       @default(0) @map("tolerance_days")
+  validFrom       DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo         DateTime? @map("valid_to") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  @@index([validFrom])
+  @@map("delinquency_policies")
+}
+
+// ---------------------------------------------------------------------------
+// Painel do Integrador & Consumidores Finais (Sprints C e D, §6.4 do escopo).
+// Escopo por tenant: organization_id é o integrador dono das contas. RLS
+// isola cada integrador; o SUPORTE tem leitura global de oversight.
+// ---------------------------------------------------------------------------
+
+enum ConsumerAccountKind {
+  CONDOMINIO
+  EMPRESA
+  INDUSTRIA
+  RESIDENCIA
+
+  @@map("consumer_account_kind")
+}
+
+// Conta do consumidor final (contrato do integrador). dueDay: dia do mês de
+// livre escolha do integrador para o vencimento das faturas (D-25; 1..31).
+model ConsumerAccount {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  name             String              @map("name") @db.VarChar(160)
+  kind             ConsumerAccountKind @map("kind")
+  dueDay           Int                 @map("due_day")
+  personType       String?             @map("person_type") @db.VarChar(4)
+  document         String?             @map("document") @db.VarChar(18)
+  cep              String?             @map("cep") @db.VarChar(9)
+  addressNumber    String?             @map("address_number") @db.VarChar(20)
+  phone            String?             @map("phone") @db.VarChar(20)
+  email            String?             @map("email") @db.VarChar(160)
+  responsibleName  String?             @map("responsible_name") @db.VarChar(160)
+  responsibleCpf   String?             @map("responsible_cpf") @db.VarChar(14)
+  responsibleEmail String?             @map("responsible_email") @db.VarChar(160)
+  responsiblePhone String?             @map("responsible_phone") @db.VarChar(20)
+  responsibleRole  String?             @map("responsible_role") @db.VarChar(80)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+  deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz(3)
+
+  items ContractItem[]
+  charges Charge[]
+  equipmentInventories EquipmentInventory[]
+
+  @@index([organizationId, deletedAt])
+  @@map("consumer_accounts")
+}
+
+enum AssetLicenseStatus {
+  LIGADO
+  DESLIGADO
+
+  @@map("asset_license_status")
+}
+
+// Ativo vinculado à conta (fato gerador da licença). Só item LIGADO entra no
+// faturamento que o integrador paga ao SUPORTE e é liberado para uso;
+// DESLIGADO não é cobrado nem liberado. Desligar é um clique (toggle).
+model ContractItem {
+  id                String              @id @default(uuid()) @db.Uuid
+  organizationId    String              @map("organization_id") @db.Uuid // dono (integrador), denormalizado p/ RLS
+  consumerAccountId String              @map("consumer_account_id") @db.Uuid
+  productId         String              @map("product_id") @db.Uuid
+  parentItemId      String?             @map("parent_item_id") @db.Uuid // Se preenchido, é serviço filho acoplado ao equipamento
+  description       String              @map("description") @db.VarChar(200)
+  serialNumber      String?             @map("serial_number") @db.VarChar(100)
+  status            AssetLicenseStatus  @default(DESLIGADO) @map("status")
+  enabledAt         DateTime?           @map("enabled_at") @db.Timestamptz(3)
+  disabledAt        DateTime?           @map("disabled_at") @db.Timestamptz(3)
+  latitude          Decimal?            @map("latitude") @db.Decimal(10, 8)
+  longitude         Decimal?            @map("longitude") @db.Decimal(11, 8)
+  accuracyMeters    Float?              @map("accuracy_meters")
+  installedAt       DateTime?           @map("installed_at") @db.Timestamptz(3)
+  installedBy       String?             @map("installed_by") @db.Uuid
+  addressSnapshot   String?             @map("address_snapshot") @db.VarChar(300)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  parentItem      ContractItem?   @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
+  childServices   ContractItem[]  @relation("ItemHierarchy")
+
+  @@index([parentItemId])
+  @@index([consumerAccountId])
+  @@index([organizationId])
+  @@index([deletedAt])
+  @@map("contract_items")
+}
+
+// ---------------------------------------------------------------------------
+// Motor financeiro — Sprints E e F (§6.5, §6.6, D-33, D-16).
+// Cobrança ao consumidor final (com taxa R$ 2,00 em canal Asaas), fechamento
+// mensal do integrador para o SUPORTE, eventos de webhook idempotentes e
+// liberação/bloqueio de acesso. Emissão Asaas simulada até Q-02 ser resolvida;
+// o webhook já tem forma real (segredo + idempotência por event_id).
+// ---------------------------------------------------------------------------
+
+enum ChargeChannel {
+  ASAAS // canal delegado ao Asaas: boleto com taxa de R$ 2,00 para o SUPORTE
+  OWN // canal próprio: integrador cobra por seus meios, taxa zero no CRM
+
+  @@map("charge_channel")
+}
+
+enum ChargeStatus {
+  EMITIDA
+  PAGA
+  VENCIDA
+  CANCELADA
+  ESTORNADA
+
+  @@map("charge_status")
+}
+
+enum ChargeItemType {
+  SERVICO
+  FEE
+
+  @@map("charge_item_type")
+}
+
+model Charge {
+  id                String        @id @default(uuid()) @db.Uuid
+  organizationId    String        @map("organization_id") @db.Uuid // integrador dono
+  managerId         String?       @map("manager_id") @db.Uuid // gestor denormalizado (§6.5)
+  consumerAccountId String        @map("consumer_account_id") @db.Uuid
+  period            String        @db.Char(7) // AAAA-MM
+  dueDate           DateTime      @map("due_date") @db.Timestamptz(3)
+  totalAmount       Decimal       @map("total_amount") @db.Decimal(12, 2)
+  channel           ChargeChannel @map("channel")
+  status            ChargeStatus  @default(EMITIDA) @map("status")
+  asaasChargeId     String?       @unique @map("asaas_charge_id") @db.VarChar(80)
+  paidAt            DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  items           ChargeItem[]
+  feeEntries      OperationalFeeEntry[]
+
+  // Sem unique por período no banco: o cancelamento deve liberar o período
+  // para regeneração. A aplicação garante uma cobrança ATIVA por período.
+  @@index([consumerAccountId, period])
+  @@index([organizationId, status])
+  @@map("charges")
+}
+
+model ChargeItem {
+  id             String         @id @default(uuid()) @db.Uuid
+  chargeId       String         @map("charge_id") @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  type           ChargeItemType @map("type")
+  contractItemId String?        @map("contract_item_id") @db.Uuid
+  productId      String?        @map("product_id") @db.Uuid
+  description    String         @map("description") @db.VarChar(200)
+  amount         Decimal        @map("amount") @db.Decimal(12, 2)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  charge Charge @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+
+  @@index([chargeId])
+  @@index([deletedAt])
+  @@map("charge_items")
+}
+
+enum ClosingReportStatus {
+  GERADO
+  AGUARDANDO_PAGAMENTO
+  QUITADO
+  VENCIDO
+  CANCELADO
+
+  @@map("closing_report_status")
+}
+
+enum ClosingLineType {
+  LICENSE
+  FEE
+
+  @@map("closing_line_type")
+}
+
+// Fechamento mensal do integrador para o SUPORTE (D-16: retrato do momento;
+// um por integrador e período; imutável após geração).
+model ClosingReport {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  managerId      String?             @map("manager_id") @db.Uuid
+  period         String              @db.Char(7)
+  dueDate        DateTime?           @map("due_date") @db.Timestamptz(3) // data limite (Q-06: provisório, +10 dias)
+  totalAmount    Decimal             @default(0) @map("total_amount") @db.Decimal(12, 2)
+  status         ClosingReportStatus @default(GERADO) @map("status")
+  asaasChargeId  String?             @unique @map("asaas_charge_id") @db.VarChar(80)
+  generatedAt    DateTime            @default(now()) @map("generated_at") @db.Timestamptz(3)
+  paidAt         DateTime?           @map("paid_at") @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  lines ClosingReportLine[]
+
+  @@unique([organizationId, period])
+  @@index([organizationId, status])
+  @@map("closing_reports")
+}
+
+model ClosingReportLine {
+  id                String          @id @default(uuid()) @db.Uuid
+  reportId          String          @map("report_id") @db.Uuid
+  organizationId    String          @map("organization_id") @db.Uuid
+  type              ClosingLineType @map("type")
+  contractItemId    String?         @map("contract_item_id") @db.Uuid
+  productId         String?         @map("product_id") @db.Uuid
+  consumerAccountId String?         @map("consumer_account_id") @db.Uuid
+  chargeId          String?         @map("charge_id") @db.Uuid // linha FEE rastreia a cobrança paga
+  description       String          @map("description") @db.VarChar(200)
+  quantity          Int             @default(1) @map("quantity")
+  unitPrice         Decimal         @map("unit_price") @db.Decimal(12, 2)
+  amount            Decimal         @map("amount") @db.Decimal(12, 2)
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  report ClosingReport @relation(fields: [reportId], references: [id], onDelete: Restrict)
+
+  @@index([reportId])
+  @@map("closing_report_lines")
+}
+
+// Idempotência do webhook Asaas (Sprint E: duplicado não duplica taxa).
+model AsaasEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  eventId     String    @unique @map("event_id") @db.VarChar(80)
+  type        String    @map("type") @db.VarChar(80)
+  payloadHash String    @map("payload_hash") @db.VarChar(128)
+  receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+  outcome     String?   @map("outcome") @db.VarChar(40)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([receivedAt])
+  @@map("asaas_events")
+}
+
+enum FeeEntryKind {
+  APURADA
+  ESTORNO
+
+  @@map("fee_entry_kind")
+}
+
+// Ledger append-only da taxa operacional de R$ 2,00 (Sprint E). Nunca DELETE.
+model OperationalFeeEntry {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  chargeId       String        @map("charge_id") @db.Uuid
+  kind           FeeEntryKind  @map("kind")
+  amount         Decimal       @map("amount") @db.Decimal(12, 2)
+  reason         String        @map("reason") @db.VarChar(120)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  charge Charge @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+
+  @@unique([chargeId, kind])
+  @@index([organizationId, createdAt])
+  @@map("operational_fee_entries")
+}
+
+enum AccessBlockScope {
+  CONTA // bloqueio por cobrança do consumidor em atraso
+  INTEGRADOR // bloqueio por relatório de fechamento não quitado (D-21)
+
+  @@map("access_block_scope")
+}
+
+// Liberação/bloqueio de uso (§6.8, Sprint F). Avaliação preguiçosa e
+// idempotente; quitação via webhook encerra o bloco (liberação imediata).
+model AccessBlock {
+  id                String           @id @default(uuid()) @db.Uuid
+  organizationId    String           @map("organization_id") @db.Uuid
+  scope             AccessBlockScope @map("scope")
+  consumerAccountId String?          @map("consumer_account_id") @db.Uuid
+  reason            String           @map("reason") @db.VarChar(120)
+  startedAt         DateTime         @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt           DateTime?        @map("ended_at") @db.Timestamptz(3)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  @@index([organizationId, endedAt])
+  @@index([consumerAccountId, endedAt])
+  @@map("access_blocks")
+}
+
+enum DistributionRunStatus {
+  PREVISTO
+  PAGO
+  CONCILIADO
+
+  @@map("distribution_run_status")
+}
+
+enum DistributionLineStatus {
+  PREVISTO
+  PAGO
+  CONCILIADO
+
+  @@map("distribution_line_status")
+}
+
+// Lote de apuração por período e produto (§6.7, Sprint I). A base é o valor
+// das LICENÇAS quitadas no relatório de fechamento; a taxa de R$ 2,00 fica
+// fora da base e vai 100% ao SUPORTE (D-24). Só nasce com participações
+// aprovadas que fecham em 100%.
+model DistributionRun {
+  id                String                @id @default(uuid()) @db.Uuid
+  period            String                @db.Char(7)
+  productId         String                @map("product_id") @db.Uuid
+  productName       String                @map("product_name") @db.VarChar(160)
+  productCode       String                @map("product_code") @db.VarChar(40)
+  baseAmount        Decimal               @map("base_amount") @db.Decimal(12, 2)
+  licenseCount      Int                   @default(0) @map("license_count")
+  reportCount       Int                   @default(0) @map("report_count")
+  feeExcludedAmount Decimal               @default(0) @map("fee_excluded_amount") @db.Decimal(12, 2)
+  status            DistributionRunStatus @default(PREVISTO) @map("status")
+  generatedAt       DateTime              @default(now()) @map("generated_at") @db.Timestamptz(3)
+  paidAt            DateTime?             @map("paid_at") @db.Timestamptz(3)
+  reconciledAt      DateTime?             @map("reconciled_at") @db.Timestamptz(3)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  lines DistributionLine[]
+
+  @@unique([period, productId])
+  @@index([status])
+  @@index([generatedAt])
+  @@map("distribution_runs")
+}
+
+// Linha do lote por ator (SUPORTE, SPE, Gestor). O integrador nunca é ator:
+// o preço que ele cobra do consumidor é receita dele e não é apurado (§6.7).
+model DistributionLine {
+  id             String               @id @default(uuid()) @db.Uuid
+  runId          String               @map("run_id") @db.Uuid
+  actor          ParticipationActor   @map("actor")
+  role           String               @map("role") @db.VarChar(80)
+  actorOrgId     String?              @map("actor_org_id") @db.Uuid // GESTOR: organização do gestor
+  actorCompanyId String?              @map("actor_company_id") @db.Uuid // SPE: empresa responsável
+  sharePercent   Decimal              @map("share_percent") @db.Decimal(5, 2)
+  baseAmount     Decimal              @map("base_amount") @db.Decimal(12, 2)
+  amount         Decimal              @map("amount") @db.Decimal(12, 2)
+  status         DistributionLineStatus @default(PREVISTO) @map("status")
+  description    String               @map("description") @db.VarChar(200)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  run DistributionRun @relation(fields: [runId], references: [id], onDelete: Restrict)
+
+  @@index([runId])
+  @@index([actorOrgId, status])
+  @@map("distribution_lines")
+}
+
+// ---------------------------------------------------------------------------
+// Fase 6 — Roteamento de Leads por DDD, Compliance Jurídico e Outbox
+// (Sprints G & H, §6.3, §6.9, §6.12 do escopo consolidado).
+// ---------------------------------------------------------------------------
+
+enum LeadStatus {
+  NEW
+  UNROUTED
+  ASSIGNED
+  CONVERTED
+  DISCARDED
+  DUPLICATE
+
+  @@map("lead_status")
+}
+
+enum DddResponsibleType {
+  GESTOR
+  DISTRIBUIDOR
+  INTEGRADOR
+
+  @@map("ddd_responsible_type")
+}
+
+// Configuração de Roteamento de DDDs — Apenas SUPORTE gerencia
+model DddRoute {
+  id               String             @id @default(uuid()) @db.Uuid
+  ddd              String             @unique @db.Char(2) // "11", "21", "31", etc.
+  regionName       String             @map("region_name") @db.VarChar(100)
+  responsibleType  DddResponsibleType @map("responsible_type")
+  responsibleOrgId String             @map("responsible_org_id") @db.Uuid
+  active           Boolean            @default(true) @map("active")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  @@index([active])
+  @@index([responsibleOrgId])
+  @@map("ddd_routes")
+}
+
+// Registro de Leads — Ingestão segura
+model Lead {
+  id            String     @id @default(uuid()) @db.Uuid
+  origin        String     @map("origin") @db.VarChar(80) // ex: "landing-page", "campanha-sp"
+  name          String     @map("name") @db.VarChar(160)
+  email         String     @map("email") @db.VarChar(254)
+  phone         String     @map("phone") @db.VarChar(20) // Normalizado E.164
+  ddd           String?    @map("ddd") @db.Char(2)
+  message       String?    @map("message") @db.VarChar(1000)
+  status        LeadStatus @default(NEW) @map("status")
+  assignedOrgId String?    @map("assigned_org_id") @db.Uuid
+  assignedAt    DateTime?  @map("assigned_at") @db.Timestamptz(3)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  events LeadEvent[]
+
+  @@index([email, createdAt])
+  @@index([phone, createdAt])
+  @@index([ddd, status])
+  @@index([assignedOrgId, status])
+  @@map("leads")
+}
+
+// Histórico de eventos do Lead (Append-only)
+model LeadEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  leadId    String   @map("lead_id") @db.Uuid
+  action    String   @map("action") @db.VarChar(80) // INGESTED, ROUTED, REASSIGNED, DISCARDED
+  actorId   String?  @map("actor_id") @db.Uuid // null se SISTEMA/Webhook
+  details   Json?    @map("details")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
+  @@map("lead_events")
+}
+
+enum LegalDocumentType {
+  TERMOS_DE_USO
+  POLITICA_PRIVACIDADE
+  CONTRATO_GESTOR
+  CONTRATO_INTEGRADOR
+  CONTRATO_CONSUMIDOR
+  AUTORIZACAO_RESPONSAVEL
+
+  @@map("legal_document_type")
+}
+
+enum LegalVersionStatus {
+  RASCUNHO
+  PENDENTE_VALIDACAO_JURIDICA
+  VIGENTE
+  SUBSTITUIDA
+
+  @@map("legal_version_status")
+}
+
+model LegalDocument {
+  id        String            @id @default(uuid()) @db.Uuid
+  type      LegalDocumentType @unique @map("type")
+  title     String            @map("title") @db.VarChar(160)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  versions LegalDocumentVersion[]
+
+  @@map("legal_documents")
+}
+
+model LegalDocumentVersion {
+  id          String             @id @default(uuid()) @db.Uuid
+  documentId  String             @map("document_id") @db.Uuid
+  version     String             @map("version") @db.VarChar(20) // ex: "1.0", "1.1"
+  content     String             @map("content") @db.Text
+  status      LegalVersionStatus @default(PENDENTE_VALIDACAO_JURIDICA) @map("status")
+  publishedBy String?            @map("published_by") @db.Uuid
+  publishedAt DateTime?          @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  document    LegalDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  acceptances Acceptance[]
+
+  @@unique([documentId, version])
+  @@map("legal_document_versions")
+}
+
+model Acceptance {
+  id           String   @id @default(uuid()) @db.Uuid
+  versionId    String   @map("version_id") @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  subjectEmail String   @map("subject_email") @db.VarChar(254)
+  ipAddress    String?  @map("ip_address") @db.VarChar(45)
+  userAgent    String?  @map("user_agent") @db.VarChar(512)
+  acceptedAt   DateTime @default(now()) @map("accepted_at") @db.Timestamptz(3)
+  createdBy    String?  @map("created_by") @db.Uuid
+  updatedBy    String?  @map("updated_by") @db.Uuid
+
+  version LegalDocumentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@index([subjectEmail, versionId])
+  @@map("legal_acceptances")
+}
+
+enum GuardianRelation {
+  PAI
+  MAE
+  TUTOR_LEGAL
+
+  @@map("guardian_relation")
+}
+
+model GuardianLink {
+  id                        String           @id @default(uuid()) @db.Uuid
+  minorFullName             String           @map("minor_full_name") @db.VarChar(160)
+  minorDocumentEncrypted    String?          @map("minor_document_encrypted")
+  minorDocumentHash         String?          @map("minor_document_hash")
+  guardianFullName          String           @map("guardian_full_name") @db.VarChar(160)
+  guardianDocumentEncrypted String?          @map("guardian_document_encrypted")
+  guardianDocumentHash      String?          @map("guardian_document_hash")
+  relation                  GuardianRelation @map("relation")
+  verifiedAt                DateTime?        @map("verified_at") @db.Timestamptz(3)
+  active                    Boolean          @default(true) @map("active")
+  createdAt                 DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedBy         String?          @map("updated_by") @db.Uuid
+
+  @@index([guardianDocumentHash])
+  @@index([minorDocumentHash])
+  @@map("guardian_links")
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+
+  @@map("outbox_status")
+}
+
+// Fila de integrações (Outbox) — Pendência registrada para Omni, Martes, MKT, Lux (§6.12)
+model OutboxEvent {
+  id           String       @id @default(uuid()) @db.Uuid
+  eventType    String       @map("event_type") @db.VarChar(80)
+  targetSystem String       @map("target_system") @db.VarChar(40) // OMNI, MARTES, MKT, LUX
+  payload      Json         @map("payload") // NUNCA dados restritos/criptografados
+  status       OutboxStatus @default(PENDING) @map("status")
+  attempts     Int          @default(0) @map("attempts")
+  lastError    String?      @map("last_error") @db.VarChar(500)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  dispatchedAt DateTime?    @map("dispatched_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("outbox_events")
+}
+
+// ---------------------------------------------------------------------------
+// Inventário Central de Hardware do SUPORTE — Gestão de S/N, Custódia e Comodato
+// ---------------------------------------------------------------------------
+
+enum EquipmentStatus {
+  EM_ESTOQUE
+  EM_TRANSITO_GESTOR
+  ESTOQUE_GESTOR
+  EM_TRANSITO_INTEGRADOR
+  CONSIGNADO_INTEGRADOR
+  INSTALADO
+  RMA_DEFEITO
+  BAIXADO
+
+  @@map("equipment_status")
+}
+
+model EquipmentInventory {
+  id                    String          @id @default(uuid()) @db.Uuid
+  serialNumber          String          @unique @map("serial_number") @db.VarChar(100)
+  productId             String          @map("product_id") @db.Uuid
+  batchId               String?         @map("batch_id") @db.Uuid
+  assignedOrgId         String?         @map("assigned_org_id") @db.Uuid
+  distributorOrgId      String?         @map("distributor_org_id") @db.Uuid
+  currentConsumerAccountId String?      @map("current_consumer_account_id") @db.Uuid
+  status                EquipmentStatus @default(EM_ESTOQUE) @map("status")
+  comodatoMonthsTotal   Int             @default(24) @map("comodato_months_total")
+  comodatoMonthsElapsed Int             @default(0) @map("comodato_months_elapsed")
+  replacedBySerial      String?         @map("replaced_by_serial") @db.VarChar(100)
+  replacesSerial        String?         @map("replaces_serial") @db.VarChar(100)
+  parentInventoryId     String?         @map("parent_inventory_id") @db.Uuid
+  installedAt           DateTime?       @map("installed_at") @db.Timestamptz(3)
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy             String?         @map("created_by") @db.Uuid
+  updatedBy             String?         @map("updated_by") @db.Uuid
+
+  product               Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  batch                 EquipmentBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  assignedOrg           Organization?   @relation("OrgEquipmentInventories", fields: [assignedOrgId], references: [id], onDelete: SetNull)
+  distributorOrg        Organization?   @relation("DistributorEquipmentInventories", fields: [distributorOrgId], references: [id], onDelete: SetNull)
+  currentConsumerAccount ConsumerAccount? @relation(fields: [currentConsumerAccountId], references: [id], onDelete: SetNull)
+  parentInventory       EquipmentInventory? @relation("EquipmentBundleRelation", fields: [parentInventoryId], references: [id], onDelete: SetNull)
+  bundleComponents      EquipmentInventory[] @relation("EquipmentBundleRelation")
+
+  @@index([assignedOrgId, status])
+  @@index([distributorOrgId, status])
+  @@index([currentConsumerAccountId])
+  @@index([productId])
+  @@index([batchId])
+  @@index([parentInventoryId])
+  @@map("equipment_inventories")
+}
+
+enum EquipmentBatchStatus {
+  ABERTO
+  EM_RECEBIMENTO
+  CONCLUIDO
+  CANCELADO
+
+  @@map("equipment_batch_status")
+}
+
+model EquipmentBatch {
+  id               String               @id @default(uuid()) @db.Uuid
+  code             String               @unique @map("code") @db.VarChar(100)
+  supplierId       String               @map("supplier_id") @db.Uuid
+  productId        String?              @map("product_id") @db.Uuid
+  receivedAt       DateTime             @default(now()) @map("received_at") @db.Timestamptz(3)
+  status           EquipmentBatchStatus @default(ABERTO) @map("status")
+  expectedQuantity Int                  @default(1) @map("expected_quantity")
+  notes            String?              @map("notes") @db.Text
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?              @map("created_by") @db.Uuid
+  updatedBy        String?              @map("updated_by") @db.Uuid
+
+  supplier         ResponsibleCompany   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  product          Product?             @relation(fields: [productId], references: [id], onDelete: SetNull)
+  inventories      EquipmentInventory[]
+
+  @@index([supplierId])
+  @@index([productId])
+  @@index([status])
+  @@map("equipment_batches")
+}
+
+enum EquipmentRequestStatus {
+  PENDENTE
+  ATENDIDO
+  RECUSADO
+  CANCELADO
+
+  @@map("equipment_request_status")
+}
+
+enum EquipmentRequestDestination {
+  GESTOR_DISTRIBUIDOR
+  SUPORTE_CENTRAL
+
+  @@map("equipment_request_destination")
+}
+
+model EquipmentRequest {
+  id                    String                      @id @default(uuid()) @db.Uuid
+  requesterOrgId        String                      @map("requester_org_id") @db.Uuid
+  destination           EquipmentRequestDestination @map("destination")
+  targetOrgId           String?                     @map("target_org_id") @db.Uuid
+  productId             String                      @map("product_id") @db.Uuid
+  quantity              Int                         @map("quantity")
+  notes                 String?                     @map("notes") @db.Text
+  status                EquipmentRequestStatus      @default(PENDENTE) @map("status")
+  responseNotes         String?                     @map("response_notes") @db.Text
+  createdAt             DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy             String?                     @map("created_by") @db.Uuid
+  updatedBy             String?                     @map("updated_by") @db.Uuid
+  resolvedAt            DateTime?                   @map("resolved_at") @db.Timestamptz(3)
+
+  requesterOrg          Organization                @relation("RequesterEquipmentRequests", fields: [requesterOrgId], references: [id], onDelete: Cascade)
+  targetOrg             Organization?               @relation("TargetEquipmentRequests", fields: [targetOrgId], references: [id], onDelete: SetNull)
+  product               Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([requesterOrgId, status])
+  @@index([targetOrgId, status])
+  @@index([productId])
+  @@map("equipment_requests")
+}
+
+
+

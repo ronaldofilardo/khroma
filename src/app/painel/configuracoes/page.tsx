@@ -1,0 +1,49 @@
+import { redirect } from 'next/navigation';
+import { authenticateRequest } from '@/server/authenticate';
+import { listCatalog, listIntegratorOptions } from '@/modules/catalog/server/catalog-read';
+import { Heading } from '@/design-system/typography/heading';
+import { Text } from '@/design-system/typography/text';
+import { toCatalogDto } from '@/app/painel/configuracoes/dto';
+import { SupportConfigSubtabs } from '@/app/painel/configuracoes/components/support-config-subtabs';
+
+export const metadata = { title: 'Configurações — KHROMA CRM' };
+
+/**
+ * Área do SUPORTE (Sprint B, §6.1): catálogo, SPE, preço de licença,
+ * participações e inadimplência — gerenciados em subabas organizadas.
+ */
+export default async function ConfiguracoesPage() {
+  let session;
+  try {
+    session = await authenticateRequest();
+  } catch {
+    redirect('/entrar');
+  }
+
+  if (session.role !== 'SUPORTE') {
+    redirect('/painel');
+  }
+
+  const [rawCatalog, integrators] = await Promise.all([
+    listCatalog(session),
+    listIntegratorOptions(session),
+  ]);
+
+  const catalog = toCatalogDto({ ...rawCatalog, integrators }, new Date());
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <Heading as="h1" variant="h2">
+          Configurações do SUPORTE
+        </Heading>
+        <Text tone="secondary" className="mt-1">
+          Catálogo oficial de produtos e serviços, empresas responsáveis (SPE), tabela de preços de
+          licença, regras de participação e parâmetros de inadimplência.
+        </Text>
+      </div>
+
+      <SupportConfigSubtabs catalog={catalog} />
+    </div>
+  );
+}

@@ -1,0 +1,59 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { authenticateRequest } from '@/server/authenticate';
+import {
+  scanEquipmentSerialToBatch,
+  removeScannedSerialFromBatch,
+} from './equipment-scanner-service';
+import type { ScannerActionState } from '../domain/scanner-types';
+
+export async function scanSerialAction(
+  _previousState: ScannerActionState,
+  formData: FormData,
+): Promise<ScannerActionState> {
+  try {
+    const session = await authenticateRequest();
+    const batchId = String(formData.get('batchId') ?? '');
+    const rawSerial = String(formData.get('rawSerial') ?? '');
+
+    if (!batchId || !rawSerial) {
+      return { ok: false, message: 'Identificador do lote e número de série são obrigatórios.' };
+    }
+
+    const result = await scanEquipmentSerialToBatch(session, { batchId, rawSerial });
+    revalidatePath('/painel/estoque');
+    revalidatePath('/painel/estoque/scanner');
+
+    return {
+      ok: true,
+      message: `S/N ${result.serialNumber} registrado (${result.registeredCount}/${result.expectedQuantity}).`,
+      payload: result,
+    };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Falha ao registrar serial.' };
+  }
+}
+
+export async function removeSerialAction(
+  _previousState: ScannerActionState,
+  formData: FormData,
+): Promise<ScannerActionState> {
+  try {
+    const session = await authenticateRequest();
+    const batchId = String(formData.get('batchId') ?? '');
+    const serialNumber = String(formData.get('serialNumber') ?? '');
+
+    if (!batchId || !serialNumber) {
+      return { ok: false, message: 'Lote e serial são obrigatórios para estorno.' };
+    }
+
+    await removeScannedSerialFromBatch(session, { batchId, serialNumber });
+    revalidatePath('/painel/estoque');
+    revalidatePath('/painel/estoque/scanner');
+
+    return { ok: true, message: `S/N ${serialNumber} removido do lote.` };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Falha ao remover serial.' };
+  }
+}

@@ -1,0 +1,46 @@
+export type DistributionActor = 'SUPORTE' | 'SPE' | 'GESTOR';
+
+export type ParticipationRule = {
+  readonly actor: DistributionActor;
+  readonly role: string;
+  /** Percentual cadastrado no produto (0–100). */
+  readonly sharePercent: number;
+  /** SPE: empresa responsável vinculada ao produto. */
+  readonly companyId?: string | null;
+  /** Rótulo de apresentação (nome da SPE, por exemplo). */
+  readonly label?: string;
+};
+
+export type BaseContribution = {
+  readonly reportId: string;
+  /** Integrador dono do relatório de fechamento. */
+  readonly organizationId: string;
+  /** Carteira regional (relatório sem gestor é custódia do SUPORTE, D-04). */
+  readonly managerId: string | null;
+  readonly managerName?: string | null;
+  readonly licenseCount: number;
+  readonly amount: number;
+};
+
+export type DistributionLineDraft = {
+  readonly actor: DistributionActor;
+  readonly role: string;
+  readonly actorOrgId: string | null;
+  readonly actorCompanyId: string | null;
+  readonly sharePercent: number;
+  /** Parcela da base que originou o valor (total do produto ou da carteira). */
+  readonly baseAmount: number;
+  readonly amount: number;
+  readonly description: string;
+};
+
+export type DistributionComputation = {
+  readonly baseAmount: number;
+  readonly licenseCount: number;
+  readonly reportCount: number;
+  readonly lines: readonly DistributionLineDraft[];
+};
+
+export type ValidationResult =
+  | { readonly ok: true; readonly rules: readonly ParticipationRule[] }
+  | { readonly ok: false; readonly reason: string };

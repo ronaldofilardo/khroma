@@ -1,0 +1,34 @@
+'use client';
+
+import type { FC } from 'react';
+import { Modal } from '@/design-system/primitives/modal';
+import type { ModalBaseProps } from '@/app/painel/consumidores/types/account-card';
+
+export const ModalBase: FC<ModalBaseProps> = ({
+  isOpen,
+  onClose,
+  title,
+  description,
+  size = 'md',
+  children,
+  footer,
+}) => {
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
+      description={description}
+      size={size}
+    >
+      <div className="flex flex-col gap-4">
+        {children}
+        {footer && (
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-[var(--border-default)]">
+            {footer}
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+};
