@@ -42,7 +42,11 @@ export function middleware(request: NextRequest): NextResponse {
   const origin = request.headers.get('origin');
   const isWrite = WRITE_METHODS.has(request.method);
 
-  if (isWrite && origin !== null && !isOriginAllowed(origin)) {
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  const proto = request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '');
+  const requestOrigin = host ? `${proto}://${host}` : request.nextUrl.origin;
+
+  if (isWrite && origin !== null && !isOriginAllowed(origin, requestOrigin)) {
     return NextResponse.json(
       {
         success: false,
