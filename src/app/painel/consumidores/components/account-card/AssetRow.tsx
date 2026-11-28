@@ -16,6 +16,7 @@ export const AssetRow: FC<AssetRowProps> = ({
   isChild = false,
   onEdit,
   onDelete,
+  onReplace,
 }) => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -40,47 +41,35 @@ export const AssetRow: FC<AssetRowProps> = ({
               </span>
             )}
             <span className="text-xs text-[var(--text-secondary)]">{asset.productLabel}</span>
+            {asset.replacedByItemId !== null && (
+              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                Equipamento substituído — histórico preservado
+              </span>
+            )}
             {isChild && (
               <span className="rounded bg-indigo-500/15 text-indigo-300 px-1.5 py-0.5 text-[10px] font-semibold">
                 Serviço Acoplado
               </span>
             )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[var(--text-secondary)] font-mono font-bold mr-1">
-              {asset.currentPrice !== null
-                ? `${formatMoney(asset.currentPrice)}/mês`
-                : 'sem preço vigente'}
-            </span>
-            <ToggleAssetButton asset={asset} />
-
-            {canManage && (
-              <div className="flex items-center gap-1 border-l border-[var(--border-default)] pl-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onEdit?.(asset);
-                    setIsEditOpen(true);
-                  }}
-                  aria-label={`Editar ${asset.description}`}
-                  className="px-2 py-1 text-xs rounded border border-[var(--border-default)] bg-[var(--surface-card)] hover:bg-[var(--surface-inset)]"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDelete?.(asset, childCount);
-                    setIsDeleteOpen(true);
-                  }}
-                  aria-label={`Remover ${asset.description}`}
-                  className="px-2 py-1 text-xs rounded border border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
-                >
-                  Remover
-                </button>
-              </div>
+            {isChild && !asset.parentIsActive && (
+              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300">
+                Equipamento pai inativo
+              </span>
             )}
           </div>
+          <AssetActions
+            asset={asset}
+            canManage={canManage}
+            onEdit={() => {
+              onEdit?.(asset);
+              setIsEditOpen(true);
+            }}
+            onDelete={() => {
+              onDelete?.(asset, childCount);
+              setIsDeleteOpen(true);
+            }}
+            onReplace={onReplace}
+          />
         </div>
       </div>
 
@@ -103,3 +92,64 @@ export const AssetRow: FC<AssetRowProps> = ({
     </>
   );
 };
+
+function AssetActions({
+  asset,
+  canManage,
+  onEdit,
+  onDelete,
+  onReplace,
+}: {
+  readonly asset: AssetRowProps['asset'];
+  readonly canManage: boolean;
+  readonly onEdit: () => void;
+  readonly onDelete: () => void;
+  readonly onReplace?: AssetRowProps['onReplace'];
+}) {
+  const canEdit = canManage && !asset.isSystemManaged && asset.replacedByItemId === null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="mr-1 font-mono text-xs font-bold text-[var(--text-secondary)]">
+        {asset.currentPrice !== null
+          ? `${formatMoney(asset.currentPrice)}/mês`
+          : 'sem preço vigente'}
+      </span>
+      {!asset.isSystemManaged &&
+        asset.replacedByItemId === null &&
+        asset.parentIsActive &&
+        (asset.status === 'LIGADO' || (asset.productActive && asset.currentPrice !== null)) && (
+          <ToggleAssetButton asset={asset} />
+        )}
+      {canEdit && (
+        <div className="flex items-center gap-1 border-l border-[var(--border-default)] pl-2">
+          {asset.equipmentComboId !== null && asset.isHardware && (
+            <button
+              type="button"
+              onClick={() => onReplace?.(asset)}
+              aria-label={`Substituir ${asset.description}`}
+              className="rounded border border-amber-500/30 px-2 py-1 text-xs text-amber-300 hover:bg-amber-500/10"
+            >
+              Substituir
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Editar ${asset.description}`}
+            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1 text-xs hover:bg-[var(--surface-inset)]"
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Remover ${asset.description}`}
+            className="rounded border border-rose-500/30 px-2 py-1 text-xs text-rose-400 hover:bg-rose-500/10"
+          >
+            Remover
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

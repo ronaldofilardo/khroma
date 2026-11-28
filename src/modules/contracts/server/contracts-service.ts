@@ -1,6 +1,6 @@
 import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import { maskDocument } from '@/lib/mask';
 import type { Session } from '@/server/session';
@@ -12,7 +12,10 @@ import {
   getEnableValidationError,
 } from '@/modules/contracts/domain/contracts-rules';
 import { checkHardwareServiceCompatibility } from '@/modules/contracts/domain/contract-hardware-services-rules';
-import { ensureConsumerAccountCrmService } from './consumer-crm-service';
+import {
+  CRM_APP_SERVICE_CODE,
+  reconcileConsumerAccountCrmService,
+} from './consumer-crm-service';
 import { randomUUID } from 'node:crypto';
 import {
   createContractItemInputSchema,
@@ -57,7 +60,9 @@ export async function listIntegratorPanel(session: Session) {
         include: {
           items: {
             orderBy: { createdAt: 'asc' },
+            where: { deletedAt: null },
             include: {
+              equipmentCombo: { select: { id: true, name: true } },
               product: {
                 select: {
                   id: true,
@@ -90,6 +95,7 @@ export async function listIntegratorPanel(session: Session) {
                   id: true,
                   code: true,
                   name: true,
+                  active: true,
                   licensePrices: { orderBy: { validFrom: 'desc' } },
                 },
               },
@@ -121,6 +127,43 @@ export async function listAvailableProducts(session: Session) {
 // Conta do consumidor final
 // ---------------------------------------------------------------------------
 
+type InitialConsumerProduct = {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly isHardware: boolean;
+  readonly active: boolean;
+  readonly deletedAt: Date | null;
+  readonly licensePrices: readonly {
+    readonly validFrom: Date;
+    readonly validTo: Date | null;
+    readonly amount: { toString(): string };
+  }[];
+};
+
+function assertInitialConsumerProduct(
+  product: InitialConsumerProduct | null,
+): asserts product is InitialConsumerProduct {
+  if (!product || !product.active || product.deletedAt !== null) {
+    throw new ValidationError('O produto não está aprovado e ativo no catálogo.');
+  }
+  if (product.code === CRM_APP_SERVICE_CODE) {
+    throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
+  }
+}
+
+function assertInitialProductHasPrice(
+  product: InitialConsumerProduct,
+  enabled: boolean,
+  now: Date,
+): void {
+  if (enabled && findCurrentLicensePrice(product.licensePrices, now) === null) {
+    throw new ValidationError(
+      `O equipamento "${product.name}" não possui preço de licença vigente e não pode ser habilitado.`,
+    );
+  }
+}
+
 async function createInitialConsumerAsset(
   tx: TenantTransaction,
   session: Session,
@@ -136,12 +179,23 @@ async function createInitialConsumerAsset(
 
   const product = await tx.product.findUnique({
     where: { id: input.productId },
-    select: { id: true, code: true, name: true, isHardware: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      isHardware: true,
+      active: true,
+      deletedAt: true,
+      licensePrices: { orderBy: { validFrom: 'desc' } },
+    },
   });
-  if (!product) return null;
+  assertInitialConsumerProduct(product);
 
   const trimmedSn = input.serialNumber?.trim() || null;
   await assertHardwareSerialAvailable(tx, product, trimmedSn, session.organizationId);
+
+  const isLigado = input.initialAssetStatus === 'LIGADO';
+  assertInitialProductHasPrice(product, isLigado, new Date());
 
   if (trimmedSn && tx.equipmentInventory) {
     await tx.equipmentInventory.updateMany({
@@ -150,7 +204,6 @@ async function createInitialConsumerAsset(
     });
   }
 
-  const isLigado = input.initialAssetStatus === 'LIGADO';
   return tx.contractItem.create({
     data: {
       organizationId: session.organizationId,
@@ -217,6 +270,7 @@ export async function createConsumerAccount(session: Session, rawInput: unknown)
     });
 
     const initialItem = await createInitialConsumerAsset(tx, session, account.id, input);
+    await reconcileConsumerAccountCrmService(tx, session, account.id);
 
     if (input.leadId) {
       await tx.lead.update({
@@ -302,7 +356,7 @@ export async function updateDueDay(session: Session, rawInput: unknown) {
 // ---------------------------------------------------------------------------
 
 /** Hardware exige S/N informado e não licenciado em outro cliente. */
-async function assertHardwareSerialAvailable(
+export async function assertHardwareSerialAvailable(
   tx: TenantTransaction,
   product: { readonly isHardware: boolean },
   serialNumber: string | null,
@@ -376,7 +430,9 @@ async function createLinkedServices(
         licensePrices: { orderBy: { validFrom: 'desc' } },
       },
     });
-    if (!service) continue;
+    if (!service || service.code === CRM_APP_SERVICE_CODE) {
+      throw new NotFoundError('Serviço homologado não encontrado.');
+    }
 
     const servicePrice = findCurrentLicensePrice(service.licensePrices, now);
     const canEnable = isLigado && servicePrice !== null;
@@ -404,7 +460,12 @@ async function assertAccountHasEquipmentForStandaloneService(
   if (product.isHardware || parentItemId || !accountId) return;
 
   const hasEquipment = await tx.contractItem.findFirst({
-    where: { consumerAccountId: accountId, parentItemId: null, deletedAt: null },
+    where: {
+      consumerAccountId: accountId,
+      parentItemId: null,
+      deletedAt: null,
+      product: { is: { isHardware: true, active: true, deletedAt: null } },
+    },
     select: { id: true },
   });
   if (!hasEquipment) {
@@ -415,7 +476,7 @@ async function assertAccountHasEquipmentForStandaloneService(
   }
 }
 
-async function assertHardwareCompatibleServices(
+export async function assertHardwareCompatibleServices(
   tx: TenantTransaction,
   product: { readonly id: string; readonly isHardware: boolean },
   serviceIds?: readonly string[],
@@ -441,6 +502,7 @@ async function assertParentItemValid(
   product: { readonly id: string; readonly name: string },
   parentItemId: string | undefined,
   accountId: string,
+  desiredStatus: 'LIGADO' | 'DESLIGADO',
 ): Promise<void> {
   if (!parentItemId) return;
 
@@ -449,11 +511,17 @@ async function assertParentItemValid(
     select: {
       id: true,
       productId: true,
-      product: { select: { isHardware: true } },
+      status: true,
+      product: { select: { isHardware: true, active: true } },
     },
   });
   if (parent === null) {
     throw new ValidationError('Equipamento pai selecionado não encontrado nesta conta.');
+  }
+  if (desiredStatus === 'LIGADO' && (parent.status !== 'LIGADO' || !parent.product.active)) {
+    throw new ValidationError('Ative primeiro o equipamento associado a este serviço.', {
+      parentItemId: ['O serviço só pode ser ativado com o equipamento pai ativo e aprovado.'],
+    });
   }
 
   if (parent.product?.isHardware) {
@@ -505,10 +573,19 @@ export async function createContractItem(session: Session, rawInput: unknown) {
         code: true,
         name: true,
         isHardware: true,
+        active: true,
         licensePrices: { orderBy: { validFrom: 'desc' } },
       },
     });
     if (product === null) throw new NotFoundError('Produto não encontrado.');
+    if (product.code === CRM_APP_SERVICE_CODE) {
+      throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
+    }
+    if (!product.active) {
+      throw new ValidationError('O produto não está aprovado e ativo no catálogo.', {
+        productId: ['Selecione um produto aprovado e ativo.'],
+      });
+    }
 
     const trimmedSn = input.serialNumber?.trim() || null;
     await assertHardwareSerialAvailable(tx, product, trimmedSn, session.organizationId);
@@ -532,7 +609,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
 
     await assertAccountHasEquipmentForStandaloneService(tx, product, input.parentItemId, account.id);
     await assertHardwareCompatibleServices(tx, product, input.serviceIds);
-    await assertParentItemValid(tx, product, input.parentItemId, account.id);
+    await assertParentItemValid(tx, product, input.parentItemId, account.id, input.status);
 
     const asset = await tx.contractItem.create({
       data: {
@@ -560,9 +637,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       now,
     );
 
-    if (product.isHardware) {
-      await ensureConsumerAccountCrmService(tx, session, account.id, now);
-    }
+    await reconcileConsumerAccountCrmService(tx, session, account.id, now);
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'CREATE_CONTRACT_ASSET',
@@ -600,10 +675,38 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     const asset = await tx.contractItem.findFirst({
       where: { id: input.itemId, organizationId: session.organizationId },
       include: {
-        product: { select: { id: true, code: true, name: true, licensePrices: true } },
+        product: { select: { id: true, code: true, name: true, active: true, licensePrices: true } },
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
+    if (asset.product.code === CRM_APP_SERVICE_CODE) {
+      throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
+    }
+    if (asset.replacedByItemId !== null) {
+      throw new ConflictError('Um equipamento já substituído não pode ser reativado.');
+    }
+    if (input.status === 'LIGADO' && asset.parentItemId !== null) {
+      const parent = await tx.contractItem.findFirst({
+        where: {
+          id: asset.parentItemId,
+          consumerAccountId: asset.consumerAccountId,
+          deletedAt: null,
+          status: 'LIGADO',
+          product: { is: { active: true, deletedAt: null } },
+        },
+        select: { id: true },
+      });
+      if (parent === null) {
+        throw new ValidationError('Ative primeiro o equipamento associado a este serviço.', {
+          status: ['O serviço só pode ser ativado com o equipamento pai ativo e aprovado.'],
+        });
+      }
+    }
+    if (input.status === 'LIGADO' && !asset.product.active) {
+      throw new ValidationError('O produto ainda não está aprovado e ativo no catálogo.', {
+        status: ['Aguarde a aprovação do produto pelo Suporte.'],
+      });
+    }
 
     const hasCurrentPrice =
       findCurrentLicensePrice(asset.product.licensePrices, new Date()) !== null;
@@ -625,6 +728,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
           ? { status: 'LIGADO', enabledAt: now, disabledAt: null }
           : { status: 'DESLIGADO', disabledAt: now },
     });
+    await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: input.status === 'LIGADO' ? 'ENABLE_CONTRACT_ASSET' : 'DISABLE_CONTRACT_ASSET',
@@ -661,6 +765,9 @@ export async function updateContractItem(session: Session, rawInput: unknown) {
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
+    if (asset.product.code === CRM_APP_SERVICE_CODE) {
+      throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
+    }
 
     const trimmedSn = input.serialNumber?.trim() || null;
     if (asset.product.isHardware) {
@@ -741,9 +848,16 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
         childServices: {
           select: { id: true, description: true, productId: true },
         },
+        replacedFromItem: { select: { id: true } },
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
+    if (asset.product.code === CRM_APP_SERVICE_CODE) {
+      throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
+    }
+    if (asset.replacedByItemId !== null || asset.replacedFromItem !== null) {
+      throw new ConflictError('O equipamento possui histórico de substituição e não pode ser removido.');
+    }
 
     // Remove serviços filhos acoplados primeiro se houver
     if (asset.childServices.length > 0) {
@@ -771,6 +885,8 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
         },
       });
     }
+
+    await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId);
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'DELETE_CONTRACT_ASSET',
@@ -888,8 +1004,6 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
         });
       }
     }
-
-    await ensureConsumerAccountCrmService(tx, session, account.id, new Date());
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'REQUEST_NON_KHROMA_EQUIPMENT_APPROVAL',

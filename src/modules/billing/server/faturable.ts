@@ -4,6 +4,7 @@ import { toNumber } from '@/modules/billing/server/amount';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-rules';
 import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-rules';
 import { sumAmounts, type ChargeChannelKind } from '@/modules/billing/domain/billing-rules';
+import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
 
 /**
  * Conta faturável: itens LIGADOS com preço vigente (D-33).
@@ -16,6 +17,7 @@ type FaturableItem = {
   readonly description: string;
   readonly product: {
     readonly code: string;
+    readonly active: boolean;
     readonly licensePrices: readonly {
       readonly validFrom: Date;
       readonly validTo: Date | null;
@@ -32,7 +34,7 @@ export type FaturableAccount = {
   readonly monthlyTotal: number;
 };
 
-/** Carrega a conta com itens LIGADOS e seus preços vigentes; recusa sem preço. */
+/** Carrega itens ativos e aprovados; a licença CRM só entra com uso elegível. */
 export async function loadFaturableAccount(
   tx: TenantTransaction,
   organizationId: string,
@@ -43,13 +45,29 @@ export async function loadFaturableAccount(
     where: { id: consumerAccountId, organizationId, deletedAt: null },
     include: {
       items: {
-        where: { status: 'LIGADO' },
-        include: { product: { select: { code: true, licensePrices: true } } },
+        where: {
+          status: 'LIGADO',
+          product: { is: { active: true, deletedAt: null } },
+          OR: [
+            { parentItemId: null },
+            {
+              parentItem: {
+                is: {
+                  status: 'LIGADO',
+                  deletedAt: null,
+                  product: { is: { active: true, deletedAt: null } },
+                },
+              },
+            },
+          ],
+        },
+        include: { product: { select: { code: true, active: true, licensePrices: true } } },
       },
     },
   });
   if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
-  if (account.items.length === 0) {
+  const eligibleItems = filterEligibleLicenseItems(account.items);
+  if (eligibleItems.length === 0) {
     throw new ValidationError('Nenhum ativo ligado nesta conta: nada a faturar.', {
       period: ['Nenhum ativo ligado nesta conta: nada a faturar.'],
     });
@@ -57,7 +75,7 @@ export async function loadFaturableAccount(
 
   const missingCodes: string[] = [];
   const prices: number[] = [];
-  for (const asset of account.items) {
+  for (const asset of eligibleItems) {
     const current = findCurrentLicensePrice(asset.product.licensePrices, now);
     if (current === null) {
       if (!missingCodes.includes(asset.product.code)) missingCodes.push(asset.product.code);
@@ -73,7 +91,7 @@ export async function loadFaturableAccount(
   return {
     id: account.id,
     dueDay: account.dueDay,
-    items: account.items,
+    items: eligibleItems,
     prices,
     monthlyTotal: sumAmounts(prices),
   };

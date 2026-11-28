@@ -1,12 +1,14 @@
 'use client';
 
 import type { FC } from 'react';
+import { useState } from 'react';
 import type { AccountDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { AccountCardHeader } from './AccountCardHeader';
 import { AccountAssetsList } from './AccountAssetsList';
 import { LinkAssetModal } from './modals/LinkAssetModal';
 import { EditAssetModal } from './modals/EditAssetModal';
 import { ConfirmDeleteModal } from './modals/ConfirmDeleteModal';
+import { ReplaceEquipmentModal } from './modals/ReplaceEquipmentModal';
 import { Button } from '@/design-system/primitives/button';
 import { useLinkAssetModal } from './hooks/useLinkAssetModal';
 import { useEditAssetModal } from './hooks/useEditAssetModal';
@@ -23,6 +25,8 @@ export const AccountCard: FC<AccountCardProps> = ({
   products,
   canManage,
 }) => {
+  const [replacementAsset, setReplacementAsset] =
+    useState<AccountDto['items'][number] | null>(null);
   const linkModal = useLinkAssetModal();
   const editModal = useEditAssetModal();
   const deleteModal = useDeleteAssetModal();
@@ -60,6 +64,7 @@ export const AccountCard: FC<AccountCardProps> = ({
         canManage={canManage}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onReplace={setReplacementAsset}
         onToggle={handleToggle}
       />
 
@@ -95,6 +100,14 @@ export const AccountCard: FC<AccountCardProps> = ({
             isOpen={deleteModal.isOpen}
             onClose={deleteModal.close}
             onSuccess={handleDeleteSuccess}
+          />
+
+          <ReplaceEquipmentModal
+            accountId={account.id}
+            products={products}
+            asset={replacementAsset}
+            isOpen={replacementAsset !== null}
+            onClose={() => setReplacementAsset(null)}
           />
         </div>
       )}

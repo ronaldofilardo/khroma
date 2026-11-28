@@ -25,7 +25,7 @@ export interface ServiceCheckboxItem {
 }
 
 export interface LinkAssetModalState {
-  readonly activeTab: 'catalog' | 'non-khroma';
+  readonly activeTab: 'combo' | 'catalog' | 'non-khroma';
   readonly selectedProductId: string;
   readonly serialNumberInput: string;
   readonly descriptionInput: string;
@@ -70,6 +70,7 @@ export interface AssetRowProps {
   readonly isChild?: boolean;
   readonly onEdit?: (asset: AccountDto['items'][number]) => void;
   readonly onDelete?: (asset: AccountDto['items'][number], childCount: number) => void;
+  readonly onReplace?: (asset: AccountDto['items'][number]) => void;
   readonly onToggle?: (asset: AccountDto['items'][number]) => void;
 }
 
@@ -84,6 +85,7 @@ export interface AccountAssetsListProps {
   readonly canManage: boolean;
   readonly onEdit: (asset: AccountDto['items'][number]) => void;
   readonly onDelete: (asset: AccountDto['items'][number], childCount: number) => void;
+  readonly onReplace: (asset: AccountDto['items'][number]) => void;
   readonly onToggle: (asset: AccountDto['items'][number]) => void;
 }
 
@@ -129,7 +131,7 @@ export interface ModalBaseProps {
   readonly onClose: () => void;
   readonly title: string;
   readonly description?: string;
-  readonly size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  readonly size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '5xl';
   readonly children: React.ReactNode;
   readonly footer?: React.ReactNode;
 }

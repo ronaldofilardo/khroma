@@ -404,6 +404,7 @@ model ConsumerAccount {
   deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz(3)
 
   items ContractItem[]
+  equipmentCombos EquipmentCombo[]
   charges Charge[]
   equipmentInventories EquipmentInventory[]
   equipmentRequests    EquipmentRequest[]
@@ -427,7 +428,9 @@ model ContractItem {
   organizationId    String              @map("organization_id") @db.Uuid // dono (integrador), denormalizado p/ RLS
   consumerAccountId String              @map("consumer_account_id") @db.Uuid
   productId         String              @map("product_id") @db.Uuid
+  equipmentComboId  String?             @map("equipment_combo_id") @db.Uuid
   parentItemId      String?             @map("parent_item_id") @db.Uuid // Se preenchido, é serviço filho acoplado ao equipamento
+  replacedByItemId  String?             @unique @map("replaced_by_item_id") @db.Uuid
   description       String              @map("description") @db.VarChar(200)
   serialNumber      String?             @map("serial_number") @db.VarChar(100)
   status            AssetLicenseStatus  @default(DESLIGADO) @map("status")
@@ -446,15 +449,36 @@ model ContractItem {
   updatedBy         String?          @map("updated_by") @db.Uuid
 
   consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  equipmentCombo EquipmentCombo? @relation(fields: [equipmentComboId], references: [id], onDelete: Restrict)
   product         Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
   parentItem      ContractItem?   @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
   childServices   ContractItem[]  @relation("ItemHierarchy")
+  replacedByItem  ContractItem?   @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
+  replacedFromItem ContractItem?  @relation("ContractItemReplacement")
 
+  @@index([equipmentComboId])
   @@index([parentItemId])
   @@index([consumerAccountId])
   @@index([organizationId])
   @@index([deletedAt])
   @@map("contract_items")
+}
+
+model EquipmentCombo {
+  id                String          @id @default(uuid()) @db.Uuid
+  organizationId    String          @map("organization_id") @db.Uuid
+  consumerAccountId String          @map("consumer_account_id") @db.Uuid
+  name              String          @map("name") @db.VarChar(160)
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime?       @map("deleted_at") @db.Timestamptz(3)
+
+  consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  items           ContractItem[]
+
+  @@index([organizationId, deletedAt])
+  @@index([consumerAccountId, deletedAt])
+  @@map("equipment_combos")
 }
 
 // ---------------------------------------------------------------------------

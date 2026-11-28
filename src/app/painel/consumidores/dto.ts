@@ -6,6 +6,7 @@ import {
   getMonthlyBillingTotal,
   type AssetStatus,
 } from '@/modules/contracts/domain/contracts-rules';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 
 /**
  * DTOs serializáveis do painel do Integrador (Sprints C e D).
@@ -16,7 +17,14 @@ import {
 export type AssetDto = {
   readonly id: string;
   readonly productId: string;
+  readonly productCode: string;
+  readonly productActive: boolean;
   readonly parentItemId: string | null;
+  readonly parentIsActive: boolean;
+  readonly equipmentComboId: string | null;
+  readonly equipmentComboName: string | null;
+  readonly replacedByItemId: string | null;
+  readonly isSystemManaged: boolean;
   readonly description: string;
   readonly serialNumber: string | null;
   readonly productLabel: string;
@@ -81,9 +89,12 @@ type RawAsset = {
   readonly product: {
     readonly code: string;
     readonly name: string;
+    readonly active: boolean;
     readonly isHardware?: boolean;
     readonly licensePrices?: readonly RawPrice[];
   };
+  readonly equipmentCombo: { readonly id: string; readonly name: string } | null;
+  readonly replacedByItemId?: string | null;
 };
 
 type RawAccount = {
@@ -107,6 +118,7 @@ type RawProduct = {
       readonly id: string;
       readonly code: string;
       readonly name: string;
+      readonly active: boolean;
       readonly licensePrices?: readonly RawPrice[];
     };
   }[];
@@ -131,7 +143,14 @@ function toAssetDto(raw: RawAsset, now: Date): AssetDto {
   return {
     id: raw.id,
     productId: raw.productId,
+    productCode: raw.product.code,
+    productActive: raw.product.active,
     parentItemId: raw.parentItemId ?? null,
+    parentIsActive: raw.parentItemId == null,
+    equipmentComboId: raw.equipmentCombo?.id ?? null,
+    equipmentComboName: raw.equipmentCombo?.name ?? null,
+    replacedByItemId: raw.replacedByItemId ?? null,
+    isSystemManaged: raw.product.code === CRM_APP_SERVICE_CODE,
     description: raw.description,
     serialNumber: raw.serialNumber ?? null,
     productLabel: `${raw.product.code} — ${raw.product.name}`,
@@ -149,11 +168,49 @@ export function toPanelDto(
   availableStock: readonly RawAvailableStock[] = [],
 ): PanelDto {
   const accounts: AccountDto[] = raw.accounts.map((account) => {
-    const assets = account.items.map((asset) => toAssetDto(asset, now));
-    const billingLines = assets.map((asset) => ({
-      status: asset.status,
-      currentPrice: asset.currentPrice,
-    }));
+    const mappedAssets = account.items.map((asset) => toAssetDto(asset, now));
+    const activeParentIds = new Set(
+      mappedAssets
+        .filter(
+          (asset) =>
+            asset.parentItemId === null &&
+            asset.isHardware &&
+            asset.status === 'LIGADO' &&
+            asset.productActive,
+        )
+        .map((asset) => asset.id),
+    );
+    const hasEligibleUse = mappedAssets.some(
+      (asset) =>
+        asset.status === 'LIGADO' &&
+        asset.productActive &&
+        asset.productCode !== CRM_APP_SERVICE_CODE &&
+        (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
+    );
+    const assets = mappedAssets.map((asset) => {
+      const parentIsActive =
+        asset.parentItemId === null || activeParentIds.has(asset.parentItemId);
+      const shouldDisplayDisabled =
+        !parentIsActive ||
+        (asset.isSystemManaged && (!hasEligibleUse || !asset.productActive));
+      return {
+        ...asset,
+        parentIsActive,
+        status: shouldDisplayDisabled ? ('DESLIGADO' as const) : asset.status,
+      };
+    });
+    const billingLines = assets
+      .filter(
+        (asset) =>
+          asset.status === 'LIGADO' &&
+          asset.productActive &&
+          (asset.productCode !== CRM_APP_SERVICE_CODE || hasEligibleUse) &&
+          (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
+      )
+      .map((asset) => ({
+        status: asset.status,
+        currentPrice: asset.currentPrice,
+      }));
     return {
       id: account.id,
       name: account.name,
@@ -169,16 +226,18 @@ export function toPanelDto(
   const products: ProductOptionDto[] = raw.products.map((product) => {
     const price = product.licensePrices ? findCurrentLicensePrice(product.licensePrices, now) : null;
     const associatedServices: AssociatedServiceOptionDto[] = (product.hardwareServiceLinks ?? [])
-      .filter((link) => link.kind !== 'OBRIGATORIO')
+      .filter((link) => link.kind !== 'OBRIGATORIO' && link.service.active)
       .map((link) => {
-      const srvPrice = link.service.licensePrices ? findCurrentLicensePrice(link.service.licensePrices, now) : null;
-      return {
-        id: link.service.id,
-        code: link.service.code,
-        name: link.service.name,
-        currentPrice: srvPrice === null ? null : Number(String(srvPrice.amount)),
-      };
-    });
+        const srvPrice = link.service.licensePrices
+          ? findCurrentLicensePrice(link.service.licensePrices, now)
+          : null;
+        return {
+          id: link.service.id,
+          code: link.service.code,
+          name: link.service.name,
+          currentPrice: srvPrice === null ? null : Number(String(srvPrice.amount)),
+        };
+      });
 
     const availableSerials = availableStock
       .filter((inv) => inv.product.id === product.id)

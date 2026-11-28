@@ -14,6 +14,7 @@ import {
   sumAmounts,
 } from '@/modules/billing/domain/billing-rules';
 import { generateClosingReportInputSchema, reportIdInputSchema } from '@/modules/billing/types';
+import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
 
 /**
  * Fechamento mensal para o SUPORTE (D-16): retrato das licenças LIGADAS
@@ -40,8 +41,23 @@ async function buildLicenseLines(
     orderBy: { name: 'asc' },
     include: {
       items: {
-        where: { status: 'LIGADO' },
-        include: { product: { select: { code: true, licensePrices: true } } },
+        where: {
+          status: 'LIGADO',
+          product: { is: { active: true, deletedAt: null } },
+          OR: [
+            { parentItemId: null },
+            {
+              parentItem: {
+                is: {
+                  status: 'LIGADO',
+                  deletedAt: null,
+                  product: { is: { active: true, deletedAt: null } },
+                },
+              },
+            },
+          ],
+        },
+        include: { product: { select: { code: true, active: true, licensePrices: true } } },
       },
     },
   });
@@ -49,7 +65,7 @@ async function buildLicenseLines(
   const missingCodes: string[] = [];
   const lines: ReportLineDraft[] = [];
   for (const account of accounts) {
-    for (const asset of account.items) {
+    for (const asset of filterEligibleLicenseItems(account.items)) {
       const price = findCurrentLicensePrice(asset.product.licensePrices, now);
       if (price === null) {
         if (!missingCodes.includes(asset.product.code)) missingCodes.push(asset.product.code);

@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { filterEligibleLicenseItems } from './eligible-license-items';
+
+describe('filterEligibleLicenseItems', () => {
+  it('does not charge the CRM license without an active approved item', () => {
+    const items = [
+      { status: 'DESLIGADO' as const, product: { code: 'HW-1', active: true } },
+      { status: 'LIGADO' as const, product: { code: 'HW-2', active: false } },
+      {
+        status: 'LIGADO' as const,
+        product: { code: CRM_APP_SERVICE_CODE, active: true },
+      },
+    ];
+
+    expect(filterEligibleLicenseItems(items)).toEqual([]);
+  });
+
+  it('includes the single CRM license alongside eligible active use only', () => {
+    const eligibleEquipment = {
+      id: 'equipment',
+      status: 'LIGADO' as const,
+      product: { code: 'HW-1', active: true },
+    };
+    const crmLicense = {
+      id: 'crm',
+      status: 'LIGADO' as const,
+      product: { code: CRM_APP_SERVICE_CODE, active: true },
+    };
+    const inactiveEquipment = {
+      id: 'inactive',
+      status: 'LIGADO' as const,
+      product: { code: 'HW-2', active: false },
+    };
+
+    expect(
+      filterEligibleLicenseItems([eligibleEquipment, crmLicense, inactiveEquipment]),
+    ).toEqual([eligibleEquipment, crmLicense]);
+  });
+});

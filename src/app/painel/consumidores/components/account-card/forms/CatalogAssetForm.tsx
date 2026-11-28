@@ -1,14 +1,14 @@
 'use client';
 
-import type { FC, FormEvent } from 'react';
-import { useActionState } from 'react';
+import { useState, type FC, type FormEvent } from 'react';
 import { Label } from '@/design-system/typography/label';
 import { Button } from '@/design-system/primitives/button';
 import { FieldError, FormFeedback } from '@/design-system/primitives/form-feedback';
-import { initialFormState } from '@/lib/form-state';
-import { createContractItemAction } from '@/app/painel/consumidores/actions';
+import type { FormState } from '@/lib/form-state';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { CatalogFormData } from '@/app/painel/consumidores/types/account-card';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { ActivationPriceSummary } from './ActivationPriceSummary';
 import { ValidationPanel } from '../ValidationPanel';
 import { ServiceCheckboxList } from '../ServiceCheckboxList';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
@@ -32,7 +32,10 @@ interface CatalogAssetFormProps {
   readonly selectedServiceIds: string[];
   readonly onServiceIdsChange: (ids: string[]) => void;
   readonly onSubmit: (data: CatalogFormData) => void;
-  readonly hasCrmService?: boolean;
+  readonly actionState: FormState;
+  readonly actionPending: boolean;
+  readonly onCancel: () => void;
+  readonly hasEligibleUse?: boolean;
   readonly disabled?: boolean;
 }
 
@@ -124,29 +127,65 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
   selectedServiceIds,
   onServiceIdsChange,
   onSubmit,
-  hasCrmService = false,
+  actionState: state,
+  actionPending: pending,
+  onCancel,
+  hasEligibleUse = false,
   disabled = false,
 }) => {
-  const [state, , pending] = useActionState(createContractItemAction, initialFormState);
-
+  const [activateNow, setActivateNow] = useState(true);
   const selectedProduct = products.find((product) => product.id === selectedProductId);
   const isHardware = selectedProduct?.isHardware ?? false;
   const associatedServices = (selectedProduct?.associatedServices ?? []).filter(
     (srv) => srv.code !== 'KMS-0101',
   );
-  const generalServices = products.filter((product) => !product.isHardware);
+  const generalServices = products.filter(
+    (product) => !product.isHardware && product.code !== 'KMS-0101',
+  );
   const availableHardwareProducts = products.filter(
     (product) => product.isHardware && (product.availableSerials?.length ?? 0) > 0,
   );
   const hasInstalledEquipments = parentEquipments.length > 0;
 
-  const hardwarePrice = selectedProduct?.currentPrice ?? 0;
-  const servicesPrice = selectedServiceIds.reduce((sum, serviceId) => {
-    const foundProduct = products.find((product) => product.id === serviceId);
-    return sum + (foundProduct?.currentPrice ?? 0);
-  }, 0);
-  const crmSoftwareFee = (!hasCrmService && isHardware) ? 39 : 0;
-  const totalMonthlyEstimate = hardwarePrice + servicesPrice + crmSoftwareFee;
+  const canActivateSelectedProduct =
+    selectedProduct !== undefined && selectedProduct.currentPrice !== null;
+  const productPrice = selectedProduct?.currentPrice ?? 0;
+  const servicesPrice = isHardware && canActivateSelectedProduct
+    ? [...new Set(selectedServiceIds)].reduce((sum, serviceId) => {
+        const service = products.find((product) => product.id === serviceId);
+        return service && service.code !== CRM_APP_SERVICE_CODE && !service.isHardware
+          ? sum + (service.currentPrice ?? 0)
+          : sum;
+      }, 0)
+    : 0;
+  const hasNewEligibleUse = canActivateSelectedProduct;
+  const crmLicensePrice =
+    products.find((product) => product.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
+  const crmLicenseAmount = hasEligibleUse
+    ? 0
+    : hasNewEligibleUse
+      ? crmLicensePrice
+      : 0;
+  const totalMonthlyEstimate =
+    crmLicenseAmount === null ? null : productPrice + servicesPrice + crmLicenseAmount;
+  const dueAtActivation =
+    activateNow && canActivateSelectedProduct ? totalMonthlyEstimate : 0;
+  const crmLineDetail = hasEligibleUse
+    ? 'A conta já possui uso ativo; não será cobrada novamente.'
+    : hasNewEligibleUse
+      ? crmLicenseAmount === null
+        ? 'Preço vigente indisponível no catálogo.'
+        : 'Incluída na primeira ativação elegível.'
+      : 'Será aplicada ao ativar o primeiro item faturável.';
+  const priceNotice = selectedProduct === undefined
+    ? 'Selecione um produto para calcular o valor da ativação.'
+    : !canActivateSelectedProduct
+      ? 'Sem preço vigente: este item não pode ser ativado e não entra na cobrança.'
+      : totalMonthlyEstimate === null
+        ? 'Não foi possível calcular: a licença básica do CRM não tem preço vigente.'
+        : !activateNow
+          ? 'A ativação foi adiada. Nenhum valor será cobrado agora.'
+          : 'A primeira cobrança considera o valor integral. Depois, a recorrência é mensal.';
 
   const availableSerials = selectedProduct?.availableSerials ?? [];
   const hasHardwareStock = !isHardware || availableSerials.length > 0;
@@ -322,21 +361,6 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
 
       {isHardware && selectedProduct && (
         <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 text-xs flex flex-col gap-2.5">
-          {hasCrmService ? (
-            <div className="rounded border border-emerald-500/30 bg-emerald-500/10 p-2 text-emerald-400 text-xs flex items-center justify-between">
-              <span className="font-semibold">✓ Licença de Uso do CRM / App Khroma</span>
-              <span className="text-[11px] font-mono font-bold">R$ 39,00/mês (Ativa na Conta)</span>
-            </div>
-          ) : (
-            <div className="rounded border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-indigo-300 text-xs flex items-center justify-between">
-              <div>
-                <span className="font-bold block text-[var(--text-primary)]">🛡️ Licença de Uso do CRM / App Khroma (Obrigatória)</span>
-                <span className="text-[10px] text-[var(--text-secondary)]">Ativação automática na conta deste condomínio no 1º equipamento.</span>
-              </div>
-              <span className="font-mono font-bold text-emerald-400 whitespace-nowrap">+ R$ 39,00/mês</span>
-            </div>
-          )}
-
           <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
             <span className="font-semibold text-[var(--text-primary)]">
               ⚡ Cardápio de Serviços Adicionais Homologados (Opcional):
@@ -359,14 +383,6 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
             />
           )}
 
-          {totalMonthlyEstimate > 0 && (
-            <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between font-medium">
-              <span className="text-[var(--text-secondary)]">Total Mensal do Equipamento + Serviços:</span>
-              <span className="font-mono font-bold text-emerald-400 text-sm">
-                {formatMoney(totalMonthlyEstimate)}/mês
-              </span>
-            </div>
-          )}
         </div>
       )}
 
@@ -375,17 +391,46 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
           type="checkbox"
           name="status"
           value="LIGADO"
-          defaultChecked
+          checked={activateNow}
+          onChange={(event) => setActivateNow(event.target.checked)}
           disabled={disabled}
           className="rounded border-[var(--border-default)] accent-[var(--color-primary)]"
         />
         <span>Ativar licença imediatamente (1ª licença cheia à vista, depois mensal)</span>
       </label>
 
+      <ActivationPriceSummary
+        dueNow={dueAtActivation}
+        monthly={totalMonthlyEstimate}
+        dueLabel={activateNow ? 'Valor estimado na ativação' : 'Valor a pagar agora'}
+        monthlyLabel="Valor mensal após ativar"
+        rows={[
+          {
+            label: isHardware ? 'Equipamento selecionado' : 'Serviço selecionado',
+            amount: activateNow && canActivateSelectedProduct ? productPrice : 0,
+            detail: selectedProduct?.name ?? 'Nenhum produto selecionado.',
+          },
+          {
+            label: 'Serviços adicionais',
+            amount: activateNow && canActivateSelectedProduct ? servicesPrice : 0,
+            detail: `${selectedServiceIds.length} serviço(s) selecionado(s), cobrados uma única vez.`,
+          },
+          {
+            label: 'Licença básica CRM',
+            amount:
+              activateNow && hasNewEligibleUse
+                ? crmLicenseAmount
+                : 0,
+            detail: crmLineDetail,
+          },
+        ]}
+        notice={priceNotice}
+      />
+
       <FormFeedback ok={state.ok} message={state.message} />
 
       <div className="flex items-center justify-end gap-3 pt-2 border-t border-[var(--border-default)]">
-        <Button type="button" variant="outline" onClick={() => {}} disabled={disabled || pending}>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={disabled || pending}>
           Cancelar
         </Button>
         <Button type="submit" disabled={disabled || pending || (isHardware && !hasHardwareStock)}>

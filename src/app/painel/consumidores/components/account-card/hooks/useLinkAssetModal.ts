@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import type { LinkAssetModalState } from '@/app/painel/consumidores/types/account-card';
 
 const INITIAL_STATE: LinkAssetModalState = {
-  activeTab: 'catalog',
+  activeTab: 'combo',
   selectedProductId: '',
   serialNumberInput: '',
   descriptionInput: '',
@@ -25,7 +25,7 @@ export function useLinkAssetModal() {
     setState(INITIAL_STATE);
   }, []);
 
-  const setActiveTab = useCallback((tab: 'catalog' | 'non-khroma') => {
+  const setActiveTab = useCallback((tab: LinkAssetModalState['activeTab']) => {
     setState((prev) => ({ ...prev, activeTab: tab }));
   }, []);
 

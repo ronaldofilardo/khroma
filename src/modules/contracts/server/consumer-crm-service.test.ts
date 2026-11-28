@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ensureConsumerAccountCrmService, CRM_APP_SERVICE_CODE } from './consumer-crm-service';
+import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 
@@ -14,44 +14,71 @@ const mockSession: Session = {
 };
 
 describe('ensureConsumerAccountCrmService', () => {
-  it('não cria duplicata se a conta já possui o serviço KMS-0101', async () => {
+  it('não ativa a licença básica quando não há uso ativo e aprovado', async () => {
     const mockTx = {
-      contractItem: {
-        findFirst: vi.fn().mockResolvedValue({ id: 'item-existing', status: 'LIGADO' }),
-        create: vi.fn(),
-      },
-      product: {
-        findFirst: vi.fn(),
-      },
-    } as unknown as TenantTransaction;
-
-    const result = await ensureConsumerAccountCrmService(mockTx, mockSession, 'consumer-1');
-    expect(result.created).toBe(false);
-    expect(result.contractItemId).toBe('item-existing');
-    expect(mockTx.contractItem.create).not.toHaveBeenCalled();
-  });
-
-  it('cria a licença KMS-0101 no nível da conta com status LIGADO quando produto possui preço vigente', async () => {
-    const mockTx = {
+      $queryRaw: vi.fn(),
       contractItem: {
         findFirst: vi.fn().mockResolvedValue(null),
-        create: vi.fn().mockResolvedValue({ id: 'new-crm-item' }),
+        findMany: vi.fn().mockResolvedValue([{ id: 'item-existing', status: 'DESLIGADO' }]),
+        create: vi.fn(),
+        update: vi.fn(),
+      },
+      product: { findFirst: vi.fn() },
+      auditLog: { create: vi.fn() },
+    } as unknown as TenantTransaction;
+
+    await reconcileConsumerAccountCrmService(mockTx, mockSession, 'consumer-1');
+
+    expect(mockTx.contractItem.create).not.toHaveBeenCalled();
+    expect(mockTx.contractItem.update).not.toHaveBeenCalled();
+    expect(mockTx.product.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('mantém a licença básica ativa quando já existe uso aprovado', async () => {
+    const mockTx = {
+      $queryRaw: vi.fn(),
+      contractItem: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'eligible-item' }),
+        findMany: vi.fn().mockResolvedValue([{ id: 'item-existing', status: 'LIGADO' }]),
+        create: vi.fn(),
+        update: vi.fn(),
       },
       product: {
         findFirst: vi.fn().mockResolvedValue({
           id: 'prod-crm-uuid',
-          code: CRM_APP_SERVICE_CODE,
-          name: 'Personalização de APP',
           licensePrices: [
             { validFrom: new Date('2026-01-01'), validTo: null, amount: { toString: () => '39.00' } },
           ],
         }),
       },
+      auditLog: { create: vi.fn() },
     } as unknown as TenantTransaction;
 
-    const result = await ensureConsumerAccountCrmService(mockTx, mockSession, 'consumer-1');
-    expect(result.created).toBe(true);
-    expect(result.contractItemId).toBe('new-crm-item');
+    await reconcileConsumerAccountCrmService(mockTx, mockSession, 'consumer-1');
+    expect(mockTx.contractItem.create).not.toHaveBeenCalled();
+    expect(mockTx.contractItem.update).not.toHaveBeenCalled();
+  });
+
+  it('cria a licença KMS-0101 no nível da conta com status LIGADO quando produto possui preço vigente', async () => {
+    const mockTx = {
+      $queryRaw: vi.fn(),
+      contractItem: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'eligible-item' }),
+        findMany: vi.fn().mockResolvedValue([]),
+        create: vi.fn().mockResolvedValue({ id: 'new-crm-item' }),
+      },
+      product: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'prod-crm-uuid',
+          licensePrices: [
+            { validFrom: new Date('2026-01-01'), validTo: null, amount: { toString: () => '39.00' } },
+          ],
+        }),
+      },
+      auditLog: { create: vi.fn() },
+    } as unknown as TenantTransaction;
+
+    await reconcileConsumerAccountCrmService(mockTx, mockSession, 'consumer-1');
     expect(mockTx.contractItem.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         organizationId: 'org-integ-1',

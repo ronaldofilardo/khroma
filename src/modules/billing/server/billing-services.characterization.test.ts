@@ -105,8 +105,10 @@ const itemRecord = {
   id: ITEM_ID,
   productId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   description: 'Licença de software',
+  status: 'LIGADO' as const,
   product: {
     code: 'SOFT-1',
+    active: true,
     licensePrices: [
       { validFrom: new Date('2026-01-01T00:00:00.000Z'), validTo: null, amount: 100 },
     ],
@@ -424,7 +426,7 @@ describe('generateConsumerCharge (Cobrança ao consumidor)', () => {
   it('recusa item sem preço vigente de licença', async () => {
     harness.tx.consumerAccount.findFirst.mockResolvedValue({
       ...faturableAccount,
-      items: [{ ...itemRecord, product: { code: 'SOFT-1', licensePrices: [] } }],
+      items: [{ ...itemRecord, product: { code: 'SOFT-1', active: true, licensePrices: [] } }],
     });
 
     await expect(
@@ -813,7 +815,7 @@ describe('generateClosingReport (Fechamento mensal)', () => {
       {
         id: ACCOUNT_ID,
         name: 'Conta Alpha',
-        items: [{ ...itemRecord, product: { code: 'SOFT-1', licensePrices: [] } }],
+        items: [{ ...itemRecord, product: { code: 'SOFT-1', active: true, licensePrices: [] } }],
       },
     ]);
 

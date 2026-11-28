@@ -21,6 +21,7 @@ type ModelMock = {
 };
 
 type FakeTx = {
+  $queryRaw: ReturnType<typeof vi.fn>;
   consumerAccount: ModelMock;
   product: ModelMock;
   contractItem: ModelMock;
@@ -31,9 +32,9 @@ type FakeTx = {
 
 const harness = vi.hoisted(() => {
   const createModel = () => ({
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    findFirst: vi.fn(),
+    findMany: vi.fn().mockResolvedValue([]),
+    findUnique: vi.fn().mockResolvedValue(null),
+    findFirst: vi.fn().mockResolvedValue(null),
     create: vi.fn(),
     createMany: vi.fn(),
     update: vi.fn(),
@@ -43,6 +44,7 @@ const harness = vi.hoisted(() => {
     aggregate: vi.fn(),
   });
   const createTx = () => ({
+    $queryRaw: vi.fn(),
     consumerAccount: createModel(),
     product: createModel(),
     contractItem: createModel(),
@@ -82,6 +84,7 @@ const serviceProduct = {
   code: 'SOFT-1',
   name: 'Software Alpha',
   isHardware: false,
+  active: true,
   licensePrices: [
     { validFrom: new Date('2026-01-01T00:00:00.000Z'), validTo: null, amount: 100 },
   ],
@@ -417,18 +420,22 @@ describe('createContractItem (Ativos do Integrador)', () => {
 describe('deleteContractItem (Remoção e Devolução ao Estoque)', () => {
   it('devolve equipamento ao estoque consignado do integrador ao remover ativo', async () => {
     const ASSET_TO_DELETE_ID = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
-    harness.tx.contractItem.findFirst.mockResolvedValue({
-      id: ASSET_TO_DELETE_ID,
-      consumerAccountId: ACCOUNT_ID,
-      organizationId: 'org-1',
-      productId: PRODUCT_ID,
-      serialNumber: 'SN-TESTE-999',
-      status: 'LIGADO',
-      description: 'Totem de Entrada',
-      product: { code: 'TOT01', name: 'Totem com camera' },
-      consumerAccount: { id: ACCOUNT_ID, name: 'Condomínio Village' },
-      childServices: [],
-    });
+    harness.tx.contractItem.findFirst
+      .mockResolvedValueOnce({
+        id: ASSET_TO_DELETE_ID,
+        consumerAccountId: ACCOUNT_ID,
+        organizationId: 'org-1',
+        productId: PRODUCT_ID,
+        serialNumber: 'SN-TESTE-999',
+        status: 'LIGADO',
+        description: 'Totem de Entrada',
+        product: { code: 'TOT01', name: 'Totem com camera' },
+        consumerAccount: { id: ACCOUNT_ID, name: 'Condomínio Village' },
+        childServices: [],
+        replacedFromItem: null,
+        replacedByItemId: null,
+      })
+      .mockResolvedValueOnce(null);
 
     const result = await deleteContractItem(buildSession(), { itemId: ASSET_TO_DELETE_ID });
 
