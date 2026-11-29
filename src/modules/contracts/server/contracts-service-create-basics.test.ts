@@ -31,38 +31,38 @@ it('cria ativo DESLIGADO por padrão e audita', async () => {
     expect(harness.permissions).toEqual(['conta:manage']);
   });
 
-it('habilita ativo quando há preço vigente e status LIGADO', async () => {
+it('ignora status LIGADO no payload: a criação nasce sempre DESLIGADO', async () => {
     harness.tx.consumerAccount.findFirst.mockResolvedValue(data.accountRecord);
     harness.tx.product.findFirst.mockResolvedValue(data.serviceProduct);
     harness.tx.contractItem.findFirst.mockResolvedValueOnce({ id: 'existing-eq-1' });
-    harness.tx.contractItem.create.mockResolvedValue(data.assetRecord);
+    harness.tx.contractItem.create.mockResolvedValue({ ...data.assetRecord, status: 'DESLIGADO' });
 
     await createContractItem(data.buildSession(), { ...data.validInput, status: 'LIGADO' });
 
     expect(harness.tx.contractItem.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
-        status: 'LIGADO',
-        enabledAt: expect.any(Date),
-        disabledAt: null,
+        status: 'DESLIGADO',
+        enabledAt: null,
+        disabledAt: expect.any(Date),
       }),
     });
   });
 
-it('recusa habilitação sem preço de licença vigente', async () => {
+it('cria ativo DESLIGADO mesmo sem preço de licença vigente', async () => {
     harness.tx.consumerAccount.findFirst.mockResolvedValue(data.accountRecord);
     harness.tx.product.findFirst.mockResolvedValue({
       ...data.serviceProduct,
       licensePrices: [],
     });
     harness.tx.contractItem.findFirst.mockResolvedValueOnce({ id: 'existing-eq-1' });
+    harness.tx.contractItem.create.mockResolvedValue({ ...data.assetRecord, status: 'DESLIGADO' });
 
-    await expect(
-      createContractItem(data.buildSession(), { ...data.validInput, status: 'LIGADO' }),
-    ).rejects.toMatchObject({
-      code: 'VALIDATION_ERROR',
-      message: expect.stringContaining('não possui preço de licença vigente'),
+    const result = await createContractItem(data.buildSession(), data.validInput);
+
+    expect(result.status).toBe('DESLIGADO');
+    expect(harness.tx.contractItem.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ status: 'DESLIGADO', enabledAt: null }),
     });
-    expect(harness.tx.contractItem.create).not.toHaveBeenCalled();
   });
 
 it('exige número de série em equipamento físico', async () => {

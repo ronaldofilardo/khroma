@@ -5,10 +5,9 @@ import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { generateConsumerCharge } from '@/modules/billing/server/consumer-charge-generation-service';
 import { generateBatchConsumerCharges } from '@/modules/billing/server/consumer-charge-batch-service';
-import {
-  cancelCharge,
-  markOwnChargePaid,
-} from '@/modules/billing/server/consumer-charge-lifecycle-service';
+import { cancelCharge } from '@/modules/billing/server/consumer-charge-lifecycle-service';
+import { markOwnChargePaid } from '@/modules/billing/server/consumer-charge-mark-paid-service';
+import { reportActivationPayment } from '@/modules/billing/server/report-activation-payment-service';
 
 /**
  * Server Actions do painel financeiro do Integrador (Sprints E e F).
@@ -88,6 +87,23 @@ export async function markOwnChargePaidAction(
 
     revalidatePath('/painel', 'layout');
     return successFormState('Pagamento registrado. Acesso liberado quando aplicável.');
+  } catch (error) {
+    return failureFormState(error, formData);
+  }
+}
+
+/** Etapa 3 do fluxo manual: o integrador relata o recebimento do boleto. */
+export async function reportActivationPaymentAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    const session = await authenticateRequest();
+
+    await reportActivationPayment(session, { chargeId: String(formData.get('chargeId') ?? '') });
+
+    revalidatePath('/painel', 'layout');
+    return successFormState('Pagamento informado. O SUPORTE confirmará a liberação da licença.');
   } catch (error) {
     return failureFormState(error, formData);
   }

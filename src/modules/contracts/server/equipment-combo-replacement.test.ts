@@ -24,7 +24,6 @@ describe('equipment combo replacement', () => {
         productId,
         description: 'Totem substituto',
         serialNumber: 'NEW-SN',
-        status: 'LIGADO',
       },
     });
 

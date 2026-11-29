@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FC } from 'react';
+import { type FC } from 'react';
 import type { CatalogAssetFormProps } from './catalog-asset-form-props';
 import { createCatalogSubmitHandler, deriveCatalogFormState } from './catalog-form-derived';
 import { computeCatalogPricing } from './catalog-form-pricing';
@@ -29,7 +29,6 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
   hasEligibleUse = false,
   disabled = false,
 }) => {
-  const [activateNow, setActivateNow] = useState(true);
   const {
     selectedProduct,
     isHardware,
@@ -38,7 +37,7 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
     availableHardwareProducts,
     hasInstalledEquipments,
   } = deriveCatalogFormState(products, parentEquipments, selectedProductId);
-  const pricing = computeCatalogPricing({ products, selectedProduct, selectedServiceIds, hasEligibleUse, activateNow });
+  const pricing = computeCatalogPricing({ products, selectedProduct, selectedServiceIds, hasEligibleUse });
   const validation = computeValidation(
     selectedProduct,
     serialNumberInput,
@@ -87,8 +86,6 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
       />
 
       <CatalogActivationFooter
-        activateNow={activateNow}
-        onActivateNowChange={setActivateNow}
         disabled={disabled}
         pending={pending}
         isHardware={isHardware}

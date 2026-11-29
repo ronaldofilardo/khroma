@@ -22,9 +22,9 @@ export function ChargesSection({
         Cobranças dos Consumidores Finais
       </Heading>
       <Text tone="secondary" className="mb-4">
-        1ª cobrança integral imediata; 2ª com pró-rata de ponte até o seu vencimento; 3ª+ integral
-        recorrente. Em canal Asaas o boleto sai com R$ 2,00 de taxa para o SUPORTE; em canal
-        próprio você confirma o recebimento e a taxa é zero.
+        1ª licença: você informa o pagamento e o SUPORTE confirma a liberação. Demais ciclos: 2ª
+        com pró-rata de ponte até o seu vencimento e 3ª+ integral recorrente. Em canal Asaas o
+        boleto sai com R$ 2,00 de taxa para o SUPORTE; em canal próprio a taxa é zero.
       </Text>
 
       <div className="mb-6 flex flex-col gap-3">

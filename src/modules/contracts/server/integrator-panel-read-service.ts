@@ -13,7 +13,7 @@ export async function listIntegratorPanel(session: Session) {
   assertIntegratorScope(session);
 
   return executeTenantTransaction(session, 'conta:read', async (tx) => {
-    const [accounts, products] = await Promise.all([
+    const [accounts, products, charges] = await Promise.all([
       tx.consumerAccount.findMany({
         where: { organizationId: session.organizationId, deletedAt: null },
         orderBy: { name: 'asc' },
@@ -63,9 +63,21 @@ export async function listIntegratorPanel(session: Session) {
           },
         },
       }),
+      tx.charge.findMany({
+        where: { organizationId: session.organizationId, deletedAt: null },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          consumerAccountId: true,
+          status: true,
+          confirmedBy: true,
+          boletoSentAt: true,
+          integratorReportedPaidAt: true,
+        },
+      }),
     ]);
 
-    return { accounts, products };
+    return { accounts, products, charges };
   });
 }
 

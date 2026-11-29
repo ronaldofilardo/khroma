@@ -23,6 +23,16 @@ export const chargeIdInputSchema = z.object({
   chargeId: z.string().uuid('ID de cobrança inválido.'),
 });
 
+/** Confirmação do SUPORTE na Etapa 4 do fluxo manual da 1ª licença. */
+export const confirmActivationInputSchema = z.object({
+  chargeId: z.string().uuid('ID de cobrança inválido.'),
+  reason: z
+    .string()
+    .trim()
+    .min(10, 'O motivo deve ter pelo menos 10 caracteres.')
+    .max(500, 'O motivo deve ter no máximo 500 caracteres.'),
+});
+
 export const generateClosingReportInputSchema = z.object({
   period: periodSchema,
 });

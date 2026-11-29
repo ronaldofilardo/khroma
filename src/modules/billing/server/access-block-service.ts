@@ -1,5 +1,9 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import {
+  syncContractItemsToActive,
+  syncContractItemsToBlocked,
+} from './access-block-activation-sync';
 
 /** Escopo e motivo de um bloqueio de acesso em aberto (D-21). */
 type AccessBlockInput = {
@@ -33,6 +37,11 @@ export async function openBlock(
       reason: input.reason,
     },
   });
+
+  if (input.scope === 'CONTA' && input.consumerAccountId !== null) {
+    await syncContractItemsToBlocked(tx, organizationId, input.consumerAccountId, input.reason);
+  }
+
   await recordAudit(tx, null, organizationId, {
     action: 'BLOCK_ACCESS',
     entityType: 'AccessBlock',
@@ -69,5 +78,10 @@ export async function releaseBlocks(
       after: { endedAt: now, reason: input.reason },
     });
   }
+
+  if (input.scope === 'CONTA' && input.consumerAccountId !== null) {
+    await syncContractItemsToActive(tx, organizationId, input.consumerAccountId, input.reason);
+  }
+
   return open.length;
 }

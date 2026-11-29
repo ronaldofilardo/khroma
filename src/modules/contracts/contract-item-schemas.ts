@@ -12,7 +12,6 @@ export const createContractItemInputSchema = z.object({
     .min(2, 'Descrição do ativo deve ter ao menos 2 caracteres.')
     .max(200, 'Descrição do ativo deve ter no máximo 200 caracteres.'),
   serialNumber: z.string().trim().max(100).optional(),
-  status: assetStatusSchema.optional().default('DESLIGADO'),
   serviceIds: z.array(z.string().uuid()).optional(),
   parentItemId: z.string().uuid('ID de ativo pai inválido.').optional(),
 });

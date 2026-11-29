@@ -20,22 +20,22 @@ export function FeeLedgerCard({ entries }: { readonly entries: readonly FeeEntry
     .reduce((sum, entry) => sum + toNumber(entry.amount), 0);
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-[var(--space-5)]">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-[var(--space-5)]">
       <Heading as="h2" variant="h3" className="mb-3">
         Ledger da Taxa Operacional
       </Heading>
       <div className="flex flex-wrap gap-6 text-sm">
         <div>
-          <div className="text-xs text-gray-600">Apurada (boletos Asaas pagos)</div>
-          <div className="font-semibold text-emerald-700">{formatMoney(apurada)}</div>
+          <div className="text-xs text-[var(--text-muted)]">Apurada (boletos Asaas pagos)</div>
+          <div className="font-semibold text-[var(--status-active-text)]">{formatMoney(apurada)}</div>
         </div>
         <div>
-          <div className="text-xs text-gray-600">Estornos</div>
-          <div className="font-semibold text-amber-700">{formatMoney(estorno)}</div>
+          <div className="text-xs text-[var(--text-muted)]">Estornos</div>
+          <div className="font-semibold text-[var(--status-pending-text)]">{formatMoney(estorno)}</div>
         </div>
         <div>
-          <div className="text-xs text-gray-600">Líquido a receber</div>
-          <div className="font-semibold">{formatMoney(apurada + estorno)}</div>
+          <div className="text-xs text-[var(--text-muted)]">Líquido a receber</div>
+          <div className="font-semibold text-[var(--text-primary)]">{formatMoney(apurada + estorno)}</div>
         </div>
       </div>
       <Text tone="muted" className="mt-2 text-xs">

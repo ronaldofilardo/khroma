@@ -1,0 +1,75 @@
+import type { ActivationConfirmedBy } from '@prisma/client';
+import type { TenantTransaction } from '@/server/tenant-transaction';
+import { recordAudit } from '@/server/audit';
+
+/**
+ * Libera os itens da conta que estavam AGUARDANDO_PAGAMENTO quando uma
+ * cobrança é confirmada: vale para a 1ª licença (Etapa 4 do fluxo manual)
+ * e para os ciclos seguintes — P5: nova licença em conta já quitada ativa
+ * na próxima quitação. O `confirmedBy` da cobrança é gravado pelo chamador.
+ */
+export async function activateServicesForCharge(
+  tx: TenantTransaction,
+  charge: {
+    readonly id: string;
+    readonly organizationId: string;
+    readonly consumerAccountId: string;
+  },
+  confirmedBy: ActivationConfirmedBy,
+  confirmationReason?: string | null,
+  actorUserId?: string | null,
+): Promise<{ activatedCount: number; activatedIds: string[] }> {
+  const foundRecords = await tx.contractItem.findMany({
+    where: {
+      consumerAccountId: charge.consumerAccountId,
+      activationStatus: 'AGUARDANDO_PAGAMENTO',
+      deletedAt: null,
+    },
+    select: { id: true, serialNumber: true },
+  });
+  const pendingRecords = Array.isArray(foundRecords) ? foundRecords : [];
+
+  if (pendingRecords.length === 0) {
+    return { activatedCount: 0, activatedIds: [] };
+  }
+
+  const now = new Date();
+  const activatedIds: string[] = [];
+
+  for (const record of pendingRecords) {
+    await tx.contractItem.update({
+      where: { id: record.id, organizationId: charge.organizationId },
+      data: {
+        activationStatus: 'ATIVO',
+        paymentConfirmedAt: now,
+        enabledAt: now,
+        confirmedBy,
+        confirmationReason: confirmationReason ?? null,
+      },
+    });
+
+    if (record.serialNumber !== null && record.serialNumber.trim() !== '') {
+      await tx.equipmentInventory.updateMany({
+        where: { serialNumber: record.serialNumber },
+        data: { activationStatus: 'ATIVO' },
+      });
+    }
+
+    await recordAudit(tx, actorUserId ?? null, charge.organizationId, {
+      action: 'ACTIVATE_SERVICE_BY_PAYMENT',
+      entityType: 'ContractItem',
+      entityId: record.id,
+      before: { activationStatus: 'AGUARDANDO_PAGAMENTO' },
+      after: {
+        activationStatus: 'ATIVO',
+        confirmedBy,
+        confirmationReason: confirmationReason ?? null,
+        at: now,
+      },
+    });
+
+    activatedIds.push(record.id);
+  }
+
+  return { activatedCount: activatedIds.length, activatedIds };
+}

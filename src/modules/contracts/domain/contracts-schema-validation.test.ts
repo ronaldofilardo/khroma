@@ -11,7 +11,6 @@ describe('Validação de Schemas com Número de Série (S/N)', () => {
       productId: validUuid2,
       description: 'Totem Facial Entrada Social',
       serialNumber: 'SN-KH-2026-9999',
-      status: 'LIGADO',
     });
 
     expect(valid).toMatchObject({
@@ -48,7 +47,6 @@ describe('Validação de Schemas com Número de Série (S/N)', () => {
       description: 'Totem Facial Entrada Social',
       serialNumber: 'SN-KH-2026-9999',
       serviceIds: [validUuid1, validUuid2],
-      status: 'LIGADO',
     });
 
     expect(valid).toMatchObject({

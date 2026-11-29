@@ -1,4 +1,9 @@
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
+import {
+  canReportPayment,
+  resolveActivationStep,
+} from '@/modules/billing/domain/activation-workflow-rules';
+import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
 import type {
   AssociatedServiceOptionDto,
   AccountDto,
@@ -7,9 +12,56 @@ import type {
 } from '@/app/painel/consumidores/dto';
 import type {
   RawAvailableStock,
+  RawCharge,
   RawPanel,
 } from '@/app/painel/consumidores/raw-panel-types';
 import { toAccountDto } from './account-serialization';
+
+type AccountActivationState = {
+  readonly activationChargeId: string | null;
+  readonly activationStep: ActivationWorkflowStep | null;
+  readonly canReportPayment: boolean;
+};
+
+const NO_ACTIVATION: AccountActivationState = {
+  activationChargeId: null,
+  activationStep: null,
+  canReportPayment: false,
+};
+
+/**
+ * Etapa da 1ª licença da conta a partir das cobranças já carregadas — sem
+ * consulta extra. `priorPaidChargesCount` é a contagem de quitadas da conta
+ * excluindo a própria (regra da "1ª licença", P3).
+ */
+function resolveAccountActivation(
+  charges: readonly RawCharge[],
+  consumerAccountId: string,
+): AccountActivationState {
+  const fromAccount = charges.filter(
+    (charge) => charge.consumerAccountId === consumerAccountId && charge.status !== 'CANCELADA',
+  );
+  if (fromAccount.length === 0) return NO_ACTIVATION;
+
+  const paidTotal = fromAccount.filter((charge) => charge.status === 'PAGA').length;
+  const activation = fromAccount.find(
+    (charge) => (charge.status === 'PAGA' ? paidTotal - 1 : paidTotal) === 0,
+  );
+  if (activation === undefined) return NO_ACTIVATION;
+
+  const view = {
+    status: activation.status,
+    boletoSentAt: activation.boletoSentAt,
+    integratorReportedPaidAt: activation.integratorReportedPaidAt,
+    confirmedBy: activation.confirmedBy,
+    priorPaidChargesCount: activation.status === 'PAGA' ? paidTotal - 1 : paidTotal,
+  };
+  return {
+    activationChargeId: activation.id,
+    activationStep: resolveActivationStep(view),
+    canReportPayment: canReportPayment(view),
+  };
+}
 
 /**
  * Serialização do painel bruto → `PanelDto` (Sprints C e D).
@@ -20,7 +72,10 @@ export function toPanelDto(
   now: Date,
   availableStock: readonly RawAvailableStock[] = [],
 ): PanelDto {
-  const accounts: AccountDto[] = raw.accounts.map((account) => toAccountDto(account, now));
+  const accounts: AccountDto[] = raw.accounts.map((account) => ({
+    ...toAccountDto(account, now),
+    ...resolveAccountActivation(raw.charges, account.id),
+  }));
 
   const products: ProductOptionDto[] = raw.products.map((product) => {
     const price = product.licensePrices ? findCurrentLicensePrice(product.licensePrices, now) : null;

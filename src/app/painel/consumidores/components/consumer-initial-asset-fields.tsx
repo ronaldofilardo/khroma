@@ -76,16 +76,10 @@ export function InitialAssetFields({ products }: { readonly products: readonly P
         </div>
       )}
 
-      <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] cursor-pointer mt-1">
-        <input
-          type="checkbox"
-          name="initialAssetStatus"
-          value="LIGADO"
-          defaultChecked
-          className="rounded border-[var(--border-default)] accent-[var(--color-primary)]"
-        />
-        <span>Ativar licença imediatamente (1ª licença cheia à vista, depois mensal)</span>
-      </label>
+      <p className="text-xs font-semibold text-[var(--text-secondary)] mt-1">
+        O ativo nasce DESLIGADO (não cobrado). Use &quot;Ativar Licença&quot; na lista da conta
+        para solicitar a 1ª licença — o SUPORTE envia o boleto e confirma o pagamento para liberar.
+      </p>
     </div>
   );
 }

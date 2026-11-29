@@ -46,7 +46,7 @@ const EditAssetModalContent: FC<EditAssetModalProps> = ({
               <span className="text-[var(--text-secondary)] font-medium">Produto / Catálogo: </span>
               <span className="text-[var(--text-primary)] font-semibold">{asset.productLabel}</span>
               <div className="mt-1">
-                <StatusBadge status={asset.status} />
+                <StatusBadge status={asset.status} activationStatus={asset.activationStatus} />
               </div>
             </div>
 

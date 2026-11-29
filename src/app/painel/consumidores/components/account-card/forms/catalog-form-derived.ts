@@ -52,7 +52,6 @@ export function createCatalogSubmitHandler(
       description: formData.get('description') as string,
       serialNumber: formData.get('serialNumber') as string,
       serviceIds: formData.getAll('serviceIds') as string[],
-      status: (formData.get('status') as 'LIGADO' | 'DESLIGADO') ?? 'LIGADO',
       parentItemId: (formData.get('parentItemId') as string) || undefined,
     });
   };

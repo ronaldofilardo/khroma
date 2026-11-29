@@ -420,6 +420,23 @@ enum AssetLicenseStatus {
   @@map("asset_license_status")
 }
 
+enum ActivationStatus {
+  AGUARDANDO_PAGAMENTO
+  ATIVO
+  BLOQUEADO
+  DESATIVADO
+
+  @@map("activation_status")
+}
+
+enum ActivationConfirmedBy {
+  GATEWAY
+  SUPORTE_MANUAL
+  INTEGRADOR_OWN
+
+  @@map("activation_confirmed_by")
+}
+
 // Ativo vinculado à conta (fato gerador da licença). Só item LIGADO entra no
 // faturamento que o integrador paga ao SUPORTE e é liberado para uso;
 // DESLIGADO não é cobrado nem liberado. Desligar é um clique (toggle).
@@ -434,6 +451,11 @@ model ContractItem {
   description       String              @map("description") @db.VarChar(200)
   serialNumber      String?             @map("serial_number") @db.VarChar(100)
   status            AssetLicenseStatus  @default(DESLIGADO) @map("status")
+  activationStatus  ActivationStatus    @default(AGUARDANDO_PAGAMENTO) @map("activation_status")
+  paymentConfirmedAt DateTime?          @map("payment_confirmed_at") @db.Timestamptz(3)
+  confirmedBy       ActivationConfirmedBy? @map("confirmed_by")
+  confirmationReason String?            @map("confirmation_reason") @db.VarChar(500)
+  disabledReason    String?             @map("disabled_reason") @db.VarChar(500)
   enabledAt         DateTime?           @map("enabled_at") @db.Timestamptz(3)
   disabledAt        DateTime?           @map("disabled_at") @db.Timestamptz(3)
   latitude          Decimal?            @map("latitude") @db.Decimal(10, 8)
@@ -523,8 +545,14 @@ model Charge {
   totalAmount       Decimal       @map("total_amount") @db.Decimal(12, 2)
   channel           ChargeChannel @map("channel")
   status            ChargeStatus  @default(EMITIDA) @map("status")
+  confirmedBy       ActivationConfirmedBy? @map("confirmed_by")
+  confirmationReason String?       @map("confirmation_reason") @db.VarChar(500)
   asaasChargeId     String?       @unique @map("asaas_charge_id") @db.VarChar(80)
   paidAt            DateTime?     @map("paid_at") @db.Timestamptz(3)
+  // Fluxo manual da 1ª licença: solicitação → boleto → pagamento informado → ativo.
+  boletoSentAt      DateTime?     @map("boleto_sent_at") @db.Timestamptz(3)
+  boletoReference   String?       @map("boleto_reference") @db.VarChar(120)
+  integratorReportedPaidAt DateTime? @map("integrator_reported_paid_at") @db.Timestamptz(3)
   createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy         String?          @map("created_by") @db.Uuid
@@ -997,6 +1025,7 @@ model EquipmentInventory {
   distributorOrgId      String?         @map("distributor_org_id") @db.Uuid
   currentConsumerAccountId String?      @map("current_consumer_account_id") @db.Uuid
   status                EquipmentStatus @default(EM_ESTOQUE) @map("status")
+  activationStatus      ActivationStatus? @map("activation_status")
   comodatoMonthsTotal   Int             @default(24) @map("comodato_months_total")
   comodatoMonthsElapsed Int             @default(0) @map("comodato_months_elapsed")
   replacedBySerial      String?         @map("replaced_by_serial") @db.VarChar(100)

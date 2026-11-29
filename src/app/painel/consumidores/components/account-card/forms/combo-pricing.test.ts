@@ -56,7 +56,6 @@ const activeEquipment = (productId: string): ComboEquipmentDraft => ({
   productId,
   description: 'Equipamento de teste',
   serialNumber: 'SN-1',
-  status: 'LIGADO',
 });
 
 describe('calculateComboPriceBreakdown', () => {
@@ -75,38 +74,36 @@ describe('calculateComboPriceBreakdown', () => {
       crmLicenseAmount: 39,
       total: 151,
       monthlyTotal: 151,
-      chargeableEquipmentCount: 2,
       potentialEquipmentCount: 2,
       chargeableServiceCount: 1,
       hasChargeableUse: true,
     });
   });
 
-  it('exclui itens inativos e sem preço e não repete o CRM já elegível na conta', () => {
-    const inactiveEquipment: ComboEquipmentDraft = {
+  it('soma só itens com preço vigente e não repete o CRM já elegível na conta', () => {
+    const missingProduct: ComboEquipmentDraft = {
       kind: 'catalog',
-      productId: 'hardware-1',
-      description: 'Equipamento de teste',
-      serialNumber: 'SN-1',
-      status: 'DESLIGADO',
+      productId: 'missing-product',
+      description: 'Equipamento sem cadastro',
+      serialNumber: 'SN-2',
     };
     const result = calculateComboPriceBreakdown(
       true,
-      [inactiveEquipment, activeEquipment('missing-product')],
+      [activeEquipment('hardware-1'), missingProduct],
       ['service-1', 'service-1', 'service-no-price'],
       products,
       39,
     );
 
     expect(result).toMatchObject({
-      equipmentAmount: 0,
+      equipmentAmount: 70,
       serviceAmount: 12,
       crmLicenseAmount: 0,
-      total: 12,
+      total: 82,
       monthlyTotal: 82,
-      chargeableEquipmentCount: 0,
       potentialEquipmentCount: 1,
       chargeableServiceCount: 1,
+      hasChargeableUse: true,
     });
   });
 

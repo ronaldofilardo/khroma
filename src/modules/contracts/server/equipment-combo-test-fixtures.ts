@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 const hoistedMocks = vi.hoisted(() => {
   const model = () => ({
     findFirst: vi.fn(),
+    findUnique: vi.fn(),
     findMany: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
@@ -83,6 +84,6 @@ export function resetEquipmentComboMocks(): void {
     id: 'replacement-item',
     productId,
     productCode: 'HW-1',
-    status: 'LIGADO',
+    status: 'DESLIGADO',
   });
 }

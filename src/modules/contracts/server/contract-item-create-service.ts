@@ -3,7 +3,6 @@ import { assertAuthorized } from '@/server/authorize';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
@@ -12,7 +11,11 @@ import { loadContractProductForCreation } from './contract-item-creation-rules';
 import { assertAccountHasEquipmentForStandaloneService, assertHardwareCompatibleServices, assertParentItemValid } from './contract-item-parent-validation';
 import { createLinkedServices } from './contract-item-linked-services-service';
 
-/** Cria um ativo vinculado à conta (fato gerador da licença), auditado. */
+/**
+ * Cria um ativo vinculado à conta (fato gerador da licença), auditado.
+ * Sempre nasce DESLIGADO: a ligação acontece só pelo toggle, que dispara a
+ * solicitação da 1ª licença (Etapa 1 do fluxo manual).
+ */
 export async function createContractItem(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
   assertIntegratorScope(session);
@@ -42,15 +45,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       });
     }
 
-    const isLigado = input.status === 'LIGADO';
     const now = new Date();
-    const currentPrice = findCurrentLicensePrice(product.licensePrices, now);
-    if (isLigado && currentPrice === null) {
-      throw new ValidationError(
-        `O equipamento "${product.name}" não possui preço de licença vigente cadastrado pelo Suporte e não pode ser habilitado no momento.`,
-        { productId: ['Produto sem preço de licença vigente no catálogo.'] },
-      );
-    }
 
     await assertAccountHasEquipmentForStandaloneService(
       tx,
@@ -59,7 +54,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       account.id,
     );
     await assertHardwareCompatibleServices(tx, product, input.serviceIds);
-    await assertParentItemValid(tx, product, input.parentItemId, account.id, input.status);
+    await assertParentItemValid(tx, product, input.parentItemId, account.id);
 
     const asset = await tx.contractItem.create({
       data: {
@@ -69,9 +64,9 @@ export async function createContractItem(session: Session, rawInput: unknown) {
         parentItemId: input.parentItemId ?? null,
         description: input.description,
         serialNumber: trimmedSn,
-        status: isLigado ? 'LIGADO' : 'DESLIGADO',
-        enabledAt: isLigado ? now : null,
-        disabledAt: isLigado ? null : now,
+        status: 'DESLIGADO',
+        enabledAt: null,
+        disabledAt: now,
       },
     });
 
@@ -83,7 +78,6 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       asset,
       trimmedSn,
       input.serviceIds,
-      isLigado,
       now,
     );
 

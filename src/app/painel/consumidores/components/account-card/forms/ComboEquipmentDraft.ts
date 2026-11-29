@@ -4,7 +4,6 @@ export type ComboEquipmentDraft =
       readonly productId: string;
       readonly description: string;
       readonly serialNumber: string;
-      readonly status: 'LIGADO' | 'DESLIGADO';
     }
   | {
       readonly kind: 'thirdParty';
@@ -15,12 +14,12 @@ export type ComboEquipmentDraft =
       readonly description: string;
     };
 
+/** Membro nasce DESLIGADO: a ligação é exclusiva do toggle (Etapa 1). */
 export function createEmptyComboEquipment(): ComboEquipmentDraft {
   return {
     kind: 'catalog',
     productId: '',
     description: '',
     serialNumber: '',
-    status: 'LIGADO',
   };
 }

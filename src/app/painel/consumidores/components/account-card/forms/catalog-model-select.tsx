@@ -34,10 +34,6 @@ export function CatalogModelSelect({
             ...value,
             productId: event.target.value,
             serialNumber: '',
-            status:
-              products.find((product) => product.id === event.target.value)?.currentPrice === null
-                ? 'DESLIGADO'
-                : 'LIGADO',
           })
         }
       >

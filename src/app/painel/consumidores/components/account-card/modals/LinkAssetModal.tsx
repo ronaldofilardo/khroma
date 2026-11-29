@@ -65,7 +65,7 @@ const LinkAssetModalContent: FC<LinkAssetModalProps> = ({
       isOpen={isOpen}
       onClose={handleClose}
       title={`Equipamentos & Serviços — ${account.name}`}
-      description="Configure os itens e confira o valor estimado antes de ativar. Equipamentos de terceiros só entram na cobrança após homologação."
+      description="Configure os itens e confira o valor estimado da 1ª licença. A liberação da ativação acontece após a confirmação do pagamento. Equipamentos de terceiros só entram na cobrança após homologação."
       size="5xl"
     >
       <LinkAssetModalBody

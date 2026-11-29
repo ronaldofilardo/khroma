@@ -1,7 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import { ValidationError } from '@/server/errors';
-import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
 
@@ -12,11 +11,6 @@ type InitialConsumerProduct = {
   readonly isHardware: boolean;
   readonly active: boolean;
   readonly deletedAt: Date | null;
-  readonly licensePrices: readonly {
-    readonly validFrom: Date;
-    readonly validTo: Date | null;
-    readonly amount: { toString(): string };
-  }[];
 };
 
 function assertInitialConsumerProduct(
@@ -30,18 +24,11 @@ function assertInitialConsumerProduct(
   }
 }
 
-function assertInitialProductHasPrice(
-  product: InitialConsumerProduct,
-  enabled: boolean,
-  now: Date,
-): void {
-  if (enabled && findCurrentLicensePrice(product.licensePrices, now) === null) {
-    throw new ValidationError(
-      `O equipamento "${product.name}" não possui preço de licença vigente e não pode ser habilitado.`,
-    );
-  }
-}
-
+/**
+ * Vincula o ativo inicial da conta nascente. Invariante global: nasce sempre
+ * DESLIGADO — a ligação acontece só pelo toggle, que dispara a solicitação
+ * da 1ª licença (Etapa 1 do fluxo manual).
+ */
 export async function createInitialConsumerAsset(
   tx: TenantTransaction,
   session: Session,
@@ -50,7 +37,6 @@ export async function createInitialConsumerAsset(
     readonly productId?: string;
     readonly serialNumber?: string;
     readonly productDescription?: string;
-    readonly initialAssetStatus?: 'LIGADO' | 'DESLIGADO';
   },
 ) {
   if (!input.productId) return null;
@@ -64,7 +50,6 @@ export async function createInitialConsumerAsset(
       isHardware: true,
       active: true,
       deletedAt: true,
-      licensePrices: { orderBy: { validFrom: 'desc' } },
     },
   });
   assertInitialConsumerProduct(product);
@@ -72,13 +57,11 @@ export async function createInitialConsumerAsset(
   const trimmedSn = input.serialNumber?.trim() || null;
   await assertHardwareSerialAvailable(tx, product, trimmedSn, session.organizationId);
 
-  const isLigado = input.initialAssetStatus === 'LIGADO';
-  assertInitialProductHasPrice(product, isLigado, new Date());
-
+  const now = new Date();
   if (trimmedSn && tx.equipmentInventory) {
     await tx.equipmentInventory.updateMany({
       where: { serialNumber: trimmedSn, assignedOrgId: session.organizationId },
-      data: { currentConsumerAccountId: accountId, status: 'INSTALADO', installedAt: new Date() },
+      data: { currentConsumerAccountId: accountId, status: 'INSTALADO', installedAt: now },
     });
   }
 
@@ -89,8 +72,9 @@ export async function createInitialConsumerAsset(
       productId: product.id,
       description: input.productDescription?.trim() || `${product.code} — ${product.name}`,
       serialNumber: trimmedSn,
-      status: isLigado ? 'LIGADO' : 'DESLIGADO',
-      enabledAt: isLigado ? new Date() : null,
+      status: 'DESLIGADO',
+      enabledAt: null,
+      disabledAt: now,
     },
   });
 }

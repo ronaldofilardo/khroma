@@ -30,8 +30,6 @@ export async function createConsumerAccountAction(
     const leadId = getOpt('leadId');
     const serialNumber = getOpt('serialNumber');
     const productDescription = getOpt('productDescription');
-    const initialAssetStatus =
-      formData.get('initialAssetStatus') === 'LIGADO' ? 'LIGADO' : 'DESLIGADO';
 
     await createConsumerAccount(session, {
       name: String(formData.get('name') ?? ''),
@@ -51,7 +49,6 @@ export async function createConsumerAccountAction(
       productId,
       serialNumber,
       productDescription,
-      initialAssetStatus,
     });
 
     revalidatePath('/painel', 'layout');

@@ -1,0 +1,91 @@
+import { randomUUID } from 'node:crypto';
+import type { TenantTransaction } from '@/server/tenant-transaction';
+import { ValidationError } from '@/server/errors';
+import { recordAudit } from '@/server/audit';
+import type { Session } from '@/server/session';
+import {
+  resolveChargeChannel,
+  type FaturableAccount,
+} from '@/modules/billing/server/faturable';
+import {
+  getOperationalFee,
+  getPeriodDueDate,
+  planConsumerCharge,
+} from '@/modules/billing/domain/billing-rules';
+import { buildChargeLines } from './charge-lines-builder';
+
+/** Origem da cobrança, para a auditoria distinguir o botão da solicitação. */
+export type EmitChargeSource = 'PAINEL_FINANCEIRO' | 'SOLICITACAO_ATIVACAO';
+
+export type EmitConsumerChargeInput = {
+  readonly session: Session;
+  readonly account: FaturableAccount;
+  readonly period: string;
+  readonly sequence: number;
+  readonly firstPaymentAt: Date | null;
+  readonly now: Date;
+  readonly source: EmitChargeSource;
+};
+
+/** Emite a cobrança do consumidor com a regra dos 3 ciclos (D-33). */
+export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsumerChargeInput) {
+  const plan = planConsumerCharge({
+    sequence: input.sequence,
+    monthlyTotal: input.account.monthlyTotal,
+    firstPaymentAt: input.firstPaymentAt,
+    requestedDueDate: getPeriodDueDate(input.period, input.account.dueDay),
+    today: input.now,
+  });
+  if (!plan.ok) {
+    throw new ValidationError(plan.reason, { period: [plan.reason] });
+  }
+
+  const organization = await tx.organization.findUnique({
+    where: { id: input.session.organizationId },
+    select: { paymentFlow: true, managerId: true },
+  });
+  const channel = resolveChargeChannel(organization?.paymentFlow ?? null);
+  const fee = getOperationalFee(channel);
+
+  const { lines, total } = buildChargeLines({
+    organizationId: input.session.organizationId,
+    items: input.account.items,
+    prices: input.account.prices,
+    factor: plan.factor,
+    fee,
+  });
+
+  const charge = await tx.charge.create({
+    data: {
+      organizationId: input.session.organizationId,
+      managerId: organization?.managerId ?? null,
+      consumerAccountId: input.account.id,
+      period: input.period,
+      dueDate: plan.dueDate,
+      totalAmount: total,
+      channel,
+      status: 'EMITIDA',
+      asaasChargeId: channel === 'ASAAS' ? `asaas_sim_${randomUUID()}` : null,
+      items: { create: lines },
+    },
+    include: { items: true },
+  });
+
+  await recordAudit(tx, input.session.userId, input.session.organizationId, {
+    action: 'GENERATE_CONSUMER_CHARGE',
+    entityType: 'Charge',
+    entityId: charge.id,
+    after: {
+      consumerAccountId: input.account.id,
+      period: input.period,
+      channel,
+      sequence: input.sequence,
+      factor: plan.factor,
+      total,
+      dueDate: plan.dueDate,
+      source: input.source,
+    },
+  });
+
+  return charge;
+}

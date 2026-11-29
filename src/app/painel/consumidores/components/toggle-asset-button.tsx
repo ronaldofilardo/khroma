@@ -8,9 +8,10 @@ import type { AssetDto } from '@/app/painel/consumidores/dto';
 import { ToggleAssetConfirmDialog } from './toggle-asset-confirm-dialog';
 
 /**
- * Liga/desliga do licenciamento com confirmação explícita de cancelamento imediato ou ativação.
- * LIGADO -> DESLIGADO: cancelamento imediato do serviço, cessando faturamento e liberação.
- * DESLIGADO -> LIGADO: ativação do serviço e inclusão no faturamento mensal.
+ * Solicitação/cancelamento da licença com confirmação explícita.
+ * DESLIGADO -> LIGADO: solicita o boleto da 1ª licença (Etapa 1) — o item entra
+ * no faturamento e só é liberado após pagamento informado e confirmado.
+ * LIGADO -> DESLIGADO: cancelamento imediato, cessando faturamento e liberação.
  */
 export function ToggleAssetButton({ asset }: { readonly asset: AssetDto }) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -33,14 +34,14 @@ export function ToggleAssetButton({ asset }: { readonly asset: AssetDto }) {
         size="sm"
         variant={enabling ? 'solid' : 'outline'}
         onClick={() => setIsConfirmOpen(true)}
-        aria-label={`${enabling ? 'Ativar' : 'Desativar'} licença de ${asset.description}`}
+        aria-label={`${enabling ? 'Solicitar boleto da 1ª licença de' : 'Desativar'} ${asset.description}`}
         className={
           enabling
             ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-medium'
             : 'border-rose-500/40 text-rose-300 hover:bg-rose-500/10 font-medium'
         }
       >
-        {enabling ? '✓ Ativar Licença' : 'Desativar Licença'}
+        {enabling ? '✓ Solicitar Boleto (1ª Licença)' : 'Desativar Licença'}
       </Button>
 
       {isConfirmOpen && (

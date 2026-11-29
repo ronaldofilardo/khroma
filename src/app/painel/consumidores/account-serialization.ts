@@ -5,7 +5,7 @@ import {
   getMonthlyBillingTotal,
 } from '@/modules/contracts/domain/contracts-rules';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
-import type { AccountDto } from '@/app/painel/consumidores/dto';
+import type { BaseAccountDto } from '@/app/painel/consumidores/dto';
 import type { RawAccount } from '@/app/painel/consumidores/raw-panel-types';
 import { toAssetDto } from './asset-serialization';
 
@@ -13,7 +13,7 @@ import { toAssetDto } from './asset-serialization';
  * Converte uma conta bruta em `AccountDto`: itens com pai ativo,
  * estado de exibição e apuração do faturamento mensal.
  */
-export function toAccountDto(raw: RawAccount, now: Date): AccountDto {
+export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
   const mappedAssets = raw.items.map((asset) => toAssetDto(asset, now));
   const activeParentIds = new Set(
     mappedAssets

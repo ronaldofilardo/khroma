@@ -32,7 +32,7 @@ export function ChargesTable({
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[var(--color-border-strong)] text-left text-xs uppercase text-gray-500">
+            <tr className="border-b border-[var(--color-border-strong)] text-left text-xs uppercase text-[var(--text-muted)]">
               <th className="py-2 pr-3">Integrador</th>
               <th className="py-2 pr-3">Conta</th>
               <th className="py-2 pr-3">Período</th>

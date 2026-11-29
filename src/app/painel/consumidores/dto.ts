@@ -1,4 +1,6 @@
 import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
+import type { ActivationStatus } from '@prisma/client';
+import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
 
 /**
  * DTOs serializáveis do painel do Integrador (Sprints C e D).
@@ -24,6 +26,8 @@ export type AssetDto = {
   readonly productLabel: string;
   readonly isHardware: boolean;
   readonly status: AssetStatus;
+  /** Etapa da ativação: `AGUARDANDO_PAGAMENTO` até o SUPORTE confirmar a 1ª licença. */
+  readonly activationStatus: ActivationStatus;
   readonly currentPrice: number | null;
   readonly enabledAt: string | null;
   readonly disabledAt: string | null;
@@ -38,7 +42,17 @@ export type AccountDto = {
   readonly contractedTotal: number;
   readonly enabledWithoutPrice: number;
   readonly items: readonly AssetDto[];
+  /** Fluxo manual da 1ª licença: cobrança, etapa atual e permissão de relato. */
+  readonly activationChargeId: string | null;
+  readonly activationStep: ActivationWorkflowStep | null;
+  readonly canReportPayment: boolean;
 };
+
+/** Conta montada pela serialização de itens, antes da etapa da 1ª licença. */
+export type BaseAccountDto = Omit<
+  AccountDto,
+  'activationChargeId' | 'activationStep' | 'canReportPayment'
+>;
 
 export type AssociatedServiceOptionDto = {
   readonly id: string;

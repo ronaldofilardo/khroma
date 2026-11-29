@@ -4,6 +4,8 @@
  * das linhas (aceite da Sprint E). Serialização em `finance-panel-serialization.ts`.
  */
 
+import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
+
 export type ChargeLineDto = {
   readonly id: string;
   readonly type: string;
@@ -22,6 +24,13 @@ export type ChargeDto = {
   readonly status: string;
   readonly asaasChargeId: string | null;
   readonly paidAt: string | null;
+  readonly confirmedBy: string | null;
+  /** Etapa do fluxo manual da 1ª licença; `null` quando não é a 1ª licença. */
+  readonly activationStep: ActivationWorkflowStep | null;
+  readonly boletoSentAt: string | null;
+  readonly integratorReportedPaidAt: string | null;
+  readonly canReportPayment: boolean;
+  readonly canMarkPaid: boolean;
   readonly lines: readonly ChargeLineDto[];
 };
 

@@ -28,11 +28,11 @@ export function ToggleAssetConfirmDialog({
       isOpen
       onClose={() => !pending && onClose()}
       title={
-        enabling ? 'Ativar Licença de Serviço' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
+        enabling ? 'Solicitar Boleto da 1ª Licença' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
       }
       description={
         enabling
-          ? `Confirmação de ativação para "${asset.description}".`
+          ? `Confirmação da solicitação para "${asset.description}".`
           : `Atenção: o cancelamento do serviço tem efeito imediato.`
       }
       size="md"
@@ -62,7 +62,7 @@ export function ToggleAssetConfirmDialog({
             {pending
               ? 'Processando…'
               : enabling
-                ? 'Confirmar Ativação'
+                ? 'Confirmar Solicitação'
                 : 'Confirmar Cancelamento Imediato'}
           </Button>
         </div>

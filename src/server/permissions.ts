@@ -32,6 +32,8 @@ export const PERMISSIONS = [
   'conta:manage',
   'billing:read',
   'billing:manage',
+  'billing:activation:confirm',
+  'billing:activation:send-boleto',
   'distribution:read',
   'distribution:manage',
   'route:manage',

@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { cnpjSchema } from '@/lib/cnpj';
 import { normalizeCep } from '@/lib/cep';
 import {
-  assetStatusSchema,
   consumerAccountKindSchema,
 } from '@/modules/contracts/contract-enum-schemas';
 
@@ -64,7 +63,6 @@ export const createConsumerAccountInputSchema = z
     productId: z.string().uuid('ID de produto inválido.').optional(),
     serialNumber: z.string().trim().max(100).optional(),
     productDescription: z.string().trim().max(200).optional(),
-    initialAssetStatus: assetStatusSchema.optional().default('DESLIGADO'),
   })
   .superRefine((data, ctx) => {
     const digits = (data.document ?? '').replace(/\D/g, '');

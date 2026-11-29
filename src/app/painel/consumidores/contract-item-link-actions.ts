@@ -19,8 +19,6 @@ export async function createContractItemAction(
   try {
     const session = await authenticateRequest();
 
-    const rawStatus = formData.get('status');
-    const status = rawStatus === 'LIGADO' ? 'LIGADO' : 'DESLIGADO';
     const serialNumber = formData.get('serialNumber')
       ? String(formData.get('serialNumber')).trim()
       : undefined;
@@ -37,16 +35,13 @@ export async function createContractItemAction(
       productId: String(formData.get('productId') ?? ''),
       description: String(formData.get('description') ?? ''),
       serialNumber,
-      status,
       serviceIds: serviceIds.length > 0 ? serviceIds : undefined,
       parentItemId,
     });
 
     revalidatePath('/painel', 'layout');
     return successFormState(
-      status === 'LIGADO'
-        ? 'Ativo vinculado e ATIVADO (entra na apuração de licença).'
-        : 'Ativo vinculado à conta (DESLIGADO — não cobrado).',
+      'Ativo vinculado à conta (DESLIGADO — não cobrado). Use "Ativar Licença" na lista para solicitar a 1ª licença.',
     );
   } catch (error) {
     return failureFormState(error, formData);
@@ -61,16 +56,19 @@ export async function setAssetStatusAction(
     const session = await authenticateRequest();
 
     const status = String(formData.get('status') ?? '');
-    await setAssetStatus(session, {
+    const result = await setAssetStatus(session, {
       itemId: String(formData.get('itemId') ?? ''),
       status,
     });
 
     revalidatePath('/painel', 'layout');
+    if (status !== 'LIGADO') {
+      return successFormState('Licença desligada: o item não é cobrado nem liberado.');
+    }
     return successFormState(
-      status === 'LIGADO'
-        ? 'Licença ligada: o item entra no faturamento e é liberado para uso.'
-        : 'Licença desligada: o item não é cobrado nem liberado.',
+      result.activationChargeId !== null
+        ? 'Solicitação registrada: o SUPORTE envia o boleto e a ativação ocorre após a confirmação do pagamento.'
+        : 'Licença ligada: a liberação de uso acontece após a confirmação do pagamento.',
     );
   } catch (error) {
     return failureFormState(error, formData);

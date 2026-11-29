@@ -12,22 +12,18 @@ export function ComboPriceSummary({
   readonly hasEligibleUse: boolean;
 }) {
   const crmLineDetail = !pricing.hasChargeableUse
-    ? pricing.hasPotentialUse
-      ? 'Será aplicada ao ativar um item com preço vigente.'
-      : 'Será aplicada quando houver um item ativo e aprovado.'
+    ? 'Será aplicada quando houver um item com preço vigente.'
     : hasEligibleUse
       ? 'A conta já possui uso ativo; não será cobrada novamente.'
       : pricing.crmLicenseAmount === null
         ? 'Preço vigente indisponível no catálogo.'
         : 'Incluída nesta ativação.';
   const chargeNotice =
-    pricing.total === null || pricing.monthlyTotal === null
+    pricing.total === null
       ? 'Não foi possível calcular a recorrência: a licença básica do CRM não tem preço vigente.'
       : !pricing.hasChargeableUse
-    ? pricing.hasPotentialUse
-      ? 'Há equipamento selecionado sem ativação. O valor mensal ao ativar aparece ao lado.'
-      : 'Nenhum item faturável selecionado. A cobrança começa quando houver um item ativo, aprovado e com preço vigente.'
-      : 'A primeira cobrança considera o valor integral. Depois, a recorrência é mensal.';
+        ? 'Nenhum item faturável selecionado. A cobrança começa após ativar um item com preço vigente.'
+        : 'A primeira cobrança considera o valor integral. Depois, a recorrência é mensal.';
   const priceNotice = [
     pricing.pendingApprovalCount > 0
       ? 'Equipamentos de terceiros aguardam homologação e não entram neste valor.'
@@ -43,13 +39,13 @@ export function ComboPriceSummary({
       sticky
       dueNow={pricing.total}
       monthly={pricing.monthlyTotal}
-      dueLabel="Valor estimado na ativação"
+      dueLabel="Valor estimado da 1ª licença"
       monthlyLabel="Recorrência após ativar"
       rows={[
         {
           label: `Equipamentos (${pricing.potentialEquipmentCount} selecionados)`,
           amount: pricing.equipmentAmount,
-          detail: `${pricing.chargeableEquipmentCount} ativado(s) agora; os demais entram na recorrência ao ativar.`,
+          detail: 'Entram na 1ª licença, liberada após a confirmação do pagamento.',
         },
         {
           label: `Serviços (${pricing.chargeableServiceCount})`,

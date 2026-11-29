@@ -3,7 +3,6 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createEquipmentComboInputSchema } from '../combo-types';
 import { createComboEquipmentEntry } from './equipment-combo-item-service';
@@ -65,15 +64,13 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
           id: true,
           code: true,
           name: true,
-          licensePrices: { orderBy: { validFrom: 'desc' } },
+          isHardware: false,
         },
       });
       if (service === null || service.code === CRM_APP_SERVICE_CODE) {
         throw new NotFoundError('Serviço homologado não encontrado.');
       }
 
-      const hasCurrentPrice = findCurrentLicensePrice(service.licensePrices, now) !== null;
-      const isEnabled = hasCurrentPrice;
       const serviceItem = await tx.contractItem.create({
         data: {
           organizationId: session.organizationId,
@@ -81,16 +78,16 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
           productId: service.id,
           equipmentComboId: combo.id,
           description: `Serviço ${service.name} (vinculado ao combo ${combo.name})`,
-          status: isEnabled ? 'LIGADO' : 'DESLIGADO',
-          enabledAt: isEnabled ? now : null,
-          disabledAt: isEnabled ? null : now,
+          status: 'DESLIGADO',
+          enabledAt: null,
+          disabledAt: now,
         },
       });
       services.push({
         id: serviceItem.id,
         productId: service.id,
         productCode: service.code,
-        status: isEnabled ? 'LIGADO' as const : 'DESLIGADO' as const,
+        status: 'DESLIGADO' as const,
       });
     }
 

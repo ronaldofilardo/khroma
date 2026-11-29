@@ -51,7 +51,9 @@ describe('equipment combo shared services', () => {
       data: expect.objectContaining({
         productId: serviceId,
         equipmentComboId: comboId,
-        status: 'LIGADO',
+        status: 'DESLIGADO',
+        enabledAt: null,
+        disabledAt: expect.any(Date),
       }),
     });
   });

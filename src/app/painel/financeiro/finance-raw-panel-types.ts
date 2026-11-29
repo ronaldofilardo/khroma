@@ -24,6 +24,9 @@ export type RawCharge = {
   readonly status: string;
   readonly asaasChargeId: string | null;
   readonly paidAt: Date | null;
+  readonly confirmedBy: string | null;
+  readonly boletoSentAt: Date | null;
+  readonly integratorReportedPaidAt: Date | null;
   readonly consumerAccount: { readonly name: string };
   readonly items: readonly RawLine[];
 };

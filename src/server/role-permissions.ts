@@ -18,7 +18,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'audit:read', 'consent:read',
     'config:read', 'config:product:manage', 'config:company:manage', 'config:link:manage',
     'config:participation:manage', 'config:license-price:manage', 'config:policy:manage',
-    'conta:read', 'billing:read',
+    'conta:read', 'billing:read', 'billing:activation:confirm', 'billing:activation:send-boleto',
     'distribution:read', 'distribution:manage', 'route:manage',
     'compliance:read', 'compliance:manage', 'outbox:read', 'equipment:stock-entry',
   ],

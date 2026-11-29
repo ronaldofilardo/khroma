@@ -3,19 +3,26 @@ import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
+import type { ActivationStatus } from '@prisma/client';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { getEnableValidationError } from '@/modules/contracts/domain/contracts-rules';
+import {
+  assertCanTransitionActivation,
+} from '@/modules/billing/domain/activation-status-rules';
+import { requestActivationCharge } from '@/modules/billing/server/activation-charge-request-service';
 import {
   CRM_APP_SERVICE_CODE,
   reconcileConsumerAccountCrmService,
 } from './consumer-crm-service';
+import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
 import { setAssetStatusInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 
 /**
  * Liga/desliga o licenciamento do ativo em um clique.
- * LIGADO entra no faturamento e é liberado; DESLIGADO não é cobrado nem
- * liberado. Ligar exige preço vigente do produto (Sprint D).
+ * LIGADO entra no faturamento e vira *solicitação* da 1ª licença (Etapa 1 do
+ * fluxo manual); DESLIGADO não é cobrado nem liberado e sai da ativação.
+ * Ligar exige preço vigente do produto (Sprint D).
  */
 export async function setAssetStatus(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -41,28 +48,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     if (asset.replacedByItemId !== null) {
       throw new ConflictError('Um equipamento já substituído não pode ser reativado.');
     }
-    if (input.status === 'LIGADO' && asset.parentItemId !== null) {
-      const parent = await tx.contractItem.findFirst({
-        where: {
-          id: asset.parentItemId,
-          consumerAccountId: asset.consumerAccountId,
-          deletedAt: null,
-          status: 'LIGADO',
-          product: { is: { active: true, deletedAt: null } },
-        },
-        select: { id: true },
-      });
-      if (parent === null) {
-        throw new ValidationError('Ative primeiro o equipamento associado a este serviço.', {
-          status: ['O serviço só pode ser ativado com o equipamento pai ativo e aprovado.'],
-        });
-      }
-    }
-    if (input.status === 'LIGADO' && !asset.product.active) {
-      throw new ValidationError('O produto ainda não está aprovado e ativo no catálogo.', {
-        status: ['Aguarde a aprovação do produto pelo Suporte.'],
-      });
-    }
+    await assertAssetCanBeEnabled(tx, asset, input.status);
 
     const hasCurrentPrice =
       findCurrentLicensePrice(asset.product.licensePrices, new Date()) !== null;
@@ -77,23 +63,43 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     }
 
     const now = new Date();
+    const nextActivationStatus: ActivationStatus =
+      input.status === 'LIGADO' ? 'AGUARDANDO_PAGAMENTO' : 'DESATIVADO';
+    assertCanTransitionActivation(asset.activationStatus, nextActivationStatus);
+
     const updated = await tx.contractItem.update({
       where: { id: asset.id },
       data:
         input.status === 'LIGADO'
-          ? { status: 'LIGADO', enabledAt: now, disabledAt: null }
-          : { status: 'DESLIGADO', disabledAt: now },
+          ? {
+              status: 'LIGADO',
+              enabledAt: now,
+              disabledAt: null,
+              activationStatus: nextActivationStatus,
+            }
+          : { status: 'DESLIGADO', disabledAt: now, activationStatus: nextActivationStatus },
     });
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
+
+    const solicitation =
+      input.status === 'LIGADO'
+        ? await requestActivationCharge(tx, session, asset.consumerAccountId, now)
+        : null;
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: input.status === 'LIGADO' ? 'ENABLE_CONTRACT_ASSET' : 'DISABLE_CONTRACT_ASSET',
       entityType: 'ContractItem',
       entityId: asset.id,
-      before: { status: asset.status },
-      after: { status: updated.status, productCode: asset.product.code, at: now },
+      before: { status: asset.status, activationStatus: asset.activationStatus },
+      after: {
+        status: updated.status,
+        activationStatus: updated.activationStatus,
+        productCode: asset.product.code,
+        at: now,
+        activationChargeId: solicitation?.id ?? null,
+      },
     });
 
-    return updated;
+    return { ...updated, activationChargeId: solicitation?.id ?? null };
   });
 }

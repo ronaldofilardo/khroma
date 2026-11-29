@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { harness } from './billing-test-harness';
 import { FROZEN_NOW, ACCOUNT_ID, CHARGE_ID, buildSession } from './billing-test-data';
-import { markOwnChargePaid } from './consumer-charge-lifecycle-service';
+import { markOwnChargePaid } from './consumer-charge-mark-paid-service';
 
 beforeEach(() => {
   harness.tx = harness.createTx();
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe('markOwnChargePaid (Quitação manual de canal próprio)', () => {
-  it('quita cobrança OWN e libera os blocos da conta', async () => {
+  it('quita cobrança OWN de ciclo seguinte e libera os blocos da conta', async () => {
     harness.tx.charge.findFirst.mockResolvedValue({
       id: CHARGE_ID,
       status: 'EMITIDA',
@@ -24,6 +24,7 @@ describe('markOwnChargePaid (Quitação manual de canal próprio)', () => {
       consumerAccountId: ACCOUNT_ID,
       period: '2026-12',
     });
+    harness.tx.charge.count.mockResolvedValue(1);
     harness.tx.charge.update.mockResolvedValue({
       id: CHARGE_ID,
       status: 'PAGA',
@@ -52,6 +53,24 @@ describe('markOwnChargePaid (Quitação manual de canal próprio)', () => {
         after: expect.objectContaining({ releasedBlocks: 1 }),
       }),
     });
+  });
+
+  it('recusa quitação direta da 1ª licença: fluxo manual em duas etapas', async () => {
+    harness.tx.charge.findFirst.mockResolvedValue({
+      id: CHARGE_ID,
+      status: 'EMITIDA',
+      channel: 'OWN',
+      consumerAccountId: ACCOUNT_ID,
+      period: '2026-12',
+    });
+    harness.tx.charge.count.mockResolvedValue(0);
+
+    await expect(markOwnChargePaid(buildSession(), { chargeId: CHARGE_ID })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message:
+        'A 1ª licença segue o fluxo manual: informe o pagamento para o SUPORTE confirmar a ativação.',
+    });
+    expect(harness.tx.charge.update).not.toHaveBeenCalled();
   });
 
   it('recusa canal Asaas: quitação chega pelo webhook', async () => {

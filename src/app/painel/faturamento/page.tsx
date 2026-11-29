@@ -1,20 +1,28 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { listSupportBilling } from '@/modules/billing/server/support-billing';
+import { listFaturamentoPanel } from '@/modules/billing/server/faturamento-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { ChargesTable } from '@/app/painel/faturamento/charges-table';
 import { FeeLedgerCard } from '@/app/painel/faturamento/fee-ledger-card';
 import { ReportsTable } from '@/app/painel/faturamento/reports-table';
+import { HealthSummaryCards } from './health-summary-cards';
+import { HierarchicalChargesTable } from './hierarchical-charges-table';
+import { DistributionSplitPanel } from './distribution-split-panel';
+import { FaturamentoFilterBar } from './faturamento-filter-bar';
+import type { ChargeStatus } from '@prisma/client';
 
-export const metadata = { title: 'Faturamento — KHROMA CRM' };
+export const metadata = { title: 'Central de Faturamento & Saúde — KHROMA CRM' };
 
-/**
- * Visão do SUPORTE (Sprints E/F): fechamentos dos integradores, cobranças
- * dos consumidores e ledger da taxa operacional. Somente leitura — o estado
- * muda pelo webhook ou pelas ações do próprio integrador.
- */
-export default async function FaturamentoPage() {
+type PageProps = {
+  readonly searchParams?: Promise<{
+    readonly period?: string;
+    readonly status?: string;
+    readonly integratorId?: string;
+    readonly consumerQuery?: string;
+  }>;
+};
+
+export default async function FaturamentoPage({ searchParams }: PageProps) {
   let session;
   try {
     session = await authenticateRequest();
@@ -22,27 +30,57 @@ export default async function FaturamentoPage() {
     redirect('/entrar');
   }
 
-  if (session.scope !== 'SUPORTE') {
+  if (!['SUPORTE', 'GESTOR', 'INTEGRADOR'].includes(session.scope)) {
     redirect('/painel');
   }
 
-  const data = await listSupportBilling(session);
+  const params = searchParams ? await searchParams : undefined;
+  const period = typeof params?.period === 'string' ? params.period : undefined;
+  const statusParam = typeof params?.status === 'string' ? params.status : undefined;
+  const chargeStatus = statusParam ? ([statusParam] as ChargeStatus[]) : undefined;
+  const integratorId = typeof params?.integratorId === 'string' ? params.integratorId : undefined;
+  const consumerQuery = typeof params?.consumerQuery === 'string' ? params.consumerQuery : undefined;
+
+  const data = await listFaturamentoPanel(session, {
+    period,
+    chargeStatus,
+    integratorId,
+    consumerQuery,
+  });
+
+  const integratorsList = Object.entries(data.orgNames).map(([id, name]) => ({ id, name }));
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <div>
         <Heading as="h1" variant="h2">
-          Faturamento
+          Central de Faturamento & Saúde Financeira
         </Heading>
         <Text tone="secondary" className="mt-1">
-          Fechamentos dos integradores (licenças ligadas + taxas), cobranças dos consumidores e
-          ledger da taxa operacional de R$ 2,00. Quitações chegam pelo webhook do Asaas.
+          Visão unificada de ativações, cobranças e repasses por gestor, integrador e consumidor.
         </Text>
       </div>
 
-      <FeeLedgerCard entries={data.feeEntries} />
-      <ReportsTable reports={data.reports} orgNames={data.orgNames} />
-      <ChargesTable charges={data.charges} orgNames={data.orgNames} />
+      <FaturamentoFilterBar
+        scope={data.scope}
+        integrators={integratorsList}
+        currentPeriod={period}
+        currentStatus={statusParam}
+        currentIntegratorId={integratorId}
+        currentConsumerQuery={consumerQuery}
+      />
+
+      <HealthSummaryCards summary={data.summary} />
+
+      <HierarchicalChargesTable hierarchy={data.hierarchy} />
+
+      {data.reports.length > 0 && (
+        <ReportsTable reports={data.reports} orgNames={data.orgNames} />
+      )}
+
+      {data.feeEntries.length > 0 && <FeeLedgerCard entries={data.feeEntries} />}
+
+      <DistributionSplitPanel scope={data.scope} distribution={data.distribution} />
     </div>
   );
 }

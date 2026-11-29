@@ -8,14 +8,18 @@ export interface ComboPriceBreakdown {
   readonly crmLicenseAmount: number | null;
   readonly total: number | null;
   readonly monthlyTotal: number | null;
-  readonly chargeableEquipmentCount: number;
   readonly potentialEquipmentCount: number;
   readonly chargeableServiceCount: number;
   readonly pendingApprovalCount: number;
   readonly hasChargeableUse: boolean;
-  readonly hasPotentialUse: boolean;
 }
 
+/**
+ * Prévia da 1ª licença: soma todos os itens homologados com preço. Eles
+ * nascem DESLIGADO e entram na cobrança quando o toggle for confirmado e o
+ * pagamento da 1ª licença aprovado — por isso a projeção é a mesma da
+ * recorrência (1ª licença cobra valor integral).
+ */
 export function calculateComboPriceBreakdown(
   accountHasEligibleUse: boolean,
   members: readonly ComboEquipmentDraft[],
@@ -29,11 +33,6 @@ export function calculateComboPriceBreakdown(
     const product = productsById.get(member.productId);
     return product?.isHardware && product.currentPrice !== null ? [product.currentPrice] : [];
   });
-  const chargeableEquipment = members.flatMap((member) => {
-    if (member.kind !== 'catalog' || member.status !== 'LIGADO') return [];
-    const product = productsById.get(member.productId);
-    return product?.isHardware && product.currentPrice !== null ? [product.currentPrice] : [];
-  });
   const chargeableServices = [...new Set(serviceIds)].flatMap((serviceId) => {
     const product = productsById.get(serviceId);
     return product &&
@@ -43,33 +42,22 @@ export function calculateComboPriceBreakdown(
       ? [product.currentPrice]
       : [];
   });
-  const equipmentAmount = chargeableEquipment.reduce((total, amount) => total + amount, 0);
-  const monthlyEquipmentAmount = pricedEquipment.reduce((total, amount) => total + amount, 0);
+  const equipmentAmount = pricedEquipment.reduce((total, amount) => total + amount, 0);
   const serviceAmount = chargeableServices.reduce((total, amount) => total + amount, 0);
-  const hasChargeableUse = chargeableEquipment.length + chargeableServices.length > 0;
-  const hasPotentialUse = pricedEquipment.length + chargeableServices.length > 0;
-  const crmLicenseAmount =
-    hasChargeableUse && !accountHasEligibleUse ? crmLicensePrice : 0;
-  const monthlyCrmLicenseAmount =
-    hasPotentialUse && !accountHasEligibleUse ? crmLicensePrice : 0;
+  const hasChargeableUse = pricedEquipment.length + chargeableServices.length > 0;
+  const crmLicenseAmount = hasChargeableUse && !accountHasEligibleUse ? crmLicensePrice : 0;
   const total =
     crmLicenseAmount === null ? null : equipmentAmount + serviceAmount + crmLicenseAmount;
-  const monthlyTotal =
-    monthlyCrmLicenseAmount === null
-      ? null
-      : monthlyEquipmentAmount + serviceAmount + monthlyCrmLicenseAmount;
 
   return {
     equipmentAmount,
     serviceAmount,
     crmLicenseAmount,
     total,
-    monthlyTotal,
-    chargeableEquipmentCount: chargeableEquipment.length,
+    monthlyTotal: total,
     potentialEquipmentCount: pricedEquipment.length,
     chargeableServiceCount: chargeableServices.length,
     pendingApprovalCount: members.filter((member) => member.kind === 'thirdParty').length,
     hasChargeableUse,
-    hasPotentialUse,
   };
 }

@@ -49,15 +49,14 @@ function computeCrmLicenseAmount(
   return crmLicensePrice;
 }
 
-/** Preço, licença CRM, estoque e avisos da estimativa de ativação. */
+/** Preço, licença CRM, estoque e avisos da estimativa da 1ª licença. */
 export function computeCatalogPricing(input: {
   readonly products: readonly ProductOptionDto[];
   readonly selectedProduct: ProductOptionDto | undefined;
   readonly selectedServiceIds: string[];
   readonly hasEligibleUse: boolean;
-  readonly activateNow: boolean;
 }): CatalogPricingState {
-  const { products, selectedProduct, selectedServiceIds, hasEligibleUse, activateNow } = input;
+  const { products, selectedProduct, selectedServiceIds, hasEligibleUse } = input;
   const isHardware = selectedProduct?.isHardware ?? false;
   const canActivateSelectedProduct =
     selectedProduct !== undefined && selectedProduct.currentPrice !== null;
@@ -74,14 +73,12 @@ export function computeCatalogPricing(input: {
   const crmLicenseAmount = computeCrmLicenseAmount(hasEligibleUse, hasNewEligibleUse, crmLicensePrice);
   const totalMonthlyEstimate =
     crmLicenseAmount === null ? null : productPrice + servicesPrice + crmLicenseAmount;
-  const dueAtActivation =
-    activateNow && canActivateSelectedProduct ? totalMonthlyEstimate : 0;
+  const dueAtActivation = canActivateSelectedProduct ? totalMonthlyEstimate : 0;
   const crmLineDetail = computeCrmLineDetail(hasEligibleUse, hasNewEligibleUse, crmLicenseAmount);
   const priceNotice = computePriceNotice(
     selectedProduct !== undefined,
     canActivateSelectedProduct,
     totalMonthlyEstimate,
-    activateNow,
   );
   const availableSerials = selectedProduct?.availableSerials ?? [];
   const hasHardwareStock = !isHardware || availableSerials.length > 0;

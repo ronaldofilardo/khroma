@@ -3,8 +3,13 @@
 import { useActionState } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
-import { cancelChargeAction, markOwnChargePaidAction } from '@/app/painel/financeiro/actions';
+import {
+  cancelChargeAction,
+  markOwnChargePaidAction,
+  reportActivationPaymentAction,
+} from '@/app/painel/financeiro/actions';
 import { initialFormState } from '@/lib/form-state';
+import type { ChargeDto } from '@/app/painel/financeiro/dto';
 
 export function CancelButton({ chargeId }: { readonly chargeId: string }) {
   const [state, formAction, pending] = useActionState(cancelChargeAction, initialFormState);
@@ -31,5 +36,43 @@ export function MarkPaidButton({ chargeId }: { readonly chargeId: string }) {
       </Button>
       <FormFeedback ok={state.ok} message={state.message} />
     </form>
+  );
+}
+
+/** Etapa 3 do fluxo manual da 1ª licença: relata o pagamento ao SUPORTE. */
+export function ReportPaymentButton({ chargeId }: { readonly chargeId: string }) {
+  const [state, formAction, pending] = useActionState(
+    reportActivationPaymentAction,
+    initialFormState,
+  );
+
+  return (
+    <form action={formAction} className="flex flex-col items-end gap-1">
+      <input type="hidden" name="chargeId" value={chargeId} />
+      <Button type="submit" size="sm" disabled={pending}>
+        {pending ? 'Informando…' : 'Informar pagamento'}
+      </Button>
+      <FormFeedback ok={state.ok} message={state.message} />
+    </form>
+  );
+}
+
+/** Ações do integrador sobre a cobrança, conforme a etapa do fluxo manual. */
+export function ChargeActions({
+  charge,
+  canManage,
+}: {
+  readonly charge: ChargeDto;
+  readonly canManage: boolean;
+}) {
+  const open = charge.status === 'EMITIDA' || charge.status === 'VENCIDA';
+  if (!canManage) return null;
+
+  return (
+    <>
+      {charge.canReportPayment && <ReportPaymentButton chargeId={charge.id} />}
+      {charge.canMarkPaid && charge.channel === 'OWN' && <MarkPaidButton chargeId={charge.id} />}
+      {open && <CancelButton chargeId={charge.id} />}
+    </>
   );
 }

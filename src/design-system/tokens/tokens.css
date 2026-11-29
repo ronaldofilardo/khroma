@@ -118,6 +118,7 @@
   --space-2: var(--space-xs);
   --space-3: var(--space-sm);
   --space-4: var(--space-md);
+  --space-5: 1.25rem;
   --space-6: var(--space-lg);
   --space-8: var(--space-xl);
   --space-12: var(--space-2xl);

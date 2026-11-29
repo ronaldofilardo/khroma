@@ -36,11 +36,12 @@ export function ConsequenceNotice({
   if (enabling) {
     return (
       <p className="text-sm text-[var(--text-secondary)]">
-        Ao ativar, a licença será liberada para uso imediatamente e o valor de{' '}
+        Ao solicitar, o ativo entra na apuração de licença deste consumidor e o valor de{' '}
         <strong className="text-[var(--text-primary)]">
           {asset.currentPrice !== null ? formatMoney(asset.currentPrice) : 'R$ 0,00'}/mês
         </strong>{' '}
-        passará a ser faturado no ciclo mensal deste consumidor.
+        passará a ser faturado. O boleto da 1ª licença é enviado pelo SUPORTE; a licença só é
+        liberada depois que você informar o pagamento e o SUPORTE confirmar.
       </p>
     );
   }

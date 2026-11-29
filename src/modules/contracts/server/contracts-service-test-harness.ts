@@ -11,6 +11,7 @@ type ModelMock = {
   delete: ReturnType<typeof vi.fn>;
   deleteMany: ReturnType<typeof vi.fn>;
   aggregate: ReturnType<typeof vi.fn>;
+  count: ReturnType<typeof vi.fn>;
 };
 
 type FakeTx = {
@@ -21,6 +22,8 @@ type FakeTx = {
   auditLog: ModelMock;
   productServiceLink: ModelMock;
   equipmentInventory: ModelMock;
+  charge: ModelMock;
+  organization: ModelMock;
 };
 
 const hoistedHarness = vi.hoisted(() => {
@@ -35,6 +38,7 @@ const hoistedHarness = vi.hoisted(() => {
     delete: vi.fn(),
     deleteMany: vi.fn(),
     aggregate: vi.fn(),
+    count: vi.fn(),
   });
   const createTx = () => ({
     $queryRaw: vi.fn(),
@@ -44,6 +48,8 @@ const hoistedHarness = vi.hoisted(() => {
     auditLog: createModel(),
     productServiceLink: createModel(),
     equipmentInventory: createModel(),
+    charge: createModel(),
+    organization: createModel(),
   });
   return { createTx, tx: createTx() as FakeTx, permissions: [] as string[] };
 });

@@ -18,6 +18,8 @@ export type RawAsset = {
   readonly description: string;
   readonly serialNumber?: string | null;
   readonly status: string;
+  /** Estado da ativação (fluxo manual da 1ª licença); pode faltar em payloads antigos. */
+  readonly activationStatus?: string | null;
   readonly enabledAt: Date | null;
   readonly disabledAt: Date | null;
   readonly product: {
@@ -61,6 +63,17 @@ export type RawProduct = {
 export type RawPanel = {
   readonly accounts: readonly RawAccount[];
   readonly products: readonly RawProduct[];
+  readonly charges: readonly RawCharge[];
+};
+
+/** Cobrança da conta usada para calcular a etapa da 1ª licença no painel. */
+export type RawCharge = {
+  readonly id: string;
+  readonly consumerAccountId: string;
+  readonly status: string;
+  readonly confirmedBy: string | null;
+  readonly boletoSentAt: Date | null;
+  readonly integratorReportedPaidAt: Date | null;
 };
 
 export type RawAvailableStock = {

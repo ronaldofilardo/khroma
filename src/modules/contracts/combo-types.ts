@@ -7,7 +7,6 @@ const serviceIdsSchema = z
   .refine((serviceIds) => new Set(serviceIds).size === serviceIds.length, {
     message: 'O combo contém serviços repetidos.',
   });
-const assetStatusSchema = z.enum(['LIGADO', 'DESLIGADO']);
 
 export const comboEquipmentInputSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -15,7 +14,6 @@ export const comboEquipmentInputSchema = z.discriminatedUnion('kind', [
     productId: z.string().uuid(),
     description: z.string().trim().min(2).max(200),
     serialNumber: z.string().trim().min(1).max(100),
-    status: assetStatusSchema.default('LIGADO'),
   }),
   z.object({
     kind: z.literal('thirdParty'),
@@ -48,5 +46,6 @@ export type CreatedComboEquipment = {
   readonly id: string;
   readonly productId: string;
   readonly productCode: string;
-  readonly status: 'LIGADO' | 'DESLIGADO';
+  /** Invariante global: criação nunca liga a licença (ativação só pelo toggle). */
+  readonly status: 'DESLIGADO';
 };

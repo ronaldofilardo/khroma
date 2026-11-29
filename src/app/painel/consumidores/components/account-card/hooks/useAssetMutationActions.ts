@@ -29,7 +29,6 @@ export function useCreateContractItem() {
     readonly description: string;
     readonly serialNumber: string;
     readonly serviceIds: readonly string[];
-    readonly status: 'LIGADO' | 'DESLIGADO';
     readonly parentItemId?: string;
   }) => {
     startTransition(() => {

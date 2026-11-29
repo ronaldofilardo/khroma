@@ -38,7 +38,6 @@ export interface CatalogFormData {
   readonly description: string;
   readonly serialNumber: string;
   readonly serviceIds: string[];
-  readonly status: 'LIGADO' | 'DESLIGADO';
   readonly parentItemId?: string;
 }
 

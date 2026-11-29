@@ -55,7 +55,6 @@ export async function assertParentItemValid(
   product: { readonly id: string; readonly name: string },
   parentItemId: string | undefined,
   accountId: string,
-  desiredStatus: 'LIGADO' | 'DESLIGADO',
 ): Promise<void> {
   if (!parentItemId) return;
 
@@ -70,11 +69,6 @@ export async function assertParentItemValid(
   });
   if (parent === null) {
     throw new ValidationError('Equipamento pai selecionado não encontrado nesta conta.');
-  }
-  if (desiredStatus === 'LIGADO' && (parent.status !== 'LIGADO' || !parent.product.active)) {
-    throw new ValidationError('Ative primeiro o equipamento associado a este serviço.', {
-      parentItemId: ['O serviço só pode ser ativado com o equipamento pai ativo e aprovado.'],
-    });
   }
 
   if (parent.product?.isHardware) {

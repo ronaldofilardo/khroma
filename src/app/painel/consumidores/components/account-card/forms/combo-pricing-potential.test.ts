@@ -15,30 +15,28 @@ const products: ProductOptionDto[] = [
   },
 ];
 
-describe('calculateComboPriceBreakdown potential recurring amount', () => {
-  it('shows the potential recurring amount when a priced equipment is not activated yet', () => {
-    const inactiveEquipment: ComboEquipmentDraft = {
+describe('calculateComboPriceBreakdown projeção da 1ª licença', () => {
+  it('projeta equipamento ainda não ativado na 1ª licença e na recorrência', () => {
+    const pendingEquipment: ComboEquipmentDraft = {
       kind: 'catalog',
       productId: 'hardware-1',
       description: 'Equipamento de teste',
       serialNumber: 'SN-1',
-      status: 'DESLIGADO',
     };
     const result = calculateComboPriceBreakdown(
       false,
-      [inactiveEquipment],
+      [pendingEquipment],
       [],
       products,
       39,
     );
 
     expect(result).toMatchObject({
-      equipmentAmount: 0,
-      total: 0,
+      equipmentAmount: 70,
+      total: 109,
       monthlyTotal: 109,
-      chargeableEquipmentCount: 0,
       potentialEquipmentCount: 1,
-      hasChargeableUse: false,
+      hasChargeableUse: true,
     });
   });
 });

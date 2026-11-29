@@ -2,6 +2,9 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { releaseBlocks } from '@/modules/billing/server/access-block-service';
+import { activateServicesForCharge } from '@/modules/billing/server/service-activation-service';
+import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
+import { isActivationCharge } from '@/modules/billing/domain/activation-charge-rules';
 import {
   OPERATIONAL_FEE_AMOUNT,
   getChargePaymentOutcome,
@@ -48,12 +51,28 @@ export async function applyPayment(tx: TenantTransaction, asaasChargeId: string)
       reason: 'Quitação da cobrança via webhook Asaas.',
     });
 
+    const priorPaidChargesCount = await countPriorPaidCharges(
+      tx,
+      charge.consumerAccountId,
+      charge.id,
+    );
+    // P2: a 1ª licença só ativa com a confirmação do SUPORTE (Etapa 4).
+    const activation = isActivationCharge({ priorPaidChargesCount })
+      ? { activatedCount: 0, activatedIds: [] as string[] }
+      : await activateServicesForCharge(tx, charge, 'GATEWAY');
+
     await recordAudit(tx, null, charge.organizationId, {
       action: 'MARK_CHARGE_PAID',
       entityType: 'Charge',
       entityId: charge.id,
       before: { status: charge.status },
-      after: { status: 'PAGA', paidAt: now, feeRegistered: hasFee, releasedBlocks: released },
+      after: {
+        status: 'PAGA',
+        paidAt: now,
+        feeRegistered: hasFee,
+        releasedBlocks: released,
+        activatedItems: activation.activatedCount,
+      },
     });
     return 'PROCESSED';
   }

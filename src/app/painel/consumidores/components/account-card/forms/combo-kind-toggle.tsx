@@ -38,7 +38,6 @@ export function ComboKindToggle({
                     productId: '',
                     description: '',
                     serialNumber: '',
-                    status: 'LIGADO',
                   }
                 : {
                     kind: 'thirdParty',

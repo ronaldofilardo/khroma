@@ -32,7 +32,7 @@ export const AssetRow: FC<AssetRowProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {isChild && <span className="font-bold text-indigo-400">↳</span>}
-            <StatusBadge status={asset.status} />
+            <StatusBadge status={asset.status} activationStatus={asset.activationStatus} />
             <span className="font-semibold text-[var(--text-primary)]">{asset.description}</span>
             {asset.serialNumber && (
               <span className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-xs font-mono font-medium text-indigo-300">

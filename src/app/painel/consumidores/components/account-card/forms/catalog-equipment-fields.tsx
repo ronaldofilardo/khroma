@@ -7,7 +7,7 @@ import { formatMonthlyPrice } from '@/app/painel/consumidores/utils/formatters';
 import { CatalogModelSelect } from './catalog-model-select';
 import { INPUT_CLASS } from '../constants';
 
-/** Campos do membro Khroma: modelo, S/N, identificação e ativação. */
+/** Campos do membro Khroma: modelo, S/N, identificação e preço. */
 export function CatalogEquipmentFields({
   id,
   value,
@@ -63,24 +63,12 @@ export function CatalogEquipmentFields({
           placeholder="Ex.: Totem da portaria"
         />
       </div>
-      <div className="flex items-center justify-between gap-3 sm:col-span-3">
+      <div className="sm:col-span-3">
         <span className="text-xs text-[var(--text-secondary)]">
           {selectedProduct === undefined
-            ? 'Somente equipamentos homologados e com preço podem ser ativados.'
-            : `Preço: ${formatMonthlyPrice(selectedProduct.currentPrice)}`}
+            ? 'Somente equipamentos homologados podem ser vinculados.'
+            : `Preço: ${formatMonthlyPrice(selectedProduct.currentPrice)} — a licença é liberada após a confirmação do pagamento.`}
         </span>
-        <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            checked={value.status === 'LIGADO'}
-            disabled={disabled || selectedProduct?.currentPrice == null}
-            className="accent-[var(--color-primary)]"
-            onChange={(event) =>
-              onChange({ ...value, status: event.target.checked ? 'LIGADO' : 'DESLIGADO' })
-            }
-          />
-          Ativar
-        </label>
       </div>
     </div>
   );

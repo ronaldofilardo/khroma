@@ -6,10 +6,8 @@ import type { FormState } from '@/lib/form-state';
 import { ActivationPriceSummary } from './ActivationPriceSummary';
 import type { CatalogPricingState } from './catalog-form-pricing';
 
-/** Checkbox de ativação imediata, resumo de preços e ações do formulário. */
+/** Resumo de preços (projeção da 1ª licença) e ações do formulário de catálogo. */
 export function CatalogActivationFooter({
-  activateNow,
-  onActivateNowChange,
   disabled,
   pending,
   isHardware,
@@ -19,8 +17,6 @@ export function CatalogActivationFooter({
   state,
   onCancel,
 }: {
-  readonly activateNow: boolean;
-  readonly onActivateNowChange: (checked: boolean) => void;
   readonly disabled: boolean;
   readonly pending: boolean;
   readonly isHardware: boolean;
@@ -34,41 +30,25 @@ export function CatalogActivationFooter({
 
   return (
     <>
-      <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] cursor-pointer">
-        <input
-          type="checkbox"
-          name="status"
-          value="LIGADO"
-          checked={activateNow}
-          onChange={(event) => onActivateNowChange(event.target.checked)}
-          disabled={disabled}
-          className="rounded border-[var(--border-default)] accent-[var(--color-primary)]"
-        />
-        <span>Ativar licença imediatamente (1ª licença cheia à vista, depois mensal)</span>
-      </label>
-
       <ActivationPriceSummary
         dueNow={pricing.dueAtActivation}
         monthly={pricing.totalMonthlyEstimate}
-        dueLabel={activateNow ? 'Valor estimado na ativação' : 'Valor a pagar agora'}
-        monthlyLabel="Valor mensal após ativar"
+        dueLabel="Valor estimado da 1ª licença"
+        monthlyLabel="Recorrência após ativar"
         rows={[
           {
             label: isHardware ? 'Equipamento selecionado' : 'Serviço selecionado',
-            amount: activateNow && canActivateSelectedProduct ? productPrice : 0,
+            amount: canActivateSelectedProduct ? productPrice : 0,
             detail: selectedProductName,
           },
           {
             label: 'Serviços adicionais',
-            amount: activateNow && canActivateSelectedProduct ? servicesPrice : 0,
+            amount: canActivateSelectedProduct ? servicesPrice : 0,
             detail: `${selectedServiceCount} serviço(s) selecionado(s), cobrados uma única vez.`,
           },
           {
             label: 'Licença básica CRM',
-            amount:
-              activateNow && pricing.hasNewEligibleUse
-                ? pricing.crmLicenseAmount
-                : 0,
+            amount: pricing.hasNewEligibleUse ? pricing.crmLicenseAmount : 0,
             detail: pricing.crmLineDetail,
           },
         ]}
