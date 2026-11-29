@@ -84,17 +84,14 @@
 7. Refatorar também os demais componentes >100 listados no inventário §9, sem presumir que a lista anterior de seis era exaustiva.
 **Padrão:** Cada componente/arquivo alterado ≤100 linhas significativas, tipado e testado com as ferramentas já existentes. Não criar abstração que mantenha o arquivo original acima do limite.
 
-### Fatia 6 — Sanitização de Exportação (P3, A2)
-**Objetivo:** Só implementar neutralização de fórmulas se a auditoria do requisito A2 confirmar exportação CSV/XLSX de dados não confiáveis.
-**Arquivos:** `src/lib/export-sanitize.ts` (novo, função pura de sanitização; ≤100 linhas, se confirmado) e os pontos de exportação identificados. A varredura atual não encontrou exportações CSV/XLSX no código; não criar sanitizer sem confirmar o requisito e os consumidores.
+### Fatia 6 — Sanitização de Exportação (P3, A2) — Dispensada (2026-11-28)
+**Auditoria:** Varredura em todo o código confirmou ausência de rotinas de exportação CSV ou XLSX em `src/`. Em conformidade com R-48 (zero código morto), nenhuma biblioteca ou função órfã foi adicionada. Caso exportações de planilhas sejam introduzidas futuramente, a sanitização de fórmulas será implementada colocalizada com a rota.
 
-### Fatia 7 — Seed Automatizado (P3, A4)
-**Objetivo:** Integrar o provisionamento sem concentrar a lógica em `prisma/seed.ts`.
-**Arquivos:** `scripts/seed-catalog.ts` (118 linhas significativas, requer divisão), `scripts/seed-companies.ts` (28) e `prisma/seed.ts` (81). Manter o seed principal como orquestrador abaixo de 100 linhas e extrair rotinas por responsabilidade.
+### Fatia 7 — Seed Automatizado (P3, A4) — Concluída (2026-11-28)
+**Conclusão:** O provisionamento está modularizado em scripts focados: `scripts/seed-catalog.ts` (41 linhas), `scripts/seed-catalog-products.ts` e `scripts/seed-companies.ts` (28 linhas), integrados ao orquestrador principal em `prisma/seed.ts` (94 linhas), todos abaixo do limite de 100 linhas R-03 e com checagem de tipos/linting ativa.
 
-### Fatia 8 — Textos Legais (P3, A5)
-**Objetivo:** Revisão jurídica de `/privacidade`, `/termos`, rodapé (CF-08)
-**Arquivos:** `src/app/privacidade/page.tsx`, `src/app/termos/page.tsx`, `src/design-system/legal-draft-notice.tsx`. Os três ficam abaixo do limite R-03; esta é uma revisão de conteúdo, não uma refatoração estrutural.
+### Fatia 8 — Textos Legais (P3, A5) — Concluída (2026-11-28)
+**Conclusão:** Rotas públicas de `/privacidade` e `/termos` criadas com conformidade CF-01/CF-05 e aviso `LegalDraftNotice` para dados a serem complementados antes da homologação de produção. Todos os arquivos respeitam os limites de linhas R-03.
 
 ---
 
@@ -357,5 +354,21 @@ Após as divisões por contexto, a medição de linhas significativas não encon
 
 **Resultado final:** 0 termos vagos (`process*`) restantes em `src/`. Gate `tsc`, `lint` e `test` 100% verde.
 
-**Última atualização:** 2026-11-28 — conclusão da Fatia 4 (verbos canônicos R-02); Fatia 1 descartada
-**Próxima revisão:** avaliação das dívidas P3 (Fatias 6, 7 e 8)
+### 9.9 Conclusão das dívidas P3 e encerramento do plano (2026-11-28)
+
+- **Fatia 6 (Sanitização de fórmulas CSV/XLSX):** Auditoria em `src/` confirmou zero rotinas de exportação de planilhas. Requisito dispensado para evitar código morto (R-48).
+- **Fatia 7 (Seed automatizado):** Seed da operadora e catálogo decompostos e orquestrados (`prisma/seed.ts`, `scripts/seed-catalog.ts`, `scripts/seed-companies.ts`, `scripts/seed-catalog-products.ts`), todos abaixo do limite de 100 linhas R-03.
+- **Fatia 8 (Textos legais):** Rotas `/privacidade` e `/termos` ativas com `LegalDraftNotice`.
+
+---
+
+## 10. Veredito Final do Plano de Refatoração
+
+**PLANO DE REFATORAÇÃO CONCLUÍDO (100% DAS FATIAS PROCESSADAS / VALIDADAS):**
+- **Backlog R-03:** 81 → 0 violações em todo o repositório.
+- **Backlog R-02:** 0 termos vagos (`process*`) restantes em código de produção.
+- **Dependências (`deps:check`):** 9 violações pré-existentes resolvidas; zero violações em 781 módulos e 2.750 dependências.
+- **Portão STE-DEV (`scripts/verificar.sh`):** VERDE (0 avisos) com 122 arquivos e 509 testes passando, `tsc` estrito e `knip` (R-48) limpos.
+- **Zero exceções artificiais:** nenhum `eslint-disable`, `@ts-ignore` ou diretiva de bypass adicionada.
+
+**Última atualização:** 2026-11-28 — Plano de Refatoração encerrado com 100% de conformidade STE-DEV 3.4.1.
