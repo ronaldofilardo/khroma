@@ -5,7 +5,7 @@ import { consume, RATE_LIMITS } from '@/server/rate-limit';
 import { toSession } from '@/server/session-store';
 import { executeAuthTransaction } from '@/server/tenant-transaction';
 import { loginInputSchema } from '@/modules/auth/types';
-import { processLoginAttempt } from './login-attempt-service';
+import { authenticateUser } from './login-attempt-service';
 
 /**
  * Caso de uso de login (R-41, SB-02, SB-03, SB-04).
@@ -41,7 +41,7 @@ export async function loginWithPassword(
   const now = new Date();
 
   const outcome = await executeAuthTransaction((tx) =>
-    processLoginAttempt(
+    authenticateUser(
       tx,
       input.email,
       input.password,

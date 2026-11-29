@@ -37,12 +37,8 @@
 **Sequência:** (a) executar a suíte e registrar a baseline atual antes de qualquer alteração; (b) alinhar `eslint.config.mjs` com a fonte STE-DEV 3.4.1; (c) resolver as violações R-03 identificadas em fatias pequenas. A ativação de `max-lines` e das regras lineares de teste deve expor o backlog, sem supressões globais nem exceções sem aprovação. A Fatia 0 só termina com `lint` e `verificar` verdes; não iniciar fatias P0–P3 antes disso.
 **Validação:** registrar a saída de `rtk pnpm test`, `rtk pnpm lint` e `rtk pnpm run verificar` antes/depois do alinhamento. Violações preexistentes significam que o gate ainda não está verde.
 
-### Fatia 1 — Rate Limiter Distribuído (P0, A6)
-**Objetivo:** Substituir `Map` em memória por Redis/Upstash KV antes de tráfego multi-instância
-**Arquivos:**
-- `src/server/rate-limit.ts` — arquivo existente (45 linhas brutas), trocar o store em memória por Redis/Upstash
-- `docs/ste-dev.md` — registrar provisionamento Upstash
-**Validação:** `rtk pnpm test` e `rtk pnpm run verificar`
+### Fatia 1 — Rate Limiter Distribuído (P0, A6) — Cancelada por Decisão Dev Solo (2026-11-28)
+**Decisão:** Redis e Upstash KV descartados por decisão do usuário/arquiteto. Mantido o rate limiter em memória por janela deslizante (`Map`) em `src/server/rate-limit.ts` (54 linhas), que já atende R-36 e SB-10 para implantação em instância única.
 
 ### Fatia 2 — Split `contracts-service.ts` (P1, R-03)
 **Objetivo:** Decompor 1.026 linhas brutas (877 significativas) em responsabilidades menores; sem fachada e com migração na mesma fatia
@@ -68,13 +64,13 @@
 **`product-full-service.ts`** fica com a orquestração de criação/atualização, respeitando o limite STE-DEV de 100 linhas significativas.
 **Validação:** Mesma suíte de caracterização verde
 
-### Fatia 4 — R-02: Renomear `process*` → Verbos Canônicos (P2)
+### Fatia 4 — R-02: Renomear `process*` → Verbos Canônicos (P2) — Concluída (2026-11-28)
 | Atual | Novo | Arquivo |
 |-------|------|---------|
 | `processAsaasEvent` | `applyAsaasEvent` | `src/modules/billing/server/asaas-webhook-service.ts` |
 | `processRmaReplacement` | `executeRmaReplacement` | `src/modules/equipment/server/equipment-service.ts` |
-| `processLoginAttempt` | `authenticateUser` | `src/modules/auth/server/login-action.ts` |
-**Regra:** Verbo exato da ação (R-02, R-23). Atualizar rota `src/app/api/webhooks/asaas/route.ts`, testes de caracterização de billing, teste de equipment e chamada local de login na mesma fatia. `processLoginAttempt` é função privada; os outros dois símbolos têm consumidores externos.
+| `processLoginAttempt` | `authenticateUser` | `src/modules/auth/server/login-attempt-service.ts` |
+**Conclusão:** Verbos vagos renomeados para a ação exata (R-02, R-23). Rota `/api/webhooks/asaas`, testes de billing (`billing-08-applyAsaasEvent-1.test.ts` e `2`), testes de equipment e action de login atualizados na mesma fatia sem quebra de comportamento. Zero ocorrências residuais de `process*` em `src/`.
 
 ### Fatia 5 — Componentes UI > 100 linhas (P2, R-03)
 **Estratégia:** Extrair sub-componentes puros (declarativos, zero I/O, R-04) para `components/ui/` ou colocalizados
@@ -347,7 +343,19 @@ Após as divisões por contexto, a medição de linhas significativas não encon
 
 `pnpm run deps:check`: as **9 violações pré-existentes no HEAD** (`6 × ui-direct-database-violation`, `2 × domain-purity-violation` por `import type` de `@prisma/client` e `1 × no-circular-dependencies` em `rotas-ddd`) foram resolvidas por decisão do usuário no mesmo ciclo — enums de status espelhando `schema.prisma` declarados no domínio (`equipment/domain/equipment-status.ts` e `equipment/domain/request-status.ts`, no padrão de `ACCOUNT_KINDS`/`ASSET_STATUSES`) com 8 consumidores de UI/domínio migrados, e `PartnerOption` extraído para `rotas-ddd/partner-option.ts` quebrando o ciclo `fields ↔ form`. Resultado: **781 módulos / 2750 dependências, zero violações**; a coerência com o schema fica garantida pelo `tsc` nos pontos em que o Prisma alimenta os DTOs.
 
-**Pendente:** nenhum para a Fatia 0 — R-03 zerado, gate `verificar` e `deps:check` verdes; liberadas as fatias funcionais (P0 — rate limiter Redis).
+**Pendente:** nenhum para a Fatia 0 — R-03 zerado, gate `verificar` e `deps:check` verdes.
 
-**Última atualização:** 2026-11-28 — revisão EGM 1.2; MFA fora do escopo por decisão do usuário
-**Próxima revisão:** após resolver o inventário de produção R-03 e alinhar o ESLint canônico, antes da primeira fatia funcional
+### 9.8 Execução da Fatia 4 — renomeação de `process*` para verbos canônicos (2026-11-28)
+
+| Identificador Original | Identificador Canônico | Módulo de Origem | Consumidores Migrados | Validação |
+|---|---|---|---|---|
+| `processAsaasEvent` | `applyAsaasEvent` | `src/modules/billing/server/asaas-webhook-service.ts` | `/api/webhooks/asaas/route.ts` + 2 testes de caracterização renomeados para `billing-08-applyAsaasEvent-{1,2}.test.ts` | ESLint 0 + `tsc` + vitest verde |
+| `processRmaReplacement` | `executeRmaReplacement` | `src/modules/equipment/server/equipment-service.ts` | `equipment-service.test.ts` | ESLint 0 + `tsc` + vitest verde |
+| `processLoginAttempt` | `authenticateUser` | `src/modules/auth/server/login-attempt-service.ts` | `src/modules/auth/server/login-action.ts` | ESLint 0 + `tsc` + vitest verde |
+
+**Decisão Dev Solo — Fatia 1:** Redis e Upstash KV descartados; rate limiter em memória (`src/server/rate-limit.ts`) mantido e validado para instância única (R-36, SB-10).
+
+**Resultado final:** 0 termos vagos (`process*`) restantes em `src/`. Gate `tsc`, `lint` e `test` 100% verde.
+
+**Última atualização:** 2026-11-28 — conclusão da Fatia 4 (verbos canônicos R-02); Fatia 1 descartada
+**Próxima revisão:** avaliação das dívidas P3 (Fatias 6, 7 e 8)

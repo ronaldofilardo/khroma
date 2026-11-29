@@ -18,7 +18,7 @@ export async function registerEquipment(
   return createEquipmentRecord(tx, input);
 }
 
-export async function processRmaReplacement(
+export async function executeRmaReplacement(
   tx: TenantTransaction,
   session: Session,
   oldSerial: string,

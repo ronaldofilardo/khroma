@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { processAsaasEvent } from '@/modules/billing/server/asaas-webhook-service';
+import { applyAsaasEvent } from '@/modules/billing/server/asaas-webhook-service';
 import { isAsaasWebhookAuthorized } from '@/modules/billing/server/asaas-webhook-auth';
 import { AppError } from '@/server/errors';
 
@@ -34,7 +34,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   try {
-    const result = await processAsaasEvent(payload);
+    const result = await applyAsaasEvent(payload);
     return NextResponse.json({ received: true, ...result }, { status: 200 });
   } catch (error) {
     if (error instanceof AppError) {

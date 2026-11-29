@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { harness } from './billing-test-harness';
 import { ACCOUNT_ID, CHARGE_ID, paymentReceived, FROZEN_NOW } from './billing-test-data';
-import { processAsaasEvent } from './asaas-webhook-service';
+import { applyAsaasEvent } from './asaas-webhook-service';
 
 beforeEach(() => {
   harness.tx = harness.createTx();
@@ -15,7 +15,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('processAsaasEvent (Webhook) (parte 2)', () => {
+describe('applyAsaasEvent (Webhook) (parte 2)', () => {
   it('estorna pagamento com devolução da taxa apurada', async () => {
     const paymentDeleted = {
       eventId: 'evt-200001',
@@ -34,7 +34,7 @@ describe('processAsaasEvent (Webhook) (parte 2)', () => {
     harness.tx.charge.update.mockResolvedValue({ id: CHARGE_ID, status: 'ESTORNADA' });
     harness.tx.operationalFeeEntry.create.mockResolvedValue({});
 
-    const result = await processAsaasEvent(paymentDeleted);
+    const result = await applyAsaasEvent(paymentDeleted);
 
     expect(result.outcome).toBe('PROCESSED');
     expect(harness.tx.charge.update).toHaveBeenCalledWith({
@@ -65,7 +65,7 @@ describe('processAsaasEvent (Webhook) (parte 2)', () => {
       feeEntries: [],
     });
 
-    const result = await processAsaasEvent(paymentDeleted);
+    const result = await applyAsaasEvent(paymentDeleted);
 
     expect(result.outcome).toBe('IGNORED');
     expect(harness.tx.charge.update).not.toHaveBeenCalled();
@@ -82,7 +82,7 @@ describe('processAsaasEvent (Webhook) (parte 2)', () => {
     });
     harness.tx.charge.update.mockRejectedValue(new Error('banco indisponível'));
 
-    await expect(processAsaasEvent(paymentReceived)).rejects.toThrow('banco indisponível');
+    await expect(applyAsaasEvent(paymentReceived)).rejects.toThrow('banco indisponível');
     expect(harness.tx.asaasEvent.update).toHaveBeenCalledWith({
       where: { id: 'event-1' },
       data: expect.objectContaining({ outcome: 'ERROR' }),
@@ -91,7 +91,7 @@ describe('processAsaasEvent (Webhook) (parte 2)', () => {
 
   it('valida o payload do webhook', async () => {
     await expect(
-      processAsaasEvent({ eventId: 'evt-1', type: 'OUTRO_TIPO', payment: { charge: 'x' } }),
+      applyAsaasEvent({ eventId: 'evt-1', type: 'OUTRO_TIPO', payment: { charge: 'x' } }),
     ).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
       message: 'Payload de webhook inválido.',

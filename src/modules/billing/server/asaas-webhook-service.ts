@@ -15,7 +15,7 @@ import { applyPaymentDeletion } from './asaas-refund-application-service';
 
 type WebhookResult = { readonly outcome: string };
 
-export async function processAsaasEvent(rawInput: unknown): Promise<WebhookResult> {
+export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult> {
   const parsed = asaasEventInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     throw new ValidationError('Payload de webhook inválido.', parsed.error.flatten().fieldErrors);

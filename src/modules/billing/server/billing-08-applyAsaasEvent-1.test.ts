@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { harness } from './billing-test-harness';
 import { FROZEN_NOW, ACCOUNT_ID, CHARGE_ID, REPORT_ID, paymentReceived, uniqueConstraintError } from './billing-test-data';
-import { processAsaasEvent } from './asaas-webhook-service';
+import { applyAsaasEvent } from './asaas-webhook-service';
 
 beforeEach(() => {
   harness.tx = harness.createTx();
@@ -15,7 +15,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('processAsaasEvent (Webhook) (parte 1)', () => {
+describe('applyAsaasEvent (Webhook) (parte 1)', () => {
   it('processa pagamento de cobrança em aberto e registra a taxa', async () => {
     harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-1' });
     harness.tx.charge.findUnique.mockResolvedValue({
@@ -29,7 +29,7 @@ describe('processAsaasEvent (Webhook) (parte 1)', () => {
     harness.tx.operationalFeeEntry.create.mockResolvedValue({});
     harness.tx.accessBlock.findMany.mockResolvedValue([]);
 
-    const result = await processAsaasEvent(paymentReceived);
+    const result = await applyAsaasEvent(paymentReceived);
 
     expect(result.outcome).toBe('PROCESSED');
     expect(harness.tx.charge.update).toHaveBeenCalledWith({
@@ -62,7 +62,7 @@ describe('processAsaasEvent (Webhook) (parte 1)', () => {
       items: [{ type: 'FEE' }],
     });
 
-    const result = await processAsaasEvent(paymentReceived);
+    const result = await applyAsaasEvent(paymentReceived);
 
     expect(result.outcome).toBe('IGNORED');
     expect(harness.tx.charge.update).not.toHaveBeenCalled();
@@ -75,7 +75,7 @@ describe('processAsaasEvent (Webhook) (parte 1)', () => {
   it('descarta evento duplicado pelo identificador', async () => {
     harness.tx.asaasEvent.create.mockRejectedValue(uniqueConstraintError());
 
-    const result = await processAsaasEvent(paymentReceived);
+    const result = await applyAsaasEvent(paymentReceived);
 
     expect(result.outcome).toBe('DUPLICATE');
     expect(harness.tx.charge.findUnique).not.toHaveBeenCalled();
@@ -93,7 +93,7 @@ describe('processAsaasEvent (Webhook) (parte 1)', () => {
     harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, status: 'QUITADO' });
     harness.tx.accessBlock.findMany.mockResolvedValue([]);
 
-    const result = await processAsaasEvent(paymentReceived);
+    const result = await applyAsaasEvent(paymentReceived);
 
     expect(result.outcome).toBe('PROCESSED');
     expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
@@ -110,7 +110,7 @@ describe('processAsaasEvent (Webhook) (parte 1)', () => {
     harness.tx.charge.findUnique.mockResolvedValue(null);
     harness.tx.closingReport.findUnique.mockResolvedValue(null);
 
-    const result = await processAsaasEvent(paymentReceived);
+    const result = await applyAsaasEvent(paymentReceived);
 
     expect(result.outcome).toBe('NOT_FOUND');
     expect(harness.tx.charge.update).not.toHaveBeenCalled();

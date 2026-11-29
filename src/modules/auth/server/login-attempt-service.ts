@@ -17,7 +17,7 @@ type LoginAttemptOutcome =
  * Mensagem de falha única para e-mail inexistente e senha errada: não revela
  * qual campo falhou. Retorno discriminado para a ação de login traduzir em erro.
  */
-export async function processLoginAttempt(
+export async function authenticateUser(
   tx: TenantTransaction,
   inputEmail: string,
   inputPassword: string,

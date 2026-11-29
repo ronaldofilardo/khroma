@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   registerEquipment,
-  processRmaReplacement,
+  executeRmaReplacement,
   validateHardwareForInstallation,
 } from './equipment-service';
 import type { Session } from '@/server/session';
@@ -69,7 +69,7 @@ describe('Equipment Service (Inventário & Validação)', () => {
       },
     };
     const session = buildSession('SUPORTE');
-    const result = await processRmaReplacement(mockTx as unknown as TenantTransaction, session, 'TOT-OLD', 'TOT-NEW');
+    const result = await executeRmaReplacement(mockTx as unknown as TenantTransaction, session, 'TOT-OLD', 'TOT-NEW');
     expect(result.comodatoMonthsElapsed).toBe(6);
   });
 });
