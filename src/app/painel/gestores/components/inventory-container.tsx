@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import type { IntegratorAssetsSummaryDto } from '@/modules/hierarchy/server/manager-assets-service';
+import type { IntegratorAssetsSummaryDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 import { InventoryHeader } from './inventory-header';
 import { InventoryFilterBar, type InventoryFilters } from './inventory-filter-bar';
 import { InventoryTable } from './inventory-table';

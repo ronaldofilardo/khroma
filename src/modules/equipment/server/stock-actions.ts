@@ -3,13 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import type { StockActionState } from '@/app/painel/estoque/types';
-import {
-  createEquipmentBatch,
-  dispatchCentralStockToDistributor,
-} from './equipment-batch-management-service';
+import { createEquipmentBatch } from './equipment-batch-management-service';
+import { dispatchCentralStockToDistributor } from './equipment-batch-dispatch-service';
 import type { BatchProductEntry } from '../domain/batch-rules';
 
-export type { StockActionState };
 
 function parseSerialList(rawEntry: FormDataEntryValue | null): string[] {
   if (typeof rawEntry !== 'string') return [];

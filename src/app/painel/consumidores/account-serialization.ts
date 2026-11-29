@@ -1,0 +1,70 @@
+import {
+  getAccountKindLabel,
+  getContractedMonthlyTotal,
+  getEnabledItemsWithoutPrice,
+  getMonthlyBillingTotal,
+} from '@/modules/contracts/domain/contracts-rules';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import type { AccountDto } from '@/app/painel/consumidores/dto';
+import type { RawAccount } from '@/app/painel/consumidores/raw-panel-types';
+import { toAssetDto } from './asset-serialization';
+
+/**
+ * Converte uma conta bruta em `AccountDto`: itens com pai ativo,
+ * estado de exibição e apuração do faturamento mensal.
+ */
+export function toAccountDto(raw: RawAccount, now: Date): AccountDto {
+  const mappedAssets = raw.items.map((asset) => toAssetDto(asset, now));
+  const activeParentIds = new Set(
+    mappedAssets
+      .filter(
+        (asset) =>
+          asset.parentItemId === null &&
+          asset.isHardware &&
+          asset.status === 'LIGADO' &&
+          asset.productActive,
+      )
+      .map((asset) => asset.id),
+  );
+  const hasEligibleUse = mappedAssets.some(
+    (asset) =>
+      asset.status === 'LIGADO' &&
+      asset.productActive &&
+      asset.productCode !== CRM_APP_SERVICE_CODE &&
+      (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
+  );
+  const assets = mappedAssets.map((asset) => {
+    const parentIsActive =
+      asset.parentItemId === null || activeParentIds.has(asset.parentItemId);
+    const shouldDisplayDisabled =
+      !parentIsActive ||
+      (asset.isSystemManaged && (!hasEligibleUse || !asset.productActive));
+    return {
+      ...asset,
+      parentIsActive,
+      status: shouldDisplayDisabled ? ('DESLIGADO' as const) : asset.status,
+    };
+  });
+  const billingLines = assets
+    .filter(
+      (asset) =>
+        asset.status === 'LIGADO' &&
+        asset.productActive &&
+        (asset.productCode !== CRM_APP_SERVICE_CODE || hasEligibleUse) &&
+        (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
+    )
+    .map((asset) => ({
+      status: asset.status,
+      currentPrice: asset.currentPrice,
+    }));
+  return {
+    id: raw.id,
+    name: raw.name,
+    kindLabel: getAccountKindLabel(raw.kind),
+    dueDay: raw.dueDay,
+    monthlyTotal: getMonthlyBillingTotal(billingLines),
+    contractedTotal: getContractedMonthlyTotal(billingLines),
+    enabledWithoutPrice: getEnabledItemsWithoutPrice(billingLines),
+    items: assets,
+  };
+}

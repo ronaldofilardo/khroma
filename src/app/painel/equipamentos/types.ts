@@ -1,4 +1,4 @@
-import type { EquipmentRequestDestination, EquipmentRequestStatus } from '@prisma/client';
+import type { EquipmentRequestDestination, EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
 
 export type { EquipmentItemDto, CustodyActionState } from '@/app/painel/distribuicao/types';
 export { initialCustodyActionState } from '@/app/painel/distribuicao/types';

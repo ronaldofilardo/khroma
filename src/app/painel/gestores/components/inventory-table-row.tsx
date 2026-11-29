@@ -1,6 +1,6 @@
 'use client';
 
-import type { IntegratorAssetDto } from '@/modules/hierarchy/server/manager-assets-service';
+import type { IntegratorAssetDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 import { AssetStatusBadge } from '@/app/painel/components/asset-status-badge';
 import { AssetGpsBadge } from '@/app/painel/components/asset-gps-badge';
 

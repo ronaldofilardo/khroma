@@ -1,4 +1,4 @@
-export type OrganizationSnapshot = {
+type OrganizationSnapshot = {
   readonly id: string;
   readonly isDistributor: boolean;
   readonly managerId?: string | null;

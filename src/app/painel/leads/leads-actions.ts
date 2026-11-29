@@ -3,12 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import {
-  assignLead,
-  delegateLeadToIntegrator,
-  updateLeadStatus,
-  upsertDddRoute,
-} from '@/modules/leads/server/lead-service';
+import { assignLead, updateLeadStatus } from '@/modules/leads/server/lead-assignment-service';
+import { delegateLeadToIntegrator } from '@/modules/leads/server/lead-delegation-service';
+import { upsertDddRoute } from '@/modules/leads/server/ddd-route-service';
 
 export async function assignLeadAction(
   _prevState: FormState,

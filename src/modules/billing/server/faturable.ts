@@ -1,8 +1,8 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { toNumber } from '@/modules/billing/server/amount';
-import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-rules';
-import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-rules';
+import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
+import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-payment-rules';
 import { sumAmounts, type ChargeChannelKind } from '@/modules/billing/domain/billing-rules';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
 

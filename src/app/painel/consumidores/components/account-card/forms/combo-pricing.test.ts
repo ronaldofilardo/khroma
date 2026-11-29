@@ -124,29 +124,4 @@ describe('calculateComboPriceBreakdown', () => {
     expect(result.monthlyTotal).toBeNull();
   });
 
-  it('shows the potential recurring amount when a priced equipment is not activated yet', () => {
-    const inactiveEquipment: ComboEquipmentDraft = {
-      kind: 'catalog',
-      productId: 'hardware-1',
-      description: 'Equipamento de teste',
-      serialNumber: 'SN-1',
-      status: 'DESLIGADO',
-    };
-    const result = calculateComboPriceBreakdown(
-      false,
-      [inactiveEquipment],
-      [],
-      products,
-      39,
-    );
-
-    expect(result).toMatchObject({
-      equipmentAmount: 0,
-      total: 0,
-      monthlyTotal: 109,
-      chargeableEquipmentCount: 0,
-      potentialEquipmentCount: 1,
-      hasChargeableUse: false,
-    });
-  });
 });

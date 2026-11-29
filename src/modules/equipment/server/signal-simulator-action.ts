@@ -5,7 +5,6 @@ import { authenticateRequest } from '@/server/authenticate';
 import type { SimulatorFormState } from '@/app/painel/simulador/types';
 import { simulateSignal, type SimulatorScenario } from './signal-simulator-service';
 
-export type { SimulatorFormState };
 
 export async function simulateSignalAction(
   _prevState: SimulatorFormState,

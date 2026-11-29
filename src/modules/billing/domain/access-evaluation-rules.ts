@@ -1,19 +1,19 @@
 import { addDays } from './billing-date-utils';
 
-export type ChargeSnapshot = {
+type ChargeSnapshot = {
   readonly id: string;
   readonly consumerAccountId: string;
   readonly dueDate: Date;
   readonly status: string;
 };
 
-export type ReportSnapshot = {
+type ReportSnapshot = {
   readonly id: string;
   readonly dueDate: Date | null;
   readonly status: string;
 };
 
-export type AccessEvaluation = {
+type AccessEvaluation = {
   /** Cobranças EMITIDA cujo vencimento passou → VENCIDA. */
   readonly overdueChargeIds: readonly string[];
   /** Contas sem quitação até o prazo da política → bloco. */

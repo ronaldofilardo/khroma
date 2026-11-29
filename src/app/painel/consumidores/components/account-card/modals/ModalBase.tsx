@@ -2,7 +2,7 @@
 
 import type { FC } from 'react';
 import { Modal } from '@/design-system/primitives/modal';
-import type { ModalBaseProps } from '@/app/painel/consumidores/types/account-card';
+import type { ModalBaseProps } from '@/app/painel/consumidores/types/account-card-props';
 
 export const ModalBase: FC<ModalBaseProps> = ({
   isOpen,

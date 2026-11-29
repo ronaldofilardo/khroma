@@ -3,7 +3,7 @@
 import { useEffect, useActionState } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
-import { createFullProductAction } from '@/app/painel/configuracoes/actions/product-actions';
+import { createFullProductAction } from '@/app/painel/configuracoes/actions/product-create-actions';
 import { initialFormState } from '@/lib/form-state';
 import type { CompanyDto, ProductDto } from '@/app/painel/configuracoes/dto';
 import { CreateProductIdentityFields } from './product-create-identity-fields';

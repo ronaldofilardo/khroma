@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from 'react';
 import { initialFormState } from '@/lib/form-state';
-import { createConsumerAccountAction } from '@/app/painel/consumidores/actions';
+import { createConsumerAccountAction } from '@/app/painel/consumidores/consumer-account-actions';
 import { Modal } from '@/design-system/primitives/modal';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';

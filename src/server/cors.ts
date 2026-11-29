@@ -1,6 +1,6 @@
 /**
  * Allowlist de CORS (R-42, SB-13).
- * Proibido `origin: true` e `origin: '*'` em aplicação autenticada.
+ * Não habilite curingas nem reflexão irrestrita de origem em aplicação autenticada.
  * As origens vivem em CORS_ALLOWED_ORIGINS e em docs/ste-dev.md.
  */
 

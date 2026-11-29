@@ -2,10 +2,8 @@
 
 import { startTransition, useActionState } from 'react';
 import { initialFormState } from '@/lib/form-state';
-import {
-  updateDueDayAction,
-  requestNonKhromaEquipmentAction,
-} from '@/app/painel/consumidores/actions';
+import { updateDueDayAction } from '@/app/painel/consumidores/consumer-account-actions';
+import { requestNonKhromaEquipmentAction } from '@/app/painel/consumidores/non-khroma-equipment-actions';
 
 function toFormData(data: Record<string, unknown>): FormData {
   const formData = new FormData();

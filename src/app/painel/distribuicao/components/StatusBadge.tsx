@@ -1,4 +1,4 @@
-import type { EquipmentStatus } from '@prisma/client';
+import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
 
 const STATUS_CONFIG: Record<EquipmentStatus, { label: string; bg: string; text: string }> = {
   EM_ESTOQUE: { label: 'Estoque Khroma', bg: 'bg-zinc-100', text: 'text-zinc-800' },

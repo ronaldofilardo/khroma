@@ -3,7 +3,7 @@ import { authenticateRequest } from '@/server/authenticate';
 import { listBillingPanel } from '@/modules/billing/server/billing-panel';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { toFinanceDto } from '@/app/painel/financeiro/dto';
+import { toFinanceDto } from '@/app/painel/financeiro/finance-panel-serialization';
 import { AccessBanner } from '@/app/painel/financeiro/components/access-banner';
 import { ChargesSection } from '@/app/painel/financeiro/components/charges-section';
 import { ReportSection } from '@/app/painel/financeiro/components/report-section';

@@ -1,4 +1,4 @@
-export type AssembleComboCheckInput = {
+type AssembleComboCheckInput = {
   readonly parentSerial: string;
   readonly componentSerials: readonly string[];
   readonly parentStatus: string;

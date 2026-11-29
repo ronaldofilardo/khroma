@@ -22,7 +22,6 @@ describe('getDueDayValidationError (D-25: livre escolha, 1..31)', () => {
     expect(getDueDayValidationError(1.5)).toContain('inteiro');
   });
 });
-
 describe('getEnableValidationError (liga/desliga + preço vigente)', () => {
   it('liga quando há preço vigente e o item está desligado', () => {
     expect(
@@ -118,80 +117,5 @@ describe('getAccountKindLabel', () => {
     expect(getAccountKindLabel('INDUSTRIA')).toBe('Indústria');
     expect(getAccountKindLabel('RESIDENCIA')).toBe('Residência');
     expect(getAccountKindLabel('DESCONHECIDO')).toBe('DESCONHECIDO');
-  });
-});
-
-describe('Validação de Schemas com Número de Série (S/N)', () => {
-  const validUuid1 = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
-  const validUuid2 = 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22';
-
-  it('aceita serialNumber válido em createContractItemInputSchema', async () => {
-    const { createContractItemInputSchema } = await import('@/modules/contracts/types');
-    const valid = createContractItemInputSchema.safeParse({
-      consumerAccountId: validUuid1,
-      productId: validUuid2,
-      description: 'Totem Facial Entrada Social',
-      serialNumber: 'SN-KH-2026-9999',
-      status: 'LIGADO',
-    });
-    expect(valid.success).toBe(true);
-    if (valid.success) {
-      expect(valid.data.serialNumber).toBe('SN-KH-2026-9999');
-    }
-  });
-
-  it('aceita serialNumber opcional em requestNonKhromaEquipmentInputSchema', async () => {
-    const { requestNonKhromaEquipmentInputSchema } = await import('@/modules/contracts/types');
-    const valid = requestNonKhromaEquipmentInputSchema.safeParse({
-      consumerAccountId: validUuid1,
-      name: 'Leitor Facial Intelbras',
-      manufacturer: 'Intelbras',
-      serialNumber: 'SN-INTELBRAS-888',
-      serviceId: validUuid2,
-      installationLocation: 'Portaria Social',
-    });
-    expect(valid.success).toBe(true);
-    if (valid.success) {
-      expect(valid.data.serialNumber).toBe('SN-INTELBRAS-888');
-      expect(valid.data.serviceId).toBe(validUuid2);
-    }
-  });
-
-  it('aceita múltiplos serviceIds associados ao hardware em createContractItemInputSchema', async () => {
-    const { createContractItemInputSchema } = await import('@/modules/contracts/types');
-    const valid = createContractItemInputSchema.safeParse({
-      consumerAccountId: validUuid1,
-      productId: validUuid2,
-      description: 'Totem Facial Entrada Social',
-      serialNumber: 'SN-KH-2026-9999',
-      serviceIds: [validUuid1, validUuid2],
-      status: 'LIGADO',
-    });
-    expect(valid.success).toBe(true);
-    if (valid.success) {
-      expect(valid.data.serviceIds).toHaveLength(2);
-    }
-  });
-
-  it('valida updateContractItemInputSchema e deleteContractItemInputSchema', async () => {
-    const { updateContractItemInputSchema, deleteContractItemInputSchema } = await import(
-      '@/modules/contracts/types'
-    );
-    const validUpdate = updateContractItemInputSchema.safeParse({
-      itemId: validUuid1,
-      description: 'Portaria 2 - Totem Atualizado',
-      serialNumber: 'SN-EDITED-1234',
-    });
-    expect(validUpdate.success).toBe(true);
-
-    const validDelete = deleteContractItemInputSchema.safeParse({
-      itemId: validUuid1,
-    });
-    expect(validDelete.success).toBe(true);
-
-    const invalidDelete = deleteContractItemInputSchema.safeParse({
-      itemId: 'not-a-uuid',
-    });
-    expect(invalidDelete.success).toBe(false);
   });
 });

@@ -3,11 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
+import { generateDistributionRun } from '@/modules/distribution/server/distribution-generation-service';
 import {
-  generateDistributionRun,
   markDistributionRunPaid,
   reconcileDistributionRun,
-} from '@/modules/distribution/server/distribution-service';
+} from '@/modules/distribution/server/distribution-run-transition-service';
 
 /**
  * Server Actions da apuração (Sprint I, Q-12). Mesmo contrato de F6: falha

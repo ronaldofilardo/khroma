@@ -1,4 +1,4 @@
-export type CoordinatorTargetEligibility = {
+type CoordinatorTargetEligibility = {
   readonly organizationExists: boolean;
   readonly isPartnerKind: boolean;
   readonly isNotDeleted: boolean;

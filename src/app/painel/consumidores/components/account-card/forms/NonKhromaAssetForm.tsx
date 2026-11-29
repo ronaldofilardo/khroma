@@ -2,16 +2,13 @@
 
 import { useState } from 'react';
 import type { FC, FormEvent } from 'react';
-import { Label } from '@/design-system/typography/label';
-import { Button } from '@/design-system/primitives/button';
-import { FieldError, FormFeedback } from '@/design-system/primitives/form-feedback';
 import type { FormState } from '@/lib/form-state';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { NonKhromaFormData } from '@/app/painel/consumidores/types/account-card';
-import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
-import { ActivationPriceSummary } from './ActivationPriceSummary';
-import { INPUT_CLASS } from '../constants';
 import { NonKhromaEquipmentFields } from './NonKhromaEquipmentFields';
+import { NonKhromaServiceSelector } from './non-khroma-service-selector';
+import { NonKhromaPriceSummary } from './non-khroma-price-summary';
+import { NonKhromaNotesActions } from './non-khroma-notes-actions';
 
 interface NonKhromaAssetFormProps {
   readonly accountId: string;
@@ -92,126 +89,13 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
         hasPricedService={hasPricedService}
       />
 
-      <div>
-        <Label htmlFor={`nonk-desc-${accountId}`}>Especificação Técnica / Observações</Label>
-        <textarea
-          id={`nonk-desc-${accountId}`}
-          name="description"
-          rows={2}
-          placeholder="Ex: Totem facial com relé acionador de porta e comunicação TCP/IP"
-          disabled={disabled}
-          className={INPUT_CLASS}
-        />
-      </div>
-
-      <FormFeedback ok={state.ok} message={state.message} />
-
-      <div className="flex items-center justify-end gap-3 pt-2 border-t border-[var(--border-default)]">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={disabled || pending}
-        >
-          Cancelar
-        </Button>
-        <Button
-          type="submit"
-          disabled={disabled || pending}
-          className="bg-amber-600 hover:bg-amber-700 text-white"
-        >
-          {pending
-            ? 'Enviando ao Suporte…'
-            : '📨 Enviar para Aprovação do Suporte'}
-        </Button>
-      </div>
+      <NonKhromaNotesActions
+        accountId={accountId}
+        disabled={disabled}
+        pending={pending}
+        state={state}
+        onCancel={onCancel}
+      />
     </form>
   );
 };
-
-function NonKhromaServiceSelector({
-  accountId,
-  services,
-  selectedId,
-  disabled,
-  error,
-  onChange,
-}: {
-  readonly accountId: string;
-  readonly services: readonly ProductOptionDto[];
-  readonly selectedId: string;
-  readonly disabled: boolean;
-  readonly error?: string;
-  readonly onChange: (serviceId: string) => void;
-}) {
-  return (
-    <div>
-      <Label htmlFor={`nonk-service-${accountId}`}>
-        Serviço Khroma Contratado para este Equipamento (Obrigatório)
-      </Label>
-      <select
-        id={`nonk-service-${accountId}`}
-        name="serviceId"
-        required
-        value={selectedId}
-        disabled={disabled}
-        className={INPUT_CLASS}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">Selecione o serviço da plataforma Khroma…</option>
-        {services.map((srv) => (
-          <option key={srv.id} value={srv.id}>
-            {srv.code} — {srv.name}{' '}
-            {srv.currentPrice !== null ? `(${formatMoney(srv.currentPrice)}/mês)` : '(sem preço)'}
-          </option>
-        ))}
-      </select>
-      <FieldError message={error} />
-    </div>
-  );
-}
-
-function NonKhromaPriceSummary({
-  selectedService,
-  crmAmount,
-  hasEligibleUse,
-  hasPricedService,
-}: {
-  readonly selectedService: ProductOptionDto | undefined;
-  readonly crmAmount: number | null;
-  readonly hasEligibleUse: boolean;
-  readonly hasPricedService: boolean;
-}) {
-  return (
-    <ActivationPriceSummary
-      dueNow={0}
-      monthly={null}
-      dueLabel="Sem cobrança enquanto aguarda homologação"
-      monthlyLabel="Valor após aprovação"
-      rows={[
-        {
-          label: 'Equipamento de terceiros',
-          amount: null,
-          detail: 'O preço será definido pelo Suporte na homologação.',
-        },
-        {
-          label: 'Serviço escolhido',
-          amount: 0,
-          detail: selectedService?.name ?? 'Selecione um serviço para ver o preço.',
-        },
-        {
-          label: 'Licença básica CRM',
-          amount: 0,
-          detail: hasEligibleUse
-            ? 'Já há uso ativo na conta; não será cobrada novamente.'
-            : hasPricedService
-              ? crmAmount === null
-                ? 'Preço vigente indisponível no catálogo.'
-                : `${formatMoney(crmAmount)}/mês após aprovação e ativação.`
-              : 'Só será aplicada quando houver um item ativo e aprovado.',
-        },
-      ]}
-      notice="O total final depende do preço definido pelo Suporte. Nenhum item desta solicitação será faturado antes da aprovação e ativação."
-    />
-  );
-}

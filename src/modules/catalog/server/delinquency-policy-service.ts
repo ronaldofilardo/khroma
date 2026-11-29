@@ -3,12 +3,12 @@ import { assertAuthorized } from '@/server/authorize';
 import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
+import { getPolicyDaysValidationError } from '@/modules/catalog/domain/delinquency-policy-rules';
 import {
   findCurrentPolicy,
-  getPolicyDaysValidationError,
   getVigencyConflictError,
-} from '@/modules/catalog/domain/catalog-rules';
-import { createDelinquencyPolicyInputSchema } from '@/modules/catalog/types';
+} from '@/modules/catalog/domain/catalog-vigency-rules';
+import { createDelinquencyPolicyInputSchema } from '@/modules/catalog/delinquency-policy-schemas';
 
 /**
  * Política de inadimplência versionada (Sprint B, §6.1, Q-07).

@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import { createIntegrator, updateIntegrator } from '@/modules/hierarchy/server/hierarchy-service';
+import { createIntegrator } from '@/modules/hierarchy/server/integrator-create-service';
+import { updateIntegrator } from '@/modules/hierarchy/server/integrator-update-service';
 
 export async function createIntegratorAction(
   _prevState: FormState,

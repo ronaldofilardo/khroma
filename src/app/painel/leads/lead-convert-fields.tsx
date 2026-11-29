@@ -5,7 +5,7 @@ import { Label } from '@/design-system/typography/label';
 import { FieldError } from '@/design-system/primitives/form-feedback';
 import type { FormState } from '@/lib/form-state';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
-import { formatCpfCnpj } from '@/app/painel/consumidores/components/consumer-create-fields';
+import { formatCpfCnpj } from '@/app/painel/consumidores/components/consumer-document-format';
 import { useCnpjLookup } from '@/app/painel/hooks/use-cnpj-lookup';
 import type { LeadItem } from './lead-types';
 

@@ -6,7 +6,7 @@ import {
   validateScannedSerial,
 } from '../domain/scanner-rules';
 
-export type ScanSerialServiceInput = {
+type ScanSerialServiceInput = {
   readonly batchId: string;
   readonly rawSerial: string;
   readonly productId?: string;

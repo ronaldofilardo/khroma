@@ -6,10 +6,11 @@ import { Button } from '@/design-system/primitives/button';
 import { FieldError, FormFeedback } from '@/design-system/primitives/form-feedback';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
-import { createCompanyAction } from '@/app/painel/configuracoes/actions/company-actions';
+import { createCompanyAction } from '@/app/painel/configuracoes/actions/company-create-actions';
 import { CnpjField } from '@/app/painel/components/cnpj-field';
 import { ExistingProductLinkFields } from './existing-product-link-fields';
 import { InlineProductCreateFields } from './inline-product-create-fields';
+import { CompanyProductModeSelector, type ProductMode } from './company-product-mode-selector';
 import type { LinkDto, ProductDto } from '@/app/painel/configuracoes/dto';
 
 export function CompanyCreateForm({
@@ -23,7 +24,7 @@ export function CompanyCreateForm({
 }) {
   const [state, formAction, pending] = useActionState(createCompanyAction, initialFormState);
   const nameInputRef = useRef<HTMLInputElement>(null);
-  const [productMode, setProductMode] = useState<'none' | 'existing' | 'new'>('none');
+  const [productMode, setProductMode] = useState<ProductMode>('none');
   const [selectedProductId, setSelectedProductId] = useState<string>('');
   const values = state.values;
 
@@ -60,38 +61,14 @@ export function CompanyCreateForm({
         />
       </div>
 
-      <div className="flex flex-col gap-2 pt-2 border-t border-[var(--border-subtle)]">
-        <span className="block text-xs font-semibold text-[var(--text-secondary)]">Vínculo com Produto / Serviço (Opcional)</span>
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)]">
-          <button
-            type="button"
-            onClick={() => { setProductMode('none'); setSelectedProductId(''); }}
-            className={`py-1.5 px-2 rounded text-xs font-semibold transition-colors ${
-              productMode === 'none' ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] shadow-2xs font-bold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            Apenas SPE
-          </button>
-          <button
-            type="button"
-            onClick={() => setProductMode('existing')}
-            className={`py-1.5 px-2 rounded text-xs font-semibold transition-colors ${
-              productMode === 'existing' ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] shadow-2xs font-bold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            Vincular Existente
-          </button>
-          <button
-            type="button"
-            onClick={() => setProductMode('new')}
-            className={`py-1.5 px-2 rounded text-xs font-semibold transition-colors ${
-              productMode === 'new' ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] shadow-2xs font-bold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            + Criar Novo Produto
-          </button>
-        </div>
-      </div>
+      <CompanyProductModeSelector
+        value={productMode}
+        onChange={setProductMode}
+        onChooseNone={() => {
+          setProductMode('none');
+          setSelectedProductId('');
+        }}
+      />
 
       {productMode === 'existing' && (
         <ExistingProductLinkFields products={products} links={links} selectedProductId={selectedProductId} onProductChange={setSelectedProductId} fieldErrors={state.fieldErrors} />

@@ -1,4 +1,4 @@
-export type AsaasPaymentVerification = {
+type AsaasPaymentVerification = {
   readonly confirmed: boolean;
   readonly status: string;
   readonly value?: number;

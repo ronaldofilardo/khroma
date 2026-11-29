@@ -9,7 +9,3 @@ export type ScannerActionState = {
   };
 };
 
-export const initialScannerActionState: ScannerActionState = {
-  ok: false,
-  message: '',
-};

@@ -97,16 +97,16 @@ if [ -d src ]; then
   SB_EXC=(--exclude=*.test.* --exclude=*.spec.* --exclude-dir=mocks --exclude-dir=mock --exclude-dir=fixtures --exclude-dir=__tests__)
 
   CRED_RE="(^|[^A-Za-z0-9_-])(PASSWORD|PASSWD|SECRET|API_?KEY|APIKEY)[[:space:]]*[:=][[:space:]]*[${Q}\"][^${Q}\"]{8,}[${Q}\"]"
-  CRED=$(grep -rEin "$CRED_RE" "${SB_EXC[@]}" "${SB_INC[@]}" src 2>/dev/null | grep -Ev "process\.env|placeholder|[Ee]xample|schema|z\." || true)
+  CRED=$(grep -rEin "$CRED_RE" "${SB_INC[@]}" "${SB_EXC[@]}" src 2>/dev/null | grep -Ev "process\.env|placeholder|[Ee]xample|schema|z\." || true)
   if [ -n "$CRED" ]; then echo "$CRED"; fail "[R-43] Credencial literal no código (SB-22). Mova para variável de servidor ou cofre."
   else ok "R-43 (sem credencial literal)"; fi
 
   CORS_RE="origin:[[:space:]]*([${Q}]?\*[${Q}]?|true)|Access-Control-Allow-Origin:[[:space:]]*\*"
-  CORS=$(grep -rEin "$CORS_RE" "${SB_EXC[@]}" "${SB_INC[@]}" src 2>/dev/null || true)
+  CORS=$(grep -rEin "$CORS_RE" "${SB_INC[@]}" "${SB_EXC[@]}" src 2>/dev/null || true)
   if [ -n "$CORS" ]; then echo "$CORS"; warn "[R-42] CORS aberto detectado (SB-13). Allowlist de origens deve estar em docs/ste-dev.md."
   else ok "R-42 (sem CORS aberto detectado)"; fi
 
-  LONG_TOKEN=$(grep -rhoE "expiresIn:[[:space:]]*[${Q}\"][0-9]+[dwy][${Q}\"]" "${SB_EXC[@]}" "${SB_INC[@]}" src 2>/dev/null |
+  LONG_TOKEN=$(grep -rhoE "expiresIn:[[:space:]]*[${Q}\"][0-9]+[dwy][${Q}\"]" "${SB_INC[@]}" "${SB_EXC[@]}" src 2>/dev/null |
     grep -oE "[0-9]+[dwy]" | awk '{
       n = substr($0, 1, length($0) - 1) + 0; u = substr($0, length($0), 1);
       if (u == "y" || (u == "w" && n >= 2) || (u == "d" && n >= 8)) print $0
@@ -114,7 +114,7 @@ if [ -d src ]; then
   if [ -n "$LONG_TOKEN" ]; then echo "expiresIn: $LONG_TOKEN"; warn "[R-41] Expiração longa detectada (SB-04). Sessão deve durar 15 a 60 minutos; longa só como refresh com rotação."
   else ok "R-41 (sem expiração longa detectada)"; fi
 
-  WEAK=$(grep -rEin "createHash\([${Q}\"](md5|sha1)[${Q}\"]" "${SB_EXC[@]}" "${SB_INC[@]}" src 2>/dev/null |
+  WEAK=$(grep -rEin "createHash\([${Q}\"](md5|sha1)[${Q}\"]" "${SB_INC[@]}" "${SB_EXC[@]}" src 2>/dev/null |
     grep -Ei "auth|login|password|senha|credential|session" | grep -Eiv "gravatar|etag|cache|checksum" || true)
   if [ -n "$WEAK" ]; then echo "$WEAK"; fail "[R-41] md5/sha1 em arquivo de autenticação (SB-03). Use argon2id, bcrypt ou pbkdf2."
   else ok "R-41 (sem hash fraco em autenticação)"; fi

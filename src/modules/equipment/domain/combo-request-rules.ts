@@ -1,4 +1,4 @@
-export type ComboRequestValidationInput = {
+type ComboRequestValidationInput = {
   readonly isCombo: boolean;
   readonly comboCamerasCount?: number | null;
   readonly consumerAccountId?: string | null;

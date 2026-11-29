@@ -6,6 +6,8 @@ import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { CnpjField } from '@/app/painel/components/cnpj-field';
 import { formatCep } from '@/lib/cep';
 import { useManagerCompanyLookup } from '@/app/painel/hooks/use-manager-company-lookup';
+import { ManagerCepFeedback } from './manager-cep-feedback';
+import { ManagerRegistrationStatusFields } from './manager-registration-status-fields';
 
 type Props = {
   readonly idPrefix?: string;
@@ -14,12 +16,6 @@ type Props = {
   readonly documentError?: string;
   readonly onStatusBlockedChange: (blocked: boolean) => void;
 };
-
-function CepFeedback({ loading, discrepancy }: { readonly loading: boolean; readonly discrepancy: string | null }) {
-  if (loading) return <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Cruzando CEP...</span>;
-  if (discrepancy) return <span className="mt-1 block text-[11px] text-amber-400">{discrepancy}</span>;
-  return null;
-}
 
 export function ManagerCompanyFields({
   idPrefix = 'mgr',
@@ -62,16 +58,7 @@ export function ManagerCompanyFields({
         <Label htmlFor={`${idPrefix}-name`}>Razão Social</Label>
         <input ref={nameRef} id={`${idPrefix}-name`} name="name" required placeholder={namePlaceholder} defaultValue={values?.['name']} className={INPUT_CLASS} />
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="mgr-reg-status">Situação Cadastral</Label>
-          <input id="mgr-reg-status" name="registrationStatus" readOnly value={status} placeholder="Validado via CNPJ" className={`${INPUT_CLASS} opacity-75 cursor-not-allowed`} />
-        </div>
-        <div>
-          <Label htmlFor="mgr-reg-date">Data Situação Cadastral</Label>
-          <input id="mgr-reg-date" name="registrationStatusDate" readOnly value={statusDate} placeholder="—" className={`${INPUT_CLASS} opacity-75 cursor-not-allowed`} />
-        </div>
-      </div>
+      <ManagerRegistrationStatusFields status={status} statusDate={statusDate} />
       {isInactive && (
         <p className="text-xs font-semibold text-rose-400">Cadastro bloqueado: empresa com situação cadastral {status}.</p>
       )}
@@ -93,7 +80,7 @@ export function ManagerCompanyFields({
             }}
             className={`${INPUT_CLASS} font-mono`}
           />
-          <CepFeedback loading={cepLoading} discrepancy={cepDiscrepancy} />
+          <ManagerCepFeedback loading={cepLoading} discrepancy={cepDiscrepancy} />
         </div>
         <div>
           <Label htmlFor="mgr-phone">Telefone</Label>

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { listDddRoutes } from '@/modules/leads/server/lead-service';
-import { listActivePartners } from '@/modules/hierarchy/server/hierarchy-service';
+import { listDddRoutes } from '@/modules/leads/server/ddd-route-service';
+import { listActivePartners } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { DddRoutesManager } from '@/app/painel/rotas-ddd/ddd-routes-manager';

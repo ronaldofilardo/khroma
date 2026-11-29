@@ -1,6 +1,6 @@
-import type { EquipmentBatchStatus } from '@prisma/client';
+import type { EquipmentBatchStatus } from '@/modules/equipment/domain/equipment-status';
 
-export type BatchScanCheckInput = {
+type BatchScanCheckInput = {
   readonly status: EquipmentBatchStatus;
   readonly expectedQuantity: number;
   readonly registeredCount: number;

@@ -1,12 +1,8 @@
 'use client';
 
 import type { FormState } from '@/lib/form-state';
+import type { PartnerOption } from './partner-option';
 import { DddRouteFields } from './ddd-route-fields';
-
-export interface PartnerOption {
-  readonly id: string;
-  readonly name: string;
-}
 
 export interface DddRouteFormProps {
   readonly formState: FormState;

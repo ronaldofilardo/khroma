@@ -3,7 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-rules';
+import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createEquipmentComboInputSchema } from '../combo-types';
 import { createComboEquipmentEntry } from './equipment-combo-item-service';

@@ -3,8 +3,8 @@ import { assertAuthorized } from '@/server/authorize';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import { getVigencyConflictError } from '@/modules/catalog/domain/catalog-rules';
-import { createLicensePriceInputSchema } from '@/modules/catalog/types';
+import { getVigencyConflictError } from '@/modules/catalog/domain/catalog-vigency-rules';
+import { createLicensePriceInputSchema } from '@/modules/catalog/license-price-schemas';
 
 /**
  * Preço de licença por produto (1:1) em janelas de vigência (Sprint B, §6.1).

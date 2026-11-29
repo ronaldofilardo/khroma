@@ -1,4 +1,4 @@
-import type { EquipmentStatus, EquipmentBatchStatus } from '@prisma/client';
+import type { EquipmentStatus, EquipmentBatchStatus } from '@/modules/equipment/domain/equipment-status';
 
 export type StockActionState = { readonly ok: boolean; readonly message: string };
 export const initialStockActionState: StockActionState = { ok: false, message: '' };

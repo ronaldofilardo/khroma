@@ -3,7 +3,8 @@
 import { useActionState } from 'react';
 import { initialFormState } from '@/lib/form-state';
 import { upsertDddRouteAction } from '@/app/painel/leads/leads-actions';
-import { DddRouteForm, type PartnerOption } from './ddd-route-form';
+import { DddRouteForm } from './ddd-route-form';
+import type { PartnerOption } from './partner-option';
 import { DddRouteTable, type RouteRecord } from './ddd-route-table';
 
 export type { RouteRecord, PartnerOption };

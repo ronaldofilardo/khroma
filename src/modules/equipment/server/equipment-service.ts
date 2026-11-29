@@ -5,7 +5,6 @@ import {
   findEquipmentBySerial,
   createEquipmentRecord,
   executeRmaTransfer,
-  listAllEquipment,
   type CreateEquipmentInput,
 } from './equipment-repository';
 import { calculateRmaComodatoTransfer, validateRmaSerials } from '../domain/rma-comodato-rules';
@@ -81,10 +80,3 @@ export async function validateHardwareForInstallation(
   return { valid: true };
 }
 
-export async function listSupportInventory(
-  tx: TenantTransaction,
-  session: Session,
-) {
-  assertAuthorized(session, 'config:read');
-  return listAllEquipment(tx);
-}

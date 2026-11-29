@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { getOrganizationHeaderInfo } from '@/modules/hierarchy/server/hierarchy-service';
+import { getOrganizationHeaderInfo } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { Sidebar } from '@/app/painel/components/sidebar';
 import { PainelHeader } from '@/app/painel/components/painel-header';
 import { EstoquistaHeader } from '@/app/painel/components/EstoquistaHeader';

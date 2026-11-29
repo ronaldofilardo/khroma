@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import type { StockActionState } from '@/app/painel/estoque/types';
-import { createOpenEquipmentBatch } from './equipment-batch-management-service';
+import { createOpenEquipmentBatch } from './open-batch-creation-service';
 
 export async function createOpenBatchAction(
   _prevState: StockActionState,

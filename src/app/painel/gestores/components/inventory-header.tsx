@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import type { IntegratorAssetsSummaryDto } from '@/modules/hierarchy/server/manager-assets-service';
+import type { IntegratorAssetsSummaryDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 
 export function InventoryHeader({
   summary,

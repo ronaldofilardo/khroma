@@ -2,9 +2,10 @@
 
 import type { FC } from 'react';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
-import type { AccountAssetsListProps } from '@/app/painel/consumidores/types/account-card';
+import type { AccountAssetsListProps } from '@/app/painel/consumidores/types/account-card-props';
 import { Text } from '@/design-system/typography/text';
 import { AssetRow } from './AssetRow';
+import { AssetWithServices } from './asset-with-services';
 
 export const AccountAssetsList: FC<AccountAssetsListProps> = ({
   items,
@@ -91,43 +92,4 @@ function renderAssetGroups(
       </section>
     );
   });
-}
-
-function AssetWithServices({
-  asset,
-  items,
-  handlers,
-}: {
-  readonly asset: AssetDto;
-  readonly items: readonly AssetDto[];
-  readonly handlers: Pick<AccountAssetsListProps, 'canManage' | 'onEdit' | 'onDelete' | 'onReplace'>;
-}) {
-  const childServices = items.filter((service) => service.parentItemId === asset.id);
-  return (
-    <div className="flex flex-col gap-1.5">
-      <AssetRow
-        asset={asset}
-        childCount={childServices.length}
-        canManage={handlers.canManage}
-        onEdit={handlers.onEdit}
-        onDelete={handlers.onDelete}
-        onReplace={handlers.onReplace}
-      />
-      {childServices.length > 0 && (
-        <div className="ml-5 flex flex-col gap-1.5 border-l-2 border-indigo-500/30 pl-3 pt-0.5">
-          {childServices.map((child) => (
-            <AssetRow
-              key={child.id}
-              asset={child}
-              canManage={handlers.canManage}
-              isChild
-              onEdit={handlers.onEdit}
-              onDelete={handlers.onDelete}
-              onReplace={handlers.onReplace}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
-import type { ServiceCheckboxListProps } from '@/app/painel/consumidores/types/account-card';
+import type { ServiceCheckboxListProps } from '@/app/painel/consumidores/types/account-card-props';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 
 export const ServiceCheckboxList: FC<ServiceCheckboxListProps> = ({

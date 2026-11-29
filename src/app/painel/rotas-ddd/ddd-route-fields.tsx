@@ -1,6 +1,6 @@
 'use client';
 
-import type { PartnerOption } from './ddd-route-form';
+import type { PartnerOption } from './partner-option';
 
 export function DddRouteFields({
   partners,

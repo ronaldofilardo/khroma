@@ -1,0 +1,56 @@
+/**
+ * Formas brutas lidas do banco antes da serialização do painel financeiro.
+ * Converte Decimal/Date em primitivos em `finance-panel-serialization.ts`.
+ */
+
+export type DecimalLike = { toString(): string };
+
+export type RawLine = {
+  readonly id: string;
+  readonly type: string;
+  readonly description: string;
+  readonly amount: DecimalLike;
+  readonly quantity?: number;
+  readonly unitPrice?: DecimalLike;
+};
+
+export type RawCharge = {
+  readonly id: string;
+  readonly consumerAccountId: string;
+  readonly period: string;
+  readonly dueDate: Date;
+  readonly totalAmount: DecimalLike;
+  readonly channel: string;
+  readonly status: string;
+  readonly asaasChargeId: string | null;
+  readonly paidAt: Date | null;
+  readonly consumerAccount: { readonly name: string };
+  readonly items: readonly RawLine[];
+};
+
+export type RawReport = {
+  readonly id: string;
+  readonly period: string;
+  readonly dueDate: Date | null;
+  readonly totalAmount: DecimalLike;
+  readonly status: string;
+  readonly asaasChargeId: string | null;
+  readonly generatedAt: Date;
+  readonly paidAt: Date | null;
+  readonly lines: readonly RawLine[];
+};
+
+export type RawBlock = {
+  readonly id: string;
+  readonly scope: string;
+  readonly consumerAccountId: string | null;
+  readonly reason: string;
+  readonly startedAt: Date;
+};
+
+export type RawPanel = {
+  readonly accounts: readonly { readonly id: string; readonly name: string; readonly dueDay: number }[];
+  readonly charges: readonly RawCharge[];
+  readonly reports: readonly RawReport[];
+  readonly openBlocks: readonly RawBlock[];
+};

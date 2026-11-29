@@ -1,6 +1,6 @@
 'use client';
 
-import type { EquipmentBatchStatus } from '@prisma/client';
+import type { EquipmentBatchStatus } from '@/modules/equipment/domain/equipment-status';
 
 export function BatchStatusBadge({
   status,

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { getOrganizationHeaderInfo } from '@/modules/hierarchy/server/hierarchy-service';
+import { getOrganizationHeaderInfo } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import {
   listDistributorEquipment,
   listGestorIntegrators,

@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   canDelegateLeadToIntegrator,
+  resolveLeadRouting,
+  type DddRouteCandidate,
+} from './lead-routing-rules';
+import {
   extractDddFromPhone,
   isDuplicateLead,
   normalizePhoneE164,
-  resolveLeadRouting,
-  type DddRouteCandidate,
-} from './lead-rules';
+} from './lead-phone-rules';
 
 describe('Regras de Leads & Roteamento por DDD', () => {
   describe('extractDddFromPhone', () => {
@@ -65,9 +67,7 @@ describe('Regras de Leads & Roteamento por DDD', () => {
     it('roteia para o parceiro responsável se houver rota ativa para o DDD', () => {
       const result = resolveLeadRouting('11', routes);
       expect(result.status).toBe('ASSIGNED');
-      if (result.status === 'ASSIGNED') {
-        expect(result.assignedOrgId).toBe('org-gestor-sp');
-      }
+      expect(result.assignedOrgId).toBe('org-gestor-sp');
     });
 
     it('marca UNROUTED quando a rota para o DDD está inativa', () => {

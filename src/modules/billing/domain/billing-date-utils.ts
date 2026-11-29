@@ -1,4 +1,4 @@
-export const MS_PER_DAY = 86_400_000;
+const MS_PER_DAY = 86_400_000;
 
 export function round2(value: number): number {
   return Math.round(value * 100) / 100;

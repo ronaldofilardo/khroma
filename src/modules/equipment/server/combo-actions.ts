@@ -4,8 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import {
   assembleAndDispatchCombo,
-  verifyAndAcceptCombo,
-} from './equipment-combo-service';
+} from './equipment-combo-assembly-service';
+import { verifyAndAcceptCombo } from './equipment-combo-receipt-service';
 import type { ComboActionState } from '../domain/combo-types';
 
 export async function assembleComboAction(

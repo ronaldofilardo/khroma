@@ -1,0 +1,59 @@
+import type { FormEvent } from 'react';
+import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
+import type { CatalogFormData } from '@/app/painel/consumidores/types/account-card';
+
+type ParentEquipmentOption = {
+  readonly id: string;
+  readonly description: string;
+  readonly productLabel: string;
+  readonly serialNumber?: string | null;
+};
+
+/** Listas derivadas da seleção atual no formulário de catálogo. */
+export function deriveCatalogFormState(
+  products: readonly ProductOptionDto[],
+  parentEquipments: readonly ParentEquipmentOption[],
+  selectedProductId: string,
+) {
+  const selectedProduct = products.find((product) => product.id === selectedProductId);
+  const isHardware = selectedProduct?.isHardware ?? false;
+  const associatedServices = (selectedProduct?.associatedServices ?? []).filter(
+    (srv) => srv.code !== 'KMS-0101',
+  );
+  const generalServices = products.filter(
+    (product) => !product.isHardware && product.code !== 'KMS-0101',
+  );
+  const availableHardwareProducts = products.filter(
+    (product) => product.isHardware && (product.availableSerials?.length ?? 0) > 0,
+  );
+  const hasInstalledEquipments = parentEquipments.length > 0;
+
+  return {
+    selectedProduct,
+    isHardware,
+    associatedServices,
+    generalServices,
+    availableHardwareProducts,
+    hasInstalledEquipments,
+  };
+}
+
+/** Monta o payload do formulário a partir do `FormData` enviado. */
+export function createCatalogSubmitHandler(
+  accountId: string,
+  onSubmit: (data: CatalogFormData) => void,
+) {
+  return (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    onSubmit({
+      consumerAccountId: accountId,
+      productId: formData.get('productId') as string,
+      description: formData.get('description') as string,
+      serialNumber: formData.get('serialNumber') as string,
+      serviceIds: formData.getAll('serviceIds') as string[],
+      status: (formData.get('status') as 'LIGADO' | 'DESLIGADO') ?? 'LIGADO',
+      parentItemId: (formData.get('parentItemId') as string) || undefined,
+    });
+  };
+}

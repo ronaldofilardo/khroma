@@ -3,7 +3,7 @@ import { authenticateRequest } from '@/server/authenticate';
 import { listCatalog, listIntegratorOptions } from '@/modules/catalog/server/catalog-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { toCatalogDto } from '@/app/painel/configuracoes/dto';
+import { toCatalogDto } from '@/app/painel/configuracoes/catalog-serialization';
 import { SupportConfigSubtabs } from '@/app/painel/configuracoes/components/support-config-subtabs';
 
 export const metadata = { title: 'Configurações — KHROMA CRM' };

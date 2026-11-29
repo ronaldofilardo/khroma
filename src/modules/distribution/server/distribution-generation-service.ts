@@ -1,0 +1,56 @@
+import type { Session } from '@/server/session';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import { ValidationError } from '@/server/errors';
+import { generateDistributionInputSchema } from '@/modules/distribution/types';
+import { assertSupportScope } from './distribution-scope-guard';
+import {
+  assertNoRunForPeriod,
+  collectSeeds,
+  loadQuitadoReports,
+} from './distribution-seed-collection-service';
+import { buildDrafts, loadProductCatalog } from './distribution-draft-service';
+import { persistRuns } from './distribution-run-persistence-service';
+
+/**
+ * Gera os lotes do período: um por produto, com linhas por ator.
+ * Tudo ou nada: se um produto não fechar, o período inteiro é recusado com o
+ * motivo em pt-BR, para o SUPORTE corrigir o cadastro antes de apurar.
+ */
+export async function generateDistributionRun(session: Session, rawInput: unknown) {
+  assertAuthorized(session, 'distribution:manage');
+  assertSupportScope(session);
+
+  const parsed = generateDistributionInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Dados inválidos para apuração.', parsed.error.flatten().fieldErrors);
+  }
+  const period = parsed.data.period;
+
+  return executeTenantTransaction(session, 'distribution:manage', async (tx) => {
+    await assertNoRunForPeriod(tx, period);
+    const reports = await loadQuitadoReports(tx, period);
+    const { seeds, feeExcludedAmount } = await collectSeeds(tx, reports);
+    if (seeds.size === 0) {
+      const message = `O período ${period} não tem linhas de licença nos relatórios quitados: nada a apurar.`;
+      throw new ValidationError(message, { period: [message] });
+    }
+
+    const catalog = await loadProductCatalog(tx, [...seeds.keys()]);
+    const { drafts, failures } = buildDrafts({ period, seeds, ...catalog });
+    if (failures.length > 0) {
+      const message = `Apuração recusada: ${failures.join(' | ')}`;
+      throw new ValidationError(message, { period: [message] });
+    }
+
+    const { created, baseTotal, licenseTotal } = await persistRuns(
+      tx,
+      session,
+      drafts,
+      period,
+      feeExcludedAmount,
+    );
+
+    return { period, runCount: created.length, baseTotal, licenseTotal, feeExcludedAmount, products: created };
+  });
+}

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
-import { ingestLead } from '@/modules/leads/server/lead-service';
+import { ingestLead } from '@/modules/leads/server/lead-ingestion-service';
 import { UnauthorizedError, ValidationError } from '@/server/errors';
 import { successResponse, toHttpResponse } from '@/server/respond';
 import { createCorrelationId } from '@/lib/logger';

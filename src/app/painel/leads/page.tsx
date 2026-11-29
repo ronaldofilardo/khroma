@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { listLeads } from '@/modules/leads/server/lead-service';
-import { listActivePartners } from '@/modules/hierarchy/server/hierarchy-service';
+import { listLeads } from '@/modules/leads/server/lead-read-service';
+import { listActivePartners } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { LeadsTable } from '@/app/painel/leads/leads-table';

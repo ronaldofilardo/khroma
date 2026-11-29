@@ -19,17 +19,15 @@ describe('createManagerInputSchema (C-01, C-02, Q-14, F3)', () => {
   it('aceita CNPJ com máscara e o normaliza para 14 dígitos', () => {
     const parsed = createManagerInputSchema.safeParse({ ...validManager, isDistributor: false });
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.document).toBe('11222333000181');
-    }
+    const data = parsed.success ? parsed.data : undefined;
+    expect(data?.document).toBe('11222333000181');
   });
 
   it('recusa CNPJ ausente: é obrigatório para Gestor', () => {
     const parsed = createManagerInputSchema.safeParse({ ...validManager, document: '' });
     expect(parsed.success).toBe(false);
-    if (!parsed.success) {
-      expect(parsed.error.flatten().fieldErrors['document']).toBeDefined();
-    }
+    const fieldErrors = parsed.success ? undefined : parsed.error.flatten().fieldErrors;
+    expect(fieldErrors?.['document']).toBeDefined();
   });
 
   it('recusa CNPJ com dígitos verificadores incorretos', () => {
@@ -38,19 +36,17 @@ describe('createManagerInputSchema (C-01, C-02, Q-14, F3)', () => {
       document: '11.222.333/0001-80',
     });
     expect(parsed.success).toBe(false);
-    if (!parsed.success) {
-      expect(parsed.error.flatten().fieldErrors['document']).toContain(
-        'CNPJ inválido: dígitos verificadores não conferem.',
-      );
-    }
+    const fieldErrors = parsed.success ? undefined : parsed.error.flatten().fieldErrors;
+    expect(fieldErrors?.['document']).toContain(
+      'CNPJ inválido: dígitos verificadores não conferem.',
+    );
   });
 
   it('recusa senha de 6 caracteres: schema único com mínimo 8 (F3)', () => {
     const parsed = createManagerInputSchema.safeParse({ ...validManager, password: 'abcdef' });
     expect(parsed.success).toBe(false);
-    if (!parsed.success) {
-      expect(parsed.error.flatten().fieldErrors['password']).toBeDefined();
-    }
+    const fieldErrors = parsed.success ? undefined : parsed.error.flatten().fieldErrors;
+    expect(fieldErrors?.['password']).toBeDefined();
   });
 
   it('aceita área de atuação e lista de DDDs de responsabilidade no cadastro', () => {
@@ -60,10 +56,9 @@ describe('createManagerInputSchema (C-01, C-02, Q-14, F3)', () => {
       assignedDdds: '11, 12, 13',
     });
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.regionName).toBe('São Paulo - Capital e Litoral');
-      expect(parsed.data.assignedDdds).toBe('11, 12, 13');
-    }
+    const data = parsed.success ? parsed.data : undefined;
+    expect(data?.regionName).toBe('São Paulo - Capital e Litoral');
+    expect(data?.assignedDdds).toBe('11, 12, 13');
   });
 
   it('aceita percentual de comissão da carteira com vírgula ou número', () => {
@@ -72,9 +67,8 @@ describe('createManagerInputSchema (C-01, C-02, Q-14, F3)', () => {
       commissionPercent: '25,5',
     });
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.commissionPercent).toBe(25.5);
-    }
+    const data = parsed.success ? parsed.data : undefined;
+    expect(data?.commissionPercent).toBe(25.5);
   });
 });
 
@@ -90,10 +84,9 @@ describe('createIntegratorInputSchema (C-01, C-02, Q-14)', () => {
   it('aceita CNPJ válido sem máscara', () => {
     const parsed = createIntegratorInputSchema.safeParse(validIntegrator);
     expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.document).toBe('00000000000191');
-      expect(parsed.data.paymentFlow).toBe('DIRETO');
-    }
+    const data = parsed.success ? parsed.data : undefined;
+    expect(data?.document).toBe('00000000000191');
+    expect(data?.paymentFlow).toBe('DIRETO');
   });
 
   it('recusa CNPJ ausente ou inválido', () => {

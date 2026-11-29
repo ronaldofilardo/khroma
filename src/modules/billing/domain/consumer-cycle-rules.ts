@@ -1,6 +1,6 @@
 import { addDays, daysBetween, endOfDay, round2, startOfDay } from './billing-date-utils';
 
-export type CyclePlan =
+type CyclePlan =
   | {
       readonly ok: true;
       readonly amount: number;

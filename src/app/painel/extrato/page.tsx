@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { listManagerStatement } from '@/modules/distribution/server/distribution-service';
+import { listManagerStatement } from '@/modules/distribution/server/distribution-panel-read-service';
 import { getGestorPortfolioFinancialSummary } from '@/modules/billing/server/gestor-financial-360-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';

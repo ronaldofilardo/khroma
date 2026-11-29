@@ -46,12 +46,12 @@ async function main() {
           enabledAt: new Date(),
         },
       });
-      console.log(`[Backfill] Licença CRM adicionada para o consumidor: ${consumer.name} (${consumer.id})`);
+      console.info(`[Backfill] Licença CRM adicionada para o consumidor: ${consumer.name} (${consumer.id})`);
       addedCount += 1;
     }
   }
 
-  console.log(`[Backfill] Concluído! ${addedCount} consumidor(es) atualizado(s) com a licença do CRM.`);
+  console.info(`[Backfill] Concluído! ${addedCount} consumidor(es) atualizado(s) com a licença do CRM.`);
 }
 
 main()

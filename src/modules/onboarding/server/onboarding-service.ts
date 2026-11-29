@@ -5,7 +5,7 @@ import {
   markStepAsCompleted,
 } from '@/modules/onboarding/domain/onboarding-rules';
 
-export type OnboardingStatusDto = {
+type OnboardingStatusDto = {
   readonly isDismissed: boolean;
   readonly isCompleted: boolean;
   readonly completedSteps: readonly string[];

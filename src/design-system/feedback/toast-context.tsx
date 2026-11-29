@@ -10,7 +10,7 @@ import {
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
-export type ToastItem = {
+type ToastItem = {
   readonly id: string;
   readonly message: string;
   readonly type: ToastType;

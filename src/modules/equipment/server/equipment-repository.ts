@@ -37,34 +37,6 @@ export async function createEquipmentRecord(
   });
 }
 
-export async function assignEquipmentToConsumer(
-  tx: TenantTransaction,
-  serialNumber: string,
-  consumerAccountId: string,
-) {
-  return tx.equipmentInventory.update({
-    where: { serialNumber },
-    data: {
-      currentConsumerAccountId: consumerAccountId,
-      status: 'INSTALADO',
-      installedAt: new Date(),
-    },
-  });
-}
-
-export async function detachEquipmentFromConsumer(
-  tx: TenantTransaction,
-  serialNumber: string,
-) {
-  return tx.equipmentInventory.update({
-    where: { serialNumber },
-    data: {
-      currentConsumerAccountId: null,
-      status: 'CONSIGNADO_INTEGRADOR',
-    },
-  });
-}
-
 export async function executeRmaTransfer(
   tx: TenantTransaction,
   oldSerial: string,
@@ -90,13 +62,3 @@ export async function executeRmaTransfer(
   });
 }
 
-export async function listAllEquipment(tx: TenantTransaction) {
-  return tx.equipmentInventory.findMany({
-    orderBy: { createdAt: 'desc' },
-    include: {
-      product: { select: { code: true, name: true } },
-      assignedOrg: { select: { name: true } },
-      currentConsumerAccount: { select: { name: true } },
-    },
-  });
-}

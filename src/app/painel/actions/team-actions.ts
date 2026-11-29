@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import { createCoordinator, createEmployee } from '@/modules/hierarchy/server/hierarchy-service';
+import { createCoordinator } from '@/modules/hierarchy/server/coordinator-create-service';
+import { createEmployee } from '@/modules/hierarchy/server/employee-create-service';
 
 export async function createCoordinatorAction(
   _prevState: FormState,

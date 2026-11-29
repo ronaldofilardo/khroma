@@ -1,0 +1,46 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { harness, resetContractsHarness } from './contracts-service-test-harness';
+import * as data from './contracts-service-test-data';
+import { deleteContractItem } from './contract-item-delete-service';
+
+beforeEach(resetContractsHarness);
+
+describe("Remoção e devolução ao estoque", () => {
+it('devolve equipamento ao estoque consignado do integrador ao remover ativo', async () => {
+    const ASSET_TO_DELETE_ID = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
+    harness.tx.contractItem.findFirst
+      .mockResolvedValueOnce({
+        id: ASSET_TO_DELETE_ID,
+        consumerAccountId: data.ACCOUNT_ID,
+        organizationId: 'org-1',
+        productId: data.PRODUCT_ID,
+        serialNumber: 'SN-TESTE-999',
+        status: 'LIGADO',
+        description: 'Totem de Entrada',
+        product: { code: 'TOT01', name: 'Totem com camera' },
+        consumerAccount: { id: data.ACCOUNT_ID, name: 'Condomínio Village' },
+        childServices: [],
+        replacedFromItem: null,
+        replacedByItemId: null,
+      })
+      .mockResolvedValueOnce(null);
+
+    const result = await deleteContractItem(data.buildSession(), { itemId: ASSET_TO_DELETE_ID });
+
+    expect(result.id).toBe(ASSET_TO_DELETE_ID);
+    expect(harness.tx.contractItem.delete).toHaveBeenCalledWith({
+      where: { id: ASSET_TO_DELETE_ID },
+    });
+    expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({
+      where: {
+        serialNumber: 'SN-TESTE-999',
+        assignedOrgId: 'org-1',
+      },
+      data: {
+        status: 'CONSIGNADO_INTEGRADOR',
+        currentConsumerAccountId: null,
+        installedAt: null,
+      },
+    });
+  });
+});

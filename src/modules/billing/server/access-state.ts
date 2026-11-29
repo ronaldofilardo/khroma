@@ -1,7 +1,8 @@
-import { executeSystemTransaction, type TenantTransaction } from '@/server/tenant-transaction';
+import { executeSystemTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
-import { findCurrentPolicy } from '@/modules/catalog/domain/catalog-rules';
+import { findCurrentPolicy } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { evaluateAccess } from '@/modules/billing/domain/billing-rules';
+import { openBlock } from '@/modules/billing/server/access-block-service';
 
 /**
  * Estado de acesso: avaliação preguiça de vencidos e bloqueio auditado (D-21).
@@ -9,10 +10,6 @@ import { evaluateAccess } from '@/modules/billing/domain/billing-rules';
  */
 
 const DEFAULT_BLOCK_AFTER_DAYS = 5; // Q-07: valor padrão da política (FASE 2)
-
-// ---------------------------------------------------------------------------
-// Estado de acesso: avaliação preguiça (VENCIDA/BLOQUEIO) — ator SISTEMA
-// ---------------------------------------------------------------------------
 
 export async function ensureAccessState(organizationId: string): Promise<void> {
   await executeSystemTransaction(async (tx) => {
@@ -81,66 +78,4 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
       });
     }
   });
-}
-
-async function openBlock(
-  tx: TenantTransaction,
-  organizationId: string,
-  input: { scope: 'CONTA' | 'INTEGRADOR'; consumerAccountId: string | null; reason: string },
-): Promise<void> {
-  const open = await tx.accessBlock.findFirst({
-    where: {
-      organizationId,
-      scope: input.scope,
-      consumerAccountId: input.consumerAccountId,
-      endedAt: null,
-    },
-    select: { id: true },
-  });
-  if (open !== null) return;
-
-  const created = await tx.accessBlock.create({
-    data: {
-      organizationId,
-      scope: input.scope,
-      consumerAccountId: input.consumerAccountId,
-      reason: input.reason,
-    },
-  });
-  await recordAudit(tx, null, organizationId, {
-    action: 'BLOCK_ACCESS',
-    entityType: 'AccessBlock',
-    entityId: created.id,
-    after: { scope: input.scope, consumerAccountId: input.consumerAccountId, reason: input.reason },
-  });
-}
-
-export async function releaseBlocks(
-  tx: TenantTransaction,
-  organizationId: string,
-  input: { scope: 'CONTA' | 'INTEGRADOR'; consumerAccountId: string | null; reason: string },
-): Promise<number> {
-  const open = await tx.accessBlock.findMany({
-    where: {
-      organizationId,
-      scope: input.scope,
-      consumerAccountId: input.consumerAccountId,
-      endedAt: null,
-    },
-  });
-  const now = new Date();
-  for (const block of open) {
-    await tx.accessBlock.update({
-      where: { id: block.id, organizationId },
-      data: { endedAt: now },
-    });
-    await recordAudit(tx, null, organizationId, {
-      action: 'RELEASE_ACCESS',
-      entityType: 'AccessBlock',
-      entityId: block.id,
-      before: { endedAt: null, reason: block.reason },
-      after: { endedAt: now, reason: input.reason },
-    });
-  }
-  return open.length;
 }

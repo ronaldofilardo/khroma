@@ -1,4 +1,4 @@
-export type RequestFulfillmentOutcome = {
+type RequestFulfillmentOutcome = {
   readonly isPartial: boolean;
   readonly nextStatus: 'PENDENTE' | 'ATENDIDO';
   readonly remainingQuantity: number;

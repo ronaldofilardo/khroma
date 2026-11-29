@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { listIntegratorPanel } from '@/modules/contracts/server/contracts-service';
+import { listIntegratorPanel } from '@/modules/contracts/server/integrator-panel-read-service';
 import { listIntegratorAvailableStock } from '@/modules/equipment/server/equipment-custody-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { toPanelDto } from '@/app/painel/consumidores/dto';
+import { toPanelDto } from '@/app/painel/consumidores/panel-serialization';
 import { AccountsSection } from '@/app/painel/consumidores/components/accounts-section';
 
 export const metadata = { title: 'Consumidores Finais — KHROMA CRM' };

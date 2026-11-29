@@ -3,7 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import { createProductInputSchema, updateProductInputSchema } from '@/modules/catalog/types';
+import { createProductInputSchema, updateProductInputSchema } from '@/modules/catalog/product-schemas';
 
 // ---------------------------------------------------------------------------
 // Produtos

@@ -5,8 +5,8 @@ import { useActionState, useEffect } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { initialFormState } from '@/lib/form-state';
-import { deleteContractItemAction } from '@/app/painel/consumidores/actions';
-import type { ConfirmDeleteModalProps } from '@/app/painel/consumidores/types/account-card';
+import { deleteContractItemAction } from '@/app/painel/consumidores/contract-item-maintenance-actions';
+import type { ConfirmDeleteModalProps } from '@/app/painel/consumidores/types/account-card-props';
 import { ModalBase } from './ModalBase';
 
 export const ConfirmDeleteModal: FC<ConfirmDeleteModalProps> = (props) => {

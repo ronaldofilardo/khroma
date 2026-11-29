@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export type AsaasWebhookAuthHeaders = {
+type AsaasWebhookAuthHeaders = {
   readonly signature?: string | null;
   readonly token?: string | null;
 };

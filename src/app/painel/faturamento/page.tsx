@@ -3,11 +3,9 @@ import { authenticateRequest } from '@/server/authenticate';
 import { listSupportBilling } from '@/modules/billing/server/support-billing';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import {
-  ChargesTable,
-  FeeLedgerCard,
-  ReportsTable,
-} from '@/app/painel/faturamento/sections';
+import { ChargesTable } from '@/app/painel/faturamento/charges-table';
+import { FeeLedgerCard } from '@/app/painel/faturamento/fee-ledger-card';
+import { ReportsTable } from '@/app/painel/faturamento/reports-table';
 
 export const metadata = { title: 'Faturamento — KHROMA CRM' };
 

@@ -3,7 +3,7 @@
  * Domínio puro: sem dependências de Prisma, React ou I/O (R-05).
  */
 
-export interface CompatibilityCheckResult {
+interface CompatibilityCheckResult {
   readonly isValid: boolean;
   readonly incompatibleServiceIds: readonly string[];
 }

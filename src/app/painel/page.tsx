@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-service';
+import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
 import { getOnboardingStatus } from '@/modules/onboarding/server/onboarding-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';

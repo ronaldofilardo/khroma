@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import { createProductLink, endProductLink } from '@/modules/catalog/server/product-link-service';
+import { createProductLink } from '@/modules/catalog/server/product-link-create-service';
+import { endProductLink } from '@/modules/catalog/server/product-link-end-service';
 
 /**
  * Server actions de vínculo produto × empresa em vigência (F6).

@@ -6,7 +6,7 @@ import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { initialFormState } from '@/lib/form-state';
 import { replaceComboEquipmentAction } from '@/app/painel/consumidores/combo-actions';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
-import type { AssetRowProps } from '@/app/painel/consumidores/types/account-card';
+import type { AssetRowProps } from '@/app/painel/consumidores/types/account-card-props';
 import { ComboEquipmentEditor } from '../forms/ComboEquipmentEditor';
 import {
   createEmptyComboEquipment,

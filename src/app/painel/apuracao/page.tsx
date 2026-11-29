@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import { listDistributionPanel } from '@/modules/distribution/server/distribution-service';
+import { listDistributionPanel } from '@/modules/distribution/server/distribution-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { DistributionSection } from '@/app/painel/apuracao/components/distribution-section';
-import { ReportsTable } from '@/app/painel/faturamento/sections';
+import { ReportsTable } from '@/app/painel/faturamento/reports-table';
 import { toDistributionDto } from '@/app/painel/apuracao/dto';
 
 export const metadata = { title: 'Apuração & Distribuição — KHROMA CRM' };

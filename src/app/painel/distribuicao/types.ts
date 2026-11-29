@@ -1,4 +1,4 @@
-import type { EquipmentStatus } from '@prisma/client';
+import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
 
 export type CustodyActionState = {
   readonly ok: boolean;

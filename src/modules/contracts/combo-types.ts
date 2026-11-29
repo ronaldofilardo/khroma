@@ -42,5 +42,11 @@ export const replaceComboEquipmentInputSchema = z.object({
 });
 
 export type ComboEquipmentInput = z.infer<typeof comboEquipmentInputSchema>;
-export type CreateEquipmentComboInput = z.infer<typeof createEquipmentComboInputSchema>;
-export type ReplaceComboEquipmentInput = z.infer<typeof replaceComboEquipmentInputSchema>;
+
+/** Resultado de um item de equipamento gravado no combo (catálogo ou terceiro). */
+export type CreatedComboEquipment = {
+  readonly id: string;
+  readonly productId: string;
+  readonly productCode: string;
+  readonly status: 'LIGADO' | 'DESLIGADO';
+};

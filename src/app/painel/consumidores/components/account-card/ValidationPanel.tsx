@@ -1,7 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
-import type { ValidationPanelProps } from '@/app/painel/consumidores/types/account-card';
+import type { ValidationPanelProps } from '@/app/painel/consumidores/types/account-card-props';
 import { getValidationToneClasses } from '@/app/painel/consumidores/utils/validation';
 
 export const ValidationPanel: FC<ValidationPanelProps> = ({

@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import { createManager, updateManager } from '@/modules/hierarchy/server/hierarchy-service';
+import { createManager } from '@/modules/hierarchy/server/manager-create-service';
+import { updateManager } from '@/modules/hierarchy/server/manager-update-service';
 
 export async function createManagerAction(
   _prevState: FormState,

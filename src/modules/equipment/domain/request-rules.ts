@@ -1,4 +1,4 @@
-export type ManagerOrgSnapshot = {
+type ManagerOrgSnapshot = {
   readonly managerId?: string | null;
   readonly manager?: {
     readonly id: string;
@@ -7,7 +7,7 @@ export type ManagerOrgSnapshot = {
   } | null;
 };
 
-export type DestinationResolution = {
+type DestinationResolution = {
   readonly destination: 'GESTOR_DISTRIBUIDOR' | 'SUPORTE_CENTRAL';
   readonly targetOrgId: string | null;
   readonly targetName: string;

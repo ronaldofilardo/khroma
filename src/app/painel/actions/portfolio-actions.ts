@@ -3,11 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import {
-  assignIntegratorToManager,
-  toggleActorStatus,
-  transferPortfolio,
-} from '@/modules/hierarchy/server/hierarchy-service';
+import { toggleActorStatus } from '@/modules/hierarchy/server/actor-status-service';
+import { assignIntegratorToManager } from '@/modules/hierarchy/server/integrator-assignment-service';
+import { transferPortfolio } from '@/modules/hierarchy/server/portfolio-transfer-service';
 
 export async function transferPortfolioAction(
   _prevState: FormState,

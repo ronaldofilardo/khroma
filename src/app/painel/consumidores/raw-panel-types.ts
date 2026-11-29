@@ -1,0 +1,70 @@
+/**
+ * Tipos brutos retornados pelo Prisma para o painel do Integrador (Sprints C e D).
+ * O servidor os converte nos DTOs públicos de `dto.ts` antes do render.
+ */
+
+export type DecimalLike = { toString(): string };
+
+export type RawPrice = {
+  readonly validFrom: Date;
+  readonly validTo: Date | null;
+  readonly amount: DecimalLike;
+};
+
+export type RawAsset = {
+  readonly id: string;
+  readonly productId: string;
+  readonly parentItemId?: string | null;
+  readonly description: string;
+  readonly serialNumber?: string | null;
+  readonly status: string;
+  readonly enabledAt: Date | null;
+  readonly disabledAt: Date | null;
+  readonly product: {
+    readonly code: string;
+    readonly name: string;
+    readonly active: boolean;
+    readonly isHardware?: boolean;
+    readonly licensePrices?: readonly RawPrice[];
+  };
+  readonly equipmentCombo: { readonly id: string; readonly name: string } | null;
+  readonly replacedByItemId?: string | null;
+};
+
+export type RawAccount = {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly dueDay: number;
+  readonly items: readonly RawAsset[];
+};
+
+export type RawProduct = {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly isHardware?: boolean;
+  readonly hasComodato?: boolean;
+  readonly licensePrices?: readonly RawPrice[];
+  readonly hardwareServiceLinks?: readonly {
+    readonly kind?: string;
+    readonly service: {
+      readonly id: string;
+      readonly code: string;
+      readonly name: string;
+      readonly active: boolean;
+      readonly licensePrices?: readonly RawPrice[];
+    };
+  }[];
+};
+
+export type RawPanel = {
+  readonly accounts: readonly RawAccount[];
+  readonly products: readonly RawProduct[];
+};
+
+export type RawAvailableStock = {
+  readonly serialNumber: string;
+  readonly product: { readonly id: string };
+  readonly batch?: { readonly code: string } | null;
+};

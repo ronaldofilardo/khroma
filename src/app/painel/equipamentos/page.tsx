@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
 import {
-  listIntegratorEquipment,
   listHardwareProducts,
   listIntegratorConsumers,
 } from '@/modules/equipment/server/equipment-custody-read';
+import { listIntegratorEquipment } from '@/modules/equipment/server/equipment-integrator-custody-read';
 import {
   listIntegratorRequests,
   getIntegratorRoutingInfo,

@@ -6,6 +6,7 @@ import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { FulfillZeroStockAlert } from './FulfillZeroStockAlert';
 import { FulfillPartialStockAlert } from './FulfillPartialStockAlert';
+import { FulfillStockSelection } from './FulfillStockSelection';
 
 type ModalProps = {
   readonly target: EquipmentRequestDto | null;
@@ -90,19 +91,11 @@ export function FulfillRequestModal({
             <input type="hidden" name="integratorOrgId" value={target.requesterOrg?.id ?? ''} />
             <input type="hidden" name="requestId" value={target.id} />
             <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
-            <div className="max-h-40 overflow-y-auto divide-y divide-[var(--color-border-subtle)] border rounded p-2">
-              {matching.map((equipment) => (
-                <label key={equipment.id} className="flex items-center gap-3 py-1.5 px-2 hover:bg-[var(--color-surface-subtle)] cursor-pointer text-xs">
-                  <input
-                    type="checkbox"
-                    checked={selectedSerials.includes(equipment.serialNumber)}
-                    onChange={() => toggleSerial(equipment.serialNumber)}
-                    className="rounded text-blue-600"
-                  />
-                  <span className="font-mono font-bold text-[var(--color-text-primary)]">{equipment.serialNumber}</span>
-                </label>
-              ))}
-            </div>
+            <FulfillStockSelection
+              equipment={matching}
+              selectedSerials={selectedSerials}
+              onToggleSerial={toggleSerial}
+            />
             <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
               <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">Cancelar</button>
               <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">

@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   scanEquipmentSerialToBatch,
-  removeScannedSerialFromBatch,
 } from './equipment-scanner-service';
 import type { Session } from '@/server/session';
 
@@ -126,27 +125,4 @@ describe('Equipment Scanner Service', () => {
     ).rejects.toThrow('já foi registrado neste lote');
   });
 
-  it('permite estorno e remoção de serial do lote', async () => {
-    const mockTx = {
-      equipmentInventory: {
-        deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
-      },
-      equipmentBatch: {
-        update: vi.fn().mockResolvedValue({}),
-      },
-    };
-    activeMockTx = mockTx;
-
-    const session = buildEstoquistaSession();
-    const result = await removeScannedSerialFromBatch(session, {
-      batchId: 'batch-01',
-      serialNumber: 'XT01-2026-0001',
-    });
-
-    expect(result.removedCount).toBe(1);
-    expect(mockTx.equipmentBatch.update).toHaveBeenCalledWith({
-      where: { id: 'batch-01' },
-      data: { status: 'EM_RECEBIMENTO', updatedBy: 'user-estoquista' },
-    });
-  });
 });

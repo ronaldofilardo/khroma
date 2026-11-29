@@ -63,10 +63,12 @@ describe('Gestor Portfolio Consumers Read', () => {
     const result = await listGestorPortfolioConsumers(session);
 
     expect(result.consumers.length).toBe(1);
-    expect(result.consumers[0]?.name).toBe('Padaria Central');
-    expect(result.consumers[0]?.integratorName).toBe('Integrador Alfa');
-    expect(result.consumers[0]?.activeContractsCount).toBe(1);
-    expect(result.consumers[0]?.documentMasked).toContain('***');
-    expect(result.consumers[0]?.latestChargeStatus).toBe('PAGA');
+    expect(result.consumers[0]).toMatchObject({
+      name: 'Padaria Central',
+      integratorName: 'Integrador Alfa',
+      activeContractsCount: 1,
+      documentMasked: expect.stringContaining('***'),
+      latestChargeStatus: 'PAGA',
+    });
   });
 });

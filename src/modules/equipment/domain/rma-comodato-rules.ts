@@ -1,4 +1,4 @@
-export type RmaCalculationResult = {
+type RmaCalculationResult = {
   readonly remainingMonths: number;
   readonly newMonthsTotal: number;
   readonly newMonthsElapsed: number;

@@ -1,10 +1,8 @@
 'use server';
 
 import { authenticateRequest } from '@/server/authenticate';
-import {
-  listIntegratorAssets,
-  type IntegratorAssetsSummaryDto,
-} from '@/modules/hierarchy/server/manager-assets-service';
+import { listIntegratorAssets } from '@/modules/hierarchy/server/manager-assets-service';
+import type { IntegratorAssetsSummaryDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 
 export type LoadAssetsResult =
   | { readonly ok: true; readonly data: IntegratorAssetsSummaryDto }

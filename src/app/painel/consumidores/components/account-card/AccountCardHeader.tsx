@@ -2,7 +2,7 @@
 
 import type { FC } from 'react';
 import { Heading } from '@/design-system/typography/heading';
-import type { AccountCardHeaderProps } from '@/app/painel/consumidores/types/account-card';
+import type { AccountCardHeaderProps } from '@/app/painel/consumidores/types/account-card-props';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import { DueDaySelector } from './DueDaySelector';
 

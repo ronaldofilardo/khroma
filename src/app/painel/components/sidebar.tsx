@@ -1,9 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import clsx from 'clsx';
 import { logoutAction } from '@/app/painel/actions';
+import {
+  getEstoquistaNavSections,
+  getGestorNavSections,
+  getIntegratorNavSections,
+  type NavSection,
+} from '@/app/painel/components/sidebar-nav-sections';
+import { getSupportNavSections } from '@/app/painel/components/sidebar-support-nav-sections';
+import { SidebarNavList } from '@/app/painel/components/sidebar-nav-list';
 
 type SidebarProps = {
   readonly userEmail: string;
@@ -11,128 +17,6 @@ type SidebarProps = {
   readonly organizationName?: string;
   readonly isDistributor?: boolean;
 };
-
-type NavItem = {
-  readonly label: string;
-  readonly href: string;
-  readonly badge?: string;
-};
-
-type NavSection = {
-  readonly sectionTitle: string;
-  readonly items: readonly NavItem[];
-};
-
-function getEstoquistaNavSections(): readonly NavSection[] {
-  return [
-    {
-      sectionTitle: 'ESTOQUE CENTRAL',
-      items: [
-        { label: 'Entrada via Scanner', href: '/painel/estoque/scanner', badge: 'QR Code' },
-        { label: 'Lotes de Entrada', href: '/painel/estoque' },
-      ],
-    },
-  ];
-}
-
-function getGestorNavSections(isDistributor?: boolean): readonly NavSection[] {
-  const sections: NavSection[] = [
-    {
-      sectionTitle: 'MINHA CARTEIRA',
-      items: [
-        { label: 'Resumo da Carteira', href: '/painel' },
-        { label: 'Leads da Região', href: '/painel/meus-leads' },
-        { label: 'Extrato de Repasse', href: '/painel/extrato' },
-      ],
-    },
-    {
-      sectionTitle: 'INTEGRADORES',
-      items: [{ label: 'Meus Integradores', href: '/painel/integradores' }],
-    },
-  ];
-
-  if (isDistributor) {
-    sections.push({
-      sectionTitle: 'DISTRIBUIÇÃO DE HARDWARE',
-      items: [{ label: 'Estoque de Distribuição', href: '/painel/distribuicao', badge: 'Hardware' }],
-    });
-  }
-
-  sections.push({
-    sectionTitle: 'EQUIPE INTERNA',
-    items: [{ label: 'Coordenadores', href: '/painel/equipe' }],
-  });
-
-  return sections;
-}
-
-function getIntegratorNavSections(): readonly NavSection[] {
-  return [
-    {
-      sectionTitle: 'MINHA OPERAÇÃO',
-      items: [
-        { label: 'Resumo', href: '/painel' },
-        { label: 'Meus Leads', href: '/painel/meus-leads' },
-        { label: 'Meus Equipamentos & Pedidos', href: '/painel/equipamentos', badge: 'Hardware' },
-        { label: 'Consumidores Finais', href: '/painel/consumidores' },
-        { label: 'Financeiro', href: '/painel/financeiro' },
-      ],
-    },
-    {
-      sectionTitle: 'EQUIPE TÉCNICA',
-      items: [{ label: 'Funcionários', href: '/painel/equipe' }],
-    },
-  ];
-}
-
-function getSupportNavSections(): readonly NavSection[] {
-  return [
-    {
-      sectionTitle: 'VISÃO GERAL',
-      items: [{ label: 'Indicadores & KPIs', href: '/painel' }],
-    },
-    {
-      sectionTitle: 'LEADS & ROTAS REGIONAIS',
-      items: [
-        { label: 'Leads Recebidos', href: '/painel/leads' },
-        { label: 'Roteamento por DDD', href: '/painel/rotas-ddd' },
-      ],
-    },
-    {
-      sectionTitle: 'HIERARQUIA COMERCIAL',
-      items: [
-        { label: 'Gestores (Masters)', href: '/painel/gestores' },
-        { label: 'Carteiras em Custódia', href: '/painel/custodia', badge: 'Alerta' },
-      ],
-    },
-    {
-      sectionTitle: 'FINANCEIRO & REGRAS',
-      items: [
-        { label: 'Faturamento', href: '/painel/faturamento' },
-        { label: 'Apuração & Distribuição', href: '/painel/apuracao' },
-      ],
-    },
-    {
-      sectionTitle: 'CATÁLOGO & ESTOQUE',
-      items: [
-        { label: 'Configurações do SUPORTE', href: '/painel/configuracoes' },
-        { label: 'Gestão de Estoque', href: '/painel/estoque', badge: 'Lotes' },
-      ],
-    },
-    {
-      sectionTitle: 'COMPLIANCE & INTEGRAÇÕES',
-      items: [
-        { label: 'Compliance & Termos', href: '/painel/compliance' },
-        { label: 'Integrações Externas', href: '/painel/integracoes', badge: 'Pendência' },
-        { label: 'Simulador de Sinal', href: '/painel/simulador' },
-      ],
-    },
-    {
-      sectionTitle: 'GOVERNANÇA',
-      items: [{ label: 'Trilha de Auditoria', href: '/painel/auditoria' }],
-    },
-  ];
-}
 
 function getNavSections(role: string, isDistributor?: boolean): readonly NavSection[] {
   if (role === 'ESTOQUISTA') return getEstoquistaNavSections();
@@ -181,44 +65,7 @@ export function Sidebar({ userEmail, userRole, organizationName, isDistributor }
       </div>
 
       {/* Nav List */}
-      <nav className="flex flex-1 flex-col gap-6">
-        {sections.map((section) => (
-          <div key={section.sectionTitle}>
-            <div className="mb-2 text-xs font-bold tracking-wider text-[var(--color-text-muted)] uppercase">
-              {section.sectionTitle}
-            </div>
-            <ul className="flex flex-col gap-1">
-              {section.items.map((navItem) => {
-                const isActive =
-                  navItem.href === '/painel'
-                    ? currentPathname === '/painel'
-                    : currentPathname.startsWith(navItem.href);
-
-                return (
-                  <li key={navItem.href}>
-                    <Link
-                      href={navItem.href}
-                      className={clsx(
-                        'flex items-center justify-between rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors',
-                        isActive
-                          ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
-                          : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]',
-                      )}
-                    >
-                      <span>{navItem.label}</span>
-                      {navItem.badge && !isActive && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                          {navItem.badge}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
+      <SidebarNavList sections={sections} currentPathname={currentPathname} />
 
       {/* Footer / Logout */}
       <div className="mt-8 border-t border-[var(--color-border-strong)] pt-4">

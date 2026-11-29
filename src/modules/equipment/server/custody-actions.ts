@@ -9,7 +9,6 @@ import {
   returnHardwareToGestor,
 } from './equipment-custody-service';
 
-export type { CustodyActionState };
 
 function parseSerials(raw: FormDataEntryValue | null): string[] {
   return typeof raw === 'string' ? raw.split(',').map((serial) => serial.trim()).filter(Boolean) : [];

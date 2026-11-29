@@ -3,11 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import {
-  approveParticipation,
-  createParticipation,
-  updateParticipation,
-} from '@/modules/catalog/server/participation-service';
+import { createParticipation } from '@/modules/catalog/server/participation-create-service';
+import { approveParticipation } from '@/modules/catalog/server/participation-approval-service';
+import { updateParticipation } from '@/modules/catalog/server/participation-update-service';
 
 /**
  * Server actions de participação de receita: criação em RASCUNHO, aprovação e edição (F6).

@@ -3,7 +3,7 @@ export type OpenBatchProductEntry = {
   readonly quantity: number;
 };
 
-export type CreateOpenBatchValidationInput = {
+type CreateOpenBatchValidationInput = {
   readonly code: string;
   readonly supplierId: string;
   readonly productEntries: readonly OpenBatchProductEntry[];

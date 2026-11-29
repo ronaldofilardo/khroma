@@ -6,7 +6,7 @@ import { Label } from '@/design-system/typography/label';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { initialFormState } from '@/lib/form-state';
-import { updateDueDayAction } from '@/app/painel/consumidores/actions';
+import { updateDueDayAction } from '@/app/painel/consumidores/consumer-account-actions';
 import type { AccountDto } from '@/app/painel/consumidores/dto';
 import { DUE_DAY_OPTIONS } from '@/app/painel/consumidores/utils/formatters';
 

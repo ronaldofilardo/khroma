@@ -1,4 +1,4 @@
-import type { EquipmentStatus } from '@prisma/client';
+import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
 
 export type BatchProductEntry = {
   readonly productId: string;
@@ -6,13 +6,13 @@ export type BatchProductEntry = {
   readonly serialNumbers: readonly string[];
 };
 
-export type CreateBatchValidationInput = {
+type CreateBatchValidationInput = {
   readonly code: string;
   readonly supplierId: string;
   readonly productEntries: readonly BatchProductEntry[];
 };
 
-export type DispatchToDistributorValidationInput = {
+type DispatchToDistributorValidationInput = {
   readonly distributor: { readonly isDistributor: boolean } | null;
   readonly currentStatus: EquipmentStatus;
 };

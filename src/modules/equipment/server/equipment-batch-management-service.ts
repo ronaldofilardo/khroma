@@ -3,56 +3,17 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import {
   validateBatchCreation,
-  validateCentralDispatch,
   type BatchProductEntry,
 } from '../domain/batch-rules';
-import {
-  validateOpenBatchCreation,
-  type OpenBatchProductEntry,
-} from '../domain/open-batch-rules';
 
-export type CreateBatchServiceInput = {
+type CreateBatchServiceInput = {
   readonly code: string;
   readonly supplierId: string;
   readonly productEntries: readonly BatchProductEntry[];
   readonly notes?: string;
 };
 
-export type CreateOpenBatchServiceInput = {
-  readonly code: string;
-  readonly supplierId: string;
-  readonly productEntries: readonly OpenBatchProductEntry[];
-  readonly notes?: string;
-};
-
-export async function createOpenEquipmentBatch(session: Session, input: CreateOpenBatchServiceInput) {
-  assertAuthorized(session, 'config:product:manage');
-  const validation = validateOpenBatchCreation(input);
-  if (!validation.valid) throw new Error(validation.error);
-
-  const totalExpected = input.productEntries.reduce((sum, entry) => sum + entry.quantity, 0);
-
-  return executeTenantTransaction(session, 'config:product:manage', async (tx) => {
-    const existing = await tx.equipmentBatch.findUnique({
-      where: { code: input.code.trim() },
-      select: { id: true },
-    });
-    if (existing) throw new Error(`Lote com código ${input.code} já existe.`);
-
-    return tx.equipmentBatch.create({
-      data: {
-        code: input.code.trim(),
-        supplierId: input.supplierId,
-        productId: input.productEntries[0]?.productId || null,
-        expectedQuantity: totalExpected,
-        status: 'ABERTO',
-        notes: input.notes?.trim() || null,
-        createdBy: session.userId,
-      },
-    });
-  });
-}
-
+/** Cria um lote de equipamentos, já com os seriais recebidos e status inicial. */
 export async function createEquipmentBatch(session: Session, input: CreateBatchServiceInput) {
   assertAuthorized(session, 'config:product:manage');
   const validation = validateBatchCreation(input);
@@ -107,36 +68,5 @@ export async function createEquipmentBatch(session: Session, input: CreateBatchS
     }
 
     return batch;
-  });
-}
-
-export async function dispatchCentralStockToDistributor(
-  session: Session,
-  input: { readonly serialNumbers: readonly string[]; readonly distributorOrgId: string },
-) {
-  assertAuthorized(session, 'config:product:manage');
-
-  return executeTenantTransaction(session, 'config:product:manage', async (tx) => {
-    const distributor = await tx.organization.findUnique({
-      where: { id: input.distributorOrgId },
-      select: { id: true, isDistributor: true },
-    });
-    const validation = validateCentralDispatch({
-      distributor,
-      currentStatus: 'EM_ESTOQUE',
-    });
-    if (!validation.valid) throw new Error(validation.error);
-
-    return tx.equipmentInventory.updateMany({
-      where: {
-        serialNumber: { in: [...input.serialNumbers] },
-        status: 'EM_ESTOQUE',
-      },
-      data: {
-        distributorOrgId: input.distributorOrgId,
-        status: 'EM_TRANSITO_GESTOR',
-        updatedBy: session.userId,
-      },
-    });
   });
 }

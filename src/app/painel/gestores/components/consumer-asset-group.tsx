@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { IntegratorAssetDto } from '@/modules/hierarchy/server/manager-assets-service';
+import type { IntegratorAssetDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 import { InventoryTableRow } from './inventory-table-row';
 
 export type ConsumerGroupData = {

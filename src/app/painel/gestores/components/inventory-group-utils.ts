@@ -1,6 +1,4 @@
-import type {
-  IntegratorAssetDto,
-} from '@/modules/hierarchy/server/manager-assets-service';
+import type { IntegratorAssetDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 import type { ConsumerGroupData } from './consumer-asset-group';
 import type { InventoryFilters } from './inventory-filter-bar';
 

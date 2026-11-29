@@ -2,11 +2,11 @@
 
 import { startTransition, useActionState } from 'react';
 import { initialFormState } from '@/lib/form-state';
+import { createContractItemAction } from '@/app/painel/consumidores/contract-item-link-actions';
 import {
-  createContractItemAction,
-  updateContractItemAction,
   deleteContractItemAction,
-} from '@/app/painel/consumidores/actions';
+  updateContractItemAction,
+} from '@/app/painel/consumidores/contract-item-maintenance-actions';
 
 function toFormData(data: Record<string, unknown>): FormData {
   const formData = new FormData();

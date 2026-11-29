@@ -8,7 +8,7 @@ import {
 } from '../domain/request-rules';
 import { validateComboRequestInput } from '../domain/combo-request-rules';
 
-export type CreateEquipmentRequestInput = {
+type CreateEquipmentRequestInput = {
   readonly productId: string;
   readonly quantity: number;
   readonly notes?: string;

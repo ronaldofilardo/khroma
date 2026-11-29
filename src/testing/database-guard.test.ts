@@ -23,9 +23,10 @@ describe('Trava de Segurança do Banco de Dados (Database Guard)', () => {
     expect(isForbidden).toBe(true);
 
     const checkSafety = (url: string) => {
-      if (!url.includes('khroma_db_test')) {
-        throw new Error('BLOQUEIO DE SEGURANÇA: Banco khroma_db bloqueado para testes!');
-      }
+      const isTestDatabase = url.includes('khroma_db_test');
+      expect(isTestDatabase, 'BLOQUEIO DE SEGURANÇA: Banco khroma_db bloqueado para testes!').toBe(
+        true,
+      );
     };
 
     expect(() => checkSafety(forbiddenUrl)).toThrow(
