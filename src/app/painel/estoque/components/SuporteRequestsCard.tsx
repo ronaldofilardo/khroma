@@ -1,15 +1,21 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
+import { partitionEquipmentRequests } from '@/modules/equipment/domain/request-partition-rules';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { ResolveRequestModal, type ResolveModalTarget } from '@/app/painel/distribuicao/components/ResolveRequestModal';
 import { RequestTableRow } from '@/app/painel/distribuicao/components/RequestTableRow';
+import { RequestHistorySection } from '@/app/painel/distribuicao/components/RequestHistorySection';
 
 export function SuporteRequestsCard({ requests }: { readonly requests: readonly EquipmentRequestDto[] }) {
   const [state, formAction, isPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [resolveTarget, setResolveTarget] = useState<ResolveModalTarget | null>(null);
-  const pendingRequests = requests.filter((req) => req.status === 'PENDENTE');
+  const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
+
+  useEffect(() => {
+    if (state.ok) setResolveTarget(null);
+  }, [state]);
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
@@ -19,11 +25,11 @@ export function SuporteRequestsCard({ requests }: { readonly requests: readonly 
             4. Solicitações Diretas de Integradores ao Suporte Central
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Pedidos de hardware de integradores sem gestor distribuidor regional atribuído.
+            Pedidos de hardware pendentes de análise pelo Suporte Central Khroma.
           </p>
         </div>
         <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400 self-start sm:self-auto">
-          {pendingRequests.length} Pedido(s) Direto(s)
+          {pendingRequests.length} Pedido(s) Pendente(s)
         </span>
       </div>
 
@@ -33,9 +39,9 @@ export function SuporteRequestsCard({ requests }: { readonly requests: readonly 
         </div>
       )}
 
-      {requests.length === 0 ? (
+      {pendingRequests.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhuma solicitação direta de integradores pendente para o Suporte Central.
+          Nenhuma solicitação pendente de análise no Suporte Central.
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -47,11 +53,11 @@ export function SuporteRequestsCard({ requests }: { readonly requests: readonly 
                 <th className="py-2 font-medium">Produto</th>
                 <th className="py-2 font-medium">Qtd</th>
                 <th className="py-2 font-medium">Notas do Pedido</th>
-                <th className="py-2 font-medium text-right">Ação / Status</th>
+                <th className="py-2 font-medium text-right">Ação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {requests.map((requestRecord) => (
+              {pendingRequests.map((requestRecord) => (
                 <RequestTableRow
                   key={requestRecord.id}
                   requestRecord={requestRecord}
@@ -63,12 +69,16 @@ export function SuporteRequestsCard({ requests }: { readonly requests: readonly 
         </div>
       )}
 
-      <ResolveRequestModal
-        target={resolveTarget}
-        onClose={() => setResolveTarget(null)}
-        formAction={formAction}
-        isPending={isPending}
-      />
+      <RequestHistorySection requests={resolvedRequests} />
+
+      {resolveTarget && (
+        <ResolveRequestModal
+          target={resolveTarget}
+          onClose={() => setResolveTarget(null)}
+          formAction={formAction}
+          isPending={isPending}
+        />
+      )}
     </section>
   );
 }

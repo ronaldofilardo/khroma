@@ -31,7 +31,7 @@ export const EquipmentComboForm: FC<EquipmentComboFormProps> = ({
   onSuccess,
 }) => {
   const [state, formAction, pending] = useActionState(createEquipmentComboAction, initialFormState);
-  const [name, setName] = useState('Combo de equipamentos');
+  const [name, setName] = useState('Personalização de equipamentos');
   const [members, setMembers] = useState<ComboEquipmentDraft[]>([createEmptyComboEquipment()]);
   const [serviceIds, setServiceIds] = useState<string[]>([]);
 
@@ -91,7 +91,7 @@ export const EquipmentComboForm: FC<EquipmentComboFormProps> = ({
           Cancelar
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending ? 'Criando combo…' : 'Criar combo'}
+          {pending ? 'Criando personalização…' : 'Criar personalização'}
         </Button>
       </div>
     </form>

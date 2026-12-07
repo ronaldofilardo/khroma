@@ -1,6 +1,7 @@
 'use client';
 
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import { RequestStatusBadge } from './RequestStatusBadge';
 
 type CardProps = {
   readonly myRequests: readonly EquipmentRequestDto[];
@@ -61,28 +62,25 @@ export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: Card
                   </td>
                   <td className="py-3 font-semibold text-[var(--color-text-primary)]">
                     {requestRecord.product.code} — {requestRecord.product.name}
+                    {requestRecord.originRequestId && (
+                      <span className="ml-2 inline-block rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-400">
+                        Origem: Integrador
+                      </span>
+                    )}
                   </td>
                   <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">
-                    {requestRecord.quantity} totem(s)
+                    {requestRecord.quantity} un
                   </td>
                   <td className="py-3 text-[var(--color-text-secondary)] text-[11px] max-w-xs truncate">
                     {requestRecord.notes ?? '—'}
                   </td>
                   <td className="py-3 text-right">
-                    <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold ${
-                      requestRecord.status === 'PENDENTE'
-                        ? 'bg-amber-100 text-amber-800'
-                        : requestRecord.status === 'ATENDIDO'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-red-100 text-red-800'
-                    }`}>
-                      {requestRecord.status === 'PENDENTE' ? 'Aguardando Suporte' : requestRecord.status}
-                    </span>
-                    {requestRecord.responseNotes && (
-                      <span className="block mt-0.5 text-[10px] text-[var(--color-text-secondary)] italic">
-                        {requestRecord.responseNotes}
-                      </span>
-                    )}
+                    <RequestStatusBadge
+                      status={requestRecord.status}
+                      resolvedAt={requestRecord.resolvedAt}
+                      responseNotes={requestRecord.responseNotes}
+                      customLabel={requestRecord.status === 'PENDENTE' ? 'Aguardando Suporte' : undefined}
+                    />
                   </td>
                 </tr>
               ))}

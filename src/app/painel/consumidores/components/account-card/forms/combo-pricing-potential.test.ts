@@ -13,6 +13,15 @@ const products: ProductOptionDto[] = [
     currentPrice: 70,
     associatedServices: [],
   },
+  {
+    id: 'crm-base',
+    code: 'KMC-0101',
+    name: 'CRM',
+    isHardware: false,
+    hasComodato: false,
+    currentPrice: 29,
+    associatedServices: [],
+  },
 ];
 
 describe('calculateComboPriceBreakdown projeção da 1ª licença', () => {
@@ -37,6 +46,25 @@ describe('calculateComboPriceBreakdown projeção da 1ª licença', () => {
       monthlyTotal: 109,
       potentialEquipmentCount: 1,
       hasChargeableUse: true,
+    });
+  });
+
+  it('multiplica quantidade em catalogRequest e ignora KMC-0101 nos serviços', () => {
+    const pendingShipment: ComboEquipmentDraft = {
+      kind: 'catalogRequest',
+      productId: 'hardware-1',
+      description: 'Câmera sob encomenda',
+      quantity: 6,
+    };
+    const result = calculateComboPriceBreakdown(false, [pendingShipment], ['crm-base'], products, 39);
+
+    expect(result).toMatchObject({
+      equipmentAmount: 420,
+      serviceAmount: 0,
+      crmLicenseAmount: 39,
+      total: 459,
+      potentialEquipmentCount: 6,
+      pendingShipmentCount: 6,
     });
   });
 });

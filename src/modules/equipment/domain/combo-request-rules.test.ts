@@ -15,7 +15,7 @@ describe('Combo Request Rules', () => {
       comboCameraProductId: 'cam-prod-id',
     });
     expect(result.valid).toBe(false);
-    expect(result.error).toContain('consumidor final');
+    expect(result.error).toContain('cliente vinculado');
   });
 
   it('rejeita combo sem modelo de camera selecionado', () => {

@@ -5,7 +5,7 @@ const serviceIdsSchema = z
   .max(12)
   .default([])
   .refine((serviceIds) => new Set(serviceIds).size === serviceIds.length, {
-    message: 'O combo contém serviços repetidos.',
+    message: 'A personalização contém serviços repetidos.',
   });
 
 export const comboEquipmentInputSchema = z.discriminatedUnion('kind', [
@@ -26,10 +26,39 @@ export const comboEquipmentInputSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 
+export const catalogRequestEquipmentInputSchema = z.object({
+  kind: z.literal('catalogRequest'),
+  productId: z.string().uuid(),
+  description: z.string().trim().min(2).max(200),
+  quantity: z.number().int().min(1).max(100).default(1),
+});
+
+export const comboMemberInputSchema = z.discriminatedUnion('kind', [
+  ...comboEquipmentInputSchema.options,
+  catalogRequestEquipmentInputSchema,
+]);
+
+function hasUniqueCatalogSerials(entries: readonly z.infer<typeof comboMemberInputSchema>[]): boolean {
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (entry.kind !== 'catalog') continue;
+    const serial = entry.serialNumber.trim();
+    if (seen.has(serial)) return false;
+    seen.add(serial);
+  }
+  return true;
+}
+
 export const createEquipmentComboInputSchema = z.object({
   consumerAccountId: z.string().uuid(),
   name: z.string().trim().min(2).max(160),
-  items: z.array(comboEquipmentInputSchema).min(1).max(20),
+  items: z
+    .array(comboMemberInputSchema)
+    .min(1)
+    .max(20)
+    .refine(hasUniqueCatalogSerials, {
+      message: 'O mesmo número de série não pode ser selecionado mais de uma vez na personalização.',
+    }),
   serviceIds: serviceIdsSchema,
 });
 
@@ -40,6 +69,7 @@ export const replaceComboEquipmentInputSchema = z.object({
 });
 
 export type ComboEquipmentInput = z.infer<typeof comboEquipmentInputSchema>;
+export type ComboMemberInput = z.infer<typeof comboMemberInputSchema>;
 
 /** Resultado de um item de equipamento gravado no combo (catálogo ou terceiro). */
 export type CreatedComboEquipment = {

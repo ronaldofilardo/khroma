@@ -7,6 +7,7 @@ import { IntegratorStockCard } from './IntegratorStockCard';
 import { IntegratorInstalledCard } from './IntegratorInstalledCard';
 import { IntegratorRequestsCard } from './IntegratorRequestsCard';
 import { RequestEquipmentModal } from './RequestEquipmentModal';
+import { SoftwareLicensingNotice } from './SoftwareLicensingNotice';
 import { IntegratorEquipamentosTabs, type IntegratorTabKey } from './IntegratorEquipamentosTabs';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string };
@@ -53,20 +54,25 @@ export function IntegratorEquipamentosView({
       {activeTab === 'estoque' && <IntegratorStockCard equipmentList={equipmentList} />}
       {activeTab === 'instalados' && <IntegratorInstalledCard equipmentList={equipmentList} />}
       {activeTab === 'solicitacoes' && (
-        <IntegratorRequestsCard
-          requests={requests}
-          routingInfo={routingInfo}
-          onOpenModal={() => setIsModalOpen(true)}
-        />
+        <div className="flex flex-col gap-4">
+          <SoftwareLicensingNotice />
+          <IntegratorRequestsCard
+            requests={requests}
+            routingInfo={routingInfo}
+            onOpenModal={() => setIsModalOpen(true)}
+          />
+        </div>
       )}
 
-      <RequestEquipmentModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        hardwareProducts={hardwareProducts}
-        consumerAccounts={consumerAccounts}
-        routingInfo={routingInfo}
-      />
+      {isModalOpen && (
+        <RequestEquipmentModal
+          isOpen={true}
+          onClose={() => setIsModalOpen(false)}
+          hardwareProducts={hardwareProducts}
+          consumerAccounts={consumerAccounts}
+          routingInfo={routingInfo}
+        />
+      )}
     </div>
   );
 }

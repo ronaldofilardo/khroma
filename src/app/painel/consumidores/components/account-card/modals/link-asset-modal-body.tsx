@@ -63,7 +63,7 @@ function LinkAssetTabs({
   readonly productCount: number;
 }) {
   const tabs = [
-    { id: 'combo' as const, label: 'Combo persistente' },
+    { id: 'combo' as const, label: 'Personalização persistente' },
     { id: 'catalog' as const, label: `Catálogo Homologado (${productCount})` },
     { id: 'non-khroma' as const, label: '+ Novo Equipamento Não Khroma' },
   ];

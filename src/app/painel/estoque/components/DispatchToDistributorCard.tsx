@@ -70,7 +70,7 @@ export function DispatchToDistributorCard({
                 disabled={isPending || selectedSerials.length === 0}
                 className="w-full rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
-                {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length} Totem(s) p/ Distribuidor`}
+                {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length} Equipamento(s) p/ Distribuidor`}
               </button>
             </div>
           </div>

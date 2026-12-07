@@ -18,11 +18,11 @@ export function AssembleComboCard({ readyStock, integrators }: CardProps) {
         <div className="flex items-center gap-2">
           <span className="text-base">📦</span>
           <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
-            Montagem de Combo Plug & Play (Totem + Câmeras)
+            Montagem de Personalização Plug & Play (Equipamento + Câmeras)
           </h3>
         </div>
         <p className="text-xs text-[var(--color-text-secondary)] mt-0.5 max-w-xl">
-          Cruze os números de série de totens e câmeras para que a remessa chegue ao integrador pronta para conectar.
+          Cruze os números de série de equipamentos e câmeras para que a remessa chegue ao integrador pronta para conectar.
         </p>
       </div>
 
@@ -32,15 +32,17 @@ export function AssembleComboCard({ readyStock, integrators }: CardProps) {
         onClick={() => setIsOpen(true)}
         className="rounded bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 transition-colors whitespace-nowrap self-start sm:self-auto"
       >
-        + Montar Novo Combo
+        + Montar Nova Personalização
       </button>
 
-      <AssembleComboModal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        readyStock={readyStock}
-        integrators={integrators}
-      />
+      {isOpen && (
+        <AssembleComboModal
+          isOpen={true}
+          onClose={() => setIsOpen(false)}
+          readyStock={readyStock}
+          integrators={integrators}
+        />
+      )}
     </section>
   );
 }

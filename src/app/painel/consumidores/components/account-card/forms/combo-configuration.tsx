@@ -37,7 +37,7 @@ export function ComboConfiguration({
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div>
-        <Label htmlFor={`combo-name-${accountId}`}>Nome do combo</Label>
+        <Label htmlFor={`combo-name-${accountId}`}>Nome da personalização</Label>
         <input
           id={`combo-name-${accountId}`}
           name="name"
@@ -58,6 +58,8 @@ export function ComboConfiguration({
             key={index}
             id={`combo-${accountId}-${index}`}
             value={member}
+            allMembers={members}
+            memberIndex={index}
             products={products}
             disabled={pending}
             removable={members.length > 1}
@@ -73,7 +75,7 @@ export function ComboConfiguration({
         disabled={pending || members.length >= 20}
         onClick={onMemberAdd}
       >
-        + Adicionar equipamento ao combo
+        + Adicionar equipamento à personalização
       </Button>
 
     </div>

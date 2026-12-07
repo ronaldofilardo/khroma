@@ -4,6 +4,15 @@ import type { AssetRowProps } from '@/app/painel/consumidores/types/account-card
 import { ToggleAssetButton } from '@/app/painel/consumidores/components/toggle-asset-button';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 
+function canShowToggle(asset: AssetRowProps['asset']): boolean {
+  if (asset.isSystemManaged || asset.replacedByItemId !== null || !asset.parentIsActive) {
+    return false;
+  }
+  if (asset.status === 'LIGADO') return true;
+  if (asset.isHardware && asset.productActive && !asset.serialNumber) return false;
+  return asset.productActive && asset.currentPrice !== null;
+}
+
 /** Preço vigente, ativação e ações de editar/substituir/remover do ativo. */
 export function AssetActions({
   asset,
@@ -19,19 +28,15 @@ export function AssetActions({
   readonly onReplace?: AssetRowProps['onReplace'];
 }) {
   const canEdit = canManage && !asset.isSystemManaged && asset.replacedByItemId === null;
+  const priceLabel =
+    asset.currentPrice !== null ? `${formatMoney(asset.currentPrice)}/mês` : 'sem preço vigente';
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="mr-1 font-mono text-xs font-bold text-[var(--text-secondary)]">
-        {asset.currentPrice !== null
-          ? `${formatMoney(asset.currentPrice)}/mês`
-          : 'sem preço vigente'}
+        {priceLabel}
       </span>
-      {!asset.isSystemManaged &&
-        asset.replacedByItemId === null &&
-        asset.parentIsActive &&
-        (asset.status === 'LIGADO' || (asset.productActive && asset.currentPrice !== null)) && (
-          <ToggleAssetButton asset={asset} />
-        )}
+      {canShowToggle(asset) && <ToggleAssetButton asset={asset} />}
       {canEdit && (
         <div className="flex items-center gap-1 border-l border-[var(--border-default)] pl-2">
           {asset.equipmentComboId !== null && asset.isHardware && (

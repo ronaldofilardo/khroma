@@ -18,6 +18,8 @@ export function ComboKindToggle({
   readonly onChange: (value: ComboEquipmentDraft) => void;
   readonly onRemove: () => void;
 }) {
+  const isKhroma = kind === 'catalog' || kind === 'catalogRequest';
+
   return (
     <div className="flex items-center justify-between gap-3">
       <label
@@ -27,7 +29,7 @@ export function ComboKindToggle({
         <input
           id={`${id}-is-khroma`}
           type="checkbox"
-          checked={kind === 'catalog'}
+          checked={isKhroma}
           disabled={disabled}
           className="accent-[var(--color-primary)]"
           onChange={(event) =>

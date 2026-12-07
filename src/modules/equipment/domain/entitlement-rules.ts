@@ -31,7 +31,7 @@ export function evaluateEntitlementSignal(
     return buildSignal(false, 'INTEGRATOR_DEFAULT', 'STREAMING_TERMINATED', 'Integrador em inadimplência no fechamento mensal Khroma.');
   }
   if (input.hasConsumerBlock) {
-    return buildSignal(false, 'CONSUMER_DEFAULT', 'STREAMING_TERMINATED', 'Consumidor final com fatura em atraso além da tolerância.');
+    return buildSignal(false, 'CONSUMER_DEFAULT', 'STREAMING_TERMINATED', 'Cliente com fatura em atraso além da tolerância.');
   }
 
   return buildSignal(true, 'ACTIVE', 'STREAMING_ALLOWED', 'Comodato regular e licença de monitoramento MON01 ativa.');

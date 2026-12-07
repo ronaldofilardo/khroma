@@ -1092,6 +1092,7 @@ enum EquipmentRequestStatus {
   ATENDIDO
   RECUSADO
   CANCELADO
+  ENCAMINHADO_SUPORTE
 
   @@map("equipment_request_status")
 }
@@ -1114,6 +1115,7 @@ model EquipmentRequest {
   isCombo               Boolean                     @default(false) @map("is_combo")
   comboCamerasCount     Int?                        @map("combo_cameras_count")
   comboCameraProductId  String?                     @map("combo_camera_product_id") @db.Uuid
+  originRequestId       String?                     @map("origin_request_id") @db.Uuid
   notes                 String?                     @map("notes") @db.Text
   status                EquipmentRequestStatus      @default(PENDENTE) @map("status")
   responseNotes         String?                     @map("response_notes") @db.Text
@@ -1128,11 +1130,14 @@ model EquipmentRequest {
   product               Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
   consumerAccount       ConsumerAccount?            @relation(fields: [consumerAccountId], references: [id], onDelete: SetNull)
   comboCameraProduct    Product?                    @relation("ComboCameraProduct", fields: [comboCameraProductId], references: [id], onDelete: SetNull)
+  originRequest         EquipmentRequest?           @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
+  escalatedRequests     EquipmentRequest[]          @relation("EscalatedEquipmentRequests")
 
   @@index([requesterOrgId, status])
   @@index([targetOrgId, status])
   @@index([productId])
   @@index([consumerAccountId])
+  @@index([originRequestId])
   @@map("equipment_requests")
 }
 

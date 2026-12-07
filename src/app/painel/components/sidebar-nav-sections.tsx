@@ -60,7 +60,7 @@ export function getIntegratorNavSections(): readonly NavSection[] {
         { label: 'Resumo', href: '/painel' },
         { label: 'Meus Leads', href: '/painel/meus-leads' },
         { label: 'Meus Equipamentos & Pedidos', href: '/painel/equipamentos', badge: 'Hardware' },
-        { label: 'Consumidores Finais', href: '/painel/consumidores' },
+        { label: 'Clientes', href: '/painel/consumidores' },
         { label: 'Financeiro', href: '/painel/financeiro' },
       ],
     },

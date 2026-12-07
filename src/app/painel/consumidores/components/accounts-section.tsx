@@ -25,7 +25,7 @@ export function AccountsSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <Heading as="h2" variant="h3">
-            Minhas Contas (Consumidores Finais)
+            Minhas Contas (Clientes)
           </Heading>
           <Text tone="secondary" className="mt-1">
             Visão isolada da sua carteira. Cada conta tem seus ativos e o dia de vencimento de livre
@@ -34,7 +34,7 @@ export function AccountsSection({
         </div>
         {canManage && (
           <Button onClick={() => setIsCreateModalOpen(true)} size="sm">
-            + Novo Consumidor Final
+            + Novo Cliente
           </Button>
         )}
       </div>
@@ -44,7 +44,7 @@ export function AccountsSection({
       <div className="flex flex-col gap-4">
         {accounts.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[var(--border-default)] p-8 text-center">
-            <Text tone="muted">Nenhuma conta de consumidor final cadastrada ainda.</Text>
+            <Text tone="muted">Nenhuma conta de cliente cadastrada ainda.</Text>
             {canManage && (
               <Button
                 onClick={() => setIsCreateModalOpen(true)}
@@ -72,7 +72,6 @@ export function AccountsSection({
         <ConsumerCreateModal
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
-          products={products}
         />
       )}
     </div>

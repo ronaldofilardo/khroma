@@ -30,7 +30,7 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Coordenador | `COORDENADOR` | Coordenador | Papel de equipe do Gestor ou do Integrador, com permissões delegadas. |
 | Integrador | `INTEGRADOR` | Integrador | Papel técnico e comercial credenciado. Mantém estoque consignado de hardware e ativa licenças no consumidor final. |
 | Funcionário | `FUNCIONARIO` | Funcionário | Papel operacional de campo, vinculado a um Integrador. |
-| Consumidor | `role: CONSUMIDOR` | — | **Não é papel do CRM.** Usuário final existe apenas no fluxo de cobrança. Nenhum login é criado para ele. |
+| Consumidor / Cliente | `consumerAccount` | **Cliente** | Organização consumidora atendida pelo Integrador. Substitui o rótulo "Consumidor Final" na interface (identificadores internos e rotas permanecem `consumerAccount`/`consumidores`). |
 | Delegação de permissão | `permission_delegation` | Delegação | Concessão temporária de permissão atômica de um papel para outro usuário, com prazo. |
 | Carteira | `portfolio` | Carteira | Conjunto de Integradores e organizações consumidoras sob responsabilidade de um Gestor. |
 | Custódia de carteira | `custody` | Custódia | Estado em que o SUPORTE responde por uma carteira cujo Gestor saiu da operação. Não recadastra nada. |
@@ -81,8 +81,9 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 |---|---|---|---|
 | Pedido de Remessa | `equipment_request` | Solicitação de Remessa | Requisição formal de hardware enviada quando o estoque local estiver baixo. |
 | Roteamento da Remessa | `destination` | Destinatário | `GESTOR_DISTRIBUIDOR` (se houver gestor distribuidor) ou `SUPORTE_CENTRAL` (fábrica). |
-| Situação do Pedido | `status` | Status do Pedido | `PENDENTE` (Aguardando Atendimento), `ATENDIDO` (Despachado), `RECUSADO` ou `CANCELADO`. |
+| Situação do Pedido | `status` | Status do Pedido | `PENDENTE` (Aguardando Atendimento), `ATENDIDO` (Liberado), `RECUSADO` (Não liberado), `CANCELADO` (Cancelado), `ENCAMINHADO_SUPORTE` (Encaminhado ao Suporte). |
 | Notas de Despacho | `response_notes` | Notas de Retorno / Despacho | Justificativa de recusa ou lista de números de série despachados para atender o pedido. |
+| Personalização de Equipamentos | `equipment_combo`, `isCombo` | **Personalização** | Agrupamento ou pareamento de equipamentos e serviços para um Cliente. Substitui o termo "Combo" em toda a interface (identificadores de código mantidos). |
 
 ### 2.6 Licenciamento
 
@@ -161,8 +162,9 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | armazém, depósito | Estoque de Distribuição / Custódia | Vocabulário padronizado do fluxo de parceiros. |
 | assento, assentos, seat (na UI) | Direito de Uso | Aditivo H: terminologia comercial. `UserSeat` só no model. |
 | licença (quando significa o item individual) | Direito de Uso | Ambiguidade com a licença contratual. |
-| cliente | Organização consumidora | "Cliente" não distingue parceiro de consumidor. |
-| usuário (para o consumidor final) | Consumidor final | Consumidor não tem login. |
+| consumidor final (na UI) | Cliente | Padronização de nomenclatura na interface; na camada de dados permanece `consumerAccount`. |
+| combo (na UI) | Personalização | Padronização de nomenclatura na interface; identificadores `isCombo`/`EquipmentCombo` permanecem no código. |
+| usuário (para o cliente) | Cliente | "Usuário" significa credencial de login no CRM. |
 | exclusão / deletar | Arquivar | R-33: toda remoção é lógica. |
 | imagem, foto, vídeo, stream | — | Fora de escopo por definição (Aditivo A.2). |
 | gestor de conta, gerente, master | Gestor | Um único rótulo. |

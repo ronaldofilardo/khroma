@@ -2,6 +2,7 @@
 
 import type { FC } from 'react';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
+import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 
 interface ComboServicesSelectorProps {
@@ -18,7 +19,7 @@ export const ComboServicesSelector: FC<ComboServicesSelectorProps> = ({
   onChange,
 }) => {
   const services = products.filter(
-    (product) => !product.isHardware && product.code !== 'KMS-0101',
+    (product) => !product.isHardware && !isCrmManagedServiceCode(product.code),
   );
 
   if (services.length === 0) {
@@ -28,7 +29,7 @@ export const ComboServicesSelector: FC<ComboServicesSelectorProps> = ({
   return (
     <fieldset className="flex flex-col gap-2 rounded-lg border border-[var(--border-default)] p-2.5">
       <legend className="px-1 text-sm font-semibold text-[var(--text-primary)]">
-        Serviços compartilhados pelo combo
+        Serviços compartilhados pela personalização
       </legend>
       <p className="text-xs text-[var(--text-secondary)]">
         Selecione cada serviço uma vez. Ele será cobrado uma vez, mesmo com vários equipamentos.

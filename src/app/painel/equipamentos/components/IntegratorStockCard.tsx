@@ -13,17 +13,17 @@ export function IntegratorStockCard({ equipmentList }: { readonly equipmentList:
             2. Estoque Consignado Disponível (Em Mãos)
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Totens recebidos sob sua posse prontos para instalação e ativação em consumidores finais.
+            Equipamentos recebidos sob sua posse prontos para instalação e ativação em clientes.
           </p>
         </div>
         <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400 self-start sm:self-auto">
-          {stockEquipments.length} Totens Disponíveis
+          {stockEquipments.length} Equipamento(s) Disponível(is)
         </span>
       </div>
 
       {stockEquipments.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhum totem disponível em seu estoque consignado no momento. Solicite uma nova remessa ao seu Gestor Distribuidor.
+          Nenhum equipamento disponível em seu estoque consignado no momento. Solicite uma nova remessa ao seu Gestor Distribuidor.
         </div>
       ) : (
         <div className="overflow-x-auto">

@@ -19,7 +19,7 @@ export function InTransitEquipmentRow({ equipment, onOpenComboModal, formAction,
         <span className="text-xs text-[var(--text-secondary)]">— {equipment.product.name}</span>
         {isCombo && (
           <span className="rounded bg-indigo-500/20 text-indigo-400 text-[10px] font-bold px-1.5 py-0.5">
-            📦 Combo ({equipment.bundleComponents?.length} câmeras)
+            📦 Personalização ({equipment.bundleComponents?.length} câmeras)
           </span>
         )}
       </div>
@@ -30,7 +30,7 @@ export function InTransitEquipmentRow({ equipment, onOpenComboModal, formAction,
           onClick={() => onOpenComboModal(equipment)}
           className="rounded bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors"
         >
-          🔍 Conferir Combo
+          🔍 Conferir Personalização
         </button>
       ) : (
         <form action={formAction}>

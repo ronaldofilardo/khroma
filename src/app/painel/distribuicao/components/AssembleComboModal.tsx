@@ -28,7 +28,7 @@ export function AssembleComboModal({
   const [selectedIntegrator, setSelectedIntegrator] = useState(initialIntegratorOrgId ?? '');
 
   useEffect(() => { if (initialIntegratorOrgId) setSelectedIntegrator(initialIntegratorOrgId); }, [initialIntegratorOrgId]);
-  useEffect(() => { if (state.ok) onClose(); }, [state.ok, onClose]);
+  useEffect(() => { if (state.ok) onClose(); }, [state, onClose]);
 
   if (!isOpen) return null;
 
@@ -42,15 +42,15 @@ export function AssembleComboModal({
       <div className="w-full max-w-lg rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-xl max-h-[90vh] overflow-y-auto flex flex-col gap-4 text-xs">
         <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
           <div>
-            <h2 className="text-base font-bold text-[var(--color-text-primary)]">📦 Montar & Despachar Combo</h2>
-            <p className="text-[11px] text-[var(--color-text-secondary)]">Cruze os seriais do Totem e das Câmeras para envio montado.</p>
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">📦 Montar & Despachar Personalização</h2>
+            <p className="text-[11px] text-[var(--color-text-secondary)]">Cruze os seriais do equipamento e das câmeras para envio montado.</p>
           </div>
           <button type="button" onClick={onClose} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]">✕</button>
         </div>
 
         {initialConsumerName && (
           <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-3 text-indigo-300">
-            <span className="font-bold block">🎯 Atendimento ao Consumidor Final:</span>
+            <span className="font-bold block">🎯 Atendimento ao Cliente:</span>
             <span className="text-sm font-semibold text-white">{initialConsumerName}</span>
             {requiredCamerasCount && <span className="block text-[11px] mt-0.5 text-indigo-400">Demanda solicitada: <strong>{requiredCamerasCount} câmera(s)</strong></span>}
           </div>
@@ -75,9 +75,9 @@ export function AssembleComboModal({
           </div>
 
           <div>
-            <label htmlFor="combo-totem" className="font-semibold text-[var(--color-text-primary)] block mb-1">2. Totem Principal:</label>
+            <label htmlFor="combo-totem" className="font-semibold text-[var(--color-text-primary)] block mb-1">2. Equipamento Principal:</label>
             <select id="combo-totem" value={selectedParent} onChange={(event) => setSelectedParent(event.target.value)} required className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-2 font-mono">
-              <option value="">Selecione o Totem...</option>
+              <option value="">Selecione o equipamento...</option>
               {readyStock.filter((equipment) => !equipment.parentInventoryId).map((equipment) => (<option key={equipment.id} value={equipment.serialNumber}>{equipment.serialNumber} — {equipment.product.name}</option>))}
             </select>
           </div>
@@ -92,7 +92,7 @@ export function AssembleComboModal({
           <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border-subtle)]">
             <button type="button" onClick={onClose} className="px-3 py-1.5 rounded border border-[var(--color-border-subtle)] font-semibold">Cancelar</button>
             <button type="submit" disabled={isPending || !selectedParent || selectedComponents.length === 0} className="px-4 py-1.5 rounded bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50">
-              {isPending ? 'Montando e Despachando...' : 'Montar & Despachar Combo'}
+              {isPending ? 'Montando e Despachando...' : 'Montar & Despachar Personalização'}
             </button>
           </div>
         </form>

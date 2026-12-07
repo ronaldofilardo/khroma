@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 export type InitialRequestData = {
+  readonly originRequestId?: string;
   readonly productId?: string;
   readonly quantity?: number;
   readonly notes?: string;
@@ -28,6 +29,9 @@ export function DistributorRequestSuporteForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {initialData?.originRequestId && (
+        <input type="hidden" name="originRequestId" value={initialData.originRequestId} />
+      )}
       <div>
         <label htmlFor="modalProductId" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
           Modelo de Hardware:
@@ -54,7 +58,7 @@ export function DistributorRequestSuporteForm({
 
       <div>
         <label htmlFor="modalQuantity" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
-          Quantidade de Totens:
+          Quantidade:
         </label>
         <input
           id="modalQuantity"

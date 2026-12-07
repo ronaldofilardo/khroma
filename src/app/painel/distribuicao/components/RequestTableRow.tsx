@@ -3,6 +3,7 @@
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { ResolveModalTarget } from './ResolveRequestModal';
 import { RequestStockBadge } from './RequestStockBadge';
+import { RequestStatusBadge } from './RequestStatusBadge';
 
 type RowProps = {
   readonly requestRecord: EquipmentRequestDto;
@@ -51,7 +52,7 @@ export function RequestTableRow({
         {requestRecord.requesterOrg?.name ?? 'Integrador'}
         {requestRecord.isCombo && requestRecord.consumerAccount && (
           <span className="block text-[11px] font-normal text-indigo-400">
-            👤 Consumidor: <strong>{requestRecord.consumerAccount.name}</strong>
+            👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
           </span>
         )}
       </td>
@@ -59,7 +60,7 @@ export function RequestTableRow({
         {requestRecord.product.code} — {requestRecord.product.name}
         {requestRecord.isCombo && (
           <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
-            COMBO (+{requestRecord.comboCamerasCount ?? 4} Câms)
+            PERSONALIZAÇÃO (+{requestRecord.comboCamerasCount ?? 4} Câms)
           </span>
         )}
       </td>
@@ -78,19 +79,16 @@ export function RequestTableRow({
                 requestRecord.isCombo ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700'
               }`}
             >
-              {requestRecord.isCombo ? '🛠️ Montar Combo' : 'Atender'}
+              {requestRecord.isCombo ? '🛠️ Montar Personalização' : 'Atender'}
             </button>
             <button type="button" onClick={handleReject} className="rounded border border-red-300 px-2 py-1 text-[11px] font-semibold text-red-500 hover:bg-red-50">Recusar</button>
           </div>
         ) : (
-          <div>
-            <span className={`rounded px-2 py-0.5 text-[10px] font-bold ${requestRecord.status === 'ATENDIDO' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
-              {requestRecord.status}
-            </span>
-            {requestRecord.responseNotes && (
-              <span className="block mt-0.5 text-[10px] text-[var(--color-text-secondary)] italic">{requestRecord.responseNotes}</span>
-            )}
-          </div>
+          <RequestStatusBadge
+            status={requestRecord.status}
+            resolvedAt={requestRecord.resolvedAt}
+            responseNotes={requestRecord.responseNotes}
+          />
         )}
       </td>
     </tr>

@@ -28,7 +28,7 @@ export const ROLE_CHECKLISTS: Record<string, readonly OnboardingStepDefinition[]
   INTEGRADOR: [
     { id: 'TERMS', title: 'Termo de Adesão', description: 'Formalize sua adesão digital às regras e termos de conformidade.', actionHref: '/painel/compliance', actionLabel: 'Assinar Termo' },
     { id: 'BILLING', title: 'Configuração de Cobrança', description: 'Configure o fluxo de faturamento e integração com gateway Asaas.', actionHref: '/painel/financeiro', actionLabel: 'Configurar Conta' },
-    { id: 'CONSUMERS', title: '1º Consumidor Final', description: 'Cadastre seu primeiro condomínio ou empresa cliente.', actionHref: '/painel/consumidores', actionLabel: 'Novo Consumidor' },
+    { id: 'CONSUMERS', title: '1º Cliente', description: 'Cadastre seu primeiro condomínio ou empresa cliente.', actionHref: '/painel/consumidores', actionLabel: 'Novo Cliente' },
     { id: 'INTEGRADOR_TEAM', title: 'Equipe Técnica (Opcional)', description: 'Cadastre técnicos de instalação para apontamento em campo.', actionHref: '/painel/equipe', actionLabel: 'Adicionar Técnico', isSoloDismissable: true, soloDismissLabel: 'Eu realizo as instalações (Sem equipe adicional)' },
   ],
   FUNCIONARIO: [

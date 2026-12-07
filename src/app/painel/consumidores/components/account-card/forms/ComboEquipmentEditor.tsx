@@ -6,10 +6,14 @@ import type { ComboEquipmentDraft } from './ComboEquipmentDraft';
 import { ComboKindToggle } from './combo-kind-toggle';
 import { CatalogEquipmentFields } from './catalog-equipment-fields';
 import { ThirdPartyEquipmentFields } from './third-party-equipment-fields';
+import { getAvailableCatalogOptionsForMember } from './combo-stock-availability';
 
 interface ComboEquipmentEditorProps {
   readonly id: string;
   readonly value: ComboEquipmentDraft;
+  readonly allMembers?: readonly ComboEquipmentDraft[];
+  readonly memberIndex?: number;
+  readonly allowOutOfStock?: boolean;
   readonly products: readonly ProductOptionDto[];
   readonly disabled: boolean;
   readonly removable: boolean;
@@ -20,14 +24,19 @@ interface ComboEquipmentEditorProps {
 export const ComboEquipmentEditor: FC<ComboEquipmentEditorProps> = ({
   id,
   value,
+  allMembers,
+  memberIndex = 0,
+  allowOutOfStock = true,
   products,
   disabled,
   removable,
   onChange,
   onRemove,
 }) => {
-  const catalogEquipment = products.filter(
-    (product) => product.isHardware && (product.availableSerials?.length ?? 0) > 0,
+  const { inStock, outOfStock } = getAvailableCatalogOptionsForMember(
+    products,
+    allMembers ?? [value],
+    memberIndex,
   );
 
   return (
@@ -41,11 +50,13 @@ export const ComboEquipmentEditor: FC<ComboEquipmentEditorProps> = ({
         onRemove={onRemove}
       />
 
-      {value.kind === 'catalog' ? (
+      {value.kind === 'catalog' || value.kind === 'catalogRequest' ? (
         <CatalogEquipmentFields
           id={id}
           value={value}
-          products={catalogEquipment}
+          inStockOptions={inStock}
+          outOfStockProducts={allowOutOfStock ? outOfStock : []}
+          allProducts={products}
           disabled={disabled}
           onChange={onChange}
         />

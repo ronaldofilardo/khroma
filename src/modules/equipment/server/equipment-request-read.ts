@@ -35,7 +35,7 @@ export async function listDistributorReceivedRequests(session: Session) {
     const whereClause =
       session.role === 'SUPORTE'
         ? { destination: 'GESTOR_DISTRIBUIDOR' as const }
-        : { targetOrgId: session.organizationId };
+        : { destination: 'GESTOR_DISTRIBUIDOR' as const, targetOrgId: session.organizationId };
 
     return tx.equipmentRequest.findMany({
       where: whereClause,

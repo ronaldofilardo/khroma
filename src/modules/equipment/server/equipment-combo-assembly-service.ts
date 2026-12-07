@@ -22,8 +22,8 @@ export async function assembleAndDispatchCombo(
       where: { serialNumber: input.parentSerial.trim() },
       select: { id: true, serialNumber: true, status: true, distributorOrgId: true, parentInventoryId: true },
     });
-    if (!parent) throw new Error(`Totem principal S/N ${input.parentSerial} não encontrado.`);
-    if (parent.parentInventoryId) throw new Error('O equipamento selecionado já é componente de outro totem.');
+    if (!parent) throw new Error(`Equipamento principal S/N ${input.parentSerial} não encontrado.`);
+    if (parent.parentInventoryId) throw new Error('O equipamento selecionado já é componente de outro equipamento.');
 
     const assemblyCheck = validateComboAssembly({
       parentSerial: parent.serialNumber,
@@ -76,7 +76,7 @@ export async function assembleAndDispatchCombo(
         where: { id: input.requestId },
         data: {
           status: 'ATENDIDO',
-          responseNotes: `Combo montado (Totem S/N ${parent.serialNumber} + ${components.length} câmeras) e despachado.`,
+          responseNotes: `Personalização montada (Equipamento S/N ${parent.serialNumber} + ${components.length} câmeras) e despachada.`,
           resolvedAt: new Date(),
           updatedBy: session.userId,
         },

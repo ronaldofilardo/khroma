@@ -6,17 +6,14 @@ import { Modal } from '@/design-system/primitives/modal';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { createConsumerAccountAction } from '@/app/painel/consumidores/consumer-account-actions';
 import { initialFormState } from '@/lib/form-state';
-import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { ConsumerDueDayField } from './consumer-due-day-field';
 import { ConsumerIdentityFields } from './consumer-create-fields';
 import { ConsumerContactFields } from './consumer-contact-fields';
 import { ConsumerResponsibleFields } from './consumer-responsible-fields';
-import { InitialAssetFields } from './consumer-initial-asset-fields';
 
 export function ConsumerCreateModal(props: {
   readonly isOpen: boolean;
   readonly onClose: () => void;
-  readonly products: readonly ProductOptionDto[];
 }) {
   if (!props.isOpen) return null;
   return <ConsumerCreateModalContent {...props} />;
@@ -25,11 +22,9 @@ export function ConsumerCreateModal(props: {
 function ConsumerCreateModalContent({
   isOpen,
   onClose,
-  products,
 }: {
   readonly isOpen: boolean;
   readonly onClose: () => void;
-  readonly products: readonly ProductOptionDto[];
 }) {
   const [state, formAction, pending] = useActionState(
     createConsumerAccountAction,
@@ -51,8 +46,8 @@ function ConsumerCreateModalContent({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Novo Consumidor Final"
-      description="Cadastre um novo cliente e vincule opcionalmente os equipamentos/serviços contratados."
+      title="Novo Cliente"
+      description="Cadastre um novo cliente na sua carteira."
       size="2xl"
     >
       <form action={formAction} className="flex flex-col gap-4">
@@ -64,7 +59,6 @@ function ConsumerCreateModalContent({
         <ConsumerContactFields state={state} />
         <ConsumerResponsibleFields state={state} visible={isPj} />
         <ConsumerDueDayField state={state} />
-        <InitialAssetFields products={products} />
 
         <FormFeedback ok={state.ok} message={state.message} />
 
@@ -73,7 +67,7 @@ function ConsumerCreateModalContent({
             Cancelar
           </Button>
           <Button type="submit" disabled={pending}>
-            {pending ? 'Salvando…' : 'Cadastrar Consumidor'}
+            {pending ? 'Salvando…' : 'Cadastrar Cliente'}
           </Button>
         </div>
       </form>

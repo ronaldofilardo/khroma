@@ -33,7 +33,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
       <div className="mb-4">
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">1. Remessas em Trânsito (Enviadas pelo Distribuidor)</h2>
-        <p className="text-xs text-[var(--color-text-secondary)]">Totens e combos despachados pelo seu Gestor Distribuidor. Confira os seriais antes de confirmar a entrada.</p>
+        <p className="text-xs text-[var(--color-text-secondary)]">Equipamentos e personalizações despachados pelo seu Gestor Distribuidor. Confira os seriais antes de confirmar a entrada.</p>
       </div>
 
       {state.message && (
@@ -44,7 +44,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
 
       {inTransit.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhuma remessa em trânsito no momento. Todos os totens despachados já estão em seu estoque consignado.
+          Nenhuma remessa em trânsito no momento. Todos os equipamentos despachados já estão em seu estoque consignado.
         </div>
       ) : (
         <div className="flex flex-col gap-4">

@@ -4,7 +4,8 @@ import { ValidationError } from '@/server/errors';
 type ToggleableAsset = {
   readonly consumerAccountId: string;
   readonly parentItemId: string | null;
-  readonly product: { readonly active: boolean };
+  readonly serialNumber?: string | null;
+  readonly product: { readonly active: boolean; readonly isHardware?: boolean };
 };
 
 /**
@@ -39,6 +40,12 @@ export async function assertAssetCanBeEnabled(
   if (!asset.product.active) {
     throw new ValidationError('O produto ainda não está aprovado e ativo no catálogo.', {
       status: ['Aguarde a aprovação do produto pelo Suporte.'],
+    });
+  }
+
+  if (asset.product.isHardware && (!asset.serialNumber || asset.serialNumber.trim().length === 0)) {
+    throw new ValidationError('Equipamento aguardando remessa. Vincule o número de série (S/N) antes de ativar.', {
+      status: ['Aguardando recebimento da remessa e vínculo de S/N.'],
     });
   }
 }

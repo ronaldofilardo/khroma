@@ -36,8 +36,8 @@ export function ComboReceiptVerificationModal({ isOpen, onClose, parentEquipment
       <div className="w-full max-w-lg rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-xl max-h-[90vh] overflow-y-auto flex flex-col gap-4 text-xs">
         <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
           <div>
-            <h2 className="text-base font-bold text-[var(--color-text-primary)]">🔍 Conferência de Combo Plug & Play</h2>
-            <p className="text-[11px] text-[var(--color-text-secondary)]">Confira fisicamente os seriais das câmeras antes de aceitar o combo.</p>
+            <h2 className="text-base font-bold text-[var(--color-text-primary)]">🔍 Conferência de Personalização Plug & Play</h2>
+            <p className="text-[11px] text-[var(--color-text-secondary)]">Confira fisicamente os seriais das câmeras antes de aceitar a personalização.</p>
           </div>
           <button type="button" onClick={onClose} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]">✕</button>
         </div>
@@ -53,12 +53,12 @@ export function ComboReceiptVerificationModal({ isOpen, onClose, parentEquipment
           <input type="hidden" name="scannedSerialsJson" value={JSON.stringify(confirmedSerials)} />
 
           <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3">
-            <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">Totem Principal Identificado</span>
+            <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block">Equipamento Principal Identificado</span>
             <span className="text-sm font-mono font-bold text-[var(--color-text-primary)]">{parentEquipment.serialNumber}</span>
             <span className="text-xs text-[var(--color-text-secondary)] block">— {parentEquipment.product.name}</span>
             {parentEquipment.currentConsumerAccount && (
               <span className="mt-1 block text-xs font-semibold text-indigo-400">
-                👤 Consumidor Atendido: {parentEquipment.currentConsumerAccount.name}
+                👤 Cliente Atendido: {parentEquipment.currentConsumerAccount.name}
               </span>
             )}
           </div>

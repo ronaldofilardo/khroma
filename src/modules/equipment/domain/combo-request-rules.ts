@@ -17,15 +17,15 @@ export function validateComboRequestInput(
     input.comboCamerasCount < 1 ||
     input.comboCamerasCount > 8
   ) {
-    return { valid: false, error: 'O combo requer entre 1 e 8 câmeras acopladas.' };
+    return { valid: false, error: 'A personalização requer entre 1 e 8 câmeras acopladas.' };
   }
 
   if (!input.consumerAccountId || input.consumerAccountId.trim().length === 0) {
-    return { valid: false, error: 'Selecione o consumidor final vinculado ao atendimento do combo.' };
+    return { valid: false, error: 'Selecione o cliente vinculado ao atendimento da personalização.' };
   }
 
   if (!input.comboCameraProductId || input.comboCameraProductId.trim().length === 0) {
-    return { valid: false, error: 'Selecione o modelo da câmera que compõe o combo.' };
+    return { valid: false, error: 'Selecione o modelo da câmera que compõe a personalização.' };
   }
 
   return { valid: true };

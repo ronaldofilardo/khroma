@@ -25,6 +25,9 @@ export function ComboPriceSummary({
         ? 'Nenhum item faturável selecionado. A cobrança começa após ativar um item com preço vigente.'
         : 'A primeira cobrança considera o valor integral. Depois, a recorrência é mensal.';
   const priceNotice = [
+    pricing.pendingShipmentCount > 0
+      ? `${pricing.pendingShipmentCount} equipamento(s) aguardando remessa gerarão pedido automático e só poderão ser ativados após o recebimento.`
+      : null,
     pricing.pendingApprovalCount > 0
       ? 'Equipamentos de terceiros aguardam homologação e não entram neste valor.'
       : null,
@@ -50,7 +53,7 @@ export function ComboPriceSummary({
         {
           label: `Serviços (${pricing.chargeableServiceCount})`,
           amount: pricing.serviceAmount,
-          detail: 'Cada serviço é contabilizado uma única vez no combo.',
+          detail: 'Cada serviço é contabilizado uma única vez na personalização.',
         },
         {
           label: 'Licença básica CRM',

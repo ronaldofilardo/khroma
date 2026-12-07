@@ -8,7 +8,7 @@ import { Text } from '@/design-system/typography/text';
 import { toPanelDto } from '@/app/painel/consumidores/panel-serialization';
 import { AccountsSection } from '@/app/painel/consumidores/components/accounts-section';
 
-export const metadata = { title: 'Consumidores Finais — KHROMA CRM' };
+export const metadata = { title: 'Clientes — KHROMA CRM' };
 
 /**
  * Painel exclusivo do Integrador (Sprints C e D): contas de consumidor final,
@@ -40,7 +40,7 @@ export default async function ConsumidoresPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <Heading as="h1" variant="h2">
-            Consumidores Finais
+            Clientes
           </Heading>
           <Text tone="secondary" className="mt-1">
             Cadastre seus clientes (condomínio, empresa, indústria ou residência), vincule os ativos

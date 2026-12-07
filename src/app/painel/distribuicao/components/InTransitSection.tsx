@@ -27,7 +27,7 @@ export function InTransitSection({ equipmentList }: { readonly equipmentList: re
     <section className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-overlay)] p-6 shadow-sm">
       <div className="mb-4">
         <h2 className="text-base font-bold text-[var(--text-primary)]">1. Cargas em Trânsito (Remessas do Suporte Khroma)</h2>
-        <p className="text-xs text-[var(--text-secondary)]">Totens despachados pela Khroma aguardando conferência física e confirmação para entrada no seu estoque.</p>
+        <p className="text-xs text-[var(--text-secondary)]">Equipamentos despachados pela Khroma aguardando conferência física e confirmação para entrada no seu estoque.</p>
       </div>
 
       {state.message && (

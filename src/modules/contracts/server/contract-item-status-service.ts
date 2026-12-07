@@ -38,7 +38,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     const asset = await tx.contractItem.findFirst({
       where: { id: input.itemId, organizationId: session.organizationId },
       include: {
-        product: { select: { id: true, code: true, name: true, active: true, licensePrices: true } },
+        product: { select: { id: true, code: true, name: true, isHardware: true, active: true, licensePrices: true } },
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');

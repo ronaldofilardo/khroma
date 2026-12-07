@@ -10,15 +10,15 @@ export function validateComboAssembly(check: AssembleComboCheckInput): {
   readonly error?: string;
 } {
   const cleanParent = check.parentSerial.trim();
-  if (!cleanParent) return { valid: false, error: 'Número de série do Totem principal é obrigatório.' };
+  if (!cleanParent) return { valid: false, error: 'Número de série do equipamento principal é obrigatório.' };
   if (check.parentStatus !== 'ESTOQUE_GESTOR') {
-    return { valid: false, error: 'O Totem deve estar disponível em estoque do distribuidor.' };
+    return { valid: false, error: 'O equipamento deve estar disponível em estoque do distribuidor.' };
   }
   if (!check.parentDistributorId) {
     return { valid: false, error: 'Equipamento sem distribuidor associado.' };
   }
   if (!check.componentSerials || check.componentSerials.length === 0) {
-    return { valid: false, error: 'Adicione ao menos um componente (ex: câmera) ao combo.' };
+    return { valid: false, error: 'Adicione ao menos um componente (ex: câmera) à personalização.' };
   }
 
   const seen = new Set<string>();
@@ -28,7 +28,7 @@ export function validateComboAssembly(check: AssembleComboCheckInput): {
     const componentSerial = rawComp.trim();
     if (!componentSerial) return { valid: false, error: 'Serial de componente não pode ser vazio.' };
     if (seen.has(componentSerial)) {
-      return { valid: false, error: `Serial duplicado ou idêntico ao Totem: ${componentSerial}` };
+      return { valid: false, error: `Serial duplicado ou idêntico ao equipamento principal: ${componentSerial}` };
     }
     seen.add(componentSerial);
   }

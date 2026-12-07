@@ -46,7 +46,7 @@ export async function createConsumerAccount(session: Session, rawInput: unknown)
   const parsed = createConsumerAccountInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     throw new ValidationError(
-      'Dados inválidos para conta de consumidor final.',
+      'Dados inválidos para conta de cliente.',
       parsed.error.flatten().fieldErrors,
     );
   }

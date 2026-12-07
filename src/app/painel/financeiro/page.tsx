@@ -37,7 +37,7 @@ export default async function FinanceiroPage() {
           Financeiro
         </Heading>
         <Text tone="secondary" className="mt-1">
-          Cobranças dos seus consumidores finais (3 ciclos com pró-rata), taxa operacional de R$
+          Cobranças dos seus clientes (3 ciclos com pró-rata), taxa operacional de R$
           2,00 em canal Asaas e fechamento mensal das licenças ligadas para pagamento ao SUPORTE.
         </Text>
       </div>

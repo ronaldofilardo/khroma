@@ -37,30 +37,36 @@ export function DistributorRequestModals({
 }: ModalsProps) {
   return (
     <>
-      <FulfillRequestModal
-        target={fulfillTarget}
-        availableStock={readyStock}
-        onClose={onCloseFulfill}
-        onOpenReject={onOpenReject}
-        onOpenRequestSuporte={onOpenRequestSuporte}
-      />
-      <ResolveRequestModal
-        target={rejectTarget}
-        onClose={onCloseReject}
-        formAction={rejectFormAction}
-        isPending={isRejectPending}
-      />
-      <AssembleComboModal
-        isOpen={Boolean(comboTarget)}
-        onClose={onCloseCombo}
-        readyStock={readyStock}
-        integrators={integrators}
-        initialIntegratorOrgId={comboTarget?.requesterOrg?.id}
-        initialRequestId={comboTarget?.id}
-        initialConsumerAccountId={comboTarget?.consumerAccountId ?? undefined}
-        initialConsumerName={comboTarget?.consumerAccount?.name ?? undefined}
-        requiredCamerasCount={comboTarget?.comboCamerasCount ?? undefined}
-      />
+      {fulfillTarget && (
+        <FulfillRequestModal
+          target={fulfillTarget}
+          availableStock={readyStock}
+          onClose={onCloseFulfill}
+          onOpenReject={onOpenReject}
+          onOpenRequestSuporte={onOpenRequestSuporte}
+        />
+      )}
+      {rejectTarget && (
+        <ResolveRequestModal
+          target={rejectTarget}
+          onClose={onCloseReject}
+          formAction={rejectFormAction}
+          isPending={isRejectPending}
+        />
+      )}
+      {comboTarget && (
+        <AssembleComboModal
+          isOpen={true}
+          onClose={onCloseCombo}
+          readyStock={readyStock}
+          integrators={integrators}
+          initialIntegratorOrgId={comboTarget.requesterOrg?.id}
+          initialRequestId={comboTarget.id}
+          initialConsumerAccountId={comboTarget.consumerAccountId ?? undefined}
+          initialConsumerName={comboTarget.consumerAccount?.name ?? undefined}
+          requiredCamerasCount={comboTarget.comboCamerasCount ?? undefined}
+        />
+      )}
     </>
   );
 }

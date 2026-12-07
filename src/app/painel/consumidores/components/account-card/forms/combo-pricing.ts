@@ -1,4 +1,4 @@
-import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { ComboEquipmentDraft } from './ComboEquipmentDraft';
 
@@ -11,6 +11,7 @@ export interface ComboPriceBreakdown {
   readonly potentialEquipmentCount: number;
   readonly chargeableServiceCount: number;
   readonly pendingApprovalCount: number;
+  readonly pendingShipmentCount: number;
   readonly hasChargeableUse: boolean;
 }
 
@@ -29,15 +30,17 @@ export function calculateComboPriceBreakdown(
 ): ComboPriceBreakdown {
   const productsById = new Map(products.map((product) => [product.id, product]));
   const pricedEquipment = members.flatMap((member) => {
-    if (member.kind !== 'catalog') return [];
+    if (member.kind !== 'catalog' && member.kind !== 'catalogRequest') return [];
     const product = productsById.get(member.productId);
-    return product?.isHardware && product.currentPrice !== null ? [product.currentPrice] : [];
+    if (!product?.isHardware || product.currentPrice === null) return [];
+    const qty = member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 1;
+    return Array.from({ length: qty }, () => product.currentPrice as number);
   });
   const chargeableServices = [...new Set(serviceIds)].flatMap((serviceId) => {
     const product = productsById.get(serviceId);
     return product &&
       !product.isHardware &&
-      product.code !== CRM_APP_SERVICE_CODE &&
+      !isCrmManagedServiceCode(product.code) &&
       product.currentPrice !== null
       ? [product.currentPrice]
       : [];
@@ -48,6 +51,10 @@ export function calculateComboPriceBreakdown(
   const crmLicenseAmount = hasChargeableUse && !accountHasEligibleUse ? crmLicensePrice : 0;
   const total =
     crmLicenseAmount === null ? null : equipmentAmount + serviceAmount + crmLicenseAmount;
+  const pendingShipmentCount = members.reduce(
+    (sum, member) => sum + (member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 0),
+    0,
+  );
 
   return {
     equipmentAmount,
@@ -58,6 +65,7 @@ export function calculateComboPriceBreakdown(
     potentialEquipmentCount: pricedEquipment.length,
     chargeableServiceCount: chargeableServices.length,
     pendingApprovalCount: members.filter((member) => member.kind === 'thirdParty').length,
+    pendingShipmentCount,
     hasChargeableUse,
   };
 }

@@ -14,9 +14,9 @@ export async function verifyAndAcceptCombo(
       },
     });
 
-    if (!parent) throw new Error(`Totem S/N ${input.parentSerial} não encontrado.`);
+    if (!parent) throw new Error(`Equipamento S/N ${input.parentSerial} não encontrado.`);
     if (parent.status !== 'EM_TRANSITO_INTEGRADOR') {
-      throw new Error('Este combo não está em trânsito para o seu integrador.');
+      throw new Error('Esta personalização não está em trânsito para o seu integrador.');
     }
 
     const expectedSerials = parent.bundleComponents.map((component) => component.serialNumber);
@@ -25,7 +25,7 @@ export async function verifyAndAcceptCombo(
     if (!verification.verified) {
       const missingMsg = verification.missingSerials.length > 0 ? ` Faltam: ${verification.missingSerials.join(', ')}.` : '';
       const unexpectedMsg = verification.unexpectedSerials.length > 0 ? ` Não esperados: ${verification.unexpectedSerials.join(', ')}.` : '';
-      throw new Error(`Divergência na conferência de seriais do combo.${missingMsg}${unexpectedMsg}`);
+      throw new Error(`Divergência na conferência de seriais da personalização.${missingMsg}${unexpectedMsg}`);
     }
 
     const allIds = [parent.id, ...parent.bundleComponents.map((component) => component.id)];

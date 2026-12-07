@@ -34,7 +34,7 @@ export function ReadyStockSection({ equipmentList, integrators, pendingRequests 
           2. Estoque Disponível & Despacho para Integradores
         </h2>
         <p className="text-xs text-[var(--color-text-secondary)]">
-          Totens sob sua custódia física prontos para envio. Ao despachar, o totem entra &quot;Em Trânsito&quot; até o integrador dar entrada.
+          Equipamentos sob sua custódia física prontos para envio. Ao despachar, o item entra &quot;Em Trânsito&quot; até o integrador dar entrada.
         </p>
       </div>
 
@@ -48,7 +48,7 @@ export function ReadyStockSection({ equipmentList, integrators, pendingRequests 
 
       {readyStock.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhum totem disponível em seu estoque local no momento.
+          Nenhum equipamento disponível em seu estoque local no momento.
         </div>
       ) : (
         <form action={formAction} className="flex flex-col gap-4">
@@ -78,7 +78,7 @@ export function ReadyStockSection({ equipmentList, integrators, pendingRequests 
                 disabled={isPending || selectedSerials.length === 0}
                 className="w-full rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
-                {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length} Totem(s) p/ Integrador`}
+                {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length} Equipamento(s) p/ Integrador`}
               </button>
             </div>
           </div>

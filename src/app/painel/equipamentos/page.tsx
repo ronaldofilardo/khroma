@@ -45,7 +45,7 @@ export default async function IntegratorEquipamentosPage() {
             Gestão de Equipamentos do Integrador
           </h1>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Acompanhe remessas recebidas do distribuidor, estoque consignado em mãos e solicitação de novos totens.
+            Acompanhe remessas recebidas do distribuidor, estoque consignado em mãos e solicitação de novos equipamentos.
           </p>
         </div>
         <span className="inline-block rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400">

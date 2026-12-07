@@ -54,7 +54,7 @@ export async function createConsumerAccountAction(
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/meus-leads');
     revalidatePath('/painel/consumidores');
-    return successFormState('Consumidor final e licenças cadastrados com sucesso.');
+    return successFormState('Cliente cadastrado com sucesso.');
   } catch (error) {
     return failureFormState(error, formData);
   }

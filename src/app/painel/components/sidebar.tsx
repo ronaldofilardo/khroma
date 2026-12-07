@@ -19,10 +19,14 @@ type SidebarProps = {
 };
 
 function getNavSections(role: string, isDistributor?: boolean): readonly NavSection[] {
+  if (role === 'SUPORTE') return getSupportNavSections();
   if (role === 'ESTOQUISTA') return getEstoquistaNavSections();
-  if (role === 'GESTOR') return getGestorNavSections(isDistributor);
+  if (role === 'GESTOR' || role === 'COORDENADOR') return getGestorNavSections(isDistributor);
   if (role === 'INTEGRADOR') return getIntegratorNavSections();
-  return getSupportNavSections();
+  return getIntegratorNavSections().map((section) => ({
+    ...section,
+    items: section.items.filter((navItem) => navItem.href !== '/painel/meus-leads'),
+  }));
 }
 
 export function Sidebar({ userEmail, userRole, organizationName, isDistributor }: SidebarProps) {

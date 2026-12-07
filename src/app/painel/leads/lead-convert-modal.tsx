@@ -36,7 +36,7 @@ export function LeadConvertModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Converter Lead em Consumidor Final"
+      title="Converter Lead em Cliente"
       description="Confirme a conversão do lead em cliente e informe o CPF ou CNPJ para faturamento."
       size="xl"
     >
@@ -62,7 +62,7 @@ export function LeadConvertModal({
             disabled={pending}
             className="bg-emerald-600 hover:bg-emerald-700 text-white"
           >
-            {pending ? 'Convertendo…' : '✓ Confirmar Conversão & Criar Consumidor'}
+            {pending ? 'Convertendo…' : '✓ Confirmar Conversão & Criar Cliente'}
           </Button>
         </div>
       </form>

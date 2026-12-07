@@ -6,7 +6,11 @@ import type { Session } from '@/server/session';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createEquipmentComboInputSchema } from '../combo-types';
 import { createComboEquipmentEntry } from './equipment-combo-item-service';
-import { CRM_APP_SERVICE_CODE } from '../domain/consumer-crm';
+import {
+  createGroupedEquipmentRequestsForCombo,
+  expandComboMembers,
+} from './combo-equipment-request-service';
+import { isCrmManagedServiceCode } from '../domain/consumer-crm';
 
 export async function createEquipmentCombo(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -14,7 +18,7 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
 
   const parsed = createEquipmentComboInputSchema.safeParse(rawInput);
   if (!parsed.success) {
-    throw new ValidationError('Dados inválidos para o combo.', parsed.error.flatten().fieldErrors);
+    throw new ValidationError('Dados inválidos para a personalização.', parsed.error.flatten().fieldErrors);
   }
   const input = parsed.data;
 
@@ -28,29 +32,23 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
       },
       select: { id: true },
     });
-    if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
+    if (account === null) throw new NotFoundError('Conta de cliente não encontrada.');
 
     const now = new Date();
     const combo = await tx.equipmentCombo.create({
-      data: {
-        organizationId: session.organizationId,
-        consumerAccountId: account.id,
-        name: input.name,
-      },
+      data: { organizationId: session.organizationId, consumerAccountId: account.id, name: input.name },
     });
     const members = [];
-    for (const equipment of input.items) {
-      members.push(
-        await createComboEquipmentEntry(
-          tx,
-          session,
-          account.id,
-          combo.id,
-          equipment,
-          now,
-        ),
-      );
+    for (const equipment of expandComboMembers(input.items)) {
+      members.push(await createComboEquipmentEntry(tx, session, account.id, combo.id, equipment, now));
     }
+    const requestedCount = await createGroupedEquipmentRequestsForCombo(
+      tx,
+      session,
+      account.id,
+      combo.name,
+      input.items,
+    );
     const services = [];
     for (const serviceId of input.serviceIds) {
       const service = await tx.product.findFirst({
@@ -67,7 +65,7 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
           isHardware: false,
         },
       });
-      if (service === null || service.code === CRM_APP_SERVICE_CODE) {
+      if (service === null || isCrmManagedServiceCode(service.code)) {
         throw new NotFoundError('Serviço homologado não encontrado.');
       }
 
@@ -77,7 +75,7 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
           consumerAccountId: account.id,
           productId: service.id,
           equipmentComboId: combo.id,
-          description: `Serviço ${service.name} (vinculado ao combo ${combo.name})`,
+          description: `Serviço ${service.name} (vinculado à personalização ${combo.name})`,
           status: 'DESLIGADO',
           enabledAt: null,
           disabledAt: now,
@@ -99,6 +97,6 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
       after: { consumerAccountId: account.id, name: combo.name, members, services },
     });
 
-    return { combo, members, services };
+    return { combo, members, services, requestedCount };
   });
 }

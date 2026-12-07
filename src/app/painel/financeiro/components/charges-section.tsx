@@ -19,7 +19,7 @@ export function ChargesSection({
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-[var(--space-5)]">
       <Heading as="h2" variant="h3" className="mb-1">
-        Cobranças dos Consumidores Finais
+        Cobranças dos Clientes
       </Heading>
       <Text tone="secondary" className="mb-4">
         1ª licença: você informa o pagamento e o SUPORTE confirma a liberação. Demais ciclos: 2ª

@@ -28,7 +28,7 @@ describe('equipment combo service validation', () => {
         ],
         serviceIds: [serviceId, serviceId],
       }),
-    ).rejects.toThrow('Dados inválidos para o combo.');
+    ).rejects.toThrow('Dados inválidos para a personalização.');
 
     expect(lockConsumerAccount).not.toHaveBeenCalled();
   });

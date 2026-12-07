@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { dispatchToIntegratorAction } from '@/modules/equipment/server/custody-actions';
+import { Modal } from '@/design-system/primitives/modal';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { FulfillZeroStockAlert } from './FulfillZeroStockAlert';
@@ -21,7 +22,7 @@ function getSubmitLabel(isPending: boolean, selectedCount: number, targetQuantit
   if (selectedCount > 0 && selectedCount < targetQuantity) {
     return `Despachar ${selectedCount} un (Parcial: restam ${targetQuantity - selectedCount})`;
   }
-  return `Despachar ${selectedCount} Totem(s) e Concluir`;
+  return `Despachar ${selectedCount} Equipamento(s) e Concluir`;
 }
 
 export function FulfillRequestModal({
@@ -38,7 +39,7 @@ export function FulfillRequestModal({
     if (state.ok) {
       onClose();
     }
-  }, [state.ok, onClose]);
+  }, [state, onClose]);
 
   if (!target) return null;
 
@@ -53,58 +54,58 @@ export function FulfillRequestModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-xl">
-        <div className="mb-4">
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">Atender Pedido de Remessa</h2>
-          <p className="text-xs text-[var(--color-text-secondary)]">Despacho físico da Seção 2 diretamente vinculado a esta solicitação.</p>
+    <Modal
+      isOpen={Boolean(target)}
+      onClose={onClose}
+      confirmOnDismiss={false}
+      size="lg"
+      title="Atender Pedido de Remessa"
+      description="Despacho físico da Seção 2 diretamente vinculado a esta solicitação."
+    >
+      <div className="mb-4 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3 text-xs flex justify-between items-center">
+        <div>
+          <p className="font-semibold text-[var(--color-text-primary)]">{target.requesterOrg?.name ?? 'Integrador'}</p>
+          <p className="text-[var(--color-text-secondary)]">{target.product.code} — {target.product.name}</p>
         </div>
+        <span className="font-bold text-sm text-[var(--color-text-primary)]">Pediu: {target.quantity} un</span>
+      </div>
 
-        <div className="mb-4 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3 text-xs flex justify-between items-center">
-          <div>
-            <p className="font-semibold text-[var(--color-text-primary)]">{target.requesterOrg?.name ?? 'Integrador'}</p>
-            <p className="text-[var(--color-text-secondary)]">{target.product.code} — {target.product.name}</p>
-          </div>
-          <span className="font-bold text-sm text-[var(--color-text-primary)]">Pediu: {target.quantity} un</span>
+      {state.message && (
+        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+          {state.message}
         </div>
+      )}
 
-        {state.message && (
-          <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
-            {state.message}
-          </div>
-        )}
-
-        {matching.length === 0 ? (
-          <FulfillZeroStockAlert
-            productName={target.product.name}
-            onClose={onClose}
-            onOpenReject={onOpenReject ? () => { onClose(); onOpenReject(target); } : undefined}
+      {matching.length === 0 ? (
+        <FulfillZeroStockAlert
+          productName={target.product.name}
+          onClose={onClose}
+          onOpenReject={onOpenReject ? () => { onClose(); onOpenReject(target); } : undefined}
+          onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target); } : undefined}
+        />
+      ) : (
+        <form action={formAction} className="flex flex-col gap-4">
+          <FulfillPartialStockAlert
+            availableCount={matching.length}
+            requestedCount={target.quantity}
             onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target); } : undefined}
           />
-        ) : (
-          <form action={formAction} className="flex flex-col gap-4">
-            <FulfillPartialStockAlert
-              availableCount={matching.length}
-              requestedCount={target.quantity}
-              onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target); } : undefined}
-            />
-            <input type="hidden" name="integratorOrgId" value={target.requesterOrg?.id ?? ''} />
-            <input type="hidden" name="requestId" value={target.id} />
-            <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
-            <FulfillStockSelection
-              equipment={matching}
-              selectedSerials={selectedSerials}
-              onToggleSerial={toggleSerial}
-            />
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
-              <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">Cancelar</button>
-              <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
-                {getSubmitLabel(isPending, selectedSerials.length, target.quantity)}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
+          <input type="hidden" name="integratorOrgId" value={target.requesterOrg?.id ?? ''} />
+          <input type="hidden" name="requestId" value={target.id} />
+          <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
+          <FulfillStockSelection
+            equipment={matching}
+            selectedSerials={selectedSerials}
+            onToggleSerial={toggleSerial}
+          />
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
+            <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">Cancelar</button>
+            <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+              {getSubmitLabel(isPending, selectedSerials.length, target.quantity)}
+            </button>
+          </div>
+        </form>
+      )}
+    </Modal>
   );
 }

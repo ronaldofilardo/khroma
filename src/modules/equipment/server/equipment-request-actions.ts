@@ -7,6 +7,18 @@ import {
   createEquipmentRequest,
   updateEquipmentRequestStatus,
 } from './equipment-request-service';
+import { escalateEquipmentRequestToSuporte } from './equipment-request-escalation-service';
+
+function readOptionalString(formData: FormData, key: string): string | undefined {
+  const raw = String(formData.get(key) ?? '').trim();
+  return raw.length > 0 ? raw : undefined;
+}
+
+function formatSuccessMessage(originRequestId: string | undefined, isCombo: boolean, quantity: number): string {
+  if (originRequestId) return 'Pedido encaminhado ao Suporte Central com sucesso!';
+  if (isCombo) return 'Solicitação de personalização enviada ao Gestor!';
+  return `Pedido de ${quantity} item(ns) registrado com sucesso!`;
+}
 
 export async function createEquipmentRequestAction(
   _prevState: RequestActionState,
@@ -14,29 +26,31 @@ export async function createEquipmentRequestAction(
 ): Promise<RequestActionState> {
   try {
     const session = await authenticateRequest();
-    const productId = String(formData.get('productId') ?? '');
+    const productId = readOptionalString(formData, 'productId') ?? '';
     const quantity = Math.max(1, Number(formData.get('quantity')) || 1);
     const notes = String(formData.get('notes') ?? '');
+    const originRequestId = readOptionalString(formData, 'originRequestId');
     const isCombo = formData.get('isCombo') === 'true';
-    const comboCamerasCount = Number(formData.get('comboCamerasCount')) || undefined;
-    const comboCameraProductId = String(formData.get('comboCameraProductId') ?? '') || undefined;
-    const consumerAccountId = String(formData.get('consumerAccountId') ?? '') || undefined;
 
     if (!productId) return { ok: false, message: 'Selecione um produto de hardware para solicitar.' };
 
-    await createEquipmentRequest(session, {
-      productId,
-      quantity,
-      notes,
-      isCombo,
-      comboCamerasCount,
-      comboCameraProductId,
-      consumerAccountId,
-    });
+    if (originRequestId) {
+      await escalateEquipmentRequestToSuporte(session, { originRequestId, productId, quantity, notes });
+    } else {
+      await createEquipmentRequest(session, {
+        productId,
+        quantity,
+        notes,
+        isCombo,
+        comboCamerasCount: Number(formData.get('comboCamerasCount')) || undefined,
+        comboCameraProductId: readOptionalString(formData, 'comboCameraProductId'),
+        consumerAccountId: readOptionalString(formData, 'consumerAccountId'),
+      });
+    }
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/estoque');
-    return { ok: true, message: isCombo ? 'Solicitação de combo enviada ao Gestor!' : `Pedido de ${quantity} item(ns) registrado com sucesso!` };
+    return { ok: true, message: formatSuccessMessage(originRequestId, isCombo, quantity) };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro ao enviar solicitação.' };
   }

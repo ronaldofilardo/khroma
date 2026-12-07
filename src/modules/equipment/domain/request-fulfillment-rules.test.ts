@@ -22,6 +22,6 @@ describe('calculateRequestFulfillment', () => {
     expect(outcome.isPartial).toBe(false);
     expect(outcome.nextStatus).toBe('ATENDIDO');
     expect(outcome.remainingQuantity).toBe(0);
-    expect(outcome.note).toContain('Despachado(s) 2 totem(s)');
+    expect(outcome.note).toContain('Despachado(s) 2 equipamento(s)');
   });
 });

@@ -34,8 +34,15 @@ export async function createEquipmentComboAction(
     });
 
     revalidatePath('/painel', 'layout');
+    revalidatePath('/painel/equipamentos');
+    revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/estoque');
+    const requestSuffix =
+      result.requestedCount > 0
+        ? ` e ${result.requestedCount} solicitação(ões) de remessa gerada(s)`
+        : '';
     return successFormState(
-      `Combo "${result.combo.name}" criado com ${result.members.length} equipamento(s) e ${result.services.length} serviço(s).`,
+      `Personalização "${result.combo.name}" criada com ${result.members.length} equipamento(s) e ${result.services.length} serviço(s)${requestSuffix}.`,
     );
   } catch (error) {
     return failureFormState(error, formData);
@@ -55,7 +62,7 @@ export async function replaceComboEquipmentAction(
     });
 
     revalidatePath('/painel', 'layout');
-    return successFormState('Equipamento substituído; o combo e o histórico foram preservados.');
+    return successFormState('Equipamento substituído; a personalização e o histórico foram preservados.');
   } catch (error) {
     return failureFormState(error, formData);
   }

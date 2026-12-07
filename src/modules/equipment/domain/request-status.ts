@@ -8,6 +8,7 @@ export const EQUIPMENT_REQUEST_STATUSES = [
   'ATENDIDO',
   'RECUSADO',
   'CANCELADO',
+  'ENCAMINHADO_SUPORTE',
 ] as const;
 
 export type EquipmentRequestStatus = (typeof EQUIPMENT_REQUEST_STATUSES)[number];

@@ -6,6 +6,12 @@ export type ComboEquipmentDraft =
       readonly serialNumber: string;
     }
   | {
+      readonly kind: 'catalogRequest';
+      readonly productId: string;
+      readonly description: string;
+      readonly quantity: number;
+    }
+  | {
       readonly kind: 'thirdParty';
       readonly name: string;
       readonly manufacturer: string;

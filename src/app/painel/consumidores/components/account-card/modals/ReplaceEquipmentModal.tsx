@@ -52,7 +52,7 @@ function ReplaceEquipmentModalContent({
       isOpen={isOpen}
       onClose={() => !pending && onClose()}
       title="Substituir equipamento"
-      description={`O equipamento será desativado e o substituto ficará no mesmo combo. O histórico será mantido.`}
+      description={`O equipamento será desativado e o substituto ficará na mesma personalização. O histórico será mantido.`}
       size="lg"
     >
       <form action={formAction} className="flex flex-col gap-4">
@@ -70,6 +70,7 @@ function ReplaceEquipmentModalContent({
         <ComboEquipmentEditor
           id={`replacement-${asset.id}`}
           value={replacement}
+          allowOutOfStock={false}
           products={products}
           disabled={pending}
           removable={false}

@@ -40,6 +40,7 @@ export function DistributorView({
 
   const handleEscalateToSuporte = (target: EquipmentRequestDto) => {
     setSuporteInitialData({
+      originRequestId: target.id,
       productId: target.product.id,
       quantity: target.quantity,
       notes: `Remessa para atender solicitação do integrador ${target.requesterOrg?.name ?? 'Integrador'}`,
@@ -96,12 +97,14 @@ export function DistributorView({
         </div>
       )}
 
-      <DistributorRequestSuporteModal
-        isOpen={isSuporteModalOpen}
-        onClose={() => setIsSuporteModalOpen(false)}
-        products={hardwareProducts}
-        initialData={suporteInitialData}
-      />
+      {isSuporteModalOpen && (
+        <DistributorRequestSuporteModal
+          isOpen={true}
+          onClose={() => setIsSuporteModalOpen(false)}
+          products={hardwareProducts}
+          initialData={suporteInitialData}
+        />
+      )}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export function ComboRequestFields({ consumerAccounts, cameraProducts }: ComboRe
           onChange={(event) => setIsCombo(event.target.checked)}
           className="h-4 w-4 rounded border-[var(--border-default)] text-indigo-600 focus:ring-indigo-500"
         />
-        <span>🛠️ Solicitar Montado como Combo (Totem + Câmeras)</span>
+        <span>🛠️ Solicitar Montado como Personalização (Equipamento + Câmeras)</span>
       </label>
       <input type="hidden" name="isCombo" value={isCombo ? 'true' : 'false'} />
 
@@ -31,10 +31,10 @@ export function ComboRequestFields({ consumerAccounts, cameraProducts }: ComboRe
         <div className="mt-3 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-3">
           <div>
             <label htmlFor="combo-consumer" className="block font-semibold mb-1 text-[var(--text-primary)]">
-              👤 Consumidor Final Destinatário:
+              👤 Cliente Destinatário:
             </label>
             <select id="combo-consumer" name="consumerAccountId" required={isCombo} className={INPUT_CLASS}>
-              <option value="">Selecione o consumidor atendido...</option>
+              <option value="">Selecione o cliente atendido...</option>
               {consumerAccounts.map((consumer) => (
                 <option key={consumer.id} value={consumer.id}>{consumer.name}</option>
               ))}
@@ -71,7 +71,7 @@ export function ComboRequestFields({ consumerAccounts, cameraProducts }: ComboRe
             </div>
           </div>
           <p className="text-[11px] text-[var(--text-secondary)] italic">
-            ℹ️ O Gestor Distribuidor fará o pareamento e montagem física das câmeras no totem antes do despacho.
+            ℹ️ O Gestor Distribuidor fará o pareamento e montagem física das câmeras no equipamento antes do despacho.
           </p>
         </div>
       )}

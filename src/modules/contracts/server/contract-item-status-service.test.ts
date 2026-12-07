@@ -108,4 +108,21 @@ describe('setAssetStatus (solicitação da 1ª licença)', () => {
     );
     expect(harness.tx.charge.create).not.toHaveBeenCalled();
   });
+
+  it('bloqueia ativação de equipamento Khroma sem número de série (aguardando remessa)', async () => {
+    harness.tx.contractItem.findFirst.mockResolvedValueOnce({
+      ...desligadoAsset,
+      serialNumber: null,
+      product: { ...desligadoAsset.product, isHardware: true, active: true },
+    });
+
+    await expect(
+      setAssetStatus(buildSession(), {
+        itemId: desligadoAsset.id,
+        status: 'LIGADO',
+      }),
+    ).rejects.toThrow('aguardando remessa');
+
+    expect(harness.tx.contractItem.update).not.toHaveBeenCalled();
+  });
 });

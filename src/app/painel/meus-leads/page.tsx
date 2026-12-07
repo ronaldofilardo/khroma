@@ -1,5 +1,8 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
+import { ForbiddenError } from '@/server/errors';
+import { logger } from '@/lib/logger';
 import { listLeads, listGestorIntegrators } from '@/modules/leads/server/lead-read-service';
 import { listAvailableProducts } from '@/modules/contracts/server/integrator-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
@@ -7,6 +10,7 @@ import { Text } from '@/design-system/typography/text';
 import { LeadsTable } from '@/app/painel/leads/leads-table';
 
 export const metadata = { title: 'Meus Leads — KHROMA CRM' };
+export const dynamic = 'force-dynamic';
 
 export default async function MeusLeadsPage() {
   let session;
@@ -16,9 +20,43 @@ export default async function MeusLeadsPage() {
     redirect('/entrar');
   }
 
-  const leads = await listLeads(session);
-  const integrators = session.role === 'GESTOR' ? await listGestorIntegrators(session) : [];
-  const products = await listAvailableProducts(session);
+  let leads;
+  let integrators: Awaited<ReturnType<typeof listGestorIntegrators>> = [];
+  let products: Awaited<ReturnType<typeof listAvailableProducts>> = [];
+  try {
+    [leads, integrators, products] = await Promise.all([
+      listLeads(session),
+      session.role === 'GESTOR' ? listGestorIntegrators(session) : Promise.resolve([]),
+      listAvailableProducts(session),
+    ]);
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 text-sm">
+          <Heading as="h1" variant="h3">Sem acesso a Meus Leads</Heading>
+          <Text tone="secondary" className="mt-1">
+            Seu perfil atual ({session.role}) não possui permissão para visualizar leads.
+          </Text>
+          <Link href="/painel" className="mt-3 inline-block text-xs font-semibold text-indigo-400 underline">
+            Voltar ao painel
+          </Link>
+        </div>
+      );
+    }
+    logger.error('Falha ao carregar Meus Leads', {
+      role: session.role,
+      organizationId: session.organizationId,
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    });
+    return (
+      <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6 text-sm">
+        <Heading as="h1" variant="h3">Erro ao carregar Meus Leads</Heading>
+        <Text tone="secondary" className="mt-1">
+          Não foi possível consultar seus leads no momento. Tente novamente em instantes.
+        </Text>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -29,7 +67,7 @@ export default async function MeusLeadsPage() {
         <Text tone="secondary" className="mt-1">
           {session.role === 'GESTOR'
             ? 'Contatos capturados na sua região. Vincule o atendimento ao integrador responsável da sua carteira.'
-            : 'Contatos capturados na sua região. Atenda o cliente e converta em Consumidor Final com seus respectivos equipamentos.'}
+            : 'Contatos capturados na sua região. Atenda o cliente e converta em Cliente com seus respectivos equipamentos.'}
         </Text>
       </div>
 

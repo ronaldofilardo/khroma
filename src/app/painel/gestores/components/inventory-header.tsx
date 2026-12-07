@@ -44,7 +44,7 @@ export function InventoryHeader({
           Inventário de Equipamentos — {summary.integratorName}
         </Heading>
         <Text tone="secondary" className="text-xs">
-          Rastreabilidade de hardware, serviços acoplados e geolocalização no consumidor final.
+          Rastreabilidade de hardware, serviços acoplados e geolocalização no cliente.
         </Text>
       </div>
 

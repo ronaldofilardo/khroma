@@ -33,7 +33,7 @@ export async function replaceComboEquipment(session: Session, rawInput: unknown)
       include: { product: { select: { isHardware: true } } },
     });
     if (oldAsset === null || !oldAsset.product.isHardware || oldAsset.equipmentComboId === null) {
-      throw new NotFoundError('Equipamento do combo não encontrado.');
+      throw new NotFoundError('Equipamento da personalização não encontrado.');
     }
     if (oldAsset.replacedByItemId !== null) {
       throw new ConflictError('Este equipamento já foi substituído.');

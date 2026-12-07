@@ -18,7 +18,7 @@ export function FieldStockSection({ equipmentList }: { readonly equipmentList: r
           3. Rastreabilidade em Campo & Devoluções (Logística Reversa)
         </h2>
         <p className="text-xs text-[var(--color-text-secondary)]">
-          Totens consignados ou instalados. A devolução encerra imediatamente a cobrança do comodato e das soluções vinculadas.
+          Equipamentos consignados ou instalados. A devolução encerra imediatamente a cobrança do comodato e das soluções vinculadas.
         </p>
       </div>
 

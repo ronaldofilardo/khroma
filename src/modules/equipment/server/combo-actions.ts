@@ -34,10 +34,10 @@ export async function assembleComboAction(
     revalidatePath('/painel/estoque');
     return {
       ok: true,
-      message: `Combo ${result.parentSerial} montado com ${result.componentCount} peças e despachado com sucesso!`,
+      message: `Personalização ${result.parentSerial} montada com ${result.componentCount} peças e despachada com sucesso!`,
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Falha na montagem do combo.' };
+    return { ok: false, message: error instanceof Error ? error.message : 'Falha na montagem da personalização.' };
   }
 }
 
@@ -60,9 +60,9 @@ export async function verifyComboAction(
     revalidatePath('/painel/distribuicao');
     return {
       ok: true,
-      message: `Combo ${result.parentSerial} conferido com sucesso (${result.verifiedCount} itens consignados)!`,
+      message: `Personalização ${result.parentSerial} conferida com sucesso (${result.verifiedCount} itens consignados)!`,
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Falha na conferência do combo.' };
+    return { ok: false, message: error instanceof Error ? error.message : 'Falha na conferência da personalização.' };
   }
 }

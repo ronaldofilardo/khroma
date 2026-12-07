@@ -35,6 +35,6 @@ export function calculateRequestFulfillment(
     nextStatus: 'ATENDIDO',
     remainingQuantity: 0,
     dispatchedCount,
-    note: `${prefix}Despachado(s) ${dispatchedCount} totem(s) (S/N: ${serialList})`,
+    note: `${prefix}Despachado(s) ${dispatchedCount} equipamento(s) (S/N: ${serialList})`,
   };
 }

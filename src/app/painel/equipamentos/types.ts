@@ -18,6 +18,8 @@ export type EquipmentRequestDto = {
   readonly status: EquipmentRequestStatus;
   readonly responseNotes?: string | null;
   readonly createdAt: Date;
+  readonly resolvedAt?: Date | null;
+  readonly originRequestId?: string | null;
   readonly product: { readonly id: string; readonly code: string; readonly name: string };
   readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
   readonly comboCameraProduct?: { readonly id: string; readonly code: string; readonly name: string } | null;

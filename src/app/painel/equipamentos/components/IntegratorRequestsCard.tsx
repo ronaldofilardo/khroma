@@ -1,4 +1,5 @@
 import type { EquipmentRequestDto } from '../types';
+import { RequestStatusBadge } from '@/app/painel/distribuicao/components/RequestStatusBadge';
 
 type CardProps = {
   readonly requests: readonly EquipmentRequestDto[];
@@ -15,7 +16,7 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
             4. Solicitações de Remessa & Pedidos de Equipamentos
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Peça novos totens quando seu estoque estiver baixo. Destino atual: <strong>{routingInfo.targetName}</strong>.
+            Peça novos equipamentos quando seu estoque estiver baixo. Destino atual: <strong>{routingInfo.targetName}</strong>.
           </p>
         </div>
         <button
@@ -23,7 +24,7 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
           onClick={onOpenModal}
           className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto"
         >
-          + Solicitar Equipamentos / Combo
+          + Solicitar Equipamentos / Personalização
         </button>
       </div>
 
@@ -59,11 +60,11 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
                   </td>
                   <td className="py-3">
                     <span className="font-mono font-bold text-[var(--color-text-primary)]">
-                      {requestRecord.quantity} totem(s)
+                      {requestRecord.quantity} un
                     </span>
                     {requestRecord.isCombo && (
                       <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
-                        COMBO (+{requestRecord.comboCamerasCount ?? 4} Câms)
+                        PERSONALIZAÇÃO (+{requestRecord.comboCamerasCount ?? 4} Câms)
                       </span>
                     )}
                   </td>
@@ -71,26 +72,12 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
                     {requestRecord.targetOrg?.name ?? 'Suporte Central Khroma'}
                   </td>
                   <td className="py-3 text-right">
-                    {requestRecord.status === 'PENDENTE' && (
-                      <span className="rounded bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 font-bold text-amber-500">
-                        Aguardando Atendimento
-                      </span>
-                    )}
-                    {requestRecord.status === 'ATENDIDO' && (
-                      <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 font-bold text-emerald-400">
-                        Atendido / Despachado
-                      </span>
-                    )}
-                    {requestRecord.status === 'RECUSADO' && (
-                      <span className="rounded bg-red-500/10 border border-red-500/30 px-2 py-0.5 font-bold text-red-400">
-                        Não Atendido
-                      </span>
-                    )}
-                    {requestRecord.responseNotes && (
-                      <span className="block mt-1 text-[11px] text-[var(--color-text-secondary)] italic">
-                        {requestRecord.responseNotes}
-                      </span>
-                    )}
+                    <RequestStatusBadge
+                      status={requestRecord.status}
+                      resolvedAt={requestRecord.resolvedAt}
+                      responseNotes={requestRecord.responseNotes}
+                      customLabel={requestRecord.status === 'PENDENTE' ? 'Aguardando Atendimento' : undefined}
+                    />
                   </td>
                 </tr>
               ))}
