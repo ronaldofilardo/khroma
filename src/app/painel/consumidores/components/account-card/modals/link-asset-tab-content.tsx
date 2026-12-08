@@ -4,11 +4,11 @@ import type { LinkAssetModalProps } from '@/app/painel/consumidores/types/accoun
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { useLinkAssetModal } from '../hooks/useLinkAssetModal';
 import type { useAssetActions } from '../hooks/useAssetActions';
-import { EquipmentComboForm } from '../forms/EquipmentComboForm';
+import { EquipmentKitForm } from '../forms/EquipmentKitForm';
 import { NonKhromaAssetForm } from '../forms/NonKhromaAssetForm';
 import { CatalogAssetForm } from '../forms/CatalogAssetForm';
 
-/** Conteúdo da aba ativa: combo, catálogo homologado ou equipamento Não Khroma. */
+/** Conteúdo da aba ativa: kit, catálogo homologado ou equipamento Não Khroma. */
 export function LinkAssetTabContent({
   activeTab,
   account,
@@ -36,9 +36,9 @@ export function LinkAssetTabContent({
   readonly onClose: () => void;
   readonly onSuccess: () => void;
 }) {
-  if (activeTab === 'combo') {
+  if (activeTab === 'kit') {
     return (
-      <EquipmentComboForm
+      <EquipmentKitForm
         account={account}
         products={products}
         onCancel={onClose}

@@ -3,6 +3,7 @@ import { authenticateRequest } from '@/server/authenticate';
 import { listAuditLogs } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
+import { formatAuditAction, formatAuditEntityType } from '@/app/painel/auditoria/audit-labels';
 
 export const metadata = { title: 'Trilha de Auditoria — KHROMA CRM' };
 
@@ -61,11 +62,11 @@ export default async function AuditoriaPage() {
                     </td>
                     <td className="p-3">
                       <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">
-                        {log.action}
+                        {formatAuditAction(log.action)}
                       </span>
                     </td>
                     <td className="p-3 text-xs font-semibold text-gray-700">
-                      {log.entityType}
+                      {formatAuditEntityType(log.entityType)}
                     </td>
                     <td className="p-3 text-xs text-gray-500 font-mono">
                       {log.correlationId.slice(0, 8)}...

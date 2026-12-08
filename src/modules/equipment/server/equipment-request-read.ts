@@ -6,7 +6,7 @@ import { resolveEquipmentRequestDestination } from '../domain/request-rules';
 const REQUEST_INCLUDE = {
   product: { select: { id: true, code: true, name: true } },
   consumerAccount: { select: { id: true, name: true } },
-  comboCameraProduct: { select: { id: true, code: true, name: true } },
+  kitCameraProduct: { select: { id: true, code: true, name: true } },
   _count: { select: { fulfillments: true } },
 };
 

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { confirmReceiptAction } from '@/modules/equipment/server/custody-actions';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import { ConfirmBatchReceiptModal } from '@/app/painel/distribuicao/components/ConfirmBatchReceiptModal';
-import { ComboReceiptVerificationModal } from './ComboReceiptVerificationModal';
+import { KitReceiptVerificationModal } from './KitReceiptVerificationModal';
 import { InTransitEquipmentRow } from './InTransitEquipmentRow';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
@@ -13,12 +13,12 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
   const inTransit = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_INTEGRADOR');
   const [state, formAction, isPending] = useActionState(confirmReceiptAction, initialCustodyActionState);
   const [selectedBatch, setSelectedBatch] = useState<SelectedBatchState>(null);
-  const [selectedCombo, setSelectedCombo] = useState<EquipmentItemDto | null>(null);
+  const [selectedKit, setSelectedKit] = useState<EquipmentItemDto | null>(null);
 
   useEffect(() => {
     if (state.ok) {
       setSelectedBatch(null);
-      setSelectedCombo(null);
+      setSelectedKit(null);
     }
   }, [state.ok]);
 
@@ -33,7 +33,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
       <div className="mb-4">
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">1. Remessas em Trânsito (Enviadas pelo Distribuidor)</h2>
-        <p className="text-xs text-[var(--color-text-secondary)]">Equipamentos e personalizações despachados pelo seu Gestor Distribuidor. Confira os seriais antes de confirmar a entrada.</p>
+        <p className="text-xs text-[var(--color-text-secondary)]">Equipamentos e kits despachados pelo seu Gestor Distribuidor. Confira os seriais antes de confirmar a entrada.</p>
       </div>
 
       {state.message && (
@@ -73,7 +73,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
                     <InTransitEquipmentRow
                       key={equipment.id}
                       equipment={equipment}
-                      onOpenComboModal={setSelectedCombo}
+                      onOpenKitModal={setSelectedKit}
                       formAction={formAction}
                       isPending={isPending}
                     />
@@ -97,11 +97,11 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
         />
       )}
 
-      {selectedCombo && (
-        <ComboReceiptVerificationModal
-          isOpen={Boolean(selectedCombo)}
-          onClose={() => setSelectedCombo(null)}
-          parentEquipment={selectedCombo}
+      {selectedKit && (
+        <KitReceiptVerificationModal
+          isOpen={Boolean(selectedKit)}
+          onClose={() => setSelectedKit(null)}
+          parentEquipment={selectedKit}
         />
       )}
     </section>

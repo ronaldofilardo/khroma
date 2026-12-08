@@ -16,7 +16,7 @@ const rawAsset = {
   enabledAt: null,
   disabledAt: null,
   product: { code: 'HW-1', name: 'Totem', active: true, isHardware: true, licensePrices: [] },
-  equipmentCombo: null,
+  equipmentKit: null,
 };
 
 function buildPanel(charges: readonly RawCharge[]): RawPanel {

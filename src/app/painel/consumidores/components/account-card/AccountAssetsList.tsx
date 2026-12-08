@@ -40,29 +40,29 @@ function renderAssetGroups(
   items: readonly AssetDto[],
   handlers: Pick<AccountAssetsListProps, 'canManage' | 'onEdit' | 'onDelete' | 'onReplace'>,
 ) {
-  const renderedCombos = new Set<string>();
+  const renderedKits = new Set<string>();
 
   return parentAssets.map((asset) => {
-    if (asset.equipmentComboId === null) {
+    if (asset.equipmentKitId === null) {
       return (
         <AssetWithServices key={asset.id} asset={asset} items={items} handlers={handlers} />
       );
     }
 
-    if (renderedCombos.has(asset.equipmentComboId)) return null;
-    renderedCombos.add(asset.equipmentComboId);
+    if (renderedKits.has(asset.equipmentKitId)) return null;
+    renderedKits.add(asset.equipmentKitId);
     const members = parentAssets.filter(
-      (member) => member.equipmentComboId === asset.equipmentComboId,
+      (member) => member.equipmentKitId === asset.equipmentKitId,
     );
     const equipment = members.filter((member) => member.isHardware);
     const services = members.filter((member) => !member.isHardware);
     return (
       <section
-        key={asset.equipmentComboId}
+        key={asset.equipmentKitId}
         className="flex flex-col gap-2 rounded-lg border border-indigo-500/25 bg-indigo-500/5 p-3"
       >
         <h3 className="text-xs font-bold uppercase tracking-wide text-indigo-300">
-          Personalização — {asset.equipmentComboName ?? 'Equipamentos'}
+          Kit — {asset.equipmentKitName ?? 'Equipamentos'}
         </h3>
         {equipment.map((member) => (
           <AssetWithServices
@@ -75,7 +75,7 @@ function renderAssetGroups(
         {services.length > 0 && (
           <div className="flex flex-col gap-1.5 border-t border-indigo-500/20 pt-2">
             <h4 className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-              Serviços da personalização
+              Serviços do kit
             </h4>
             {services.map((service) => (
               <AssetRow

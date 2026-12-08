@@ -24,10 +24,10 @@ export async function confirmHardwareReceipt(
     });
 
     if (records.some((record) => record.parentInventoryId !== null)) {
-      throw new Error('Componentes acoplados devem ser conferidos junto à personalização principal.');
+      throw new Error('Componentes acoplados devem ser conferidos junto ao kit principal.');
     }
     if (stage === 'INTEGRADOR' && records.some((record) => record._count.bundleComponents > 0)) {
-      throw new Error('Personalizações devem ser recebidas via conferência de seriais do combo.');
+      throw new Error('Kits devem ser recebidos via conferência de seriais do kit.');
     }
 
     const validRecords = records.filter((record) => {

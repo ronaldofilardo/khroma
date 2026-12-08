@@ -3,7 +3,7 @@ import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 type EligibleLicenseItem = {
   readonly status: 'LIGADO' | 'DESLIGADO';
   readonly parentItemId?: string | null;
-  readonly equipmentComboId?: string | null;
+  readonly equipmentKitId?: string | null;
   readonly product: {
     readonly code: string;
     readonly active: boolean;
@@ -11,16 +11,16 @@ type EligibleLicenseItem = {
   };
 };
 
-function isComboSharedServiceEligible(
+function isKitSharedServiceEligible(
   asset: EligibleLicenseItem,
   items: readonly EligibleLicenseItem[],
 ): boolean {
-  if (!asset.equipmentComboId || asset.parentItemId || asset.product.isHardware !== false) {
+  if (!asset.equipmentKitId || asset.parentItemId || asset.product.isHardware !== false) {
     return true;
   }
   return items.some(
     (other) =>
-      other.equipmentComboId === asset.equipmentComboId &&
+      other.equipmentKitId === asset.equipmentKitId &&
       other.status === 'LIGADO' &&
       other.product.active &&
       other.product.isHardware === true,
@@ -35,7 +35,7 @@ export function filterEligibleLicenseItems<T extends EligibleLicenseItem>(
       asset.status === 'LIGADO' &&
       asset.product.active &&
       asset.product.code !== CRM_APP_SERVICE_CODE &&
-      isComboSharedServiceEligible(asset, items),
+      isKitSharedServiceEligible(asset, items),
   );
   if (nonCrmEligible.length === 0) return [];
 
@@ -43,6 +43,6 @@ export function filterEligibleLicenseItems<T extends EligibleLicenseItem>(
     (asset) =>
       asset.product.active &&
       asset.status === 'LIGADO' &&
-      (asset.product.code === CRM_APP_SERVICE_CODE || isComboSharedServiceEligible(asset, items)),
+      (asset.product.code === CRM_APP_SERVICE_CODE || isKitSharedServiceEligible(asset, items)),
   );
 }

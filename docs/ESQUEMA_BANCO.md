@@ -436,7 +436,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `organizationId` | UUID | FK → `organizations.id` (Integrador dono) — **Denormalizado** |
 | `consumerAccountId` | UUID | FK → `consumer_accounts.id` |
 | `productId` | UUID | FK → `products.id` |
-| `equipmentComboId` | UUID? | FK → `equipment_combos.id` |
+| `equipmentKitId` | UUID? | FK → `equipment_combos.id` |
 | `parentItemId` | UUID? | FK → `contract_items.id` (serviço filho acoplado a hardware) |
 | `replacedByItemId` | UUID? | **UNIQUE** — Substituição de item |
 | `description` | VarChar(200) | **Identificação / Local do Ativo** (ex: "Portaria Principal") |
@@ -716,9 +716,9 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `productId` | UUID | FK → `products.id` |
 | `quantity` | Int | — |
 | `consumerAccountId` | UUID? | Se para consumidora específica |
-| `isCombo` | Boolean | `@default(false)` |
-| `comboCamerasCount` | Int? | — |
-| `comboCameraProductId` | UUID? | FK → `products.id` |
+| `isKit` | Boolean | `@default(false)` |
+| `kitCamerasCount` | Int? | — |
+| `kitCameraProductId` | UUID? | FK → `products.id` |
 | `status` | Enum `EquipmentRequestStatus` | `PENDENTE` \| `ATENDIDO` \| `RECUSADO` \| `CANCELADO` |
 | `responseNotes` | Text? | S/Ns despachados ou motivo recusa |
 

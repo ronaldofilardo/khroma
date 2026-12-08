@@ -1,8 +1,8 @@
 'use client';
 
 import { Label } from '@/design-system/typography/label';
-import type { ComboEquipmentDraft } from './ComboEquipmentDraft';
-import type { AvailableStockOption } from './combo-stock-availability';
+import type { KitEquipmentDraft } from './KitEquipmentDraft';
+import type { AvailableStockOption } from './kit-stock-availability';
 import { INPUT_CLASS } from '../constants';
 
 export function CatalogSerialOrQuantityField({
@@ -14,11 +14,11 @@ export function CatalogSerialOrQuantityField({
   onChange,
 }: {
   readonly id: string;
-  readonly value: Extract<ComboEquipmentDraft, { kind: 'catalog' | 'catalogRequest' }>;
+  readonly value: Extract<KitEquipmentDraft, { kind: 'catalog' | 'catalogRequest' }>;
   readonly hasSelectedProduct: boolean;
   readonly stockOption: AvailableStockOption | undefined;
   readonly disabled: boolean;
-  readonly onChange: (value: ComboEquipmentDraft) => void;
+  readonly onChange: (value: KitEquipmentDraft) => void;
 }) {
   if (value.kind === 'catalog') {
     return (

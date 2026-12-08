@@ -29,7 +29,7 @@ export type RawAsset = {
     readonly isHardware?: boolean;
     readonly licensePrices?: readonly RawPrice[];
   };
-  readonly equipmentCombo: { readonly id: string; readonly name: string } | null;
+  readonly equipmentKit: { readonly id: string; readonly name: string } | null;
   readonly replacedByItemId?: string | null;
 };
 

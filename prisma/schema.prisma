@@ -219,7 +219,7 @@ model Product {
   equipmentInventories EquipmentInventory[]
   equipmentBatches     EquipmentBatch[]
   equipmentRequests    EquipmentRequest[]
-  comboCameraEquipmentRequests EquipmentRequest[] @relation("ComboCameraProduct")
+  kitCameraEquipmentRequests EquipmentRequest[] @relation("KitCameraProduct")
 
   @@index([deletedAt])
   @@map("products")
@@ -404,7 +404,7 @@ model ConsumerAccount {
   deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz(3)
 
   items ContractItem[]
-  equipmentCombos EquipmentCombo[]
+  equipmentKits EquipmentKit[]
   charges Charge[]
   equipmentInventories EquipmentInventory[]
   equipmentRequests    EquipmentRequest[]
@@ -445,7 +445,7 @@ model ContractItem {
   organizationId    String              @map("organization_id") @db.Uuid // dono (integrador), denormalizado p/ RLS
   consumerAccountId String              @map("consumer_account_id") @db.Uuid
   productId         String              @map("product_id") @db.Uuid
-  equipmentComboId  String?             @map("equipment_combo_id") @db.Uuid
+  equipmentKitId    String?             @map("equipment_combo_id") @db.Uuid
   parentItemId      String?             @map("parent_item_id") @db.Uuid // Se preenchido, é serviço filho acoplado ao equipamento
   replacedByItemId  String?             @unique @map("replaced_by_item_id") @db.Uuid
   description       String              @map("description") @db.VarChar(200)
@@ -471,14 +471,14 @@ model ContractItem {
   updatedBy         String?          @map("updated_by") @db.Uuid
 
   consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
-  equipmentCombo EquipmentCombo? @relation(fields: [equipmentComboId], references: [id], onDelete: Restrict)
+  equipmentKit    EquipmentKit?   @relation(fields: [equipmentKitId], references: [id], onDelete: Restrict)
   product         Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
   parentItem      ContractItem?   @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
   childServices   ContractItem[]  @relation("ItemHierarchy")
   replacedByItem  ContractItem?   @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
   replacedFromItem ContractItem?  @relation("ContractItemReplacement")
 
-  @@index([equipmentComboId])
+  @@index([equipmentKitId])
   @@index([parentItemId])
   @@index([consumerAccountId])
   @@index([organizationId])
@@ -486,7 +486,7 @@ model ContractItem {
   @@map("contract_items")
 }
 
-model EquipmentCombo {
+model EquipmentKit {
   id                String          @id @default(uuid()) @db.Uuid
   organizationId    String          @map("organization_id") @db.Uuid
   consumerAccountId String          @map("consumer_account_id") @db.Uuid
@@ -1114,9 +1114,9 @@ model EquipmentRequest {
   productId             String                      @map("product_id") @db.Uuid
   quantity              Int                         @map("quantity")
   consumerAccountId     String?                     @map("consumer_account_id") @db.Uuid
-  isCombo               Boolean                     @default(false) @map("is_combo")
-  comboCamerasCount     Int?                        @map("combo_cameras_count")
-  comboCameraProductId  String?                     @map("combo_camera_product_id") @db.Uuid
+  isKit                 Boolean                     @default(false) @map("is_combo")
+  kitCamerasCount       Int?                        @map("combo_cameras_count")
+  kitCameraProductId    String?                     @map("combo_camera_product_id") @db.Uuid
   originRequestId       String?                     @map("origin_request_id") @db.Uuid
   notes                 String?                     @map("notes") @db.Text
   status                EquipmentRequestStatus      @default(PENDENTE) @map("status")
@@ -1131,7 +1131,7 @@ model EquipmentRequest {
   targetOrg             Organization?               @relation("TargetEquipmentRequests", fields: [targetOrgId], references: [id], onDelete: SetNull)
   product               Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
   consumerAccount       ConsumerAccount?            @relation(fields: [consumerAccountId], references: [id], onDelete: SetNull)
-  comboCameraProduct    Product?                    @relation("ComboCameraProduct", fields: [comboCameraProductId], references: [id], onDelete: SetNull)
+  kitCameraProduct      Product?                    @relation("KitCameraProduct", fields: [kitCameraProductId], references: [id], onDelete: SetNull)
   originRequest         EquipmentRequest?           @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
   escalatedRequests     EquipmentRequest[]          @relation("EscalatedEquipmentRequests")
   fulfillments          EquipmentRequestFulfillment[]

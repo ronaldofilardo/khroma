@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import type { LinkAssetModalState } from '@/app/painel/consumidores/types/account-card';
 
 const INITIAL_STATE: LinkAssetModalState = {
-  activeTab: 'combo',
+  activeTab: 'kit',
   selectedProductId: '',
   serialNumberInput: '',
   descriptionInput: '',

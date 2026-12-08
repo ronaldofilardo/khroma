@@ -23,17 +23,17 @@ export function RequestRowAction({
       />
     );
   }
-  const btnTone = requestRecord.isCombo ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700';
+  const btnTone = requestRecord.isKit ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700';
   return (
     <div className="flex justify-end gap-1.5">
       <button
         type="button"
         onClick={onAttend}
         disabled={attendDisabled}
-        title={attendDisabled ? 'Montagem de personalização disponível apenas no Gestor Distribuidor' : undefined}
+        title={attendDisabled ? 'Montagem de kit disponível apenas no Gestor Distribuidor' : undefined}
         className={`rounded px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed ${btnTone}`}
       >
-        {requestRecord.isCombo ? '🛠️ Montar Personalização' : 'Atender'}
+        {requestRecord.isKit ? '🛠️ Montar Kit' : 'Atender'}
       </button>
       <button
         type="button"

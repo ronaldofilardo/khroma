@@ -4,11 +4,11 @@ import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
 import { FulfillRequestModal } from './FulfillRequestModal';
 import { ResolveRequestModal, type ResolveModalTarget } from './ResolveRequestModal';
-import { AssembleComboModal } from './AssembleComboModal';
+import { AssembleKitModal } from './AssembleKitModal';
 
 type ModalsProps = {
   readonly fulfillTarget: EquipmentRequestDto | null;
-  readonly comboTarget: EquipmentRequestDto | null;
+  readonly kitTarget: EquipmentRequestDto | null;
   readonly rejectTarget: ResolveModalTarget | null;
   readonly readyStock: readonly EquipmentItemDto[];
   readonly integrators: readonly IntegratorOptionDto[];
@@ -17,13 +17,13 @@ type ModalsProps = {
   readonly onOpenReject: (target: EquipmentRequestDto) => void;
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto) => void;
   readonly onCloseFulfill: () => void;
-  readonly onCloseCombo: () => void;
+  readonly onCloseKit: () => void;
   readonly onCloseReject: () => void;
 };
 
 export function DistributorRequestModals({
   fulfillTarget,
-  comboTarget,
+  kitTarget,
   rejectTarget,
   readyStock,
   integrators,
@@ -32,7 +32,7 @@ export function DistributorRequestModals({
   onOpenReject,
   onOpenRequestSuporte,
   onCloseFulfill,
-  onCloseCombo,
+  onCloseKit,
   onCloseReject,
 }: ModalsProps) {
   return (
@@ -54,17 +54,17 @@ export function DistributorRequestModals({
           isPending={isRejectPending}
         />
       )}
-      {comboTarget && (
-        <AssembleComboModal
+      {kitTarget && (
+        <AssembleKitModal
           isOpen={true}
-          onClose={onCloseCombo}
+          onClose={onCloseKit}
           readyStock={readyStock}
           integrators={integrators}
-          initialIntegratorOrgId={comboTarget.requesterOrg?.id}
-          initialRequestId={comboTarget.id}
-          initialConsumerAccountId={comboTarget.consumerAccountId ?? undefined}
-          initialConsumerName={comboTarget.consumerAccount?.name ?? undefined}
-          requiredCamerasCount={comboTarget.comboCamerasCount ?? undefined}
+          initialIntegratorOrgId={kitTarget.requesterOrg?.id}
+          initialRequestId={kitTarget.id}
+          initialConsumerAccountId={kitTarget.consumerAccountId ?? undefined}
+          initialConsumerName={kitTarget.consumerAccount?.name ?? undefined}
+          requiredCamerasCount={kitTarget.kitCamerasCount ?? undefined}
         />
       )}
     </>

@@ -5,15 +5,15 @@ import {
   resolveEquipmentRequestDestination,
   validateEquipmentRequestInput,
 } from '../domain/request-rules';
-import { validateComboRequestInput } from '../domain/combo-request-rules';
+import { validateKitRequestInput } from '../domain/kit-request-rules';
 
 type CreateEquipmentRequestInput = {
   readonly productId: string;
   readonly quantity: number;
   readonly notes?: string;
-  readonly isCombo?: boolean;
-  readonly comboCamerasCount?: number;
-  readonly comboCameraProductId?: string;
+  readonly isKit?: boolean;
+  readonly kitCamerasCount?: number;
+  readonly kitCameraProductId?: string;
   readonly consumerAccountId?: string;
 };
 
@@ -26,13 +26,13 @@ export async function createEquipmentRequest(
   const validation = validateEquipmentRequestInput(input.quantity);
   if (!validation.valid) throw new Error(validation.error);
 
-  const comboValidation = validateComboRequestInput({
-    isCombo: Boolean(input.isCombo),
-    comboCamerasCount: input.comboCamerasCount,
+  const kitValidation = validateKitRequestInput({
+    isKit: Boolean(input.isKit),
+    kitCamerasCount: input.kitCamerasCount,
     consumerAccountId: input.consumerAccountId,
-    comboCameraProductId: input.comboCameraProductId,
+    kitCameraProductId: input.kitCameraProductId,
   });
-  if (!comboValidation.valid) throw new Error(comboValidation.error);
+  if (!kitValidation.valid) throw new Error(kitValidation.error);
 
   return executeTenantTransaction(session, 'equipment:request', async (tx) => {
     const org = await tx.organization.findUnique({
@@ -54,17 +54,17 @@ export async function createEquipmentRequest(
         targetOrgId: routing.targetOrgId,
         productId: input.productId,
         quantity: input.quantity,
-        isCombo: Boolean(input.isCombo),
-        comboCamerasCount: input.isCombo ? input.comboCamerasCount : null,
-        comboCameraProductId: input.isCombo ? input.comboCameraProductId : null,
-        consumerAccountId: input.isCombo ? input.consumerAccountId : null,
+        isKit: Boolean(input.isKit),
+        kitCamerasCount: input.isKit ? input.kitCamerasCount : null,
+        kitCameraProductId: input.isKit ? input.kitCameraProductId : null,
+        consumerAccountId: input.isKit ? input.consumerAccountId : null,
         notes: input.notes?.trim() || null,
         createdBy: session.userId,
       },
       include: {
         product: { select: { id: true, code: true, name: true } },
         consumerAccount: { select: { id: true, name: true } },
-        comboCameraProduct: { select: { id: true, code: true, name: true } },
+        kitCameraProduct: { select: { id: true, code: true, name: true } },
       },
     });
   });

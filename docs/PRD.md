@@ -265,8 +265,8 @@ SUPORTE (Operadora KHROMA)
 
 ### 8.4 Comercial & Financeiro
 - `ConsumerAccount` (integrador, dueDay, kind: `CONDOMINIO`/`EMPRESA`/`INDUSTRIA`/`RESIDENCIA`)
-- `ContractItem` (consumerAccount, product, equipmentCombo, parentItemId, status `LIGADO`/`DESLIGADO`, activationStatus, serialNumber, geolocalização)
-- `EquipmentCombo` (agrupa itens: hardware + serviços acoplados)
+- `ContractItem` (consumerAccount, product, equipmentKit, parentItemId, status `LIGADO`/`DESLIGADO`, activationStatus, serialNumber, geolocalização)
+- `EquipmentKit` (agrupa itens: hardware + serviços acoplados)
 - `Charge` / `ChargeItem` (type: `SERVICO`/`FEE`, canal `ASAAS`/`OWN`, status, asaasChargeId)
 - `AsaasEvent` (eventId único, idempotência)
 - `OperationalFeeEntry` (kind: `APURADA`/`ESTORNO`, append-only, nunca DELETE)
@@ -277,7 +277,7 @@ SUPORTE (Operadora KHROMA)
 ### 8.5 Hardware & Logística
 - `EquipmentInventory` (serialNumber único, status: `EM_ESTOQUE` → `EM_TRANSITO_GESTOR` → `ESTOQUE_GESTOR` → `EM_TRANSITO_INTEGRADOR` → `CONSIGNADO_INTEGRADOR` → `INSTALADO` → `RMA_DEFEITO` → `BAIXADO`, comodato 24m)
 - `EquipmentBatch` (fornecedor, código/NF, expectedQuantity)
-- `EquipmentRequest` (requesterOrg, destination: `GESTOR_DISTRIBUIDOR`/`SUPORTE_CENTRAL`, combo câmeras)
+- `EquipmentRequest` (requesterOrg, destination: `GESTOR_DISTRIBUIDOR`/`SUPORTE_CENTRAL`, kit câmeras)
 
 ### 8.6 Leads & Integrações
 - `Lead` (origin, name, email, phone E.164, ddd, status, assignedOrgId)

@@ -39,7 +39,7 @@ export function AssetActions({
       {canShowToggle(asset) && <ToggleAssetButton asset={asset} />}
       {canEdit && (
         <div className="flex items-center gap-1 border-l border-[var(--border-default)] pl-2">
-          {asset.equipmentComboId !== null && asset.isHardware && (
+          {asset.equipmentKitId !== null && asset.isHardware && (
             <button
               type="button"
               onClick={() => onReplace?.(asset)}

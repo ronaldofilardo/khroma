@@ -9,7 +9,7 @@ type RowProps = {
   readonly requestRecord: EquipmentRequestDto;
   readonly matchingStockCount?: number;
   readonly onFulfill?: (target: EquipmentRequestDto) => void;
-  readonly onFulfillCombo?: (target: EquipmentRequestDto) => void;
+  readonly onFulfillKit?: (target: EquipmentRequestDto) => void;
   readonly onReject?: (target: EquipmentRequestDto) => void;
   readonly onSelect?: (target: ResolveModalTarget) => void;
 };
@@ -19,15 +19,15 @@ function formatQuantityLabel(quantity: number, fulfilledCount: number): string {
 }
 
 export function RequestTableRow({
-  requestRecord, matchingStockCount, onFulfill, onFulfillCombo, onReject, onSelect,
+  requestRecord, matchingStockCount, onFulfill, onFulfillKit, onReject, onSelect,
 }: RowProps) {
   const isPending = requestRecord.status === 'PENDENTE';
   const fulfilledCount = requestRecord._count?.fulfillments ?? 0;
   const remaining = Math.max(0, requestRecord.quantity - fulfilledCount);
 
   const handleAttend = () => {
-    if (requestRecord.isCombo && onFulfillCombo) onFulfillCombo(requestRecord);
-    else if (!requestRecord.isCombo && onFulfill) onFulfill(requestRecord);
+    if (requestRecord.isKit && onFulfillKit) onFulfillKit(requestRecord);
+    else if (!requestRecord.isKit && onFulfill) onFulfill(requestRecord);
   };
 
   const handleReject = () => {
@@ -46,7 +46,7 @@ export function RequestTableRow({
       <td className="py-3 text-[var(--color-text-secondary)]">{new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}</td>
       <td className="py-3 font-semibold text-[var(--color-text-primary)]">
         {requestRecord.requesterOrg?.name ?? 'Integrador'}
-        {requestRecord.isCombo && requestRecord.consumerAccount && (
+        {requestRecord.isKit && requestRecord.consumerAccount && (
           <span className="block text-[11px] font-normal text-indigo-400">
             👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
           </span>
@@ -54,9 +54,9 @@ export function RequestTableRow({
       </td>
       <td className="py-3 text-[var(--color-text-primary)]">
         {requestRecord.product.code} — {requestRecord.product.name}
-        {requestRecord.isCombo && (
+        {requestRecord.isKit && (
           <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
-            PERSONALIZAÇÃO (+{requestRecord.comboCamerasCount ?? 4} Câms)
+            KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
           </span>
         )}
       </td>
@@ -68,7 +68,7 @@ export function RequestTableRow({
       <td className="py-3 text-right">
         <RequestRowAction
           requestRecord={requestRecord}
-          attendDisabled={requestRecord.isCombo === true && !onFulfillCombo}
+          attendDisabled={requestRecord.isKit === true && !onFulfillKit}
           onAttend={handleAttend}
           onReject={handleReject}
         />

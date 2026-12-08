@@ -34,7 +34,7 @@ KHROMA é um CRM puro de licenciamento e gestão comercial para operação de se
 | Auditoria | `AuditLog` append-only, com `actorId`, `action`, `entityType`, `entityId`, `before`, `after`, `timestamp` UTC | R-44 |
 | Exclusão | Soft delete (`deletedAt` nullable) e verbo `archive`; exclusão física só por rotina de anonimização | R-33 |
 | Idioma de código | Inglês (models, funções, variáveis); UI e mensagens em pt-BR | Convenção |
-| Terminologia | `UserSeat` no model; **"Direito de Uso"** em toda superfície visível (label, tooltip, coluna, relatório) | Aditivo H |
+| Terminologia | `UserSeat` no model; **"Direito de Uso"** em toda superfície visível (label, tooltip, coluna, relatório). **"Kit"** substitui "Combo"/"Personalização" na UI e no código (`EquipmentKit`, `isKit`), mantendo `equipment_combos`/`is_combo` no banco via `@@map`/`@map` (decisão R-25, 2026-12-08) | Aditivo H + R-01 |
 | Decomposição dos services | Um arquivo = um papel, por sub-domínio funcional (nenhum service acima de ~410 linhas) | R-03; `legado.md` §3 (Strangler) |
 | Baseline de refatoração | Testes de caracterização por serviço antes da 1ª alteração; suíte inteira verde antes e depois de cada fatia | R-15; `legado.md` §1 |
 | Migração sem fachada | O consumidor migra na mesma fatia que move a função; nenhum barrel temporário | Decisão do Dev Solo (2026-11-22); evita código morto transitório (R-48) |
@@ -243,6 +243,7 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
 9. **Suítes de caracterização grandes:** `catalog-services` (≈1 400 l) e `billing-services` (≈1 170 l) candidatas a divisão por sub-domínio (`legado.md` §6.4); 9 avisos `max-lines-per-function` em componentes de UI.
 10. **Git:** inicializar repositório para permitir commit atômico e rollback por fatia nas próximas refatorações (ver §3.6).
 11. **Rate Limiting Distribuído (R-40, SB-14):** provisionar Upstash Redis / Vercel KV para substituir o rate limiter in-memory antes do tráfego multi-instância em produção.
+12. **Renomeio "Combo" → "Kit" (2026-12-08, R-26):** padronizada a terminologia para **"Kit"** na UI e no código (`EquipmentKit`, `isKit`), sem alteração física no banco (`@@map`/`@map` preservados). Em `audit_logs`, não houve backfill: registros antigos (`CREATE_EQUIPMENT_COMBO`, `REPLACE_COMBO_EQUIPMENT`, `EquipmentCombo`) convivem com novos (`CREATE_EQUIPMENT_KIT`, `REPLACE_KIT_EQUIPMENT`, `EquipmentKit`) e são formatados em `/painel/auditoria` via `audit-labels.ts`. `src/design-system/copy/terms.ts` removido por R-48 (`chore(clean)`).
 
 ---
 

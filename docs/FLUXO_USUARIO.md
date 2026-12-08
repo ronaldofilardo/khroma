@@ -319,7 +319,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[🟦 Tela: /painel/equipamentos/solicitacoes/novo] --> B[🟦 Formulário: Produto, Qtd, Consumidora, Combo câmeras?]
+    A[🟦 Tela: /painel/equipamentos/solicitacoes/novo] --> B[🟦 Formulário: Produto, Qtd, Consumidora, Kit câmeras?]
     B --> C{🟨 Decisão: Destino = Gestor Distribuidor ou SUPORTE Central?}
     C -->|Gestor Distribuidor| D[🟨 Sucesso: EquipmentRequest → GESTOR_DISTRIBUIDOR. Status: PENDENTE.]
     C -->|SUPORTE Central| E[🟨 Sucesso: EquipmentRequest → SUPORTE_CENTRAL. Status: PENDENTE.]

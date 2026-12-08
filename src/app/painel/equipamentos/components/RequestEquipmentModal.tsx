@@ -5,7 +5,7 @@ import { createEquipmentRequestAction } from '@/modules/equipment/server/equipme
 import { Modal } from '@/design-system/primitives/modal';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialRequestActionState } from '../types';
-import { ComboRequestFields } from './ComboRequestFields';
+import { KitRequestFields } from './KitRequestFields';
 
 type OptionProduct = {
   readonly id: string;
@@ -46,7 +46,7 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
       onClose={onClose}
       confirmOnDismiss={false}
       size="lg"
-      title="📦 Solicitar Nova Remessa / Personalização"
+      title="📦 Solicitar Nova Remessa / Kit"
     >
       <div className="mb-4 rounded-md border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs">
         <span className="font-semibold text-indigo-400 block mb-0.5">Destinatário do Pedido:</span>
@@ -85,7 +85,7 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
           <input id="req-quantity" type="number" name="quantity" min={1} max={100} defaultValue={1} required className={INPUT_CLASS} />
         </div>
 
-        <ComboRequestFields
+        <KitRequestFields
           consumerAccounts={consumerAccounts}
           cameraProducts={cameraProducts.length > 0 ? cameraProducts : hardwareProducts}
         />

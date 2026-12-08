@@ -17,7 +17,7 @@ vi.mock('@/server/tenant-transaction', () => ({
 }));
 
 describe('Receipt and Return Guardrails', () => {
-  it('bloqueia recebimento em massa de equipamento pai de personalizacao pelo integrador', async () => {
+  it('bloqueia recebimento em massa de equipamento pai de kit pelo integrador', async () => {
     activeMockTx = {
       equipmentInventory: {
         findMany: vi.fn().mockResolvedValue([
@@ -32,10 +32,10 @@ describe('Receipt and Return Guardrails', () => {
 
     await expect(
       confirmHardwareReceipt(buildSession('INTEGRADOR', 'org-integ'), ['TOT-01'], 'INTEGRADOR'),
-    ).rejects.toThrow('conferência de seriais do combo');
+    ).rejects.toThrow('conferência de seriais do kit');
   });
 
-  it('bloqueia recebimento avulso de componente acoplado a combo', async () => {
+  it('bloqueia recebimento avulso de componente acoplado a kit', async () => {
     activeMockTx = {
       equipmentInventory: {
         findMany: vi.fn().mockResolvedValue([
@@ -53,7 +53,7 @@ describe('Receipt and Return Guardrails', () => {
     ).rejects.toThrow('Componentes acoplados');
   });
 
-  it('bloqueia devolucao individual de componente filho de personalizacao', async () => {
+  it('bloqueia devolucao individual de componente filho de kit', async () => {
     activeMockTx = {
       equipmentInventory: {
         findUnique: vi.fn().mockResolvedValue({
@@ -69,7 +69,7 @@ describe('Receipt and Return Guardrails', () => {
     ).rejects.toThrow('equipamento principal');
   });
 
-  it('devolve personalizacao inteira ao gestor e desativa contrato com servicos filhos', async () => {
+  it('devolve kit inteiro ao gestor e desativa contrato com servicos filhos', async () => {
     const updateManyInventory = vi.fn().mockResolvedValue({ count: 2 });
     const updateManyContract = vi.fn().mockResolvedValue({ count: 1 });
     activeMockTx = {

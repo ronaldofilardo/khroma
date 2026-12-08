@@ -28,8 +28,8 @@ function assertInventoryEligible(
   }
   if (inv.parentInventoryId !== null) {
     throw new ValidationError(
-      'Componentes acoplados a uma personalização não podem ser instalados avulsos.',
-      { serialNumber: ['Componente acoplado a personalização.'] },
+      'Componentes acoplados a um kit não podem ser instalados avulsos.',
+      { serialNumber: ['Componente acoplado a kit.'] },
     );
   }
   if (inv.status !== 'CONSIGNADO_INTEGRADOR' || inv.currentConsumerAccountId !== null) {

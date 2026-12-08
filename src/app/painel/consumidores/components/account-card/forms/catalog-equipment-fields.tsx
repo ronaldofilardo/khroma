@@ -2,8 +2,8 @@
 
 import { Label } from '@/design-system/typography/label';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
-import type { ComboEquipmentDraft } from './ComboEquipmentDraft';
-import type { AvailableStockOption } from './combo-stock-availability';
+import type { KitEquipmentDraft } from './KitEquipmentDraft';
+import type { AvailableStockOption } from './kit-stock-availability';
 import { formatMonthlyPrice } from '@/app/painel/consumidores/utils/formatters';
 import { CatalogModelSelect } from './catalog-model-select';
 import { CatalogSerialOrQuantityField } from './catalog-serial-or-quantity-field';
@@ -20,12 +20,12 @@ export function CatalogEquipmentFields({
   onChange,
 }: {
   readonly id: string;
-  readonly value: Extract<ComboEquipmentDraft, { kind: 'catalog' | 'catalogRequest' }>;
+  readonly value: Extract<KitEquipmentDraft, { kind: 'catalog' | 'catalogRequest' }>;
   readonly inStockOptions: readonly AvailableStockOption[];
   readonly outOfStockProducts: readonly ProductOptionDto[];
   readonly allProducts: readonly ProductOptionDto[];
   readonly disabled: boolean;
-  readonly onChange: (value: ComboEquipmentDraft) => void;
+  readonly onChange: (value: KitEquipmentDraft) => void;
 }) {
   const selectedProduct = allProducts.find((product) => product.id === value.productId);
   const stockOption = inStockOptions.find((opt) => opt.product.id === value.productId);

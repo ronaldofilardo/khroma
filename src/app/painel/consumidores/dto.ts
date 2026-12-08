@@ -17,8 +17,8 @@ export type AssetDto = {
   readonly productActive: boolean;
   readonly parentItemId: string | null;
   readonly parentIsActive: boolean;
-  readonly equipmentComboId: string | null;
-  readonly equipmentComboName: string | null;
+  readonly equipmentKitId: string | null;
+  readonly equipmentKitName: string | null;
   readonly replacedByItemId: string | null;
   readonly isSystemManaged: boolean;
   readonly description: string;

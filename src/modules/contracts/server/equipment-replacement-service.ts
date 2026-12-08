@@ -7,15 +7,15 @@ import {
   lockConsumerAccount,
   reconcileConsumerAccountCrmService,
 } from './consumer-crm-service';
-import { createComboEquipmentEntry } from './equipment-combo-item-service';
-import { replaceComboEquipmentInputSchema } from '../combo-types';
+import { createKitEquipmentEntry } from './equipment-kit-item-service';
+import { replaceKitEquipmentInputSchema } from '../kit-types';
 import { assertRmaSerialsDistinct, syncRmaEquipmentInventory } from './equipment-rma-sync';
 
-export async function replaceComboEquipment(session: Session, rawInput: unknown) {
+export async function replaceKitEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
   if (session.scope !== 'INTEGRADOR') throw new ForbiddenError('Painel exclusivo do Integrador.');
 
-  const parsed = replaceComboEquipmentInputSchema.safeParse(rawInput);
+  const parsed = replaceKitEquipmentInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     throw new ValidationError('Dados inválidos para substituição.', parsed.error.flatten().fieldErrors);
   }
@@ -33,8 +33,8 @@ export async function replaceComboEquipment(session: Session, rawInput: unknown)
       },
       include: { product: { select: { isHardware: true } } },
     });
-    if (oldAsset === null || !oldAsset.product.isHardware || oldAsset.equipmentComboId === null) {
-      throw new NotFoundError('Equipamento da personalização não encontrado.');
+    if (oldAsset === null || !oldAsset.product.isHardware || oldAsset.equipmentKitId === null) {
+      throw new NotFoundError('Equipamento do kit não encontrado.');
     }
     if (oldAsset.replacedByItemId !== null) {
       throw new ConflictError('Este equipamento já foi substituído.');
@@ -53,11 +53,11 @@ export async function replaceComboEquipment(session: Session, rawInput: unknown)
       data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
     });
 
-    const replacement = await createComboEquipmentEntry(
+    const replacement = await createKitEquipmentEntry(
       tx,
       session,
       input.consumerAccountId,
-      oldAsset.equipmentComboId,
+      oldAsset.equipmentKitId,
       input.replacement,
       now,
     );
@@ -74,9 +74,9 @@ export async function replaceComboEquipment(session: Session, rawInput: unknown)
     });
     await reconcileConsumerAccountCrmService(tx, session, input.consumerAccountId, now);
     await recordAudit(tx, session.userId, session.organizationId, {
-      action: 'REPLACE_COMBO_EQUIPMENT',
-      entityType: 'EquipmentCombo',
-      entityId: oldAsset.equipmentComboId,
+      action: 'REPLACE_KIT_EQUIPMENT',
+      entityType: 'EquipmentKit',
+      entityId: oldAsset.equipmentKitId,
       before: { contractItemId: oldAsset.id, status: oldAsset.status },
       after: {
         replacedByItemId: replacement.id,

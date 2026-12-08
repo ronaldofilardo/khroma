@@ -4,7 +4,7 @@ import { ValidationError } from '@/server/errors';
 type ToggleableAsset = {
   readonly consumerAccountId: string;
   readonly parentItemId: string | null;
-  readonly equipmentComboId?: string | null;
+  readonly equipmentKitId?: string | null;
   readonly serialNumber?: string | null;
   readonly product: { readonly active: boolean; readonly isHardware?: boolean };
 };
@@ -38,10 +38,10 @@ export async function assertAssetCanBeEnabled(
     }
   }
 
-  if (asset.parentItemId === null && asset.equipmentComboId && !asset.product.isHardware) {
-    const activeComboHardware = await tx.contractItem.findFirst({
+  if (asset.parentItemId === null && asset.equipmentKitId && !asset.product.isHardware) {
+    const activeKitHardware = await tx.contractItem.findFirst({
       where: {
-        equipmentComboId: asset.equipmentComboId,
+        equipmentKitId: asset.equipmentKitId,
         consumerAccountId: asset.consumerAccountId,
         deletedAt: null,
         status: 'LIGADO',
@@ -50,9 +50,9 @@ export async function assertAssetCanBeEnabled(
       },
       select: { id: true },
     });
-    if (activeComboHardware === null) {
-      throw new ValidationError('Ative primeiro ao menos um equipamento desta personalização.', {
-        status: ['O serviço compartilhado exige ao menos um equipamento ativo na personalização.'],
+    if (activeKitHardware === null) {
+      throw new ValidationError('Ative primeiro ao menos um equipamento deste kit.', {
+        status: ['O serviço compartilhado exige ao menos um equipamento ativo no kit.'],
       });
     }
   }

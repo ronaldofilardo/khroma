@@ -6,7 +6,7 @@ import type { useLinkAssetModal } from '../hooks/useLinkAssetModal';
 import type { useAssetActions } from '../hooks/useAssetActions';
 import { LinkAssetTabContent } from './link-asset-tab-content';
 
-/** Corpo do modal: abas de combo/catálogo/Não Khroma e o conteúdo da aba ativa. */
+/** Corpo do modal: abas de kit/catálogo/Não Khroma e o conteúdo da aba ativa. */
 export function LinkAssetModalBody({
   account,
   products,
@@ -63,7 +63,7 @@ function LinkAssetTabs({
   readonly productCount: number;
 }) {
   const tabs = [
-    { id: 'combo' as const, label: 'Personalização persistente' },
+    { id: 'kit' as const, label: 'Kit persistente' },
     { id: 'catalog' as const, label: `Catálogo Homologado (${productCount})` },
     { id: 'non-khroma' as const, label: '+ Novo Equipamento Não Khroma' },
   ];

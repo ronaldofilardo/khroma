@@ -21,7 +21,7 @@ type CardProps = {
 export function DistributorRequestsCard({ requests, readyStock, integrators = [], onOpenRequestSuporte }: CardProps) {
   const [rejectState, rejectFormAction, isRejectPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
-  const [comboTarget, setComboTarget] = useState<EquipmentRequestDto | null>(null);
+  const [kitTarget, setKitTarget] = useState<EquipmentRequestDto | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ResolveModalTarget | null>(null);
   const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
 
@@ -42,10 +42,10 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-            4. Solicitações de Remessa & Personalizações dos seus Integradores
+            4. Solicitações de Remessa & Kits dos seus Integradores
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Pedidos de hardware e personalizações enviados por integradores da sua carteira regional.
+            Pedidos de hardware e kits enviados por integradores da sua carteira regional.
           </p>
         </div>
         <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400 self-start sm:self-auto">
@@ -77,7 +77,7 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
                     requestRecord={requestRecord}
                     matchingStockCount={matchingStockCount}
                     onFulfill={setFulfillTarget}
-                    onFulfillCombo={setComboTarget}
+                    onFulfillKit={setKitTarget}
                     onReject={openReject}
                   />
                 );
@@ -91,7 +91,7 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
 
       <DistributorRequestModals
         fulfillTarget={fulfillTarget}
-        comboTarget={comboTarget}
+        kitTarget={kitTarget}
         rejectTarget={rejectTarget}
         readyStock={readyStock}
         integrators={integrators}
@@ -100,7 +100,7 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
         onOpenReject={openReject}
         onOpenRequestSuporte={onOpenRequestSuporte}
         onCloseFulfill={() => setFulfillTarget(null)}
-        onCloseCombo={() => setComboTarget(null)}
+        onCloseKit={() => setKitTarget(null)}
         onCloseReject={() => setRejectTarget(null)}
       />
     </section>

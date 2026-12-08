@@ -1,7 +1,7 @@
 'use client';
 
 import { Label } from '@/design-system/typography/label';
-import type { ComboEquipmentDraft } from './ComboEquipmentDraft';
+import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import { INPUT_CLASS } from '../constants';
 
 /** Campos do membro de terceiros: nome, fabricante, S/N e local de instalação. */
@@ -12,9 +12,9 @@ export function ThirdPartyEquipmentFields({
   onChange,
 }: {
   readonly id: string;
-  readonly value: Extract<ComboEquipmentDraft, { kind: 'thirdParty' }>;
+  readonly value: Extract<KitEquipmentDraft, { kind: 'thirdParty' }>;
   readonly disabled: boolean;
-  readonly onChange: (value: ComboEquipmentDraft) => void;
+  readonly onChange: (value: KitEquipmentDraft) => void;
 }) {
   return (
     <div className="grid grid-cols-2 gap-2">

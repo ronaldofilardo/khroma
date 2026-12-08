@@ -83,7 +83,7 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Roteamento da Remessa | `destination` | Destinatário | `GESTOR_DISTRIBUIDOR` (se houver gestor distribuidor) ou `SUPORTE_CENTRAL` (fábrica). |
 | Situação do Pedido | `status` | Status do Pedido | `PENDENTE` (Aguardando Atendimento), `ATENDIDO` (Liberado), `RECUSADO` (Não liberado), `CANCELADO` (Cancelado), `ENCAMINHADO_SUPORTE` (Encaminhado ao Suporte). |
 | Notas de Despacho | `response_notes` | Notas de Retorno / Despacho | Justificativa de recusa ou lista de números de série despachados para atender o pedido. |
-| Personalização de Equipamentos | `equipment_combo`, `isCombo` | **Personalização** | Agrupamento ou pareamento de equipamentos e serviços para um Cliente. Substitui o termo "Combo" em toda a interface (identificadores de código mantidos). |
+| Kit de Equipamentos | `EquipmentKit`, `isKit` | **Kit** | Agrupamento ou pareamento de equipamentos e serviços para um Cliente. Substitui os termos antigos "Combo" e "Personalização" na interface e no código (tabela `equipment_combos` e colunas `is_combo`/`equipment_combo_id` permanecem no banco). |
 
 ### 2.6 Licenciamento
 
@@ -163,7 +163,7 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | assento, assentos, seat (na UI) | Direito de Uso | Aditivo H: terminologia comercial. `UserSeat` só no model. |
 | licença (quando significa o item individual) | Direito de Uso | Ambiguidade com a licença contratual. |
 | consumidor final (na UI) | Cliente | Padronização de nomenclatura na interface; na camada de dados permanece `consumerAccount`. |
-| combo (na UI) | Personalização | Padronização de nomenclatura na interface; identificadores `isCombo`/`EquipmentCombo` permanecem no código. |
+| combo, Personalização (na UI e no código de equipamentos) | **Kit** | Padronização de nomenclatura na interface e no código (`EquipmentKit`, `isKit`); tabela `equipment_combos` e colunas legadas permanecem no banco (`@@map`/`@map`). Exceção: serviço de catálogo `KMS-0101 — Personalização de APP`. |
 | usuário (para o cliente) | Cliente | "Usuário" significa credencial de login no CRM. |
 | exclusão / deletar | Arquivar | R-33: toda remoção é lógica. |
 | imagem, foto, vídeo, stream | — | Fora de escopo por definição (Aditivo A.2). |

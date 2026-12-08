@@ -134,7 +134,7 @@ src/modules/
 ├── hierarchy/server/      # Gestor, Integrador, Funcionário, Custódia, Transferência
 ├── leads/server/          # Ingestão, triagem, atribuição, conversão
 ├── catalog/server/        # Product, Company, Link, Participation, Price, Policy, Parameter
-├── contracts/server/      # ConsumerAccount, ContractItem, EquipmentCombo
+├── contracts/server/      # ConsumerAccount, ContractItem, EquipmentKit
 ├── assets/server/         # Organization, Unit, PersonPhysical, Equipment, Compatibility
 ├── licensing/server/      # License, LicenseItem, Scope, Balance, UserSeat, EffectiveAccess
 ├── billing/server/        # Charge, ChargeItem, AsaasWebhook, ClosingReport, FeeEntry, Faturable
@@ -262,12 +262,12 @@ User (1) ─────< (N) Session
 User (1) ─────< (N) LoginAttempt
 
 ConsumerAccount (1) ─────< (N) ContractItem
-ConsumerAccount (1) ─────< (N) EquipmentCombo
+ConsumerAccount (1) ─────< (N) EquipmentKit
 ConsumerAccount (1) ─────< (N) Charge
 
 ContractItem (N) ─────< (1) Product
 ContractItem (1) ─────< (N) ContractItem (parentItemId → childServices)
-ContractItem (1) ─────< (1) EquipmentCombo
+ContractItem (1) ─────< (1) EquipmentKit
 
 Product (1) ─────< (N) ProductCompanyLink >───── (1) ResponsibleCompany
 Product (1) ─────< (N) ProductParticipation

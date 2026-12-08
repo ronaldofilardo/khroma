@@ -4,14 +4,14 @@ import { useActionState, useEffect, useState, type FC } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { initialFormState } from '@/lib/form-state';
-import { replaceComboEquipmentAction } from '@/app/painel/consumidores/combo-actions';
+import { replaceKitEquipmentAction } from '@/app/painel/consumidores/kit-actions';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { AssetRowProps } from '@/app/painel/consumidores/types/account-card-props';
-import { ComboEquipmentEditor } from '../forms/ComboEquipmentEditor';
+import { KitEquipmentEditor } from '../forms/KitEquipmentEditor';
 import {
-  createEmptyComboEquipment,
-  type ComboEquipmentDraft,
-} from '../forms/ComboEquipmentDraft';
+  createEmptyKitEquipment,
+  type KitEquipmentDraft,
+} from '../forms/KitEquipmentDraft';
 import { ModalBase } from './ModalBase';
 
 interface ReplaceEquipmentModalProps {
@@ -35,11 +35,11 @@ function ReplaceEquipmentModalContent({
   onClose,
 }: ReplaceEquipmentModalProps & { readonly asset: NonNullable<ReplaceEquipmentModalProps['asset']> }) {
   const [state, formAction, pending] = useActionState(
-    replaceComboEquipmentAction,
+    replaceKitEquipmentAction,
     initialFormState,
   );
-  const [replacement, setReplacement] = useState<ComboEquipmentDraft>(() => {
-    const empty = createEmptyComboEquipment();
+  const [replacement, setReplacement] = useState<KitEquipmentDraft>(() => {
+    const empty = createEmptyKitEquipment();
     return { ...empty, description: `${asset.description} — substituto` };
   });
 
@@ -52,7 +52,7 @@ function ReplaceEquipmentModalContent({
       isOpen={isOpen}
       onClose={() => !pending && onClose()}
       title="Substituir equipamento"
-      description={`O equipamento será desativado e o substituto ficará na mesma personalização. O histórico será mantido.`}
+      description={`O equipamento será desativado e o substituto ficará no mesmo kit. O histórico será mantido.`}
       size="lg"
     >
       <form action={formAction} className="flex flex-col gap-4">
@@ -67,7 +67,7 @@ function ReplaceEquipmentModalContent({
           </div>
         </div>
 
-        <ComboEquipmentEditor
+        <KitEquipmentEditor
           id={`replacement-${asset.id}`}
           value={replacement}
           allowOutOfStock={false}

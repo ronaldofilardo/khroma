@@ -25,7 +25,7 @@ export interface ServiceCheckboxItem {
 }
 
 export interface LinkAssetModalState {
-  readonly activeTab: 'combo' | 'catalog' | 'non-khroma';
+  readonly activeTab: 'kit' | 'catalog' | 'non-khroma';
   readonly selectedProductId: string;
   readonly serialNumberInput: string;
   readonly descriptionInput: string;

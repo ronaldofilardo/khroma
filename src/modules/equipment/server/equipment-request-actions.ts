@@ -14,9 +14,9 @@ function readOptionalString(formData: FormData, key: string): string | undefined
   return raw.length > 0 ? raw : undefined;
 }
 
-function formatSuccessMessage(originRequestId: string | undefined, isCombo: boolean, quantity: number): string {
+function formatSuccessMessage(originRequestId: string | undefined, isKit: boolean, quantity: number): string {
   if (originRequestId) return 'Pedido encaminhado ao Suporte Central com sucesso!';
-  if (isCombo) return 'Solicitação de personalização enviada ao Gestor!';
+  if (isKit) return 'Solicitação de kit enviada ao Gestor!';
   return `Pedido de ${quantity} item(ns) registrado com sucesso!`;
 }
 
@@ -30,7 +30,7 @@ export async function createEquipmentRequestAction(
     const quantity = Math.max(1, Number(formData.get('quantity')) || 1);
     const notes = String(formData.get('notes') ?? '');
     const originRequestId = readOptionalString(formData, 'originRequestId');
-    const isCombo = formData.get('isCombo') === 'true';
+    const isKit = formData.get('isKit') === 'true';
 
     if (!productId) return { ok: false, message: 'Selecione um produto de hardware para solicitar.' };
 
@@ -41,16 +41,16 @@ export async function createEquipmentRequestAction(
         productId,
         quantity,
         notes,
-        isCombo,
-        comboCamerasCount: Number(formData.get('comboCamerasCount')) || undefined,
-        comboCameraProductId: readOptionalString(formData, 'comboCameraProductId'),
+        isKit,
+        kitCamerasCount: Number(formData.get('kitCamerasCount')) || undefined,
+        kitCameraProductId: readOptionalString(formData, 'kitCameraProductId'),
         consumerAccountId: readOptionalString(formData, 'consumerAccountId'),
       });
     }
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/estoque');
-    return { ok: true, message: formatSuccessMessage(originRequestId, isCombo, quantity) };
+    return { ok: true, message: formatSuccessMessage(originRequestId, isKit, quantity) };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro ao enviar solicitação.' };
   }

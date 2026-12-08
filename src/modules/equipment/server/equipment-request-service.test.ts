@@ -61,7 +61,7 @@ describe('Equipment Request Service', () => {
     });
   });
 
-  it('cria solicitação de COMBO vinculada a consumidor final e quantidade de câmeras', async () => {
+  it('cria solicitação de KIT vinculada a consumidor final e quantidade de câmeras', async () => {
     const mockTx = {
       organization: {
         findUnique: vi.fn().mockResolvedValue({
@@ -72,10 +72,10 @@ describe('Equipment Request Service', () => {
       },
       equipmentRequest: {
         create: vi.fn().mockResolvedValue({
-          id: 'req-combo-1',
+          id: 'req-kit-1',
           destination: 'GESTOR_DISTRIBUIDOR',
-          isCombo: true,
-          comboCamerasCount: 4,
+          isKit: true,
+          kitCamerasCount: 4,
           consumerAccountId: 'consumer-abc',
         }),
       },
@@ -86,19 +86,19 @@ describe('Equipment Request Service', () => {
     const result = await createEquipmentRequest(session, {
       productId: 'totem-prod-id',
       quantity: 1,
-      isCombo: true,
-      comboCamerasCount: 4,
-      comboCameraProductId: 'camera-prod-id',
+      isKit: true,
+      kitCamerasCount: 4,
+      kitCameraProductId: 'camera-prod-id',
       consumerAccountId: 'consumer-abc',
       notes: 'Instalação Condomínio Solar',
     });
 
-    expect(result.id).toBe('req-combo-1');
+    expect(result.id).toBe('req-kit-1');
     expect(mockTx.equipmentRequest.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
-        isCombo: true,
-        comboCamerasCount: 4,
-        comboCameraProductId: 'camera-prod-id',
+        isKit: true,
+        kitCamerasCount: 4,
+        kitCameraProductId: 'camera-prod-id',
         consumerAccountId: 'consumer-abc',
       }),
       include: expect.any(Object),

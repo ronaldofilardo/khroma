@@ -41,7 +41,7 @@ export function RequestHistorySection({ requests }: HistoryProps) {
                   </td>
                   <td className="py-2.5 font-semibold text-[var(--color-text-primary)]">
                     {requestRecord.requesterOrg?.name ?? 'Integrador'}
-                    {requestRecord.isCombo && requestRecord.consumerAccount && (
+                    {requestRecord.isKit && requestRecord.consumerAccount && (
                       <span className="block text-[11px] font-normal text-indigo-400">
                         👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
                       </span>

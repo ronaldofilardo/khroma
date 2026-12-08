@@ -17,15 +17,15 @@ vi.mock('@/server/tenant-transaction', () => ({
 
 function buildMockTx(overrides: {
   quantity?: number; fulfilled?: number; isDistributor?: boolean;
-  isCombo?: boolean; originRequestId?: string | null; matchedIds?: string[];
+  isKit?: boolean; originRequestId?: string | null; matchedIds?: string[];
 }) {
-  const cfg = { quantity: 1, fulfilled: 0, isDistributor: false, isCombo: false, originRequestId: null as string | null, matchedIds: ['inv-1'], ...overrides };
+  const cfg = { quantity: 1, fulfilled: 0, isDistributor: false, isKit: false, originRequestId: null as string | null, matchedIds: ['inv-1'], ...overrides };
   const matched = cfg.matchedIds.map((id, idx) => ({ id, serialNumber: `SN-0${idx + 1}` }));
   return {
     equipmentRequest: {
       findUnique: vi.fn().mockResolvedValue({
         id: 'req-sup-1', destination: 'SUPORTE_CENTRAL', status: 'PENDENTE', productId: 'prod-1',
-        quantity: cfg.quantity, requesterOrgId: 'org-req-1', isCombo: cfg.isCombo,
+        quantity: cfg.quantity, requesterOrgId: 'org-req-1', isKit: cfg.isKit,
         originRequestId: cfg.originRequestId, responseNotes: null,
         requesterOrg: { id: 'org-req-1', isDistributor: cfg.isDistributor, deletedAt: null },
         _count: { fulfillments: cfg.fulfilled },
@@ -99,16 +99,16 @@ describe('fulfillSuporteEquipmentRequest', () => {
     );
   });
 
-  it('rejeita excesso de despacho, pedido combo e serial indisponivel', async () => {
+  it('rejeita excesso de despacho, pedido kit e serial indisponivel', async () => {
     currentMockTx = buildMockTx({ quantity: 2, fulfilled: 1 });
     await expect(
       fulfillSuporteEquipmentRequest(buildSuporteSession(), { requestId: 'req-sup-1', serialNumbers: ['SN-01', 'SN-02'] }),
     ).rejects.toThrow('no máximo 1');
 
-    currentMockTx = buildMockTx({ isCombo: true });
+    currentMockTx = buildMockTx({ isKit: true });
     await expect(
       fulfillSuporteEquipmentRequest(buildSuporteSession(), { requestId: 'req-sup-1', serialNumbers: ['SN-01'] }),
-    ).rejects.toThrow('personalização');
+    ).rejects.toThrow('kit');
 
     currentMockTx = buildMockTx({ quantity: 2, matchedIds: ['inv-1'] });
     await expect(

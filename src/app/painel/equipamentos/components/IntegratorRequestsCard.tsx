@@ -24,7 +24,7 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
           onClick={onOpenModal}
           className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto"
         >
-          + Solicitar Equipamentos / Personalização
+          + Solicitar Equipamentos / Kit
         </button>
       </div>
 
@@ -52,7 +52,7 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
                   </td>
                   <td className="py-3 font-semibold text-[var(--color-text-primary)]">
                     {requestRecord.product.code} — {requestRecord.product.name}
-                    {requestRecord.isCombo && requestRecord.consumerAccount && (
+                    {requestRecord.isKit && requestRecord.consumerAccount && (
                       <span className="block text-[11px] font-normal text-indigo-400">
                         👤 Atendimento: <strong>{requestRecord.consumerAccount.name}</strong>
                       </span>
@@ -62,9 +62,9 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
                     <span className="font-mono font-bold text-[var(--color-text-primary)]">
                       {requestRecord.quantity} un
                     </span>
-                    {requestRecord.isCombo && (
+                    {requestRecord.isKit && (
                       <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
-                        PERSONALIZAÇÃO (+{requestRecord.comboCamerasCount ?? 4} Câms)
+                        KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
                       </span>
                     )}
                   </td>

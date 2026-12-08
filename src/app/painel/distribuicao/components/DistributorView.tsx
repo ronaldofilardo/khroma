@@ -10,7 +10,7 @@ import { DistributorRequestsCard } from './DistributorRequestsCard';
 import { DistributorMyRequestsCard } from './DistributorMyRequestsCard';
 import { DistributorRequestSuporteModal, type InitialRequestData } from './DistributorRequestSuporteModal';
 import { DistributorTabs, type DistributorTabKey } from './DistributorTabs';
-import { AssembleComboCard } from './AssembleComboCard';
+import { AssembleKitCard } from './AssembleKitCard';
 
 type ViewProps = {
   readonly equipmentList: readonly EquipmentItemDto[];
@@ -68,7 +68,7 @@ export function DistributorView({
 
       {activeTab === 'estoque' && (
         <div className="flex flex-col gap-6">
-          <AssembleComboCard
+          <AssembleKitCard
             readyStock={equipmentList.filter((eq) => eq.status === 'ESTOQUE_GESTOR')}
             integrators={integrators}
           />

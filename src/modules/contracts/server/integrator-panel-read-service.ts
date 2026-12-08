@@ -22,7 +22,7 @@ export async function listIntegratorPanel(session: Session) {
             orderBy: { createdAt: 'asc' },
             where: { deletedAt: null },
             include: {
-              equipmentCombo: { select: { id: true, name: true } },
+              equipmentKit: { select: { id: true, name: true } },
               product: {
                 select: {
                   id: true,

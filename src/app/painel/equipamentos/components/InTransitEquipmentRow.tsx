@@ -4,33 +4,33 @@ import type { EquipmentItemDto } from '../types';
 
 type RowProps = {
   readonly equipment: EquipmentItemDto;
-  readonly onOpenComboModal: (eq: EquipmentItemDto) => void;
+  readonly onOpenKitModal: (eq: EquipmentItemDto) => void;
   readonly formAction: (payload: FormData) => void;
   readonly isPending: boolean;
 };
 
-export function InTransitEquipmentRow({ equipment, onOpenComboModal, formAction, isPending }: RowProps) {
-  const isCombo = Boolean(equipment.bundleComponents && equipment.bundleComponents.length > 0);
+export function InTransitEquipmentRow({ equipment, onOpenKitModal, formAction, isPending }: RowProps) {
+  const isKit = Boolean(equipment.bundleComponents && equipment.bundleComponents.length > 0);
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 gap-2">
       <div className="flex items-center gap-3">
         <span className="font-mono font-bold text-xs text-[var(--text-primary)]">{equipment.serialNumber}</span>
         <span className="text-xs text-[var(--text-secondary)]">— {equipment.product.name}</span>
-        {isCombo && (
+        {isKit && (
           <span className="rounded bg-indigo-500/20 text-indigo-400 text-[10px] font-bold px-1.5 py-0.5">
-            📦 Personalização ({equipment.bundleComponents?.length} câmeras)
+            📦 Kit ({equipment.bundleComponents?.length} câmeras)
           </span>
         )}
       </div>
 
-      {isCombo ? (
+      {isKit ? (
         <button
           type="button"
-          onClick={() => onOpenComboModal(equipment)}
+          onClick={() => onOpenKitModal(equipment)}
           className="rounded bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors"
         >
-          🔍 Conferir Personalização
+          🔍 Conferir Kit
         </button>
       ) : (
         <form action={formAction}>
