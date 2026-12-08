@@ -3,45 +3,50 @@
 import type { FC } from 'react';
 import { Heading } from '@/design-system/typography/heading';
 import type { AccountCardHeaderProps } from '@/app/painel/consumidores/types/account-card-props';
+import type { ActivationGroupDto } from '@/app/painel/consumidores/dto';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import { ReportPaymentButton } from '../report-payment-button';
+import { FirstBoletoButton } from '../first-boleto-button';
+import { BulkEnableAssetsButton } from '../bulk-enable-assets-button';
 import { DueDaySelector } from './DueDaySelector';
 
-const ACTIVATION_STEP_LABEL: Readonly<Record<string, string>> = {
-  SOLICITACAO: '1ª licença: solicitação registrada — aguardando envio do boleto pelo SUPORTE',
-  BOLETO_ENVIADO: '1ª licença: boleto enviado — informe o pagamento',
-  PAGO_INFORMADO: '1ª licença: pagamento informado — aguardando a ativação pelo SUPORTE',
-  ATIVO: '1ª licença confirmada',
+const STEP_BADGE: Readonly<Record<string, string>> = {
+  SOLICITACAO: 'aguardando boleto',
+  BOLETO_ENVIADO: 'boleto disponível — para pagar',
+  PAGO_INFORMADO: 'pagamento informado — aguardando ativação',
+  ATIVO: 'confirmado',
 };
 
-const FLOW_HINT =
-  'Fluxo da 1ª licença: você solicita → o SUPORTE envia o boleto → você informa o pagamento → o SUPORTE ativa.';
+function GroupBadge({ group }: { readonly group: ActivationGroupDto }) {
+  const tone = group.step === 'ATIVO' ? 'text-emerald-400' : 'text-amber-400';
+  return (
+    <span className="rounded bg-amber-500/15 border border-amber-500/40 px-2 py-1 text-xs font-semibold">
+      <span className={tone}>{group.label}:</span>{' '}
+      <span className="text-[var(--text-secondary)]">{STEP_BADGE[group.step] ?? group.step}</span>
+    </span>
+  );
+}
 
 export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
   account,
   canManage,
+  showAccountName = true,
 }) => {
-  const pendingActivation = account.items.filter(
-    (asset) => asset.status === 'LIGADO' && asset.activationStatus === 'AGUARDANDO_PAGAMENTO',
-  ).length;
-  const stepLabel =
-    account.activationStep === null
-      ? null
-      : (ACTIVATION_STEP_LABEL[account.activationStep] ?? null);
-
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Heading as="h3" variant="h3" className="text-base font-semibold">
-            {account.name}
-          </Heading>
-          <span className="rounded bg-blue-500/15 border border-blue-500/30 px-1.5 py-0.5 text-xs font-medium text-blue-400">
-            {account.kindLabel}
-          </span>
-        </div>
+      <div className="flex flex-col gap-2">
+        {showAccountName && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Heading as="h3" variant="h3" className="text-base font-semibold">
+              {account.name}
+            </Heading>
+            <span className="rounded bg-blue-500/15 border border-blue-500/30 px-1.5 py-0.5 text-xs font-medium text-blue-400">
+              {account.kindLabel}
+            </span>
+          </div>
+        )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs">
             <span className="text-emerald-300 font-medium">Valor mensal a ser pago:</span>
             <strong className="text-sm font-bold text-emerald-400">
@@ -62,27 +67,17 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
             </span>
           )}
 
-          {stepLabel !== null && (
-            <span
-              title={FLOW_HINT}
-              className="rounded bg-amber-500/15 border border-amber-500/40 px-2 py-1 text-xs font-semibold text-amber-400"
-            >
-              {stepLabel}
+          {account.activationGroups.map((group) => (
+            <span key={group.chargeId} className="flex items-center gap-2">
+              <GroupBadge group={group} />
+              {canManage && group.canReportPayment && (
+                <ReportPaymentButton chargeId={group.chargeId} />
+              )}
             </span>
-          )}
+          ))}
 
-          {stepLabel === null && pendingActivation > 0 && (
-            <span
-              title={FLOW_HINT}
-              className="rounded bg-amber-500/15 border border-amber-500/40 px-2 py-1 text-xs font-semibold text-amber-400"
-            >
-              {pendingActivation} licença(s) aguardando pagamento — liberação pelo SUPORTE
-            </span>
-          )}
-
-          {canManage && account.canReportPayment && account.activationChargeId !== null && (
-            <ReportPaymentButton chargeId={account.activationChargeId} />
-          )}
+          {canManage && <BulkEnableAssetsButton account={account} />}
+          {canManage && <FirstBoletoButton account={account} />}
         </div>
       </div>
       {canManage && <DueDaySelector account={account} />}

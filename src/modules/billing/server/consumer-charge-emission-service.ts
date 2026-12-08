@@ -13,6 +13,7 @@ import {
   planConsumerCharge,
 } from '@/modules/billing/domain/billing-rules';
 import { buildChargeLines } from './charge-lines-builder';
+import type { ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
 /** Origem da cobrança, para a auditoria distinguir o botão da solicitação. */
 export type EmitChargeSource = 'PAINEL_FINANCEIRO' | 'SOLICITACAO_ATIVACAO';
@@ -25,10 +26,12 @@ export type EmitConsumerChargeInput = {
   readonly firstPaymentAt: Date | null;
   readonly now: Date;
   readonly source: EmitChargeSource;
+  readonly split?: ChargeSplitKind;
 };
 
 /** Emite a cobrança do consumidor com a regra dos 3 ciclos (D-33). */
 export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsumerChargeInput) {
+  const split = input.split ?? 'UNICO';
   const plan = planConsumerCharge({
     sequence: input.sequence,
     monthlyTotal: input.account.monthlyTotal,
@@ -45,7 +48,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
     select: { paymentFlow: true, managerId: true },
   });
   const channel = resolveChargeChannel(organization?.paymentFlow ?? null);
-  const fee = getOperationalFee(channel);
+  const fee = split === 'SERVICO' ? 0 : getOperationalFee(channel);
 
   const { lines, total } = buildChargeLines({
     organizationId: input.session.organizationId,
@@ -64,6 +67,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
       dueDate: plan.dueDate,
       totalAmount: total,
       channel,
+      split,
       status: 'EMITIDA',
       asaasChargeId: channel === 'ASAAS' ? `asaas_sim_${randomUUID()}` : null,
       items: { create: lines },
@@ -79,6 +83,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
       consumerAccountId: input.account.id,
       period: input.period,
       channel,
+      split,
       sequence: input.sequence,
       factor: plan.factor,
       total,

@@ -1,49 +1,42 @@
 'use client';
 
-import { Label } from '@/design-system/typography/label';
 import { FieldError } from '@/design-system/primitives/form-feedback';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
-import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
-import { INPUT_CLASS } from '../constants';
+import { ServiceCheckboxList } from '../ServiceCheckboxList';
 
-/** Seletor do serviço Khroma contratado para o equipamento de terceiros. */
+/** Seletor múltiplo de serviços Khroma para o equipamento próprio do cliente. */
 export function NonKhromaServiceSelector({
-  accountId,
   services,
-  selectedId,
+  selectedIds,
   disabled,
   error,
   onChange,
 }: {
-  readonly accountId: string;
   readonly services: readonly ProductOptionDto[];
-  readonly selectedId: string;
+  readonly selectedIds: readonly string[];
   readonly disabled: boolean;
   readonly error?: string;
-  readonly onChange: (serviceId: string) => void;
+  readonly onChange: (serviceIds: string[]) => void;
 }) {
   return (
-    <div>
-      <Label htmlFor={`nonk-service-${accountId}`}>
-        Serviço Khroma Contratado para este Equipamento (Obrigatório)
-      </Label>
-      <select
-        id={`nonk-service-${accountId}`}
-        name="serviceId"
-        required
-        value={selectedId}
+    <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 text-xs">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+        <span className="font-semibold text-[var(--text-primary)]">
+          Serviços Khroma Contratados para este Equipamento (Obrigatório)
+        </span>
+        <span className="font-medium text-[10px] text-[var(--text-muted)]">
+          {selectedIds.length} selecionado(s)
+        </span>
+      </div>
+
+      <ServiceCheckboxList
+        services={services}
+        selectedIds={selectedIds}
+        onChange={onChange}
+        label="Serviços Khroma"
         disabled={disabled}
-        className={INPUT_CLASS}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">Selecione o serviço da plataforma Khroma…</option>
-        {services.map((srv) => (
-          <option key={srv.id} value={srv.id}>
-            {srv.code} — {srv.name}{' '}
-            {srv.currentPrice !== null ? `(${formatMoney(srv.currentPrice)}/mês)` : '(sem preço)'}
-          </option>
-        ))}
-      </select>
+      />
+
       <FieldError message={error} />
     </div>
   );

@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
 import { listIntegratorPanel } from '@/modules/contracts/server/integrator-panel-read-service';
-import { listIntegratorAvailableStock } from '@/modules/equipment/server/equipment-custody-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { toPanelDto } from '@/app/painel/consumidores/panel-serialization';
@@ -11,9 +10,9 @@ import { AccountsSection } from '@/app/painel/consumidores/components/accounts-s
 export const metadata = { title: 'Clientes — KHROMA CRM' };
 
 /**
- * Painel exclusivo do Integrador (Sprints C e D): contas de consumidor final,
- * ativos vinculados (fato gerador da licença), liga/desliga por item e
- * vencimento de livre escolha (D-25). RLS isola as contas por integrador.
+ * Painel exclusivo do Integrador (Sprints C e D): lista compacta das contas de
+ * consumidor final. O detalhe (ativos, licenças e vencimento) fica na rota
+ * `/painel/consumidores/[accountId]`. RLS isola as contas por integrador.
  */
 export default async function ConsumidoresPage() {
   let session;
@@ -27,12 +26,8 @@ export default async function ConsumidoresPage() {
     redirect('/painel');
   }
 
-  const [rawPanel, availableStock] = await Promise.all([
-    listIntegratorPanel(session),
-    listIntegratorAvailableStock(session),
-  ]);
-
-  const panel = toPanelDto(rawPanel, new Date(), availableStock);
+  const rawPanel = await listIntegratorPanel(session);
+  const panel = toPanelDto(rawPanel, new Date());
   const canManage = session.role === 'INTEGRADOR';
 
   return (
@@ -43,9 +38,8 @@ export default async function ConsumidoresPage() {
             Clientes
           </Heading>
           <Text tone="secondary" className="mt-1">
-            Cadastre seus clientes (condomínio, empresa, indústria ou residência), vincule os ativos
-            e ligue/desligue cada licença. O que está ligado entra no faturamento que você paga ao
-            SUPORTE; desligado não é cobrado nem liberado.
+            Cadastre seus clientes e abra cada conta para vincular ativos e ligar/desligar licenças.
+            O que está ligado entra no faturamento; desligado não é cobrado.
           </Text>
         </div>
         <Link
@@ -56,7 +50,7 @@ export default async function ConsumidoresPage() {
         </Link>
       </div>
 
-      <AccountsSection accounts={panel.accounts} products={panel.products} canManage={canManage} />
+      <AccountsSection accounts={panel.accounts} canManage={canManage} />
     </div>
   );
 }

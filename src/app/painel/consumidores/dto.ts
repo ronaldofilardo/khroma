@@ -1,6 +1,7 @@
 import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
 import type { ActivationStatus } from '@prisma/client';
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
+import type { EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
 
 /**
  * DTOs serializáveis do painel do Integrador (Sprints C e D).
@@ -25,12 +26,24 @@ export type AssetDto = {
   readonly serialNumber: string | null;
   readonly productLabel: string;
   readonly isHardware: boolean;
+  readonly hasComodato: boolean;
   readonly status: AssetStatus;
   /** Etapa da ativação: `AGUARDANDO_PAGAMENTO` até o SUPORTE confirmar a 1ª licença. */
   readonly activationStatus: ActivationStatus;
   readonly currentPrice: number | null;
   readonly enabledAt: string | null;
   readonly disabledAt: string | null;
+  /** S/N livres no estoque consignado deste modelo, para o vínculo inline. */
+  readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null }[];
+  /** Pedido de remessa em aberto que cobre este ativo (se houver). */
+  readonly openRequest?: OpenAssetRequestDto | null;
+};
+
+/** Resumo de um pedido de remessa em aberto associado ao ativo. */
+export type OpenAssetRequestDto = {
+  readonly id: string;
+  readonly status: EquipmentRequestStatus;
+  readonly createdAt: string;
 };
 
 export type AccountDto = {
@@ -46,12 +59,32 @@ export type AccountDto = {
   readonly activationChargeId: string | null;
   readonly activationStep: ActivationWorkflowStep | null;
   readonly canReportPayment: boolean;
+  /** Preferência de separação do 1º boleto (true = equipamentos × serviços). */
+  readonly activationSplit: boolean;
+  /** Grupos de ativação (único ou equipamentos/serviços) com a etapa de cada um. */
+  readonly activationGroups: readonly ActivationGroupDto[];
+  /** Permite gerar o 1º boleto (há itens ligados e nenhuma cobrança em curso). */
+  readonly canGenerateBoleto: boolean;
+};
+
+/** Grupo de cobrança da 1ª licença com sua etapa e ação de relato. */
+export type ActivationGroupDto = {
+  readonly kind: 'EQUIPAMENTO' | 'SERVICO' | 'UNICO';
+  readonly label: string;
+  readonly chargeId: string;
+  readonly step: ActivationWorkflowStep;
+  readonly canReportPayment: boolean;
 };
 
 /** Conta montada pela serialização de itens, antes da etapa da 1ª licença. */
 export type BaseAccountDto = Omit<
   AccountDto,
-  'activationChargeId' | 'activationStep' | 'canReportPayment'
+  | 'activationChargeId'
+  | 'activationStep'
+  | 'canReportPayment'
+  | 'activationSplit'
+  | 'activationGroups'
+  | 'canGenerateBoleto'
 >;
 
 export type AssociatedServiceOptionDto = {

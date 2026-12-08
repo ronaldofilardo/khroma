@@ -7,8 +7,9 @@ import type { useAssetActions } from '../hooks/useAssetActions';
 import { EquipmentKitForm } from '../forms/EquipmentKitForm';
 import { NonKhromaAssetForm } from '../forms/NonKhromaAssetForm';
 import { CatalogAssetForm } from '../forms/CatalogAssetForm';
+import { AddServicesForm } from '../forms/AddServicesForm';
 
-/** Conteúdo da aba ativa: kit, catálogo homologado ou equipamento Não Khroma. */
+/** Conteúdo da aba ativa: kit, catálogo homologado, serviços ou Não Khroma. */
 export function LinkAssetTabContent({
   activeTab,
   account,
@@ -18,8 +19,7 @@ export function LinkAssetTabContent({
   hasEligibleUse,
   crmLicensePrice,
   linkModal,
-  createContractItem,
-  requestNonKhromaEquipment,
+  actions,
   onClose,
   onSuccess,
 }: {
@@ -31,36 +31,47 @@ export function LinkAssetTabContent({
   readonly hasEligibleUse: boolean;
   readonly crmLicensePrice: number | null;
   readonly linkModal: ReturnType<typeof useLinkAssetModal>;
-  readonly createContractItem: ReturnType<typeof useAssetActions>['createContractItem'];
-  readonly requestNonKhromaEquipment: ReturnType<typeof useAssetActions>['requestNonKhromaEquipment'];
+  readonly actions: ReturnType<typeof useAssetActions>;
   readonly onClose: () => void;
   readonly onSuccess: () => void;
 }) {
   if (activeTab === 'kit') {
     return (
-      <EquipmentKitForm
-        account={account}
+      <EquipmentKitForm account={account} products={products} onCancel={onClose} onSuccess={onSuccess} />
+    );
+  }
+  if (activeTab === 'services') {
+    return (
+      <AddServicesForm
+        accountId={account.id}
+        accountItems={account.items}
+        parentEquipments={parentEquipments}
         products={products}
+        generalServices={generalServices}
+        actionState={actions.addAccountServices.state}
+        actionPending={actions.addAccountServices.pending}
+        onSubmit={actions.addAccountServices.submit}
         onCancel={onClose}
-        onSuccess={onSuccess}
       />
     );
   }
   if (activeTab === 'non-khroma') {
+    const req = actions.requestNonKhromaEquipment;
     return (
       <NonKhromaAssetForm
         accountId={account.id}
         generalServices={generalServices}
         hasEligibleUse={hasEligibleUse}
         crmLicensePrice={crmLicensePrice}
-        actionState={requestNonKhromaEquipment.state}
-        actionPending={requestNonKhromaEquipment.pending}
-        onSubmit={requestNonKhromaEquipment.submit}
+        actionState={req.state}
+        actionPending={req.pending}
+        onSubmit={req.submit}
         onCancel={onClose}
-        disabled={requestNonKhromaEquipment.pending}
+        disabled={req.pending}
       />
     );
   }
+  const create = actions.createContractItem;
   return (
     <CatalogAssetForm
       accountId={account.id}
@@ -75,11 +86,11 @@ export function LinkAssetTabContent({
       onDescriptionChange={linkModal.setDescriptionInput}
       selectedServiceIds={linkModal.state.selectedServiceIds}
       onServiceIdsChange={linkModal.setSelectedServiceIds}
-      onSubmit={createContractItem.submit}
-      actionState={createContractItem.state}
-      actionPending={createContractItem.pending}
+      onSubmit={create.submit}
+      actionState={create.state}
+      actionPending={create.pending}
       onCancel={onClose}
-      disabled={createContractItem.pending}
+      disabled={create.pending}
     />
   );
 }

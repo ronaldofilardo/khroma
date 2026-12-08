@@ -386,6 +386,7 @@ model ConsumerAccount {
   name             String              @map("name") @db.VarChar(160)
   kind             ConsumerAccountKind @map("kind")
   dueDay           Int                 @map("due_day")
+  activationSplit  Boolean             @default(true) @map("activation_split")
   personType       String?             @map("person_type") @db.VarChar(4)
   document         String?             @map("document") @db.VarChar(18)
   cep              String?             @map("cep") @db.VarChar(9)
@@ -477,6 +478,7 @@ model ContractItem {
   childServices   ContractItem[]  @relation("ItemHierarchy")
   replacedByItem  ContractItem?   @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
   replacedFromItem ContractItem?  @relation("ContractItemReplacement")
+  equipmentRequests EquipmentRequest[]
 
   @@index([equipmentKitId])
   @@index([parentItemId])
@@ -528,6 +530,14 @@ enum ChargeStatus {
   @@map("charge_status")
 }
 
+enum ChargeSplit {
+  UNICO // boleto único: kit + serviços juntos
+  EQUIPAMENTO // boleto só dos equipamentos (hardware)
+  SERVICO // boleto só dos serviços (kit + CRM)
+
+  @@map("charge_split")
+}
+
 enum ChargeItemType {
   SERVICO
   FEE
@@ -545,6 +555,7 @@ model Charge {
   totalAmount       Decimal       @map("total_amount") @db.Decimal(12, 2)
   channel           ChargeChannel @map("channel")
   status            ChargeStatus  @default(EMITIDA) @map("status")
+  split             ChargeSplit   @default(UNICO) @map("split")
   confirmedBy       ActivationConfirmedBy? @map("confirmed_by")
   confirmationReason String?       @map("confirmation_reason") @db.VarChar(500)
   asaasChargeId     String?       @unique @map("asaas_charge_id") @db.VarChar(80)
@@ -1114,6 +1125,7 @@ model EquipmentRequest {
   productId             String                      @map("product_id") @db.Uuid
   quantity              Int                         @map("quantity")
   consumerAccountId     String?                     @map("consumer_account_id") @db.Uuid
+  contractItemId        String?                     @map("contract_item_id") @db.Uuid
   isKit                 Boolean                     @default(false) @map("is_combo")
   kitCamerasCount       Int?                        @map("combo_cameras_count")
   kitCameraProductId    String?                     @map("combo_camera_product_id") @db.Uuid
@@ -1131,6 +1143,7 @@ model EquipmentRequest {
   targetOrg             Organization?               @relation("TargetEquipmentRequests", fields: [targetOrgId], references: [id], onDelete: SetNull)
   product               Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
   consumerAccount       ConsumerAccount?            @relation(fields: [consumerAccountId], references: [id], onDelete: SetNull)
+  contractItem          ContractItem?               @relation(fields: [contractItemId], references: [id], onDelete: SetNull)
   kitCameraProduct      Product?                    @relation("KitCameraProduct", fields: [kitCameraProductId], references: [id], onDelete: SetNull)
   originRequest         EquipmentRequest?           @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
   escalatedRequests     EquipmentRequest[]          @relation("EscalatedEquipmentRequests")
@@ -1140,6 +1153,7 @@ model EquipmentRequest {
   @@index([targetOrgId, status])
   @@index([productId])
   @@index([consumerAccountId])
+  @@index([contractItemId])
   @@index([originRequestId])
   @@map("equipment_requests")
 }

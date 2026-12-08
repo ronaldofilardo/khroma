@@ -31,6 +31,7 @@ export function toAssetDto(raw: RawAsset, now: Date): AssetDto {
     serialNumber: raw.serialNumber ?? null,
     productLabel: `${raw.product.code} — ${raw.product.name}`,
     isHardware: Boolean(raw.product.isHardware),
+    hasComodato: raw.product.hasComodato ?? true,
     status: raw.status === 'LIGADO' ? 'LIGADO' : 'DESLIGADO',
     activationStatus: toActivationStatus(raw.activationStatus),
     currentPrice: price === null ? null : Number(String(price.amount)),

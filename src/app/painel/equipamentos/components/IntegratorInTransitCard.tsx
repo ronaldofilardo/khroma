@@ -5,6 +5,7 @@ import { confirmReceiptAction } from '@/modules/equipment/server/custody-actions
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import { ConfirmBatchReceiptModal } from '@/app/painel/distribuicao/components/ConfirmBatchReceiptModal';
 import { KitReceiptVerificationModal } from './KitReceiptVerificationModal';
+import { ReceiptLinksConfirm } from './ReceiptLinksConfirm';
 import { InTransitEquipmentRow } from './InTransitEquipmentRow';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
@@ -16,10 +17,9 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
   const [selectedKit, setSelectedKit] = useState<EquipmentItemDto | null>(null);
 
   useEffect(() => {
-    if (state.ok) {
-      setSelectedBatch(null);
-      setSelectedKit(null);
-    }
+    if (!state.ok) return;
+    setSelectedBatch(null);
+    setSelectedKit(null);
   }, [state.ok]);
 
   const batches = inTransit.reduce((acc, equipment) => {
@@ -104,6 +104,8 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
           parentEquipment={selectedKit}
         />
       )}
+
+      <ReceiptLinksConfirm links={state.links ?? []} />
     </section>
   );
 }

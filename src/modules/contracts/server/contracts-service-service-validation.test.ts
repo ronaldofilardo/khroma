@@ -14,7 +14,7 @@ it('recusa serviço acoplado a equipamento pai quando não homologado no cardáp
     harness.tx.contractItem.findFirst.mockResolvedValueOnce({
       id: PARENT_EQUIPMENT_ID,
       productId: PARENT_HARDWARE_ID,
-      product: { isHardware: true },
+      product: { isHardware: true, hasComodato: true },
     });
     harness.tx.productServiceLink.findFirst.mockResolvedValue(null);
 
@@ -39,7 +39,7 @@ it('recusa serviço já associado ao mesmo equipamento (duplicidade)', async () 
       .mockResolvedValueOnce({
         id: PARENT_EQUIPMENT_ID,
         productId: PARENT_HARDWARE_ID,
-        product: { isHardware: true },
+        product: { isHardware: true, hasComodato: true },
       })
       .mockResolvedValueOnce({ id: 'existing-child-item-id' });
     harness.tx.productServiceLink.findFirst.mockResolvedValue({ id: 'link-1' });
@@ -72,5 +72,28 @@ it('recusa vínculo a equipamento pai inexistente na conta', async () => {
       code: 'VALIDATION_ERROR',
       message: 'Equipamento pai selecionado não encontrado nesta conta.',
     });
+  });
+
+  it('permite qualquer serviço ativo em equipamento Não Khroma (hasComodato false sem cardápio)', async () => {
+    const PARENT_EQUIPMENT_ID = '99999999-9999-4999-8999-999999999999';
+    harness.tx.consumerAccount.findFirst.mockResolvedValue(data.accountRecord);
+    harness.tx.product.findFirst.mockResolvedValue(data.serviceProduct);
+    harness.tx.contractItem.findFirst
+      .mockResolvedValueOnce({
+        id: PARENT_EQUIPMENT_ID,
+        productId: 'non-khroma-prod-id',
+        product: { isHardware: true, hasComodato: false },
+      })
+      .mockResolvedValueOnce(null);
+    harness.tx.productServiceLink.count.mockResolvedValueOnce(0);
+    harness.tx.contractItem.create.mockResolvedValue({ id: 'srv-1', parentItemId: PARENT_EQUIPMENT_ID });
+
+    await createContractItem(data.buildSession(), {
+      ...data.validInput,
+      productId: data.SERVICE_ID,
+      parentItemId: PARENT_EQUIPMENT_ID,
+    });
+
+    expect(harness.tx.contractItem.create).toHaveBeenCalledTimes(1);
   });
 });

@@ -7,6 +7,7 @@ type InventoryRecordSnapshot = {
   readonly status: string;
   readonly currentConsumerAccountId: string | null;
   readonly parentInventoryId: string | null;
+  readonly productId: string;
 };
 
 function assertInventoryEligible(
@@ -43,7 +44,7 @@ function assertInventoryEligible(
 /** Hardware exige S/N informado, consignado ao integrador e livre de uso. */
 export async function assertHardwareSerialAvailable(
   tx: TenantTransaction,
-  product: { readonly isHardware: boolean; readonly code?: string },
+  product: { readonly isHardware: boolean; readonly code?: string; readonly id?: string },
   serialNumber: string | null,
   organizationId?: string,
   excludeItemId?: string,
@@ -59,7 +60,7 @@ export async function assertHardwareSerialAvailable(
   if (tx.equipmentInventory && organizationId) {
     const inv = await tx.equipmentInventory.findUnique({
       where: { serialNumber },
-      select: { assignedOrgId: true, status: true, currentConsumerAccountId: true, parentInventoryId: true },
+      select: { assignedOrgId: true, status: true, currentConsumerAccountId: true, parentInventoryId: true, productId: true },
     });
     if (!inv && isKhromaTrackedHardware(product)) {
       throw new ValidationError(
@@ -67,7 +68,15 @@ export async function assertHardwareSerialAvailable(
         { serialNumber: ['Equipamento não encontrado no estoque consignado.'] },
       );
     }
-    if (inv) assertInventoryEligible(inv, serialNumber, organizationId);
+    if (inv) {
+      assertInventoryEligible(inv, serialNumber, organizationId);
+      if (product.id && inv.productId && inv.productId !== product.id) {
+        throw new ValidationError(
+          `O Número de Série (S/N) "${serialNumber}" pertence a outro modelo e não corresponde a este equipamento.`,
+          { serialNumber: ['O número de série não corresponde ao modelo do ativo.'] },
+        );
+      }
+    }
   }
 
   const duplicateAsset = await tx.contractItem.findFirst({

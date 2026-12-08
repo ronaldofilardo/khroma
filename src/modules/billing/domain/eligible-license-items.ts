@@ -1,4 +1,5 @@
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
 
 type EligibleLicenseItem = {
   readonly status: 'LIGADO' | 'DESLIGADO';
@@ -8,6 +9,7 @@ type EligibleLicenseItem = {
     readonly code: string;
     readonly active: boolean;
     readonly isHardware?: boolean;
+    readonly hasComodato?: boolean;
   };
 };
 
@@ -34,6 +36,7 @@ export function filterEligibleLicenseItems<T extends EligibleLicenseItem>(
     (asset) =>
       asset.status === 'LIGADO' &&
       asset.product.active &&
+      !isNonBillableThirdPartyHardware(asset.product) &&
       asset.product.code !== CRM_APP_SERVICE_CODE &&
       isKitSharedServiceEligible(asset, items),
   );
@@ -43,6 +46,7 @@ export function filterEligibleLicenseItems<T extends EligibleLicenseItem>(
     (asset) =>
       asset.product.active &&
       asset.status === 'LIGADO' &&
+      !isNonBillableThirdPartyHardware(asset.product) &&
       (asset.product.code === CRM_APP_SERVICE_CODE || isKitSharedServiceEligible(asset, items)),
   );
 }

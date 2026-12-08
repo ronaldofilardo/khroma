@@ -3,7 +3,6 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { harness, resetContractsHarness } from './contracts-service-test-harness';
 import * as data from './contracts-service-test-data';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
-import { createGroupedEquipmentRequestsForKit } from './kit-equipment-request-service';
 
 beforeEach(resetContractsHarness);
 
@@ -23,26 +22,5 @@ describe('Kit Shared Service & Request Guardrails', () => {
         'LIGADO',
       ),
     ).rejects.toThrow('ao menos um equipamento deste kit');
-  });
-
-  it('rejeita soma agrupada acima de 100 unidades por produto no kit', async () => {
-    harness.tx.organization.findUnique.mockResolvedValue({
-      id: 'org-1',
-      managerId: null,
-      manager: null,
-    });
-
-    await expect(
-      createGroupedEquipmentRequestsForKit(
-        harness.tx as unknown as TenantTransaction,
-        data.buildSession(),
-        data.ACCOUNT_ID,
-        'Kit Grande',
-        [
-          { kind: 'catalogRequest', productId: data.PRODUCT_ID, description: 'Totem A', quantity: 60 },
-          { kind: 'catalogRequest', productId: data.PRODUCT_ID, description: 'Totem B', quantity: 50 },
-        ],
-      ),
-    ).rejects.toThrow('100 unidades');
   });
 });

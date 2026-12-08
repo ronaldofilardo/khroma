@@ -12,11 +12,14 @@ export interface AssetRowProps {
   readonly onDelete?: (asset: AccountDto['items'][number], childCount: number) => void;
   readonly onReplace?: (asset: AccountDto['items'][number]) => void;
   readonly onToggle?: (asset: AccountDto['items'][number]) => void;
+  readonly onAssignSerial?: (asset: AccountDto['items'][number]) => void;
+  readonly onRequestShipment?: (asset: AccountDto['items'][number]) => void;
 }
 
 export interface AccountCardHeaderProps {
   readonly account: AccountDto;
   readonly canManage: boolean;
+  readonly showAccountName?: boolean;
   readonly onDueDayChange?: (accountId: string, dueDay: string) => void;
 }
 
@@ -26,7 +29,8 @@ export interface AccountAssetsListProps {
   readonly onEdit: (asset: AccountDto['items'][number]) => void;
   readonly onDelete: (asset: AccountDto['items'][number], childCount: number) => void;
   readonly onReplace: (asset: AccountDto['items'][number]) => void;
-  readonly onToggle: (asset: AccountDto['items'][number]) => void;
+  readonly onAssignSerial: (asset: AccountDto['items'][number]) => void;
+  readonly onRequestShipment: (asset: AccountDto['items'][number]) => void;
 }
 
 export interface LinkAssetModalProps {
@@ -64,6 +68,7 @@ export interface ServiceCheckboxListProps {
   readonly onChange: (ids: string[]) => void;
   readonly label: string;
   readonly showPrice?: boolean;
+  readonly disabled?: boolean;
 }
 
 export interface ModalBaseProps {

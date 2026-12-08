@@ -3,7 +3,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { accountId, productId, session } from './equipment-kit-test-fixtures';
 import {
   createCatalogRequestEquipment,
-  createGroupedEquipmentRequestsForKit,
+  createEquipmentRequestsForKitAssets,
   expandKitMembers,
 } from './kit-equipment-request-service';
 
@@ -37,7 +37,7 @@ describe('kit-equipment-request-service', () => {
     });
   });
 
-  it('agrupa 2 unidades do mesmo modelo em 1 EquipmentRequest para o Distribuidor', async () => {
+  it('cria 1 EquipmentRequest por ativo com contractItemId para o Distribuidor', async () => {
     const requestCreateMock = vi.fn().mockResolvedValue({ id: 'req-1' });
     const fakeTx = {
       organization: {
@@ -50,19 +50,27 @@ describe('kit-equipment-request-service', () => {
       equipmentRequest: { create: requestCreateMock },
     } as unknown as TenantTransaction;
 
-    const count = await createGroupedEquipmentRequestsForKit(fakeTx, session, accountId, 'Portaria', [
-      { kind: 'catalogRequest', productId, description: 'Cam', quantity: 6 },
-    ]);
+    const count = await createEquipmentRequestsForKitAssets(
+      fakeTx,
+      session,
+      accountId,
+      'Portaria',
+      [
+        { assetId: 'asset-1', productId },
+        { assetId: 'asset-2', productId },
+      ],
+    );
 
-    expect(count).toBe(1);
-    expect(requestCreateMock).toHaveBeenCalledTimes(1);
+    expect(count).toBe(2);
+    expect(requestCreateMock).toHaveBeenCalledTimes(2);
     expect(requestCreateMock).toHaveBeenCalledWith({
       data: expect.objectContaining({
         destination: 'GESTOR_DISTRIBUIDOR',
         targetOrgId: 'dist-1',
         productId,
-        quantity: 6,
+        quantity: 1,
         consumerAccountId: accountId,
+        contractItemId: 'asset-1',
       }),
     });
   });
@@ -80,8 +88,8 @@ describe('kit-equipment-request-service', () => {
       equipmentRequest: { create: requestCreateMock },
     } as unknown as TenantTransaction;
 
-    const count = await createGroupedEquipmentRequestsForKit(fakeTx, session, accountId, 'Portaria', [
-      { kind: 'catalogRequest', productId, description: 'Cam 1', quantity: 1 },
+    const count = await createEquipmentRequestsForKitAssets(fakeTx, session, accountId, 'Portaria', [
+      { assetId: 'asset-3', productId },
     ]);
 
     expect(count).toBe(1);
@@ -90,6 +98,7 @@ describe('kit-equipment-request-service', () => {
         destination: 'SUPORTE_CENTRAL',
         targetOrgId: null,
         quantity: 1,
+        contractItemId: 'asset-3',
       }),
     });
   });

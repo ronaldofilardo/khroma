@@ -7,8 +7,9 @@ import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consu
 import { createEquipmentKitInputSchema } from '../kit-types';
 import { createKitEquipmentEntry } from './equipment-kit-item-service';
 import {
-  createGroupedEquipmentRequestsForKit,
+  createEquipmentRequestsForKitAssets,
   expandKitMembers,
+  type KitRequestAsset,
 } from './kit-equipment-request-service';
 import { createKitSharedServices } from './equipment-kit-shared-services';
 
@@ -35,11 +36,16 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
       data: { organizationId: session.organizationId, consumerAccountId: account.id, name: input.name },
     });
     const members = [];
+    const requestAssets: KitRequestAsset[] = [];
     for (const equipment of expandKitMembers(input.items)) {
-      members.push(await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now));
+      const created = await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now);
+      members.push(created);
+      if (equipment.kind === 'catalogRequest') {
+        requestAssets.push({ assetId: created.id, productId: created.productId });
+      }
     }
-    const requestedCount = await createGroupedEquipmentRequestsForKit(
-      tx, session, account.id, kit.name, input.items,
+    const requestedCount = await createEquipmentRequestsForKitAssets(
+      tx, session, account.id, kit.name, requestAssets,
     );
     const hardwareProductIds = [...new Set(members.map((member) => member.productId))];
     const services = await createKitSharedServices(tx, session, {

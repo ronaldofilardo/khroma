@@ -13,6 +13,8 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
   onEdit,
   onDelete,
   onReplace,
+  onAssignSerial,
+  onRequestShipment,
 }) => {
   const parentAssets = items.filter((asset: AssetDto) => asset.parentItemId === null);
 
@@ -30,6 +32,8 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
         onEdit,
         onDelete,
         onReplace,
+        onAssignSerial,
+        onRequestShipment,
       })}
     </div>
   );
@@ -38,7 +42,10 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
 function renderAssetGroups(
   parentAssets: readonly AssetDto[],
   items: readonly AssetDto[],
-  handlers: Pick<AccountAssetsListProps, 'canManage' | 'onEdit' | 'onDelete' | 'onReplace'>,
+  handlers: Pick<
+    AccountAssetsListProps,
+    'canManage' | 'onEdit' | 'onDelete' | 'onReplace' | 'onAssignSerial' | 'onRequestShipment'
+  >,
 ) {
   const renderedKits = new Set<string>();
 

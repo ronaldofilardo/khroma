@@ -1,0 +1,54 @@
+import { describe, expect, it, vi } from 'vitest';
+import { cancelOwnEquipmentRequest } from './equipment-request-cancel-service';
+import type { Session } from '@/server/session';
+
+function buildIntegratorSession(): Session {
+  return {
+    sessionId: 'sess-integ',
+    userId: 'user-integ',
+    organizationId: 'org-integ-1',
+    role: 'INTEGRADOR',
+    scope: 'INTEGRADOR',
+    email: 'integrator@khroma.com',
+    expiresAt: new Date(Date.now() + 3600000),
+  };
+}
+
+let currentMockTx: unknown = null;
+
+vi.mock('@/server/tenant-transaction', () => ({
+  executeTenantTransaction: vi.fn((_session, _perm, callback: (tx: unknown) => unknown) => callback(currentMockTx)),
+}));
+
+describe('cancelOwnEquipmentRequest', () => {
+  it('cancela pedido pendente do próprio integrador', async () => {
+    const updateMock = vi.fn().mockResolvedValue({ id: 'req-1', status: 'CANCELADO' });
+    currentMockTx = {
+      equipmentRequest: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'req-1', status: 'PENDENTE' }),
+        update: updateMock,
+      },
+    };
+
+    const result = await cancelOwnEquipmentRequest(buildIntegratorSession(), { requestId: 'req-1' });
+
+    expect(result.status).toBe('CANCELADO');
+    expect(updateMock).toHaveBeenCalledWith({
+      where: { id: 'req-1' },
+      data: expect.objectContaining({ status: 'CANCELADO' }),
+    });
+  });
+
+  it('bloqueia cancelamento de pedido que não está pendente', async () => {
+    currentMockTx = {
+      equipmentRequest: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'req-1', status: 'ATENDIDO' }),
+        update: vi.fn(),
+      },
+    };
+
+    await expect(
+      cancelOwnEquipmentRequest(buildIntegratorSession(), { requestId: 'req-1' }),
+    ).rejects.toThrow('Apenas solicitações pendentes');
+  });
+});

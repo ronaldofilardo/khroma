@@ -1,11 +1,8 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
-import { NotFoundError, ValidationError } from '@/server/errors';
+import { NotFoundError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
-import {
-  resolveEquipmentRequestDestination,
-  validateEquipmentRequestInput,
-} from '@/modules/equipment/domain/request-rules';
+import { resolveEquipmentRequestDestination } from '@/modules/equipment/domain/request-rules';
 import type { KitMemberInput, CreatedKitEquipment } from '../kit-types';
 
 /**
@@ -60,23 +57,25 @@ export function expandKitMembers(members: readonly KitMemberInput[]): KitMemberI
   return expanded;
 }
 
+/** Ativo fora do estoque criado no kit, pronto para gerar seu pedido de remessa. */
+export type KitRequestAsset = {
+  readonly assetId: string;
+  readonly productId: string;
+};
+
 /**
- * Agrupa equipamentos Khroma fora do estoque por `productId` e cria 1
- * `EquipmentRequest` por modelo direcionado ao Distribuidor ou Suporte Central.
+ * Cria 1 `EquipmentRequest` por ativo fora do estoque (quantity 1), direcionado
+ * ao Distribuidor ou Suporte Central. Cada pedido carrega o `contractItemId` do
+ * ativo para permitir o auto-vínculo do S/N no recebimento.
  */
-export async function createGroupedEquipmentRequestsForKit(
+export async function createEquipmentRequestsForKitAssets(
   tx: TenantTransaction,
   session: Session,
   consumerAccountId: string,
   kitName: string,
-  members: readonly KitMemberInput[],
+  assets: readonly KitRequestAsset[],
 ): Promise<number> {
-  const countsByProduct = new Map<string, number>();
-  for (const member of members) {
-    if (member.kind !== 'catalogRequest') continue;
-    countsByProduct.set(member.productId, (countsByProduct.get(member.productId) ?? 0) + member.quantity);
-  }
-  if (countsByProduct.size === 0) return 0;
+  if (assets.length === 0) return 0;
 
   const org = await tx.organization.findUnique({
     where: { id: session.organizationId },
@@ -89,24 +88,21 @@ export async function createGroupedEquipmentRequestsForKit(
   if (!org) throw new NotFoundError('Organização solicitante não encontrada.');
 
   const routing = resolveEquipmentRequestDestination(org);
-  for (const [productId, quantity] of countsByProduct.entries()) {
-    const qtyCheck = validateEquipmentRequestInput(quantity);
-    if (!qtyCheck.valid) {
-      throw new ValidationError(qtyCheck.error ?? 'Quantidade solicitada inválida.');
-    }
+  for (const asset of assets) {
     await tx.equipmentRequest.create({
       data: {
         requesterOrgId: session.organizationId,
         destination: routing.destination,
         targetOrgId: routing.targetOrgId,
-        productId,
-        quantity,
+        productId: asset.productId,
+        quantity: 1,
         consumerAccountId,
-        notes: `Solicitação automática do kit "${kitName}"`,
+        contractItemId: asset.assetId,
+        notes: `Solicitação do kit "${kitName}"`,
         createdBy: session.userId,
       },
     });
   }
 
-  return countsByProduct.size;
+  return assets.length;
 }

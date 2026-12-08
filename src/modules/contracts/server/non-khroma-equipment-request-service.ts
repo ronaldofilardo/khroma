@@ -4,13 +4,15 @@ import { NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { requestNonKhromaEquipmentInputSchema } from '@/modules/contracts/non-khroma-equipment-schemas';
+import { NON_KHROMA_TECHNICAL_REQUIREMENT } from '@/modules/contracts/domain/third-party-hardware';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { buildHomologationProductCode } from './non-khroma-product-code';
+import { createNonKhromaLinkedServices } from './non-khroma-linked-services';
 
 /**
- * Integrador submete um novo equipamento Não Khroma (hardware de terceiros)
- * para homologação e precificação pelo SUPORTE.
- * O produto nasce inativo (active: false) e o item vinculado nasce DESLIGADO.
+ * Vincula um equipamento Não Khroma (próprio do cliente, sem comodato e sem
+ * cobrança de hardware) com múltiplos serviços Khroma prontos para ativação,
+ * sem necessidade de aprovação pelo Suporte ou Gestor.
  */
 export async function requestNonKhromaEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -27,65 +29,53 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
     const account = await tx.consumerAccount.findFirst({
-      where: {
-        id: input.consumerAccountId,
-        organizationId: session.organizationId,
-        deletedAt: null,
-      },
+      where: { id: input.consumerAccountId, organizationId: session.organizationId, deletedAt: null },
       select: { id: true, name: true },
     });
     if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
 
+    const now = new Date();
     const code = await buildHomologationProductCode(tx, input.manufacturer, input.suggestedCode);
-
     const product = await tx.product.create({
       data: {
         code,
         name: `${input.name} (${input.manufacturer})`,
         description:
           input.description?.trim() ||
-          `Equipamento de terceiros enviado pelo integrador para homologação. Fabricante: ${input.manufacturer}`,
-        active: false, // Inativo até aprovação e precificação do SUPORTE
+          `Equipamento próprio do cliente (${input.manufacturer}). ${NON_KHROMA_TECHNICAL_REQUIREMENT}`,
+        active: true,
         isHardware: true,
         hasComodato: false,
         comodatoMonths: null,
       },
     });
 
-    const createdItem = await tx.contractItem.create({
+    const trimmedSerial = input.serialNumber?.trim() || null;
+    const createdHost = await tx.contractItem.create({
       data: {
         organizationId: session.organizationId,
         consumerAccountId: account.id,
         productId: product.id,
-        description: `${input.installationLocation} — ${input.name} [Aguardando Homologação Suporte]`,
-        serialNumber: input.serialNumber?.trim() || null,
-        status: 'DESLIGADO',
-        disabledAt: new Date(),
+        description: `${input.installationLocation} — ${input.name}`.slice(0, 200),
+        serialNumber: trimmedSerial,
+        status: 'LIGADO',
+        activationStatus: 'ATIVO',
+        enabledAt: now,
       },
     });
 
-    if (input.serviceId) {
-      const srv = await tx.product.findFirst({
-        where: { id: input.serviceId, deletedAt: null },
-        select: { id: true, code: true, name: true },
-      });
-      if (srv) {
-        await tx.contractItem.create({
-          data: {
-            organizationId: session.organizationId,
-            consumerAccountId: account.id,
-            productId: srv.id,
-            parentItemId: createdItem.id,
-            description: `Serviço ${srv.name} (vinculado a ${input.name} S/N: ${input.serialNumber?.trim() || 'N/A'})`,
-            status: 'DESLIGADO',
-            disabledAt: new Date(),
-          },
-        });
-      }
-    }
+    const linkedServices = await createNonKhromaLinkedServices(tx, {
+      organizationId: session.organizationId,
+      accountId: account.id,
+      parentAssetId: createdHost.id,
+      equipmentName: input.name,
+      serialNumber: trimmedSerial,
+      serviceIds: input.serviceIds,
+      now,
+    });
 
     await recordAudit(tx, session.userId, session.organizationId, {
-      action: 'REQUEST_NON_KHROMA_EQUIPMENT_APPROVAL',
+      action: 'CREATE_NON_KHROMA_EQUIPMENT',
       entityType: 'Product',
       entityId: product.id,
       after: {
@@ -94,12 +84,16 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
         name: product.name,
         manufacturer: input.manufacturer,
         consumerAccountId: account.id,
-        contractItemId: createdItem.id,
-        serialNumber: createdItem.serialNumber,
+        contractItemId: createdHost.id,
+        serialNumber: createdHost.serialNumber,
         installationLocation: input.installationLocation,
+        serviceIds: linkedServices.map((srv) => srv.id),
+        serviceCount: linkedServices.length,
+        technicalRequirementConfirmed: true,
+        technicalRequirement: NON_KHROMA_TECHNICAL_REQUIREMENT,
       },
     });
 
-    return { product, contractItem: createdItem };
+    return { product, contractItem: createdHost, serviceCount: linkedServices.length };
   });
 }

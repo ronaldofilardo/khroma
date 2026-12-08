@@ -9,6 +9,7 @@ import { LinkAssetModal } from './modals/LinkAssetModal';
 import { EditAssetModal } from './modals/EditAssetModal';
 import { ConfirmDeleteModal } from './modals/ConfirmDeleteModal';
 import { ReplaceEquipmentModal } from './modals/ReplaceEquipmentModal';
+import { AssetShipmentModals } from './modals/AssetShipmentModals';
 import { Button } from '@/design-system/primitives/button';
 import { useLinkAssetModal } from './hooks/useLinkAssetModal';
 import { useEditAssetModal } from './hooks/useEditAssetModal';
@@ -18,54 +19,40 @@ export interface AccountCardProps {
   readonly account: AccountDto;
   readonly products: readonly ProductOptionDto[];
   readonly canManage: boolean;
+  readonly showAccountName?: boolean;
+  readonly requestRouting?: { readonly destination: string; readonly targetName: string } | null;
 }
 
 export const AccountCard: FC<AccountCardProps> = ({
   account,
   products,
   canManage,
+  showAccountName = true,
+  requestRouting = null,
 }) => {
-  const [replacementAsset, setReplacementAsset] =
-    useState<AccountDto['items'][number] | null>(null);
+  const [replacementAsset, setReplacementAsset] = useState<AccountDto['items'][number] | null>(null);
+  const [assignAsset, setAssignAsset] = useState<AccountDto['items'][number] | null>(null);
+  const [requestAsset, setRequestAsset] = useState<AccountDto['items'][number] | null>(null);
   const linkModal = useLinkAssetModal();
   const editModal = useEditAssetModal();
   const deleteModal = useDeleteAssetModal();
 
-  const handleEdit = (asset: AccountDto['items'][number]) => {
-    editModal.open(asset);
-  };
-
-  const handleDelete = (asset: AccountDto['items'][number], childCount: number) => {
-    deleteModal.open(asset, childCount);
-  };
-
-  const handleToggle = () => {
-    // Toggle is handled by ToggleAssetButton directly
-  };
-
-  const handleLinkSuccess = () => {
-    linkModal.close();
-  };
-
-  const handleEditSuccess = () => {
-    editModal.close();
-  };
-
-  const handleDeleteSuccess = () => {
-    deleteModal.close();
-  };
-
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
-      <AccountCardHeader account={account} canManage={canManage} />
+      <AccountCardHeader
+        account={account}
+        canManage={canManage}
+        showAccountName={showAccountName}
+      />
 
       <AccountAssetsList
         items={account.items}
         canManage={canManage}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
+        onEdit={editModal.open}
+        onDelete={deleteModal.open}
         onReplace={setReplacementAsset}
-        onToggle={handleToggle}
+        onAssignSerial={setAssignAsset}
+        onRequestShipment={setRequestAsset}
       />
 
       {canManage && (
@@ -84,14 +71,14 @@ export const AccountCard: FC<AccountCardProps> = ({
             products={products}
             isOpen={linkModal.isOpen}
             onClose={linkModal.close}
-            onSuccess={handleLinkSuccess}
+            onSuccess={linkModal.close}
           />
 
           <EditAssetModal
             asset={editModal.asset}
             isOpen={editModal.isOpen}
             onClose={editModal.close}
-            onSuccess={handleEditSuccess}
+            onSuccess={editModal.close}
           />
 
           <ConfirmDeleteModal
@@ -99,7 +86,7 @@ export const AccountCard: FC<AccountCardProps> = ({
             childCount={deleteModal.childCount}
             isOpen={deleteModal.isOpen}
             onClose={deleteModal.close}
-            onSuccess={handleDeleteSuccess}
+            onSuccess={deleteModal.close}
           />
 
           <ReplaceEquipmentModal
@@ -108,6 +95,14 @@ export const AccountCard: FC<AccountCardProps> = ({
             asset={replacementAsset}
             isOpen={replacementAsset !== null}
             onClose={() => setReplacementAsset(null)}
+          />
+
+          <AssetShipmentModals
+            assignAsset={assignAsset}
+            requestAsset={requestAsset}
+            routing={requestRouting}
+            onCloseAssign={() => setAssignAsset(null)}
+            onCloseRequest={() => setRequestAsset(null)}
           />
         </div>
       )}

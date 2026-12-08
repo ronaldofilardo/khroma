@@ -6,7 +6,7 @@ import { AssetRow } from './AssetRow';
 
 type AssetHandlers = Pick<
   AccountAssetsListProps,
-  'canManage' | 'onEdit' | 'onDelete' | 'onReplace'
+  'canManage' | 'onEdit' | 'onDelete' | 'onReplace' | 'onAssignSerial' | 'onRequestShipment'
 >;
 
 /** Ativo pai com seus serviços filhos aninhados (indentações laterais). */
@@ -29,6 +29,8 @@ export function AssetWithServices({
         onEdit={handlers.onEdit}
         onDelete={handlers.onDelete}
         onReplace={handlers.onReplace}
+        onAssignSerial={handlers.onAssignSerial}
+        onRequestShipment={handlers.onRequestShipment}
       />
       {childServices.length > 0 && (
         <div className="ml-5 flex flex-col gap-1.5 border-l-2 border-indigo-500/30 pl-3 pt-0.5">
@@ -41,6 +43,8 @@ export function AssetWithServices({
               onEdit={handlers.onEdit}
               onDelete={handlers.onDelete}
               onReplace={handlers.onReplace}
+              onAssignSerial={handlers.onAssignSerial}
+              onRequestShipment={handlers.onRequestShipment}
             />
           ))}
         </div>

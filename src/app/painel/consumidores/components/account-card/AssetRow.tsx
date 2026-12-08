@@ -16,6 +16,8 @@ export const AssetRow: FC<AssetRowProps> = ({
   onEdit,
   onDelete,
   onReplace,
+  onAssignSerial,
+  onRequestShipment,
 }) => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -43,6 +45,8 @@ export const AssetRow: FC<AssetRowProps> = ({
               setIsDeleteOpen(true);
             }}
             onReplace={onReplace}
+            onAssignSerial={onAssignSerial}
+            onRequestShipment={onRequestShipment}
           />
         </div>
       </div>

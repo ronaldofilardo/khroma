@@ -8,6 +8,7 @@ import {
   confirmHardwareReceipt,
   returnHardwareToGestor,
 } from './equipment-custody-service';
+import { detectReceiptLinks } from '@/modules/contracts/server/receipt-link-read';
 
 
 function parseSerials(raw: FormDataEntryValue | null): string[] {
@@ -46,7 +47,12 @@ export async function confirmReceiptAction(
     const receiptResult = await confirmHardwareReceipt(session, serialNumbers, stage);
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    return { ok: true, message: `Recebimento de ${receiptResult.count} equipamento(s) confirmado.` };
+    const links = stage === 'INTEGRADOR' ? await detectReceiptLinks(session, serialNumbers) : [];
+    return {
+      ok: true,
+      message: `Recebimento de ${receiptResult.count} equipamento(s) confirmado.`,
+      ...(links.length > 0 ? { links } : {}),
+    };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro no recebimento.' };
   }

@@ -6,9 +6,8 @@ import { failureFormState, successFormState, type FormState } from '@/lib/form-s
 import { requestNonKhromaEquipment } from '@/modules/contracts/server/non-khroma-equipment-request-service';
 
 /**
- * Server Action de pedido de equipamento Não Khroma (Sprint D).
- * Envia ao SUPORTE para homologação e precificação; mesmo contrato de F6
- * com `FormState` amigável e `revalidatePath('/painel', 'layout')` (F10).
+ * Server Action de vínculo imediato de equipamento Não Khroma (sem comodato)
+ * com múltiplos serviços Khroma e confirmação técnica mínima.
  */
 
 export async function requestNonKhromaEquipmentAction(
@@ -17,6 +16,10 @@ export async function requestNonKhromaEquipmentAction(
 ): Promise<FormState> {
   try {
     const session = await authenticateRequest();
+    const serviceIds = formData
+      .getAll('serviceIds')
+      .map(String)
+      .filter((id) => id.length > 0);
 
     const result = await requestNonKhromaEquipment(session, {
       consumerAccountId: String(formData.get('consumerAccountId') ?? ''),
@@ -28,7 +31,8 @@ export async function requestNonKhromaEquipmentAction(
       serialNumber: formData.get('serialNumber')
         ? String(formData.get('serialNumber')).trim()
         : undefined,
-      serviceId: formData.get('serviceId') ? String(formData.get('serviceId')) : undefined,
+      serviceIds,
+      technicalRequirementConfirmed: formData.get('technicalRequirementConfirmed') === 'true',
       description: formData.get('description') ? String(formData.get('description')) : undefined,
       installationLocation: String(formData.get('installationLocation') ?? ''),
     });
@@ -36,7 +40,7 @@ export async function requestNonKhromaEquipmentAction(
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/consumidores');
     return successFormState(
-      `Equipamento "${result.product.name}" enviado com sucesso ao SUPORTE para homologação e precificação.`,
+      `Equipamento "${result.product.name}" e ${result.serviceCount} serviço(s) vinculados com sucesso. Ative as licenças quando desejar.`,
     );
   } catch (error) {
     return failureFormState(error, formData);

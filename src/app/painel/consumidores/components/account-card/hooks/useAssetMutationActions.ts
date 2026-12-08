@@ -7,18 +7,7 @@ import {
   deleteContractItemAction,
   updateContractItemAction,
 } from '@/app/painel/consumidores/contract-item-maintenance-actions';
-
-function toFormData(data: Record<string, unknown>): FormData {
-  const formData = new FormData();
-  Object.entries(data).forEach(([key, value]) => {
-    if (Array.isArray(value)) {
-      value.forEach((element) => formData.append(key, String(element)));
-    } else if (value !== undefined && value !== null) {
-      formData.set(key, String(value));
-    }
-  });
-  return formData;
-}
+import { buildFormData } from './form-data';
 
 export function useCreateContractItem() {
   const [state, formAction, pending] = useActionState(createContractItemAction, initialFormState);
@@ -32,7 +21,7 @@ export function useCreateContractItem() {
     readonly parentItemId?: string;
   }) => {
     startTransition(() => {
-      formAction(toFormData(data));
+      formAction(buildFormData(data));
     });
   };
 
@@ -56,7 +45,7 @@ export function useUpdateContractItem() {
     readonly serialNumber: string;
   }) => {
     startTransition(() => {
-      formAction(toFormData(data));
+      formAction(buildFormData(data));
     });
   };
 
@@ -76,7 +65,7 @@ export function useDeleteContractItem() {
 
   const submit = (itemId: string) => {
     startTransition(() => {
-      formAction(toFormData({ itemId }));
+      formAction(buildFormData({ itemId }));
     });
   };
 

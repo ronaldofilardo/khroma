@@ -10,6 +10,11 @@ describe('activation-charge-rules', () => {
     expect(isActivationCharge({ priorPaidChargesCount: 1 })).toBe(false);
   });
 
+  it('cobrança separada (equipamentos/serviços) é sempre de ativação', () => {
+    expect(isActivationCharge({ priorPaidChargesCount: 1, split: 'EQUIPAMENTO' })).toBe(true);
+    expect(isActivationCharge({ priorPaidChargesCount: 2, split: 'SERVICO' })).toBe(true);
+  });
+
   it('isOpenCharge reconhece EMITIDA e VENCIDA', () => {
     expect(isOpenCharge('EMITIDA')).toBe(true);
     expect(isOpenCharge('VENCIDA')).toBe(true);

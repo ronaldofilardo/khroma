@@ -2,9 +2,9 @@
 
 import { useEffect, type FC } from 'react';
 import { LinkAssetModalProps } from '@/app/painel/consumidores/types/account-card-props';
-import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { ModalBase } from './ModalBase';
 import { LinkAssetModalBody } from './link-asset-modal-body';
+import { deriveLinkModalData } from './link-asset-modal-derived';
 import { useLinkAssetModal } from '../hooks/useLinkAssetModal';
 import { useAssetActions } from '../hooks/useAssetActions';
 
@@ -21,42 +21,28 @@ const LinkAssetModalContent: FC<LinkAssetModalProps> = ({
   onSuccess,
 }) => {
   const linkModal = useLinkAssetModal();
-  const { createContractItem, requestNonKhromaEquipment } = useAssetActions();
+  const actions = useAssetActions();
+  const { generalServices, crmLicensePrice, parentEquipments, hasEligibleUse } =
+    deriveLinkModalData(account, products);
+
+  const anyActionSucceeded =
+    actions.createContractItem.state.ok ||
+    actions.requestNonKhromaEquipment.state.ok ||
+    actions.addAccountServices.state.ok;
 
   useEffect(() => {
-    if (createContractItem.state.ok || requestNonKhromaEquipment.state.ok) {
+    if (anyActionSucceeded) {
       linkModal.close();
       onClose();
     }
-  }, [
-    createContractItem.state.ok,
-    requestNonKhromaEquipment.state.ok,
-    linkModal.close,
-    onClose,
-  ]);
+  }, [anyActionSucceeded, linkModal.close, onClose]);
 
-  const generalServices = products.filter(
-    (product) => !product.isHardware && product.code !== 'KMS-0101',
-  );
-  const crmLicensePrice =
-    products.find((product) => product.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
-  const parentEquipments = account.items.filter(
-    (asset) =>
-      asset.parentItemId === null &&
-      asset.isHardware &&
-      asset.replacedByItemId === null,
-  );
-  const activeParentIds = new Set(parentEquipments
-    .filter((asset) => asset.status === 'LIGADO' && asset.productActive)
-    .map((asset) => asset.id));
-  const hasEligibleUse = account.items.some((asset) =>
-    asset.productCode !== 'KMS-0101' &&
-    asset.status === 'LIGADO' &&
-    asset.productActive &&
-    (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)));
-  const handleClose = () => closeModal(linkModal.close, onClose);
+  const handleClose = () => {
+    linkModal.close();
+    onClose();
+  };
   const handleSuccess = () => {
-    closeModal(linkModal.close, onClose);
+    handleClose();
     onSuccess?.();
   };
 
@@ -65,7 +51,7 @@ const LinkAssetModalContent: FC<LinkAssetModalProps> = ({
       isOpen={isOpen}
       onClose={handleClose}
       title={`Equipamentos & Serviços — ${account.name}`}
-      description="Configure os itens e confira o valor estimado da 1ª licença. A liberação da ativação acontece após a confirmação do pagamento. Equipamentos de terceiros só entram na cobrança após homologação."
+      description="Configure equipamentos e serviços da conta. A ativação da licença ocorre na lista da conta."
       size="5xl"
     >
       <LinkAssetModalBody
@@ -76,16 +62,10 @@ const LinkAssetModalContent: FC<LinkAssetModalProps> = ({
         hasEligibleUse={hasEligibleUse}
         crmLicensePrice={crmLicensePrice}
         linkModal={linkModal}
-        createContractItem={createContractItem}
-        requestNonKhromaEquipment={requestNonKhromaEquipment}
+        actions={actions}
         onClose={handleClose}
         onSuccess={handleSuccess}
       />
     </ModalBase>
   );
 };
-
-function closeModal(close: () => void, onClose: () => void): void {
-  close();
-  onClose();
-}

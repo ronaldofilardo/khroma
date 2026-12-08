@@ -5,6 +5,7 @@ import {
   getMonthlyBillingTotal,
 } from '@/modules/contracts/domain/contracts-rules';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
 import type { BaseAccountDto } from '@/app/painel/consumidores/dto';
 import type { RawAccount } from '@/app/painel/consumidores/raw-panel-types';
 import { toAssetDto } from './asset-serialization';
@@ -30,6 +31,7 @@ export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
     (asset) =>
       asset.status === 'LIGADO' &&
       asset.productActive &&
+      !isNonBillableThirdPartyHardware(asset) &&
       asset.productCode !== CRM_APP_SERVICE_CODE &&
       (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
   );
@@ -50,6 +52,7 @@ export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
       (asset) =>
         asset.status === 'LIGADO' &&
         asset.productActive &&
+        !isNonBillableThirdPartyHardware(asset) &&
         (asset.productCode !== CRM_APP_SERVICE_CODE || hasEligibleUse) &&
         (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
     )

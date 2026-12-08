@@ -33,15 +33,13 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
   onCancel,
   disabled = false,
 }) => {
-  const [selectedServiceId, setSelectedServiceId] = useState('');
-  const selectedService = generalServices.find((service) => service.id === selectedServiceId);
-  const servicePrice = selectedService?.currentPrice ?? null;
-  const hasPricedService = servicePrice !== null;
-  const crmAmount = !hasPricedService
-    ? 0
-    : hasEligibleUse
-      ? 0
-      : crmLicensePrice;
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
+  const [technicalConfirmed, setTechnicalConfirmed] = useState(false);
+  const selectedServices = generalServices.filter((service) =>
+    selectedServiceIds.includes(service.id),
+  );
+  const hasPricedService = selectedServices.some((service) => service.currentPrice !== null);
+  const crmAmount = !hasPricedService || hasEligibleUse ? 0 : crmLicensePrice;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -53,7 +51,8 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
       suggestedCode: formData.get('suggestedCode') as string,
       serialNumber: formData.get('serialNumber') as string,
       installationLocation: formData.get('installationLocation') as string,
-      serviceId: formData.get('serviceId') as string,
+      serviceIds: selectedServiceIds,
+      technicalRequirementConfirmed: technicalConfirmed,
       description: formData.get('description') as string,
     });
   };
@@ -63,8 +62,8 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
       <input type="hidden" name="consumerAccountId" value={accountId} />
 
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-        <strong className="font-bold">⚠️ Equipamento de Terceiros:</strong> Não possui comodato
-        Khroma. Contrata uma licença de serviço disponibilizada pelo <strong>SUPORTE Khroma</strong>.
+        <strong className="font-bold">Equipamento de Terceiros (Sem Comodato):</strong> O cliente já
+        possui o equipamento e contrata os serviços Khroma desejados, sem necessidade de aprovação.
       </div>
 
       <NonKhromaEquipmentFields
@@ -74,16 +73,15 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
       />
 
       <NonKhromaServiceSelector
-        accountId={accountId}
         services={generalServices}
-        selectedId={selectedServiceId}
+        selectedIds={selectedServiceIds}
         disabled={disabled}
-        error={state.fieldErrors?.['serviceId']?.[0]}
-        onChange={setSelectedServiceId}
+        error={state.fieldErrors?.['serviceIds']?.[0]}
+        onChange={setSelectedServiceIds}
       />
 
       <NonKhromaPriceSummary
-        selectedService={selectedService}
+        selectedServices={selectedServices}
         crmAmount={crmAmount}
         hasEligibleUse={hasEligibleUse}
         hasPricedService={hasPricedService}
@@ -93,6 +91,9 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
         accountId={accountId}
         disabled={disabled}
         pending={pending}
+        technicalConfirmed={technicalConfirmed}
+        onTechnicalConfirmedChange={setTechnicalConfirmed}
+        technicalError={state.fieldErrors?.['technicalRequirementConfirmed']?.[0]}
         state={state}
         onCancel={onCancel}
       />

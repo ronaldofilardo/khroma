@@ -25,7 +25,7 @@ export interface ServiceCheckboxItem {
 }
 
 export interface LinkAssetModalState {
-  readonly activeTab: 'kit' | 'catalog' | 'non-khroma';
+  readonly activeTab: 'kit' | 'catalog' | 'services' | 'non-khroma';
   readonly selectedProductId: string;
   readonly serialNumberInput: string;
   readonly descriptionInput: string;
@@ -48,7 +48,8 @@ export interface NonKhromaFormData {
   readonly suggestedCode: string;
   readonly serialNumber: string;
   readonly installationLocation: string;
-  readonly serviceId: string;
+  readonly serviceIds: readonly string[];
+  readonly technicalRequirementConfirmed: boolean;
   readonly description: string;
 }
 

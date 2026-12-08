@@ -56,4 +56,19 @@ describe('filterEligibleLicenseItems', () => {
 
     expect(filterEligibleLicenseItems([sharedService, offHardware])).toEqual([]);
   });
+
+  it('excludes non-billable third-party hardware and does not trigger CRM license alone', () => {
+    const nonKhromaHost = {
+      id: 'non-khroma-host',
+      status: 'LIGADO' as const,
+      product: { code: 'EXT-LV023', active: true, isHardware: true, hasComodato: false },
+    };
+    const crmLicense = {
+      id: 'crm',
+      status: 'LIGADO' as const,
+      product: { code: CRM_APP_SERVICE_CODE, active: true, isHardware: false },
+    };
+
+    expect(filterEligibleLicenseItems([nonKhromaHost, crmLicense])).toEqual([]);
+  });
 });

@@ -1,45 +1,57 @@
 'use client';
 
+import { useActionState, useEffect } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { Modal } from '@/design-system/primitives/modal';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
-import type { FormState } from '@/lib/form-state';
+import { setAssetStatusAction } from '@/app/painel/consumidores/contract-item-link-actions';
+import { initialFormState } from '@/lib/form-state';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
+import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
 import { AssetSummaryCard, ConsequenceNotice } from './asset-summary-card';
+import {
+  isConfirmSubmitDisabled,
+  isEnablingTarget,
+  resolveConfirmButtonLabel,
+} from './toggle-asset-modal-state';
 
 /** Modal de confirmação com envio do formulário de status do ativo. */
 export function ToggleAssetConfirmDialog({
   asset,
-  enabling,
-  state,
-  pending,
-  formAction,
+  targetStatus,
   onClose,
 }: {
   readonly asset: AssetDto;
-  readonly enabling: boolean;
-  readonly state: FormState;
-  readonly pending: boolean;
-  readonly formAction: (formData: FormData) => void;
+  readonly targetStatus: AssetStatus;
   readonly onClose: () => void;
 }) {
+  const [state, formAction, pending] = useActionState(setAssetStatusAction, initialFormState);
+  const enabling = isEnablingTarget(targetStatus);
+  const submitDisabled = isConfirmSubmitDisabled(pending, state.ok);
+
+  useEffect(() => {
+    if (!state.ok) return;
+    const timer = setTimeout(onClose, 1200);
+    return () => clearTimeout(timer);
+  }, [state.ok, onClose]);
+
   return (
     <Modal
       isOpen
       onClose={() => !pending && onClose()}
       title={
-        enabling ? 'Solicitar Boleto da 1ª Licença' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
+        enabling ? 'Ativar Licença' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
       }
       description={
         enabling
-          ? `Confirmação da solicitação para "${asset.description}".`
+          ? `Confirmação da ativação de "${asset.description}". O 1º boleto é gerado depois, no card da conta.`
           : `Atenção: o cancelamento do serviço tem efeito imediato.`
       }
       size="md"
     >
       <form action={formAction} className="flex flex-col gap-4">
         <input type="hidden" name="itemId" value={asset.id} />
-        <input type="hidden" name="status" value={enabling ? 'LIGADO' : 'DESLIGADO'} />
+        <input type="hidden" name="status" value={targetStatus} />
 
         <AssetSummaryCard asset={asset} />
         <ConsequenceNotice asset={asset} enabling={enabling} />
@@ -52,18 +64,14 @@ export function ToggleAssetConfirmDialog({
           </Button>
           <Button
             type="submit"
-            disabled={pending}
+            disabled={submitDisabled}
             className={
               enabling
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-medium'
                 : 'bg-rose-600 hover:bg-rose-700 text-white font-medium'
             }
           >
-            {pending
-              ? 'Processando…'
-              : enabling
-                ? 'Confirmar Solicitação'
-                : 'Confirmar Cancelamento Imediato'}
+            {resolveConfirmButtonLabel(targetStatus, pending, state.ok)}
           </Button>
         </div>
       </form>

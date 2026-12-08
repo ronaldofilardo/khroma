@@ -22,10 +22,14 @@ export type ActivationChargeView = {
   readonly integratorReportedPaidAt: Date | null;
   readonly confirmedBy: string | null;
   readonly priorPaidChargesCount: number;
+  readonly split?: string;
 };
 
 function isActivation(input: ActivationChargeView): boolean {
-  return isActivationCharge({ priorPaidChargesCount: input.priorPaidChargesCount });
+  return isActivationCharge({
+    priorPaidChargesCount: input.priorPaidChargesCount,
+    split: input.split,
+  });
 }
 
 /**

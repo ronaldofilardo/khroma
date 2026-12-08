@@ -38,8 +38,9 @@ export function toChargeItemDto(input: {
     integratorReportedPaidAt: charge.integratorReportedPaidAt,
     confirmedBy: charge.confirmedBy,
     priorPaidChargesCount,
+    split: charge.split,
   };
-  const isActivation = isActivationCharge({ priorPaidChargesCount });
+  const isActivation = isActivationCharge({ priorPaidChargesCount, split: charge.split });
 
   return {
     id: charge.id,
@@ -49,6 +50,7 @@ export function toChargeItemDto(input: {
     channel: charge.channel,
     status: charge.status,
     type: resolveChargeKind(sequence),
+    split: charge.split,
     paidAt: charge.paidAt,
     confirmedBy: charge.confirmedBy,
     confirmationReason: isSuporte ? charge.confirmationReason : null,

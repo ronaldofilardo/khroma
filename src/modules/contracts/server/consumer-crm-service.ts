@@ -37,6 +37,7 @@ export async function reconcileConsumerAccountCrmService(
             active: true,
             deletedAt: null,
             code: { not: CRM_APP_SERVICE_CODE },
+            NOT: { isHardware: true, hasComodato: false },
           },
         },
         OR: [

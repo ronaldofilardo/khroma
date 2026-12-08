@@ -36,6 +36,7 @@ export async function reportActivationPayment(session: Session, rawInput: unknow
         boletoSentAt: true,
         integratorReportedPaidAt: true,
         confirmedBy: true,
+        split: true,
       },
     });
     if (charge === null) throw new NotFoundError('Cobrança não encontrada.');

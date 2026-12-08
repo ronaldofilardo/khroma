@@ -19,24 +19,35 @@ describe('Validação de Schemas com Número de Série (S/N)', () => {
     });
   });
 
-  it('aceita serialNumber opcional em requestNonKhromaEquipmentInputSchema', async () => {
+  it('aceita múltiplos serviceIds e exige confirmação técnica em requestNonKhromaEquipmentInputSchema', async () => {
     const { requestNonKhromaEquipmentInputSchema } = await import('@/modules/contracts/non-khroma-equipment-schemas');
     const valid = requestNonKhromaEquipmentInputSchema.safeParse({
       consumerAccountId: validUuid1,
-      name: 'Leitor Facial Intelbras',
-      manufacturer: 'Intelbras',
-      serialNumber: 'SN-INTELBRAS-888',
-      serviceId: validUuid2,
+      name: 'LuxVision LV023',
+      manufacturer: 'LuxVision',
+      serialNumber: 'SN-LV023-888',
+      serviceIds: [validUuid1, validUuid2],
+      technicalRequirementConfirmed: true,
+      installationLocation: 'Portaria Social',
+    });
+    const missingConfirm = requestNonKhromaEquipmentInputSchema.safeParse({
+      consumerAccountId: validUuid1,
+      name: 'LuxVision LV023',
+      manufacturer: 'LuxVision',
+      serviceIds: [validUuid2],
+      technicalRequirementConfirmed: false,
       installationLocation: 'Portaria Social',
     });
 
     expect(valid).toMatchObject({
       success: true,
       data: {
-        serialNumber: 'SN-INTELBRAS-888',
-        serviceId: validUuid2,
+        serialNumber: 'SN-LV023-888',
+        serviceIds: [validUuid1, validUuid2],
+        technicalRequirementConfirmed: true,
       },
     });
+    expect(missingConfirm.success).toBe(false);
   });
 
   it('aceita múltiplos serviceIds associados ao hardware em createContractItemInputSchema', async () => {

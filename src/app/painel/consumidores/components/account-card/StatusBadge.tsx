@@ -6,6 +6,7 @@ import type { ActivationStatus } from '@prisma/client';
 interface StatusBadgeProps {
   readonly status: string;
   readonly activationStatus?: ActivationStatus;
+  readonly isThirdPartyHost?: boolean;
 }
 
 const PENDING_HINT =
@@ -15,7 +16,14 @@ const PENDING_HINT =
  * Estado real do item: `status` diz se é faturado; `activationStatus` diz se a
  * licença foi liberada — sem isso o item parecia ativo logo ao ser vinculado.
  */
-export const StatusBadge: FC<StatusBadgeProps> = ({ status, activationStatus }) => {
+export const StatusBadge: FC<StatusBadgeProps> = ({ status, activationStatus, isThirdPartyHost = false }) => {
+  if (isThirdPartyHost && status === 'LIGADO') {
+    return (
+      <span className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-xs font-medium text-indigo-300">
+        EQUIPAMENTO PRÓPRIO
+      </span>
+    );
+  }
   if (status !== 'LIGADO') {
     return (
       <span className="rounded bg-zinc-500/15 border border-zinc-500/30 px-1.5 py-0.5 text-xs font-medium text-zinc-400">

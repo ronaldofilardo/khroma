@@ -9,6 +9,7 @@ import {
   useDueDay,
   useRequestNonKhromaEquipment,
 } from './useAssetSecondaryActions';
+import { useAddAccountServices } from './useAddAccountServices';
 
 export {
   useCreateContractItem,
@@ -16,6 +17,7 @@ export {
   useDeleteContractItem,
   useDueDay,
   useRequestNonKhromaEquipment,
+  useAddAccountServices,
 };
 
 export function useAssetActions() {
@@ -23,6 +25,7 @@ export function useAssetActions() {
   const updateContractItem = useUpdateContractItem();
   const deleteContractItem = useDeleteContractItem();
   const requestNonKhromaEquipment = useRequestNonKhromaEquipment();
+  const addAccountServices = useAddAccountServices();
   const dueDay = useDueDay();
 
   return {
@@ -30,6 +33,7 @@ export function useAssetActions() {
     updateContractItem,
     deleteContractItem,
     requestNonKhromaEquipment,
+    addAccountServices,
     dueDay,
   };
 }

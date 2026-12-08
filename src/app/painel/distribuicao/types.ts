@@ -1,8 +1,10 @@
 import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
+import type { DetectedReceiptLink } from '@/modules/contracts/domain/receipt-link';
 
 export type CustodyActionState = {
   readonly ok: boolean;
   readonly message: string;
+  readonly links?: readonly DetectedReceiptLink[];
 };
 
 export const initialCustodyActionState: CustodyActionState = {

@@ -64,7 +64,7 @@ export async function assertParentItemValid(
       id: true,
       productId: true,
       status: true,
-      product: { select: { isHardware: true, active: true } },
+      product: { select: { isHardware: true, hasComodato: true, active: true } },
     },
   });
   if (parent === null) {
@@ -72,15 +72,20 @@ export async function assertParentItemValid(
   }
 
   if (parent.product?.isHardware) {
-    const link = await tx.productServiceLink.findFirst({
-      where: { hardwareId: parent.productId, serviceId: product.id },
-      select: { id: true },
-    });
-    if (link === null) {
-      throw new ValidationError(
-        `O serviço "${product.name}" não está homologado no cardápio do equipamento pai selecionado.`,
-        { productId: ['Serviço não homologado no cardápio do equipamento pai.'] },
-      );
+    const usesCatalogMenu =
+      parent.product.hasComodato === true ||
+      (await tx.productServiceLink.count({ where: { hardwareId: parent.productId } })) > 0;
+    if (usesCatalogMenu) {
+      const link = await tx.productServiceLink.findFirst({
+        where: { hardwareId: parent.productId, serviceId: product.id },
+        select: { id: true },
+      });
+      if (link === null) {
+        throw new ValidationError(
+          `O serviço "${product.name}" não está homologado no cardápio do equipamento pai selecionado.`,
+          { productId: ['Serviço não homologado no cardápio do equipamento pai.'] },
+        );
+      }
     }
   }
 

@@ -4,23 +4,14 @@ import { startTransition, useActionState } from 'react';
 import { initialFormState } from '@/lib/form-state';
 import { updateDueDayAction } from '@/app/painel/consumidores/consumer-account-actions';
 import { requestNonKhromaEquipmentAction } from '@/app/painel/consumidores/non-khroma-equipment-actions';
-
-function toFormData(data: Record<string, unknown>): FormData {
-  const formData = new FormData();
-  Object.entries(data).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      formData.set(key, String(value));
-    }
-  });
-  return formData;
-}
+import { buildFormData } from './form-data';
 
 export function useDueDay() {
   const [state, formAction, pending] = useActionState(updateDueDayAction, initialFormState);
 
   const submit = (accountId: string, dueDay: string) => {
     startTransition(() => {
-      formAction(toFormData({ consumerAccountId: accountId, dueDay }));
+      formAction(buildFormData({ consumerAccountId: accountId, dueDay }));
     });
   };
 
@@ -45,11 +36,12 @@ export function useRequestNonKhromaEquipment() {
     readonly suggestedCode: string;
     readonly serialNumber: string;
     readonly installationLocation: string;
-    readonly serviceId: string;
+    readonly serviceIds: readonly string[];
+    readonly technicalRequirementConfirmed: boolean;
     readonly description: string;
   }) => {
     startTransition(() => {
-      formAction(toFormData(data));
+      formAction(buildFormData(data));
     });
   };
 

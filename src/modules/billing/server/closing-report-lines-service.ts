@@ -37,7 +37,7 @@ export async function buildLicenseLines(
             },
           ],
         },
-        include: { product: { select: { code: true, active: true, isHardware: true, licensePrices: true } } },
+        include: { product: { select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true } } },
       },
     },
   });

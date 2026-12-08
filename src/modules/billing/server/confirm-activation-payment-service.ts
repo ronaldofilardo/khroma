@@ -2,7 +2,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError, ConflictError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
-import { releaseBlocks } from '@/modules/billing/server/access-block-service';
+import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
 import { activateServicesForCharge } from '@/modules/billing/server/service-activation-service';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { canConfirmPayment } from '@/modules/billing/domain/activation-workflow-rules';
@@ -36,6 +36,7 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
         boletoSentAt: true,
         integratorReportedPaidAt: true,
         confirmedBy: true,
+        split: true,
       },
     });
     if (charge === null) {
@@ -73,9 +74,10 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
       session.userId,
     );
 
-    const released = await releaseBlocks(tx, charge.organizationId, {
-      scope: 'CONTA',
+    const released = await releaseAccountBlockWhenFullyPaid(tx, {
+      organizationId: charge.organizationId,
       consumerAccountId: charge.consumerAccountId,
+      excludeChargeId: charge.id,
       reason: `Confirmação manual de ativação pelo SUPORTE: ${parsed.data.reason}`,
     });
 

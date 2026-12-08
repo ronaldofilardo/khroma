@@ -9,6 +9,7 @@ export const ServiceCheckboxList: FC<ServiceCheckboxListProps> = ({
   selectedIds,
   onChange,
   showPrice = true,
+  disabled = false,
 }) => {
   if (services.length === 0) {
     return (
@@ -31,6 +32,7 @@ export const ServiceCheckboxList: FC<ServiceCheckboxListProps> = ({
               name="serviceIds"
               value={srv.id}
               checked={selectedIds.includes(srv.id)}
+              disabled={disabled}
               onChange={(changeEvent) => {
                 if (changeEvent.target.checked) {
                   onChange([...selectedIds, srv.id]);

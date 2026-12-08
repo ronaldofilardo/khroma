@@ -19,6 +19,7 @@ type FaturableItem = {
     readonly code: string;
     readonly active: boolean;
     readonly isHardware?: boolean;
+    readonly hasComodato?: boolean;
     readonly licensePrices: readonly {
       readonly validFrom: Date;
       readonly validTo: Date | null;
@@ -63,7 +64,7 @@ export async function loadFaturableAccount(
             },
           ],
         },
-        include: { product: { select: { code: true, active: true, isHardware: true, licensePrices: true } } },
+        include: { product: { select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true } } },
       },
     },
   });

@@ -9,11 +9,11 @@ import { getEnableValidationError } from '@/modules/contracts/domain/contracts-r
 import {
   assertCanTransitionActivation,
 } from '@/modules/billing/domain/activation-status-rules';
-import { requestActivationCharge } from '@/modules/billing/server/activation-charge-request-service';
 import {
   CRM_APP_SERVICE_CODE,
   reconcileConsumerAccountCrmService,
 } from './consumer-crm-service';
+import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
 import { setAssetStatusInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
@@ -38,12 +38,15 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     const asset = await tx.contractItem.findFirst({
       where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
       include: {
-        product: { select: { id: true, code: true, name: true, isHardware: true, active: true, licensePrices: true } },
+        product: { select: { id: true, code: true, name: true, isHardware: true, hasComodato: true, active: true, licensePrices: true } },
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
     if (asset.product.code === CRM_APP_SERVICE_CODE) {
       throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
+    }
+    if (isNonBillableThirdPartyHardware(asset.product)) {
+      throw new ValidationError('Equipamento próprio (Não Khroma) não possui licença faturável para ligar ou desligar.');
     }
     if (asset.replacedByItemId !== null) {
       throw new ConflictError('Um equipamento já substituído não pode ser reativado.');
@@ -81,11 +84,6 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     });
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
 
-    const solicitation =
-      input.status === 'LIGADO'
-        ? await requestActivationCharge(tx, session, asset.consumerAccountId, now)
-        : null;
-
     await recordAudit(tx, session.userId, session.organizationId, {
       action: input.status === 'LIGADO' ? 'ENABLE_CONTRACT_ASSET' : 'DISABLE_CONTRACT_ASSET',
       entityType: 'ContractItem',
@@ -96,10 +94,9 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
         activationStatus: updated.activationStatus,
         productCode: asset.product.code,
         at: now,
-        activationChargeId: solicitation?.id ?? null,
       },
     });
 
-    return { ...updated, activationChargeId: solicitation?.id ?? null };
+    return { ...updated, activationChargeId: null };
   });
 }

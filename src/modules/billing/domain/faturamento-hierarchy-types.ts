@@ -16,6 +16,7 @@ export type HierarchyCharge = {
   readonly totalAmount: { toString(): string };
   readonly channel: ChargeChannel;
   readonly status: ChargeStatus;
+  readonly split: string;
   readonly paidAt: Date | null;
   readonly confirmedBy: ActivationConfirmedBy | null;
   readonly confirmationReason: string | null;
@@ -34,6 +35,7 @@ export type ConsumerChargeItemDto = {
   readonly channel: ChargeChannel;
   readonly status: ChargeStatus;
   readonly type: ChargeKindType;
+  readonly split: string;
   readonly paidAt: Date | null;
   readonly confirmedBy: string | null;
   readonly confirmationReason: string | null;

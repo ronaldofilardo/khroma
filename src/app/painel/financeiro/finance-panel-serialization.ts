@@ -35,13 +35,14 @@ function countOtherPaidCharges(charge: RawCharge, totals: Map<string, number>): 
 
 function toChargeDto(charge: RawCharge, totals: Map<string, number>): ChargeDto {
   const priorPaidChargesCount = countOtherPaidCharges(charge, totals);
-  const isActivation = isActivationCharge({ priorPaidChargesCount });
+  const isActivation = isActivationCharge({ priorPaidChargesCount, split: charge.split });
   const view = {
     status: charge.status,
     boletoSentAt: charge.boletoSentAt,
     integratorReportedPaidAt: charge.integratorReportedPaidAt,
     confirmedBy: charge.confirmedBy,
     priorPaidChargesCount,
+    split: charge.split,
   };
 
   return {

@@ -22,6 +22,7 @@ export type RawCharge = {
   readonly totalAmount: DecimalLike;
   readonly channel: string;
   readonly status: string;
+  readonly split: string;
   readonly asaasChargeId: string | null;
   readonly paidAt: Date | null;
   readonly confirmedBy: string | null;

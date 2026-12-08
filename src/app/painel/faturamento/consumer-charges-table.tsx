@@ -32,6 +32,7 @@ export function ConsumerChargesTable({
             <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
               <th className="py-1">Período</th>
               <th className="py-1">Tipo</th>
+              <th className="py-1">Divisão</th>
               <th className="py-1">Valor</th>
               <th className="py-1">Vencimento</th>
               <th className="py-1">Status</th>
@@ -44,6 +45,7 @@ export function ConsumerChargesTable({
               <tr key={charge.id}>
                 <td className="py-2 font-mono">{charge.period}</td>
                 <td className="py-2 font-semibold text-[var(--status-info-text)]">{charge.type}</td>
+                <td className="py-2">{charge.split === 'EQUIPAMENTO' ? 'Equipamentos' : charge.split === 'SERVICO' ? 'Serviços' : 'Único'}</td>
                 <td className="py-2">{formatMoney(charge.totalAmount)}</td>
                 <td className="py-2">{new Date(charge.dueDate).toLocaleDateString('pt-BR')}</td>
                 <td className="py-2">

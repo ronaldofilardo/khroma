@@ -27,6 +27,7 @@ export type RawAsset = {
     readonly name: string;
     readonly active: boolean;
     readonly isHardware?: boolean;
+    readonly hasComodato?: boolean;
     readonly licensePrices?: readonly RawPrice[];
   };
   readonly equipmentKit: { readonly id: string; readonly name: string } | null;
@@ -38,6 +39,7 @@ export type RawAccount = {
   readonly name: string;
   readonly kind: string;
   readonly dueDay: number;
+  readonly activationSplit: boolean;
   readonly items: readonly RawAsset[];
 };
 
@@ -64,6 +66,18 @@ export type RawPanel = {
   readonly accounts: readonly RawAccount[];
   readonly products: readonly RawProduct[];
   readonly charges: readonly RawCharge[];
+  readonly openRequests?: readonly RawOpenRequest[];
+};
+
+/** Pedido de remessa em aberto, usado para sinalizar o ativo que o originou. */
+export type RawOpenRequest = {
+  readonly id: string;
+  readonly contractItemId: string | null;
+  readonly consumerAccountId: string | null;
+  readonly productId: string;
+  readonly quantity: number;
+  readonly status: string;
+  readonly createdAt: Date;
 };
 
 /** Cobrança da conta usada para calcular a etapa da 1ª licença no painel. */
@@ -71,6 +85,7 @@ export type RawCharge = {
   readonly id: string;
   readonly consumerAccountId: string;
   readonly status: string;
+  readonly split: string;
   readonly confirmedBy: string | null;
   readonly boletoSentAt: Date | null;
   readonly integratorReportedPaidAt: Date | null;
