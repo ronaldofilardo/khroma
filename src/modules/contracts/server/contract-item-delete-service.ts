@@ -9,11 +9,9 @@ import {
 } from './consumer-crm-service';
 import { deleteContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
+import { releaseInventoryToConsigned } from './contract-inventory-sync';
 
-/**
- * Remove/desvincula definitivamente um equipamento ou serviço de um consumidor.
- * Se o item possuir serviços acoplados (childServices), remove-os em cascata.
- */
+/** Desvincula logicamente (soft delete) um ativo e devolve S/N ao estoque consignado. */
 export async function deleteContractItem(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
   assertIntegratorScope(session);
@@ -26,11 +24,12 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
     const asset = await tx.contractItem.findFirst({
-      where: { id: input.itemId, organizationId: session.organizationId },
+      where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
       include: {
         product: { select: { id: true, code: true, name: true } },
         consumerAccount: { select: { id: true, name: true } },
         childServices: {
+          where: { deletedAt: null },
           select: { id: true, description: true, productId: true },
         },
         replacedFromItem: { select: { id: true } },
@@ -44,34 +43,28 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
       throw new ConflictError('O equipamento possui histórico de substituição e não pode ser removido.');
     }
 
-    // Remove serviços filhos acoplados primeiro se houver
+    const now = new Date();
     if (asset.childServices.length > 0) {
-      await tx.contractItem.deleteMany({
-        where: { parentItemId: asset.id },
+      await tx.contractItem.updateMany({
+        where: { parentItemId: asset.id, deletedAt: null },
+        data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now, deletedAt: now, updatedBy: session.userId },
       });
     }
 
-    // Remove o ativo principal
-    await tx.contractItem.delete({
+    await tx.contractItem.update({
       where: { id: asset.id },
+      data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now, deletedAt: now, updatedBy: session.userId },
     });
 
-    // Se o ativo excluído era um equipamento com número de série, devolve para o estoque consignado do integrador
-    if (asset.serialNumber && tx.equipmentInventory) {
-      await tx.equipmentInventory.updateMany({
-        where: {
-          serialNumber: asset.serialNumber,
-          assignedOrgId: session.organizationId,
-        },
-        data: {
-          status: 'CONSIGNADO_INTEGRADOR',
-          currentConsumerAccountId: null,
-          installedAt: null,
-        },
+    if (asset.serialNumber) {
+      await releaseInventoryToConsigned(tx, {
+        serialNumber: asset.serialNumber,
+        organizationId: session.organizationId,
+        consumerAccountId: asset.consumerAccountId,
       });
     }
 
-    await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId);
+    await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'DELETE_CONTRACT_ASSET',
@@ -87,9 +80,7 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
         status: asset.status,
         childServicesCount: asset.childServices.length,
       },
-      after: {
-        deleted: true,
-      },
+      after: { deleted: true, deletedAt: now },
     });
 
     return { id: asset.id, removedChildCount: asset.childServices.length };

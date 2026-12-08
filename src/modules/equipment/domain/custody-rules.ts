@@ -39,7 +39,7 @@ export function validateReceiptTransition(
 export function validateReturnTransition(
   currentStatus: string,
 ): { readonly valid: boolean; readonly nextStatus: string; readonly error?: string } {
-  const allowed = ['INSTALADO', 'CONSIGNADO_INTEGRADOR', 'ESTOQUE_INTEGRADOR'];
+  const allowed = ['INSTALADO', 'CONSIGNADO_INTEGRADOR'];
   if (!allowed.includes(currentStatus)) {
     return { valid: false, nextStatus: currentStatus, error: 'Apenas equipamentos instalados ou com integrador podem ser devolvidos.' };
   }

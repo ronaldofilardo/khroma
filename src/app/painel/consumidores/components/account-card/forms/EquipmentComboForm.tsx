@@ -80,6 +80,7 @@ export const EquipmentComboForm: FC<EquipmentComboFormProps> = ({
 
       <ComboServicesSelector
         products={products}
+        members={members}
         selectedIds={serviceIds}
         disabled={pending}
         onChange={setServiceIds}

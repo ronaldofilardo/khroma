@@ -30,8 +30,14 @@ describe('equipment combo replacement', () => {
     expect(result.id).toBe('replacement-item');
     expect(mocks.tx.contractItem.update).toHaveBeenCalledWith({
       where: { id: oldItemId },
-      data: { status: 'DESLIGADO', disabledAt: expect.any(Date) },
+      data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: expect.any(Date) },
     });
+    expect(mocks.tx.equipmentInventory.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ serialNumber: 'OLD-SN', currentConsumerAccountId: accountId }),
+        data: expect.objectContaining({ status: 'RMA_DEFEITO', replacedBySerial: 'NEW-SN' }),
+      }),
+    );
     expect(mocks.tx.contractItem.update).toHaveBeenCalledWith({
       where: { id: oldItemId },
       data: { replacedByItemId: 'replacement-item' },

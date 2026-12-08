@@ -22,6 +22,7 @@ export async function buildLicenseLines(
       items: {
         where: {
           status: 'LIGADO',
+          deletedAt: null,
           product: { is: { active: true, deletedAt: null } },
           OR: [
             { parentItemId: null },
@@ -36,7 +37,7 @@ export async function buildLicenseLines(
             },
           ],
         },
-        include: { product: { select: { code: true, active: true, licensePrices: true } } },
+        include: { product: { select: { code: true, active: true, isHardware: true, licensePrices: true } } },
       },
     },
   });
@@ -57,7 +58,7 @@ export async function buildLicenseLines(
         contractItemId: asset.id,
         productId: asset.productId,
         consumerAccountId: account.id,
-        description: `${account.name} — ${asset.description}`,
+        description: `${account.name} — ${asset.description}`.slice(0, 200),
         quantity: 1,
         unitPrice,
         amount: unitPrice,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { dispatchCentralToDistributorAction } from '@/modules/equipment/server/stock-actions';
 import { initialStockActionState, type OptionDto, type StockInventoryItemDto } from '../types';
 
@@ -14,6 +14,10 @@ export function DispatchToDistributorCard({
   const centralItems = inventory.filter((record) => record.status === 'EM_ESTOQUE');
   const [selectedSerials, setSelectedSerials] = useState<readonly string[]>([]);
   const [state, formAction, isPending] = useActionState(dispatchCentralToDistributorAction, initialStockActionState);
+
+  useEffect(() => {
+    if (state.ok) setSelectedSerials([]);
+  }, [state]);
 
   const toggleSerial = (targetSerial: string) => {
     setSelectedSerials((prev) =>

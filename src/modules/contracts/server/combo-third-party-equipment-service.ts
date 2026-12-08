@@ -44,7 +44,7 @@ export async function createThirdPartyEquipment(
       consumerAccountId,
       productId: product.id,
       equipmentComboId,
-      description: `${input.installationLocation} — ${input.name} [Aguardando Homologação Suporte]`,
+      description: `${input.installationLocation} — ${input.name} [Aguardando Homologação Suporte]`.slice(0, 200),
       serialNumber: input.serialNumber?.trim() || null,
       status: 'DESLIGADO',
       disabledAt: now,

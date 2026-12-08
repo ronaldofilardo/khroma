@@ -33,12 +33,14 @@ export function StockManagementView({
 
   return (
     <div className="flex flex-col gap-6">
-      <CreateBatchModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        suppliers={suppliers}
-        products={products}
-      />
+      {isModalOpen && (
+        <CreateBatchModal
+          isOpen={true}
+          onClose={() => setIsModalOpen(false)}
+          suppliers={suppliers}
+          products={products}
+        />
+      )}
 
       <StockManagementTabs
         activeTab={activeTab}
@@ -69,7 +71,7 @@ export function StockManagementView({
       )}
 
       {activeTab === 'solicitacoes' && (
-        <SuporteRequestsCard requests={requests} />
+        <SuporteRequestsCard requests={requests} inventory={inventory} />
       )}
     </div>
   );

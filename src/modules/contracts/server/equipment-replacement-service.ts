@@ -9,6 +9,7 @@ import {
 } from './consumer-crm-service';
 import { createComboEquipmentEntry } from './equipment-combo-item-service';
 import { replaceComboEquipmentInputSchema } from '../combo-types';
+import { assertRmaSerialsDistinct, syncRmaEquipmentInventory } from './equipment-rma-sync';
 
 export async function replaceComboEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -39,28 +40,18 @@ export async function replaceComboEquipment(session: Session, rawInput: unknown)
       throw new ConflictError('Este equipamento já foi substituído.');
     }
 
+    const newSerial = input.replacement.kind === 'catalog' ? input.replacement.serialNumber.trim() : null;
+    assertRmaSerialsDistinct(oldAsset.serialNumber, newSerial);
+
     const now = new Date();
     await tx.contractItem.update({
       where: { id: oldAsset.id },
-      data: { status: 'DESLIGADO', disabledAt: now },
+      data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
     });
     await tx.contractItem.updateMany({
       where: { parentItemId: oldAsset.id, deletedAt: null },
-      data: { status: 'DESLIGADO', disabledAt: now },
+      data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
     });
-    if (oldAsset.serialNumber !== null) {
-      await tx.equipmentInventory.updateMany({
-        where: {
-          serialNumber: oldAsset.serialNumber,
-          assignedOrgId: session.organizationId,
-        },
-        data: {
-          status: 'RMA_DEFEITO',
-          currentConsumerAccountId: null,
-          installedAt: null,
-        },
-      });
-    }
 
     const replacement = await createComboEquipmentEntry(
       tx,
@@ -70,6 +61,13 @@ export async function replaceComboEquipment(session: Session, rawInput: unknown)
       input.replacement,
       now,
     );
+    await syncRmaEquipmentInventory(tx, {
+      oldSerial: oldAsset.serialNumber,
+      newSerial,
+      organizationId: session.organizationId,
+      consumerAccountId: input.consumerAccountId,
+      actorId: session.userId,
+    });
     await tx.contractItem.update({
       where: { id: oldAsset.id },
       data: { replacedByItemId: replacement.id },

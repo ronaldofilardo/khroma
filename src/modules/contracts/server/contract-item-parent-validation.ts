@@ -59,7 +59,7 @@ export async function assertParentItemValid(
   if (!parentItemId) return;
 
   const parent = await tx.contractItem.findFirst({
-    where: { id: parentItemId, consumerAccountId: accountId },
+    where: { id: parentItemId, consumerAccountId: accountId, deletedAt: null },
     select: {
       id: true,
       productId: true,

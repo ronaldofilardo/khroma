@@ -68,6 +68,12 @@ it('cria ativo DESLIGADO mesmo sem preço de licença vigente', async () => {
 it('exige número de série em equipamento físico', async () => {
     harness.tx.consumerAccount.findFirst.mockResolvedValue(data.accountRecord);
     harness.tx.product.findFirst.mockResolvedValue(data.hardwareProduct);
+    harness.tx.equipmentInventory.findUnique.mockResolvedValue({
+      assignedOrgId: 'org-1',
+      status: 'CONSIGNADO_INTEGRADOR',
+      currentConsumerAccountId: null,
+      parentInventoryId: null,
+    });
 
     await expect(createContractItem(data.buildSession(), data.validInput)).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
@@ -79,6 +85,12 @@ it('exige número de série em equipamento físico', async () => {
 it('recusa número de série já ativo em outro cliente', async () => {
     harness.tx.consumerAccount.findFirst.mockResolvedValue(data.accountRecord);
     harness.tx.product.findFirst.mockResolvedValue(data.hardwareProduct);
+    harness.tx.equipmentInventory.findUnique.mockResolvedValue({
+      assignedOrgId: 'org-1',
+      status: 'CONSIGNADO_INTEGRADOR',
+      currentConsumerAccountId: null,
+      parentInventoryId: null,
+    });
     harness.tx.contractItem.findFirst.mockResolvedValue({
       consumerAccount: { name: 'Cliente Beta' },
       product: { name: 'Roteador X' },

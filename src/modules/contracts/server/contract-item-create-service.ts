@@ -7,6 +7,7 @@ import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
+import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inventory-sync';
 import { loadContractProductForCreation } from './contract-item-creation-rules';
 import { assertAccountHasEquipmentForStandaloneService, assertHardwareCompatibleServices, assertParentItemValid } from './contract-item-parent-validation';
 import { createLinkedServices } from './contract-item-linked-services-service';
@@ -38,13 +39,6 @@ export async function createContractItem(session: Session, rawInput: unknown) {
     const trimmedSn = input.serialNumber?.trim() || null;
     await assertHardwareSerialAvailable(tx, product, trimmedSn, session.organizationId);
 
-    if (trimmedSn && tx.equipmentInventory) {
-      await tx.equipmentInventory.updateMany({
-        where: { serialNumber: trimmedSn, assignedOrgId: session.organizationId },
-        data: { currentConsumerAccountId: input.consumerAccountId, status: 'INSTALADO', installedAt: new Date() },
-      });
-    }
-
     const now = new Date();
 
     await assertAccountHasEquipmentForStandaloneService(
@@ -55,6 +49,16 @@ export async function createContractItem(session: Session, rawInput: unknown) {
     );
     await assertHardwareCompatibleServices(tx, product, input.serviceIds);
     await assertParentItemValid(tx, product, input.parentItemId, account.id);
+
+    if (trimmedSn) {
+      await markInventoryInstalled(tx, {
+        serialNumber: trimmedSn,
+        organizationId: session.organizationId,
+        consumerAccountId: input.consumerAccountId,
+        tracked: isKhromaTrackedHardware(product),
+        now,
+      });
+    }
 
     const asset = await tx.contractItem.create({
       data: {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { dispatchToIntegratorAction } from '@/modules/equipment/server/custody-actions';
 import { initialCustodyActionState, type EquipmentItemDto, type IntegratorOptionDto } from '../types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
@@ -18,6 +18,10 @@ export function ReadyStockSection({ equipmentList, integrators, pendingRequests 
   const [selectedSerials, setSelectedSerials] = useState<readonly string[]>([]);
   const [selectedIntegratorId, setSelectedIntegratorId] = useState<string>('');
   const [state, formAction, isPending] = useActionState(dispatchToIntegratorAction, initialCustodyActionState);
+
+  useEffect(() => {
+    if (state.ok) setSelectedSerials([]);
+  }, [state]);
 
   const toggleSerial = (targetSerial: string) => {
     setSelectedSerials((prev) =>

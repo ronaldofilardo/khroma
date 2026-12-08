@@ -30,6 +30,7 @@ function mockCharge(overrides: Record<string, unknown>): void {
 function mockActivationPath(): void {
   harness.tx.charge.count.mockResolvedValue(0);
   harness.tx.charge.update.mockResolvedValue({});
+  harness.tx.chargeItem.findMany.mockResolvedValue([{ contractItemId: 'item-1' }]);
   harness.tx.contractItem.findMany.mockResolvedValue([{ id: 'item-1', serialNumber: null }]);
   harness.tx.contractItem.update.mockResolvedValue({});
   harness.tx.accessBlock.findMany.mockResolvedValue([]);

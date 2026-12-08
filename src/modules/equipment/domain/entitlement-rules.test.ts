@@ -67,4 +67,20 @@ describe('Entitlement Rules (Sinal de Licença Khroma)', () => {
     const check = validateRmaSerials('TOT-001', 'tot-001');
     expect(check.valid).toBe(false);
   });
+
+  it.each(['EM_ESTOQUE', 'EM_TRANSITO_INTEGRADOR', 'CONSIGNADO_INTEGRADOR'] as const)(
+    'revoga sinal (HARDWARE_INACTIVE) se equipamento estiver em %s',
+    (equipmentStatus) => {
+      const signal = evaluateEntitlementSignal({
+        serialNumber: 'TOT-001',
+        equipmentFound: true,
+        equipmentStatus,
+        itemStatus: 'LIGADO',
+        hasIntegratorBlock: false,
+        hasConsumerBlock: false,
+      });
+      expect(signal.authorized).toBe(false);
+      expect(signal.status).toBe('HARDWARE_INACTIVE');
+    },
+  );
 });

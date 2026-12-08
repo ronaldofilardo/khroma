@@ -48,36 +48,40 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {Object.entries(batches).map(([batchCode, batchEquipments]) => (
-            <div key={batchCode} className="border border-[var(--color-border-subtle)] rounded-lg p-4 bg-[var(--surface-subtle)]">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 mb-3">
-                <div>
-                  <span className="text-xs font-bold text-[var(--text-primary)]">Remessa / Lote: </span>
-                  <span className="font-mono font-bold text-xs text-indigo-400">{batchCode}</span>
-                  <span className="text-xs text-[var(--text-secondary)] ml-2">({batchEquipments.length} itens aguardando)</span>
+          {Object.entries(batches).map(([batchCode, batchEquipments]) => {
+            const standaloneRecords = batchEquipments.filter((equipment) => !equipment.bundleComponents?.length);
+            return (
+              <div key={batchCode} className="border border-[var(--color-border-subtle)] rounded-lg p-4 bg-[var(--surface-subtle)]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 mb-3">
+                  <div>
+                    <span className="text-xs font-bold text-[var(--text-primary)]">Remessa / Lote: </span>
+                    <span className="font-mono font-bold text-xs text-indigo-400">{batchCode}</span>
+                    <span className="text-xs text-[var(--text-secondary)] ml-2">({batchEquipments.length} itens aguardando)</span>
+                  </div>
+                  {standaloneRecords.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBatch({ code: batchCode, records: standaloneRecords })}
+                      className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto"
+                    >
+                      📦 Conferir e Receber Lote ({standaloneRecords.length})
+                    </button>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedBatch({ code: batchCode, records: batchEquipments })}
-                  className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto"
-                >
-                  📦 Conferir e Receber Lote Completo ({batchEquipments.length})
-                </button>
+                <div className="divide-y divide-[var(--border-subtle)]">
+                  {batchEquipments.map((equipment) => (
+                    <InTransitEquipmentRow
+                      key={equipment.id}
+                      equipment={equipment}
+                      onOpenComboModal={setSelectedCombo}
+                      formAction={formAction}
+                      isPending={isPending}
+                    />
+                  ))}
+                </div>
               </div>
-
-              <div className="divide-y divide-[var(--border-subtle)]">
-                {batchEquipments.map((equipment) => (
-                  <InTransitEquipmentRow
-                    key={equipment.id}
-                    equipment={equipment}
-                    onOpenComboModal={setSelectedCombo}
-                    formAction={formAction}
-                    isPending={isPending}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

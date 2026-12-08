@@ -36,7 +36,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
     const asset = await tx.contractItem.findFirst({
-      where: { id: input.itemId, organizationId: session.organizationId },
+      where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
       include: {
         product: { select: { id: true, code: true, name: true, isHardware: true, active: true, licensePrices: true } },
       },

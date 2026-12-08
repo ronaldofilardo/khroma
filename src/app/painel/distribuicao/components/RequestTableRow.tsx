@@ -3,7 +3,7 @@
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { ResolveModalTarget } from './ResolveRequestModal';
 import { RequestStockBadge } from './RequestStockBadge';
-import { RequestStatusBadge } from './RequestStatusBadge';
+import { RequestRowAction } from './RequestRowAction';
 
 type RowProps = {
   readonly requestRecord: EquipmentRequestDto;
@@ -14,33 +14,29 @@ type RowProps = {
   readonly onSelect?: (target: ResolveModalTarget) => void;
 };
 
+function formatQuantityLabel(quantity: number, fulfilledCount: number): string {
+  return fulfilledCount > 0 ? `${Math.max(0, quantity - fulfilledCount)}/${quantity} un` : `${quantity} un`;
+}
+
 export function RequestTableRow({
   requestRecord, matchingStockCount, onFulfill, onFulfillCombo, onReject, onSelect,
 }: RowProps) {
   const isPending = requestRecord.status === 'PENDENTE';
+  const fulfilledCount = requestRecord._count?.fulfillments ?? 0;
+  const remaining = Math.max(0, requestRecord.quantity - fulfilledCount);
 
   const handleAttend = () => {
-    if (requestRecord.isCombo && onFulfillCombo) {
-      onFulfillCombo(requestRecord);
-    } else if (onFulfill) {
-      onFulfill(requestRecord);
-    } else if (onSelect) {
-      onSelect({
-        id: requestRecord.id, status: 'ATENDIDO',
-        requesterName: requestRecord.requesterOrg?.name ?? 'Integrador',
-        productName: requestRecord.product.name, quantity: requestRecord.quantity,
-      });
-    }
+    if (requestRecord.isCombo && onFulfillCombo) onFulfillCombo(requestRecord);
+    else if (!requestRecord.isCombo && onFulfill) onFulfill(requestRecord);
   };
 
   const handleReject = () => {
-    if (onReject) {
-      onReject(requestRecord);
-    } else if (onSelect) {
+    if (onReject) onReject(requestRecord);
+    else if (onSelect) {
       onSelect({
         id: requestRecord.id, status: 'RECUSADO',
         requesterName: requestRecord.requesterOrg?.name ?? 'Integrador',
-        productName: requestRecord.product.name, quantity: requestRecord.quantity,
+        productName: requestRecord.product.name, quantity: remaining,
       });
     }
   };
@@ -65,31 +61,17 @@ export function RequestTableRow({
         )}
       </td>
       <td className="py-3">
-        <span className="font-mono font-bold text-[var(--color-text-primary)]">{requestRecord.quantity} un</span>
-        <RequestStockBadge isPending={isPending} matchingStockCount={matchingStockCount} quantity={requestRecord.quantity} />
+        <span className="font-mono font-bold text-[var(--color-text-primary)]">{formatQuantityLabel(requestRecord.quantity, fulfilledCount)}</span>
+        <RequestStockBadge isPending={isPending} matchingStockCount={matchingStockCount} quantity={remaining} />
       </td>
       <td className="py-3 text-[var(--color-text-secondary)] text-[11px] max-w-xs truncate">{requestRecord.notes ?? '—'}</td>
       <td className="py-3 text-right">
-        {isPending ? (
-          <div className="flex justify-end gap-1.5">
-            <button
-              type="button"
-              onClick={handleAttend}
-              className={`rounded px-2.5 py-1 text-[11px] font-semibold text-white ${
-                requestRecord.isCombo ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700'
-              }`}
-            >
-              {requestRecord.isCombo ? '🛠️ Montar Personalização' : 'Atender'}
-            </button>
-            <button type="button" onClick={handleReject} className="rounded border border-red-300 px-2 py-1 text-[11px] font-semibold text-red-500 hover:bg-red-50">Recusar</button>
-          </div>
-        ) : (
-          <RequestStatusBadge
-            status={requestRecord.status}
-            resolvedAt={requestRecord.resolvedAt}
-            responseNotes={requestRecord.responseNotes}
-          />
-        )}
+        <RequestRowAction
+          requestRecord={requestRecord}
+          attendDisabled={requestRecord.isCombo === true && !onFulfillCombo}
+          onAttend={handleAttend}
+          onReject={handleReject}
+        />
       </td>
     </tr>
   );

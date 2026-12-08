@@ -28,18 +28,28 @@ it('devolve equipamento ao estoque consignado do integrador ao remover ativo', a
     const result = await deleteContractItem(data.buildSession(), { itemId: ASSET_TO_DELETE_ID });
 
     expect(result.id).toBe(ASSET_TO_DELETE_ID);
-    expect(harness.tx.contractItem.delete).toHaveBeenCalledWith({
+    expect(harness.tx.contractItem.update).toHaveBeenCalledWith({
       where: { id: ASSET_TO_DELETE_ID },
+      data: {
+        status: 'DESLIGADO',
+        activationStatus: 'DESATIVADO',
+        disabledAt: expect.any(Date),
+        deletedAt: expect.any(Date),
+        updatedBy: 'actor-1',
+      },
     });
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({
       where: {
         serialNumber: 'SN-TESTE-999',
         assignedOrgId: 'org-1',
+        currentConsumerAccountId: data.ACCOUNT_ID,
+        status: 'INSTALADO',
       },
       data: {
         status: 'CONSIGNADO_INTEGRADOR',
         currentConsumerAccountId: null,
         installedAt: null,
+        activationStatus: null,
       },
     });
   });

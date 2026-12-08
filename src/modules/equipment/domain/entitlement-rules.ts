@@ -21,8 +21,8 @@ export function evaluateEntitlementSignal(
   if (!input.equipmentFound) {
     return buildSignal(false, 'HARDWARE_NOT_FOUND', 'STREAMING_TERMINATED', 'Equipamento não cadastrado no inventário central Khroma.');
   }
-  if (input.equipmentStatus === 'RMA_DEFEITO' || input.equipmentStatus === 'BAIXADO') {
-    return buildSignal(false, 'HARDWARE_INACTIVE', 'STREAMING_TERMINATED', 'Equipamento baixado por RMA ou descarte físico.');
+  if (input.equipmentStatus !== 'INSTALADO') {
+    return buildSignal(false, 'HARDWARE_INACTIVE', 'STREAMING_TERMINATED', 'Equipamento não está instalado em operação (RMA, estoque ou trânsito).');
   }
   if (input.itemStatus === 'DESLIGADO') {
     return buildSignal(false, 'MANUALLY_DISABLED', 'STREAMING_TERMINATED', 'Serviço desabilitado manualmente pelo integrador.');

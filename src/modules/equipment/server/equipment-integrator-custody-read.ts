@@ -3,41 +3,11 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 
 export async function listIntegratorEquipment(session: Session) {
-  assertAuthorized(session, 'config:read');
+  assertAuthorized(session, 'equipment:receive');
 
-  return executeTenantTransaction(session, 'config:read', async (tx) => {
-    const installed = await tx.equipmentInventory.findMany({
-      where: { assignedOrgId: session.organizationId, status: 'INSTALADO' },
-      select: { id: true, serialNumber: true, currentConsumerAccountId: true },
-    });
-
-    for (const inv of installed) {
-      if (!inv.currentConsumerAccountId) {
-        await tx.equipmentInventory.update({
-          where: { id: inv.id },
-          data: { status: 'CONSIGNADO_INTEGRADOR', currentConsumerAccountId: null, installedAt: null },
-        });
-        continue;
-      }
-      const activeContract = await tx.contractItem.findFirst({
-        where: {
-          organizationId: session.organizationId,
-          consumerAccountId: inv.currentConsumerAccountId,
-          serialNumber: inv.serialNumber,
-          deletedAt: null,
-        },
-        select: { id: true },
-      });
-      if (!activeContract) {
-        await tx.equipmentInventory.update({
-          where: { id: inv.id },
-          data: { status: 'CONSIGNADO_INTEGRADOR', currentConsumerAccountId: null, installedAt: null },
-        });
-      }
-    }
-
+  return executeTenantTransaction(session, 'equipment:receive', async (tx) => {
     return tx.equipmentInventory.findMany({
-      where: { assignedOrgId: session.organizationId },
+      where: { assignedOrgId: session.organizationId, parentInventoryId: null },
       orderBy: { createdAt: 'desc' },
       include: {
         product: { select: { id: true, code: true, name: true, description: true } },

@@ -1044,6 +1044,8 @@ model EquipmentInventory {
   currentConsumerAccount ConsumerAccount? @relation(fields: [currentConsumerAccountId], references: [id], onDelete: SetNull)
   parentInventory       EquipmentInventory? @relation("EquipmentBundleRelation", fields: [parentInventoryId], references: [id], onDelete: SetNull)
   bundleComponents      EquipmentInventory[] @relation("EquipmentBundleRelation")
+  fulfillments          EquipmentRequestFulfillment[]
+  movements             EquipmentMovement[]
 
   @@index([assignedOrgId, status])
   @@index([distributorOrgId, status])
@@ -1132,6 +1134,7 @@ model EquipmentRequest {
   comboCameraProduct    Product?                    @relation("ComboCameraProduct", fields: [comboCameraProductId], references: [id], onDelete: SetNull)
   originRequest         EquipmentRequest?           @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
   escalatedRequests     EquipmentRequest[]          @relation("EscalatedEquipmentRequests")
+  fulfillments          EquipmentRequestFulfillment[]
 
   @@index([requesterOrgId, status])
   @@index([targetOrgId, status])
@@ -1139,6 +1142,41 @@ model EquipmentRequest {
   @@index([consumerAccountId])
   @@index([originRequestId])
   @@map("equipment_requests")
+}
+
+model EquipmentRequestFulfillment {
+  id           String             @id @default(uuid()) @db.Uuid
+  requestId    String             @map("request_id") @db.Uuid
+  inventoryId  String             @map("inventory_id") @db.Uuid
+  dispatchedAt DateTime           @default(now()) @map("dispatched_at") @db.Timestamptz(3)
+  dispatchedBy String?            @map("dispatched_by") @db.Uuid
+
+  request      EquipmentRequest   @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  inventory    EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, inventoryId])
+  @@index([requestId])
+  @@index([inventoryId])
+  @@map("equipment_request_fulfillments")
+}
+
+model EquipmentMovement {
+  id          String           @id @default(uuid()) @db.Uuid
+  inventoryId String           @map("inventory_id") @db.Uuid
+  fromStatus  EquipmentStatus? @map("from_status")
+  toStatus    EquipmentStatus  @map("to_status")
+  fromOrgId   String?          @map("from_org_id") @db.Uuid
+  toOrgId     String?          @map("to_org_id") @db.Uuid
+  requestId   String?          @map("request_id") @db.Uuid
+  actorId     String?          @map("actor_id") @db.Uuid
+  reason      String?          @map("reason") @db.VarChar(240)
+  occurredAt  DateTime         @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  inventory   EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+
+  @@index([inventoryId, occurredAt])
+  @@index([requestId])
+  @@map("equipment_movements")
 }
 
 

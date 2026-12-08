@@ -1,9 +1,7 @@
 import type { EquipmentItemDto } from '../types';
 
 export function IntegratorInstalledCard({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
-  const installedEquipments = equipmentList.filter(
-    (equipment) => equipment.status === 'INSTALADO' || Boolean(equipment.currentConsumerAccount),
-  );
+  const installedEquipments = equipmentList.filter((equipment) => equipment.status === 'INSTALADO');
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">

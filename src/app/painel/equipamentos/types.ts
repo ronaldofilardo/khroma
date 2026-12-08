@@ -23,6 +23,7 @@ export type EquipmentRequestDto = {
   readonly product: { readonly id: string; readonly code: string; readonly name: string };
   readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
   readonly comboCameraProduct?: { readonly id: string; readonly code: string; readonly name: string } | null;
-  readonly requesterOrg?: { readonly id: string; readonly name: string };
+  readonly requesterOrg?: { readonly id: string; readonly name: string; readonly isDistributor?: boolean };
   readonly targetOrg?: { readonly id: string; readonly name: string } | null;
+  readonly _count?: { readonly fulfillments: number };
 };

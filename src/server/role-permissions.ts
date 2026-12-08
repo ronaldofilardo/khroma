@@ -21,6 +21,8 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'conta:read', 'billing:read', 'billing:activation:confirm', 'billing:activation:send-boleto',
     'distribution:read', 'distribution:manage', 'route:manage',
     'compliance:read', 'compliance:manage', 'outbox:read', 'equipment:stock-entry',
+    'equipment:stock-read', 'equipment:request', 'equipment:request:manage',
+    'equipment:dispatch', 'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
   ],
   ESTOQUISTA: [
     'organization:read', 'session:read-own', 'session:revoke', 'config:read',
@@ -32,6 +34,8 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'session:read-own', 'session:revoke',
     'lead:read', 'lead:delegate', 'lead:convert', 'compliance:read',
     'config:read', 'distribution:read', 'conta:read', 'billing:read',
+    'equipment:request', 'equipment:request:manage', 'equipment:dispatch',
+    'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
   ],
   COORDENADOR: [
     'organization:read', 'user:read', 'session:read-own', 'session:revoke',
@@ -43,6 +47,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'session:read-own', 'session:revoke',
     'lead:read', 'lead:delegate', 'lead:convert', 'compliance:read',
     'config:read', 'conta:read', 'conta:manage', 'billing:read', 'billing:manage',
+    'equipment:request', 'equipment:receive',
   ],
   FUNCIONARIO: [
     'organization:read', 'session:read-own', 'session:revoke',

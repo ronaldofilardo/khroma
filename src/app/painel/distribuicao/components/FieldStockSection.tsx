@@ -7,7 +7,7 @@ import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 
 export function FieldStockSection({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
   const fieldEquipment = equipmentList.filter((equipment) =>
-    ['EM_TRANSITO_INTEGRADOR', 'CONSIGNADO_INTEGRADOR', 'INSTALADO'].includes(equipment.status),
+    ['CONSIGNADO_INTEGRADOR', 'INSTALADO'].includes(equipment.status),
   );
   const [state, formAction, isPending] = useActionState(returnEquipmentAction, initialCustodyActionState);
 

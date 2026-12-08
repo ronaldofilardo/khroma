@@ -4,7 +4,7 @@ import { Modal } from '@/design-system/primitives/modal';
 
 export type ResolveModalTarget = {
   readonly id: string;
-  readonly status: 'ATENDIDO' | 'RECUSADO';
+  readonly status: 'RECUSADO';
   readonly requesterName: string;
   readonly productName: string;
   readonly quantity: number;
@@ -20,20 +20,14 @@ type ModalProps = {
 export function ResolveRequestModal({ target, onClose, formAction, isPending }: ModalProps) {
   if (!target) return null;
 
-  const isAttend = target.status === 'ATENDIDO';
-
   return (
     <Modal
       isOpen={Boolean(target)}
       onClose={onClose}
       confirmOnDismiss={false}
       size="md"
-      title={isAttend ? 'Atender Solicitação de Remessa' : 'Recusar Solicitação de Remessa'}
-      description={
-        isAttend
-          ? 'Confirme o atendimento do pedido. O integrador será notificado no painel dele.'
-          : 'Informe a justificativa da recusa para o integrador solicitante.'
-      }
+      title="Recusar Solicitação de Remessa"
+      description="Informe a justificativa da recusa para o solicitante."
     >
       <div className="mb-4 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3 text-xs">
         <p className="font-semibold text-[var(--color-text-primary)]">{target.requesterName}</p>
@@ -44,21 +38,17 @@ export function ResolveRequestModal({ target, onClose, formAction, isPending }: 
 
       <form action={formAction} className="flex flex-col gap-4">
         <input type="hidden" name="requestId" value={target.id} />
-        <input type="hidden" name="status" value={target.status} />
+        <input type="hidden" name="status" value="RECUSADO" />
 
         <div>
           <label htmlFor="responseNotes" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
-            {isAttend ? 'Notas de Envio / Despacho (Opcional):' : 'Motivo da Recusa (Opcional):'}
+            Motivo da Recusa (Opcional):
           </label>
           <textarea
             id="responseNotes"
             name="responseNotes"
             rows={3}
-            placeholder={
-              isAttend
-                ? 'Ex: Despachado lote de equipamentos via transportadora...'
-                : 'Ex: Sem previsão de estoque para este modelo no momento...'
-            }
+            placeholder="Ex: Sem previsão de estoque para este modelo no momento..."
             className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-2.5 text-xs text-[var(--color-text-primary)]"
           />
         </div>
@@ -75,11 +65,9 @@ export function ResolveRequestModal({ target, onClose, formAction, isPending }: 
           <button
             type="submit"
             disabled={isPending}
-            className={`rounded px-4 py-1.5 text-xs font-semibold text-white transition-colors ${
-              isAttend ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'
-            }`}
+            className="rounded bg-red-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-700"
           >
-            {isPending ? 'Salvando...' : isAttend ? 'Confirmar Atendimento' : 'Confirmar Recusa'}
+            {isPending ? 'Salvando...' : 'Confirmar Recusa'}
           </button>
         </div>
       </form>

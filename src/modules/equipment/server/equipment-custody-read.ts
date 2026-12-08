@@ -3,11 +3,11 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 
 export async function listDistributorEquipment(session: Session) {
-  assertAuthorized(session, 'config:read');
+  assertAuthorized(session, 'equipment:request:manage');
 
-  return executeTenantTransaction(session, 'config:read', async (tx) => {
+  return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     return tx.equipmentInventory.findMany({
-      where: { distributorOrgId: session.organizationId },
+      where: { distributorOrgId: session.organizationId, parentInventoryId: null },
       orderBy: { createdAt: 'desc' },
       include: {
         product: { select: { id: true, code: true, name: true, description: true } },

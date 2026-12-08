@@ -12,8 +12,14 @@ export function calculateRequestFulfillment(
   serialList: string,
   previousNotes?: string | null,
 ): RequestFulfillmentOutcome {
-  if (dispatchedCount <= 0) {
+  if (!Number.isInteger(requestedQuantity) || requestedQuantity <= 0) {
+    throw new Error('O saldo pendente da solicitação é inválido.');
+  }
+  if (!Number.isInteger(dispatchedCount) || dispatchedCount <= 0) {
     throw new Error('A quantidade despachada deve ser maior que zero.');
+  }
+  if (dispatchedCount > requestedQuantity) {
+    throw new Error('A quantidade despachada não pode exceder o saldo pendente da solicitação.');
   }
 
   const isPartial = dispatchedCount < requestedQuantity;

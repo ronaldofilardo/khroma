@@ -63,10 +63,13 @@ export async function resolveEquipmentRequestAction(
   try {
     const session = await authenticateRequest();
     const requestId = String(formData.get('requestId') ?? '');
-    const status = formData.get('status') as 'ATENDIDO' | 'RECUSADO' | 'CANCELADO';
+    const status = String(formData.get('status') ?? '');
     const responseNotes = String(formData.get('responseNotes') ?? '');
 
-    if (!requestId || !status) return { ok: false, message: 'Identificador do pedido inválido.' };
+    if (!requestId) return { ok: false, message: 'Identificador do pedido inválido.' };
+    if (status !== 'RECUSADO' && status !== 'CANCELADO') {
+      return { ok: false, message: 'Atendimento só pode ser concluído via despacho físico de equipamentos.' };
+    }
 
     await updateEquipmentRequestStatus(session, { requestId, status, responseNotes });
     revalidatePath('/painel/distribuicao');

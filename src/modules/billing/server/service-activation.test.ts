@@ -11,12 +11,9 @@ beforeEach(() => {
 });
 
 describe('service-activation-service', () => {
-  it('ativa itens pendentes e equipamento na 1a cobranca', async () => {
-    harness.tx.charge.count.mockResolvedValue(0);
-    harness.tx.charge.update.mockResolvedValue({});
-    harness.tx.contractItem.findMany.mockResolvedValue([
-      { id: 'item-1', serialNumber: 'SN-001' },
-    ]);
+  it('ativa itens ligados vinculados ao ChargeItem da cobranca paga', async () => {
+    harness.tx.chargeItem.findMany.mockResolvedValue([{ contractItemId: 'item-1' }]);
+    harness.tx.contractItem.findMany.mockResolvedValue([{ id: 'item-1', serialNumber: 'SN-001' }]);
     harness.tx.contractItem.update.mockResolvedValue({});
     harness.tx.equipmentInventory.updateMany.mockResolvedValue({});
     harness.tx.auditLog.create.mockResolvedValue({});
@@ -31,24 +28,23 @@ describe('service-activation-service', () => {
 
     expect(result.activatedCount).toBe(1);
     expect(result.activatedIds).toEqual(['item-1']);
-    expect(harness.tx.contractItem.update).toHaveBeenCalledWith({
-      where: { id: 'item-1', organizationId: 'org-1' },
-      data: {
-        activationStatus: 'ATIVO',
-        paymentConfirmedAt: FROZEN_NOW,
-        enabledAt: FROZEN_NOW,
-        confirmedBy: 'GATEWAY',
-        confirmationReason: null,
-      },
-    });
+    expect(harness.tx.contractItem.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: { in: ['item-1'] },
+          status: 'LIGADO',
+          activationStatus: 'AGUARDANDO_PAGAMENTO',
+        }),
+      }),
+    );
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({
       where: { serialNumber: 'SN-001' },
       data: { activationStatus: 'ATIVO' },
     });
   });
 
-  it('ativa nova licença pendente de conta já quitada na cobrança seguinte (P5)', async () => {
-    harness.tx.charge.count.mockResolvedValue(1);
+  it('ativa nova licenca vinculada a cobranca seguinte (P5)', async () => {
+    harness.tx.chargeItem.findMany.mockResolvedValue([{ contractItemId: 'item-2' }]);
     harness.tx.contractItem.findMany.mockResolvedValue([{ id: 'item-2', serialNumber: null }]);
     harness.tx.contractItem.update.mockResolvedValue({});
     harness.tx.auditLog.create.mockResolvedValue({});
@@ -61,13 +57,11 @@ describe('service-activation-service', () => {
 
     expect(result.activatedCount).toBe(1);
     expect(result.activatedIds).toEqual(['item-2']);
-    // O confirmedBy da cobrança pertence ao chamador: ciclos seguintes não são ativação.
     expect(harness.tx.charge.update).not.toHaveBeenCalled();
   });
 
-  it('não toca em item quando não há pendência de ativação', async () => {
-    harness.tx.charge.count.mockResolvedValue(0);
-    harness.tx.contractItem.findMany.mockResolvedValue([]);
+  it('nao ativa itens quando a cobranca nao possui ChargeItem SERVICO vinculado', async () => {
+    harness.tx.chargeItem.findMany.mockResolvedValue([]);
 
     const result = await activateServicesForCharge(
       harness.tx as unknown as TenantTransaction,
@@ -77,6 +71,7 @@ describe('service-activation-service', () => {
 
     expect(result.activatedCount).toBe(0);
     expect(result.activatedIds).toEqual([]);
+    expect(harness.tx.contractItem.findMany).not.toHaveBeenCalled();
     expect(harness.tx.contractItem.update).not.toHaveBeenCalled();
   });
 });

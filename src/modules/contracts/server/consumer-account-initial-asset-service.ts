@@ -3,6 +3,7 @@ import type { Session } from '@/server/session';
 import { ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
+import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inventory-sync';
 
 type InitialConsumerProduct = {
   readonly id: string;
@@ -58,10 +59,13 @@ export async function createInitialConsumerAsset(
   await assertHardwareSerialAvailable(tx, product, trimmedSn, session.organizationId);
 
   const now = new Date();
-  if (trimmedSn && tx.equipmentInventory) {
-    await tx.equipmentInventory.updateMany({
-      where: { serialNumber: trimmedSn, assignedOrgId: session.organizationId },
-      data: { currentConsumerAccountId: accountId, status: 'INSTALADO', installedAt: now },
+  if (trimmedSn) {
+    await markInventoryInstalled(tx, {
+      serialNumber: trimmedSn,
+      organizationId: session.organizationId,
+      consumerAccountId: accountId,
+      tracked: isKhromaTrackedHardware(product),
+      now,
     });
   }
 

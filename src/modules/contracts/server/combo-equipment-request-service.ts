@@ -1,8 +1,11 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
-import { NotFoundError } from '@/server/errors';
+import { NotFoundError, ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
-import { resolveEquipmentRequestDestination } from '@/modules/equipment/domain/request-rules';
+import {
+  resolveEquipmentRequestDestination,
+  validateEquipmentRequestInput,
+} from '@/modules/equipment/domain/request-rules';
 import type { ComboMemberInput, CreatedComboEquipment } from '../combo-types';
 
 /**
@@ -51,7 +54,7 @@ export function expandComboMembers(members: readonly ComboMemberInput[]): ComboM
       continue;
     }
     for (let idx = 1; idx <= member.quantity; idx += 1) {
-      expanded.push({ ...member, quantity: 1, description: `${member.description} #${idx}` });
+      expanded.push({ ...member, quantity: 1, description: `${member.description.slice(0, 194)} #${idx}`.slice(0, 200) });
     }
   }
   return expanded;
@@ -87,6 +90,10 @@ export async function createGroupedEquipmentRequestsForCombo(
 
   const routing = resolveEquipmentRequestDestination(org);
   for (const [productId, quantity] of countsByProduct.entries()) {
+    const qtyCheck = validateEquipmentRequestInput(quantity);
+    if (!qtyCheck.valid) {
+      throw new ValidationError(qtyCheck.error ?? 'Quantidade solicitada inválida.');
+    }
     await tx.equipmentRequest.create({
       data: {
         requesterOrgId: session.organizationId,

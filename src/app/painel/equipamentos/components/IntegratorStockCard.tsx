@@ -1,9 +1,7 @@
 import type { EquipmentItemDto } from '../types';
 
 export function IntegratorStockCard({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
-  const stockEquipments = equipmentList.filter(
-    (equipment) => equipment.status === 'CONSIGNADO_INTEGRADOR' && !equipment.currentConsumerAccount,
-  );
+  const stockEquipments = equipmentList.filter((equipment) => equipment.status === 'CONSIGNADO_INTEGRADOR');
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">

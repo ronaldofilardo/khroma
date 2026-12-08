@@ -18,6 +18,7 @@ const hoistedMocks = vi.hoisted(() => {
       contractItem: model(),
       equipmentInventory: model(),
       product: model(),
+      productServiceLink: model(),
     },
     recordAudit: vi.fn(),
     lockConsumerAccount: vi.fn(),

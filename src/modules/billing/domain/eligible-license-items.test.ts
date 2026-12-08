@@ -37,4 +37,23 @@ describe('filterEligibleLicenseItems', () => {
       filterEligibleLicenseItems([eligibleEquipment, crmLicense, inactiveEquipment]),
     ).toEqual([eligibleEquipment, crmLicense]);
   });
+
+  it('excludes shared service from billing when combo has no active hardware', () => {
+    const sharedService = {
+      id: 'svc-shared',
+      status: 'LIGADO' as const,
+      parentItemId: null,
+      equipmentComboId: 'combo-1',
+      product: { code: 'MON01', active: true, isHardware: false },
+    };
+    const offHardware = {
+      id: 'hw-off',
+      status: 'DESLIGADO' as const,
+      parentItemId: null,
+      equipmentComboId: 'combo-1',
+      product: { code: 'TOT01', active: true, isHardware: true },
+    };
+
+    expect(filterEligibleLicenseItems([sharedService, offHardware])).toEqual([]);
+  });
 });

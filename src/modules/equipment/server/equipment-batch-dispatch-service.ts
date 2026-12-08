@@ -2,6 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { validateCentralDispatch } from '../domain/batch-rules';
+import { recordEquipmentMovements } from './equipment-movement-ledger';
 
 /** Despacha estoque central para o distribuidor (EM_ESTOQUE → EM_TRANSITO_GESTOR). */
 export async function dispatchCentralStockToDistributor(
@@ -9,28 +10,55 @@ export async function dispatchCentralStockToDistributor(
   input: { readonly serialNumbers: readonly string[]; readonly distributorOrgId: string },
 ) {
   assertAuthorized(session, 'config:product:manage');
+  const uniqueSerials = [...new Set(input.serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
+  if (uniqueSerials.length === 0) throw new Error('Selecione ao menos um equipamento para despacho.');
 
   return executeTenantTransaction(session, 'config:product:manage', async (tx) => {
     const distributor = await tx.organization.findUnique({
       where: { id: input.distributorOrgId },
-      select: { id: true, isDistributor: true },
+      select: { id: true, isDistributor: true, deletedAt: true },
     });
+    if (distributor?.deletedAt) throw new Error('Distribuidor inativo ou excluído.');
     const validation = validateCentralDispatch({
       distributor,
       currentStatus: 'EM_ESTOQUE',
     });
     if (!validation.valid) throw new Error(validation.error);
 
-    return tx.equipmentInventory.updateMany({
-      where: {
-        serialNumber: { in: [...input.serialNumbers] },
-        status: 'EM_ESTOQUE',
-      },
+    const matched = await tx.equipmentInventory.findMany({
+      where: { serialNumber: { in: uniqueSerials }, status: 'EM_ESTOQUE', parentInventoryId: null },
+      select: { id: true, serialNumber: true },
+    });
+    if (matched.length !== uniqueSerials.length) {
+      throw new Error('Um ou mais seriais não estão disponíveis em EM_ESTOQUE.');
+    }
+
+    const matchedIds = matched.map((record) => record.id);
+    const updated = await tx.equipmentInventory.updateMany({
+      where: { id: { in: matchedIds }, status: 'EM_ESTOQUE' },
       data: {
         distributorOrgId: input.distributorOrgId,
         status: 'EM_TRANSITO_GESTOR',
         updatedBy: session.userId,
       },
     });
+    if (updated.count !== matchedIds.length) {
+      throw new Error('Conflito de concorrência: parte dos seriais já foi despachada.');
+    }
+
+    await recordEquipmentMovements(
+      tx,
+      matchedIds.map((inventoryId) => ({
+        inventoryId,
+        fromStatus: 'EM_ESTOQUE',
+        toStatus: 'EM_TRANSITO_GESTOR',
+        fromOrgId: session.organizationId,
+        toOrgId: input.distributorOrgId,
+        actorId: session.userId,
+        reason: 'Despacho avulso do Suporte Central para Distribuidor',
+      })),
+    );
+
+    return updated;
   });
 }

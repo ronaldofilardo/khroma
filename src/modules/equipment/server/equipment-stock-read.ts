@@ -3,9 +3,9 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 
 export async function listBatches(session: Session) {
-  assertAuthorized(session, 'config:read');
+  assertAuthorized(session, 'equipment:stock-read');
 
-  return executeTenantTransaction(session, 'config:read', async (tx) => {
+  return executeTenantTransaction(session, 'equipment:stock-read', async (tx) => {
     return tx.equipmentBatch.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
@@ -27,9 +27,9 @@ export async function listBatches(session: Session) {
 }
 
 export async function listStockInventory(session: Session) {
-  assertAuthorized(session, 'config:read');
+  assertAuthorized(session, 'equipment:stock-read');
 
-  return executeTenantTransaction(session, 'config:read', async (tx) => {
+  return executeTenantTransaction(session, 'equipment:stock-read', async (tx) => {
     return tx.equipmentInventory.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
@@ -44,9 +44,9 @@ export async function listStockInventory(session: Session) {
 }
 
 export async function getStockFormData(session: Session) {
-  assertAuthorized(session, 'config:read');
+  assertAuthorized(session, 'equipment:stock-read');
 
-  return executeTenantTransaction(session, 'config:read', async (tx) => {
+  return executeTenantTransaction(session, 'equipment:stock-read', async (tx) => {
     const [suppliers, products, distributors] = await Promise.all([
       tx.responsibleCompany.findMany({
         where: { deletedAt: null, active: true },

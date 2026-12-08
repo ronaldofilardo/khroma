@@ -10,7 +10,7 @@ type ModelMock = {
 };
 
 type FakeTx = {
-  charge: ModelMock; closingReport: ModelMock; consumerAccount: ModelMock;
+  charge: ModelMock; chargeItem: ModelMock; closingReport: ModelMock; consumerAccount: ModelMock;
   contractItem: ModelMock; equipmentInventory: ModelMock; delinquencyPolicy: ModelMock;
   accessBlock: ModelMock; distributionRun: ModelMock; distributionLine: ModelMock;
   organization: ModelMock; operationalFeeEntry: ModelMock; asaasEvent: ModelMock;
@@ -33,6 +33,7 @@ const mocks = vi.hoisted(() => {
   });
   const createTx = () => ({
     charge: createModel(),
+    chargeItem: createModel(),
     closingReport: createModel(),
     consumerAccount: createModel(),
     contractItem: createModel(),

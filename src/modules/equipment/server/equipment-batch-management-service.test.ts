@@ -79,7 +79,14 @@ describe('Equipment Batch Management Service', () => {
         findUnique: vi.fn().mockResolvedValue({ id: 'dist-1', isDistributor: true }),
       },
       equipmentInventory: {
+        findMany: vi.fn().mockResolvedValue([
+          { id: 'eq-1', serialNumber: 'TOT-01' },
+          { id: 'eq-2', serialNumber: 'TOT-02' },
+        ]),
         updateMany: vi.fn().mockResolvedValue({ count: 2 }),
+      },
+      equipmentMovement: {
+        createMany: vi.fn().mockResolvedValue({ count: 2 }),
       },
     };
     activeMockTx = mockTx;
@@ -91,5 +98,6 @@ describe('Equipment Batch Management Service', () => {
     });
 
     expect(result.count).toBe(2);
+    expect(mockTx.equipmentMovement.createMany).toHaveBeenCalled();
   });
 });

@@ -8,13 +8,8 @@ import type { Session } from '@/server/session';
 
 function buildGestorSession(orgId = 'org-gestor-1'): Session {
   return {
-    sessionId: 'sess-gestor',
-    userId: 'user-gestor',
-    organizationId: orgId,
-    role: 'GESTOR',
-    scope: 'GESTOR',
-    email: 'gestor@distribuidora.com',
-    expiresAt: new Date(Date.now() + 3600000),
+    sessionId: 'sess-gestor', userId: 'user-gestor', organizationId: orgId,
+    role: 'GESTOR', scope: 'GESTOR', email: 'gestor@distribuidora.com', expiresAt: new Date(Date.now() + 3600000),
   };
 }
 
@@ -27,86 +22,77 @@ vi.mock('@/server/tenant-transaction', () => ({
 describe('Equipment Custody Service', () => {
   it('despacha hardware para integrador da equipe regional do gestor', async () => {
     const mockTx = {
-      organization: {
-        findUnique: vi.fn().mockResolvedValue({
-          id: 'org-integ-1',
-          isDistributor: false,
-          managerId: 'org-gestor-1',
-        }),
-      },
+      organization: { findUnique: vi.fn().mockResolvedValue({ id: 'org-integ-1', isDistributor: false, managerId: 'org-gestor-1' }) },
       equipmentInventory: {
+        findMany: vi.fn().mockResolvedValue([{ id: 'eq-1', serialNumber: 'TOT-2026-001' }]),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
+      equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
     };
     currentMockTx = mockTx;
 
-    const session = buildGestorSession('org-gestor-1');
-    const result = await dispatchHardwareFromGestor(session, {
+    const result = await dispatchHardwareFromGestor(buildGestorSession('org-gestor-1'), {
       serialNumbers: ['TOT-2026-001'],
       integratorOrgId: 'org-integ-1',
     });
 
     expect(result.count).toBe(1);
     expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: {
-        serialNumber: { in: ['TOT-2026-001'] },
-        distributorOrgId: 'org-gestor-1',
-        status: 'ESTOQUE_GESTOR',
-      },
-      data: { assignedOrgId: 'org-integ-1', status: 'EM_TRANSITO_INTEGRADOR' },
+      where: { id: { in: ['eq-1'] }, distributorOrgId: 'org-gestor-1', status: 'ESTOQUE_GESTOR' },
+      data: { assignedOrgId: 'org-integ-1', status: 'EM_TRANSITO_INTEGRADOR', updatedBy: 'user-gestor' },
     });
+    expect(mockTx.equipmentMovement.createMany).toHaveBeenCalled();
   });
 
   it('confirma recebimento de totem em trânsito', async () => {
     const mockTx = {
       equipmentInventory: {
-        findMany: vi.fn().mockResolvedValue([
-          {
-            serialNumber: 'TOT-2026-002',
-            status: 'EM_TRANSITO_GESTOR',
-            distributorOrgId: 'org-gestor-1',
-            assignedOrgId: null,
-          },
-        ]),
+        findMany: vi.fn().mockResolvedValue([{
+          id: 'eq-2', serialNumber: 'TOT-2026-002', status: 'EM_TRANSITO_GESTOR',
+          distributorOrgId: 'org-gestor-1', assignedOrgId: null, parentInventoryId: null,
+          _count: { bundleComponents: 0 },
+        }]),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
+      equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
     };
     currentMockTx = mockTx;
 
-    const session = buildGestorSession('org-gestor-1');
-    const result = await confirmHardwareReceipt(session, ['TOT-2026-002'], 'GESTOR');
+    const result = await confirmHardwareReceipt(buildGestorSession('org-gestor-1'), ['TOT-2026-002'], 'GESTOR');
 
     expect(result.count).toBe(1);
     expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: { serialNumber: { in: ['TOT-2026-002'] } },
-      data: { status: 'ESTOQUE_GESTOR' },
+      where: { id: { in: ['eq-2'] }, status: 'EM_TRANSITO_GESTOR' },
+      data: { status: 'ESTOQUE_GESTOR', updatedBy: 'user-gestor' },
     });
+    expect(mockTx.equipmentMovement.createMany).toHaveBeenCalled();
   });
 
-  it('recolhe equipamento e desliga contrato ativo', async () => {
+  it('recolhe equipamento, limpa residuo de custodia e desliga contrato ativo', async () => {
     const mockTx = {
       equipmentInventory: {
         findUnique: vi.fn().mockResolvedValue({
-          id: 'eq-1',
-          status: 'INSTALADO',
-          currentConsumerAccountId: 'consumer-1',
-          distributorOrgId: 'org-gestor-1',
+          id: 'eq-1', serialNumber: 'TOT-2026-003', status: 'INSTALADO',
+          currentConsumerAccountId: 'consumer-1', distributorOrgId: 'org-gestor-1',
+          assignedOrgId: 'org-integ-1', parentInventoryId: null, bundleComponents: [],
         }),
-        update: vi.fn().mockResolvedValue({
-          serialNumber: 'TOT-2026-003',
-          status: 'ESTOQUE_GESTOR',
-        }),
-      },
-      contractItem: {
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
+      contractItem: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
     };
     currentMockTx = mockTx;
 
-    const session = buildGestorSession('org-gestor-1');
-    const result = await returnHardwareToGestor(session, 'TOT-2026-003');
+    const result = await returnHardwareToGestor(buildGestorSession('org-gestor-1'), 'TOT-2026-003');
 
     expect(result.status).toBe('ESTOQUE_GESTOR');
-    expect(mockTx.contractItem.updateMany).toHaveBeenCalled();
+    expect(mockTx.contractItem.updateMany).toHaveBeenCalledTimes(2);
+    expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['eq-1'] } },
+      data: expect.objectContaining({
+        status: 'ESTOQUE_GESTOR', assignedOrgId: null, currentConsumerAccountId: null,
+        installedAt: null, activationStatus: null,
+      }),
+    });
   });
 });

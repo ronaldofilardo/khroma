@@ -18,6 +18,7 @@ type FaturableItem = {
   readonly product: {
     readonly code: string;
     readonly active: boolean;
+    readonly isHardware?: boolean;
     readonly licensePrices: readonly {
       readonly validFrom: Date;
       readonly validTo: Date | null;
@@ -47,6 +48,7 @@ export async function loadFaturableAccount(
       items: {
         where: {
           status: 'LIGADO',
+          deletedAt: null,
           product: { is: { active: true, deletedAt: null } },
           OR: [
             { parentItemId: null },
@@ -61,7 +63,7 @@ export async function loadFaturableAccount(
             },
           ],
         },
-        include: { product: { select: { code: true, active: true, licensePrices: true } } },
+        include: { product: { select: { code: true, active: true, isHardware: true, licensePrices: true } } },
       },
     },
   });

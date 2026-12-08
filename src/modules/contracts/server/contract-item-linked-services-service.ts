@@ -35,7 +35,7 @@ export async function createLinkedServices(
         consumerAccountId: account.id,
         productId: service.id,
         parentItemId: asset.id,
-        description: `Serviço ${service.name} (vinculado a ${product.name} S/N: ${serialNumber ?? 'N/A'})`,
+        description: `Serviço ${service.name} (vinculado a ${product.name} S/N: ${serialNumber ?? 'N/A'})`.slice(0, 200),
         status: 'DESLIGADO',
         enabledAt: null,
         disabledAt: now,

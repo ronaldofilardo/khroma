@@ -1,79 +1,82 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { validateComboAssembly } from '../domain/combo-rules';
-
-type AssembleComboServiceInput = {
-  readonly parentSerial: string;
-  readonly componentSerials: readonly string[];
-  readonly integratorOrgId: string;
-  readonly requestId?: string;
-  readonly consumerAccountId?: string;
-};
+import {
+  validateComboAssemblyContext,
+  type ComboAssemblyInput,
+} from './equipment-combo-assembly-validation';
+import { recordEquipmentMovements, recordRequestFulfillments } from './equipment-movement-ledger';
 
 export async function assembleAndDispatchCombo(
   session: Session,
-  input: AssembleComboServiceInput,
+  input: ComboAssemblyInput,
 ) {
-  assertAuthorized(session, 'distribution:read');
+  assertAuthorized(session, 'equipment:dispatch');
 
-  return executeTenantTransaction(session, 'distribution:read', async (tx) => {
-    const parent = await tx.equipmentInventory.findUnique({
-      where: { serialNumber: input.parentSerial.trim() },
-      select: { id: true, serialNumber: true, status: true, distributorOrgId: true, parentInventoryId: true },
-    });
-    if (!parent) throw new Error(`Equipamento principal S/N ${input.parentSerial} não encontrado.`);
-    if (parent.parentInventoryId) throw new Error('O equipamento selecionado já é componente de outro equipamento.');
-
-    const assemblyCheck = validateComboAssembly({
-      parentSerial: parent.serialNumber,
-      componentSerials: input.componentSerials,
-      parentStatus: parent.status,
-      parentDistributorId: parent.distributorOrgId,
-    });
-    if (!assemblyCheck.valid) throw new Error(assemblyCheck.error);
+  return executeTenantTransaction(session, 'equipment:dispatch', async (tx) => {
+    const { parent, pendingRequest } = await validateComboAssemblyContext(tx, session, input);
+    const trimmedComponents = input.componentSerials.map((serial) => serial.trim());
 
     const components = await tx.equipmentInventory.findMany({
       where: {
-        serialNumber: { in: [...input.componentSerials.map((serial) => serial.trim())] },
+        serialNumber: { in: trimmedComponents },
         distributorOrgId: parent.distributorOrgId,
         status: 'ESTOQUE_GESTOR',
         parentInventoryId: null,
+        ...(pendingRequest?.comboCameraProductId ? { productId: pendingRequest.comboCameraProductId } : {}),
       },
       select: { id: true, serialNumber: true },
     });
 
-    if (components.length !== input.componentSerials.length) {
-      throw new Error('Um ou mais componentes não foram encontrados no estoque do distribuidor ou já estão acoplados.');
+    if (components.length !== trimmedComponents.length) {
+      throw new Error('Um ou mais componentes não foram encontrados no estoque do distribuidor, não correspondem ao modelo da câmera ou já estão acoplados.');
     }
 
     const componentIds = components.map((component) => component.id);
-    const consumerUpdate = input.consumerAccountId ? { currentConsumerAccountId: input.consumerAccountId } : {};
-
-    await tx.equipmentInventory.updateMany({
-      where: { id: { in: componentIds } },
+    const updatedComponents = await tx.equipmentInventory.updateMany({
+      where: { id: { in: componentIds }, status: 'ESTOQUE_GESTOR', parentInventoryId: null },
       data: {
         parentInventoryId: parent.id,
         assignedOrgId: input.integratorOrgId,
         status: 'EM_TRANSITO_INTEGRADOR',
-        ...consumerUpdate,
         updatedBy: session.userId,
       },
     });
+    if (updatedComponents.count !== componentIds.length) {
+      throw new Error('Conflito de concorrência ao acoplar componentes.');
+    }
 
-    await tx.equipmentInventory.update({
-      where: { id: parent.id },
+    const updatedParent = await tx.equipmentInventory.updateMany({
+      where: { id: parent.id, status: 'ESTOQUE_GESTOR' },
       data: {
         assignedOrgId: input.integratorOrgId,
         status: 'EM_TRANSITO_INTEGRADOR',
-        ...consumerUpdate,
         updatedBy: session.userId,
       },
     });
+    if (updatedParent.count !== 1) {
+      throw new Error('Conflito de concorrência ao despachar equipamento principal.');
+    }
 
-    if (input.requestId) {
+    const allIds = [parent.id, ...componentIds];
+    await recordEquipmentMovements(
+      tx,
+      allIds.map((inventoryId) => ({
+        inventoryId,
+        fromStatus: 'ESTOQUE_GESTOR',
+        toStatus: 'EM_TRANSITO_INTEGRADOR',
+        fromOrgId: parent.distributorOrgId,
+        toOrgId: input.integratorOrgId,
+        requestId: pendingRequest?.id ?? null,
+        actorId: session.userId,
+        reason: `Montagem de personalização (S/N ${parent.serialNumber} + ${components.length} câmeras)`,
+      })),
+    );
+
+    if (pendingRequest) {
+      await recordRequestFulfillments(tx, pendingRequest.id, [parent.id], session.userId);
       await tx.equipmentRequest.update({
-        where: { id: input.requestId },
+        where: { id: pendingRequest.id },
         data: {
           status: 'ATENDIDO',
           responseNotes: `Personalização montada (Equipamento S/N ${parent.serialNumber} + ${components.length} câmeras) e despachada.`,

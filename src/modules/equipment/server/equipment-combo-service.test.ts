@@ -27,14 +27,16 @@ describe('Equipment Combo Service', () => {
         findUnique: vi.fn().mockResolvedValue({
           id: 'totem-uuid',
           serialNumber: 'TOT-01',
+          assignedOrgId: 'org-distribuidor-01',
           status: 'EM_TRANSITO_INTEGRADOR',
           bundleComponents: [
-            { id: 'cam-uuid-1', serialNumber: 'CAM-01' },
-            { id: 'cam-uuid-2', serialNumber: 'CAM-02' },
+            { id: 'cam-uuid-1', serialNumber: 'CAM-01', status: 'EM_TRANSITO_INTEGRADOR', assignedOrgId: 'org-distribuidor-01' },
+            { id: 'cam-uuid-2', serialNumber: 'CAM-02', status: 'EM_TRANSITO_INTEGRADOR', assignedOrgId: 'org-distribuidor-01' },
           ],
         }),
         updateMany: vi.fn().mockResolvedValue({ count: 3 }),
       },
+      equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 3 }) },
     };
     activeMockTx = mockTx;
 
@@ -46,7 +48,7 @@ describe('Equipment Combo Service', () => {
 
     expect(result.verifiedCount).toBe(3);
     expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ['totem-uuid', 'cam-uuid-1', 'cam-uuid-2'] } },
+      where: { id: { in: ['totem-uuid', 'cam-uuid-1', 'cam-uuid-2'] }, status: 'EM_TRANSITO_INTEGRADOR' },
       data: {
         status: 'CONSIGNADO_INTEGRADOR',
         updatedBy: 'user-gestor',
@@ -60,8 +62,11 @@ describe('Equipment Combo Service', () => {
         findUnique: vi.fn().mockResolvedValue({
           id: 'totem-uuid',
           serialNumber: 'TOT-01',
+          assignedOrgId: 'org-distribuidor-01',
           status: 'EM_TRANSITO_INTEGRADOR',
-          bundleComponents: [{ id: 'cam-uuid-1', serialNumber: 'CAM-01' }],
+          bundleComponents: [
+            { id: 'cam-uuid-1', serialNumber: 'CAM-01', status: 'EM_TRANSITO_INTEGRADOR', assignedOrgId: 'org-distribuidor-01' },
+          ],
         }),
       },
     };
@@ -74,5 +79,39 @@ describe('Equipment Combo Service', () => {
         scannedComponentSerials: ['CAM-99'],
       }),
     ).rejects.toThrow('Divergência na conferência');
+  });
+
+  it('bloqueia integrador de aceitar personalizacao pertencente a outra organizacao', async () => {
+    const mockTx = {
+      equipmentInventory: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'totem-uuid',
+          serialNumber: 'TOT-02',
+          assignedOrgId: 'org-integrador-outro',
+          status: 'EM_TRANSITO_INTEGRADOR',
+          bundleComponents: [
+            { id: 'cam-uuid-1', serialNumber: 'CAM-01', status: 'EM_TRANSITO_INTEGRADOR', assignedOrgId: 'org-distribuidor-01' },
+          ],
+        }),
+      },
+    };
+    activeMockTx = mockTx;
+
+    const integratorSession: Session = {
+      sessionId: 'sess-integ',
+      userId: 'user-integ',
+      organizationId: 'org-integrador-01',
+      role: 'INTEGRADOR',
+      scope: 'INTEGRADOR',
+      email: 'integrador@khroma.com',
+      expiresAt: new Date(Date.now() + 3600000),
+    };
+
+    await expect(
+      verifyAndAcceptCombo(integratorSession, {
+        parentSerial: 'TOT-02',
+        scannedComponentSerials: ['CAM-01'],
+      }),
+    ).rejects.toThrow('não pertence à sua organização');
   });
 });

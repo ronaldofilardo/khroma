@@ -45,6 +45,7 @@ export async function confirmReceiptAction(
     if (serialNumbers.length === 0) return { ok: false, message: 'Nenhum equipamento informado.' };
     const receiptResult = await confirmHardwareReceipt(session, serialNumbers, stage);
     revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/equipamentos');
     return { ok: true, message: `Recebimento de ${receiptResult.count} equipamento(s) confirmado.` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro no recebimento.' };
@@ -61,6 +62,7 @@ export async function returnEquipmentAction(
     if (!serialNumber) return { ok: false, message: 'Número de série não informado.' };
     await returnHardwareToGestor(session, serialNumber);
     revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/equipamentos');
     return { ok: true, message: `Equipamento ${serialNumber} recolhido para o estoque.` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro na devolução.' };

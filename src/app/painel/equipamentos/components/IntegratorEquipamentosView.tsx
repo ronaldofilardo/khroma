@@ -32,10 +32,8 @@ export function IntegratorEquipamentosView({
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const inTransitCount = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_INTEGRADOR').length;
-  const stockCount = equipmentList.filter((equipment) => equipment.status === 'CONSIGNADO_INTEGRADOR' && !equipment.currentConsumerAccount).length;
-  const installedCount = equipmentList.filter(
-    (equipment) => equipment.status === 'INSTALADO' || Boolean(equipment.currentConsumerAccount),
-  ).length;
+  const stockCount = equipmentList.filter((equipment) => equipment.status === 'CONSIGNADO_INTEGRADOR').length;
+  const installedCount = equipmentList.filter((equipment) => equipment.status === 'INSTALADO').length;
   const pendingRequestsCount = requests.filter((req) => req.status === 'PENDENTE').length;
 
   return (

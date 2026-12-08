@@ -10,7 +10,7 @@ import {
   createGroupedEquipmentRequestsForCombo,
   expandComboMembers,
 } from './combo-equipment-request-service';
-import { isCrmManagedServiceCode } from '../domain/consumer-crm';
+import { createComboSharedServices } from './equipment-combo-shared-services';
 
 export async function createEquipmentCombo(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -25,11 +25,7 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
     await lockConsumerAccount(tx, input.consumerAccountId);
     const account = await tx.consumerAccount.findFirst({
-      where: {
-        id: input.consumerAccountId,
-        organizationId: session.organizationId,
-        deletedAt: null,
-      },
+      where: { id: input.consumerAccountId, organizationId: session.organizationId, deletedAt: null },
       select: { id: true },
     });
     if (account === null) throw new NotFoundError('Conta de cliente não encontrada.');
@@ -43,51 +39,17 @@ export async function createEquipmentCombo(session: Session, rawInput: unknown) 
       members.push(await createComboEquipmentEntry(tx, session, account.id, combo.id, equipment, now));
     }
     const requestedCount = await createGroupedEquipmentRequestsForCombo(
-      tx,
-      session,
-      account.id,
-      combo.name,
-      input.items,
+      tx, session, account.id, combo.name, input.items,
     );
-    const services = [];
-    for (const serviceId of input.serviceIds) {
-      const service = await tx.product.findFirst({
-        where: {
-          id: serviceId,
-          active: true,
-          deletedAt: null,
-          isHardware: false,
-        },
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          isHardware: false,
-        },
-      });
-      if (service === null || isCrmManagedServiceCode(service.code)) {
-        throw new NotFoundError('Serviço homologado não encontrado.');
-      }
-
-      const serviceItem = await tx.contractItem.create({
-        data: {
-          organizationId: session.organizationId,
-          consumerAccountId: account.id,
-          productId: service.id,
-          equipmentComboId: combo.id,
-          description: `Serviço ${service.name} (vinculado à personalização ${combo.name})`,
-          status: 'DESLIGADO',
-          enabledAt: null,
-          disabledAt: now,
-        },
-      });
-      services.push({
-        id: serviceItem.id,
-        productId: service.id,
-        productCode: service.code,
-        status: 'DESLIGADO' as const,
-      });
-    }
+    const hardwareProductIds = [...new Set(members.map((member) => member.productId))];
+    const services = await createComboSharedServices(tx, session, {
+      consumerAccountId: account.id,
+      comboId: combo.id,
+      comboName: combo.name,
+      hardwareProductIds,
+      serviceIds: input.serviceIds,
+      now,
+    });
 
     await reconcileConsumerAccountCrmService(tx, session, account.id, now);
     await recordAudit(tx, session.userId, session.organizationId, {

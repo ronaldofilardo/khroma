@@ -3,6 +3,7 @@ import type { Session } from '@/server/session';
 import { NotFoundError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
+import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inventory-sync';
 import type { ComboEquipmentInput, CreatedComboEquipment } from '../combo-types';
 
 /**
@@ -33,9 +34,12 @@ export async function createCatalogEquipment(
 
   await assertHardwareSerialAvailable(tx, product, input.serialNumber, session.organizationId);
 
-  await tx.equipmentInventory.updateMany({
-    where: { serialNumber: input.serialNumber, assignedOrgId: session.organizationId },
-    data: { currentConsumerAccountId: consumerAccountId, status: 'INSTALADO', installedAt: now },
+  await markInventoryInstalled(tx, {
+    serialNumber: input.serialNumber,
+    organizationId: session.organizationId,
+    consumerAccountId,
+    tracked: isKhromaTrackedHardware(product),
+    now,
   });
 
   const asset = await tx.contractItem.create({

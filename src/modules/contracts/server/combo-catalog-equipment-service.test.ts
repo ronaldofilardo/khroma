@@ -23,7 +23,13 @@ describe('createCatalogEquipment (invariante: nasce DESLIGADO)', () => {
       isHardware: true,
       licensePrices: [{ validFrom: new Date('2020-01-01T00:00:00.000Z'), validTo: null, amount: 70 }],
     });
-    mocks.tx.equipmentInventory.findUnique.mockResolvedValue(null);
+    mocks.tx.equipmentInventory.findUnique.mockResolvedValue({
+      assignedOrgId: 'org-1',
+      status: 'CONSIGNADO_INTEGRADOR',
+      currentConsumerAccountId: null,
+      parentInventoryId: null,
+    });
+    mocks.tx.equipmentInventory.updateMany.mockResolvedValue({ count: 1 });
     mocks.tx.contractItem.findFirst.mockResolvedValue(null);
     mocks.tx.contractItem.create.mockResolvedValue({ id: 'new-eq' });
 

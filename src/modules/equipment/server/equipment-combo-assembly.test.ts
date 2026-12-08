@@ -21,12 +21,20 @@ vi.mock('@/server/tenant-transaction', () => ({
 }));
 
 describe('assembleAndDispatchCombo', () => {
-  it('monta combo vinculando componentes ao totem e despacha para integrador com consumidor', async () => {
+  it('monta combo vinculando componentes ao totem e despacha sem gravar consumidor em transito', async () => {
     const mockTx = {
+      organization: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'org-integrador-99',
+          isDistributor: false,
+          managerId: 'org-distribuidor-01',
+        }),
+      },
       equipmentInventory: {
         findUnique: vi.fn().mockResolvedValue({
           id: 'totem-uuid',
           serialNumber: 'TOT-01',
+          productId: 'prod-totem',
           status: 'ESTOQUE_GESTOR',
           distributorOrgId: 'org-distribuidor-01',
           parentInventoryId: null,
@@ -35,12 +43,26 @@ describe('assembleAndDispatchCombo', () => {
           { id: 'cam-uuid-1', serialNumber: 'CAM-01' },
           { id: 'cam-uuid-2', serialNumber: 'CAM-02' },
         ]),
-        updateMany: vi.fn().mockResolvedValue({ count: 2 }),
-        update: vi.fn().mockResolvedValue({}),
+        updateMany: vi.fn()
+          .mockResolvedValueOnce({ count: 2 })
+          .mockResolvedValueOnce({ count: 1 }),
       },
       equipmentRequest: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'req-combo-01',
+          destination: 'GESTOR_DISTRIBUIDOR',
+          targetOrgId: 'org-distribuidor-01',
+          requesterOrgId: 'org-integrador-99',
+          productId: 'prod-totem',
+          status: 'PENDENTE',
+          isCombo: true,
+          comboCamerasCount: 2,
+          comboCameraProductId: null,
+        }),
         update: vi.fn().mockResolvedValue({}),
       },
+      equipmentRequestFulfillment: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 3 }) },
     };
     activeMockTx = mockTx;
 
@@ -54,28 +76,16 @@ describe('assembleAndDispatchCombo', () => {
 
     expect(result.parentSerial).toBe('TOT-01');
     expect(result.componentCount).toBe(2);
-    expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ['cam-uuid-1', 'cam-uuid-2'] } },
-      data: expect.objectContaining({
-        parentInventoryId: 'totem-uuid',
-        assignedOrgId: 'org-integrador-99',
-        status: 'EM_TRANSITO_INTEGRADOR',
-        currentConsumerAccountId: 'consumer-target-1',
+    expect(mockTx.equipmentInventory.updateMany).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ currentConsumerAccountId: expect.anything() }),
       }),
-    });
-    expect(mockTx.equipmentInventory.update).toHaveBeenCalledWith({
-      where: { id: 'totem-uuid' },
-      data: expect.objectContaining({
-        assignedOrgId: 'org-integrador-99',
-        status: 'EM_TRANSITO_INTEGRADOR',
-        currentConsumerAccountId: 'consumer-target-1',
-      }),
-    });
+    );
+    expect(mockTx.equipmentRequestFulfillment.createMany).toHaveBeenCalled();
+    expect(mockTx.equipmentMovement.createMany).toHaveBeenCalled();
     expect(mockTx.equipmentRequest.update).toHaveBeenCalledWith({
       where: { id: 'req-combo-01' },
-      data: expect.objectContaining({
-        status: 'ATENDIDO',
-      }),
+      data: expect.objectContaining({ status: 'ATENDIDO' }),
     });
   });
 });

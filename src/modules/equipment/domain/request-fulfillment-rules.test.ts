@@ -24,4 +24,8 @@ describe('calculateRequestFulfillment', () => {
     expect(outcome.remainingQuantity).toBe(0);
     expect(outcome.note).toContain('Despachado(s) 2 equipamento(s)');
   });
+
+  it('rejeita despacho maior que o saldo pendente', () => {
+    expect(() => calculateRequestFulfillment(2, 3, 'SN-001, SN-002, SN-003')).toThrow('não pode exceder o saldo pendente');
+  });
 });

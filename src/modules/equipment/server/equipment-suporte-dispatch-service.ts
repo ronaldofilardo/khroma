@@ -1,0 +1,93 @@
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import type { Session } from '@/server/session';
+import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
+import { recordEquipmentMovements, recordRequestFulfillments } from './equipment-movement-ledger';
+import {
+  loadSuportePendingRequest,
+  reopenEscalatedOriginRequest,
+} from './equipment-suporte-request-loader';
+
+function normalizeUniqueSerials(serialNumbers: readonly string[]): string[] {
+  const unique = [...new Set(serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
+  if (unique.length === 0) throw new Error('Selecione ao menos um número de série para despachar.');
+  return unique;
+}
+
+export async function fulfillSuporteEquipmentRequest(
+  session: Session,
+  input: { readonly requestId: string; readonly serialNumbers: readonly string[] },
+) {
+  assertAuthorized(session, 'equipment:dispatch');
+  assertAuthorized(session, 'equipment:stock-read');
+  const uniqueSerials = normalizeUniqueSerials(input.serialNumbers);
+
+  return executeTenantTransaction(session, 'equipment:dispatch', async (tx) => {
+    const request = await loadSuportePendingRequest(tx, input.requestId);
+    const remaining = request.quantity - request._count.fulfillments;
+    if (remaining <= 0) throw new Error('Esta solicitação já foi integralmente atendida.');
+    if (uniqueSerials.length > remaining) {
+      throw new Error(`Selecione no máximo ${remaining} equipamento(s) para o saldo pendente.`);
+    }
+
+    const matched = await tx.equipmentInventory.findMany({
+      where: {
+        serialNumber: { in: uniqueSerials },
+        status: 'EM_ESTOQUE',
+        productId: request.productId,
+        parentInventoryId: null,
+      },
+      select: { id: true, serialNumber: true },
+    });
+    if (matched.length !== uniqueSerials.length) {
+      throw new Error('Um ou mais seriais não estão disponíveis em EM_ESTOQUE para o produto solicitado.');
+    }
+
+    const matchedIds = matched.map((record) => record.id);
+    const toDistributor = request.requesterOrg.isDistributor;
+    const toStatus = toDistributor ? ('EM_TRANSITO_GESTOR' as const) : ('EM_TRANSITO_INTEGRADOR' as const);
+    const updateData = toDistributor
+      ? { distributorOrgId: request.requesterOrgId, status: toStatus, updatedBy: session.userId }
+      : { assignedOrgId: request.requesterOrgId, status: toStatus, updatedBy: session.userId };
+
+    const updated = await tx.equipmentInventory.updateMany({
+      where: { id: { in: matchedIds }, status: 'EM_ESTOQUE' },
+      data: updateData,
+    });
+    if (updated.count !== matchedIds.length) {
+      throw new Error('Conflito de concorrência: parte dos seriais já foi movimentada.');
+    }
+
+    await recordRequestFulfillments(tx, request.id, matchedIds, session.userId);
+    await recordEquipmentMovements(
+      tx,
+      matchedIds.map((inventoryId) => ({
+        inventoryId,
+        fromStatus: 'EM_ESTOQUE',
+        toStatus,
+        fromOrgId: session.organizationId,
+        toOrgId: request.requesterOrgId,
+        requestId: request.id,
+        actorId: session.userId,
+        reason: toDistributor ? 'Despacho do Suporte Central para Gestor' : 'Despacho direto Suporte Central para Integrador',
+      })),
+    );
+
+    const outcome = calculateRequestFulfillment(remaining, matchedIds.length, uniqueSerials.join(', '), request.responseNotes);
+    await tx.equipmentRequest.update({
+      where: { id: request.id },
+      data: {
+        status: outcome.nextStatus,
+        responseNotes: outcome.note,
+        resolvedAt: outcome.isPartial ? null : new Date(),
+        updatedBy: session.userId,
+      },
+    });
+
+    if (!outcome.isPartial) {
+      await reopenEscalatedOriginRequest(tx, request.originRequestId, session.userId);
+    }
+
+    return { count: matchedIds.length, isPartial: outcome.isPartial, remainingQuantity: outcome.remainingQuantity, toStatus };
+  });
+}

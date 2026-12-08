@@ -7,7 +7,7 @@ import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { FulfillZeroStockAlert } from './FulfillZeroStockAlert';
 import { FulfillPartialStockAlert } from './FulfillPartialStockAlert';
-import { FulfillStockSelection } from './FulfillStockSelection';
+import { FulfillStockSelection, getFulfillSubmitLabel } from './FulfillStockSelection';
 
 type ModalProps = {
   readonly target: EquipmentRequestDto | null;
@@ -16,14 +16,6 @@ type ModalProps = {
   readonly onOpenReject?: (req: EquipmentRequestDto) => void;
   readonly onOpenRequestSuporte?: (req: EquipmentRequestDto) => void;
 };
-
-function getSubmitLabel(isPending: boolean, selectedCount: number, targetQuantity: number): string {
-  if (isPending) return 'Despachando...';
-  if (selectedCount > 0 && selectedCount < targetQuantity) {
-    return `Despachar ${selectedCount} un (Parcial: restam ${targetQuantity - selectedCount})`;
-  }
-  return `Despachar ${selectedCount} Equipamento(s) e Concluir`;
-}
 
 export function FulfillRequestModal({
   target,
@@ -44,12 +36,13 @@ export function FulfillRequestModal({
   if (!target) return null;
 
   const matching = availableStock.filter(
-    (equipment) => equipment.status === 'ESTOQUE_GESTOR' && (equipment.product.id === target.product.id || equipment.product.code === target.product.code),
+    (equipment) => equipment.status === 'ESTOQUE_GESTOR' && equipment.product.id === target.product.id,
   );
+  const remaining = Math.max(0, target.quantity - (target._count?.fulfillments ?? 0));
 
   const toggleSerial = (serial: string) => {
     setSelectedSerials((prev) =>
-      prev.includes(serial) ? prev.filter((entrySerial) => entrySerial !== serial) : [...prev, serial],
+      prev.includes(serial) ? prev.filter((entrySerial) => entrySerial !== serial) : prev.length >= remaining ? prev : [...prev, serial],
     );
   };
 
@@ -67,7 +60,7 @@ export function FulfillRequestModal({
           <p className="font-semibold text-[var(--color-text-primary)]">{target.requesterOrg?.name ?? 'Integrador'}</p>
           <p className="text-[var(--color-text-secondary)]">{target.product.code} — {target.product.name}</p>
         </div>
-        <span className="font-bold text-sm text-[var(--color-text-primary)]">Pediu: {target.quantity} un</span>
+        <span className="font-bold text-sm text-[var(--color-text-primary)]">Saldo: {remaining} un</span>
       </div>
 
       {state.message && (
@@ -87,7 +80,7 @@ export function FulfillRequestModal({
         <form action={formAction} className="flex flex-col gap-4">
           <FulfillPartialStockAlert
             availableCount={matching.length}
-            requestedCount={target.quantity}
+            requestedCount={remaining}
             onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target); } : undefined}
           />
           <input type="hidden" name="integratorOrgId" value={target.requesterOrg?.id ?? ''} />
@@ -97,11 +90,12 @@ export function FulfillRequestModal({
             equipment={matching}
             selectedSerials={selectedSerials}
             onToggleSerial={toggleSerial}
+            maxSelectable={remaining}
           />
           <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
             <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">Cancelar</button>
             <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
-              {getSubmitLabel(isPending, selectedSerials.length, target.quantity)}
+              {getFulfillSubmitLabel(isPending, selectedSerials.length, remaining)}
             </button>
           </div>
         </form>

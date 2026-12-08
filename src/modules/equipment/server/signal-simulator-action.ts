@@ -2,6 +2,7 @@
 
 import { executeSystemTransaction } from '@/server/tenant-transaction';
 import { authenticateRequest } from '@/server/authenticate';
+import { assertAuthorized } from '@/server/authorize';
 import type { SimulatorFormState } from '@/app/painel/simulador/types';
 import { simulateSignal, type SimulatorScenario } from './signal-simulator-service';
 
@@ -11,7 +12,8 @@ export async function simulateSignalAction(
   formData: FormData,
 ): Promise<SimulatorFormState> {
   try {
-    await authenticateRequest();
+    const session = await authenticateRequest();
+    assertAuthorized(session, 'equipment:signal:simulate');
     const serialNumber = (formData.get('serialNumber') as string)?.trim() || 'TOT-2026-0042';
     const scenario = ((formData.get('scenario') as string) || 'NORMAL') as SimulatorScenario;
 

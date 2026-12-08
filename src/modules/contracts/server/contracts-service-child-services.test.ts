@@ -72,7 +72,12 @@ it('recusa serviços adicionais que não constam no cardápio homologado do hard
     harness.tx.consumerAccount.findFirst.mockResolvedValue(data.accountRecord);
     harness.tx.product.findFirst.mockResolvedValue({ ...data.serviceProduct, isHardware: true });
     harness.tx.contractItem.findFirst.mockResolvedValue(null);
-    harness.tx.equipmentInventory.findUnique.mockResolvedValue(null);
+    harness.tx.equipmentInventory.findUnique.mockResolvedValue({
+      assignedOrgId: 'org-1',
+      status: 'CONSIGNADO_INTEGRADOR',
+      currentConsumerAccountId: null,
+      parentInventoryId: null,
+    });
     harness.tx.productServiceLink.findMany.mockResolvedValue([{ serviceId: HOMOLOGADO_ID }]);
 
     await expect(

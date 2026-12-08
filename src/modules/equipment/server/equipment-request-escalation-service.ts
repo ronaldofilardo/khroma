@@ -22,12 +22,12 @@ export async function escalateEquipmentRequestToSuporte(
   session: Session,
   input: EscalateRequestInput,
 ) {
-  assertAuthorized(session, 'config:read');
+  assertAuthorized(session, 'equipment:request:manage');
 
   const validation = validateEquipmentRequestInput(input.quantity);
   if (!validation.valid) throw new Error(validation.error);
 
-  return executeTenantTransaction(session, 'config:read', async (tx) => {
+  return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     const existing = await tx.equipmentRequest.findUnique({
       where: { id: input.originRequestId },
       select: {

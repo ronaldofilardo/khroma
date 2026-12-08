@@ -60,6 +60,7 @@ describe('applyAsaasEvent (porta de ativação da 1ª licença)', () => {
     harness.tx.charge.count.mockResolvedValue(1);
     harness.tx.charge.update.mockResolvedValue({ id: CHARGE_ID, status: 'PAGA' });
     harness.tx.accessBlock.findMany.mockResolvedValue([]);
+    harness.tx.chargeItem.findMany.mockResolvedValue([{ contractItemId: 'item-2' }]);
     harness.tx.contractItem.findMany.mockResolvedValue([{ id: 'item-2', serialNumber: null }]);
     harness.tx.contractItem.update.mockResolvedValue({});
 

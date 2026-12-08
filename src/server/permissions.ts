@@ -41,6 +41,13 @@ export const PERMISSIONS = [
   'compliance:manage',
   'outbox:read',
   'equipment:stock-entry',
+  'equipment:stock-read',
+  'equipment:request',
+  'equipment:request:manage',
+  'equipment:dispatch',
+  'equipment:receive',
+  'equipment:return',
+  'equipment:signal:simulate',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
