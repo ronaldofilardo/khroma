@@ -33,12 +33,10 @@ export function useRequestNonKhromaEquipment() {
     readonly consumerAccountId: string;
     readonly name: string;
     readonly manufacturer: string;
-    readonly suggestedCode: string;
     readonly serialNumber: string;
     readonly installationLocation: string;
     readonly serviceIds: readonly string[];
     readonly technicalRequirementConfirmed: boolean;
-    readonly description: string;
   }) => {
     startTransition(() => {
       formAction(buildFormData(data));

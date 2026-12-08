@@ -2,7 +2,7 @@
 
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
 
-/** Toggle Khroma/terceiro, selo de homologação e ação de remover do membro. */
+/** Toggle Khroma/terceiro, selo de registro direto e ação de remover do membro. */
 export function KitKindToggle({
   id,
   kind,
@@ -47,7 +47,6 @@ export function KitKindToggle({
                     manufacturer: '',
                     serialNumber: '',
                     installationLocation: '',
-                    description: '',
                   },
             )
           }
@@ -56,7 +55,7 @@ export function KitKindToggle({
       </label>
       {kind === 'thirdParty' && (
         <span className="rounded border border-amber-500/30 px-2 py-1 text-[10px] font-semibold text-amber-300">
-          Não Khroma · homologação
+          Não Khroma · registro direto
         </span>
       )}
       {removable && (

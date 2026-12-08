@@ -1,14 +1,11 @@
 'use client';
 
-import { Label } from '@/design-system/typography/label';
 import { Button } from '@/design-system/primitives/button';
 import { FieldError, FormFeedback } from '@/design-system/primitives/form-feedback';
 import type { FormState } from '@/lib/form-state';
-import { INPUT_CLASS } from '../constants';
 
-/** Especificação técnica, confirmação de requisito mínimo, feedback e ações. */
+/** Confirmação de requisito técnico mínimo, feedback e ações. */
 export function NonKhromaNotesActions({
-  accountId,
   disabled,
   pending,
   technicalConfirmed,
@@ -17,7 +14,6 @@ export function NonKhromaNotesActions({
   state,
   onCancel,
 }: {
-  readonly accountId: string;
   readonly disabled: boolean;
   readonly pending: boolean;
   readonly technicalConfirmed: boolean;
@@ -28,18 +24,6 @@ export function NonKhromaNotesActions({
 }) {
   return (
     <>
-      <div>
-        <Label htmlFor={`nonk-desc-${accountId}`}>Especificação Técnica / Observações</Label>
-        <textarea
-          id={`nonk-desc-${accountId}`}
-          name="description"
-          rows={2}
-          placeholder="Ex: Câmera LuxVision LV023 instalada na portaria, stream RTSP"
-          disabled={disabled}
-          className={INPUT_CLASS}
-        />
-      </div>
-
       <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-100">
         <label className="flex cursor-pointer items-start gap-2.5">
           <input

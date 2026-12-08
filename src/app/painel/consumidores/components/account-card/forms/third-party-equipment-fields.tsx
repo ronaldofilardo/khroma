@@ -4,7 +4,7 @@ import { Label } from '@/design-system/typography/label';
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import { INPUT_CLASS } from '../constants';
 
-/** Campos do membro de terceiros: nome, fabricante, S/N e local de instalação. */
+/** Campos do equipamento Não Khroma: marca, modelo, S/N e local de instalação. */
 export function ThirdPartyEquipmentFields({
   id,
   value,
@@ -19,37 +19,36 @@ export function ThirdPartyEquipmentFields({
   return (
     <div className="grid grid-cols-2 gap-2">
       <Field
-        id={`${id}-name`}
-        label="Equipamento"
-        value={value.name}
-        disabled={disabled}
-        onChange={(name) => onChange({ ...value, name })}
-      />
-      <Field
         id={`${id}-manufacturer`}
-        label="Fabricante"
+        label="Marca"
         value={value.manufacturer}
         disabled={disabled}
         onChange={(manufacturer) => onChange({ ...value, manufacturer })}
       />
       <Field
+        id={`${id}-name`}
+        label="Modelo"
+        value={value.name}
+        disabled={disabled}
+        onChange={(name) => onChange({ ...value, name })}
+      />
+      <Field
         id={`${id}-serial`}
-        label="Número de série (opcional)"
+        label="Número de série (S/N)"
         value={value.serialNumber}
         disabled={disabled}
-        required={false}
         maxLength={100}
         onChange={(serialNumber) => onChange({ ...value, serialNumber })}
       />
       <Field
         id={`${id}-location`}
-        label="Identificação / local"
+        label="Local de instalação"
         value={value.installationLocation}
         disabled={disabled}
         onChange={(installationLocation) => onChange({ ...value, installationLocation })}
       />
       <p className="text-[11px] text-amber-300 sm:col-span-2">
-        Aguardará homologação. Sem cobrança até aprovação, preço vigente e ativação.
+        Equipamento próprio do cliente (sem comodato). Apenas registrado; não requer atendimento do Suporte ou Gestor.
       </p>
     </div>
   );

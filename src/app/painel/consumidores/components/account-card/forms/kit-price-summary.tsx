@@ -29,7 +29,7 @@ export function KitPriceSummary({
       ? `${pricing.pendingShipmentCount} equipamento(s) aguardando remessa gerarão pedido automático e só poderão ser ativados após o recebimento.`
       : null,
     pricing.pendingApprovalCount > 0
-      ? 'Equipamentos de terceiros aguardam homologação e não entram neste valor.'
+      ? 'Equipamentos Não Khroma são apenas registrados e não geram cobrança de hardware.'
       : null,
     chargeNotice,
     'Itens sem preço vigente ficam fora do total.',

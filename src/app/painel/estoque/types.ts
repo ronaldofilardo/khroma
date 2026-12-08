@@ -26,6 +26,7 @@ export type StockInventoryItemDto = {
   readonly id: string;
   readonly serialNumber: string;
   readonly status: EquipmentStatus;
+  readonly parentInventoryId?: string | null;
   readonly comodatoMonthsTotal: number;
   readonly comodatoMonthsElapsed: number;
   readonly batch?: { readonly id: string; readonly code: string } | null;

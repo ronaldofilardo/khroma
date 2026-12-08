@@ -15,7 +15,7 @@ type ModalsProps = {
   readonly isRejectPending: boolean;
   readonly rejectFormAction: (formData: FormData) => void;
   readonly onOpenReject: (target: EquipmentRequestDto) => void;
-  readonly onOpenRequestSuporte?: (target: EquipmentRequestDto) => void;
+  readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
   readonly onCloseFulfill: () => void;
   readonly onCloseKit: () => void;
   readonly onCloseReject: () => void;

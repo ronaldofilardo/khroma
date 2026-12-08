@@ -3,11 +3,12 @@
 import { useActionState, useEffect, useState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
 import { partitionEquipmentRequests } from '@/modules/equipment/domain/request-partition-rules';
+import { calculateMissingEscalations } from '@/modules/equipment/domain/distributor-shortage-rules';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
 import type { ResolveModalTarget } from './ResolveRequestModal';
-import { RequestTableRow } from './RequestTableRow';
-import { RequestTableHeader } from './RequestTableHeader';
+import { DistributorPendingRequestsTable } from './DistributorPendingRequestsTable';
+import { EscalateMissingBanner } from './EscalateMissingBanner';
 import { DistributorRequestModals } from './DistributorRequestModals';
 import { RequestHistorySection } from './RequestHistorySection';
 
@@ -15,7 +16,7 @@ type CardProps = {
   readonly requests: readonly EquipmentRequestDto[];
   readonly readyStock: readonly EquipmentItemDto[];
   readonly integrators?: readonly IntegratorOptionDto[];
-  readonly onOpenRequestSuporte?: (target: EquipmentRequestDto) => void;
+  readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
 };
 
 export function DistributorRequestsCard({ requests, readyStock, integrators = [], onOpenRequestSuporte }: CardProps) {
@@ -24,6 +25,7 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
   const [kitTarget, setKitTarget] = useState<EquipmentRequestDto | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ResolveModalTarget | null>(null);
   const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
+  const shortage = calculateMissingEscalations(pendingRequests, readyStock);
 
   useEffect(() => {
     if (rejectState.ok) setRejectTarget(null);
@@ -57,35 +59,20 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
         <div className={`mb-4 rounded p-3 text-xs font-semibold ${rejectState.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>{rejectState.message}</div>
       )}
 
-      {pendingRequests.length === 0 ? (
-        <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhum pedido pendente de integradores no momento.
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <RequestTableHeader />
-            <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {pendingRequests.map((requestRecord) => {
-                const matchingStockCount = readyStock.filter(
-                  (eq) => eq.status === 'ESTOQUE_GESTOR' && (eq.product.id === requestRecord.product.id || eq.product.code === requestRecord.product.code),
-                ).length;
+      <EscalateMissingBanner
+        missingOrders={shortage.missingOrders}
+        totalMissingUnits={shortage.totalMissingUnits}
+      />
 
-                return (
-                  <RequestTableRow
-                    key={requestRecord.id}
-                    requestRecord={requestRecord}
-                    matchingStockCount={matchingStockCount}
-                    onFulfill={setFulfillTarget}
-                    onFulfillKit={setKitTarget}
-                    onReject={openReject}
-                  />
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DistributorPendingRequestsTable
+        pendingRequests={pendingRequests}
+        readyStock={readyStock}
+        missingByRequestId={shortage.byRequestId}
+        onFulfill={setFulfillTarget}
+        onFulfillKit={setKitTarget}
+        onReject={openReject}
+        onEscalate={onOpenRequestSuporte}
+      />
 
       <RequestHistorySection requests={resolvedRequests} />
 

@@ -72,4 +72,29 @@ describe('equipment kit shared services', () => {
     const payload = mocks.tx.contractItem.create.mock.calls[0]?.[0] as { data: { description: string } };
     expect(payload.data.description.length).toBeLessThanOrEqual(200);
   });
+
+  it('permite servico compartilhado quando o kit possui apenas equipamento Nao Khroma', async () => {
+    mocks.tx.product.findFirst.mockResolvedValue({
+      id: serviceId, code: 'SVC-1', name: 'Monitoramento',
+      licensePrices: [{ validFrom: new Date('2020-01-01T00:00:00.000Z'), validTo: null, amount: 25 }],
+    });
+
+    const result = await createEquipmentKit(session, {
+      consumerAccountId: accountId,
+      name: 'Kit terceiro',
+      items: [
+        {
+          kind: 'thirdParty',
+          manufacturer: 'Intelbras',
+          name: 'VIP 1230',
+          serialNumber: 'SN-EXT-01',
+          installationLocation: 'Portaria',
+        },
+      ],
+      serviceIds: [serviceId],
+    });
+
+    expect(result.services).toHaveLength(1);
+    expect(mocks.tx.productServiceLink.findFirst).not.toHaveBeenCalled();
+  });
 });

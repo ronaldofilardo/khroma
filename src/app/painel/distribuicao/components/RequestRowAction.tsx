@@ -6,13 +6,17 @@ import { RequestStatusBadge } from './RequestStatusBadge';
 export function RequestRowAction({
   requestRecord,
   attendDisabled,
+  missingQuantity,
   onAttend,
   onReject,
+  onEscalate,
 }: {
   readonly requestRecord: EquipmentRequestDto;
   readonly attendDisabled: boolean;
+  readonly missingQuantity?: number;
   readonly onAttend: () => void;
   readonly onReject: () => void;
+  readonly onEscalate?: () => void;
 }) {
   if (requestRecord.status !== 'PENDENTE') {
     return (
@@ -25,7 +29,16 @@ export function RequestRowAction({
   }
   const btnTone = requestRecord.isKit ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700';
   return (
-    <div className="flex justify-end gap-1.5">
+    <div className="flex flex-wrap justify-end gap-1.5">
+      {typeof missingQuantity === 'number' && missingQuantity > 0 && onEscalate && (
+        <button
+          type="button"
+          onClick={onEscalate}
+          className="rounded bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 transition-colors"
+        >
+          Pedir ao Suporte ({missingQuantity})
+        </button>
+      )}
       <button
         type="button"
         onClick={onAttend}

@@ -57,15 +57,28 @@ describe('requestNonKhromaEquipment (sem aprovação + múltiplos serviços)', (
     );
   });
 
-  it('recusa cadastro sem confirmacao da condicao tecnica minima de 2MP e lente 2,8mm', async () => {
+  it('recusa cadastro sem confirmacao tecnica ou sem numero de serie', async () => {
     await expect(
       requestNonKhromaEquipment(buildSession(), {
         consumerAccountId: ACCOUNT_ID,
         name: 'LV023',
         manufacturer: 'LuxVision',
+        serialNumber: 'SN-LV023',
         installationLocation: 'Portaria',
         serviceIds: [SRV_1],
         technicalRequirementConfirmed: false,
+      }),
+    ).rejects.toThrow('Dados inválidos');
+
+    await expect(
+      requestNonKhromaEquipment(buildSession(), {
+        consumerAccountId: ACCOUNT_ID,
+        name: 'LV023',
+        manufacturer: 'LuxVision',
+        serialNumber: '',
+        installationLocation: 'Portaria',
+        serviceIds: [SRV_1],
+        technicalRequirementConfirmed: true,
       }),
     ).rejects.toThrow('Dados inválidos');
 

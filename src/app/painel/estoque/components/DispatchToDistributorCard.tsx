@@ -1,100 +1,35 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
-import { dispatchCentralToDistributorAction } from '@/modules/equipment/server/stock-actions';
-import { initialStockActionState, type OptionDto, type StockInventoryItemDto } from '../types';
+import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import { groupPendingDistributorRequests } from '@/modules/equipment/domain/distributor-dispatch-rules';
+import type { OptionDto, StockInventoryItemDto } from '../types';
+import { DistributorPendingOrdersSection } from './DistributorPendingOrdersSection';
+import { ManualDistributorDispatchForm } from './ManualDistributorDispatchForm';
 
 export function DispatchToDistributorCard({
   inventory,
   distributors,
+  requests,
 }: {
   readonly inventory: readonly StockInventoryItemDto[];
   readonly distributors: readonly OptionDto[];
+  readonly requests: readonly EquipmentRequestDto[];
 }) {
-  const centralItems = inventory.filter((record) => record.status === 'EM_ESTOQUE');
-  const [selectedSerials, setSelectedSerials] = useState<readonly string[]>([]);
-  const [state, formAction, isPending] = useActionState(dispatchCentralToDistributorAction, initialStockActionState);
-
-  useEffect(() => {
-    if (state.ok) setSelectedSerials([]);
-  }, [state]);
-
-  const toggleSerial = (targetSerial: string) => {
-    setSelectedSerials((prev) =>
-      prev.includes(targetSerial) ? prev.filter((entry) => entry !== targetSerial) : [...prev, targetSerial],
-    );
-  };
+  const groups = groupPendingDistributorRequests(requests, inventory);
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
-      <div className="mb-4">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm flex flex-col gap-5">
+      <div>
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-          2. Despacho Fracionado para Distribuidores Regionais
+          2. Despacho p/ Distribuidores
         </h2>
         <p className="text-xs text-[var(--color-text-secondary)]">
-          Selecione itens do estoque central para despachar a um Gestor Distribuidor. Os itens entram em trânsito até o aceite do gestor.
+          Solicitações pendentes agrupadas por Gestor Distribuidor com os números de série puxados do estoque central para confirmação e envio.
         </p>
       </div>
 
-      {state.message && (
-        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
-          {state.message}
-        </div>
-      )}
-
-      {centralItems.length === 0 ? (
-        <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhum equipamento disponível no estoque central da Khroma para remessa.
-        </div>
-      ) : (
-        <form action={formAction} className="flex flex-col gap-4">
-          <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="distributorOrgId" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
-                Destinatário (Gestor Distribuidor Regional):
-              </label>
-              <select
-                id="distributorOrgId"
-                name="distributorOrgId"
-                required
-                className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
-              >
-                <option value="">Selecione o distribuidor autorizado...</option>
-                {distributors.map((distributor) => (
-                  <option key={distributor.id} value={distributor.id}>{distributor.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-end">
-              <button
-                type="submit"
-                disabled={isPending || selectedSerials.length === 0}
-                className="w-full rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
-              >
-                {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length} Equipamento(s) p/ Distribuidor`}
-              </button>
-            </div>
-          </div>
-
-          <div className="max-h-48 overflow-y-auto divide-y divide-[var(--color-border-subtle)] border rounded p-2">
-            {centralItems.map((record) => (
-              <label key={record.id} className="flex items-center gap-3 py-2 px-2 hover:bg-[var(--color-surface-subtle)] cursor-pointer text-xs">
-                <input
-                  type="checkbox"
-                  checked={selectedSerials.includes(record.serialNumber)}
-                  onChange={() => toggleSerial(record.serialNumber)}
-                  className="rounded text-blue-600"
-                />
-                <span className="font-mono font-bold text-[var(--color-text-primary)]">{record.serialNumber}</span>
-                <span className="text-[var(--color-text-secondary)]">— {record.product.name} (Lote: {record.batch?.code ?? 'Sem lote'})</span>
-              </label>
-            ))}
-          </div>
-        </form>
-      )}
+      <DistributorPendingOrdersSection groups={groups} />
+      <ManualDistributorDispatchForm inventory={inventory} distributors={distributors} />
     </section>
   );
 }

@@ -14,7 +14,7 @@ export function InTransitSection({ equipmentList }: { readonly equipmentList: re
 
   useEffect(() => {
     if (state.ok) setSelectedBatch(null);
-  }, [state.ok]);
+  }, [state]);
 
   const batches = inTransit.reduce((acc, equipment) => {
     const code = equipment.batch?.code ?? 'Sem Lote Vinculado';

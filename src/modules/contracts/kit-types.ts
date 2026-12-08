@@ -19,10 +19,8 @@ export const kitEquipmentInputSchema = z.discriminatedUnion('kind', [
     kind: z.literal('thirdParty'),
     name: z.string().trim().min(2).max(160),
     manufacturer: z.string().trim().min(2).max(100),
-    suggestedCode: z.string().trim().max(40).optional(),
-    serialNumber: z.string().trim().max(100).optional(),
+    serialNumber: z.string().trim().min(2).max(100),
     installationLocation: z.string().trim().min(2).max(200),
-    description: z.string().trim().max(500).optional(),
   }),
 ]);
 
@@ -76,6 +74,6 @@ export type CreatedKitEquipment = {
   readonly id: string;
   readonly productId: string;
   readonly productCode: string;
-  /** Invariante global: criação nunca liga a licença (ativação só pelo toggle). */
-  readonly status: 'DESLIGADO';
+  /** Hardware Khroma nasce DESLIGADO (só liga via toggle); Não Khroma nasce LIGADO como host sem cobrança. */
+  readonly status: 'DESLIGADO' | 'LIGADO';
 };

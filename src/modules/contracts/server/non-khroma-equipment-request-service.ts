@@ -35,14 +35,12 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
     if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
 
     const now = new Date();
-    const code = await buildHomologationProductCode(tx, input.manufacturer, input.suggestedCode);
+    const code = await buildHomologationProductCode(tx, input.manufacturer, undefined);
     const product = await tx.product.create({
       data: {
         code,
         name: `${input.name} (${input.manufacturer})`,
-        description:
-          input.description?.trim() ||
-          `Equipamento próprio do cliente (${input.manufacturer}). ${NON_KHROMA_TECHNICAL_REQUIREMENT}`,
+        description: `Equipamento próprio do cliente (${input.manufacturer}). ${NON_KHROMA_TECHNICAL_REQUIREMENT}`,
         active: true,
         isHardware: true,
         hasComodato: false,
@@ -50,7 +48,7 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
       },
     });
 
-    const trimmedSerial = input.serialNumber?.trim() || null;
+    const trimmedSerial = input.serialNumber.trim();
     const createdHost = await tx.contractItem.create({
       data: {
         organizationId: session.organizationId,

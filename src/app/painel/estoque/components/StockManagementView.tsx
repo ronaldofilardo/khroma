@@ -9,6 +9,10 @@ import { SuporteRequestsCard } from './SuporteRequestsCard';
 import { StockManagementTabs, type StockTabKey } from './StockManagementTabs';
 import type { BatchItemDto, OptionDto, StockInventoryItemDto } from '../types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import {
+  groupPendingDistributorRequests,
+  isDirectIntegratorRequest,
+} from '@/modules/equipment/domain/distributor-dispatch-rules';
 
 export function StockManagementView({
   batches,
@@ -28,8 +32,10 @@ export function StockManagementView({
   const [activeTab, setActiveTab] = useState<StockTabKey>('lotes');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const availableCount = inventory.filter((record) => record.status === 'EM_ESTOQUE').length;
-  const pendingRequestsCount = requests.filter((req) => req.status === 'PENDENTE').length;
+  const distributorGroups = groupPendingDistributorRequests(requests, inventory);
+  const distributorPendingCount = distributorGroups.reduce((sum, group) => sum + group.orders.length, 0);
+  const directRequests = requests.filter(isDirectIntegratorRequest);
+  const pendingRequestsCount = directRequests.filter((req) => req.status === 'PENDENTE').length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,7 +52,7 @@ export function StockManagementView({
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         batchesCount={batches.length}
-        availableCount={availableCount}
+        distributorPendingCount={distributorPendingCount}
         inventoryCount={inventory.length}
         pendingRequestsCount={pendingRequestsCount}
       />
@@ -63,6 +69,7 @@ export function StockManagementView({
         <DispatchToDistributorCard
           inventory={inventory}
           distributors={distributors}
+          requests={requests}
         />
       )}
 
@@ -71,7 +78,7 @@ export function StockManagementView({
       )}
 
       {activeTab === 'solicitacoes' && (
-        <SuporteRequestsCard requests={requests} inventory={inventory} />
+        <SuporteRequestsCard requests={directRequests} inventory={inventory} />
       )}
     </div>
   );

@@ -54,7 +54,7 @@ export async function getStockFormData(session: Session) {
         orderBy: { name: 'asc' },
       }),
       tx.product.findMany({
-        where: { deletedAt: null, isHardware: true },
+        where: { deletedAt: null, isHardware: true, hasComodato: true },
         select: {
           id: true,
           code: true,

@@ -20,7 +20,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
     if (!state.ok) return;
     setSelectedBatch(null);
     setSelectedKit(null);
-  }, [state.ok]);
+  }, [state]);
 
   const batches = inTransit.reduce((acc, equipment) => {
     const code = equipment.batch?.code ?? 'Sem Lote';

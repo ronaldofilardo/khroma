@@ -50,6 +50,21 @@ describe('Validação de Schemas com Número de Série (S/N)', () => {
     expect(missingConfirm.success).toBe(false);
   });
 
+  it('exige serialNumber válido em requestNonKhromaEquipmentInputSchema', async () => {
+    const { requestNonKhromaEquipmentInputSchema } = await import('@/modules/contracts/non-khroma-equipment-schemas');
+    const missingSerial = requestNonKhromaEquipmentInputSchema.safeParse({
+      consumerAccountId: validUuid1,
+      name: 'LuxVision LV023',
+      manufacturer: 'LuxVision',
+      serialNumber: ' ',
+      serviceIds: [validUuid1],
+      technicalRequirementConfirmed: true,
+      installationLocation: 'Portaria Social',
+    });
+
+    expect(missingSerial.success).toBe(false);
+  });
+
   it('aceita múltiplos serviceIds associados ao hardware em createContractItemInputSchema', async () => {
     const { createContractItemInputSchema } = await import('@/modules/contracts/contract-item-schemas');
     const valid = createContractItemInputSchema.safeParse({

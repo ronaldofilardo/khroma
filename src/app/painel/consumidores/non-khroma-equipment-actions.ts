@@ -25,15 +25,9 @@ export async function requestNonKhromaEquipmentAction(
       consumerAccountId: String(formData.get('consumerAccountId') ?? ''),
       name: String(formData.get('name') ?? ''),
       manufacturer: String(formData.get('manufacturer') ?? ''),
-      suggestedCode: formData.get('suggestedCode')
-        ? String(formData.get('suggestedCode'))
-        : undefined,
-      serialNumber: formData.get('serialNumber')
-        ? String(formData.get('serialNumber')).trim()
-        : undefined,
+      serialNumber: String(formData.get('serialNumber') ?? '').trim(),
       serviceIds,
       technicalRequirementConfirmed: formData.get('technicalRequirementConfirmed') === 'true',
-      description: formData.get('description') ? String(formData.get('description')) : undefined,
       installationLocation: String(formData.get('installationLocation') ?? ''),
     });
 

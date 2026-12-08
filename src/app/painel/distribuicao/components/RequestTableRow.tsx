@@ -8,10 +8,12 @@ import { RequestRowAction } from './RequestRowAction';
 type RowProps = {
   readonly requestRecord: EquipmentRequestDto;
   readonly matchingStockCount?: number;
+  readonly missingQuantity?: number;
   readonly onFulfill?: (target: EquipmentRequestDto) => void;
   readonly onFulfillKit?: (target: EquipmentRequestDto) => void;
   readonly onReject?: (target: EquipmentRequestDto) => void;
   readonly onSelect?: (target: ResolveModalTarget) => void;
+  readonly onEscalate?: (target: EquipmentRequestDto, missingQuantity: number) => void;
 };
 
 function formatQuantityLabel(quantity: number, fulfilledCount: number): string {
@@ -19,7 +21,7 @@ function formatQuantityLabel(quantity: number, fulfilledCount: number): string {
 }
 
 export function RequestTableRow({
-  requestRecord, matchingStockCount, onFulfill, onFulfillKit, onReject, onSelect,
+  requestRecord, matchingStockCount, missingQuantity, onFulfill, onFulfillKit, onReject, onSelect, onEscalate,
 }: RowProps) {
   const isPending = requestRecord.status === 'PENDENTE';
   const fulfilledCount = requestRecord._count?.fulfillments ?? 0;
@@ -69,8 +71,10 @@ export function RequestTableRow({
         <RequestRowAction
           requestRecord={requestRecord}
           attendDisabled={requestRecord.isKit === true && !onFulfillKit}
+          missingQuantity={missingQuantity}
           onAttend={handleAttend}
           onReject={handleReject}
+          onEscalate={onEscalate && missingQuantity ? () => onEscalate(requestRecord, missingQuantity) : undefined}
         />
       </td>
     </tr>

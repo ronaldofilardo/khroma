@@ -13,7 +13,7 @@ type TabsProps = {
   readonly activeTab: StockTabKey;
   readonly onSelectTab: (tab: StockTabKey) => void;
   readonly batchesCount: number;
-  readonly availableCount: number;
+  readonly distributorPendingCount: number;
   readonly inventoryCount: number;
   readonly pendingRequestsCount: number;
 };
@@ -22,13 +22,18 @@ export function StockManagementTabs({
   activeTab,
   onSelectTab,
   batchesCount,
-  availableCount,
+  distributorPendingCount,
   inventoryCount,
   pendingRequestsCount,
 }: TabsProps) {
   const options: readonly TabOption[] = [
     { key: 'lotes', label: '1. Lotes de Entrada', count: batchesCount },
-    { key: 'despacho', label: '2. Despacho p/ Distribuidores', count: availableCount },
+    {
+      key: 'despacho',
+      label: '2. Despacho p/ Distribuidores',
+      count: distributorPendingCount,
+      isPendingAlert: distributorPendingCount > 0,
+    },
     { key: 'inventario', label: '3. Inventário Global', count: inventoryCount },
     {
       key: 'solicitacoes',

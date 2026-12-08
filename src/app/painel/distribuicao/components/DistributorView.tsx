@@ -38,11 +38,11 @@ export function DistributorView({
   ).length;
   const pendingRequestsCount = receivedRequests.filter((req) => req.status === 'PENDENTE').length;
 
-  const handleEscalateToSuporte = (target: EquipmentRequestDto) => {
+  const handleEscalateToSuporte = (target: EquipmentRequestDto, missingQuantity?: number) => {
     setSuporteInitialData({
       originRequestId: target.id,
       productId: target.product.id,
-      quantity: target.quantity,
+      quantity: missingQuantity ?? target.quantity,
       notes: `Remessa para atender solicitação do integrador ${target.requesterOrg?.name ?? 'Integrador'}`,
     });
     setIsSuporteModalOpen(true);

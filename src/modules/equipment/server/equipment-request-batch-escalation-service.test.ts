@@ -1,0 +1,101 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Session } from '@/server/session';
+import { escalateMissingRequestsToSuporte } from './equipment-request-batch-escalation-service';
+
+const REQ_1 = '11111111-1111-4111-8111-111111111111';
+const REQ_2 = '22222222-2222-4222-8222-222222222222';
+
+function buildSession(role: Session['role'] = 'GESTOR'): Session {
+  return {
+    sessionId: 'sess-1', userId: 'user-1', organizationId: 'org-gestor',
+    role, scope: role === 'SUPORTE' ? 'SUPORTE' : 'GESTOR',
+    email: 'gestor@khroma.com', expiresAt: new Date(Date.now() + 3600000),
+  };
+}
+
+let currentMockTx: unknown = null;
+
+vi.mock('@/server/tenant-transaction', () => ({
+  executeTenantTransaction: vi.fn((_session, _perm, callback: (tx: unknown) => unknown) => callback(currentMockTx)),
+}));
+
+describe('escalateMissingRequestsToSuporte', () => {
+  it('encaminha faltantes em lote usando lock otimista antes da criacao', async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 });
+    const create = vi.fn().mockResolvedValue({ id: 'sup-req' });
+    currentMockTx = {
+      equipmentRequest: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: REQ_1, destination: 'GESTOR_DISTRIBUIDOR', targetOrgId: 'org-gestor',
+            requesterOrgId: 'org-int', productId: 'prod-1', quantity: 2, isKit: false,
+            status: 'PENDENTE', requesterOrg: { name: 'Int A' }, _count: { fulfillments: 0 },
+          },
+          {
+            id: REQ_2, destination: 'GESTOR_DISTRIBUIDOR', targetOrgId: 'org-gestor',
+            requesterOrgId: 'org-int', productId: 'prod-2', quantity: 1, isKit: false,
+            status: 'PENDENTE', requesterOrg: { name: 'Int A' }, _count: { fulfillments: 0 },
+          },
+        ]),
+        updateMany,
+        create,
+      },
+    };
+
+    const result = await escalateMissingRequestsToSuporte(buildSession(), {
+      entries: [
+        { originRequestId: REQ_1, quantity: 2 },
+        { originRequestId: REQ_2, quantity: 1 },
+      ],
+    });
+
+    expect(result).toEqual({ escalatedCount: 2, totalUnits: 3 });
+    expect(updateMany).toHaveBeenCalledTimes(2);
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
+  it('bloqueia auto-escalonamento pelo SUPORTE e origem duplicada', async () => {
+    await expect(
+      escalateMissingRequestsToSuporte(buildSession('SUPORTE'), {
+        entries: [{ originRequestId: REQ_1, quantity: 1 }],
+      }),
+    ).rejects.toThrow('Gestor Distribuidor');
+
+    await expect(
+      escalateMissingRequestsToSuporte(buildSession(), {
+        entries: [
+          { originRequestId: REQ_1, quantity: 1 },
+          { originRequestId: REQ_1, quantity: 1 },
+        ],
+      }),
+    ).rejects.toThrow('duplicadas');
+  });
+
+  it('rejeita quantidade acima do saldo e conflito de concorrencia', async () => {
+    currentMockTx = {
+      equipmentRequest: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: REQ_1, destination: 'GESTOR_DISTRIBUIDOR', targetOrgId: 'org-gestor',
+            requesterOrgId: 'org-int', productId: 'prod-1', quantity: 2, isKit: false,
+            status: 'PENDENTE', requesterOrg: { name: 'Int A' }, _count: { fulfillments: 1 },
+          },
+        ]),
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+        create: vi.fn(),
+      },
+    };
+
+    await expect(
+      escalateMissingRequestsToSuporte(buildSession(), {
+        entries: [{ originRequestId: REQ_1, quantity: 2 }],
+      }),
+    ).rejects.toThrow('saldo pendente');
+
+    await expect(
+      escalateMissingRequestsToSuporte(buildSession(), {
+        entries: [{ originRequestId: REQ_1, quantity: 1 }],
+      }),
+    ).rejects.toThrow('Conflito de concorrência');
+  });
+});

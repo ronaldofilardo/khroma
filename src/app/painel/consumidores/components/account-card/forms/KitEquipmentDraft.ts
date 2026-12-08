@@ -17,7 +17,6 @@ export type KitEquipmentDraft =
       readonly manufacturer: string;
       readonly serialNumber: string;
       readonly installationLocation: string;
-      readonly description: string;
     };
 
 /** Membro nasce DESLIGADO: a ligação é exclusiva do toggle (Etapa 1). */

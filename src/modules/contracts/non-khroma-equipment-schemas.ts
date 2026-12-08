@@ -4,10 +4,9 @@ import { z } from 'zod';
 
 export const requestNonKhromaEquipmentInputSchema = z.object({
   consumerAccountId: z.string().uuid('ID de conta inválido.'),
-  name: z.string().trim().min(2, 'Nome do equipamento deve ter ao menos 2 caracteres.').max(160),
-  manufacturer: z.string().trim().min(2, 'Fabricante deve ter ao menos 2 caracteres.').max(100),
-  suggestedCode: z.string().trim().max(40).optional(),
-  serialNumber: z.string().trim().max(100).optional(),
+  name: z.string().trim().min(2, 'Modelo do equipamento deve ter ao menos 2 caracteres.').max(160),
+  manufacturer: z.string().trim().min(2, 'Marca/Fabricante deve ter ao menos 2 caracteres.').max(100),
+  serialNumber: z.string().trim().min(2, 'Número de série deve ter ao menos 2 caracteres.').max(100),
   serviceIds: z
     .array(z.string().uuid('ID de serviço inválido.'))
     .min(1, 'Selecione ao menos um serviço Khroma.'),
@@ -15,7 +14,6 @@ export const requestNonKhromaEquipmentInputSchema = z.object({
     message:
       'Confirme que o equipamento atende à condição mínima (câmera IP 2MP / 1080p com lente mínima de 2,8mm).',
   }),
-  description: z.string().trim().max(500).optional(),
   installationLocation: z
     .string()
     .trim()

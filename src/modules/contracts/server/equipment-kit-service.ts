@@ -36,6 +36,7 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
       data: { organizationId: session.organizationId, consumerAccountId: account.id, name: input.name },
     });
     const members = [];
+    const catalogHardwareProductIds: string[] = [];
     const requestAssets: KitRequestAsset[] = [];
     for (const equipment of expandKitMembers(input.items)) {
       const created = await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now);
@@ -43,11 +44,14 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
       if (equipment.kind === 'catalogRequest') {
         requestAssets.push({ assetId: created.id, productId: created.productId });
       }
+      if (equipment.kind !== 'thirdParty') {
+        catalogHardwareProductIds.push(created.productId);
+      }
     }
     const requestedCount = await createEquipmentRequestsForKitAssets(
       tx, session, account.id, kit.name, requestAssets,
     );
-    const hardwareProductIds = [...new Set(members.map((member) => member.productId))];
+    const hardwareProductIds = [...new Set(catalogHardwareProductIds)];
     const services = await createKitSharedServices(tx, session, {
       consumerAccountId: account.id,
       kitId: kit.id,

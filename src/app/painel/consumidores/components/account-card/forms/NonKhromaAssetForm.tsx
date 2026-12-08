@@ -48,12 +48,10 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
       consumerAccountId: accountId,
       name: formData.get('name') as string,
       manufacturer: formData.get('manufacturer') as string,
-      suggestedCode: formData.get('suggestedCode') as string,
       serialNumber: formData.get('serialNumber') as string,
       installationLocation: formData.get('installationLocation') as string,
       serviceIds: selectedServiceIds,
       technicalRequirementConfirmed: technicalConfirmed,
-      description: formData.get('description') as string,
     });
   };
 
@@ -88,7 +86,6 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
       />
 
       <NonKhromaNotesActions
-        accountId={accountId}
         disabled={disabled}
         pending={pending}
         technicalConfirmed={technicalConfirmed}

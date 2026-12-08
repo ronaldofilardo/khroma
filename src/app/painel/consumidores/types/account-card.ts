@@ -45,12 +45,10 @@ export interface NonKhromaFormData {
   readonly consumerAccountId: string;
   readonly name: string;
   readonly manufacturer: string;
-  readonly suggestedCode: string;
   readonly serialNumber: string;
   readonly installationLocation: string;
   readonly serviceIds: readonly string[];
   readonly technicalRequirementConfirmed: boolean;
-  readonly description: string;
 }
 
 export interface EditAssetFormData {

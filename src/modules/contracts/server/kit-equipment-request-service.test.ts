@@ -108,10 +108,10 @@ describe('kit-equipment-request-service', () => {
       { kind: 'catalogRequest', productId, description: 'Câmera', quantity: 3 },
     ]);
 
-    expect(expanded.map((entry) => entry.description)).toEqual([
-      'Câmera #1',
-      'Câmera #2',
-      'Câmera #3',
+    expect(expanded).toMatchObject([
+      { description: 'Câmera #1' },
+      { description: 'Câmera #2' },
+      { description: 'Câmera #3' },
     ]);
   });
 });
