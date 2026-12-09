@@ -5,6 +5,7 @@ import {
   validateBatchScanAvailability,
   validateScannedSerial,
 } from '../domain/scanner-rules';
+import { recordEquipmentMovements } from './equipment-movement-ledger';
 
 type ScanSerialServiceInput = {
   readonly batchId: string;
@@ -19,6 +20,13 @@ export async function scanEquipmentSerialToBatch(
   assertAuthorized(session, 'equipment:stock-entry');
 
   return executeTenantTransaction(session, 'equipment:stock-entry', async (tx) => {
+    if (typeof tx.$queryRaw === 'function') {
+      await tx.$queryRaw`
+        SELECT "id" FROM "equipment_batches"
+        WHERE "id" = ${input.batchId}::uuid
+        FOR UPDATE
+      `;
+    }
     const batchRecord = await tx.equipmentBatch.findUnique({
       where: { id: input.batchId },
       include: { _count: { select: { inventories: true } } },
@@ -68,6 +76,19 @@ export async function scanEquipmentSerialToBatch(
       },
     });
 
+    if (typeof tx.equipmentMovement?.createMany === 'function') {
+      await recordEquipmentMovements(tx, [
+        {
+          inventoryId: inventory.id,
+          fromStatus: null,
+          toStatus: 'EM_ESTOQUE',
+          toOrgId: session.organizationId,
+          actorId: session.userId,
+          reason: 'Entrada de serial via scanner de lote',
+        },
+      ]);
+    }
+
     const newCount = batchRecord._count.inventories + 1;
     const isCompleted = newCount >= batchRecord.expectedQuantity;
     const nextStatus = isCompleted ? 'CONCLUIDO' : 'EM_RECEBIMENTO';
@@ -86,30 +107,5 @@ export async function scanEquipmentSerialToBatch(
       expectedQuantity: batchRecord.expectedQuantity,
       isCompleted,
     };
-  });
-}
-
-export async function removeScannedSerialFromBatch(
-  session: Session,
-  input: { readonly batchId: string; readonly serialNumber: string },
-) {
-  assertAuthorized(session, 'equipment:stock-entry');
-
-  return executeTenantTransaction(session, 'equipment:stock-entry', async (tx) => {
-    const deleted = await tx.equipmentInventory.deleteMany({
-      where: {
-        batchId: input.batchId,
-        serialNumber: input.serialNumber,
-        status: 'EM_ESTOQUE',
-      },
-    });
-
-    if (deleted.count > 0) {
-      await tx.equipmentBatch.update({
-        where: { id: input.batchId },
-        data: { status: 'EM_RECEBIMENTO', updatedBy: session.userId },
-      });
-    }
-    return { removedCount: deleted.count };
   });
 }

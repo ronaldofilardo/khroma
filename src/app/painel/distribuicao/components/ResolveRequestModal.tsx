@@ -15,9 +15,10 @@ type ModalProps = {
   readonly onClose: () => void;
   readonly formAction: (payload: FormData) => void;
   readonly isPending: boolean;
+  readonly errorMessage?: string | null;
 };
 
-export function ResolveRequestModal({ target, onClose, formAction, isPending }: ModalProps) {
+export function ResolveRequestModal({ target, onClose, formAction, isPending, errorMessage }: ModalProps) {
   if (!target) return null;
 
   return (
@@ -35,6 +36,12 @@ export function ResolveRequestModal({ target, onClose, formAction, isPending }: 
           {target.quantity}x {target.productName}
         </p>
       </div>
+
+      {errorMessage && (
+        <div className="mb-4 rounded bg-red-50 p-2.5 text-xs font-semibold text-red-800">
+          {errorMessage}
+        </div>
+      )}
 
       <form action={formAction} className="flex flex-col gap-4">
         <input type="hidden" name="requestId" value={target.id} />

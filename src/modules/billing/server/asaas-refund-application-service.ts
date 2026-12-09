@@ -2,6 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
+import { revokeServicesForRefundedCharge } from '@/modules/billing/server/service-revocation-service';
 
 /**
  * Estorno via webhook Asaas: devolve a taxa apurada (ledger append-only) e
@@ -41,12 +42,18 @@ export async function applyPaymentDeletion(
       }
     }
 
+    const revocation = await revokeServicesForRefundedCharge(tx, charge);
+
     await recordAudit(tx, null, charge.organizationId, {
       action: 'REFUND_CHARGE',
       entityType: 'Charge',
       entityId: charge.id,
       before: { status: 'PAGA' },
-      after: { status: updated.status, feeReversed: hasFee && alreadyApurada && !alreadyEstorno },
+      after: {
+        status: updated.status,
+        feeReversed: hasFee && alreadyApurada && !alreadyEstorno,
+        revokedItems: revocation.revokedCount,
+      },
     });
     return 'PROCESSED';
   }

@@ -5,6 +5,7 @@ import { generateFirstBoleto } from './first-boleto-generation-service';
 import { reconcileConsumerAccountCrmService } from '@/modules/contracts/server/consumer-crm-service';
 
 vi.mock('@/modules/contracts/server/consumer-crm-service', () => ({
+  lockConsumerAccount: vi.fn(),
   reconcileConsumerAccountCrmService: vi.fn(),
 }));
 

@@ -22,7 +22,6 @@ vi.mock('@/server/tenant-transaction', () => ({
 
 describe('Equipment Request Status', () => {
   it('recusa solicitacao escalada e reabre pedido de origem do gestor', async () => {
-    const updateMock = vi.fn().mockResolvedValue({ id: 'req-1', status: 'RECUSADO' });
     const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
     const mockTx = {
       equipmentRequest: {
@@ -33,8 +32,8 @@ describe('Equipment Request Status', () => {
           requesterOrgId: 'org-dist-1',
           status: 'PENDENTE',
           originRequestId: 'req-orig-1',
+          _count: { fulfillments: 0 },
         }),
-        update: updateMock,
         updateMany: updateManyMock,
       },
     };

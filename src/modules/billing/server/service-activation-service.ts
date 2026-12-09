@@ -47,7 +47,11 @@ export async function activateServicesForCharge(
       activationStatus: 'AGUARDANDO_PAGAMENTO',
       deletedAt: null,
     },
-    select: { id: true, serialNumber: true },
+    select: {
+      id: true,
+      serialNumber: true,
+      parentItem: { select: { serialNumber: true } },
+    },
   });
   const pendingRecords = Array.isArray(foundRecords) ? foundRecords : [];
 
@@ -70,9 +74,10 @@ export async function activateServicesForCharge(
       },
     });
 
-    if (record.serialNumber !== null && record.serialNumber.trim() !== '') {
+    const serial = record.serialNumber?.trim() || record.parentItem?.serialNumber?.trim() || '';
+    if (serial !== '') {
       await tx.equipmentInventory.updateMany({
-        where: { serialNumber: record.serialNumber },
+        where: { serialNumber: serial, assignedOrgId: charge.organizationId },
         data: { activationStatus: 'ATIVO' },
       });
     }

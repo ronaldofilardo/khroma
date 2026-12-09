@@ -10,6 +10,7 @@ import {
   ProductSpeCell,
 } from './product-row-cells';
 import { ProductActionsCell } from './product-actions-cell';
+import { computeProductRowMetrics } from './product-row-metrics';
 
 export function ProductRow({
   product,
@@ -17,30 +18,19 @@ export function ProductRow({
   links,
   participations,
   onEdit,
+  onToggleActive,
+  onDelete,
 }: {
   readonly product: ProductDto;
   readonly prices: readonly PriceDto[];
   readonly links: readonly LinkDto[];
   readonly participations: readonly ParticipationDto[];
   readonly onEdit: (product: ProductDto) => void;
+  readonly onToggleActive: (product: ProductDto) => void;
+  readonly onDelete: (product: ProductDto) => void;
 }) {
   const [showDetails, setShowDetails] = useState(false);
-
-  const productPrices = prices.filter((price) => price.productId === product.id);
-  const currentPrice = productPrices.find((price) => price.vigent);
-  const productLinks = links.filter((link) => link.productId === product.id && link.vigent);
-  const productParticipations = participations.filter((rule) => rule.productId === product.id);
-  const activeRules = productParticipations.filter((rule) => rule.usable);
-
-  const priceAmount = currentPrice ? currentPrice.amount : 0;
-  const currentLink = productLinks[0];
-  const speComodato = currentLink ? currentLink.repassAmount : 0;
-  const totalRepasses = activeRules.reduce(
-    (acc, rule) => acc + (rule.shareAmount > 0 ? rule.shareAmount : 0),
-    0,
-  );
-  const totalDeducoes = totalRepasses + speComodato;
-  const saldoKhroma = priceAmount - totalDeducoes;
+  const metrics = computeProductRowMetrics(product.id, prices, links, participations);
 
   return (
     <>
@@ -50,9 +40,9 @@ export function ProductRow({
         </td>
         <ProductIdentityCell product={product} />
         <td className="py-3 px-3">
-          {currentPrice ? (
+          {metrics.currentPrice ? (
             <span className="rounded bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 font-bold text-emerald-700 dark:text-emerald-300 text-xs">
-              {formatMoney(currentPrice.amount)}/mês
+              {formatMoney(metrics.currentPrice.amount)}/mês
             </span>
           ) : (
             <span className="rounded bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[11px] text-amber-700 dark:text-amber-300">
@@ -60,11 +50,11 @@ export function ProductRow({
             </span>
           )}
         </td>
-        <ProductSpeCell productLinks={productLinks} />
+        <ProductSpeCell productLinks={metrics.productLinks} />
         <ProductRepassesCell
-          totalRepasses={totalRepasses}
-          speComodato={speComodato}
-          saldoKhroma={saldoKhroma}
+          totalRepasses={metrics.totalRepasses}
+          speComodato={metrics.speComodato}
+          saldoKhroma={metrics.saldoKhroma}
         />
         <td className="py-3 px-3">
           <span
@@ -82,14 +72,16 @@ export function ProductRow({
           showDetails={showDetails}
           onEdit={onEdit}
           onToggleDetails={() => setShowDetails((prev) => !prev)}
+          onToggleActive={onToggleActive}
+          onDelete={onDelete}
         />
       </tr>
       {showDetails && (
         <ProductDetailsRow
           product={product}
-          productPrices={productPrices}
+          productPrices={metrics.productPrices}
           productLinks={links.filter((link) => link.productId === product.id)}
-          productParticipations={productParticipations}
+          productParticipations={metrics.productParticipations}
         />
       )}
     </>

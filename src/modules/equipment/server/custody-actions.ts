@@ -69,6 +69,8 @@ export async function returnEquipmentAction(
     await returnHardwareToGestor(session, serialNumber);
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
+    revalidatePath('/painel/consumidores');
+    revalidatePath('/painel/estoque');
     return { ok: true, message: `Equipamento ${serialNumber} recolhido para o estoque.` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro na devolução.' };

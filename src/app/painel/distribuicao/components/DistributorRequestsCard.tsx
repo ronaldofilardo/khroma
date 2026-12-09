@@ -4,6 +4,8 @@ import { useActionState, useEffect, useState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
 import { partitionEquipmentRequests } from '@/modules/equipment/domain/request-partition-rules';
 import { calculateMissingEscalations } from '@/modules/equipment/domain/distributor-shortage-rules';
+import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/request-search-rules';
+import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
 import type { ResolveModalTarget } from './ResolveRequestModal';
@@ -16,15 +18,21 @@ type CardProps = {
   readonly requests: readonly EquipmentRequestDto[];
   readonly readyStock: readonly EquipmentItemDto[];
   readonly integrators?: readonly IntegratorOptionDto[];
+  readonly canEscalate?: boolean;
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
 };
 
-export function DistributorRequestsCard({ requests, readyStock, integrators = [], onOpenRequestSuporte }: CardProps) {
+export function DistributorRequestsCard({
+  requests, readyStock, integrators = [], canEscalate = true, onOpenRequestSuporte,
+}: CardProps) {
   const [rejectState, rejectFormAction, isRejectPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
   const [kitTarget, setKitTarget] = useState<EquipmentRequestDto | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ResolveModalTarget | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
+  const filteredPending = pendingRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
+  const filteredResolved = resolvedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
   const shortage = calculateMissingEscalations(pendingRequests, readyStock);
 
   useEffect(() => {
@@ -32,11 +40,8 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
   }, [rejectState]);
 
   const openReject = (req: EquipmentRequestDto) => setRejectTarget({
-    id: req.id,
-    status: 'RECUSADO',
-    requesterName: req.requesterOrg?.name ?? 'Integrador',
-    productName: req.product.name,
-    quantity: req.quantity,
+    id: req.id, status: 'RECUSADO', requesterName: req.requesterOrg?.name ?? 'Integrador',
+    productName: req.product.name, quantity: req.quantity,
   });
 
   return (
@@ -50,45 +55,31 @@ export function DistributorRequestsCard({ requests, readyStock, integrators = []
             Pedidos de hardware e kits enviados por integradores da sua carteira regional.
           </p>
         </div>
-        <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400 self-start sm:self-auto">
-          {pendingRequests.length} Pedido(s) Pendente(s)
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <TableSearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Buscar ID do Pedido, integrador ou produto..." label="Buscar solicitações de integradores por ID do Pedido" />
+          <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400">
+            {pendingRequests.length} Pedido(s) Pendente(s)
+          </span>
+        </div>
       </div>
 
       {rejectState.message && (
         <div className={`mb-4 rounded p-3 text-xs font-semibold ${rejectState.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>{rejectState.message}</div>
       )}
-
-      <EscalateMissingBanner
-        missingOrders={shortage.missingOrders}
-        totalMissingUnits={shortage.totalMissingUnits}
-      />
+      {canEscalate && <EscalateMissingBanner missingOrders={shortage.missingOrders} totalMissingUnits={shortage.totalMissingUnits} />}
 
       <DistributorPendingRequestsTable
-        pendingRequests={pendingRequests}
-        readyStock={readyStock}
-        missingByRequestId={shortage.byRequestId}
-        onFulfill={setFulfillTarget}
-        onFulfillKit={setKitTarget}
-        onReject={openReject}
-        onEscalate={onOpenRequestSuporte}
+        pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId}
+        onFulfill={setFulfillTarget} onFulfillKit={setKitTarget} onReject={openReject} onEscalate={onOpenRequestSuporte}
       />
-
-      <RequestHistorySection requests={resolvedRequests} />
+      <RequestHistorySection requests={filteredResolved} />
 
       <DistributorRequestModals
-        fulfillTarget={fulfillTarget}
-        kitTarget={kitTarget}
-        rejectTarget={rejectTarget}
-        readyStock={readyStock}
-        integrators={integrators}
-        isRejectPending={isRejectPending}
-        rejectFormAction={rejectFormAction}
-        onOpenReject={openReject}
-        onOpenRequestSuporte={onOpenRequestSuporte}
-        onCloseFulfill={() => setFulfillTarget(null)}
-        onCloseKit={() => setKitTarget(null)}
-        onCloseReject={() => setRejectTarget(null)}
+        fulfillTarget={fulfillTarget} kitTarget={kitTarget} rejectTarget={rejectTarget}
+        readyStock={readyStock} integrators={integrators} isRejectPending={isRejectPending}
+        rejectFormAction={rejectFormAction} rejectError={!rejectState.ok ? rejectState.message : null}
+        onOpenReject={openReject} onOpenRequestSuporte={onOpenRequestSuporte}
+        onCloseFulfill={() => setFulfillTarget(null)} onCloseKit={() => setKitTarget(null)} onCloseReject={() => setRejectTarget(null)}
       />
     </section>
   );

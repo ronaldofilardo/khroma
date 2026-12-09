@@ -1,28 +1,21 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
+import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { ActivationStatus } from '@prisma/client';
-import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
-import { getEnableValidationError } from '@/modules/contracts/domain/contracts-rules';
-import {
-  assertCanTransitionActivation,
-} from '@/modules/billing/domain/activation-status-rules';
-import {
-  CRM_APP_SERVICE_CODE,
-  reconcileConsumerAccountCrmService,
-} from './consumer-crm-service';
-import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
+import { assertCanTransitionActivation } from '@/modules/billing/domain/activation-status-rules';
+import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
+import { assertAssetStatusToggleable } from './contract-item-status-guards';
 import { setAssetStatusInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
+import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
 
 /**
  * Liga/desliga o licenciamento do ativo em um clique.
- * LIGADO entra no faturamento e vira *solicitação* da 1ª licença (Etapa 1 do
- * fluxo manual); DESLIGADO não é cobrado nem liberado e sai da ativação.
- * Ligar exige preço vigente do produto (Sprint D).
+ * LIGADO entra no faturamento e vira solicitação da 1ª licença;
+ * DESLIGADO não é cobrado nem liberado e sai da ativação.
  */
 export async function setAssetStatus(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -38,32 +31,23 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     const asset = await tx.contractItem.findFirst({
       where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
       include: {
-        product: { select: { id: true, code: true, name: true, isHardware: true, hasComodato: true, active: true, licensePrices: true } },
+        product: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            isHardware: true,
+            hasComodato: true,
+            active: true,
+            licensePrices: true,
+          },
+        },
+        parentItem: { select: { serialNumber: true } },
       },
     });
-    if (asset === null) throw new NotFoundError('Ativo não encontrado.');
-    if (asset.product.code === CRM_APP_SERVICE_CODE) {
-      throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
-    }
-    if (isNonBillableThirdPartyHardware(asset.product)) {
-      throw new ValidationError('Equipamento próprio (Não Khroma) não possui licença faturável para ligar ou desligar.');
-    }
-    if (asset.replacedByItemId !== null) {
-      throw new ConflictError('Um equipamento já substituído não pode ser reativado.');
-    }
+
+    assertAssetStatusToggleable(asset, input.status);
     await assertAssetCanBeEnabled(tx, asset, input.status);
-
-    const hasCurrentPrice =
-      findCurrentLicensePrice(asset.product.licensePrices, new Date()) !== null;
-
-    const stateError = getEnableValidationError({
-      currentStatus: asset.status,
-      desiredStatus: input.status,
-      hasCurrentPrice,
-    });
-    if (stateError !== null) {
-      throw new ValidationError(stateError, { status: [stateError] });
-    }
 
     const now = new Date();
     const nextActivationStatus: ActivationStatus =
@@ -82,6 +66,12 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
             }
           : { status: 'DESLIGADO', disabledAt: now, activationStatus: nextActivationStatus },
     });
+    await syncInventoryActivationStatus(
+      tx,
+      session.organizationId,
+      asset.serialNumber ?? asset.parentItem?.serialNumber ?? null,
+      nextActivationStatus,
+    );
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
 
     await recordAudit(tx, session.userId, session.organizationId, {

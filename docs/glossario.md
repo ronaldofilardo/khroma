@@ -80,6 +80,7 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Conceito | Identificador | Rótulo na UI | Definição |
 |---|---|---|---|
 | Pedido de Remessa | `equipment_request` | Solicitação de Remessa | Requisição formal de hardware enviada quando o estoque local estiver baixo. |
+| Código do Pedido | `requestCode` | ID do Pedido | Identificador legível único da solicitação no formato `PED-YYYY-NNNNN`, propagado em toda a cadeia e vinculado ao equipamento físico. |
 | Roteamento da Remessa | `destination` | Destinatário | `GESTOR_DISTRIBUIDOR` (se houver gestor distribuidor) ou `SUPORTE_CENTRAL` (fábrica). |
 | Situação do Pedido | `status` | Status do Pedido | `PENDENTE` (Aguardando Atendimento), `ATENDIDO` (Liberado), `RECUSADO` (Não liberado), `CANCELADO` (Cancelado), `ENCAMINHADO_SUPORTE` (Encaminhado ao Suporte). |
 | Notas de Despacho | `response_notes` | Notas de Retorno / Despacho | Justificativa de recusa ou lista de números de série despachados para atender o pedido. |
@@ -198,6 +199,7 @@ Toda coluna que guarda dado entra aqui antes do código (CF-05, CF-06). Campo se
 | `asaas_charge_id` | charge | confidential | Conciliar a cobrança com o gateway | 5 anos | RBAC + RLS |
 | `serial_number` | equipment_inventory, contract_item | internal | Rastrear o hardware físico e gerir comodato | Enquanto o hardware existir no ativo | Auditado + Unicidade |
 | `batch_code` | equipment_batch | internal | Rastrear o lote de fornecedor e procedência fiscal | 5 anos após encerramento do lote | Auditado |
+| `request_code` | equipment_request | internal | Identificar e rastrear solicitações de remessa na cadeia logística | 5 anos após encerramento do pedido | RBAC + RLS + Unicidade |
 | `payload` | operational_signal | internal | Registrar o estado do dispositivo | 24 meses | Sem campo de imagem (validação de borda) |
 
 ---

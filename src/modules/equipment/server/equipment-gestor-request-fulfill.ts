@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import type { Session } from '@/server/session';
 import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
 import { recordRequestFulfillments } from './equipment-movement-ledger';
+import { lockEquipmentRequest } from './equipment-request-lock';
 
 export type GestorPendingRequest = {
   readonly id: string;
@@ -25,16 +26,18 @@ export async function validateAndLoadGestorDispatch(
 
   let pendingRequest: GestorPendingRequest | null = null;
   if (input.requestId) {
+    await lockEquipmentRequest(tx, input.requestId);
     const request = await tx.equipmentRequest.findUnique({
       where: { id: input.requestId },
       select: {
         id: true, destination: true, targetOrgId: true, requesterOrgId: true,
-        productId: true, quantity: true, status: true, responseNotes: true,
+        productId: true, quantity: true, isKit: true, status: true, responseNotes: true,
         _count: { select: { fulfillments: true } },
       },
     });
     if (!request) throw new Error('Solicitação de remessa não encontrada.');
     if (request.status !== 'PENDENTE') throw new Error('Apenas solicitações pendentes podem ser atendidas.');
+    if (request.isKit) throw new Error('Solicitações de kit devem ser atendidas via montagem de kit.');
     if (request.destination !== 'GESTOR_DISTRIBUIDOR' || request.targetOrgId !== session.organizationId) {
       throw new Error('Solicitação não pertence à carteira deste gestor.');
     }

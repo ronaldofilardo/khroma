@@ -40,12 +40,12 @@ export async function loadAccountBulkCandidates(
     parentItemId: row.parentItemId,
     equipmentKitId: row.equipmentKitId,
     replacedByItemId: row.replacedByItemId,
-    isSystemManaged: row.product.code === CRM_APP_SERVICE_CODE,
-    isHardware: row.product.isHardware,
-    productActive: row.product.active && row.product.deletedAt === null,
+    isSystemManaged: row.product?.code === CRM_APP_SERVICE_CODE,
+    isHardware: row.isThirdPartyHardware || Boolean(row.product?.isHardware),
+    productActive: row.isThirdPartyHardware || Boolean(row.product?.active && row.product.deletedAt === null),
     serialNumber: row.serialNumber,
-    hasCurrentPrice: findCurrentLicensePrice(row.product.licensePrices, now) !== null,
-    productCode: row.product.code,
+    hasCurrentPrice: row.product ? findCurrentLicensePrice(row.product.licensePrices, now) !== null : false,
+    productCode: row.product?.code ?? 'TERCEIRO',
   }));
 }
 

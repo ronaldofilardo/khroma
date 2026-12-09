@@ -5,6 +5,7 @@ import {
   canResolveEquipmentRequest,
   validateEquipmentRequestInput,
 } from '../domain/request-rules';
+import { recordEquipmentAudit } from './equipment-audit';
 
 type EscalateRequestInput = {
   readonly originRequestId: string;
@@ -35,18 +36,48 @@ export async function escalateEquipmentRequestToSuporte(
         destination: true,
         targetOrgId: true,
         requesterOrgId: true,
+        productId: true,
+        quantity: true,
+        isKit: true,
         status: true,
+        _count: { select: { fulfillments: true } },
       },
     });
     if (!existing) throw new Error('Solicitação de origem não encontrada.');
     if (existing.status !== 'PENDENTE') {
       throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
     }
+    if (existing.destination === 'SUPORTE_CENTRAL') {
+      throw new Error('Solicitações já destinadas ao Suporte Central não podem ser encaminhadas.');
+    }
+    if (existing.isKit) {
+      throw new Error('Solicitações de kit não podem ser encaminhadas diretamente.');
+    }
+    if (input.productId !== existing.productId) {
+      throw new Error('O produto encaminhado deve ser o mesmo da solicitação de origem.');
+    }
+    const remaining = Math.max(0, existing.quantity - (existing._count?.fulfillments ?? 0));
+    if (input.quantity > remaining) {
+      throw new Error('A quantidade encaminhada excede o saldo pendente da solicitação.');
+    }
     if (!canResolveEquipmentRequest(existing, session, 'ATENDIDO')) {
       throw new Error('Você não tem permissão para encaminhar esta solicitação.');
     }
 
-    const escalated = await tx.equipmentRequest.create({
+    const locked = await tx.equipmentRequest.updateMany({
+      where: { id: existing.id, status: 'PENDENTE' },
+      data: {
+        status: 'ENCAMINHADO_SUPORTE',
+        resolvedAt: new Date(),
+        responseNotes: 'Encaminhado ao Suporte Central Khroma',
+        updatedBy: session.userId,
+      },
+    });
+    if (locked.count !== 1) {
+      throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
+    }
+
+    const created = await tx.equipmentRequest.create({
       data: {
         requesterOrgId: session.organizationId,
         destination: 'SUPORTE_CENTRAL',
@@ -63,17 +94,13 @@ export async function escalateEquipmentRequestToSuporte(
         kitCameraProduct: { select: { id: true, code: true, name: true } },
       },
     });
-
-    await tx.equipmentRequest.update({
-      where: { id: existing.id },
-      data: {
-        status: 'ENCAMINHADO_SUPORTE',
-        resolvedAt: new Date(),
-        responseNotes: 'Encaminhado ao Suporte Central Khroma',
-        updatedBy: session.userId,
-      },
+    await recordEquipmentAudit(tx, session, {
+      action: 'ESCALATE_EQUIPMENT_REQUEST',
+      entityType: 'EquipmentRequest',
+      entityId: created.id,
+      before: { originRequestId: existing.id, status: 'PENDENTE' },
+      after: { escalatedId: created.id, quantity: input.quantity },
     });
-
-    return escalated;
+    return created;
   });
 }

@@ -70,6 +70,7 @@ describe('Equipment Batch Receiving', () => {
         }),
       },
       equipmentInventory: {
+        findMany: vi.fn().mockResolvedValue([]),
         createMany: vi.fn().mockResolvedValue({ count: 2 }),
       },
     };
@@ -115,7 +116,6 @@ describe('Equipment Batch Receiving', () => {
           createdBy: 'user-suporte',
         },
       ],
-      skipDuplicates: true,
     });
   });
 });

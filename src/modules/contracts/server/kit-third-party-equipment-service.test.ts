@@ -3,13 +3,11 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { session, accountId, kitId } from './equipment-kit-test-fixtures';
 import { createThirdPartyEquipment } from './kit-third-party-equipment-service';
 
-describe('createThirdPartyEquipment (registro direto sem homologação)', () => {
-  it('registra marca, modelo, S/N e local ja ativo sem texto de homologacao', async () => {
+describe('createThirdPartyEquipment (registro no cliente, fora de products)', () => {
+  it('registra marca, modelo, S/N e local no contractItem sem criar registro em products', async () => {
+    const productCreate = vi.fn();
     const tx = {
-      product: {
-        findUnique: vi.fn().mockResolvedValue(null),
-        create: vi.fn().mockResolvedValue({ id: 'prod-third-1' }),
-      },
+      product: { create: productCreate },
       contractItem: {
         create: vi.fn().mockResolvedValue({ id: 'asset-third-1' }),
       },
@@ -31,17 +29,19 @@ describe('createThirdPartyEquipment (registro direto sem homologação)', () => 
       now,
     );
 
-    expect(result).toMatchObject({ id: 'asset-third-1', productId: 'prod-third-1', status: 'LIGADO' });
-    expect(tx.product.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        name: 'VIP 1230 B (Intelbras)',
-        active: true,
-        isHardware: true,
-        hasComodato: false,
-      }),
+    expect(result).toMatchObject({
+      id: 'asset-third-1',
+      productId: null,
+      productCode: null,
+      status: 'LIGADO',
     });
+    expect(productCreate).not.toHaveBeenCalled();
     expect(tx.contractItem.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
+        productId: null,
+        isThirdPartyHardware: true,
+        thirdPartyName: 'VIP 1230 B',
+        thirdPartyManufacturer: 'Intelbras',
         description: 'Portaria Social — VIP 1230 B',
         serialNumber: 'SN-INT-9988',
         status: 'LIGADO',

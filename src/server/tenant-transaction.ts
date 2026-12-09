@@ -25,6 +25,19 @@ async function applyContext(
   await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${context.organizationId}, true)`;
   await tx.$executeRaw`SELECT set_config('app.current_actor_id', ${context.actorId}, true)`;
   await tx.$executeRaw`SELECT set_config('app.current_scope', ${context.scope}, true)`;
+  await tx.$executeRaw`SELECT set_config('app.current_manager_id', '', true)`;
+  if (context.scope === 'INTEGRADOR' && context.organizationId !== '') {
+    await tx.$executeRaw`
+      SELECT set_config(
+        'app.current_manager_id',
+        COALESCE(
+          (SELECT manager_id::text FROM "organizations" WHERE id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid),
+          ''
+        ),
+        true
+      )
+    `;
+  }
 }
 
 /**

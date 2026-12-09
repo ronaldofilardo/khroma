@@ -29,8 +29,8 @@ export function EscalateMissingBanner({
 
   return (
     <div className="mb-4 flex flex-col gap-2">
-      {state.message && (
-        <div className={`rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+      {state.message && state.ok && (
+        <div className="rounded p-3 text-xs font-semibold bg-emerald-50 text-emerald-800">
           {state.message}
         </div>
       )}
@@ -74,6 +74,12 @@ export function EscalateMissingBanner({
             </div>
           ))}
         </div>
+
+        {state.message && !state.ok && (
+          <div className="mb-3 rounded bg-red-50 p-2.5 text-xs font-semibold text-red-800">
+            {state.message}
+          </div>
+        )}
 
         <form action={formAction} className="flex justify-end gap-2">
           <input type="hidden" name="entriesJson" value={JSON.stringify(entriesPayload)} />

@@ -1,14 +1,10 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { DetectedReceiptLink } from '../domain/receipt-link';
+import { filterActiveFulfillments } from './receipt-link-fulfillment-filter';
 
 /** Candidato interno com os campos necessários para efetivar o vínculo. */
 export type ReceiptLinkCandidate = DetectedReceiptLink & {
   readonly productId: string;
-  readonly consumerAccountId: string;
-};
-
-type RequestSnapshot = {
-  readonly contractItemId: string;
   readonly consumerAccountId: string;
 };
 
@@ -36,25 +32,19 @@ export async function findReceiptLinkCandidates(
 
   const inventoryIds = inventory.map((record) => record.id);
   const fulfillments = await tx.equipmentRequestFulfillment.findMany({
-    where: { inventoryId: { in: inventoryIds }, request: { contractItemId: { not: null } } },
+    where: {
+      inventoryId: { in: inventoryIds },
+      request: { contractItemId: { not: null }, requesterOrgId: organizationId },
+    },
     orderBy: { dispatchedAt: 'desc' },
     select: {
       inventoryId: true,
+      dispatchedAt: true,
       request: { select: { contractItemId: true, consumerAccountId: true } },
     },
   });
 
-  const requestByInventory = new Map<string, RequestSnapshot>();
-  for (const fulfillment of fulfillments) {
-    const request = fulfillment.request;
-    if (request.contractItemId === null || request.consumerAccountId === null) continue;
-    if (!requestByInventory.has(fulfillment.inventoryId)) {
-      requestByInventory.set(fulfillment.inventoryId, {
-        contractItemId: request.contractItemId,
-        consumerAccountId: request.consumerAccountId,
-      });
-    }
-  }
+  const requestByInventory = await filterActiveFulfillments(tx, inventoryIds, fulfillments);
 
   const itemIds = [...new Set([...requestByInventory.values()].map((request) => request.contractItemId))];
   if (itemIds.length === 0) return [];
@@ -83,7 +73,7 @@ export async function findReceiptLinkCandidates(
     const request = requestByInventory.get(record.id);
     if (request === undefined) continue;
     const asset = assetById.get(request.contractItemId);
-    if (asset === undefined) continue;
+    if (asset === undefined || asset.productId === null || asset.product === null) continue;
     if (asset.productId !== record.productId) continue;
     if (asset.consumerAccountId !== request.consumerAccountId) continue;
     candidates.push({

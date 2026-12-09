@@ -9,12 +9,16 @@ export function ProductsTable({
   links,
   participations,
   onEdit,
+  onToggleActive,
+  onDelete,
 }: {
   readonly products: readonly ProductDto[];
   readonly prices: readonly PriceDto[];
   readonly links: readonly LinkDto[];
   readonly participations: readonly ParticipationDto[];
   readonly onEdit: (product: ProductDto) => void;
+  readonly onToggleActive: (product: ProductDto) => void;
+  readonly onDelete: (product: ProductDto) => void;
 }) {
   return (
     <div className="overflow-x-auto rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
@@ -46,6 +50,8 @@ export function ProductsTable({
                 links={links}
                 participations={participations}
                 onEdit={onEdit}
+                onToggleActive={onToggleActive}
+                onDelete={onDelete}
               />
             ))
           )}

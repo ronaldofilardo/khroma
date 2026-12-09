@@ -36,6 +36,7 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
     if (state.ok) onClose();
   }, [state, onClose]);
 
+  const canRequestKit = routingInfo.destination !== 'SUPORTE_CENTRAL';
   const cameraProducts = hardwareProducts.filter((prod) =>
     prod.name.toLowerCase().includes('cam') || prod.code.toLowerCase().includes('cam'),
   );
@@ -85,10 +86,16 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
           <input id="req-quantity" type="number" name="quantity" min={1} max={100} defaultValue={1} required className={INPUT_CLASS} />
         </div>
 
-        <KitRequestFields
-          consumerAccounts={consumerAccounts}
-          cameraProducts={cameraProducts.length > 0 ? cameraProducts : hardwareProducts}
-        />
+        {canRequestKit ? (
+          <KitRequestFields
+            consumerAccounts={consumerAccounts}
+            cameraProducts={cameraProducts.length > 0 ? cameraProducts : hardwareProducts}
+          />
+        ) : (
+          <p className="rounded border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+            Solicitações de kit estão disponíveis apenas via Gestor Distribuidor. Para pedidos diretos ao Suporte Central, solicite cada item individualmente.
+          </p>
+        )}
 
         <div>
           <label htmlFor="req-notes" className="block font-semibold mb-1 text-[var(--text-primary)]">Notas (Opcional):</label>

@@ -2,9 +2,11 @@
 
 import { useActionState, useState } from 'react';
 import { fulfillSuporteRequestAction } from '@/modules/equipment/server/suporte-dispatch-action';
+import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { PendingDistributorOrder } from '@/modules/equipment/domain/distributor-dispatch-rules';
 import type { StockInventoryItemDto } from '../types';
+import { DistributorOrderRowActions } from './DistributorOrderRowActions';
 
 export function DistributorOrderDispatchRow({
   order,
@@ -22,14 +24,13 @@ export function DistributorOrderDispatchRow({
   };
 
   const { request, remaining, availableStock } = order;
+  const dispatchFormId = `dispatch-order-${request.id}`;
 
   return (
-    <form action={formAction} className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 flex flex-col gap-3">
-      <input type="hidden" name="requestId" value={request.id} />
-      <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
-
+    <div className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="space-y-1">
+          <RequestCodeBadge code={request.requestCode} originCode={request.originRequest?.requestCode} />
           <p className="text-xs font-bold text-[var(--color-text-primary)]">
             {request.product.code} — {request.product.name}
           </p>
@@ -54,7 +55,9 @@ export function DistributorOrderDispatchRow({
           Sem unidades em EM_ESTOQUE no estoque central para {request.product.name}.
         </div>
       ) : (
-        <>
+        <form id={dispatchFormId} action={formAction}>
+          <input type="hidden" name="requestId" value={request.id} />
+          <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
           <div className="max-h-40 overflow-y-auto divide-y divide-[var(--color-border-subtle)] rounded border border-[var(--color-border-subtle)] px-2">
             {availableStock.map((stockUnit) => {
               const checked = selectedSerials.includes(stockUnit.serialNumber);
@@ -78,20 +81,17 @@ export function DistributorOrderDispatchRow({
               );
             })}
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[var(--color-text-secondary)]">
-              {availableStock.length} disponível(is) no estoque central · {selectedSerials.length}/{remaining} selecionado(s)
-            </span>
-            <button
-              type="submit"
-              disabled={isPending || selectedSerials.length === 0}
-              className="rounded bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
-            >
-              {isPending ? 'Enviando...' : `Confirmar S/N e Enviar (${selectedSerials.length}/${remaining})`}
-            </button>
-          </div>
-        </>
+        </form>
       )}
-    </form>
+
+      <DistributorOrderRowActions
+        requestId={request.id}
+        dispatchFormId={availableStock.length > 0 ? dispatchFormId : undefined}
+        availableCount={availableStock.length}
+        selectedCount={selectedSerials.length}
+        remaining={remaining}
+        isDispatchPending={isPending}
+      />
+    </div>
   );
 }

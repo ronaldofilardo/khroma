@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { confirmReceiptAction } from '@/modules/equipment/server/custody-actions';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import { ConfirmBatchReceiptModal } from './ConfirmBatchReceiptModal';
+import { InTransitBatchCard } from './InTransitBatchCard';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
 
@@ -43,40 +44,14 @@ export function InTransitSection({ equipmentList }: { readonly equipmentList: re
       ) : (
         <div className="flex flex-col gap-4">
           {Object.entries(batches).map(([batchCode, batchEquipments]) => (
-            <div key={batchCode} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-300">Lote / Remessa:</span>
-                  <span className="font-mono font-bold text-xs bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 px-2 py-0.5 rounded">{batchCode}</span>
-                  <span className="text-xs text-slate-400 ml-1">({batchEquipments.length} peças a conferir)</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedBatch({ code: batchCode, records: batchEquipments })}
-                  className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors shadow-sm self-start sm:self-auto"
-                >
-                  📦 Conferir e Aceitar Lote Todo ({batchEquipments.length})
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                {batchEquipments.map((equipment) => (
-                  <div key={equipment.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 rounded-lg border border-slate-800/60 bg-slate-950/40 hover:bg-slate-800/30 transition-colors gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-mono font-bold text-xs text-white bg-slate-800/80 border border-slate-700/60 px-2 py-0.5 rounded">{equipment.serialNumber}</span>
-                      <span className="text-xs text-slate-300 font-medium">— {equipment.product.name}</span>
-                    </div>
-                    <form action={formAction}>
-                      <input type="hidden" name="serialNumbers" value={equipment.serialNumber} />
-                      <input type="hidden" name="stage" value="GESTOR" />
-                      <button type="submit" disabled={isPending} className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/60 transition-colors">
-                        Aceitar Unidade
-                      </button>
-                    </form>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <InTransitBatchCard
+              key={batchCode}
+              batchCode={batchCode}
+              batchEquipments={batchEquipments}
+              isPending={isPending}
+              formAction={formAction}
+              onSelectBatch={(code, records) => setSelectedBatch({ code, records })}
+            />
           ))}
         </div>
       )}
@@ -90,6 +65,7 @@ export function InTransitSection({ equipmentList }: { readonly equipmentList: re
           stage="GESTOR"
           isPending={isPending}
           formAction={formAction}
+          errorMessage={!state.ok ? state.message : null}
         />
       )}
     </section>

@@ -72,8 +72,8 @@ export type KitMemberInput = z.infer<typeof kitMemberInputSchema>;
 /** Resultado de um item de equipamento gravado no kit (catálogo ou terceiro). */
 export type CreatedKitEquipment = {
   readonly id: string;
-  readonly productId: string;
-  readonly productCode: string;
+  readonly productId: string | null;
+  readonly productCode: string | null;
   /** Hardware Khroma nasce DESLIGADO (só liga via toggle); Não Khroma nasce LIGADO como host sem cobrança. */
   readonly status: 'DESLIGADO' | 'LIGADO';
 };

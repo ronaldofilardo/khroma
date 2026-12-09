@@ -8,13 +8,14 @@ import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { FulfillZeroStockAlert } from './FulfillZeroStockAlert';
 import { FulfillPartialStockAlert } from './FulfillPartialStockAlert';
 import { FulfillStockSelection, getFulfillSubmitLabel } from './FulfillStockSelection';
+import { FulfillRequestSummary } from './FulfillRequestSummary';
 
 type ModalProps = {
   readonly target: EquipmentRequestDto | null;
   readonly availableStock: readonly EquipmentItemDto[];
   readonly onClose: () => void;
   readonly onOpenReject?: (req: EquipmentRequestDto) => void;
-  readonly onOpenRequestSuporte?: (req: EquipmentRequestDto) => void;
+  readonly onOpenRequestSuporte?: (req: EquipmentRequestDto, missingQuantity?: number) => void;
 };
 
 export function FulfillRequestModal({
@@ -55,13 +56,7 @@ export function FulfillRequestModal({
       title="Atender Pedido de Remessa"
       description="Despacho físico da Seção 2 diretamente vinculado a esta solicitação."
     >
-      <div className="mb-4 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3 text-xs flex justify-between items-center">
-        <div>
-          <p className="font-semibold text-[var(--color-text-primary)]">{target.requesterOrg?.name ?? 'Integrador'}</p>
-          <p className="text-[var(--color-text-secondary)]">{target.product.code} — {target.product.name}</p>
-        </div>
-        <span className="font-bold text-sm text-[var(--color-text-primary)]">Saldo: {remaining} un</span>
-      </div>
+      <FulfillRequestSummary target={target} remaining={remaining} />
 
       {state.message && (
         <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
@@ -74,14 +69,14 @@ export function FulfillRequestModal({
           productName={target.product.name}
           onClose={onClose}
           onOpenReject={onOpenReject ? () => { onClose(); onOpenReject(target); } : undefined}
-          onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target); } : undefined}
+          onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target, remaining); } : undefined}
         />
       ) : (
         <form action={formAction} className="flex flex-col gap-4">
           <FulfillPartialStockAlert
             availableCount={matching.length}
             requestedCount={remaining}
-            onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target); } : undefined}
+            onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target, Math.max(1, remaining - matching.length)); } : undefined}
           />
           <input type="hidden" name="integratorOrgId" value={target.requesterOrg?.id ?? ''} />
           <input type="hidden" name="requestId" value={target.id} />

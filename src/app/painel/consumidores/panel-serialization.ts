@@ -54,7 +54,7 @@ export function toPanelDto(
       canGenerateBoleto: canGenerateBoleto(account.id, raw.charges, account.items),
       items: account.items.map((asset) => ({
         ...asset,
-        availableSerials: serialsByProduct.get(asset.productId) ?? [],
+        availableSerials: asset.productId ? (serialsByProduct.get(asset.productId) ?? []) : [],
         openRequest: openRequestByItem.get(asset.id) ?? null,
       })),
     };

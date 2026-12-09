@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 import { confirmReceiptAction } from '@/modules/equipment/server/custody-actions';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
+import { groupInTransitByBatch } from '../in-transit-grouping';
 import { ConfirmBatchReceiptModal } from '@/app/painel/distribuicao/components/ConfirmBatchReceiptModal';
 import { KitReceiptVerificationModal } from './KitReceiptVerificationModal';
 import { ReceiptLinksConfirm } from './ReceiptLinksConfirm';
@@ -22,12 +23,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
     setSelectedKit(null);
   }, [state]);
 
-  const batches = inTransit.reduce((acc, equipment) => {
-    const code = equipment.batch?.code ?? 'Sem Lote';
-    if (!acc[code]) acc[code] = [];
-    acc[code].push(equipment);
-    return acc;
-  }, {} as Record<string, EquipmentItemDto[]>);
+  const batches = groupInTransitByBatch(inTransit);
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
@@ -94,6 +90,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
           stage="INTEGRADOR"
           isPending={isPending}
           formAction={formAction}
+          errorMessage={!state.ok ? state.message : null}
         />
       )}
 

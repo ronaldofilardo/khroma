@@ -24,13 +24,20 @@ export async function requestEquipmentForAsset(
         id: true,
         consumerAccountId: true,
         productId: true,
+        isThirdPartyHardware: true,
         serialNumber: true,
         replacedByItemId: true,
         product: { select: { id: true, code: true, name: true, isHardware: true, active: true, deletedAt: true } },
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
-    if (!asset.product.isHardware || !asset.product.active || asset.product.deletedAt !== null) {
+    if (
+      asset.isThirdPartyHardware ||
+      asset.productId === null ||
+      !asset.product?.isHardware ||
+      !asset.product.active ||
+      asset.product.deletedAt !== null
+    ) {
       throw new ValidationError('O ativo não é um equipamento homologado disponível para remessa.');
     }
     if (asset.serialNumber !== null) {

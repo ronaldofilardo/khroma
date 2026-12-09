@@ -15,7 +15,6 @@ export function getEstoquistaNavSections(): readonly NavSection[] {
       sectionTitle: 'ESTOQUE CENTRAL',
       items: [
         { label: 'Entrada via Scanner', href: '/painel/estoque/scanner', badge: 'QR Code' },
-        { label: 'Lotes de Entrada', href: '/painel/estoque' },
       ],
     },
   ];

@@ -22,6 +22,9 @@ export default async function EstoquePage() {
     redirect('/entrar');
   }
 
+  if (session.role === 'ESTOQUISTA') {
+    redirect('/painel/estoque/scanner');
+  }
   if (session.role !== 'SUPORTE') {
     redirect('/painel');
   }

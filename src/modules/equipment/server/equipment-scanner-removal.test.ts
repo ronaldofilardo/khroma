@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { removeScannedSerialFromBatch } from './equipment-scanner-service';
+import { removeScannedSerialFromBatch } from './equipment-scanner-remove-service';
 import type { Session } from '@/server/session';
 
 function buildEstoquistaSession(): Session {

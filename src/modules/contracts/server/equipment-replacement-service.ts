@@ -33,7 +33,11 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
       },
       include: { product: { select: { isHardware: true } } },
     });
-    if (oldAsset === null || !oldAsset.product.isHardware || oldAsset.equipmentKitId === null) {
+    if (
+      oldAsset === null ||
+      (!oldAsset.isThirdPartyHardware && !oldAsset.product?.isHardware) ||
+      oldAsset.equipmentKitId === null
+    ) {
       throw new NotFoundError('Equipamento do kit não encontrado.');
     }
     if (oldAsset.replacedByItemId !== null) {

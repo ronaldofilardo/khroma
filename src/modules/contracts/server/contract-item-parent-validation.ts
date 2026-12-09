@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { checkHardwareServiceCompatibility } from '@/modules/contracts/domain/contract-hardware-services-rules';
+import { assertParentCatalogMenu } from './contract-item-menu-validation';
 
 /** Serviços avulsos exigem equipamento físico já instalado na conta. */
 export async function assertAccountHasEquipmentForStandaloneService(
@@ -16,7 +17,10 @@ export async function assertAccountHasEquipmentForStandaloneService(
       consumerAccountId: accountId,
       parentItemId: null,
       deletedAt: null,
-      product: { is: { isHardware: true, active: true, deletedAt: null } },
+      OR: [
+        { isThirdPartyHardware: true },
+        { product: { is: { isHardware: true, active: true, deletedAt: null } } },
+      ],
     },
     select: { id: true },
   });
@@ -63,6 +67,7 @@ export async function assertParentItemValid(
     select: {
       id: true,
       productId: true,
+      isThirdPartyHardware: true,
       status: true,
       product: { select: { isHardware: true, hasComodato: true, active: true } },
     },
@@ -71,23 +76,7 @@ export async function assertParentItemValid(
     throw new ValidationError('Equipamento pai selecionado não encontrado nesta conta.');
   }
 
-  if (parent.product?.isHardware) {
-    const usesCatalogMenu =
-      parent.product.hasComodato === true ||
-      (await tx.productServiceLink.count({ where: { hardwareId: parent.productId } })) > 0;
-    if (usesCatalogMenu) {
-      const link = await tx.productServiceLink.findFirst({
-        where: { hardwareId: parent.productId, serviceId: product.id },
-        select: { id: true },
-      });
-      if (link === null) {
-        throw new ValidationError(
-          `O serviço "${product.name}" não está homologado no cardápio do equipamento pai selecionado.`,
-          { productId: ['Serviço não homologado no cardápio do equipamento pai.'] },
-        );
-      }
-    }
-  }
+  await assertParentCatalogMenu(tx, parent, product);
 
   const duplicateChild = await tx.contractItem.findFirst({
     where: { parentItemId: parent.id, productId: product.id, deletedAt: null },

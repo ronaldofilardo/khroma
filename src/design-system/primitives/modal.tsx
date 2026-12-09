@@ -10,6 +10,7 @@ interface ModalProps {
   readonly title: string;
   readonly description?: string;
   readonly confirmOnDismiss?: boolean;
+  readonly role?: 'dialog' | 'alertdialog';
   readonly size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '5xl';
   readonly children: ReactNode;
 }
@@ -29,6 +30,7 @@ export function Modal({
   title,
   description,
   confirmOnDismiss = true,
+  role = 'dialog',
   size = 'lg',
   children,
 }: ModalProps) {
@@ -70,7 +72,7 @@ export function Modal({
 
   return (
     <div
-      role="dialog"
+      role={role}
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
       onClick={(event) => {

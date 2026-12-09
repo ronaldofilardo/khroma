@@ -88,7 +88,7 @@ describe('Equipment Custody Service', () => {
     expect(result.status).toBe('ESTOQUE_GESTOR');
     expect(mockTx.contractItem.updateMany).toHaveBeenCalledTimes(2);
     expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ['eq-1'] } },
+      where: { id: 'eq-1', status: 'INSTALADO' },
       data: expect.objectContaining({
         status: 'ESTOQUE_GESTOR', assignedOrgId: null, currentConsumerAccountId: null,
         installedAt: null, activationStatus: null,

@@ -2,10 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
-import {
-  scanEquipmentSerialToBatch,
-  removeScannedSerialFromBatch,
-} from './equipment-scanner-service';
+import { scanEquipmentSerialToBatch } from './equipment-scanner-service';
+import { removeScannedSerialFromBatch } from './equipment-scanner-remove-service';
 import type { ScannerActionState } from '../domain/scanner-types';
 
 export async function scanSerialAction(

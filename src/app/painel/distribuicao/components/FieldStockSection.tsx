@@ -1,25 +1,36 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { returnEquipmentAction } from '@/modules/equipment/server/custody-actions';
-import { StatusBadge } from './StatusBadge';
+import { resolveActiveRequestCodes } from '@/modules/equipment/domain/request-link-rules';
+import { matchesInventorySearch } from '@/modules/equipment/domain/request-search-rules';
+import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
+import { DISTRIBUTOR_FIELD_STATUSES } from '../distributor-view-counts';
+import { FieldStockRow } from './FieldStockRow';
 
 export function FieldStockSection({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
-  const fieldEquipment = equipmentList.filter((equipment) =>
-    ['CONSIGNADO_INTEGRADOR', 'INSTALADO'].includes(equipment.status),
-  );
+  const [searchQuery, setSearchQuery] = useState('');
   const [state, formAction, isPending] = useActionState(returnEquipmentAction, initialCustodyActionState);
+  const fieldEquipment = equipmentList
+    .filter((equipment) => DISTRIBUTOR_FIELD_STATUSES.includes(equipment.status))
+    .filter((equipment) => {
+      const codes = resolveActiveRequestCodes(equipment.status, equipment.fulfillments);
+      return matchesInventorySearch({ ...equipment, ...codes }, searchQuery);
+    });
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
-      <div className="mb-4">
-        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-          3. Rastreabilidade em Campo & Devoluções (Logística Reversa)
-        </h2>
-        <p className="text-xs text-[var(--color-text-secondary)]">
-          Equipamentos consignados ou instalados. A devolução encerra imediatamente a cobrança do comodato e das soluções vinculadas.
-        </p>
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+            3. Rastreabilidade em Campo & Devoluções (Logística Reversa)
+          </h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            Equipamentos consignados ou instalados. A devolução encerra imediatamente a cobrança do comodato e das soluções vinculadas.
+          </p>
+        </div>
+        <TableSearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Buscar S/N, ID do Pedido ou integrador..." label="Buscar equipamentos em campo por S/N ou ID do Pedido" />
       </div>
 
       {state.message && (
@@ -30,7 +41,7 @@ export function FieldStockSection({ equipmentList }: { readonly equipmentList: r
 
       {fieldEquipment.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhum equipamento em trânsito com integrador ou instalado em campo.
+          Nenhum equipamento em trânsito com integrador ou instalado em campo para este filtro.
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -39,6 +50,7 @@ export function FieldStockSection({ equipmentList }: { readonly equipmentList: r
               <tr>
                 <th className="py-2 font-medium">S/N</th>
                 <th className="py-2 font-medium">Modelo</th>
+                <th className="py-2 font-medium">ID do Pedido</th>
                 <th className="py-2 font-medium">Status Atual</th>
                 <th className="py-2 font-medium">Integrador / Conta</th>
                 <th className="py-2 font-medium">Comodato</th>
@@ -47,30 +59,7 @@ export function FieldStockSection({ equipmentList }: { readonly equipmentList: r
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
               {fieldEquipment.map((equipment) => (
-                <tr key={equipment.id} className="hover:bg-[var(--color-surface-subtle)]">
-                  <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">{equipment.serialNumber}</td>
-                  <td className="py-3 text-[var(--color-text-primary)]">{equipment.product.code} — {equipment.product.name}</td>
-                  <td className="py-3"><StatusBadge status={equipment.status} /></td>
-                  <td className="py-3 text-[var(--color-text-secondary)]">
-                    {equipment.assignedOrg?.name ?? '—'}
-                    {equipment.currentConsumerAccount?.name ? ` (${equipment.currentConsumerAccount.name})` : ''}
-                  </td>
-                  <td className="py-3 text-[var(--color-text-secondary)]">
-                    Mês {equipment.comodatoMonthsElapsed} / {equipment.comodatoMonthsTotal}
-                  </td>
-                  <td className="py-3 text-right">
-                    <form action={formAction} className="inline-block">
-                      <input type="hidden" name="serialNumber" value={equipment.serialNumber} />
-                      <button
-                        type="submit"
-                        disabled={isPending}
-                        className="rounded border border-red-300 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
-                      >
-                        {isPending ? 'Devolvendo...' : 'Registrar Devolução'}
-                      </button>
-                    </form>
-                  </td>
-                </tr>
+                <FieldStockRow key={equipment.id} equipment={equipment} isPending={isPending} formAction={formAction} />
               ))}
             </tbody>
           </table>

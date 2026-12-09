@@ -8,6 +8,7 @@ export const initialRequestActionState: RequestActionState = { ok: false, messag
 
 export type EquipmentRequestDto = {
   readonly id: string;
+  readonly requestCode: string;
   readonly destination: EquipmentRequestDestination;
   readonly quantity: number;
   readonly isKit?: boolean;
@@ -20,6 +21,8 @@ export type EquipmentRequestDto = {
   readonly createdAt: Date;
   readonly resolvedAt?: Date | null;
   readonly originRequestId?: string | null;
+  readonly originRequest?: { readonly id: string; readonly requestCode: string } | null;
+  readonly escalatedRequests?: readonly { readonly id: string; readonly requestCode: string; readonly status: string }[];
   readonly product: { readonly id: string; readonly code: string; readonly name: string };
   readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
   readonly kitCameraProduct?: { readonly id: string; readonly code: string; readonly name: string } | null;

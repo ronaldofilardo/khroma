@@ -1,9 +1,8 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import type { KitEquipmentInput, CreatedKitEquipment } from '../kit-types';
-import { buildHomologationProductCode } from './non-khroma-product-code';
 
-/** Registra o equipamento Não Khroma no kit apenas com os dados técnicos, sem atendimento do Suporte ou Gestor. */
+/** Registra o equipamento Não Khroma diretamente no cliente (sem criar item em products). */
 export async function createThirdPartyEquipment(
   tx: TenantTransaction,
   session: Session,
@@ -12,24 +11,15 @@ export async function createThirdPartyEquipment(
   input: Extract<KitEquipmentInput, { kind: 'thirdParty' }>,
   now: Date,
 ): Promise<CreatedKitEquipment> {
-  const productCode = await buildHomologationProductCode(tx, input.manufacturer, undefined);
-  const product = await tx.product.create({
-    data: {
-      code: productCode,
-      name: `${input.name} (${input.manufacturer})`,
-      description: `Equipamento próprio do cliente (${input.manufacturer}).`,
-      active: true,
-      isHardware: true,
-      hasComodato: false,
-      comodatoMonths: null,
-    },
-  });
   const asset = await tx.contractItem.create({
     data: {
       organizationId: session.organizationId,
       consumerAccountId,
-      productId: product.id,
-      equipmentKitId: equipmentKitId,
+      productId: null,
+      isThirdPartyHardware: true,
+      thirdPartyName: input.name,
+      thirdPartyManufacturer: input.manufacturer,
+      equipmentKitId,
       description: `${input.installationLocation} — ${input.name}`.slice(0, 200),
       serialNumber: input.serialNumber.trim(),
       status: 'LIGADO',
@@ -38,5 +28,5 @@ export async function createThirdPartyEquipment(
     },
   });
 
-  return { id: asset.id, productId: product.id, productCode, status: 'LIGADO' };
+  return { id: asset.id, productId: null, productCode: null, status: 'LIGADO' };
 }

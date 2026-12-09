@@ -1,6 +1,8 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
+import { resolveActiveRequestCodes } from '../domain/request-link-rules';
+import { LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
 
 export type RegionalEquipmentRecordDto = {
   readonly id: string;
@@ -11,6 +13,8 @@ export type RegionalEquipmentRecordDto = {
   readonly consumerAccountName: string | null;
   readonly componentsCount: number;
   readonly componentSerials: readonly string[];
+  readonly activeRequestCode: string | null;
+  readonly originRequestCode: string | null;
 };
 
 export type GestorRegionalTraceSummaryDto = {
@@ -49,6 +53,7 @@ export async function getGestorRegionalEquipmentTrace(
         assignedOrg: { select: { name: true } },
         currentConsumerAccount: { select: { name: true } },
         bundleComponents: { select: { serialNumber: true } },
+        fulfillments: LATEST_FULFILLMENT_INCLUDE,
       },
     });
 
@@ -63,6 +68,8 @@ export async function getGestorRegionalEquipmentTrace(
       else if (record.status === 'CONSIGNADO_INTEGRADOR') consigned += 1;
       else if (record.status === 'INSTALADO') installed += 1;
 
+      const codes = resolveActiveRequestCodes(record.status, record.fulfillments ?? []);
+
       return {
         id: record.id,
         serialNumber: record.serialNumber,
@@ -72,6 +79,8 @@ export async function getGestorRegionalEquipmentTrace(
         consumerAccountName: record.currentConsumerAccount?.name ?? null,
         componentsCount: record.bundleComponents.length,
         componentSerials: record.bundleComponents.map((comp) => comp.serialNumber),
+        activeRequestCode: codes.activeRequestCode,
+        originRequestCode: codes.originRequestCode,
       };
     });
 

@@ -13,7 +13,10 @@ export type RawPrice = {
 
 export type RawAsset = {
   readonly id: string;
-  readonly productId: string;
+  readonly productId: string | null;
+  readonly isThirdPartyHardware?: boolean;
+  readonly thirdPartyName?: string | null;
+  readonly thirdPartyManufacturer?: string | null;
   readonly parentItemId?: string | null;
   readonly description: string;
   readonly serialNumber?: string | null;
@@ -29,7 +32,7 @@ export type RawAsset = {
     readonly isHardware?: boolean;
     readonly hasComodato?: boolean;
     readonly licensePrices?: readonly RawPrice[];
-  };
+  } | null;
   readonly equipmentKit: { readonly id: string; readonly name: string } | null;
   readonly replacedByItemId?: string | null;
 };
@@ -72,6 +75,7 @@ export type RawPanel = {
 /** Pedido de remessa em aberto, usado para sinalizar o ativo que o originou. */
 export type RawOpenRequest = {
   readonly id: string;
+  readonly requestCode: string;
   readonly contractItemId: string | null;
   readonly consumerAccountId: string | null;
   readonly productId: string;

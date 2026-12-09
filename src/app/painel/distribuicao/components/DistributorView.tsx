@@ -11,6 +11,7 @@ import { DistributorMyRequestsCard } from './DistributorMyRequestsCard';
 import { DistributorRequestSuporteModal, type InitialRequestData } from './DistributorRequestSuporteModal';
 import { DistributorTabs, type DistributorTabKey } from './DistributorTabs';
 import { AssembleKitCard } from './AssembleKitCard';
+import { computeDistributorTabCounts } from '../distributor-view-counts';
 
 type ViewProps = {
   readonly equipmentList: readonly EquipmentItemDto[];
@@ -18,6 +19,7 @@ type ViewProps = {
   readonly receivedRequests: readonly EquipmentRequestDto[];
   readonly sentRequests: readonly EquipmentRequestDto[];
   readonly hardwareProducts: readonly { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null }[];
+  readonly canEscalate?: boolean;
 };
 
 export function DistributorView({
@@ -26,17 +28,14 @@ export function DistributorView({
   receivedRequests,
   sentRequests,
   hardwareProducts,
+  canEscalate = true,
 }: ViewProps) {
   const [activeTab, setActiveTab] = useState<DistributorTabKey>('transito');
   const [isSuporteModalOpen, setIsSuporteModalOpen] = useState(false);
   const [suporteInitialData, setSuporteInitialData] = useState<InitialRequestData | null>(null);
 
-  const inTransitCount = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_GESTOR').length;
-  const readyStockCount = equipmentList.filter((equipment) => equipment.status === 'ESTOQUE_GESTOR').length;
-  const fieldStockCount = equipmentList.filter(
-    (equipment) => equipment.status === 'CONSIGNADO_INTEGRADOR' || equipment.status === 'INSTALADO',
-  ).length;
-  const pendingRequestsCount = receivedRequests.filter((req) => req.status === 'PENDENTE').length;
+  const { inTransitCount, readyStockCount, fieldStockCount, pendingRequestsCount } =
+    computeDistributorTabCounts(equipmentList, receivedRequests);
 
   const handleEscalateToSuporte = (target: EquipmentRequestDto, missingQuantity?: number) => {
     setSuporteInitialData({
@@ -88,6 +87,7 @@ export function DistributorView({
             requests={receivedRequests}
             readyStock={equipmentList.filter((equipment) => equipment.status === 'ESTOQUE_GESTOR')}
             integrators={integrators}
+            canEscalate={canEscalate}
             onOpenRequestSuporte={handleEscalateToSuporte}
           />
           <DistributorMyRequestsCard

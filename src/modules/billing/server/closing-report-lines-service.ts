@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { ValidationError } from '@/server/errors';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
+import { FATURABLE_ITEMS_WHERE, hasNonNullProductId } from './faturable-query';
 
 export type ReportLineDraft = Prisma.ClosingReportLineCreateWithoutReportInput & {
   readonly amount: number;
@@ -20,24 +21,12 @@ export async function buildLicenseLines(
     orderBy: { name: 'asc' },
     include: {
       items: {
-        where: {
-          status: 'LIGADO',
-          deletedAt: null,
-          product: { is: { active: true, deletedAt: null } },
-          OR: [
-            { parentItemId: null },
-            {
-              parentItem: {
-                is: {
-                  status: 'LIGADO',
-                  deletedAt: null,
-                  product: { is: { active: true, deletedAt: null } },
-                },
-              },
-            },
-          ],
+        where: FATURABLE_ITEMS_WHERE,
+        include: {
+          product: {
+            select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true },
+          },
         },
-        include: { product: { select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true } } },
       },
     },
   });
@@ -45,7 +34,7 @@ export async function buildLicenseLines(
   const missingCodes: string[] = [];
   const lines: ReportLineDraft[] = [];
   for (const account of accounts) {
-    for (const asset of filterEligibleLicenseItems(account.items)) {
+    for (const asset of filterEligibleLicenseItems(account.items).filter(hasNonNullProductId)) {
       const price = findCurrentLicensePrice(asset.product.licensePrices, now);
       if (price === null) {
         if (!missingCodes.includes(asset.product.code)) missingCodes.push(asset.product.code);

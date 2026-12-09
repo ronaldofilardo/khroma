@@ -34,8 +34,8 @@ export async function assignHardwareSerialToItem(
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
-    if (!asset.product.isHardware) {
-      throw new ValidationError('Apenas equipamentos físicos aceitam número de série.');
+    if (asset.isThirdPartyHardware || !asset.product?.isHardware) {
+      throw new ValidationError('Apenas equipamentos homologados Khroma aceitam vínculo de S/N do estoque.');
     }
     if (asset.replacedByItemId !== null) {
       throw new ConflictError('Um equipamento já substituído não pode receber número de série.');
@@ -53,19 +53,22 @@ export async function assignHardwareSerialToItem(
       now: new Date(),
     });
 
-    const updated = await tx.contractItem.update({
-      where: { id: asset.id },
+    const updated = await tx.contractItem.updateMany({
+      where: { id: asset.id, serialNumber: null },
       data: { serialNumber: trimmed },
     });
+    if (updated.count !== 1) {
+      throw new ConflictError('Este ativo já possui número de série vinculado.');
+    }
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'ASSIGN_HARDWARE_SERIAL',
       entityType: 'ContractItem',
       entityId: asset.id,
       before: { serialNumber: null },
-      after: { serialNumber: updated.serialNumber, productCode: asset.product.code },
+      after: { serialNumber: trimmed, productCode: asset.product.code },
     });
 
-    return { id: updated.id, serialNumber: updated.serialNumber };
+    return { id: asset.id, serialNumber: trimmed };
   });
 }

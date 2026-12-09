@@ -14,10 +14,10 @@ function readOptionalString(formData: FormData, key: string): string | undefined
   return raw.length > 0 ? raw : undefined;
 }
 
-function formatSuccessMessage(originRequestId: string | undefined, isKit: boolean, quantity: number): string {
-  if (originRequestId) return 'Pedido encaminhado ao Suporte Central com sucesso!';
-  if (isKit) return 'Solicitação de kit enviada ao Gestor!';
-  return `Pedido de ${quantity} item(ns) registrado com sucesso!`;
+function formatSuccessMessage(requestCode: string, originRequestId: string | undefined, isKit: boolean, quantity: number): string {
+  if (originRequestId) return `Pedido ${requestCode} encaminhado ao Suporte Central com sucesso!`;
+  if (isKit) return `Solicitação de kit (${requestCode}) enviada ao Gestor!`;
+  return `Pedido ${requestCode} (${quantity} item(ns)) registrado com sucesso!`;
 }
 
 export async function createEquipmentRequestAction(
@@ -34,23 +34,21 @@ export async function createEquipmentRequestAction(
 
     if (!productId) return { ok: false, message: 'Selecione um produto de hardware para solicitar.' };
 
-    if (originRequestId) {
-      await escalateEquipmentRequestToSuporte(session, { originRequestId, productId, quantity, notes });
-    } else {
-      await createEquipmentRequest(session, {
-        productId,
-        quantity,
-        notes,
-        isKit,
-        kitCamerasCount: Number(formData.get('kitCamerasCount')) || undefined,
-        kitCameraProductId: readOptionalString(formData, 'kitCameraProductId'),
-        consumerAccountId: readOptionalString(formData, 'consumerAccountId'),
-      });
-    }
+    const savedRequest = originRequestId
+      ? await escalateEquipmentRequestToSuporte(session, { originRequestId, productId, quantity, notes })
+      : await createEquipmentRequest(session, {
+          productId,
+          quantity,
+          notes,
+          isKit,
+          kitCamerasCount: Number(formData.get('kitCamerasCount')) || undefined,
+          kitCameraProductId: readOptionalString(formData, 'kitCameraProductId'),
+          consumerAccountId: readOptionalString(formData, 'consumerAccountId'),
+        });
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/estoque');
-    return { ok: true, message: formatSuccessMessage(originRequestId, isKit, quantity) };
+    return { ok: true, message: formatSuccessMessage(savedRequest.requestCode, originRequestId, isKit, quantity) };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro ao enviar solicitação.' };
   }

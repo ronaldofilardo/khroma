@@ -1,6 +1,7 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
+import { LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
 
 export async function listBatches(session: Session) {
   assertAuthorized(session, 'equipment:stock-read');
@@ -38,6 +39,7 @@ export async function listStockInventory(session: Session) {
         distributorOrg: { select: { id: true, name: true } },
         assignedOrg: { select: { id: true, name: true } },
         currentConsumerAccount: { select: { id: true, name: true } },
+        fulfillments: LATEST_FULFILLMENT_INCLUDE,
       },
     });
   });

@@ -3,12 +3,14 @@
 import { useActionState, useEffect, useState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
 import { partitionEquipmentRequests } from '@/modules/equipment/domain/request-partition-rules';
+import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/request-search-rules';
+import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { ResolveRequestModal, type ResolveModalTarget } from '@/app/painel/distribuicao/components/ResolveRequestModal';
-import { RequestTableRow } from '@/app/painel/distribuicao/components/RequestTableRow';
 import { RequestHistorySection } from '@/app/painel/distribuicao/components/RequestHistorySection';
 import type { StockInventoryItemDto } from '../types';
 import { FulfillSuporteRequestModal } from './FulfillSuporteRequestModal';
+import { SuporteRequestsTable } from './SuporteRequestsTable';
 
 export function SuporteRequestsCard({
   requests,
@@ -20,7 +22,10 @@ export function SuporteRequestsCard({
   const [state, formAction, isPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [resolveTarget, setResolveTarget] = useState<ResolveModalTarget | null>(null);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
+  const filteredPending = pendingRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
+  const filteredResolved = resolvedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
 
   useEffect(() => {
     if (state.ok) setResolveTarget(null);
@@ -37,55 +42,33 @@ export function SuporteRequestsCard({
             Pedidos de hardware pendentes de despacho físico pelo Suporte Central Khroma.
           </p>
         </div>
-        <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400 self-start sm:self-auto">
-          {pendingRequests.length} Pedido(s) Pendente(s)
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <TableSearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Buscar ID do Pedido, solicitante ou produto..."
+            label="Buscar solicitações ao Suporte Central por ID do Pedido"
+          />
+          <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400">
+            {pendingRequests.length} Pedido(s) Pendente(s)
+          </span>
+        </div>
       </div>
 
-      {state.message && (
-        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+      {state.message && state.ok && (
+        <div className="mb-4 rounded p-3 text-xs font-semibold bg-emerald-50 text-emerald-800">
           {state.message}
         </div>
       )}
 
-      {pendingRequests.length === 0 ? (
-        <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhuma solicitação pendente de análise no Suporte Central.
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-              <tr>
-                <th className="py-2 font-medium">Data</th>
-                <th className="py-2 font-medium">Solicitante</th>
-                <th className="py-2 font-medium">Produto</th>
-                <th className="py-2 font-medium">Qtd</th>
-                <th className="py-2 font-medium">Notas do Pedido</th>
-                <th className="py-2 font-medium text-right">Ação</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {pendingRequests.map((requestRecord) => {
-                const matchingStockCount = inventory.filter(
-                  (stockRecord) => stockRecord.status === 'EM_ESTOQUE' && stockRecord.product.id === requestRecord.product.id,
-                ).length;
-                return (
-                  <RequestTableRow
-                    key={requestRecord.id}
-                    requestRecord={requestRecord}
-                    matchingStockCount={matchingStockCount}
-                    onFulfill={setFulfillTarget}
-                    onSelect={setResolveTarget}
-                  />
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <SuporteRequestsTable
+        pendingRequests={filteredPending}
+        inventory={inventory}
+        onFulfill={setFulfillTarget}
+        onSelect={setResolveTarget}
+      />
 
-      <RequestHistorySection requests={resolvedRequests} />
+      <RequestHistorySection requests={filteredResolved} />
 
       {fulfillTarget && (
         <FulfillSuporteRequestModal
@@ -101,6 +84,7 @@ export function SuporteRequestsCard({
           onClose={() => setResolveTarget(null)}
           formAction={formAction}
           isPending={isPending}
+          errorMessage={!state.ok ? state.message : null}
         />
       )}
     </section>

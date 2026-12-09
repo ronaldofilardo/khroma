@@ -36,7 +36,7 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
-    if (asset.product.code === CRM_APP_SERVICE_CODE) {
+    if (asset.product?.code === CRM_APP_SERVICE_CODE) {
       throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
     }
     if (asset.replacedByItemId !== null || asset.replacedFromItem !== null) {
@@ -64,6 +64,23 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
       });
     }
 
+    if (tx.equipmentRequest) {
+      await tx.equipmentRequest.updateMany({
+        where: {
+          contractItemId: asset.id,
+          requesterOrgId: session.organizationId,
+          status: 'PENDENTE',
+          fulfillments: { none: {} },
+        },
+        data: {
+          status: 'CANCELADO',
+          resolvedAt: now,
+          responseNotes: 'Cancelado automaticamente após remoção do ativo.',
+          updatedBy: session.userId,
+        },
+      });
+    }
+
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
 
     await recordAudit(tx, session.userId, session.organizationId, {
@@ -74,7 +91,7 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
         consumerAccountId: asset.consumerAccountId,
         consumerAccountName: asset.consumerAccount.name,
         productId: asset.productId,
-        productCode: asset.product.code,
+        productCode: asset.product?.code ?? 'TERCEIRO',
         description: asset.description,
         serialNumber: asset.serialNumber,
         status: asset.status,

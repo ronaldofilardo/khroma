@@ -26,7 +26,7 @@ describe('assignHardwareSerialToItem', () => {
       productId: data.PRODUCT_ID,
     });
     harness.tx.equipmentInventory.updateMany.mockResolvedValue({ count: 1 });
-    harness.tx.contractItem.update.mockResolvedValue({ id: data.ASSET_ID, serialNumber: 'SN-NEW' });
+    harness.tx.contractItem.updateMany.mockResolvedValue({ count: 1 });
 
     const result = await assignHardwareSerialToItem(data.buildSession(), {
       itemId: data.ASSET_ID,
@@ -35,8 +35,8 @@ describe('assignHardwareSerialToItem', () => {
 
     expect(result.serialNumber).toBe('SN-NEW');
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledTimes(1);
-    expect(harness.tx.contractItem.update).toHaveBeenCalledWith({
-      where: { id: data.ASSET_ID },
+    expect(harness.tx.contractItem.updateMany).toHaveBeenCalledWith({
+      where: { id: data.ASSET_ID, serialNumber: null },
       data: { serialNumber: 'SN-NEW' },
     });
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({

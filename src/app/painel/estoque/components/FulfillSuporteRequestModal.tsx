@@ -5,6 +5,7 @@ import { fulfillSuporteRequestAction } from '@/modules/equipment/server/suporte-
 import { Modal } from '@/design-system/primitives/modal';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { StockInventoryItemDto } from '../types';
+import { FulfillSuporteSummary } from './FulfillSuporteSummary';
 
 type Props = {
   readonly target: EquipmentRequestDto | null;
@@ -23,8 +24,9 @@ export function FulfillSuporteRequestModal({ target, inventory, onClose }: Props
   if (!target) return null;
 
   const remaining = Math.max(0, target.quantity - (target._count?.fulfillments ?? 0));
-  const matching = inventory.filter((record) => record.status === 'EM_ESTOQUE' && record.product.id === target.product.id);
-  const isDistributor = Boolean(target.requesterOrg?.isDistributor);
+  const matching = inventory.filter(
+    (record) => record.status === 'EM_ESTOQUE' && !record.parentInventoryId && record.product.id === target.product.id,
+  );
 
   const toggleSerial = (serial: string) => {
     setSelectedSerials((prev) => {
@@ -42,18 +44,7 @@ export function FulfillSuporteRequestModal({ target, inventory, onClose }: Props
       title="Atender Solicitação pelo Estoque Central"
       description="Selecione os números de série em EM_ESTOQUE para despacho imediato."
     >
-      <div className="mb-4 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3 text-xs flex justify-between items-center gap-2">
-        <div>
-          <p className="font-semibold text-[var(--color-text-primary)]">{target.requesterOrg?.name ?? 'Solicitante'}</p>
-          <p className="text-[var(--color-text-secondary)]">{target.product.code} — {target.product.name}</p>
-        </div>
-        <div className="text-right">
-          <span className="inline-block rounded bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-400">
-            {isDistributor ? 'Gestor Distribuidor' : 'Integrador Direto'}
-          </span>
-          <p className="font-bold text-sm text-[var(--color-text-primary)] mt-1">Saldo: {remaining} un</p>
-        </div>
-      </div>
+      <FulfillSuporteSummary target={target} remaining={remaining} />
 
       {state.message && (
         <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>

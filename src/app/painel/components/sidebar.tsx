@@ -21,11 +21,14 @@ type SidebarProps = {
 function getNavSections(role: string, isDistributor?: boolean): readonly NavSection[] {
   if (role === 'SUPORTE') return getSupportNavSections();
   if (role === 'ESTOQUISTA') return getEstoquistaNavSections();
-  if (role === 'GESTOR' || role === 'COORDENADOR') return getGestorNavSections(isDistributor);
+  if (role === 'GESTOR') return getGestorNavSections(isDistributor);
+  if (role === 'COORDENADOR') return getGestorNavSections(false);
   if (role === 'INTEGRADOR') return getIntegratorNavSections();
   return getIntegratorNavSections().map((section) => ({
     ...section,
-    items: section.items.filter((navItem) => navItem.href !== '/painel/meus-leads'),
+    items: section.items.filter(
+      (navItem) => navItem.href !== '/painel/meus-leads' && navItem.href !== '/painel/equipamentos',
+    ),
   }));
 }
 

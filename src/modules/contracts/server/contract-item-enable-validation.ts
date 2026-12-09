@@ -6,13 +6,53 @@ type ToggleableAsset = {
   readonly parentItemId: string | null;
   readonly equipmentKitId?: string | null;
   readonly serialNumber?: string | null;
-  readonly product: { readonly active: boolean; readonly isHardware?: boolean };
+  readonly isThirdPartyHardware?: boolean;
+  readonly product: { readonly active: boolean; readonly isHardware?: boolean } | null;
 };
 
-/**
- * Pré-condições de ligar a licença (Sprint D): produto aprovado e, para
- * serviço vinculado, equipamento pai ligado e aprovado. Desligar não valida.
- */
+async function assertParentEnabled(tx: TenantTransaction, asset: ToggleableAsset): Promise<void> {
+  if (asset.parentItemId === null) return;
+  const parent = await tx.contractItem.findFirst({
+    where: {
+      id: asset.parentItemId,
+      consumerAccountId: asset.consumerAccountId,
+      deletedAt: null,
+      status: 'LIGADO',
+      OR: [{ isThirdPartyHardware: true }, { product: { is: { active: true, deletedAt: null } } }],
+    },
+    select: { id: true },
+  });
+  if (parent === null) {
+    throw new ValidationError('Ative primeiro o equipamento associado a este serviço.', {
+      status: ['O serviço só pode ser ativado com o equipamento pai ativo e aprovado.'],
+    });
+  }
+}
+
+async function assertKitHardwareEnabled(tx: TenantTransaction, asset: ToggleableAsset): Promise<void> {
+  if (asset.parentItemId !== null || !asset.equipmentKitId || asset.product?.isHardware) return;
+  const activeKitHardware = await tx.contractItem.findFirst({
+    where: {
+      equipmentKitId: asset.equipmentKitId,
+      consumerAccountId: asset.consumerAccountId,
+      deletedAt: null,
+      status: 'LIGADO',
+      serialNumber: { not: null },
+      OR: [
+        { isThirdPartyHardware: true },
+        { product: { is: { isHardware: true, active: true, deletedAt: null } } },
+      ],
+    },
+    select: { id: true },
+  });
+  if (activeKitHardware === null) {
+    throw new ValidationError('Ative primeiro ao menos um equipamento deste kit.', {
+      status: ['O serviço compartilhado exige ao menos um equipamento ativo no kit.'],
+    });
+  }
+}
+
+/** Pré-condições de ligar a licença (Sprint D): produto aprovado e equipamento pai/kit ativo. */
 export async function assertAssetCanBeEnabled(
   tx: TenantTransaction,
   asset: ToggleableAsset,
@@ -20,52 +60,18 @@ export async function assertAssetCanBeEnabled(
 ): Promise<void> {
   if (desiredStatus !== 'LIGADO') return;
 
-  if (asset.parentItemId !== null) {
-    const parent = await tx.contractItem.findFirst({
-      where: {
-        id: asset.parentItemId,
-        consumerAccountId: asset.consumerAccountId,
-        deletedAt: null,
-        status: 'LIGADO',
-        product: { is: { active: true, deletedAt: null } },
-      },
-      select: { id: true },
-    });
-    if (parent === null) {
-      throw new ValidationError('Ative primeiro o equipamento associado a este serviço.', {
-        status: ['O serviço só pode ser ativado com o equipamento pai ativo e aprovado.'],
-      });
-    }
-  }
+  await assertParentEnabled(tx, asset);
+  await assertKitHardwareEnabled(tx, asset);
 
-  if (asset.parentItemId === null && asset.equipmentKitId && !asset.product.isHardware) {
-    const activeKitHardware = await tx.contractItem.findFirst({
-      where: {
-        equipmentKitId: asset.equipmentKitId,
-        consumerAccountId: asset.consumerAccountId,
-        deletedAt: null,
-        status: 'LIGADO',
-        serialNumber: { not: null },
-        product: { is: { isHardware: true, active: true, deletedAt: null } },
-      },
-      select: { id: true },
-    });
-    if (activeKitHardware === null) {
-      throw new ValidationError('Ative primeiro ao menos um equipamento deste kit.', {
-        status: ['O serviço compartilhado exige ao menos um equipamento ativo no kit.'],
-      });
-    }
-  }
-
-  if (!asset.product.active) {
+  if (!asset.isThirdPartyHardware && !asset.product?.active) {
     throw new ValidationError('O produto ainda não está aprovado e ativo no catálogo.', {
       status: ['Aguarde a aprovação do produto pelo Suporte.'],
     });
   }
-
-  if (asset.product.isHardware && (!asset.serialNumber || asset.serialNumber.trim().length === 0)) {
-    throw new ValidationError('Equipamento aguardando remessa. Vincule o número de série (S/N) antes de ativar.', {
-      status: ['Aguardando recebimento da remessa e vínculo de S/N.'],
-    });
+  if (asset.product?.isHardware && (!asset.serialNumber || asset.serialNumber.trim().length === 0)) {
+    throw new ValidationError(
+      'Equipamento aguardando remessa. Vincule o número de série (S/N) antes de ativar.',
+      { status: ['Aguardando recebimento da remessa e vínculo de S/N.'] },
+    );
   }
 }

@@ -58,6 +58,7 @@ export async function dispatchCentralToDistributorAction(
 
     const result = await dispatchCentralStockToDistributor(session, { serialNumbers, distributorOrgId });
     revalidatePath('/painel/estoque');
+    revalidatePath('/painel/distribuicao');
     return { ok: true, message: `${result.count} totem(s) despachado(s) em trânsito para o distribuidor.` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro no despacho.' };

@@ -66,8 +66,8 @@ export async function getEquipmentsByConsumer(session: Session, consumerAccountI
       services: contractServices.map((service) => ({
         id: service.id,
         description: service.description,
-        productName: service.product.name,
-        productCode: service.product.code,
+        productName: service.product?.name ?? service.thirdPartyName ?? 'Equipamento próprio',
+        productCode: service.product?.code ?? 'TERCEIRO',
         serialNumber: service.serialNumber,
         status: service.status,
         activationStatus: service.activationStatus,

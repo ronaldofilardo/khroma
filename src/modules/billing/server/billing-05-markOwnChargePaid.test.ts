@@ -24,7 +24,7 @@ describe('markOwnChargePaid (Quitação manual de canal próprio)', () => {
       consumerAccountId: ACCOUNT_ID,
       period: '2026-12',
     });
-    harness.tx.charge.count.mockResolvedValue(1);
+    harness.tx.charge.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
     harness.tx.charge.update.mockResolvedValue({
       id: CHARGE_ID,
       status: 'PAGA',

@@ -34,7 +34,7 @@ export async function requestNonKhromaEquipmentAction(
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/consumidores');
     return successFormState(
-      `Equipamento "${result.product.name}" e ${result.serviceCount} serviço(s) vinculados com sucesso. Ative as licenças quando desejar.`,
+      `Equipamento "${result.equipmentName}" e ${result.serviceCount} serviço(s) vinculados com sucesso. Ative as licenças quando desejar.`,
     );
   } catch (error) {
     return failureFormState(error, formData);

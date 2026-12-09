@@ -9,11 +9,11 @@ export async function dispatchCentralStockToDistributor(
   session: Session,
   input: { readonly serialNumbers: readonly string[]; readonly distributorOrgId: string },
 ) {
-  assertAuthorized(session, 'config:product:manage');
+  assertAuthorized(session, 'equipment:dispatch');
   const uniqueSerials = [...new Set(input.serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
   if (uniqueSerials.length === 0) throw new Error('Selecione ao menos um equipamento para despacho.');
 
-  return executeTenantTransaction(session, 'config:product:manage', async (tx) => {
+  return executeTenantTransaction(session, 'equipment:dispatch', async (tx) => {
     const distributor = await tx.organization.findUnique({
       where: { id: input.distributorOrgId },
       select: { id: true, isDistributor: true, deletedAt: true },

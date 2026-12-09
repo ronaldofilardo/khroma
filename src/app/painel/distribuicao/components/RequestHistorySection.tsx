@@ -1,6 +1,7 @@
 'use client';
 
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import { RequestStatusBadge } from './RequestStatusBadge';
 
 type HistoryProps = {
@@ -26,6 +27,7 @@ export function RequestHistorySection({ requests }: HistoryProps) {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
               <tr>
+                <th className="py-2 font-medium">ID do Pedido</th>
                 <th className="py-2 font-medium">Data</th>
                 <th className="py-2 font-medium">Solicitante</th>
                 <th className="py-2 font-medium">Produto</th>
@@ -36,6 +38,13 @@ export function RequestHistorySection({ requests }: HistoryProps) {
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
               {requests.map((requestRecord) => (
                 <tr key={requestRecord.id} className="hover:bg-[var(--color-surface-subtle)]">
+                  <td className="py-2.5">
+                    <RequestCodeBadge
+                      code={requestRecord.requestCode}
+                      originCode={requestRecord.originRequest?.requestCode}
+                      escalatedCode={requestRecord.escalatedRequests?.[0]?.requestCode}
+                    />
+                  </td>
                   <td className="py-2.5 text-[var(--color-text-secondary)]">
                     {new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}
                   </td>

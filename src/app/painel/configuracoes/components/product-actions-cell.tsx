@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/design-system/primitives/button';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import type { ProductDto } from '@/app/painel/configuracoes/dto';
 
 export function ProductActionsCell({
@@ -8,17 +9,48 @@ export function ProductActionsCell({
   showDetails,
   onEdit,
   onToggleDetails,
+  onToggleActive,
+  onDelete,
 }: {
   readonly product: ProductDto;
   readonly showDetails: boolean;
   readonly onEdit: (product: ProductDto) => void;
   readonly onToggleDetails: () => void;
+  readonly onToggleActive: (product: ProductDto) => void;
+  readonly onDelete: (product: ProductDto) => void;
 }) {
+  const isSystemManaged = product.code === CRM_APP_SERVICE_CODE;
+  const protectedTitle = isSystemManaged
+    ? 'Licença básica do CRM gerenciada automaticamente pelo sistema.'
+    : undefined;
+
   return (
     <td className="py-3 px-3 text-right">
-      <div className="flex items-center justify-end gap-1.5">
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
         <Button size="sm" onClick={() => onEdit(product)} className="text-xs">
           Editar
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={isSystemManaged}
+          title={protectedTitle}
+          onClick={() => onToggleActive(product)}
+          className="text-xs"
+        >
+          {product.active ? 'Inativar' : 'Ativar'}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={isSystemManaged}
+          title={protectedTitle}
+          onClick={() => onDelete(product)}
+          className="text-xs border-rose-500/40 text-rose-500 hover:bg-rose-500/10"
+        >
+          Deletar
         </Button>
         <Button
           type="button"

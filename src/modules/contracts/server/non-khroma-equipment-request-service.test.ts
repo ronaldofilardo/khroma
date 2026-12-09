@@ -13,17 +13,9 @@ beforeEach(() => {
   vi.setSystemTime(FROZEN_NOW);
 });
 
-describe('requestNonKhromaEquipment (sem aprovação + múltiplos serviços)', () => {
-  it('cria equipamento Nao Khroma ativo com multiplos servicos filhos e auditoria tecnica', async () => {
+describe('requestNonKhromaEquipment (armazenado no cliente, fora de products)', () => {
+  it('cria equipamento Nao Khroma direto no cliente sem inserir na tabela products', async () => {
     harness.tx.consumerAccount.findFirst.mockResolvedValueOnce({ id: ACCOUNT_ID, name: 'TKCF' });
-    harness.tx.product.findFirst.mockResolvedValueOnce(null);
-    harness.tx.product.create.mockResolvedValueOnce({
-      id: 'prod-lv023',
-      code: 'EXT-LV023',
-      name: 'LV023 (LuxVision)',
-      active: true,
-      hasComodato: false,
-    });
     harness.tx.product.findMany.mockResolvedValueOnce([
       { id: SRV_1, code: 'KMS-0105', name: 'Botão S.O.S.' },
       { id: SRV_2, code: 'KMS-0107', name: 'Biometria Facial' },
@@ -44,15 +36,28 @@ describe('requestNonKhromaEquipment (sem aprovação + múltiplos serviços)', (
     });
 
     expect(result.serviceCount).toBe(2);
-    expect(harness.tx.product.create).toHaveBeenCalledWith(
+    expect(result.equipmentName).toBe('LV023 (LuxVision)');
+    expect(harness.tx.product.create).not.toHaveBeenCalled();
+    expect(harness.tx.contractItem.create).toHaveBeenNthCalledWith(
+      1,
       expect.objectContaining({
-        data: expect.objectContaining({ active: true, isHardware: true, hasComodato: false }),
+        data: expect.objectContaining({
+          productId: null,
+          isThirdPartyHardware: true,
+          thirdPartyName: 'LV023',
+          thirdPartyManufacturer: 'LuxVision',
+          status: 'LIGADO',
+          activationStatus: 'ATIVO',
+        }),
       }),
     );
     expect(harness.tx.contractItem.create).toHaveBeenCalledTimes(3);
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ action: 'CREATE_NON_KHROMA_EQUIPMENT' }),
+        data: expect.objectContaining({
+          action: 'CREATE_NON_KHROMA_EQUIPMENT',
+          entityType: 'ContractItem',
+        }),
       }),
     );
   });

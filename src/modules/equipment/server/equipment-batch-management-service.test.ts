@@ -29,6 +29,7 @@ describe('Equipment Batch Management Service', () => {
         create: vi.fn().mockResolvedValue({ id: 'batch-1', code: 'LOT-2026-01' }),
       },
       equipmentInventory: {
+        findMany: vi.fn().mockResolvedValue([]),
         createMany: vi.fn().mockResolvedValue({ count: 3 }),
       },
     };
@@ -69,7 +70,6 @@ describe('Equipment Batch Management Service', () => {
           createdBy: 'user-suporte',
         },
       ],
-      skipDuplicates: true,
     });
   });
 

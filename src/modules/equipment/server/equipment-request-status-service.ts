@@ -2,6 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { canResolveEquipmentRequest } from '../domain/request-rules';
+import { recordEquipmentAudit } from './equipment-audit';
 
 export async function updateEquipmentRequestStatus(
   session: Session,
@@ -21,8 +22,9 @@ export async function updateEquipmentRequestStatus(
     const existing = await tx.equipmentRequest.findUnique({
       where: { id: input.requestId },
       select: {
-        id: true, destination: true, targetOrgId: true, requesterOrgId: true,
+        id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
         status: true, originRequestId: true,
+        _count: { select: { fulfillments: true } },
       },
     });
     if (!existing) throw new Error('Solicitação de equipamento não encontrada.');
@@ -30,29 +32,48 @@ export async function updateEquipmentRequestStatus(
     if (!canResolveEquipmentRequest(existing, session, input.status)) {
       throw new Error('Você não tem permissão para alterar o status desta solicitação.');
     }
+    if ((existing._count?.fulfillments ?? 0) > 0) {
+      throw new Error('Não é possível recusar ou cancelar uma solicitação com equipamentos já despachados.');
+    }
 
-    const updated = await tx.equipmentRequest.update({
-      where: { id: input.requestId },
+    const resolvedAt = new Date();
+    const responseNotes = input.responseNotes?.trim() || null;
+    const locked = await tx.equipmentRequest.updateMany({
+      where: { id: input.requestId, status: 'PENDENTE' },
       data: {
         status: input.status,
-        responseNotes: input.responseNotes?.trim() || null,
-        resolvedAt: new Date(),
+        responseNotes,
+        resolvedAt,
         updatedBy: session.userId,
       },
     });
+    if (locked.count !== 1) {
+      throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
+    }
 
-    if (input.status === 'RECUSADO' && existing.originRequestId) {
+    if (existing.originRequestId) {
+      const reopenMsg = input.status === 'RECUSADO'
+        ? `Solicitação ${existing.requestCode} ao Suporte Central recusada — reaberto para decisão do Gestor.`
+        : `Solicitação ${existing.requestCode} ao Suporte Central cancelada — reaberto para decisão do Gestor.`;
       await tx.equipmentRequest.updateMany({
         where: { id: existing.originRequestId, status: 'ENCAMINHADO_SUPORTE' },
         data: {
           status: 'PENDENTE',
           resolvedAt: null,
-          responseNotes: 'Solicitação ao Suporte Central recusada — reaberto para decisão do Gestor.',
+          responseNotes: reopenMsg,
           updatedBy: session.userId,
         },
       });
     }
 
-    return updated;
+    await recordEquipmentAudit(tx, session, {
+      action: 'UPDATE_EQUIPMENT_REQUEST_STATUS',
+      entityType: 'EquipmentRequest',
+      entityId: existing.id,
+      before: { status: 'PENDENTE' },
+      after: { status: input.status, originReopened: Boolean(existing.originRequestId) },
+    });
+
+    return { id: existing.id, status: input.status, responseNotes, resolvedAt };
   });
 }

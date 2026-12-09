@@ -4,6 +4,7 @@ import {
   calculateRmaComodatoTransfer,
   validateRmaSerials,
 } from '@/modules/equipment/domain/rma-comodato-rules';
+import { recordEquipmentMovements } from '@/modules/equipment/server/equipment-movement-ledger';
 
 export function assertRmaSerialsDistinct(oldSerial: string | null, newSerial: string | null): void {
   if (!oldSerial || !newSerial) return;
@@ -37,7 +38,7 @@ export async function syncRmaEquipmentInventory(
     },
   });
 
-  await tx.equipmentInventory.updateMany({
+  const oldUpdated = await tx.equipmentInventory.updateMany({
     where: {
       serialNumber: input.oldSerial,
       assignedOrgId: input.organizationId,
@@ -53,19 +54,46 @@ export async function syncRmaEquipmentInventory(
     },
   });
 
-  if (oldInv && input.newSerial) {
-    const transfer = calculateRmaComodatoTransfer(
-      oldInv.comodatoMonthsTotal,
-      oldInv.comodatoMonthsElapsed,
-    );
+  if (oldUpdated?.count === 1 && oldInv && oldInv.assignedOrgId === input.organizationId) {
+    if (typeof tx.equipmentMovement?.createMany === 'function') {
+      await recordEquipmentMovements(tx, [
+        {
+          inventoryId: oldInv.id,
+          fromStatus: 'INSTALADO',
+          toStatus: 'RMA_DEFEITO',
+          fromOrgId: input.organizationId,
+          toOrgId: input.organizationId,
+          actorId: input.actorId,
+          reason: input.newSerial ? `RMA substituído por ${input.newSerial}` : 'Equipamento marcado como RMA_DEFEITO',
+        },
+      ]);
+    }
     await tx.equipmentInventory.updateMany({
-      where: { serialNumber: input.newSerial, assignedOrgId: input.organizationId },
+      where: { parentInventoryId: oldInv.id, assignedOrgId: input.organizationId },
       data: {
-        replacesSerial: input.oldSerial,
-        comodatoMonthsTotal: transfer.newMonthsTotal,
-        comodatoMonthsElapsed: transfer.newMonthsElapsed,
+        parentInventoryId: null,
+        status: 'CONSIGNADO_INTEGRADOR',
+        currentConsumerAccountId: null,
+        installedAt: null,
+        activationStatus: null,
         updatedBy: input.actorId,
       },
     });
+
+    if (input.newSerial) {
+      const transfer = calculateRmaComodatoTransfer(
+        oldInv.comodatoMonthsTotal,
+        oldInv.comodatoMonthsElapsed,
+      );
+      await tx.equipmentInventory.updateMany({
+        where: { serialNumber: input.newSerial, assignedOrgId: input.organizationId },
+        data: {
+          replacesSerial: input.oldSerial,
+          comodatoMonthsTotal: transfer.newMonthsTotal,
+          comodatoMonthsElapsed: transfer.newMonthsElapsed,
+          updatedBy: input.actorId,
+        },
+      });
+    }
   }
 }

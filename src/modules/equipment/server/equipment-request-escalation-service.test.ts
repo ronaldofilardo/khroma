@@ -24,7 +24,7 @@ vi.mock('@/server/tenant-transaction', () => ({
 
 describe('escalateEquipmentRequestToSuporte', () => {
   it('cria pedido ao Suporte com originRequestId e marca o original como ENCAMINHADO_SUPORTE', async () => {
-    const updateMock = vi.fn().mockResolvedValue({ id: 'req-orig', status: 'ENCAMINHADO_SUPORTE' });
+    const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
     const createMock = vi.fn().mockResolvedValue({ id: 'req-sup', originRequestId: 'req-orig' });
     currentMockTx = {
       equipmentRequest: {
@@ -33,10 +33,14 @@ describe('escalateEquipmentRequestToSuporte', () => {
           destination: 'GESTOR_DISTRIBUIDOR',
           targetOrgId: 'org-gestor-1',
           requesterOrgId: 'org-integ-1',
+          productId: 'prod-1',
+          quantity: 5,
+          isKit: false,
           status: 'PENDENTE',
+          _count: { fulfillments: 0 },
         }),
         create: createMock,
-        update: updateMock,
+        updateMany: updateManyMock,
       },
     };
 
@@ -57,9 +61,9 @@ describe('escalateEquipmentRequestToSuporte', () => {
         }),
       }),
     );
-    expect(updateMock).toHaveBeenCalledWith(
+    expect(updateManyMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: 'req-orig' },
+        where: { id: 'req-orig', status: 'PENDENTE' },
         data: expect.objectContaining({ status: 'ENCAMINHADO_SUPORTE' }),
       }),
     );
@@ -107,7 +111,11 @@ describe('escalateEquipmentRequestToSuporte', () => {
           destination: 'GESTOR_DISTRIBUIDOR',
           targetOrgId: 'org-outro-gestor',
           requesterOrgId: 'org-integ-1',
+          productId: 'prod-1',
+          quantity: 3,
+          isKit: false,
           status: 'PENDENTE',
+          _count: { fulfillments: 0 },
         }),
       },
     };

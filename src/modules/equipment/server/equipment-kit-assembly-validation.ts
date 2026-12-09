@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client';
 import type { Session } from '@/server/session';
 import { validateKitAssembly } from '../domain/kit-rules';
 import { assertCanDispatchToIntegrator } from '../domain/custody-rules';
+import { lockEquipmentRequest } from './equipment-request-lock';
+import { assertKitRequestRules } from './equipment-kit-request-rules';
 
 export type KitAssemblyInput = {
   readonly parentSerial: string;
@@ -18,28 +20,19 @@ async function validateKitRequest(
   parentProductId: string,
 ) {
   if (!input.requestId) return null;
+  await lockEquipmentRequest(tx, input.requestId);
   const req = await tx.equipmentRequest.findUnique({
     where: { id: input.requestId },
     select: {
       id: true, destination: true, targetOrgId: true, requesterOrgId: true,
-      productId: true, status: true, isKit: true, kitCamerasCount: true, kitCameraProductId: true,
+      productId: true, quantity: true, status: true, responseNotes: true,
+      isKit: true, kitCamerasCount: true, kitCameraProductId: true,
+      _count: { select: { fulfillments: true } },
     },
   });
   if (!req) throw new Error('Solicitação de kit não encontrada.');
-  if (req.status !== 'PENDENTE') throw new Error('Apenas solicitações pendentes podem ser montadas.');
-  const wrongTarget = req.destination !== 'GESTOR_DISTRIBUIDOR' || (session.role !== 'SUPORTE' && req.targetOrgId !== session.organizationId);
-  if (wrongTarget) throw new Error('Solicitação não pertence à carteira deste distribuidor.');
-  if (req.requesterOrgId !== input.integratorOrgId) {
-    throw new Error('O integrador selecionado não é o solicitante deste kit.');
-  }
-  if (!req.isKit) throw new Error('A solicitação vinculada não é um kit.');
-  if (req.productId !== parentProductId) {
-    throw new Error('O equipamento principal selecionado não corresponde ao produto solicitado.');
-  }
-  if (req.kitCamerasCount && input.componentSerials.length !== req.kitCamerasCount) {
-    throw new Error(`Selecione exatamente ${req.kitCamerasCount} câmera(s) para este kit.`);
-  }
-  return req;
+  const remaining = assertKitRequestRules(req, session, input, parentProductId);
+  return { ...req, remaining };
 }
 
 export async function validateKitAssemblyContext(

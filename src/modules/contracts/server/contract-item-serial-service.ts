@@ -41,6 +41,29 @@ function assertInventoryEligible(
   }
 }
 
+async function assertNoDuplicateActiveAsset(
+  tx: TenantTransaction,
+  serialNumber: string,
+  excludeItemId?: string,
+): Promise<void> {
+  const duplicateAsset = await tx.contractItem.findFirst({
+    where: {
+      serialNumber,
+      status: 'LIGADO',
+      deletedAt: null,
+      ...(excludeItemId ? { id: { not: excludeItemId } } : {}),
+    },
+    include: { consumerAccount: { select: { name: true } }, product: { select: { name: true } } },
+  });
+  if (!duplicateAsset) return;
+
+  const label = duplicateAsset.product?.name ?? duplicateAsset.thirdPartyName ?? 'Equipamento próprio';
+  throw new ValidationError(
+    `O Número de Série (S/N) "${serialNumber}" já está ativo no cliente "${duplicateAsset.consumerAccount.name}" (${label}).`,
+    { serialNumber: ['Número de série duplicado já em uso por outro cliente.'] },
+  );
+}
+
 /** Hardware exige S/N informado, consignado ao integrador e livre de uso. */
 export async function assertHardwareSerialAvailable(
   tx: TenantTransaction,
@@ -79,19 +102,5 @@ export async function assertHardwareSerialAvailable(
     }
   }
 
-  const duplicateAsset = await tx.contractItem.findFirst({
-    where: {
-      serialNumber,
-      status: 'LIGADO',
-      deletedAt: null,
-      ...(excludeItemId ? { id: { not: excludeItemId } } : {}),
-    },
-    include: { consumerAccount: { select: { name: true } }, product: { select: { name: true } } },
-  });
-  if (duplicateAsset) {
-    throw new ValidationError(
-      `O Número de Série (S/N) "${serialNumber}" já está ativo no cliente "${duplicateAsset.consumerAccount.name}" (${duplicateAsset.product.name}).`,
-      { serialNumber: ['Número de série duplicado já em uso por outro cliente.'] },
-    );
-  }
+  await assertNoDuplicateActiveAsset(tx, serialNumber, excludeItemId);
 }

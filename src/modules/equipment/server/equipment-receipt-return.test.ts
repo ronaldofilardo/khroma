@@ -70,7 +70,7 @@ describe('Receipt and Return Guardrails', () => {
   });
 
   it('devolve kit inteiro ao gestor e desativa contrato com servicos filhos', async () => {
-    const updateManyInventory = vi.fn().mockResolvedValue({ count: 2 });
+    const updateManyInventory = vi.fn().mockResolvedValue({ count: 1 });
     const updateManyContract = vi.fn().mockResolvedValue({ count: 1 });
     activeMockTx = {
       equipmentInventory: {
@@ -91,11 +91,15 @@ describe('Receipt and Return Guardrails', () => {
     expect(result.returnedCount).toBe(2);
     expect(updateManyContract).toHaveBeenCalledTimes(2);
     expect(updateManyInventory).toHaveBeenCalledWith({
-      where: { id: { in: ['tot-1', 'cam-1'] } },
+      where: { id: 'tot-1', status: 'INSTALADO' },
       data: expect.objectContaining({
         status: 'ESTOQUE_GESTOR', assignedOrgId: null, currentConsumerAccountId: null,
         installedAt: null, activationStatus: null, parentInventoryId: null,
       }),
+    });
+    expect(updateManyInventory).toHaveBeenCalledWith({
+      where: { id: { in: ['cam-1'] }, status: { notIn: ['RMA_DEFEITO', 'BAIXADO'] } },
+      data: expect.objectContaining({ status: 'ESTOQUE_GESTOR', parentInventoryId: null }),
     });
   });
 });

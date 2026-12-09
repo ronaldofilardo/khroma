@@ -12,7 +12,7 @@ export function deriveAddServicesOptions(input: {
 }) {
   const hasActiveEquipment = input.parentEquipments.some((eq) => eq.productActive);
   const selectedParent = input.parentEquipments.find((eq) => eq.id === input.selectedParentId);
-  const matchedProduct = selectedParent
+  const matchedProduct = selectedParent?.productId
     ? input.products.find((prod) => prod.id === selectedParent.productId)
     : undefined;
   const usesMenu = Boolean(
@@ -27,9 +27,11 @@ export function deriveAddServicesOptions(input: {
         (asset) =>
           (input.selectedParentId
             ? asset.parentItemId === input.selectedParentId
-            : asset.parentItemId === null) && asset.replacedByItemId === null,
+            : asset.parentItemId === null) &&
+          asset.replacedByItemId === null &&
+          asset.productId !== null,
       )
-      .map((asset) => asset.productId),
+      .map((asset) => asset.productId as string),
   );
   const availableServices = candidateServices.filter((srv) => !linkedIds.has(srv.id));
   const totalMonthly = availableServices

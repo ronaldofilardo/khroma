@@ -14,6 +14,7 @@ type ModalsProps = {
   readonly integrators: readonly IntegratorOptionDto[];
   readonly isRejectPending: boolean;
   readonly rejectFormAction: (formData: FormData) => void;
+  readonly rejectError?: string | null;
   readonly onOpenReject: (target: EquipmentRequestDto) => void;
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
   readonly onCloseFulfill: () => void;
@@ -29,6 +30,7 @@ export function DistributorRequestModals({
   integrators,
   isRejectPending,
   rejectFormAction,
+  rejectError,
   onOpenReject,
   onOpenRequestSuporte,
   onCloseFulfill,
@@ -52,6 +54,7 @@ export function DistributorRequestModals({
           onClose={onCloseReject}
           formAction={rejectFormAction}
           isPending={isRejectPending}
+          errorMessage={rejectError}
         />
       )}
       {kitTarget && (

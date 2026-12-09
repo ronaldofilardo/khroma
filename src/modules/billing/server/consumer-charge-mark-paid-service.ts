@@ -4,7 +4,7 @@ import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
-import { releaseBlocks } from '@/modules/billing/server/access-block-service';
+import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
 import { activateServicesForCharge } from '@/modules/billing/server/service-activation-service';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { isActivationCharge } from '@/modules/billing/domain/activation-charge-rules';
@@ -27,7 +27,15 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
   return executeTenantTransaction(session, 'billing:manage', async (tx) => {
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, organizationId: session.organizationId, deletedAt: null },
-      select: { id: true, status: true, channel: true, consumerAccountId: true, period: true, organizationId: true },
+      select: {
+        id: true,
+        status: true,
+        channel: true,
+        consumerAccountId: true,
+        period: true,
+        organizationId: true,
+        split: true,
+      },
     });
     if (charge === null) throw new NotFoundError('Cobrança não encontrada.');
     if (charge.channel !== 'OWN') {
@@ -45,7 +53,7 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
       charge.consumerAccountId,
       charge.id,
     );
-    if (isActivationCharge({ priorPaidChargesCount })) {
+    if (isActivationCharge({ priorPaidChargesCount, split: charge.split })) {
       throw new ConflictError(
         'A 1ª licença segue o fluxo manual: informe o pagamento para o SUPORTE confirmar a ativação.',
       );
@@ -56,9 +64,10 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
       where: { id: charge.id, organizationId: session.organizationId },
       data: { status: 'PAGA', paidAt: now },
     });
-    const released = await releaseBlocks(tx, session.organizationId, {
-      scope: 'CONTA',
+    const released = await releaseAccountBlockWhenFullyPaid(tx, {
+      organizationId: session.organizationId,
       consumerAccountId: charge.consumerAccountId,
+      excludeChargeId: charge.id,
       reason: 'Quitação manual da cobrança de canal próprio.',
     });
     const activation = await activateServicesForCharge(

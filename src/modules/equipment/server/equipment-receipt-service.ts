@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { validateReceiptTransition } from '../domain/custody-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
+import { findLatestDispatchRequestByInventory } from './equipment-movement-lookup';
 
 export async function confirmHardwareReceipt(
   session: Session,
@@ -44,6 +45,7 @@ export async function confirmHardwareReceipt(
     const fromStatus = stage === 'GESTOR' ? ('EM_TRANSITO_GESTOR' as const) : ('EM_TRANSITO_INTEGRADOR' as const);
     const nextStatus = stage === 'GESTOR' ? ('ESTOQUE_GESTOR' as const) : ('CONSIGNADO_INTEGRADOR' as const);
     const validIds = validRecords.map((record) => record.id);
+    const requestByInventory = await findLatestDispatchRequestByInventory(tx, validIds, fromStatus);
 
     const updated = await tx.equipmentInventory.updateMany({
       where: { id: { in: validIds }, status: fromStatus },
@@ -55,11 +57,13 @@ export async function confirmHardwareReceipt(
 
     await recordEquipmentMovements(
       tx,
-      validIds.map((inventoryId) => ({
-        inventoryId,
+      validRecords.map((record) => ({
+        inventoryId: record.id,
         fromStatus,
         toStatus: nextStatus,
+        fromOrgId: stage === 'INTEGRADOR' ? record.distributorOrgId : null,
         toOrgId: session.organizationId,
+        requestId: requestByInventory.get(record.id) ?? null,
         actorId: session.userId,
         reason: stage === 'GESTOR' ? 'Recebimento confirmado pelo Gestor' : 'Recebimento confirmado pelo Integrador',
       })),

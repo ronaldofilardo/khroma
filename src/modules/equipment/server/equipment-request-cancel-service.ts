@@ -2,6 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { ConflictError, NotFoundError } from '@/server/errors';
+import { recordEquipmentAudit } from './equipment-audit';
 
 /** Cancela uma solicitação de remessa pendente aberta pelo próprio integrador. */
 export async function cancelOwnEquipmentRequest(
@@ -13,16 +14,51 @@ export async function cancelOwnEquipmentRequest(
   return executeTenantTransaction(session, 'equipment:request', async (tx) => {
     const request = await tx.equipmentRequest.findFirst({
       where: { id: input.requestId, requesterOrgId: session.organizationId },
-      select: { id: true, status: true },
+      select: {
+        id: true,
+        requestCode: true,
+        status: true,
+        originRequestId: true,
+        _count: { select: { fulfillments: true } },
+      },
     });
     if (request === null) throw new NotFoundError('Solicitação não encontrada.');
     if (request.status !== 'PENDENTE') {
       throw new ConflictError('Apenas solicitações pendentes podem ser canceladas.');
     }
+    if ((request._count?.fulfillments ?? 0) > 0) {
+      throw new ConflictError('Não é possível cancelar uma solicitação que já possui equipamentos despachados.');
+    }
 
-    return tx.equipmentRequest.update({
-      where: { id: request.id },
-      data: { status: 'CANCELADO', resolvedAt: new Date(), updatedBy: session.userId },
+    const now = new Date();
+    const updated = await tx.equipmentRequest.updateMany({
+      where: { id: request.id, status: 'PENDENTE' },
+      data: { status: 'CANCELADO', resolvedAt: now, updatedBy: session.userId },
     });
+    if (updated.count !== 1) {
+      throw new ConflictError('Apenas solicitações pendentes podem ser canceladas.');
+    }
+
+    if (request.originRequestId) {
+      await tx.equipmentRequest.updateMany({
+        where: { id: request.originRequestId, status: 'ENCAMINHADO_SUPORTE' },
+        data: {
+          status: 'PENDENTE',
+          resolvedAt: null,
+          responseNotes: `Solicitação ${request.requestCode} ao Suporte Central cancelada — reaberto para decisão do Gestor.`,
+          updatedBy: session.userId,
+        },
+      });
+    }
+
+    await recordEquipmentAudit(tx, session, {
+      action: 'CANCEL_EQUIPMENT_REQUEST',
+      entityType: 'EquipmentRequest',
+      entityId: request.id,
+      before: { status: 'PENDENTE' },
+      after: { status: 'CANCELADO', originReopened: Boolean(request.originRequestId) },
+    });
+
+    return { id: request.id, status: 'CANCELADO' as const, resolvedAt: now };
   });
 }

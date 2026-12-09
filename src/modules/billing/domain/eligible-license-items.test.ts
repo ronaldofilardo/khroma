@@ -71,4 +71,32 @@ describe('filterEligibleLicenseItems', () => {
 
     expect(filterEligibleLicenseItems([nonKhromaHost, crmLicense])).toEqual([]);
   });
+
+  it('bills shared kit service and CRM when kit has only client-stored third-party hardware', () => {
+    const thirdPartyHost = {
+      id: 'third-host',
+      status: 'LIGADO' as const,
+      parentItemId: null,
+      equipmentKitId: 'kit-3p',
+      isThirdPartyHardware: true,
+      product: null,
+    };
+    const sharedService = {
+      id: 'svc-shared',
+      status: 'LIGADO' as const,
+      parentItemId: null,
+      equipmentKitId: 'kit-3p',
+      product: { code: 'MON01', active: true, isHardware: false },
+    };
+    const crmLicense = {
+      id: 'crm',
+      status: 'LIGADO' as const,
+      product: { code: CRM_APP_SERVICE_CODE, active: true, isHardware: false },
+    };
+
+    expect(filterEligibleLicenseItems([thirdPartyHost, sharedService, crmLicense])).toEqual([
+      sharedService,
+      crmLicense,
+    ]);
+  });
 });

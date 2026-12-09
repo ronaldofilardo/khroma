@@ -36,7 +36,10 @@ describe('Equipment Kit Service', () => {
         }),
         updateMany: vi.fn().mockResolvedValue({ count: 3 }),
       },
-      equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 3 }) },
+      equipmentMovement: {
+        findMany: vi.fn().mockResolvedValue([{ inventoryId: 'totem-uuid', requestId: 'req-kit-1' }]),
+        createMany: vi.fn().mockResolvedValue({ count: 3 }),
+      },
     };
     activeMockTx = mockTx;
 

@@ -47,7 +47,10 @@ export async function reconcileConsumerAccountCrmService(
               is: {
                 status: 'LIGADO',
                 deletedAt: null,
-                product: { is: { active: true, deletedAt: null } },
+                OR: [
+                  { isThirdPartyHardware: true },
+                  { product: { is: { active: true, deletedAt: null } } },
+                ],
               },
             },
           },

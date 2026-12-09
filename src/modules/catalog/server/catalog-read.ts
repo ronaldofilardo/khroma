@@ -18,6 +18,7 @@ export async function listCatalog(session: Session) {
         include: {
           licensePrices: { orderBy: { validFrom: 'desc' } },
           hardwareServiceLinks: {
+            where: { service: { deletedAt: null } },
             select: {
               serviceId: true,
               kind: true,
@@ -47,6 +48,7 @@ export async function listCatalog(session: Session) {
         orderBy: { name: 'asc' },
       }),
       tx.productCompanyLink.findMany({
+        where: { product: { deletedAt: null }, company: { deletedAt: null } },
         orderBy: { validFrom: 'desc' },
         include: {
           product: { select: { code: true, name: true } },
@@ -54,10 +56,12 @@ export async function listCatalog(session: Session) {
         },
       }),
       tx.licensePrice.findMany({
+        where: { product: { deletedAt: null } },
         orderBy: { validFrom: 'desc' },
         include: { product: { select: { code: true, name: true } } },
       }),
       tx.productParticipation.findMany({
+        where: { product: { deletedAt: null } },
         orderBy: { validFrom: 'desc' },
         include: { product: { select: { code: true, name: true } } },
       }),

@@ -4,6 +4,7 @@ import type { RawOpenRequest } from './raw-panel-types';
 function toOpenRequestDto(request: RawOpenRequest): OpenAssetRequestDto {
   return {
     id: request.id,
+    requestCode: request.requestCode,
     status: request.status as OpenAssetRequestDto['status'],
     createdAt: request.createdAt.toISOString(),
   };
@@ -35,7 +36,7 @@ export function buildOpenRequestMap(
       if (account.id !== request.consumerAccountId) continue;
       for (const asset of account.items) {
         if (remaining <= 0) break;
-        if (asset.productId !== request.productId) continue;
+        if (asset.productId === null || asset.productId !== request.productId) continue;
         if (asset.serialNumber !== null || asset.replacedByItemId !== null) continue;
         if (map.has(asset.id)) continue;
         map.set(asset.id, toOpenRequestDto(request));

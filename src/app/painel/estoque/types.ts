@@ -39,6 +39,14 @@ export type StockInventoryItemDto = {
   readonly distributorOrg?: { readonly id: string; readonly name: string } | null;
   readonly assignedOrg?: { readonly id: string; readonly name: string } | null;
   readonly currentConsumerAccount?: { readonly id: string; readonly name: string } | null;
+  readonly fulfillments?: readonly {
+    readonly dispatchedAt?: Date;
+    readonly request?: {
+      readonly id: string;
+      readonly requestCode: string;
+      readonly originRequest?: { readonly id: string; readonly requestCode: string } | null;
+    } | null;
+  }[];
 };
 
 export type OptionDto = {

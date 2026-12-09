@@ -2,7 +2,7 @@
 
 import type { AssetRowProps } from '@/app/painel/consumidores/types/account-card-props';
 import { ToggleAssetButton } from '@/app/painel/consumidores/components/toggle-asset-button';
-import { CancelRequestButton } from './cancel-request-button';
+import { OpenAssetRequestBadge } from './OpenAssetRequestBadge';
 import {
   canShowAssetToggle,
   formatAssetPriceLabel,
@@ -34,7 +34,7 @@ export function AssetActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="mr-1 font-mono text-xs font-bold text-[var(--text-secondary)]">{priceLabel}</span>
-      {canShowAssetToggle(asset) && <ToggleAssetButton asset={asset} />}
+      {canManage && canShowAssetToggle(asset) && <ToggleAssetButton asset={asset} />}
       {awaiting && (
         <div className="flex flex-wrap items-center gap-1.5 border-l border-[var(--border-default)] pl-2">
           <button
@@ -45,12 +45,7 @@ export function AssetActions({
             Associar S/N
           </button>
           {asset.openRequest ? (
-            <>
-              <span className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[10px] font-semibold text-indigo-300">
-                🕓 Remessa solicitada
-              </span>
-              <CancelRequestButton requestId={asset.openRequest.id} />
-            </>
+            <OpenAssetRequestBadge openRequest={asset.openRequest} />
           ) : (
             <button
               type="button"

@@ -83,7 +83,7 @@ export async function listIntegratorPanel(session: Session) {
           status: { in: ['PENDENTE', 'ENCAMINHADO_SUPORTE'] },
         },
         orderBy: { createdAt: 'asc' },
-        select: { id: true, contractItemId: true, consumerAccountId: true, productId: true, quantity: true, status: true, createdAt: true },
+        select: { id: true, requestCode: true, contractItemId: true, consumerAccountId: true, productId: true, quantity: true, status: true, createdAt: true },
       }),
     ]);
 

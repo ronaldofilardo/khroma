@@ -6,6 +6,8 @@ import {
   type KitAssemblyInput,
 } from './equipment-kit-assembly-validation';
 import { recordEquipmentMovements, recordRequestFulfillments } from './equipment-movement-ledger';
+import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
+import { recordEquipmentAudit } from './equipment-audit';
 
 export async function assembleAndDispatchKit(
   session: Session,
@@ -75,21 +77,27 @@ export async function assembleAndDispatchKit(
 
     if (pendingRequest) {
       await recordRequestFulfillments(tx, pendingRequest.id, [parent.id], session.userId);
+      const outcome = calculateRequestFulfillment(
+        pendingRequest.remaining,
+        1,
+        `${parent.serialNumber} (+${components.length} câmeras)`,
+        pendingRequest.responseNotes ?? null,
+      );
       await tx.equipmentRequest.update({
         where: { id: pendingRequest.id },
         data: {
-          status: 'ATENDIDO',
-          responseNotes: `Kit montado (Equipamento S/N ${parent.serialNumber} + ${components.length} câmeras) e despachado.`,
-          resolvedAt: new Date(),
+          status: outcome.nextStatus,
+          responseNotes: outcome.note,
+          resolvedAt: outcome.isPartial ? null : new Date(),
           updatedBy: session.userId,
         },
       });
     }
 
-    return {
-      parentSerial: parent.serialNumber,
-      componentCount: components.length,
-      integratorOrgId: input.integratorOrgId,
-    };
+    await recordEquipmentAudit(tx, session, {
+      action: 'ASSEMBLE_DISPATCH_KIT', entityType: 'EquipmentInventory', entityId: parent.id,
+      after: { parentSerial: parent.serialNumber, componentCount: components.length, integratorOrgId: input.integratorOrgId, requestId: pendingRequest?.id ?? null },
+    });
+    return { parentSerial: parent.serialNumber, componentCount: components.length, integratorOrgId: input.integratorOrgId };
   });
 }

@@ -5,6 +5,7 @@ import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigenc
 import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-payment-rules';
 import { sumAmounts, type ChargeChannelKind } from '@/modules/billing/domain/billing-rules';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
+import { FATURABLE_ITEMS_WHERE, hasNonNullProductId } from './faturable-query';
 
 /**
  * Conta faturável: itens LIGADOS com preço vigente (D-33).
@@ -47,29 +48,17 @@ export async function loadFaturableAccount(
     where: { id: consumerAccountId, organizationId, deletedAt: null },
     include: {
       items: {
-        where: {
-          status: 'LIGADO',
-          deletedAt: null,
-          product: { is: { active: true, deletedAt: null } },
-          OR: [
-            { parentItemId: null },
-            {
-              parentItem: {
-                is: {
-                  status: 'LIGADO',
-                  deletedAt: null,
-                  product: { is: { active: true, deletedAt: null } },
-                },
-              },
-            },
-          ],
+        where: FATURABLE_ITEMS_WHERE,
+        include: {
+          product: {
+            select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true },
+          },
         },
-        include: { product: { select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true } } },
       },
     },
   });
   if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
-  const eligibleItems = filterEligibleLicenseItems(account.items);
+  const eligibleItems = filterEligibleLicenseItems(account.items).filter(hasNonNullProductId);
   if (eligibleItems.length === 0) {
     throw new ValidationError('Nenhum ativo ligado nesta conta: nada a faturar.', {
       period: ['Nenhum ativo ligado nesta conta: nada a faturar.'],

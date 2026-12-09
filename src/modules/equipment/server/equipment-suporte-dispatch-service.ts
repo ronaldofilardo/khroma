@@ -7,6 +7,8 @@ import {
   loadSuportePendingRequest,
   reopenEscalatedOriginRequest,
 } from './equipment-suporte-request-loader';
+import { lockEquipmentRequest } from './equipment-request-lock';
+import { recordEquipmentAudit } from './equipment-audit';
 
 function normalizeUniqueSerials(serialNumbers: readonly string[]): string[] {
   const unique = [...new Set(serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
@@ -23,6 +25,7 @@ export async function fulfillSuporteEquipmentRequest(
   const uniqueSerials = normalizeUniqueSerials(input.serialNumbers);
 
   return executeTenantTransaction(session, 'equipment:dispatch', async (tx) => {
+    await lockEquipmentRequest(tx, input.requestId);
     const request = await loadSuportePendingRequest(tx, input.requestId);
     const remaining = request.quantity - request._count.fulfillments;
     if (remaining <= 0) throw new Error('Esta solicitação já foi integralmente atendida.');
@@ -85,8 +88,14 @@ export async function fulfillSuporteEquipmentRequest(
     });
 
     if (!outcome.isPartial) {
-      await reopenEscalatedOriginRequest(tx, request.originRequestId, session.userId);
+      await reopenEscalatedOriginRequest(tx, request.originRequestId, session.userId, request.requestCode);
     }
+    await recordEquipmentAudit(tx, session, {
+      action: 'DISPATCH_SUPORTE_EQUIPMENT',
+      entityType: 'EquipmentRequest',
+      entityId: request.id,
+      after: { count: matchedIds.length, toStatus, isPartial: outcome.isPartial },
+    });
 
     return { count: matchedIds.length, isPartial: outcome.isPartial, remainingQuantity: outcome.remainingQuantity, toStatus };
   });

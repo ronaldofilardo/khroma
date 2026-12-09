@@ -38,10 +38,14 @@ export function validateReceiptTransition(
 
 export function validateReturnTransition(
   currentStatus: string,
+  actorRole: 'SUPORTE' | 'GESTOR' = 'GESTOR',
 ): { readonly valid: boolean; readonly nextStatus: string; readonly error?: string } {
-  const allowed = ['INSTALADO', 'CONSIGNADO_INTEGRADOR'];
+  const allowed = ['INSTALADO', 'CONSIGNADO_INTEGRADOR', 'RMA_DEFEITO'];
   if (!allowed.includes(currentStatus)) {
-    return { valid: false, nextStatus: currentStatus, error: 'Apenas equipamentos instalados ou com integrador podem ser devolvidos.' };
+    return { valid: false, nextStatus: currentStatus, error: 'Apenas equipamentos instalados, com integrador ou em RMA podem ser recolhidos.' };
   }
-  return { valid: true, nextStatus: 'ESTOQUE_GESTOR' };
+  if (currentStatus === 'RMA_DEFEITO') {
+    return { valid: true, nextStatus: actorRole === 'SUPORTE' ? 'BAIXADO' : 'RMA_DEFEITO' };
+  }
+  return { valid: true, nextStatus: actorRole === 'SUPORTE' ? 'EM_ESTOQUE' : 'ESTOQUE_GESTOR' };
 }

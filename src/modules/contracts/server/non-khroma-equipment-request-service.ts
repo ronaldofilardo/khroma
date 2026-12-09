@@ -6,13 +6,12 @@ import type { Session } from '@/server/session';
 import { requestNonKhromaEquipmentInputSchema } from '@/modules/contracts/non-khroma-equipment-schemas';
 import { NON_KHROMA_TECHNICAL_REQUIREMENT } from '@/modules/contracts/domain/third-party-hardware';
 import { assertIntegratorScope } from './integrator-scope-guard';
-import { buildHomologationProductCode } from './non-khroma-product-code';
 import { createNonKhromaLinkedServices } from './non-khroma-linked-services';
 
 /**
  * Vincula um equipamento Não Khroma (próprio do cliente, sem comodato e sem
- * cobrança de hardware) com múltiplos serviços Khroma prontos para ativação,
- * sem necessidade de aprovação pelo Suporte ou Gestor.
+ * cobrança de hardware) diretamente na conta do cliente com serviços Khroma,
+ * sem inserir registro na tabela global `products`.
  */
 export async function requestNonKhromaEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -35,25 +34,15 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
     if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
 
     const now = new Date();
-    const code = await buildHomologationProductCode(tx, input.manufacturer, undefined);
-    const product = await tx.product.create({
-      data: {
-        code,
-        name: `${input.name} (${input.manufacturer})`,
-        description: `Equipamento próprio do cliente (${input.manufacturer}). ${NON_KHROMA_TECHNICAL_REQUIREMENT}`,
-        active: true,
-        isHardware: true,
-        hasComodato: false,
-        comodatoMonths: null,
-      },
-    });
-
     const trimmedSerial = input.serialNumber.trim();
     const createdHost = await tx.contractItem.create({
       data: {
         organizationId: session.organizationId,
         consumerAccountId: account.id,
-        productId: product.id,
+        productId: null,
+        isThirdPartyHardware: true,
+        thirdPartyName: input.name,
+        thirdPartyManufacturer: input.manufacturer,
         description: `${input.installationLocation} — ${input.name}`.slice(0, 200),
         serialNumber: trimmedSerial,
         status: 'LIGADO',
@@ -74,13 +63,11 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'CREATE_NON_KHROMA_EQUIPMENT',
-      entityType: 'Product',
-      entityId: product.id,
+      entityType: 'ContractItem',
+      entityId: createdHost.id,
       after: {
-        productId: product.id,
-        code: product.code,
-        name: product.name,
-        manufacturer: input.manufacturer,
+        thirdPartyName: input.name,
+        thirdPartyManufacturer: input.manufacturer,
         consumerAccountId: account.id,
         contractItemId: createdHost.id,
         serialNumber: createdHost.serialNumber,
@@ -92,6 +79,10 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
       },
     });
 
-    return { product, contractItem: createdHost, serviceCount: linkedServices.length };
+    return {
+      equipmentName: `${input.name} (${input.manufacturer})`,
+      contractItem: createdHost,
+      serviceCount: linkedServices.length,
+    };
   });
 }

@@ -22,19 +22,24 @@ vi.mock('@/server/tenant-transaction', () => ({
 
 describe('cancelOwnEquipmentRequest', () => {
   it('cancela pedido pendente do próprio integrador', async () => {
-    const updateMock = vi.fn().mockResolvedValue({ id: 'req-1', status: 'CANCELADO' });
+    const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
     currentMockTx = {
       equipmentRequest: {
-        findFirst: vi.fn().mockResolvedValue({ id: 'req-1', status: 'PENDENTE' }),
-        update: updateMock,
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'req-1',
+          status: 'PENDENTE',
+          originRequestId: null,
+          _count: { fulfillments: 0 },
+        }),
+        updateMany: updateManyMock,
       },
     };
 
     const result = await cancelOwnEquipmentRequest(buildIntegratorSession(), { requestId: 'req-1' });
 
     expect(result.status).toBe('CANCELADO');
-    expect(updateMock).toHaveBeenCalledWith({
-      where: { id: 'req-1' },
+    expect(updateManyMock).toHaveBeenCalledWith({
+      where: { id: 'req-1', status: 'PENDENTE' },
       data: expect.objectContaining({ status: 'CANCELADO' }),
     });
   });

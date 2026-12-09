@@ -15,6 +15,8 @@ import type {
 import { ProductsTable } from './products-table';
 import { ProductFilterBar } from './product-filter-bar';
 import { filterProducts, type ProductFilterCriteria } from './product-filter';
+import { ProductConfirmActionModal } from './product-confirm-action-modal';
+import { useProductLifecycleModal } from './use-product-lifecycle-modal';
 
 export function ProductsSection({
   products,
@@ -31,22 +33,10 @@ export function ProductsSection({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductDto | undefined>(undefined);
-  const [filters, setFilters] = useState<ProductFilterCriteria>({
-    codeQuery: '',
-    nameQuery: '',
-  });
+  const [filters, setFilters] = useState<ProductFilterCriteria>({ codeQuery: '', nameQuery: '' });
+  const lifecycle = useProductLifecycleModal();
 
   const filteredProducts = filterProducts(products, filters);
-
-  function handleCreate() {
-    setEditingProduct(undefined);
-    setIsModalOpen(true);
-  }
-
-  function handleEdit(product: ProductDto) {
-    setEditingProduct(product);
-    setIsModalOpen(true);
-  }
 
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-[var(--space-5)]">
@@ -59,7 +49,13 @@ export function ProductsSection({
             Gestão centralizada de hardware, comodato, preços de licença, fornecedores SPE e divisão de repasses fixos em R$.
           </Text>
         </div>
-        <Button size="sm" onClick={handleCreate}>
+        <Button
+          size="sm"
+          onClick={() => {
+            setEditingProduct(undefined);
+            setIsModalOpen(true);
+          }}
+        >
           + Novo Produto / Serviço
         </Button>
       </div>
@@ -76,7 +72,12 @@ export function ProductsSection({
         prices={prices}
         links={links}
         participations={participations}
-        onEdit={handleEdit}
+        onEdit={(product) => {
+          setEditingProduct(product);
+          setIsModalOpen(true);
+        }}
+        onToggleActive={lifecycle.openToggleActive}
+        onDelete={lifecycle.openDelete}
       />
 
       <ProductFullModal
@@ -88,6 +89,12 @@ export function ProductsSection({
         links={links}
         participations={participations}
         companies={companies}
+      />
+
+      <ProductConfirmActionModal
+        product={lifecycle.pendingAction?.product ?? null}
+        mode={lifecycle.pendingAction?.mode ?? null}
+        onClose={lifecycle.closeLifecycleModal}
       />
     </div>
   );

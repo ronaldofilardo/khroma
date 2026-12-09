@@ -1,5 +1,7 @@
 'use client';
 
+import { resolveActiveRequestCodes } from '@/modules/equipment/domain/request-link-rules';
+import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import type { EquipmentItemDto } from '../types';
 
 type RowProps = {
@@ -11,12 +13,14 @@ type RowProps = {
 
 export function InTransitEquipmentRow({ equipment, onOpenKitModal, formAction, isPending }: RowProps) {
   const isKit = Boolean(equipment.bundleComponents && equipment.bundleComponents.length > 0);
+  const { activeRequestCode } = resolveActiveRequestCodes(equipment.status, equipment.fulfillments);
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 gap-2">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="font-mono font-bold text-xs text-[var(--text-primary)]">{equipment.serialNumber}</span>
         <span className="text-xs text-[var(--text-secondary)]">— {equipment.product.name}</span>
+        {activeRequestCode && <RequestCodeBadge code={activeRequestCode} />}
         {isKit && (
           <span className="rounded bg-indigo-500/20 text-indigo-400 text-[10px] font-bold px-1.5 py-0.5">
             📦 Kit ({equipment.bundleComponents?.length} câmeras)

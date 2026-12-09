@@ -38,7 +38,7 @@ describe('service-activation-service', () => {
       }),
     );
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: { serialNumber: 'SN-001' },
+      where: { serialNumber: 'SN-001', assignedOrgId: 'org-1' },
       data: { activationStatus: 'ATIVO' },
     });
   });

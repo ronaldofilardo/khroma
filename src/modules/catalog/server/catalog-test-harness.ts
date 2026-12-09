@@ -9,6 +9,7 @@ type ModelMock = {
   update: ReturnType<typeof vi.fn>;
   deleteMany: ReturnType<typeof vi.fn>;
   aggregate: ReturnType<typeof vi.fn>;
+  count: ReturnType<typeof vi.fn>;
 };
 
 type FakeTx = {
@@ -19,6 +20,10 @@ type FakeTx = {
   productParticipation: ModelMock;
   delinquencyPolicy: ModelMock;
   productServiceLink: ModelMock;
+  contractItem: ModelMock;
+  equipmentInventory: ModelMock;
+  equipmentBatch: ModelMock;
+  equipmentRequest: ModelMock;
   auditLog: ModelMock;
 };
 
@@ -32,6 +37,7 @@ const mocks = vi.hoisted(() => {
     update: vi.fn(),
     deleteMany: vi.fn(),
     aggregate: vi.fn(),
+    count: vi.fn().mockResolvedValue(0),
   });
   const createTx = () => ({
     product: createModel(),
@@ -41,6 +47,10 @@ const mocks = vi.hoisted(() => {
     productParticipation: createModel(),
     delinquencyPolicy: createModel(),
     productServiceLink: createModel(),
+    contractItem: createModel(),
+    equipmentInventory: createModel(),
+    equipmentBatch: createModel(),
+    equipmentRequest: createModel(),
     auditLog: createModel(),
   });
   return { createTx, tx: createTx() as FakeTx, permissions: [] as string[] };

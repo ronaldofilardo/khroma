@@ -445,7 +445,10 @@ model ContractItem {
   id                String              @id @default(uuid()) @db.Uuid
   organizationId    String              @map("organization_id") @db.Uuid // dono (integrador), denormalizado p/ RLS
   consumerAccountId String              @map("consumer_account_id") @db.Uuid
-  productId         String              @map("product_id") @db.Uuid
+  productId         String?             @map("product_id") @db.Uuid
+  isThirdPartyHardware Boolean          @default(false) @map("is_third_party_hardware")
+  thirdPartyName    String?             @map("third_party_name") @db.VarChar(160)
+  thirdPartyManufacturer String?        @map("third_party_manufacturer") @db.VarChar(100)
   equipmentKitId    String?             @map("equipment_combo_id") @db.Uuid
   parentItemId      String?             @map("parent_item_id") @db.Uuid // Se preenchido, é serviço filho acoplado ao equipamento
   replacedByItemId  String?             @unique @map("replaced_by_item_id") @db.Uuid
@@ -473,7 +476,7 @@ model ContractItem {
 
   consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
   equipmentKit    EquipmentKit?   @relation(fields: [equipmentKitId], references: [id], onDelete: Restrict)
-  product         Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  product         Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
   parentItem      ContractItem?   @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
   childServices   ContractItem[]  @relation("ItemHierarchy")
   replacedByItem  ContractItem?   @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
@@ -1050,9 +1053,9 @@ model EquipmentInventory {
 
   product               Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
   batch                 EquipmentBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
-  assignedOrg           Organization?   @relation("OrgEquipmentInventories", fields: [assignedOrgId], references: [id], onDelete: SetNull)
-  distributorOrg        Organization?   @relation("DistributorEquipmentInventories", fields: [distributorOrgId], references: [id], onDelete: SetNull)
-  currentConsumerAccount ConsumerAccount? @relation(fields: [currentConsumerAccountId], references: [id], onDelete: SetNull)
+  assignedOrg           Organization?   @relation("OrgEquipmentInventories", fields: [assignedOrgId], references: [id], onDelete: Restrict)
+  distributorOrg        Organization?   @relation("DistributorEquipmentInventories", fields: [distributorOrgId], references: [id], onDelete: Restrict)
+  currentConsumerAccount ConsumerAccount? @relation(fields: [currentConsumerAccountId], references: [id], onDelete: Restrict)
   parentInventory       EquipmentInventory? @relation("EquipmentBundleRelation", fields: [parentInventoryId], references: [id], onDelete: SetNull)
   bundleComponents      EquipmentInventory[] @relation("EquipmentBundleRelation")
   fulfillments          EquipmentRequestFulfillment[]
@@ -1119,6 +1122,7 @@ enum EquipmentRequestDestination {
 
 model EquipmentRequest {
   id                    String                      @id @default(uuid()) @db.Uuid
+  requestCode           String                      @unique @default(dbgenerated("next_equipment_request_code()")) @map("request_code") @db.VarChar(24)
   requesterOrgId        String                      @map("requester_org_id") @db.Uuid
   destination           EquipmentRequestDestination @map("destination")
   targetOrgId           String?                     @map("target_org_id") @db.Uuid
@@ -1148,6 +1152,7 @@ model EquipmentRequest {
   originRequest         EquipmentRequest?           @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
   escalatedRequests     EquipmentRequest[]          @relation("EscalatedEquipmentRequests")
   fulfillments          EquipmentRequestFulfillment[]
+  movements             EquipmentMovement[]
 
   @@index([requesterOrgId, status])
   @@index([targetOrgId, status])
@@ -1187,6 +1192,7 @@ model EquipmentMovement {
   occurredAt  DateTime         @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
   inventory   EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  request     EquipmentRequest?  @relation(fields: [requestId], references: [id], onDelete: SetNull)
 
   @@index([inventoryId, occurredAt])
   @@index([requestId])

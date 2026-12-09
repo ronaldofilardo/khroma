@@ -41,10 +41,10 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
     for (const equipment of expandKitMembers(input.items)) {
       const created = await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now);
       members.push(created);
-      if (equipment.kind === 'catalogRequest') {
+      if (equipment.kind === 'catalogRequest' && created.productId !== null) {
         requestAssets.push({ assetId: created.id, productId: created.productId });
       }
-      if (equipment.kind !== 'thirdParty') {
+      if (equipment.kind !== 'thirdParty' && created.productId !== null) {
         catalogHardwareProductIds.push(created.productId);
       }
     }

@@ -1,7 +1,10 @@
 'use client';
 
+import { useState } from 'react';
+import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/request-search-rules';
+import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import { RequestStatusBadge } from './RequestStatusBadge';
+import { DistributorMyRequestRow } from './DistributorMyRequestRow';
 
 type CardProps = {
   readonly myRequests: readonly EquipmentRequestDto[];
@@ -9,7 +12,9 @@ type CardProps = {
 };
 
 export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: CardProps) {
+  const [searchQuery, setSearchQuery] = useState('');
   const pendingCount = myRequests.filter((req) => req.status === 'PENDENTE').length;
+  const filteredRequests = myRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
@@ -29,24 +34,33 @@ export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: Card
             Pedidos de hardware enviados por você à fábrica/suporte central para compor ou repor seu estoque regional.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onOpenNewRequest}
-          className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto shrink-0"
-        >
-          + Solicitar Remessa ao Suporte
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <TableSearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Buscar por ID do Pedido ou modelo..."
+            label="Buscar minhas solicitações por ID do Pedido"
+          />
+          <button
+            type="button"
+            onClick={onOpenNewRequest}
+            className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors shrink-0"
+          >
+            + Solicitar Remessa ao Suporte
+          </button>
+        </div>
       </div>
 
-      {myRequests.length === 0 ? (
+      {filteredRequests.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhuma solicitação de remessa enviada ao Suporte Central até o momento.
+          {myRequests.length === 0 ? 'Nenhuma solicitação de remessa enviada ao Suporte Central até o momento.' : 'Nenhuma solicitação encontrada para o filtro informado.'}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
               <tr>
+                <th className="py-2 font-medium">ID do Pedido</th>
                 <th className="py-2 font-medium">Data</th>
                 <th className="py-2 font-medium">Modelo Solicitado</th>
                 <th className="py-2 font-medium">Quantidade</th>
@@ -55,34 +69,8 @@ export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: Card
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {myRequests.map((requestRecord) => (
-                <tr key={requestRecord.id} className="hover:bg-[var(--color-surface-subtle)]">
-                  <td className="py-3 text-[var(--color-text-secondary)]">
-                    {new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}
-                  </td>
-                  <td className="py-3 font-semibold text-[var(--color-text-primary)]">
-                    {requestRecord.product.code} — {requestRecord.product.name}
-                    {requestRecord.originRequestId && (
-                      <span className="ml-2 inline-block rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-400">
-                        Origem: Integrador
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">
-                    {requestRecord.quantity} un
-                  </td>
-                  <td className="py-3 text-[var(--color-text-secondary)] text-[11px] max-w-xs truncate">
-                    {requestRecord.notes ?? '—'}
-                  </td>
-                  <td className="py-3 text-right">
-                    <RequestStatusBadge
-                      status={requestRecord.status}
-                      resolvedAt={requestRecord.resolvedAt}
-                      responseNotes={requestRecord.responseNotes}
-                      customLabel={requestRecord.status === 'PENDENTE' ? 'Aguardando Suporte' : undefined}
-                    />
-                  </td>
-                </tr>
+              {filteredRequests.map((requestRecord) => (
+                <DistributorMyRequestRow key={requestRecord.id} requestRecord={requestRecord} />
               ))}
             </tbody>
           </table>

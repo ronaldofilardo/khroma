@@ -10,10 +10,11 @@ type ModalProps = {
   readonly stage: 'GESTOR' | 'INTEGRADOR';
   readonly isPending: boolean;
   readonly formAction: (formData: FormData) => void;
+  readonly errorMessage?: string | null;
 };
 
 export function ConfirmBatchReceiptModal({
-  isOpen, onClose, batchCode, equipmentRecords, stage, isPending, formAction,
+  isOpen, onClose, batchCode, equipmentRecords, stage, isPending, formAction, errorMessage,
 }: ModalProps) {
   if (!isOpen || equipmentRecords.length === 0) return null;
 
@@ -40,6 +41,12 @@ export function ConfirmBatchReceiptModal({
             Confira presencialmente as etiquetas e números de série de cada produto antes de confirmar. Ao dar entrada, estes equipamentos passam formalmente para a sua custódia física.
           </p>
         </div>
+
+        {errorMessage && (
+          <div className="mb-4 rounded bg-red-50 p-2.5 text-xs font-semibold text-red-800">
+            {errorMessage}
+          </div>
+        )}
 
         <div className="flex flex-col gap-3 text-xs mb-4">
           <div className="flex justify-between border-b border-[var(--border-subtle)] pb-2">

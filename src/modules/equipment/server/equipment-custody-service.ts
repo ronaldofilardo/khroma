@@ -7,6 +7,7 @@ import {
   validateAndLoadGestorDispatch,
 } from './equipment-gestor-request-fulfill';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
+import { recordEquipmentAudit } from './equipment-audit';
 
 export async function dispatchHardwareFromGestor(
   session: Session,
@@ -57,6 +58,12 @@ export async function dispatchHardwareFromGestor(
     if (pendingRequest) {
       await finalizeGestorRequestFulfillment(tx, session, pendingRequest, matchedIds, uniqueSerials);
     }
+    await recordEquipmentAudit(tx, session, {
+      action: 'DISPATCH_GESTOR_EQUIPMENT',
+      entityType: 'EquipmentInventory',
+      entityId: matchedIds[0] ?? input.integratorOrgId,
+      after: { count: updateResult.count, integratorOrgId: input.integratorOrgId, requestId: pendingRequest?.id ?? null },
+    });
 
     return updateResult;
   });

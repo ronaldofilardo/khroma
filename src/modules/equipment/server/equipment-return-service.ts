@@ -4,6 +4,12 @@ import type { Session } from '@/server/session';
 import type { EquipmentStatus } from '../domain/equipment-status';
 import { validateReturnTransition } from '../domain/custody-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
+import { recordEquipmentAudit } from './equipment-audit';
+import { cleanupReturnedContractItems } from './equipment-return-contract-cleanup';
+import {
+  buildReturnCustodyPayload,
+  releaseReturnedComponents,
+} from './equipment-return-components';
 
 export async function returnHardwareToGestor(session: Session, serialNumber: string) {
   assertAuthorized(session, 'equipment:return');
@@ -20,68 +26,61 @@ export async function returnHardwareToGestor(session: Session, serialNumber: str
       },
     });
     if (!existing) throw new Error('Equipamento não encontrado.');
-    if (existing.distributorOrgId !== session.organizationId) {
+    const isSuporteDirect = session.role === 'SUPORTE' && existing.distributorOrgId === null;
+    if (!isSuporteDirect && existing.distributorOrgId !== session.organizationId) {
       throw new Error('Apenas o gestor distribuidor responsável pode recolher este totem.');
     }
     if (existing.parentInventoryId) {
       throw new Error('Componentes acoplados devem ser devolvidos junto com o equipamento principal.');
     }
 
-    const transition = validateReturnTransition(existing.status);
+    const transition = validateReturnTransition(existing.status, isSuporteDirect ? 'SUPORTE' : 'GESTOR');
     if (!transition.valid) throw new Error(transition.error);
+    const nextParentStatus = transition.nextStatus as EquipmentStatus;
+    const clearDistributor = nextParentStatus === 'EM_ESTOQUE' || nextParentStatus === 'BAIXADO';
 
     if (existing.currentConsumerAccountId) {
-      const now = new Date();
-      await tx.contractItem.updateMany({
-        where: {
-          consumerAccountId: existing.currentConsumerAccountId,
-          serialNumber: trimmedSerial,
-          deletedAt: null,
-          status: 'LIGADO',
-        },
-        data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
-      });
-      await tx.contractItem.updateMany({
-        where: {
-          parentItem: { serialNumber: trimmedSerial, consumerAccountId: existing.currentConsumerAccountId },
-          deletedAt: null,
-          status: 'LIGADO',
-        },
-        data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
-      });
+      const serials = [existing.serialNumber, ...existing.bundleComponents.map((comp) => comp.serialNumber)];
+      await cleanupReturnedContractItems(tx, existing.currentConsumerAccountId, serials, new Date());
     }
 
-    const allRecords = [
-      { id: existing.id, status: existing.status as EquipmentStatus },
-      ...existing.bundleComponents.map((comp) => ({ id: comp.id, status: comp.status as EquipmentStatus })),
-    ];
-
-    await tx.equipmentInventory.updateMany({
-      where: { id: { in: allRecords.map((record) => record.id) } },
-      data: {
-        status: 'ESTOQUE_GESTOR',
-        assignedOrgId: null,
-        currentConsumerAccountId: null,
-        installedAt: null,
-        activationStatus: null,
-        parentInventoryId: null,
-        updatedBy: session.userId,
-      },
+    const updatedParent = await tx.equipmentInventory.updateMany({
+      where: { id: existing.id, status: existing.status },
+      data: buildReturnCustodyPayload(nextParentStatus, session.userId, clearDistributor),
     });
+    if (updatedParent.count !== 1) throw new Error('Conflito de concorrência ao recolher equipamento.');
 
+    const healthyTarget: EquipmentStatus = isSuporteDirect ? 'EM_ESTOQUE' : 'ESTOQUE_GESTOR';
+    const { healthy, defective } = await releaseReturnedComponents(
+      tx, existing.bundleComponents, healthyTarget, clearDistributor, session.userId,
+    );
+
+    const movements = [
+      { id: existing.id, from: existing.status as EquipmentStatus, to: nextParentStatus },
+      ...healthy.map((comp) => ({ id: comp.id, from: comp.status as EquipmentStatus, to: healthyTarget })),
+      ...defective.map((comp) => ({ id: comp.id, from: comp.status as EquipmentStatus, to: comp.status as EquipmentStatus })),
+    ];
     await recordEquipmentMovements(
       tx,
-      allRecords.map((record) => ({
-        inventoryId: record.id,
-        fromStatus: record.status,
-        toStatus: 'ESTOQUE_GESTOR',
+      movements.map((entry) => ({
+        inventoryId: entry.id,
+        fromStatus: entry.from,
+        toStatus: entry.to,
         fromOrgId: existing.assignedOrgId,
         toOrgId: session.organizationId,
         actorId: session.userId,
-        reason: 'Devolução reversa ao Gestor Distribuidor',
+        reason: isSuporteDirect ? 'Recolhimento direto ao Suporte Central' : 'Devolução reversa ao Gestor Distribuidor',
       })),
     );
 
-    return { serialNumber: existing.serialNumber, status: 'ESTOQUE_GESTOR' as const, returnedCount: allRecords.length };
+    await recordEquipmentAudit(tx, session, {
+      action: 'RETURN_EQUIPMENT',
+      entityType: 'EquipmentInventory',
+      entityId: existing.id,
+      before: { status: existing.status, assignedOrgId: existing.assignedOrgId },
+      after: { status: nextParentStatus, returnedCount: movements.length },
+    });
+
+    return { serialNumber: existing.serialNumber, status: nextParentStatus, returnedCount: movements.length };
   });
 }

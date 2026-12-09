@@ -34,8 +34,10 @@ export function StockManagementView({
 
   const distributorGroups = groupPendingDistributorRequests(requests, inventory);
   const distributorPendingCount = distributorGroups.reduce((sum, group) => sum + group.orders.length, 0);
-  const directRequests = requests.filter(isDirectIntegratorRequest);
-  const pendingRequestsCount = directRequests.filter((req) => req.status === 'PENDENTE').length;
+  const supportTabRequests = requests.filter(
+    (req) => isDirectIntegratorRequest(req) || req.status !== 'PENDENTE' || req.isKit,
+  );
+  const pendingRequestsCount = supportTabRequests.filter((req) => req.status === 'PENDENTE').length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,7 +80,7 @@ export function StockManagementView({
       )}
 
       {activeTab === 'solicitacoes' && (
-        <SuporteRequestsCard requests={directRequests} inventory={inventory} />
+        <SuporteRequestsCard requests={supportTabRequests} inventory={inventory} />
       )}
     </div>
   );

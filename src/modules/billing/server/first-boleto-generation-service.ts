@@ -7,7 +7,10 @@ import type { Session } from '@/server/session';
 import { loadFaturableAccount } from './faturable';
 import { emitConsumerCharge } from './consumer-charge-emission-service';
 import { partitionBySplit } from './first-boleto-partition';
-import { reconcileConsumerAccountCrmService } from '@/modules/contracts/server/consumer-crm-service';
+import {
+  lockConsumerAccount,
+  reconcileConsumerAccountCrmService,
+} from '@/modules/contracts/server/consumer-crm-service';
 
 /**
  * Etapa 1 do fluxo manual da 1ª licença, agora explícita: gera o 1º boleto
@@ -27,6 +30,7 @@ export async function generateFirstBoleto(
     });
     if (accountRow === null) throw new NotFoundError('Conta de cliente não encontrada.');
 
+    await lockConsumerAccount(tx, accountRow.id);
     const split = input.split ?? accountRow.activationSplit;
     const activeCharges = await tx.charge.count({
       where: { consumerAccountId: accountRow.id, deletedAt: null, status: { not: 'CANCELADA' } },

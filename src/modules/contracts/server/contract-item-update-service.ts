@@ -3,17 +3,51 @@ import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
+import type { TenantTransaction } from '@/server/tenant-transaction';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
 import { updateContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
-import { assertHardwareSerialAvailable } from './contract-item-serial-service';
-import {
-  isKhromaTrackedHardware,
-  markInventoryInstalled,
-  releaseInventoryToConsigned,
-} from './contract-inventory-sync';
+import { swapAssetSerialInventory } from './contract-item-serial-swap';
+import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
 
-/** Edita informações cadastrais do item (descrição/local e número de série) sincronizando inventário. */
+type EditableAsset = {
+  readonly id: string;
+  readonly consumerAccountId: string;
+  readonly description: string;
+  readonly serialNumber: string | null;
+  readonly status: string;
+  readonly activationStatus: string;
+  readonly isThirdPartyHardware: boolean;
+  readonly replacedByItemId: string | null;
+  readonly product: { readonly id: string; readonly code: string; readonly name: string; readonly isHardware: boolean } | null;
+};
+
+async function syncUpdatedSerial(
+  tx: TenantTransaction,
+  asset: EditableAsset,
+  trimmedSn: string | null,
+  organizationId: string,
+): Promise<string | null> {
+  if (asset.isThirdPartyHardware) {
+    if (!trimmedSn && asset.status === 'LIGADO') {
+      throw new ValidationError(
+        'O Número de Série (S/N) é obrigatório para equipamentos próprios ativos.',
+        { serialNumber: ['Informe o Número de Série (S/N) do equipamento.'] },
+      );
+    }
+    return trimmedSn;
+  }
+
+  if (!asset.product?.isHardware) return null;
+  if (trimmedSn !== asset.serialNumber) {
+    await swapAssetSerialInventory(tx, { ...asset, product: asset.product }, trimmedSn, organizationId);
+    if (trimmedSn && asset.activationStatus === 'ATIVO') {
+      await syncInventoryActivationStatus(tx, organizationId, trimmedSn, 'ATIVO');
+    }
+  }
+  return trimmedSn;
+}
+
 export async function updateContractItem(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
   assertIntegratorScope(session);
@@ -33,44 +67,17 @@ export async function updateContractItem(session: Session, rawInput: unknown) {
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
-    if (asset.product.code === CRM_APP_SERVICE_CODE) {
+    if (asset.product?.code === CRM_APP_SERVICE_CODE) {
       throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
     }
     if (asset.replacedByItemId !== null) {
       throw new ConflictError('Um equipamento já substituído não pode ser editado.');
     }
 
-    const trimmedSn = input.serialNumber?.trim() || null;
-    if (asset.product.isHardware && trimmedSn !== asset.serialNumber) {
-      if (!trimmedSn && asset.status === 'LIGADO') {
-        throw new ValidationError('O Número de Série (S/N) é obrigatório para equipamentos físicos com licença ligada.', {
-          serialNumber: ['Informe o Número de Série (S/N) do equipamento.'],
-        });
-      }
-      if (trimmedSn) {
-        await assertHardwareSerialAvailable(tx, asset.product, trimmedSn, session.organizationId, asset.id);
-      }
-      if (asset.serialNumber) {
-        await releaseInventoryToConsigned(tx, {
-          serialNumber: asset.serialNumber,
-          organizationId: session.organizationId,
-          consumerAccountId: asset.consumerAccountId,
-        });
-      }
-      if (trimmedSn) {
-        await markInventoryInstalled(tx, {
-          serialNumber: trimmedSn,
-          organizationId: session.organizationId,
-          consumerAccountId: asset.consumerAccountId,
-          tracked: isKhromaTrackedHardware(asset.product),
-          now: new Date(),
-        });
-      }
-    }
-
+    const nextSerial = await syncUpdatedSerial(tx, asset, input.serialNumber?.trim() || null, session.organizationId);
     const updated = await tx.contractItem.update({
       where: { id: asset.id },
-      data: { description: input.description, serialNumber: trimmedSn },
+      data: { description: input.description, serialNumber: nextSerial },
     });
 
     await recordAudit(tx, session.userId, session.organizationId, {
@@ -78,7 +85,11 @@ export async function updateContractItem(session: Session, rawInput: unknown) {
       entityType: 'ContractItem',
       entityId: asset.id,
       before: { description: asset.description, serialNumber: asset.serialNumber },
-      after: { description: updated.description, serialNumber: updated.serialNumber, productCode: asset.product.code },
+      after: {
+        description: updated.description,
+        serialNumber: updated.serialNumber,
+        productCode: asset.product?.code ?? 'TERCEIRO',
+      },
     });
 
     return updated;

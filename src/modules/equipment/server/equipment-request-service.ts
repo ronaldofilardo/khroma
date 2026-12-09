@@ -46,6 +46,11 @@ export async function createEquipmentRequest(
     if (!org) throw new Error('Organização solicitante não encontrada.');
 
     const routing = resolveEquipmentRequestDestination(org);
+    if (input.isKit && routing.destination === 'SUPORTE_CENTRAL') {
+      throw new Error(
+        'Solicitações de kit estão disponíveis apenas via Gestor Distribuidor. Solicite o equipamento e as câmeras separadamente ao Suporte Central.',
+      );
+    }
 
     return tx.equipmentRequest.create({
       data: {

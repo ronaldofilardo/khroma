@@ -30,6 +30,14 @@ export type EquipmentItemDto = {
   readonly currentConsumerAccount?: { readonly id: string; readonly name: string } | null;
   readonly parentInventoryId?: string | null;
   readonly bundleComponents?: readonly { readonly id: string; readonly serialNumber: string }[];
+  readonly fulfillments?: readonly {
+    readonly dispatchedAt?: Date;
+    readonly request?: {
+      readonly id: string;
+      readonly requestCode: string;
+      readonly originRequest?: { readonly id: string; readonly requestCode: string } | null;
+    } | null;
+  }[];
 };
 
 export type IntegratorOptionDto = {

@@ -2,11 +2,8 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError } from '@/server/errors';
 import type { Session } from '@/server/session';
-import {
-  summarizeIntegratorAssets,
-  type IntegratorAssetDto,
-  type IntegratorAssetsSummaryDto,
-} from './integrator-assets-dto';
+import { summarizeIntegratorAssets, type IntegratorAssetsSummaryDto } from './integrator-assets-dto';
+import { mapContractRecordsToIntegratorAssets } from './manager-assets-mapper';
 
 export async function listIntegratorAssets(
   session: Session,
@@ -56,34 +53,7 @@ export async function listIntegratorAssets(
       orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
     });
 
-    const assets: IntegratorAssetDto[] = contractRecords.map((contractRecord) => ({
-      id: contractRecord.id,
-      description: contractRecord.description,
-      serialNumber: contractRecord.serialNumber,
-      status: contractRecord.status,
-      enabledAt: contractRecord.enabledAt ? contractRecord.enabledAt.toISOString() : null,
-      disabledAt: contractRecord.disabledAt ? contractRecord.disabledAt.toISOString() : null,
-      isHardware: contractRecord.product.isHardware,
-      productCode: contractRecord.product.code,
-      productName: contractRecord.product.name,
-      consumerAccountId: contractRecord.consumerAccount.id,
-      consumerAccountName: contractRecord.consumerAccount.name,
-      consumerAccountKind: contractRecord.consumerAccount.kind,
-      latitude: contractRecord.latitude ? Number(contractRecord.latitude) : null,
-      longitude: contractRecord.longitude ? Number(contractRecord.longitude) : null,
-      accuracyMeters: contractRecord.accuracyMeters,
-      installedAt: contractRecord.installedAt ? contractRecord.installedAt.toISOString() : null,
-      addressSnapshot: contractRecord.addressSnapshot,
-      childServices: contractRecord.childServices.map((childRecord) => ({
-        id: childRecord.id,
-        description: childRecord.description,
-        status: childRecord.status,
-        productCode: childRecord.product.code,
-        productName: childRecord.product.name,
-        enabledAt: childRecord.enabledAt ? childRecord.enabledAt.toISOString() : null,
-        disabledAt: childRecord.disabledAt ? childRecord.disabledAt.toISOString() : null,
-      })),
-    }));
+    const assets = mapContractRecordsToIntegratorAssets(contractRecords);
 
     return {
       integratorId: integrator.id,

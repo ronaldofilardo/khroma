@@ -42,6 +42,9 @@ describe('Equipment Gestor Regional Trace Read', () => {
               { serialNumber: 'CAM-01' },
               { serialNumber: 'CAM-02' },
             ],
+            fulfillments: [
+              { request: { requestCode: 'PED-2026-00010', originRequest: { requestCode: 'PED-2026-00009' } } },
+            ],
           },
           {
             id: 'equip-02',
@@ -85,9 +88,12 @@ describe('Equipment Gestor Regional Trace Read', () => {
     expect(result.installedCount).toBe(1);
     expect(result.fleet.length).toBe(4);
 
-    const firstEquipment = result.fleet[0];
-    expect(firstEquipment?.serialNumber).toBe('TOTEM-01');
-    expect(firstEquipment?.componentsCount).toBe(2);
-    expect(firstEquipment?.componentSerials).toEqual(['CAM-01', 'CAM-02']);
+    expect(result.fleet[0]).toMatchObject({
+      serialNumber: 'TOTEM-01',
+      componentsCount: 2,
+      componentSerials: ['CAM-01', 'CAM-02'],
+      activeRequestCode: 'PED-2026-00010',
+      originRequestCode: 'PED-2026-00009',
+    });
   });
 });

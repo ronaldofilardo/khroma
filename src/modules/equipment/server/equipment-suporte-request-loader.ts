@@ -4,7 +4,7 @@ export async function loadSuportePendingRequest(tx: Prisma.TransactionClient, re
   const request = await tx.equipmentRequest.findUnique({
     where: { id: requestId },
     select: {
-      id: true, destination: true, status: true, productId: true, quantity: true,
+      id: true, requestCode: true, destination: true, status: true, productId: true, quantity: true,
       requesterOrgId: true, isKit: true, originRequestId: true, responseNotes: true,
       requesterOrg: { select: { id: true, isDistributor: true, deletedAt: true } },
       _count: { select: { fulfillments: true } },
@@ -22,14 +22,16 @@ export async function reopenEscalatedOriginRequest(
   tx: Prisma.TransactionClient,
   originRequestId: string | null,
   actorId: string,
+  suporteRequestCode?: string,
 ) {
   if (!originRequestId) return;
+  const codePart = suporteRequestCode ? ` do pedido ${suporteRequestCode}` : '';
   await tx.equipmentRequest.updateMany({
     where: { id: originRequestId, status: 'ENCAMINHADO_SUPORTE' },
     data: {
       status: 'PENDENTE',
       resolvedAt: null,
-      responseNotes: 'Remessa despachada pelo Suporte Central ao Gestor — pronta para atendimento após recebimento.',
+      responseNotes: `Remessa${codePart} despachada pelo Suporte Central ao Gestor — pronta para atendimento após recebimento.`,
       updatedBy: actorId,
     },
   });

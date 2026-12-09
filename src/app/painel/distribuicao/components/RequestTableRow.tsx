@@ -1,6 +1,7 @@
 'use client';
 
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import type { ResolveModalTarget } from './ResolveRequestModal';
 import { RequestStockBadge } from './RequestStockBadge';
 import { RequestRowAction } from './RequestRowAction';
@@ -18,6 +19,32 @@ type RowProps = {
 
 function formatQuantityLabel(quantity: number, fulfilledCount: number): string {
   return fulfilledCount > 0 ? `${Math.max(0, quantity - fulfilledCount)}/${quantity} un` : `${quantity} un`;
+}
+
+function RequestRequesterCell({ requestRecord }: { readonly requestRecord: EquipmentRequestDto }) {
+  return (
+    <td className="py-3 font-semibold text-[var(--color-text-primary)]">
+      {requestRecord.requesterOrg?.name ?? 'Integrador'}
+      {requestRecord.isKit && requestRecord.consumerAccount && (
+        <span className="block text-[11px] font-normal text-indigo-400">
+          👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
+        </span>
+      )}
+    </td>
+  );
+}
+
+function RequestProductCell({ requestRecord }: { readonly requestRecord: EquipmentRequestDto }) {
+  return (
+    <td className="py-3 text-[var(--color-text-primary)]">
+      {requestRecord.product.code} — {requestRecord.product.name}
+      {requestRecord.isKit && (
+        <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
+          KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
+        </span>
+      )}
+    </td>
+  );
 }
 
 export function RequestTableRow({
@@ -45,23 +72,16 @@ export function RequestTableRow({
 
   return (
     <tr className="hover:bg-[var(--color-surface-subtle)]">
+      <td className="py-3">
+        <RequestCodeBadge
+          code={requestRecord.requestCode}
+          originCode={requestRecord.originRequest?.requestCode}
+          escalatedCode={requestRecord.escalatedRequests?.[0]?.requestCode}
+        />
+      </td>
       <td className="py-3 text-[var(--color-text-secondary)]">{new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}</td>
-      <td className="py-3 font-semibold text-[var(--color-text-primary)]">
-        {requestRecord.requesterOrg?.name ?? 'Integrador'}
-        {requestRecord.isKit && requestRecord.consumerAccount && (
-          <span className="block text-[11px] font-normal text-indigo-400">
-            👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
-          </span>
-        )}
-      </td>
-      <td className="py-3 text-[var(--color-text-primary)]">
-        {requestRecord.product.code} — {requestRecord.product.name}
-        {requestRecord.isKit && (
-          <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
-            KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
-          </span>
-        )}
-      </td>
+      <RequestRequesterCell requestRecord={requestRecord} />
+      <RequestProductCell requestRecord={requestRecord} />
       <td className="py-3">
         <span className="font-mono font-bold text-[var(--color-text-primary)]">{formatQuantityLabel(requestRecord.quantity, fulfilledCount)}</span>
         <RequestStockBadge isPending={isPending} matchingStockCount={matchingStockCount} quantity={remaining} />

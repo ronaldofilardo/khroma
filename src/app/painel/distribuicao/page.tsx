@@ -71,6 +71,7 @@ export default async function DistribuicaoPage() {
         receivedRequests={receivedRequests}
         sentRequests={sentRequests}
         hardwareProducts={hardwareProducts}
+        canEscalate={session.role === 'GESTOR'}
       />
     </div>
   );

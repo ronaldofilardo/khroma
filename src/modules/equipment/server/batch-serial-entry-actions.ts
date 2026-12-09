@@ -9,6 +9,7 @@ export async function addSerialsToBatchAction(
   _prevState: StockActionState,
   formData: FormData,
 ): Promise<StockActionState> {
+  let addedCount = 0;
   try {
     const session = await authenticateRequest();
     const batchId = String(formData.get('batchId') ?? '');
@@ -24,7 +25,6 @@ export async function addSerialsToBatchAction(
 
     if (serials.length === 0) return { ok: false, message: 'Nenhum número de série informado.' };
 
-    let addedCount = 0;
     for (const rawSerial of serials) {
       await scanEquipmentSerialToBatch(session, { batchId, rawSerial, productId });
       addedCount++;
@@ -34,6 +34,14 @@ export async function addSerialsToBatchAction(
     revalidatePath('/painel/estoque/scanner');
     return { ok: true, message: `${addedCount} número(s) de série registrado(s) com sucesso no estoque central!` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao adicionar seriais ao lote.' };
+    if (addedCount > 0) {
+      revalidatePath('/painel/estoque');
+      revalidatePath('/painel/estoque/scanner');
+    }
+    const baseMsg = error instanceof Error ? error.message : 'Erro ao adicionar seriais ao lote.';
+    return {
+      ok: false,
+      message: addedCount > 0 ? `${addedCount} serial(is) salvo(s) antes do erro: ${baseMsg}` : baseMsg,
+    };
   }
 }
