@@ -22,7 +22,11 @@ export type EquipmentRequestDto = {
   readonly createdAt: Date;
   readonly resolvedAt?: Date | null;
   readonly originRequestId?: string | null;
-  readonly originRequest?: { readonly id: string; readonly requestCode: string } | null;
+  readonly originRequest?: {
+    readonly id: string;
+    readonly requestCode: string;
+    readonly requesterOrg?: { readonly id: string; readonly name: string } | null;
+  } | null;
   readonly escalatedRequests?: readonly { readonly id: string; readonly requestCode: string; readonly status: string }[];
   readonly product: { readonly id: string; readonly code: string; readonly name: string };
   readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
@@ -32,8 +36,18 @@ export type EquipmentRequestDto = {
     readonly equipmentKit?: { readonly name: string } | null;
   } | null;
   readonly fulfillments?: readonly {
-    readonly inventory: { readonly serialNumber: string; readonly status: string };
+    readonly inventory: {
+      readonly serialNumber: string;
+      readonly status: string;
+      readonly batch?: { readonly code: string; readonly supplierInvoiceNumber?: string | null } | null;
+    };
   }[];
+  readonly dispatchInvoiceNumbers?: readonly string[];
+  readonly comodatoChargeSummary?: {
+    readonly status: string;
+    readonly totalAmount: number;
+    readonly installmentsCount: number;
+  } | null;
   readonly kitCameraProduct?: { readonly id: string; readonly code: string; readonly name: string } | null;
   readonly requesterOrg?: { readonly id: string; readonly name: string; readonly isDistributor?: boolean };
   readonly targetOrg?: { readonly id: string; readonly name: string } | null;

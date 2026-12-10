@@ -5,7 +5,7 @@ import {
   listStockInventory,
   getStockFormData,
 } from '@/modules/equipment/server/equipment-stock-read';
-import { listSuporteReceivedRequests } from '@/modules/equipment/server/equipment-request-read';
+import { listSuporteDispatchRequests } from '@/modules/equipment/server/suporte-request-read';
 import { StockManagementView } from './components/StockManagementView';
 
 export const metadata = {
@@ -33,7 +33,7 @@ export default async function EstoquePage() {
     listBatches(session),
     listStockInventory(session),
     getStockFormData(session),
-    listSuporteReceivedRequests(session),
+    listSuporteDispatchRequests(session),
   ]);
 
   const formattedProducts = formData.products.map((prod) => ({

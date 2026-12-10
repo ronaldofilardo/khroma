@@ -29,7 +29,7 @@ export function DispatchToDistributorCard({
       </div>
 
       <DistributorPendingOrdersSection groups={groups} />
-      <ManualDistributorDispatchForm inventory={inventory} distributors={distributors} />
+      <ManualDistributorDispatchForm inventory={inventory} distributors={distributors} requests={requests} />
     </section>
   );
 }

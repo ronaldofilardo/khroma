@@ -2,6 +2,7 @@ import { executeTenantTransaction, type TenantTransaction } from '@/server/tenan
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { validateBatchCreation, type BatchProductEntry } from '../domain/batch-rules';
+import { normalizeSerialNumber } from '../domain/batch-serial-dedup-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 
 type CreateBatchServiceInput = {
@@ -13,12 +14,13 @@ type CreateBatchServiceInput = {
 };
 
 async function assertSerialsAvailable(tx: TenantTransaction, serials: readonly string[]): Promise<void> {
-  if (new Set(serials).size !== serials.length) {
+  const normalized = serials.map(normalizeSerialNumber);
+  if (new Set(normalized).size !== normalized.length) {
     throw new Error('Há números de série duplicados informados neste lote.');
   }
-  if (serials.length === 0 || typeof tx.equipmentInventory.findMany !== 'function') return;
+  if (normalized.length === 0 || typeof tx.equipmentInventory.findMany !== 'function') return;
   const duplicates = await tx.equipmentInventory.findMany({
-    where: { serialNumber: { in: [...serials] } },
+    where: { OR: normalized.map((serial) => ({ serialNumber: { equals: serial, mode: 'insensitive' } })) },
     select: { serialNumber: true },
   });
   if (duplicates.length > 0) {
@@ -59,7 +61,7 @@ export async function createEquipmentBatch(session: Session, input: CreateBatchS
     if (existing) throw new Error(`Lote com código ${input.code} já existe.`);
 
     const filledSerials = input.productEntries.flatMap((group) =>
-      group.serialNumbers.map((serial) => serial.trim()).filter((serial) => serial.length > 0)
+      group.serialNumbers.map(normalizeSerialNumber).filter((serial) => serial.length > 0)
         .map((serial) => ({ serialNumber: serial, productId: group.productId, status: 'EM_ESTOQUE' as const, createdBy: session.userId })),
     );
     await assertSerialsAvailable(tx, filledSerials.map((entry) => entry.serialNumber));

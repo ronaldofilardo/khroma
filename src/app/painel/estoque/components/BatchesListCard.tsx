@@ -1,7 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import {
+  filterAndSortBatches,
+  isBatchOpenForSerials,
+  type BatchSortColumn,
+  type BatchStatusFilter,
+  type SortDirection,
+} from '@/modules/equipment/domain/batch-list-query-rules';
+import { SortableTableHeader } from '@/app/painel/components/SortableTableHeader';
 import type { BatchItemDto, OptionDto } from '../types';
+import { BatchListFilterBar } from './BatchListFilterBar';
 import { BatchListRow } from './BatchListRow';
 import { BatchSerialDesktopInputModal } from './BatchSerialDesktopInputModal';
 
@@ -15,6 +24,22 @@ export function BatchesListCard({
   readonly onOpenCreateModal: () => void;
 }) {
   const [selectedBatch, setSelectedBatch] = useState<BatchItemDto | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<BatchStatusFilter>('ALL');
+  const [sortColumn, setSortColumn] = useState<BatchSortColumn>('receivedAt');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+
+  const openCount = useMemo(() => batches.filter(isBatchOpenForSerials).length, [batches]);
+  const completedCount = batches.length - openCount;
+  const visibleBatches = useMemo(
+    () => filterAndSortBatches(batches, { searchQuery, statusFilter, sortColumn, sortDirection }),
+    [batches, searchQuery, statusFilter, sortColumn, sortDirection],
+  );
+
+  const toggleSort = (column: BatchSortColumn) => {
+    if (sortColumn === column) setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    else { setSortColumn(column); setSortDirection('asc'); }
+  };
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
@@ -36,27 +61,37 @@ export function BatchesListCard({
         </button>
       </div>
 
-      {batches.length === 0 ? (
+      <BatchListFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        statusFilter={statusFilter}
+        onStatusChange={setStatusFilter}
+        totalCount={batches.length}
+        openCount={openCount}
+        completedCount={completedCount}
+      />
+
+      {visibleBatches.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhum lote de fornecedor cadastrado no sistema.
+          {batches.length === 0 ? 'Nenhum lote de fornecedor cadastrado no sistema.' : 'Nenhum lote encontrado para o filtro informado.'}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
               <tr>
-                <th className="py-2 font-medium">Lote</th>
-                <th className="py-2 font-medium">NF Fornecedor</th>
-                <th className="py-2 font-medium">Status & Progresso</th>
-                <th className="py-2 font-medium">Fornecedor</th>
-                <th className="py-2 font-medium">Estoque Central</th>
-                <th className="py-2 font-medium">Em Campo</th>
-                <th className="py-2 font-medium">Data</th>
+                <SortableTableHeader label="Lote" column="code" activeColumn={sortColumn} direction={sortDirection} onSort={toggleSort} />
+                <SortableTableHeader label="NF Fornecedor" column="supplierInvoiceNumber" activeColumn={sortColumn} direction={sortDirection} onSort={toggleSort} />
+                <SortableTableHeader label="Status & Progresso" column="status" activeColumn={sortColumn} direction={sortDirection} onSort={toggleSort} />
+                <SortableTableHeader label="Fornecedor" column="supplier" activeColumn={sortColumn} direction={sortDirection} onSort={toggleSort} />
+                <SortableTableHeader label="Estoque Central" column="central" activeColumn={sortColumn} direction={sortDirection} onSort={toggleSort} />
+                <SortableTableHeader label="Em Campo" column="distributed" activeColumn={sortColumn} direction={sortDirection} onSort={toggleSort} />
+                <SortableTableHeader label="Data" column="receivedAt" activeColumn={sortColumn} direction={sortDirection} onSort={toggleSort} />
                 <th className="py-2 font-medium text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {batches.map((batch) => (
+              {visibleBatches.map((batch) => (
                 <BatchListRow key={batch.id} batch={batch} onSelect={setSelectedBatch} />
               ))}
             </tbody>

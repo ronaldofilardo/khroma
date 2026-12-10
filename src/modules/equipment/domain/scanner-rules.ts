@@ -13,13 +13,13 @@ export function sanitizeScannedSerial(rawContent: string): string {
       const parsed = JSON.parse(trimmed) as Record<string, unknown>;
       const candidate = parsed.serial ?? parsed.sn ?? parsed.serialNumber;
       if (typeof candidate === 'string' && candidate.trim()) {
-        return candidate.trim();
+        return candidate.trim().toUpperCase();
       }
     } catch {
       // Retorna conteúdo direto se falhar parse de JSON
     }
   }
-  return trimmed;
+  return trimmed.toUpperCase();
 }
 
 export function validateScannedSerial(rawSerial: string): {

@@ -1,6 +1,7 @@
 'use client';
 
 import type { OptionDto } from '../types';
+import { BatchSerialInputsGrid } from './BatchSerialInputsGrid';
 
 export type ProductBatchDraft = {
   readonly productId: string;
@@ -12,6 +13,7 @@ type CardProps = {
   readonly entryIndex: number;
   readonly entry: ProductBatchDraft;
   readonly products: readonly OptionDto[];
+  readonly duplicateSet: ReadonlySet<string>;
   readonly onUpdateProduct: (productId: string) => void;
   readonly onUpdateQuantity: (quantity: number) => void;
   readonly onUpdateSerial: (serialIndex: number, serialValue: string) => void;
@@ -20,7 +22,7 @@ type CardProps = {
 };
 
 export function BatchProductCard({
-  entryIndex, entry, products, onUpdateProduct, onUpdateQuantity, onUpdateSerial, onRemove, canRemove,
+  entryIndex, entry, products, duplicateSet, onUpdateProduct, onUpdateQuantity, onUpdateSerial, onRemove, canRemove,
 }: CardProps) {
   return (
     <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-subtle)] p-3.5 flex flex-col gap-3">
@@ -63,34 +65,12 @@ export function BatchProductCard({
         </div>
       </div>
 
-      <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-            Números de Série ({entry.serialNumbers.length} unidades previstas):
-          </span>
-          <span className="text-[10px] text-[var(--text-muted)]">Campos em branco ficam pendentes</span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1.5 border border-[var(--border-subtle)] rounded bg-[var(--surface-card)]">
-          {entry.serialNumbers.map((serial, serialIndex) => {
-            const isBlank = !serial.trim();
-            return (
-              <input
-                key={`serial-${entryIndex}-${serialIndex}`}
-                type="text"
-                value={serial}
-                placeholder={`S/N #${serialIndex + 1}`}
-                onChange={(event) => onUpdateSerial(serialIndex, event.target.value)}
-                className={`w-full rounded border px-2 py-1 text-xs font-mono font-medium transition-colors focus:outline-none ${
-                  isBlank
-                    ? 'border-[var(--border-default)] bg-[var(--surface-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-indigo-500'
-                    : 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300 font-bold focus:border-emerald-500'
-                }`}
-              />
-            );
-          })}
-        </div>
-      </div>
+      <BatchSerialInputsGrid
+        entryIndex={entryIndex}
+        serialNumbers={entry.serialNumbers}
+        duplicateSet={duplicateSet}
+        onUpdateSerial={onUpdateSerial}
+      />
     </div>
   );
 }

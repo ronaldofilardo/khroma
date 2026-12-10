@@ -3,6 +3,7 @@
 type FooterProps = {
   readonly isPending: boolean;
   readonly canSaveOpenBatch: boolean;
+  readonly hasDuplicates: boolean;
   readonly onClose: () => void;
   readonly openBatchAction: (formData: FormData) => void;
 };
@@ -10,9 +11,12 @@ type FooterProps = {
 export function CreateBatchModalFooter({
   isPending,
   canSaveOpenBatch,
+  hasDuplicates,
   onClose,
   openBatchAction,
 }: FooterProps) {
+  const duplicateTitle = hasDuplicates ? 'Corrija os números de série duplicados antes de salvar.' : undefined;
+
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
       <div className="text-[11px] text-[var(--text-secondary)] italic">
@@ -30,8 +34,8 @@ export function CreateBatchModalFooter({
           type="submit"
           formNoValidate
           formAction={openBatchAction}
-          disabled={isPending || !canSaveOpenBatch}
-          title={!canSaveOpenBatch ? 'Todos os seriais foram preenchidos. Grave no Estoque Central.' : undefined}
+          disabled={isPending || !canSaveOpenBatch || hasDuplicates}
+          title={duplicateTitle ?? (!canSaveOpenBatch ? 'Todos os seriais foram preenchidos. Grave no Estoque Central.' : undefined)}
           className="rounded border border-amber-500/50 bg-amber-500/10 px-3.5 py-1.5 font-semibold text-amber-400 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
           Salvar Lote em Aberto
@@ -39,8 +43,9 @@ export function CreateBatchModalFooter({
         <button
           type="submit"
           formNoValidate
-          disabled={isPending}
-          className="rounded bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+          disabled={isPending || hasDuplicates}
+          title={duplicateTitle}
+          className="rounded bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isPending ? 'Gravando...' : 'Gravar no Estoque Central'}
         </button>

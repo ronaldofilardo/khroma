@@ -1,4 +1,5 @@
 import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
+import { findFirstDuplicateSerial, normalizeSerialNumber } from './batch-serial-dedup-rules';
 import { validateBatchCodeFormat, validateSupplierInvoiceNumber } from './supplier-invoice-rules';
 
 export type BatchProductEntry = {
@@ -32,19 +33,16 @@ export function validateBatchCreation(input: CreateBatchValidationInput): {
     return { valid: false, error: 'Adicione ao menos um produto à remessa do lote.' };
   }
 
-  const seen = new Set<string>();
   for (const entry of input.productEntries) {
     if (!entry.productId) return { valid: false, error: 'Selecione o produto de hardware para todos os itens.' };
     if (!entry.quantity || entry.quantity <= 0) return { valid: false, error: 'Quantidade deve ser maior que zero.' };
-    const filledSerials = entry.serialNumbers.map((raw) => raw.trim()).filter((serial) => serial.length > 0);
+    const filledSerials = entry.serialNumbers.map(normalizeSerialNumber).filter((serial) => serial.length > 0);
     if (filledSerials.length > entry.quantity) {
       return { valid: false, error: `Quantidade de seriais informados excede a quantidade (${entry.quantity}).` };
     }
-    for (const serial of filledSerials) {
-      if (seen.has(serial)) return { valid: false, error: `Número de série duplicado no lote: ${serial}.` };
-      seen.add(serial);
-    }
   }
+  const duplicate = findFirstDuplicateSerial(input.productEntries.map((entry) => entry.serialNumbers));
+  if (duplicate) return { valid: false, error: `Número de série duplicado no lote: ${duplicate}.` };
   return { valid: true };
 }
 

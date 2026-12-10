@@ -1,3 +1,5 @@
+import { normalizeSerialNumber } from '@/modules/equipment/domain/batch-serial-dedup-rules';
+
 export function validateBatchSerials({
   filledSerials,
   existingSerials,
@@ -5,11 +7,12 @@ export function validateBatchSerials({
   readonly filledSerials: readonly string[];
   readonly existingSerials: readonly string[];
 }): string | null {
-  const existingSet = new Set(existingSerials.map((serial) => serial.trim()));
+  const existingSet = new Set(existingSerials.map(normalizeSerialNumber));
   const seenNew = new Set<string>();
 
   for (const raw of filledSerials) {
-    const serial = raw.trim();
+    const serial = normalizeSerialNumber(raw);
+    if (!serial) continue;
     if (existingSet.has(serial)) {
       return `Número de série já cadastrado neste lote: ${serial}`;
     }

@@ -1,16 +1,20 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useMemo, useState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
-import { partitionEquipmentRequests } from '@/modules/equipment/domain/request-partition-rules';
-import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/request-search-rules';
-import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
+import {
+  computeSuporteDispatchSummary,
+  matchesSuporteDispatchFilters,
+  type DispatchRecipientFilter,
+  type DispatchShipmentStatus,
+} from '@/modules/equipment/domain/suporte-dispatch-status-rules';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { ResolveRequestModal, type ResolveModalTarget } from '@/app/painel/distribuicao/components/ResolveRequestModal';
-import { RequestHistorySection } from '@/app/painel/distribuicao/components/RequestHistorySection';
 import type { StockInventoryItemDto } from '../types';
 import { FulfillSuporteRequestModal } from './FulfillSuporteRequestModal';
-import { SuporteRequestsTable } from './SuporteRequestsTable';
+import { SuporteDispatchFilterBar } from './SuporteDispatchFilterBar';
+import { SuporteDispatchSummaryBar } from './SuporteDispatchSummaryBar';
+import { SuporteDispatchTable } from './SuporteDispatchTable';
 
 export function SuporteRequestsCard({
   requests,
@@ -23,69 +27,77 @@ export function SuporteRequestsCard({
   const [resolveTarget, setResolveTarget] = useState<ResolveModalTarget | null>(null);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
-  const filteredPending = pendingRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
-  const filteredResolved = resolvedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
+  const [shipmentStatus, setShipmentStatus] = useState<'ALL' | DispatchShipmentStatus>('ALL');
+  const [recipientType, setRecipientType] = useState<DispatchRecipientFilter>('ALL');
+  const [periodDays, setPeriodDays] = useState(0);
+  const [withoutInvoiceOnly, setWithoutInvoiceOnly] = useState(false);
+
+  const summary = useMemo(() => computeSuporteDispatchSummary(requests), [requests]);
+  const visibleRequests = useMemo(
+    () => requests.filter((req) => matchesSuporteDispatchFilters(req, { searchQuery, shipmentStatus, recipientType, periodDays, withoutInvoiceOnly })),
+    [requests, searchQuery, shipmentStatus, recipientType, periodDays, withoutInvoiceOnly],
+  );
 
   useEffect(() => {
     if (state.ok) setResolveTarget(null);
   }, [state]);
 
+  const handleReject = (req: EquipmentRequestDto) => {
+    setResolveTarget({
+      id: req.id,
+      status: 'RECUSADO',
+      requesterName: req.requesterOrg?.name ?? 'Integrador',
+      productName: req.product.name,
+      quantity: Math.max(0, req.quantity - (req._count?.fulfillments ?? 0)),
+    });
+  };
+
+  const clearFilters = () => {
+    setSearchQuery(''); setShipmentStatus('ALL'); setRecipientType('ALL'); setPeriodDays(0); setWithoutInvoiceOnly(false);
+  };
+  const hasFilters = Boolean(searchQuery || shipmentStatus !== 'ALL' || recipientType !== 'ALL' || periodDays > 0 || withoutInvoiceOnly);
+
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-            4. Solicitações Diretas de Integradores e Gestores ao Suporte Central
-          </h2>
-          <p className="text-xs text-[var(--color-text-secondary)]">
-            Pedidos de hardware pendentes de despacho físico pelo Suporte Central Khroma.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <TableSearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Buscar ID do Pedido, solicitante ou produto..."
-            label="Buscar solicitações ao Suporte Central por ID do Pedido"
-          />
-          <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400">
-            {pendingRequests.length} Pedido(s) Pendente(s)
-          </span>
-        </div>
+      <div className="mb-4">
+        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          4. Controle Final de Solicitações e Expedição
+        </h2>
+        <p className="text-xs text-[var(--color-text-secondary)]">
+          Rastreio de destino final, S/Ns enviados, NF de remessa, status de entrega e comodato (M4).
+        </p>
       </div>
 
-      {state.message && state.ok && (
-        <div className="mb-4 rounded p-3 text-xs font-semibold bg-emerald-50 text-emerald-800">
-          {state.message}
-        </div>
-      )}
-
-      <SuporteRequestsTable
-        pendingRequests={filteredPending}
-        inventory={inventory}
-        onFulfill={setFulfillTarget}
-        onSelect={setResolveTarget}
+      <SuporteDispatchSummaryBar
+        summary={summary}
+        shipmentStatus={shipmentStatus}
+        withoutInvoiceOnly={withoutInvoiceOnly}
+        onSelectPreset={(nextStatus, nextNoNf) => { setShipmentStatus(nextStatus); setWithoutInvoiceOnly(nextNoNf); }}
+      />
+      <SuporteDispatchFilterBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        shipmentStatus={shipmentStatus}
+        onStatusChange={(status) => { setShipmentStatus(status); setWithoutInvoiceOnly(false); }}
+        recipientType={recipientType}
+        onRecipientChange={setRecipientType}
+        periodDays={periodDays}
+        onPeriodChange={setPeriodDays}
+        onClear={clearFilters}
+        hasFilters={hasFilters}
       />
 
-      <RequestHistorySection requests={filteredResolved} />
-
-      {fulfillTarget && (
-        <FulfillSuporteRequestModal
-          target={fulfillTarget}
-          inventory={inventory}
-          onClose={() => setFulfillTarget(null)}
-        />
+      {state.message && state.ok && (
+        <div className="mb-4 rounded p-3 text-xs font-semibold bg-emerald-50 text-emerald-800">{state.message}</div>
       )}
 
+      <SuporteDispatchTable requests={visibleRequests} onFulfill={setFulfillTarget} onReject={handleReject} />
+
+      {fulfillTarget && (
+        <FulfillSuporteRequestModal target={fulfillTarget} inventory={inventory} onClose={() => setFulfillTarget(null)} />
+      )}
       {resolveTarget && (
-        <ResolveRequestModal
-          target={resolveTarget}
-          onClose={() => setResolveTarget(null)}
-          formAction={formAction}
-          isPending={isPending}
-          errorMessage={!state.ok ? state.message : null}
-        />
+        <ResolveRequestModal target={resolveTarget} onClose={() => setResolveTarget(null)} formAction={formAction} isPending={isPending} errorMessage={!state.ok ? state.message : null} />
       )}
     </section>
   );

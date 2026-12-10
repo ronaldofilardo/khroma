@@ -11,9 +11,14 @@ const batchDispatchSchema = z
   .array(singleDispatchSchema)
   .min(1, 'Selecione ao menos um pedido para despachar em lote.');
 
+const manualCentralDispatchSchema = z.object({
+  distributorOrgId: z.string().trim().min(1, 'Selecione um gestor distribuidor para despacho.'),
+  serialNumbers: z.array(z.string().trim().min(1)).min(1, 'Nenhum equipamento selecionado.'),
+});
+
 function splitSerialCsv(raw: FormDataEntryValue | null): string[] {
   if (typeof raw !== 'string') return [];
-  return raw.split(',').map((serial) => serial.trim()).filter(Boolean);
+  return raw.split(/[\r\n,;]+/).map((serial) => serial.trim()).filter(Boolean);
 }
 
 function parseOptionalInvoice(formData: FormData): string | null {
@@ -47,4 +52,19 @@ export function parseBatchDispatchFormData(formData: FormData): {
     throw new Error(parsed.error.issues[0]?.message ?? 'Seleção em lote inválida.');
   }
   return { entries: parsed.data, transportInvoiceNumber: parseOptionalInvoice(formData) };
+}
+
+export function parseManualCentralDispatchFormData(formData: FormData): {
+  readonly distributorOrgId: string;
+  readonly serialNumbers: string[];
+  readonly transportInvoiceNumber: string | null;
+} {
+  const parsed = manualCentralDispatchSchema.safeParse({
+    distributorOrgId: String(formData.get('distributorOrgId') ?? ''),
+    serialNumbers: splitSerialCsv(formData.get('serialNumbers')),
+  });
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? 'Dados de despacho avulso inválidos.');
+  }
+  return { ...parsed.data, transportInvoiceNumber: parseOptionalInvoice(formData) };
 }

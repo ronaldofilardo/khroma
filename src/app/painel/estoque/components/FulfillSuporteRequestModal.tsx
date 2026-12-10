@@ -3,8 +3,10 @@
 import { useActionState, useEffect, useState } from 'react';
 import { fulfillSuporteRequestAction } from '@/modules/equipment/server/suporte-dispatch-action';
 import { Modal } from '@/design-system/primitives/modal';
+import { TransportInvoiceField } from '@/app/painel/components/TransportInvoiceField';
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { StockInventoryItemDto } from '../types';
+import { FulfillSuporteSerialPicker } from './FulfillSuporteSerialPicker';
 import { FulfillSuporteSummary } from './FulfillSuporteSummary';
 
 type Props = {
@@ -42,7 +44,7 @@ export function FulfillSuporteRequestModal({ target, inventory, onClose }: Props
       confirmOnDismiss={false}
       size="lg"
       title="Atender Solicitação pelo Estoque Central"
-      description="Selecione os números de série em EM_ESTOQUE para despacho imediato."
+      description="Informe a NF de remessa e selecione os números de série em EM_ESTOQUE para despacho."
     >
       <FulfillSuporteSummary target={target} remaining={remaining} />
 
@@ -60,21 +62,13 @@ export function FulfillSuporteRequestModal({ target, inventory, onClose }: Props
         <form action={formAction} className="flex flex-col gap-4">
           <input type="hidden" name="requestId" value={target.id} />
           <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
-          <div className="max-h-48 overflow-y-auto divide-y divide-[var(--color-border-subtle)] border rounded p-2">
-            {matching.map((stockRecord) => {
-              const checked = selectedSerials.includes(stockRecord.serialNumber);
-              const disabled = !checked && selectedSerials.length >= remaining;
-              return (
-                <label key={stockRecord.id} className="flex items-center justify-between gap-3 py-1.5 px-2 hover:bg-[var(--color-surface-subtle)] cursor-pointer text-xs">
-                  <span className="flex items-center gap-2">
-                    <input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleSerial(stockRecord.serialNumber)} className="rounded text-blue-600" />
-                    <span className="font-mono font-bold text-[var(--color-text-primary)]">{stockRecord.serialNumber}</span>
-                  </span>
-                  <span className="text-[11px] text-[var(--color-text-secondary)]">Lote: {stockRecord.batch?.code ?? 'Avulso'}</span>
-                </label>
-              );
-            })}
-          </div>
+          <TransportInvoiceField id={`fulfill-suporte-nf-${target.id}`} />
+          <FulfillSuporteSerialPicker
+            matching={matching}
+            selectedSerials={selectedSerials}
+            remaining={remaining}
+            onToggleSerial={toggleSerial}
+          />
           <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
             <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)]">Cancelar</button>
             <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">

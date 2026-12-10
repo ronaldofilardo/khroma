@@ -1,72 +1,75 @@
 'use client';
 
-import { useState } from 'react';
-import { resolveActiveRequestCodes } from '@/modules/equipment/domain/request-link-rules';
-import { matchesInventorySearch } from '@/modules/equipment/domain/request-search-rules';
-import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
+import { SortableTableHeader } from '@/app/painel/components/SortableTableHeader';
 import type { StockInventoryItemDto } from '../types';
 import { CentralInventoryRow } from './CentralInventoryRow';
+import { InventoryFilterBar } from './InventoryFilterBar';
+import { InventoryGroupedView } from './InventoryGroupedView';
+import { InventoryKpiSummaryBar } from './InventoryKpiSummaryBar';
+import { useInventoryTableState } from './useInventoryTableState';
 
 export function CentralInventoryTable({ inventory }: { readonly inventory: readonly StockInventoryItemDto[] }) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const filteredInventory = inventory
-    .map((record) => ({ record, ...resolveActiveRequestCodes(record.status, record.fulfillments) }))
-    .filter((entry) => matchesInventorySearch({
-      ...entry.record,
-      activeRequestCode: entry.activeRequestCode,
-      originRequestCode: entry.originRequestCode,
-    }, searchQuery));
+  const table = useInventoryTableState(inventory);
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-            3. Rastreabilidade Global de Números de Série
-          </h2>
-          <p className="text-xs text-[var(--color-text-secondary)]">
-            Inventário consolidado de todos os equipamentos Khroma em estoque central, distribuição e campo.
-          </p>
-        </div>
-        <TableSearchInput
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Buscar S/N, ID do Pedido, lote ou parceiro..."
-          label="Buscar inventário global por S/N ou ID do Pedido"
-        />
+      <div className="mb-4">
+        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          3. Rastreabilidade Global de Números de Série
+        </h2>
+        <p className="text-xs text-[var(--color-text-secondary)]">
+          Visão consolidada da cadeia de custódia (Central → Distribuidor → Integrador → Consumidor).
+        </p>
       </div>
 
-      {filteredInventory.length === 0 ? (
+      <InventoryKpiSummaryBar summary={table.summary} activeBucket={table.activeBucket} onSelectBucket={table.setActiveBucket} />
+      <InventoryFilterBar
+        searchQuery={table.searchQuery}
+        onSearchChange={table.setSearchQuery}
+        viewMode={table.viewMode}
+        onViewModeChange={table.setViewMode}
+        filters={table.filters}
+        options={table.facetOptions}
+        onFilterChange={table.updateFilters}
+        onClearAll={table.clearAll}
+        hasActiveFilters={table.hasActiveFilters}
+      />
+
+      {table.sortedFiltered.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
-          {inventory.length === 0 ? 'Nenhum equipamento cadastrado no inventário físico.' : 'Nenhum equipamento encontrado para o filtro informado.'}
+          {inventory.length === 0 ? 'Nenhum equipamento cadastrado no inventário físico.' : 'Nenhum equipamento encontrado para os filtros selecionados.'}
         </div>
+      ) : table.viewMode !== 'FLAT' ? (
+        <InventoryGroupedView groups={table.groupedEntries} sortColumn={table.sortColumn} sortDirection={table.sortDirection} onSort={table.toggleSort} />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-              <tr>
-                <th className="py-2 font-medium">S/N & Produto</th>
-                <th className="py-2 font-medium">Lote</th>
-                <th className="py-2 font-medium">ID do Pedido</th>
-                <th className="py-2 font-medium">Status de Custódia</th>
-                <th className="py-2 font-medium">Distribuidor</th>
-                <th className="py-2 font-medium">Integrador</th>
-                <th className="py-2 font-medium">Consumidor</th>
-                <th className="py-2 font-medium">Comodato</th>
-                <th className="py-2 font-medium text-right">Histórico</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {filteredInventory.map(({ record, activeRequestCode, originRequestCode }) => (
-                <CentralInventoryRow
-                  key={record.id}
-                  record={record}
-                  activeRequestCode={activeRequestCode}
-                  originRequestCode={originRequestCode}
-                />
-              ))}
-            </tbody>
-          </table>
+        <div className="flex flex-col gap-3">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
+                <tr>
+                  <SortableTableHeader label="S/N & Produto" column="serialNumber" activeColumn={table.sortColumn} direction={table.sortDirection} onSort={table.toggleSort} />
+                  <SortableTableHeader label="Status de Custódia" column="status" activeColumn={table.sortColumn} direction={table.sortDirection} onSort={table.toggleSort} />
+                  <SortableTableHeader label="Custódia Atual" column="distributor" activeColumn={table.sortColumn} direction={table.sortDirection} onSort={table.toggleSort} />
+                  <th className="py-2 font-medium">ID do Pedido</th>
+                  <th className="py-2 font-medium text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                {table.pagedEntries.map((entry) => (
+                  <CentralInventoryRow key={entry.id} record={entry} activeRequestCode={entry.activeRequestCode} originRequestCode={entry.originRequestCode} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {table.totalPages > 1 && (
+            <div className="flex items-center justify-between text-xs text-[var(--color-text-secondary)] pt-2 border-t border-[var(--color-border-subtle)]">
+              <span>Página {table.safePage} de {table.totalPages} ({table.sortedFiltered.length} unidades)</span>
+              <div className="flex gap-2">
+                <button type="button" disabled={table.safePage <= 1} onClick={() => table.setCurrentPage((prev) => Math.max(1, prev - 1))} className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 disabled:opacity-40">Anterior</button>
+                <button type="button" disabled={table.safePage >= table.totalPages} onClick={() => table.setCurrentPage((prev) => Math.min(table.totalPages, prev + 1))} className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 disabled:opacity-40">Próxima</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>
