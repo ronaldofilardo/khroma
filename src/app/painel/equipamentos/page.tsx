@@ -1,14 +1,9 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
-import {
-  listHardwareProducts,
-  listIntegratorConsumers,
-} from '@/modules/equipment/server/equipment-custody-read';
+import { listHardwareProducts, listIntegratorConsumers } from '@/modules/equipment/server/equipment-custody-read';
 import { listIntegratorEquipment } from '@/modules/equipment/server/equipment-integrator-custody-read';
-import {
-  listIntegratorRequests,
-  getIntegratorRoutingInfo,
-} from '@/modules/equipment/server/equipment-request-read';
+import { listIntegratorRequests, getIntegratorRoutingInfo } from '@/modules/equipment/server/equipment-request-read';
+import type { IntegratorTabKey } from './components/IntegratorEquipamentosTabs';
 import { IntegratorEquipamentosView } from './components/IntegratorEquipamentosView';
 
 export const metadata = {
@@ -17,7 +12,13 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function IntegratorEquipamentosPage() {
+const VALID_TABS = new Set<IntegratorTabKey>(['transito', 'estoque', 'instalados', 'solicitacoes']);
+
+export default async function IntegratorEquipamentosPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ readonly tab?: string; readonly requestCode?: string }>;
+}) {
   let session;
   try {
     session = await authenticateRequest();
@@ -29,13 +30,18 @@ export default async function IntegratorEquipamentosPage() {
     redirect('/painel');
   }
 
-  const [equipmentList, requests, hardwareProducts, routingInfo, consumerAccounts] = await Promise.all([
+  const [resolvedParams, equipmentList, requests, hardwareProducts, routingInfo, consumerAccounts] = await Promise.all([
+    searchParams,
     listIntegratorEquipment(session),
     listIntegratorRequests(session),
     listHardwareProducts(session),
     getIntegratorRoutingInfo(session),
     listIntegratorConsumers(session),
   ]);
+
+  const rawTab = resolvedParams.tab as IntegratorTabKey | undefined;
+  const initialTab = rawTab && VALID_TABS.has(rawTab) ? rawTab : undefined;
+  const initialRequestCode = resolvedParams.requestCode?.trim() || null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,6 +65,8 @@ export default async function IntegratorEquipamentosPage() {
         hardwareProducts={hardwareProducts}
         routingInfo={routingInfo}
         consumerAccounts={consumerAccounts}
+        initialTab={initialTab}
+        initialRequestCode={initialRequestCode}
       />
     </div>
   );

@@ -3,11 +3,21 @@
 import { useState } from 'react';
 import type { IntegratorTabKey } from '../components/IntegratorEquipamentosTabs';
 
-export function useIntegratorEquipmentNavigation() {
-  const [activeTab, setActiveTab] = useState<IntegratorTabKey>('transito');
+type NavigationDefaults = {
+  readonly initialTab?: IntegratorTabKey;
+  readonly initialRequestCode?: string | null;
+};
+
+export function useIntegratorEquipmentNavigation({
+  initialTab,
+  initialRequestCode = null,
+}: NavigationDefaults = {}) {
+  const [activeTab, setActiveTab] = useState<IntegratorTabKey>(
+    initialTab ?? (initialRequestCode ? 'solicitacoes' : 'transito'),
+  );
   const [stockSearchQuery, setStockSearchQuery] = useState('');
   const [requestSearchQuery, setRequestSearchQuery] = useState('');
-  const [highlightedRequestCode, setHighlightedRequestCode] = useState<string | null>(null);
+  const [highlightedRequestCode, setHighlightedRequestCode] = useState<string | null>(initialRequestCode);
 
   const selectTab = (tab: IntegratorTabKey) => {
     setActiveTab(tab);

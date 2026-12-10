@@ -55,4 +55,17 @@ describe('groupAssetsByProduct', () => {
 
     expect(groups).toHaveLength(2);
   });
+
+  it('conta ativos com remessa em aberto e deduplica pedidos legados multi-unidade', () => {
+    const sharedReq = { id: 'req-1', requestCode: 'PED-2026-00010', status: 'PENDENTE' as const, createdAt: '2026-12-10T10:00:00Z' };
+    const otherReq = { id: 'req-2', requestCode: 'PED-2026-00011', status: 'ENCAMINHADO_SUPORTE' as const, createdAt: '2026-12-10T10:05:00Z' };
+    const groups = groupAssetsByProduct([
+      makeAsset({ id: 'a1', productId: 'prod-tot', openRequest: sharedReq }),
+      makeAsset({ id: 'a2', productId: 'prod-tot', openRequest: sharedReq }),
+      makeAsset({ id: 'a3', productId: 'prod-tot', openRequest: otherReq }),
+    ]);
+
+    expect(groups[0]?.openRequestAssetCount).toBe(3);
+    expect(groups[0]?.openRequests.map((req) => req.requestCode)).toEqual(['PED-2026-00010', 'PED-2026-00011']);
+  });
 });

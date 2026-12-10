@@ -9,7 +9,7 @@ import { IntegratorInstalledCard } from './IntegratorInstalledCard';
 import { IntegratorRequestsCard } from './IntegratorRequestsCard';
 import { RequestEquipmentModal } from './RequestEquipmentModal';
 import { SoftwareLicensingNotice } from './SoftwareLicensingNotice';
-import { IntegratorEquipamentosTabs } from './IntegratorEquipamentosTabs';
+import { IntegratorEquipamentosTabs, type IntegratorTabKey } from './IntegratorEquipamentosTabs';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string };
 type OptionConsumer = { readonly id: string; readonly name: string };
@@ -20,15 +20,17 @@ type ViewProps = {
   readonly hardwareProducts: readonly OptionProduct[];
   readonly routingInfo: { readonly destination: string; readonly targetName: string };
   readonly consumerAccounts?: readonly OptionConsumer[];
+  readonly initialTab?: IntegratorTabKey;
+  readonly initialRequestCode?: string | null;
 };
 
 export function IntegratorEquipamentosView({
-  equipmentList, requests, hardwareProducts, routingInfo, consumerAccounts = [],
+  equipmentList, requests, hardwareProducts, routingInfo, consumerAccounts = [], initialTab, initialRequestCode,
 }: ViewProps) {
   const {
     activeTab, stockSearchQuery, requestSearchQuery, highlightedRequestCode,
     selectTab, setStockSearchQuery, setRequestSearchQuery, navigateToRequest, navigateToStockByRequest,
-  } = useIntegratorEquipmentNavigation();
+  } = useIntegratorEquipmentNavigation({ initialTab, initialRequestCode });
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const inTransitCount = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_INTEGRADOR').length;
