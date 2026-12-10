@@ -38,6 +38,7 @@ export function filterEligibleLicenseItems<T extends EligibleLicenseItem>(
       asset.status === 'LIGADO' &&
       asset.product !== null &&
       asset.product.active &&
+      asset.product.isHardware !== true &&
       !isThirdPartyHardwareAsset(asset),
   );
 

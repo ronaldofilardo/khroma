@@ -3,6 +3,7 @@ import { recordAudit } from '@/server/audit';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
 import { revokeServicesForRefundedCharge } from '@/modules/billing/server/service-revocation-service';
+import { applyComodatoInstallmentRefund } from '@/modules/billing/server/asaas-comodato-webhook';
 
 /**
  * Estorno via webhook Asaas: devolve a taxa apurada (ledger append-only) e
@@ -75,5 +76,5 @@ export async function applyPaymentDeletion(
     return 'PROCESSED';
   }
 
-  return 'NOT_FOUND';
+  return applyComodatoInstallmentRefund(tx, asaasChargeId);
 }

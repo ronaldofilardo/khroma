@@ -5,6 +5,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { ActivationStatus } from '@prisma/client';
 import { assertCanTransitionActivation } from '@/modules/billing/domain/activation-status-rules';
+import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-charge-tx-service';
 import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
 import { assertAssetStatusToggleable } from './contract-item-status-guards';
@@ -73,6 +74,10 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
       nextActivationStatus,
     );
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
+    const activationChargeId =
+      input.status === 'LIGADO'
+        ? await ensureActivationChargeInTx(tx, session, asset.consumerAccountId, now)
+        : null;
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: input.status === 'LIGADO' ? 'ENABLE_CONTRACT_ASSET' : 'DISABLE_CONTRACT_ASSET',
@@ -83,10 +88,11 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
         status: updated.status,
         activationStatus: updated.activationStatus,
         productCode: asset.product.code,
+        activationChargeId,
         at: now,
       },
     });
 
-    return { ...updated, activationChargeId: null };
+    return { ...updated, activationChargeId };
   });
 }

@@ -6,9 +6,17 @@ import { resolveEquipmentRequestDestination } from '../domain/request-rules';
 const REQUEST_INCLUDE = {
   product: { select: { id: true, code: true, name: true } },
   consumerAccount: { select: { id: true, name: true } },
+  contractItem: {
+    select: {
+      id: true,
+      equipmentKitId: true,
+      equipmentKit: { select: { name: true } },
+    },
+  },
   kitCameraProduct: { select: { id: true, code: true, name: true } },
   originRequest: { select: { id: true, requestCode: true } },
   escalatedRequests: { select: { id: true, requestCode: true, status: true }, orderBy: { createdAt: 'desc' as const } },
+  fulfillments: { select: { inventory: { select: { serialNumber: true, status: true } } } },
   _count: { select: { fulfillments: true } },
 };
 

@@ -16,6 +16,7 @@ export type RawCatalog = {
     readonly isHardware: boolean;
     readonly hasComodato: boolean;
     readonly comodatoMonths: number | null;
+    readonly equipmentPrice?: DecimalLike | null;
     readonly active: boolean;
     readonly licensePrices: readonly RawVigency[];
     readonly hardwareServiceLinks?: readonly {

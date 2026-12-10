@@ -12,7 +12,7 @@ import {
   getPeriodDueDate,
   planConsumerCharge,
 } from '@/modules/billing/domain/billing-rules';
-import { buildChargeLines } from './charge-lines-builder';
+import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-builder';
 import type { ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
 /** Origem da cobrança, para a auditoria distinguir o botão da solicitação. */
@@ -48,7 +48,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
     select: { paymentFlow: true, managerId: true },
   });
   const channel = resolveChargeChannel(organization?.paymentFlow ?? null);
-  const fee = split === 'SERVICO' ? 0 : getOperationalFee(channel);
+  const fee = getOperationalFee(channel);
 
   const { lines, total } = buildChargeLines({
     organizationId: input.session.organizationId,
@@ -70,7 +70,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
       split,
       status: 'EMITIDA',
       asaasChargeId: channel === 'ASAAS' ? `asaas_sim_${randomUUID()}` : null,
-      items: { create: lines },
+      items: { create: toPrismaChargeItemCreates(lines) },
     },
     include: { items: true },
   });

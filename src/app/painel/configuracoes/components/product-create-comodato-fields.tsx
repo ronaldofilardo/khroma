@@ -1,17 +1,21 @@
 'use client';
 
+import { ProductEquipmentPriceField } from './ProductEquipmentPriceField';
+
 export function ProductCreateComodatoFields({
   isHardware,
   hasComodato,
   onComodatoChange,
   allowedMonths,
   onToggleMonth,
+  defaultEquipmentPrice,
 }: {
   readonly isHardware: boolean;
   readonly hasComodato: boolean;
   readonly onComodatoChange: (checked: boolean) => void;
   readonly allowedMonths: readonly number[];
   readonly onToggleMonth: (months: number) => void;
+  readonly defaultEquipmentPrice?: number | null;
 }) {
   const options = [24, 36, 48];
 
@@ -72,6 +76,7 @@ export function ProductCreateComodatoFields({
               value={allowedMonths.length > 0 ? allowedMonths[0] : 24}
             />
           </div>
+          <ProductEquipmentPriceField defaultValue={defaultEquipmentPrice} required />
         </div>
       )}
     </div>

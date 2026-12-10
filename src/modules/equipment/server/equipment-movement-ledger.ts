@@ -13,6 +13,7 @@ export type MovementEntry = {
   readonly fromOrgId?: string | null;
   readonly toOrgId?: string | null;
   readonly requestId?: string | null;
+  readonly dispatchDocumentId?: string | null;
   readonly actorId?: string | null;
   readonly reason?: string | null;
 };
@@ -31,6 +32,7 @@ export async function recordEquipmentMovements(
       fromOrgId: entry.fromOrgId ?? null,
       toOrgId: entry.toOrgId ?? null,
       requestId: entry.requestId ?? null,
+      dispatchDocumentId: entry.dispatchDocumentId ?? null,
       actorId: entry.actorId ?? null,
       reason: entry.reason ? entry.reason.slice(0, 240) : null,
     })),

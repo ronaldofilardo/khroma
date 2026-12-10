@@ -204,6 +204,7 @@ model Product {
   isHardware  Boolean  @default(false) @map("is_hardware")
   hasComodato Boolean  @default(false) @map("has_comodato")
   comodatoMonths Int?  @map("comodato_months")
+  equipmentPrice Decimal? @map("equipment_price") @db.Decimal(12, 2)
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy         String?          @map("created_by") @db.Uuid
@@ -220,6 +221,7 @@ model Product {
   equipmentBatches     EquipmentBatch[]
   equipmentRequests    EquipmentRequest[]
   kitCameraEquipmentRequests EquipmentRequest[] @relation("KitCameraProduct")
+  comodatoCharges            ComodatoCharge[]
 
   @@index([deletedAt])
   @@map("products")
@@ -482,6 +484,7 @@ model ContractItem {
   replacedByItem  ContractItem?   @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
   replacedFromItem ContractItem?  @relation("ContractItemReplacement")
   equipmentRequests EquipmentRequest[]
+  chargeItemLinks   ChargeItemContractItem[]
 
   @@index([equipmentKitId])
   @@index([parentItemId])
@@ -592,17 +595,90 @@ model ChargeItem {
   contractItemId String?        @map("contract_item_id") @db.Uuid
   productId      String?        @map("product_id") @db.Uuid
   description    String         @map("description") @db.VarChar(200)
+  quantity       Int            @default(1) @map("quantity")
   amount         Decimal        @map("amount") @db.Decimal(12, 2)
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(3)
   createdBy         String?          @map("created_by") @db.Uuid
   updatedBy         String?          @map("updated_by") @db.Uuid
 
-  charge Charge @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+  charge            Charge                   @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+  contractItemLinks ChargeItemContractItem[]
 
   @@index([chargeId])
   @@index([deletedAt])
   @@map("charge_items")
+}
+
+model ComodatoCharge {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  organizationId     String                 @map("organization_id") @db.Uuid
+  managerId          String?                @map("manager_id") @db.Uuid
+  equipmentRequestId String?                @map("equipment_request_id") @db.Uuid
+  dispatchDocumentId String?                @map("dispatch_document_id") @db.Uuid
+  productId          String                 @map("product_id") @db.Uuid
+  quantity           Int                    @map("quantity")
+  totalAmount        Decimal                @map("total_amount") @db.Decimal(12, 2)
+  installmentsCount  Int                    @map("installments_count")
+  channel            ChargeChannel          @default(ASAAS) @map("channel")
+  status             ChargeStatus           @default(EMITIDA) @map("status")
+  confirmedBy        ActivationConfirmedBy? @map("confirmed_by")
+  confirmationReason String?                @map("confirmation_reason") @db.VarChar(500)
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy          String?                @map("created_by") @db.Uuid
+  updatedBy          String?                @map("updated_by") @db.Uuid
+  deletedAt          DateTime?              @map("deleted_at") @db.Timestamptz(3)
+
+  product      Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  installments ComodatoInstallment[]
+
+  @@index([organizationId, status])
+  @@index([managerId])
+  @@index([dispatchDocumentId])
+  @@index([equipmentRequestId])
+  @@map("comodato_charges")
+}
+
+model ComodatoInstallment {
+  id                       String       @id @default(uuid()) @db.Uuid
+  comodatoChargeId         String       @map("comodato_charge_id") @db.Uuid
+  organizationId           String       @map("organization_id") @db.Uuid
+  managerId                String?      @map("manager_id") @db.Uuid
+  installmentNumber        Int          @map("installment_number")
+  totalInstallments        Int          @map("total_installments")
+  dueDate                  DateTime     @map("due_date") @db.Timestamptz(3)
+  amount                   Decimal      @map("amount") @db.Decimal(12, 2)
+  status                   ChargeStatus @default(EMITIDA) @map("status")
+  asaasChargeId            String?      @unique @map("asaas_charge_id") @db.VarChar(80)
+  boletoSentAt             DateTime?    @map("boleto_sent_at") @db.Timestamptz(3)
+  boletoReference          String?      @map("boleto_reference") @db.VarChar(120)
+  integratorReportedPaidAt DateTime?    @map("integrator_reported_paid_at") @db.Timestamptz(3)
+  paidAt                   DateTime?    @map("paid_at") @db.Timestamptz(3)
+  createdAt                DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  comodatoCharge ComodatoCharge @relation(fields: [comodatoChargeId], references: [id], onDelete: Restrict)
+
+  @@unique([comodatoChargeId, installmentNumber])
+  @@index([organizationId, status])
+  @@map("comodato_installments")
+}
+
+model ChargeItemContractItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  chargeItemId   String   @map("charge_item_id") @db.Uuid
+  contractItemId String   @map("contract_item_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  chargeItem   ChargeItem   @relation(fields: [chargeItemId], references: [id], onDelete: Cascade)
+  contractItem ContractItem @relation(fields: [contractItemId], references: [id], onDelete: Restrict)
+
+  @@unique([chargeItemId, contractItemId])
+  @@index([organizationId])
+  @@index([contractItemId])
+  @@map("charge_item_contract_items")
 }
 
 enum ClosingReportStatus {
@@ -1080,9 +1156,10 @@ enum EquipmentBatchStatus {
 }
 
 model EquipmentBatch {
-  id               String               @id @default(uuid()) @db.Uuid
-  code             String               @unique @map("code") @db.VarChar(100)
-  supplierId       String               @map("supplier_id") @db.Uuid
+  id                    String               @id @default(uuid()) @db.Uuid
+  code                  String               @unique @map("code") @db.VarChar(100)
+  supplierInvoiceNumber String?              @map("supplier_invoice_number") @db.VarChar(100)
+  supplierId            String               @map("supplier_id") @db.Uuid
   productId        String?              @map("product_id") @db.Uuid
   receivedAt       DateTime             @default(now()) @map("received_at") @db.Timestamptz(3)
   status           EquipmentBatchStatus @default(ABERTO) @map("status")
@@ -1098,6 +1175,7 @@ model EquipmentBatch {
   inventories      EquipmentInventory[]
 
   @@index([supplierId])
+  @@index([supplierInvoiceNumber])
   @@index([productId])
   @@index([status])
   @@map("equipment_batches")
@@ -1180,23 +1258,54 @@ model EquipmentRequestFulfillment {
 }
 
 model EquipmentMovement {
-  id          String           @id @default(uuid()) @db.Uuid
-  inventoryId String           @map("inventory_id") @db.Uuid
-  fromStatus  EquipmentStatus? @map("from_status")
-  toStatus    EquipmentStatus  @map("to_status")
-  fromOrgId   String?          @map("from_org_id") @db.Uuid
-  toOrgId     String?          @map("to_org_id") @db.Uuid
-  requestId   String?          @map("request_id") @db.Uuid
-  actorId     String?          @map("actor_id") @db.Uuid
-  reason      String?          @map("reason") @db.VarChar(240)
-  occurredAt  DateTime         @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  id                 String                     @id @default(uuid()) @db.Uuid
+  inventoryId        String                     @map("inventory_id") @db.Uuid
+  fromStatus         EquipmentStatus?           @map("from_status")
+  toStatus           EquipmentStatus            @map("to_status")
+  fromOrgId          String?                    @map("from_org_id") @db.Uuid
+  toOrgId            String?                    @map("to_org_id") @db.Uuid
+  requestId          String?                    @map("request_id") @db.Uuid
+  dispatchDocumentId String?                    @map("dispatch_document_id") @db.Uuid
+  actorId            String?                    @map("actor_id") @db.Uuid
+  reason             String?                    @map("reason") @db.VarChar(240)
+  occurredAt         DateTime                   @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
-  inventory   EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
-  request     EquipmentRequest?  @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  inventory        EquipmentInventory         @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  request          EquipmentRequest?          @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  dispatchDocument EquipmentDispatchDocument? @relation(fields: [dispatchDocumentId], references: [id], onDelete: SetNull)
 
   @@index([inventoryId, occurredAt])
   @@index([requestId])
+  @@index([dispatchDocumentId])
   @@map("equipment_movements")
+}
+
+enum EquipmentDispatchType {
+  COM_PEDIDO
+  AVULSO
+
+  @@map("equipment_dispatch_type")
+}
+
+model EquipmentDispatchDocument {
+  id             String                @id @default(uuid()) @db.Uuid
+  documentNumber String                @map("document_number") @db.VarChar(100)
+  issuerOrgId    String                @map("issuer_org_id") @db.Uuid
+  recipientOrgId String                @map("recipient_org_id") @db.Uuid
+  dispatchType   EquipmentDispatchType @map("dispatch_type")
+  issuedAt       DateTime              @default(now()) @map("issued_at") @db.Timestamptz(3)
+  notes          String?               @map("notes") @db.Text
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?               @map("created_by") @db.Uuid
+  updatedBy      String?               @map("updated_by") @db.Uuid
+
+  movements EquipmentMovement[]
+
+  @@index([documentNumber])
+  @@index([issuerOrgId])
+  @@index([recipientOrgId])
+  @@map("equipment_dispatch_documents")
 }
 
 

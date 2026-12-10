@@ -35,12 +35,23 @@ export function InTransitBatchCard({
       <div className="flex flex-col gap-2">
         {batchEquipments.map((equipment) => {
           const { activeRequestCode, originRequestCode } = resolveActiveRequestCodes(equipment.status, equipment.fulfillments);
+          const transportInvoice = equipment.movements?.[0]?.dispatchDocument?.documentNumber;
           return (
             <div key={equipment.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 rounded-lg border border-slate-800/60 bg-slate-950/40 hover:bg-slate-800/30 transition-colors gap-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono font-bold text-xs text-white bg-slate-800/80 border border-slate-700/60 px-2 py-0.5 rounded">{equipment.serialNumber}</span>
                 <span className="text-xs text-slate-300 font-medium">— {equipment.product.name}</span>
                 {activeRequestCode && <RequestCodeBadge code={activeRequestCode} originCode={originRequestCode} />}
+                {transportInvoice && (
+                  <span className="rounded bg-sky-500/15 border border-sky-500/30 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-300">
+                    NF Remessa: {transportInvoice}
+                  </span>
+                )}
+                <span className="rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                  {originRequestCode
+                    ? 'Boleto de comodato emitido ao Integrador'
+                    : 'Boleto será emitido ao despachar ao Integrador'}
+                </span>
               </div>
               <form action={formAction}>
                 <input type="hidden" name="serialNumbers" value={equipment.serialNumber} />

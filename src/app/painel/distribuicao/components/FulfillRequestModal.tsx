@@ -7,8 +7,10 @@ import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { FulfillZeroStockAlert } from './FulfillZeroStockAlert';
 import { FulfillPartialStockAlert } from './FulfillPartialStockAlert';
-import { FulfillStockSelection, getFulfillSubmitLabel } from './FulfillStockSelection';
+import { FulfillStockSelection } from './FulfillStockSelection';
+import { FulfillRequestFooter } from './FulfillRequestFooter';
 import { FulfillRequestSummary } from './FulfillRequestSummary';
+import { TransportInvoiceField } from '@/app/painel/components/TransportInvoiceField';
 
 type ModalProps = {
   readonly target: EquipmentRequestDto | null;
@@ -81,18 +83,19 @@ export function FulfillRequestModal({
           <input type="hidden" name="integratorOrgId" value={target.requesterOrg?.id ?? ''} />
           <input type="hidden" name="requestId" value={target.id} />
           <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
+          <TransportInvoiceField id={`fulfillTransportInvoice-${target.id}`} />
           <FulfillStockSelection
             equipment={matching}
             selectedSerials={selectedSerials}
             onToggleSerial={toggleSerial}
             maxSelectable={remaining}
           />
-          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
-            <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">Cancelar</button>
-            <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
-              {getFulfillSubmitLabel(isPending, selectedSerials.length, remaining)}
-            </button>
-          </div>
+          <FulfillRequestFooter
+            isPending={isPending}
+            selectedCount={selectedSerials.length}
+            remaining={remaining}
+            onClose={onClose}
+          />
         </form>
       )}
     </Modal>

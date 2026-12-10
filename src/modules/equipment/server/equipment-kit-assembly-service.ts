@@ -5,8 +5,8 @@ import {
   validateKitAssemblyContext,
   type KitAssemblyInput,
 } from './equipment-kit-assembly-validation';
-import { recordEquipmentMovements, recordRequestFulfillments } from './equipment-movement-ledger';
-import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
+import { recordEquipmentMovements } from './equipment-movement-ledger';
+import { finalizeKitDispatchPostHook } from './equipment-kit-post-hook';
 import { recordEquipmentAudit } from './equipment-audit';
 
 export async function assembleAndDispatchKit(
@@ -75,24 +75,12 @@ export async function assembleAndDispatchKit(
       })),
     );
 
-    if (pendingRequest) {
-      await recordRequestFulfillments(tx, pendingRequest.id, [parent.id], session.userId);
-      const outcome = calculateRequestFulfillment(
-        pendingRequest.remaining,
-        1,
-        `${parent.serialNumber} (+${components.length} câmeras)`,
-        pendingRequest.responseNotes ?? null,
-      );
-      await tx.equipmentRequest.update({
-        where: { id: pendingRequest.id },
-        data: {
-          status: outcome.nextStatus,
-          responseNotes: outcome.note,
-          resolvedAt: outcome.isPartial ? null : new Date(),
-          updatedBy: session.userId,
-        },
-      });
-    }
+    await finalizeKitDispatchPostHook(tx, session, {
+      parent,
+      componentCount: components.length,
+      integratorOrgId: input.integratorOrgId,
+      pendingRequest,
+    });
 
     await recordEquipmentAudit(tx, session, {
       action: 'ASSEMBLE_DISPATCH_KIT', entityType: 'EquipmentInventory', entityId: parent.id,

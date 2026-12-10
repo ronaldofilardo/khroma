@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { TenantTransaction } from '@/server/tenant-transaction';
+import {
+  applyComodatoInstallmentPayment,
+  applyComodatoInstallmentRefund,
+} from './asaas-comodato-webhook';
+
+function makeWebhookTx(status: string, siblingStatus: string) {
+  return {
+    comodatoInstallment: {
+      findUnique: vi.fn().mockResolvedValue({
+        id: 'inst-1',
+        comodatoChargeId: 'com-1',
+        organizationId: 'org-int',
+        status,
+        comodatoCharge: {
+          installments: [
+            { id: 'inst-1', status },
+            { id: 'inst-2', status: siblingStatus },
+          ],
+        },
+      }),
+      update: vi.fn().mockResolvedValue({}),
+    },
+    comodatoCharge: { update: vi.fn().mockResolvedValue({}) },
+    auditLog: { create: vi.fn().mockResolvedValue({}) },
+  };
+}
+
+describe('asaas-comodato-webhook', () => {
+  it('quita a última parcela e promove cabeçalho ComodatoCharge para PAGA', async () => {
+    const tx = makeWebhookTx('EMITIDA', 'PAGA');
+    const result = await applyComodatoInstallmentPayment(
+      tx as unknown as TenantTransaction,
+      'asaas_sim_1',
+    );
+
+    expect(result).toBe('PROCESSED');
+    expect(tx.comodatoInstallment.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: 'PAGA' }) }),
+    );
+    expect(tx.comodatoCharge.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: 'PAGA', confirmedBy: 'GATEWAY' }) }),
+    );
+  });
+
+  it('estorna parcela quitada e recalcula cabeçalho ComodatoCharge para ESTORNADA', async () => {
+    const tx = makeWebhookTx('PAGA', 'EMITIDA');
+    const result = await applyComodatoInstallmentRefund(
+      tx as unknown as TenantTransaction,
+      'asaas_sim_1',
+    );
+
+    expect(result).toBe('PROCESSED');
+    expect(tx.comodatoInstallment.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: 'ESTORNADA', paidAt: null } }),
+    );
+    expect(tx.comodatoCharge.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: 'ESTORNADA' } }),
+    );
+  });
+});

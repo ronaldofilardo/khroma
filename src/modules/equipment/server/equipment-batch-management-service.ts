@@ -7,6 +7,7 @@ import { recordEquipmentMovements } from './equipment-movement-ledger';
 type CreateBatchServiceInput = {
   readonly code: string;
   readonly supplierId: string;
+  readonly supplierInvoiceNumber?: string | null;
   readonly productEntries: readonly BatchProductEntry[];
   readonly notes?: string;
 };
@@ -69,6 +70,7 @@ export async function createEquipmentBatch(session: Session, input: CreateBatchS
       data: {
         code: input.code.trim(),
         supplierId: input.supplierId,
+        supplierInvoiceNumber: input.supplierInvoiceNumber?.trim() || null,
         productId: input.productEntries[0]?.productId || null,
         expectedQuantity: totalExpected,
         status: initialStatus,

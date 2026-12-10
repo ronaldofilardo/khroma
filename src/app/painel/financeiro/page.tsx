@@ -1,20 +1,16 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
 import { listBillingPanel } from '@/modules/billing/server/billing-panel';
+import { listIntegratorComodatoCharges } from '@/modules/billing/server/comodato-charge-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { toFinanceDto } from '@/app/painel/financeiro/finance-panel-serialization';
+import { toComodatoChargeDtos } from '@/app/painel/financeiro/comodato-serialization';
 import { AccessBanner } from '@/app/painel/financeiro/components/access-banner';
-import { ChargesSection } from '@/app/painel/financeiro/components/charges-section';
-import { ReportSection } from '@/app/painel/financeiro/components/report-section';
+import { FinanceiroTabs } from '@/app/painel/financeiro/components/financeiro-tabs';
 
 export const metadata = { title: 'Financeiro — KHROMA CRM' };
 
-/**
- * Painel financeiro do Integrador (Sprints E e F): cobrança dos consumidores
- * com a regra dos 3 ciclos (D-33), taxa R$ 2,00 em canal Asaas, fechamento
- * mensal para o SUPORTE (D-16) e liberação/bloqueio de acesso (D-21).
- */
 export default async function FinanceiroPage() {
   let session;
   try {
@@ -27,7 +23,12 @@ export default async function FinanceiroPage() {
     redirect('/painel');
   }
 
-  const panel = toFinanceDto(await listBillingPanel(session));
+  const [rawPanel, rawComodato] = await Promise.all([
+    listBillingPanel(session),
+    listIntegratorComodatoCharges(session),
+  ]);
+  const panel = toFinanceDto(rawPanel);
+  const comodatoCharges = toComodatoChargeDtos(rawComodato);
   const canManage = session.role === 'INTEGRADOR';
 
   return (
@@ -37,20 +38,20 @@ export default async function FinanceiroPage() {
           Financeiro
         </Heading>
         <Text tone="secondary" className="mt-1">
-          Cobranças dos seus clientes (3 ciclos com pró-rata), taxa operacional de R$
-          2,00 em canal Asaas e fechamento mensal das licenças ligadas para pagamento ao SUPORTE.
+          Acompanhe boletos de comodato, fechamento mensal e solicitações de ativação devidos à
+          Khroma, separados das cobranças aos seus clientes finais.
         </Text>
       </div>
 
       <AccessBanner blocks={panel.blocks} />
 
-      <ChargesSection
+      <FinanceiroTabs
         charges={panel.charges}
         accounts={panel.accounts}
+        reports={panel.reports}
+        comodatoCharges={comodatoCharges}
         canManage={canManage}
       />
-
-      <ReportSection reports={panel.reports} canManage={canManage} />
     </div>
   );
 }

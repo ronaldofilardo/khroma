@@ -6,6 +6,7 @@ export const initialStockActionState: StockActionState = { ok: false, message: '
 export type BatchItemDto = {
   readonly id: string;
   readonly code: string;
+  readonly supplierInvoiceNumber?: string | null;
   readonly status: EquipmentBatchStatus;
   readonly expectedQuantity: number;
   readonly receivedAt: Date;
@@ -29,7 +30,11 @@ export type StockInventoryItemDto = {
   readonly parentInventoryId?: string | null;
   readonly comodatoMonthsTotal: number;
   readonly comodatoMonthsElapsed: number;
-  readonly batch?: { readonly id: string; readonly code: string } | null;
+  readonly batch?: {
+    readonly id: string;
+    readonly code: string;
+    readonly supplierInvoiceNumber?: string | null;
+  } | null;
   readonly product: {
     readonly id: string;
     readonly code: string;

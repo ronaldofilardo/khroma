@@ -7,6 +7,7 @@ export type SearchableRequestRecord = {
   readonly requesterOrg?: { readonly name: string } | null;
   readonly targetOrg?: { readonly name: string } | null;
   readonly consumerAccount?: { readonly name: string } | null;
+  readonly contractItem?: { readonly equipmentKit?: { readonly name?: string | null } | null } | null;
 };
 
 export type SearchableInventoryRecord = {
@@ -31,7 +32,7 @@ export function matchesEquipmentRequestSearch(record: SearchableRequestRecord, q
   return matchesAny([
     record.requestCode, record.originRequest?.requestCode, ...escalatedCodes,
     record.product.code, record.product.name, record.requesterOrg?.name,
-    record.targetOrg?.name, record.consumerAccount?.name, record.notes,
+    record.targetOrg?.name, record.consumerAccount?.name, record.contractItem?.equipmentKit?.name, record.notes,
   ], query);
 }
 

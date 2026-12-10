@@ -5,7 +5,7 @@ import { authenticateRequest } from '@/server/authenticate';
 import type { StockActionState } from '@/app/painel/estoque/types';
 import { createEquipmentBatch } from './equipment-batch-management-service';
 import { dispatchCentralStockToDistributor } from './equipment-batch-dispatch-service';
-import type { BatchProductEntry } from '../domain/batch-rules';
+import { parseCreateBatchFormData } from '../batch-schemas';
 
 
 function parseSerialList(rawEntry: FormDataEntryValue | null): string[] {
@@ -19,13 +19,15 @@ export async function createBatchAction(
 ): Promise<StockActionState> {
   try {
     const session = await authenticateRequest();
-    const code = String(formData.get('code') ?? '');
-    const supplierId = String(formData.get('supplierId') ?? '');
-    const notes = String(formData.get('notes') ?? '');
-    const rawEntries = String(formData.get('productEntriesJson') ?? '[]');
-    const productEntries = JSON.parse(rawEntries) as BatchProductEntry[];
+    const { code, supplierId, supplierInvoiceNumber, notes, productEntries } = parseCreateBatchFormData(formData);
 
-    const batch = await createEquipmentBatch(session, { code, supplierId, productEntries, notes });
+    const batch = await createEquipmentBatch(session, {
+      code,
+      supplierId,
+      supplierInvoiceNumber,
+      productEntries,
+      notes,
+    });
     revalidatePath('/painel/estoque');
     revalidatePath('/painel/estoque/scanner');
     const filledCount = productEntries.reduce(
@@ -52,11 +54,16 @@ export async function dispatchCentralToDistributorAction(
     const session = await authenticateRequest();
     const distributorOrgId = String(formData.get('distributorOrgId') ?? '');
     const serialNumbers = parseSerialList(formData.get('serialNumbers'));
+    const transportInvoiceNumber = String(formData.get('transportInvoiceNumber') ?? '').trim() || null;
 
     if (!distributorOrgId) return { ok: false, message: 'Selecione um gestor distribuidor para despacho.' };
     if (serialNumbers.length === 0) return { ok: false, message: 'Nenhum equipamento selecionado.' };
 
-    const result = await dispatchCentralStockToDistributor(session, { serialNumbers, distributorOrgId });
+    const result = await dispatchCentralStockToDistributor(session, {
+      serialNumbers,
+      distributorOrgId,
+      transportInvoiceNumber,
+    });
     revalidatePath('/painel/estoque');
     revalidatePath('/painel/distribuicao');
     return { ok: true, message: `${result.count} totem(s) despachado(s) em trânsito para o distribuidor.` };

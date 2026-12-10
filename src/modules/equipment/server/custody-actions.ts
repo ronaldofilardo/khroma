@@ -24,9 +24,15 @@ export async function dispatchToIntegratorAction(
     const integratorOrgId = formData.get('integratorOrgId') as string;
     const serialNumbers = parseSerials(formData.get('serialNumbers'));
     const requestId = (formData.get('requestId') as string)?.trim() || undefined;
+    const transportInvoiceNumber = (formData.get('transportInvoiceNumber') as string)?.trim() || null;
     if (!integratorOrgId) return { ok: false, message: 'Selecione um integrador da sua equipe regional.' };
     if (serialNumbers.length === 0) return { ok: false, message: 'Nenhum equipamento selecionado.' };
-    await dispatchHardwareFromGestor(session, { serialNumbers, integratorOrgId, requestId });
+    await dispatchHardwareFromGestor(session, {
+      serialNumbers,
+      integratorOrgId,
+      requestId,
+      transportInvoiceNumber,
+    });
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
     return { ok: true, message: `${serialNumbers.length} totem(s) despachado(s) em trânsito.` };

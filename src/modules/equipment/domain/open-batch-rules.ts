@@ -1,3 +1,5 @@
+import { validateBatchCodeFormat, validateSupplierInvoiceNumber } from './supplier-invoice-rules';
+
 export type OpenBatchProductEntry = {
   readonly productId: string;
   readonly quantity: number;
@@ -6,6 +8,7 @@ export type OpenBatchProductEntry = {
 type CreateOpenBatchValidationInput = {
   readonly code: string;
   readonly supplierId: string;
+  readonly supplierInvoiceNumber?: string | null;
   readonly productEntries: readonly OpenBatchProductEntry[];
 };
 
@@ -13,9 +16,10 @@ export function validateOpenBatchCreation(input: CreateOpenBatchValidationInput)
   readonly valid: boolean;
   readonly error?: string;
 } {
-  if (!input.code || input.code.trim().length < 3) {
-    return { valid: false, error: 'Código do lote deve ter ao menos 3 caracteres.' };
-  }
+  const codeCheck = validateBatchCodeFormat(input.code ?? '');
+  if (!codeCheck.valid) return codeCheck;
+  const invoiceCheck = validateSupplierInvoiceNumber(input.supplierInvoiceNumber);
+  if (!invoiceCheck.valid) return invoiceCheck;
   if (!input.supplierId) {
     return { valid: false, error: 'Fornecedor / SPE deve ser selecionado.' };
   }

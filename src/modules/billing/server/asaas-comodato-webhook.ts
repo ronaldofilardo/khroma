@@ -1,0 +1,78 @@
+import type { TenantTransaction } from '@/server/tenant-transaction';
+import { recordAudit } from '@/server/audit';
+import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
+
+type WebhookStatus = 'PROCESSED' | 'IGNORED' | 'NOT_FOUND';
+
+export async function applyComodatoInstallmentPayment(
+  tx: TenantTransaction,
+  asaasChargeId: string,
+): Promise<WebhookStatus> {
+  if (typeof tx.comodatoInstallment?.findUnique !== 'function') return 'NOT_FOUND';
+  const installment = await tx.comodatoInstallment.findUnique({
+    where: { asaasChargeId },
+    include: { comodatoCharge: { include: { installments: { select: { id: true, status: true } } } } },
+  });
+  if (!installment) return 'NOT_FOUND';
+  if (installment.status === 'PAGA' || installment.status === 'CANCELADA') return 'IGNORED';
+
+  const now = new Date();
+  await tx.comodatoInstallment.update({
+    where: { id: installment.id, organizationId: installment.organizationId },
+    data: { status: 'PAGA', paidAt: now },
+  });
+
+  const nextStatuses = installment.comodatoCharge.installments.map((entry) =>
+    entry.id === installment.id ? 'PAGA' : entry.status,
+  );
+  const headerStatus = resolveComodatoHeaderStatus(nextStatuses);
+  await tx.comodatoCharge.update({
+    where: { id: installment.comodatoChargeId, organizationId: installment.organizationId },
+    data: { status: headerStatus, ...(headerStatus === 'PAGA' ? { confirmedBy: 'GATEWAY' } : {}) },
+  });
+
+  await recordAudit(tx, null, installment.organizationId, {
+    action: 'QUIT_COMODATO_INSTALLMENT',
+    entityType: 'ComodatoInstallment',
+    entityId: installment.id,
+    before: { status: installment.status },
+    after: { status: 'PAGA', headerStatus, paidAt: now },
+  });
+  return 'PROCESSED';
+}
+
+export async function applyComodatoInstallmentRefund(
+  tx: TenantTransaction,
+  asaasChargeId: string,
+): Promise<WebhookStatus> {
+  if (typeof tx.comodatoInstallment?.findUnique !== 'function') return 'NOT_FOUND';
+  const installment = await tx.comodatoInstallment.findUnique({
+    where: { asaasChargeId },
+    include: { comodatoCharge: { include: { installments: { select: { id: true, status: true } } } } },
+  });
+  if (!installment) return 'NOT_FOUND';
+  if (installment.status !== 'PAGA') return 'IGNORED';
+
+  await tx.comodatoInstallment.update({
+    where: { id: installment.id, organizationId: installment.organizationId },
+    data: { status: 'ESTORNADA', paidAt: null },
+  });
+
+  const nextStatuses = installment.comodatoCharge.installments.map((entry) =>
+    entry.id === installment.id ? 'ESTORNADA' : entry.status,
+  );
+  const headerStatus = resolveComodatoHeaderStatus(nextStatuses);
+  await tx.comodatoCharge.update({
+    where: { id: installment.comodatoChargeId, organizationId: installment.organizationId },
+    data: { status: headerStatus },
+  });
+
+  await recordAudit(tx, null, installment.organizationId, {
+    action: 'REFUND_COMODATO_INSTALLMENT',
+    entityType: 'ComodatoInstallment',
+    entityId: installment.id,
+    before: { status: 'PAGA' },
+    after: { status: 'ESTORNADA', headerStatus },
+  });
+  return 'PROCESSED';
+}

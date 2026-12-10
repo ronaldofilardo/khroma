@@ -9,6 +9,7 @@ import {
 type CreateOpenBatchServiceInput = {
   readonly code: string;
   readonly supplierId: string;
+  readonly supplierInvoiceNumber?: string | null;
   readonly productEntries: readonly OpenBatchProductEntry[];
   readonly notes?: string;
 };
@@ -35,6 +36,7 @@ export async function createOpenEquipmentBatch(
       data: {
         code: input.code.trim(),
         supplierId: input.supplierId,
+        supplierInvoiceNumber: input.supplierInvoiceNumber?.trim() || null,
         productId: input.productEntries[0]?.productId || null,
         expectedQuantity: totalExpected,
         status: 'ABERTO',

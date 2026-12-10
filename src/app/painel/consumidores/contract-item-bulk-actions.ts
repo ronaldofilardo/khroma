@@ -21,8 +21,12 @@ export async function enableAllAccountAssetsAction(
       result.skippedCount > 0
         ? ` (${result.skippedCount} pendente(s) ignorada(s))`
         : '';
+    const chargeNotice =
+      result.activationChargeId !== null
+        ? '1º boleto gerado/atualizado — ativação após confirmação do pagamento.'
+        : 'Gere o 1º boleto após vincular um serviço elegível.';
     return successFormState(
-      `${result.enabledCount} licença(s) ativada(s) com sucesso${skippedNotice}. Gere o 1º boleto no card da conta.`,
+      `${result.enabledCount} licença(s) solicitada(s)${skippedNotice}. ${chargeNotice}`,
     );
   } catch (error) {
     return failureFormState(error, formData);

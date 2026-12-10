@@ -9,46 +9,29 @@ export type ChargeGroup = {
   readonly monthlyTotal: number;
 };
 
-/** Divide os itens faturaveis da conta em grupos (equipamentos vs serviços). */
+/**
+ * Seleciona apenas os serviços para cobrança de ativação (D10):
+ * hardware é cobrado exclusivamente via ComodatoCharge.
+ */
 export function partitionBySplit(
   account: FaturableAccount,
-  split: boolean,
 ): readonly ChargeGroup[] {
-  if (!split) {
-    return [{ split: 'UNICO', items: account.items, prices: account.prices, monthlyTotal: account.monthlyTotal }];
-  }
-
-  const equipmentItems: FaturableAccount['items'][number][] = [];
-  const equipmentPrices: number[] = [];
   const serviceItems: FaturableAccount['items'][number][] = [];
   const servicePrices: number[] = [];
+
   account.items.forEach((asset, index) => {
-    const price = account.prices[index] ?? 0;
-    if (asset.product.isHardware === true) {
-      equipmentItems.push(asset);
-      equipmentPrices.push(price);
-    } else {
-      serviceItems.push(asset);
-      servicePrices.push(price);
-    }
+    if (asset.product.isHardware === true) return;
+    serviceItems.push(asset);
+    servicePrices.push(account.prices[index] ?? 0);
   });
 
-  const groups: ChargeGroup[] = [];
-  if (equipmentItems.length > 0) {
-    groups.push({
-      split: 'EQUIPAMENTO',
-      items: equipmentItems,
-      prices: equipmentPrices,
-      monthlyTotal: sumAmounts(equipmentPrices),
-    });
-  }
-  if (serviceItems.length > 0) {
-    groups.push({
+  if (serviceItems.length === 0) return [];
+  return [
+    {
       split: 'SERVICO',
       items: serviceItems,
       prices: servicePrices,
       monthlyTotal: sumAmounts(servicePrices),
-    });
-  }
-  return groups;
+    },
+  ];
 }

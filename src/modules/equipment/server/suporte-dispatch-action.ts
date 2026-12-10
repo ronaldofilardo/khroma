@@ -3,11 +3,17 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import type { RequestActionState } from '@/app/painel/equipamentos/types';
+import {
+  parseBatchDispatchFormData,
+  parseSingleDispatchFormData,
+} from '../equipment-dispatch-schemas';
 import { fulfillSuporteEquipmentRequest } from './equipment-suporte-dispatch-service';
+import { fulfillSuporteRequestsBatch } from './equipment-suporte-batch-dispatch-service';
 
-function parseSerialList(raw: FormDataEntryValue | null): string[] {
-  if (typeof raw !== 'string') return [];
-  return raw.split(',').map((serial) => serial.trim()).filter(Boolean);
+function revalidateDispatchPaths() {
+  revalidatePath('/painel/estoque');
+  revalidatePath('/painel/distribuicao');
+  revalidatePath('/painel/equipamentos');
 }
 
 export async function fulfillSuporteRequestAction(
@@ -16,21 +22,42 @@ export async function fulfillSuporteRequestAction(
 ): Promise<RequestActionState> {
   try {
     const session = await authenticateRequest();
-    const requestId = String(formData.get('requestId') ?? '').trim();
-    const serialNumbers = parseSerialList(formData.get('serialNumbers'));
-
-    if (!requestId) return { ok: false, message: 'Solicitação inválida.' };
-    if (serialNumbers.length === 0) return { ok: false, message: 'Selecione ao menos um número de série.' };
-
-    const result = await fulfillSuporteEquipmentRequest(session, { requestId, serialNumbers });
-    revalidatePath('/painel/estoque');
-    revalidatePath('/painel/distribuicao');
-    revalidatePath('/painel/equipamentos');
+    const input = parseSingleDispatchFormData(formData);
+    const result = await fulfillSuporteEquipmentRequest(session, input);
+    revalidateDispatchPaths();
 
     const destLabel = result.toStatus === 'EM_TRANSITO_GESTOR' ? 'Gestor Distribuidor' : 'Integrador';
     const partialSuffix = result.isPartial ? ` Saldo restante: ${result.remainingQuantity} un.` : '';
     return { ok: true, message: `${result.count} equipamento(s) despachado(s) para ${destLabel}.${partialSuffix}` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : 'Erro ao atender solicitação no Suporte.' };
+  }
+}
+
+export async function fulfillSuporteRequestsBatchAction(
+  _prevState: RequestActionState,
+  formData: FormData,
+): Promise<RequestActionState> {
+  try {
+    const session = await authenticateRequest();
+    const { entries, transportInvoiceNumber } = parseBatchDispatchFormData(formData);
+    const outcome = await fulfillSuporteRequestsBatch(session, entries, transportInvoiceNumber);
+    revalidateDispatchPaths();
+
+    const totalUnits = outcome.succeeded.reduce((sum, entry) => sum + entry.count, 0);
+    if (outcome.succeeded.length === 0) {
+      const reasons = outcome.failed.map((entry) => entry.reason).join(' | ');
+      return { ok: false, message: `Nenhum pedido foi despachado: ${reasons}` };
+    }
+    const failSuffix =
+      outcome.failed.length > 0
+        ? ` Falhas (${outcome.failed.length}): ${outcome.failed.map((entry) => entry.reason).join(' | ')}`
+        : '';
+    return {
+      ok: true,
+      message: `Lote processado: ${outcome.succeeded.length} pedido(s) / ${totalUnits} equipamento(s) despachado(s).${failSuffix}`,
+    };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao despachar lote no Suporte.' };
   }
 }

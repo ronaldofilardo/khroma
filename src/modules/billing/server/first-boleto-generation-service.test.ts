@@ -50,7 +50,7 @@ beforeEach(() => {
 });
 
 describe('generateFirstBoleto', () => {
-  it('gera dois boletos quando a conta prefere separar equipamentos × serviços', async () => {
+  it('gera somente boleto de SERVICO excluindo hardware (cobrado em comodato)', async () => {
     mockFaturableAccount();
 
     const result = await generateFirstBoleto(buildSession(), {
@@ -58,17 +58,14 @@ describe('generateFirstBoleto', () => {
       split: true,
     });
 
-    expect(result.charges).toHaveLength(2);
-    expect(harness.tx.charge.create).toHaveBeenCalledTimes(2);
+    expect(result.charges).toHaveLength(1);
+    expect(harness.tx.charge.create).toHaveBeenCalledTimes(1);
     expect(harness.tx.charge.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ split: 'EQUIPAMENTO' }) }),
-    );
-    expect(harness.tx.charge.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ split: 'SERVICO' }) }),
+      expect.objectContaining({ data: expect.objectContaining({ split: 'SERVICO', totalAmount: 100 }) }),
     );
   });
 
-  it('gera um único boleto quando a conta não separa', async () => {
+  it('recusa gerar boleto quando a conta só possui hardware ligado sem serviços', async () => {
     harness.tx.consumerAccount.findFirst
       .mockResolvedValueOnce({ id: ACCOUNT_ID, activationSplit: false })
       .mockResolvedValueOnce({
@@ -77,20 +74,10 @@ describe('generateFirstBoleto', () => {
         items: [itemRecord('hw-1', true)],
       });
     harness.tx.charge.count.mockResolvedValue(0);
-    harness.tx.charge.create.mockResolvedValue({ id: 'charge-1', totalAmount: 100 });
-    harness.tx.organization.findUnique.mockResolvedValue(null);
-    harness.tx.auditLog.create.mockResolvedValue({});
 
-    const result = await generateFirstBoleto(buildSession(), {
-      consumerAccountId: ACCOUNT_ID,
-      split: false,
-    });
-
-    expect(result.charges).toHaveLength(1);
-    expect(harness.tx.charge.create).toHaveBeenCalledTimes(1);
-    expect(harness.tx.charge.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ split: 'UNICO' }) }),
-    );
+    await expect(
+      generateFirstBoleto(buildSession(), { consumerAccountId: ACCOUNT_ID, split: false }),
+    ).rejects.toThrow('Nenhum ativo ligado');
   });
 
   it('bloqueia quando a conta já possui cobrança em curso', async () => {

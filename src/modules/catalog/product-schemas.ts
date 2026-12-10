@@ -5,6 +5,7 @@ import {
   participationActorSchema,
   vigencyDateSchema,
 } from '@/modules/catalog/catalog-field-schemas';
+import { equipmentPriceField } from '@/modules/catalog/product-commercial-schema';
 
 /** Entradas de produto/serviço do catálogo (Sprint B, §6.1). */
 
@@ -23,6 +24,7 @@ export const createProductInputSchema = z.object({
   isHardware: z.boolean().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().optional(),
+  equipmentPrice: equipmentPriceField,
 });
 
 export const updateProductInputSchema = z.object({
@@ -32,6 +34,7 @@ export const updateProductInputSchema = z.object({
   isHardware: z.boolean().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().nullable().optional(),
+  equipmentPrice: equipmentPriceField,
   active: z.boolean().optional(),
 });
 
@@ -42,6 +45,7 @@ export const updateFullProductInputSchema = z.object({
   isHardware: z.boolean().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().nullable().optional(),
+  equipmentPrice: equipmentPriceField,
   active: z.boolean().optional(),
   priceAmount: moneySchema.optional(),
   companyId: z.string().uuid('ID de empresa inválido.').nullable().optional(),
@@ -73,6 +77,7 @@ export const createFullProductInputSchema = z.object({
   isHardware: z.boolean().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().optional(),
+  equipmentPrice: equipmentPriceField,
   baseServiceId: z.string().uuid('ID de serviço inválido.').nullable().optional(),
   associatedServiceIds: z.array(z.string().uuid()).optional(),
   priceAmount: moneySchema.optional(),

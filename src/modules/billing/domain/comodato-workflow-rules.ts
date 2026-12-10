@@ -1,0 +1,14 @@
+export function resolveComodatoHeaderStatus(
+  installmentStatuses: ReadonlyArray<string>,
+): 'EMITIDA' | 'PAGA' | 'ESTORNADA' | 'CANCELADA' {
+  if (installmentStatuses.length === 0) return 'EMITIDA';
+  if (installmentStatuses.every((status) => status === 'PAGA')) return 'PAGA';
+  if (installmentStatuses.every((status) => status === 'CANCELADA')) return 'CANCELADA';
+  if (
+    installmentStatuses.some((status) => status === 'ESTORNADA') &&
+    !installmentStatuses.some((status) => status === 'PAGA')
+  ) {
+    return 'ESTORNADA';
+  }
+  return 'EMITIDA';
+}

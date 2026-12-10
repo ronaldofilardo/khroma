@@ -1,5 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
 
 /**
  * Revoga o direito de uso dos itens faturados quando a cobrança é estornada,
@@ -9,22 +10,7 @@ export async function revokeServicesForRefundedCharge(
   tx: TenantTransaction,
   charge: { readonly id: string; readonly organizationId: string },
 ): Promise<{ readonly revokedCount: number; readonly revokedIds: readonly string[] }> {
-  const billedLines = await tx.chargeItem.findMany({
-    where: {
-      chargeId: charge.id,
-      type: 'SERVICO',
-      contractItemId: { not: null },
-      deletedAt: null,
-    },
-    select: { contractItemId: true },
-  });
-  const billedIds = [
-    ...new Set(
-      (Array.isArray(billedLines) ? billedLines : [])
-        .map((line) => line.contractItemId)
-        .filter((id): id is string => Boolean(id)),
-    ),
-  ];
+  const billedIds = await resolveBilledContractItemIds(tx, charge.id);
   if (billedIds.length === 0) return { revokedCount: 0, revokedIds: [] };
 
   const foundRecords = await tx.contractItem.findMany({

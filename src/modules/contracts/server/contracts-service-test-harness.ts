@@ -24,6 +24,7 @@ type FakeTx = {
   equipmentInventory: ModelMock;
   equipmentRequest: ModelMock;
   charge: ModelMock;
+  chargeItem: ModelMock;
   organization: ModelMock;
 };
 
@@ -51,6 +52,7 @@ const hoistedHarness = vi.hoisted(() => {
     equipmentInventory: createModel(),
     equipmentRequest: createModel(),
     charge: createModel(),
+    chargeItem: createModel(),
     organization: createModel(),
   });
   return { createTx, tx: createTx() as FakeTx, permissions: [] as string[] };

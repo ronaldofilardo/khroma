@@ -2,7 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
-import { recordEquipmentMovements, recordRequestFulfillments } from './equipment-movement-ledger';
+import { recordSuporteDispatchLedger } from './equipment-dispatch-post-hook';
 import {
   loadSuportePendingRequest,
   reopenEscalatedOriginRequest,
@@ -18,7 +18,11 @@ function normalizeUniqueSerials(serialNumbers: readonly string[]): string[] {
 
 export async function fulfillSuporteEquipmentRequest(
   session: Session,
-  input: { readonly requestId: string; readonly serialNumbers: readonly string[] },
+  input: {
+    readonly requestId: string;
+    readonly serialNumbers: readonly string[];
+    readonly transportInvoiceNumber?: string | null;
+  },
 ) {
   assertAuthorized(session, 'equipment:dispatch');
   assertAuthorized(session, 'equipment:stock-read');
@@ -61,20 +65,19 @@ export async function fulfillSuporteEquipmentRequest(
       throw new Error('Conflito de concorrência: parte dos seriais já foi movimentada.');
     }
 
-    await recordRequestFulfillments(tx, request.id, matchedIds, session.userId);
-    await recordEquipmentMovements(
-      tx,
-      matchedIds.map((inventoryId) => ({
-        inventoryId,
-        fromStatus: 'EM_ESTOQUE',
-        toStatus,
-        fromOrgId: session.organizationId,
-        toOrgId: request.requesterOrgId,
-        requestId: request.id,
-        actorId: session.userId,
-        reason: toDistributor ? 'Despacho do Suporte Central para Gestor' : 'Despacho direto Suporte Central para Integrador',
-      })),
-    );
+    await recordSuporteDispatchLedger(tx, {
+      requestId: request.id,
+      originRequestId: request.originRequestId,
+      productId: request.productId,
+      quantity: request.quantity,
+      matchedIds,
+      issuerOrgId: session.organizationId,
+      recipientOrgId: request.requesterOrgId,
+      toStatus,
+      actorId: session.userId,
+      toDistributor,
+      transportInvoiceNumber: input.transportInvoiceNumber,
+    });
 
     const outcome = calculateRequestFulfillment(remaining, matchedIds.length, uniqueSerials.join(', '), request.responseNotes);
     await tx.equipmentRequest.update({

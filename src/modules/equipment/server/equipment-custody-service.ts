@@ -6,6 +6,8 @@ import {
   finalizeGestorRequestFulfillment,
   validateAndLoadGestorDispatch,
 } from './equipment-gestor-request-fulfill';
+import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
+import { emitGestorComodatoIfApplicable } from './equipment-comodato-dispatch';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { recordEquipmentAudit } from './equipment-audit';
 
@@ -15,6 +17,7 @@ export async function dispatchHardwareFromGestor(
     readonly serialNumbers: readonly string[];
     readonly integratorOrgId: string;
     readonly requestId?: string;
+    readonly transportInvoiceNumber?: string | null;
   },
 ) {
   assertAuthorized(session, 'equipment:dispatch');
@@ -27,7 +30,7 @@ export async function dispatchHardwareFromGestor(
     if (!integrator) throw new Error('Integrador de destino não encontrado.');
     assertCanDispatchToIntegrator(integrator, session.organizationId);
 
-    const { matchedIds, uniqueSerials, pendingRequest } = await validateAndLoadGestorDispatch(tx, session, input);
+    const { matchedIds, matchedProductId, uniqueSerials, pendingRequest } = await validateAndLoadGestorDispatch(tx, session, input);
 
     const updateResult = await tx.equipmentInventory.updateMany({
       where: {
@@ -41,6 +44,14 @@ export async function dispatchHardwareFromGestor(
       throw new Error('Conflito de concorrência: parte dos seriais já foi movimentada.');
     }
 
+    const dispatchDocumentId = await resolveOrCreateDispatchDocumentId(tx, {
+      documentNumber: input.transportInvoiceNumber,
+      issuerOrgId: session.organizationId,
+      recipientOrgId: input.integratorOrgId,
+      dispatchType: pendingRequest ? 'COM_PEDIDO' : 'AVULSO',
+      actorId: session.userId,
+    });
+
     await recordEquipmentMovements(
       tx,
       matchedIds.map((inventoryId) => ({
@@ -50,6 +61,7 @@ export async function dispatchHardwareFromGestor(
         fromOrgId: session.organizationId,
         toOrgId: input.integratorOrgId,
         requestId: pendingRequest?.id ?? null,
+        dispatchDocumentId,
         actorId: session.userId,
         reason: 'Despacho do Gestor Distribuidor para Integrador',
       })),
@@ -58,6 +70,15 @@ export async function dispatchHardwareFromGestor(
     if (pendingRequest) {
       await finalizeGestorRequestFulfillment(tx, session, pendingRequest, matchedIds, uniqueSerials);
     }
+    await emitGestorComodatoIfApplicable(tx, {
+      integratorOrgId: input.integratorOrgId,
+      managerOrgId: session.organizationId,
+      equipmentRequestId: pendingRequest?.id ?? null,
+      dispatchDocumentId,
+      productId: pendingRequest?.productId ?? matchedProductId,
+      quantity: pendingRequest ? pendingRequest.quantity : matchedIds.length,
+      actorId: session.userId,
+    });
     await recordEquipmentAudit(tx, session, {
       action: 'DISPATCH_GESTOR_EQUIPMENT',
       entityType: 'EquipmentInventory',

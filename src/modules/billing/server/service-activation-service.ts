@@ -1,6 +1,7 @@
 import type { ActivationConfirmedBy } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
 
 /**
  * Libera os itens da conta que estavam AGUARDANDO_PAGAMENTO quando uma
@@ -19,22 +20,7 @@ export async function activateServicesForCharge(
   confirmationReason?: string | null,
   actorUserId?: string | null,
 ): Promise<{ activatedCount: number; activatedIds: string[] }> {
-  const billedLines = await tx.chargeItem.findMany({
-    where: {
-      chargeId: charge.id,
-      type: 'SERVICO',
-      contractItemId: { not: null },
-      deletedAt: null,
-    },
-    select: { contractItemId: true },
-  });
-  const billedIds = [
-    ...new Set(
-      (Array.isArray(billedLines) ? billedLines : [])
-        .map((line) => line.contractItemId)
-        .filter((id): id is string => Boolean(id)),
-    ),
-  ];
+  const billedIds = await resolveBilledContractItemIds(tx, charge.id);
   if (billedIds.length === 0) {
     return { activatedCount: 0, activatedIds: [] };
   }

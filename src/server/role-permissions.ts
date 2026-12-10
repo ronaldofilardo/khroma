@@ -19,6 +19,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'config:read', 'config:product:manage', 'config:company:manage', 'config:link:manage',
     'config:participation:manage', 'config:license-price:manage', 'config:policy:manage',
     'conta:read', 'billing:read', 'billing:activation:confirm', 'billing:activation:send-boleto',
+    'comodato:emit', 'comodato:send-boleto', 'comodato:confirm',
     'distribution:read', 'distribution:manage', 'route:manage',
     'compliance:read', 'compliance:manage', 'outbox:read', 'equipment:stock-entry',
     'equipment:stock-read', 'equipment:request', 'equipment:request:manage',
@@ -35,7 +36,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'lead:read', 'lead:delegate', 'lead:convert', 'compliance:read',
     'config:read', 'distribution:read', 'conta:read', 'billing:read',
     'equipment:request', 'equipment:request:manage', 'equipment:dispatch',
-    'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
+    'equipment:receive', 'equipment:return', 'equipment:signal:simulate', 'comodato:emit',
   ],
   COORDENADOR: [
     'organization:read', 'user:read', 'session:read-own', 'session:revoke',

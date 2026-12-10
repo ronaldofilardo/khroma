@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { BatchItemDto, OptionDto } from '../types';
-import { BatchStatusBadge } from './BatchStatusBadge';
+import { BatchListRow } from './BatchListRow';
 import { BatchSerialDesktopInputModal } from './BatchSerialDesktopInputModal';
 
 export function BatchesListCard({
@@ -45,7 +45,8 @@ export function BatchesListCard({
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
               <tr>
-                <th className="py-2 font-medium">Lote / NF</th>
+                <th className="py-2 font-medium">Lote</th>
+                <th className="py-2 font-medium">NF Fornecedor</th>
                 <th className="py-2 font-medium">Status & Progresso</th>
                 <th className="py-2 font-medium">Fornecedor</th>
                 <th className="py-2 font-medium">Estoque Central</th>
@@ -55,38 +56,9 @@ export function BatchesListCard({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {batches.map((batch) => {
-                const total = batch.inventories.length;
-                const central = batch.inventories.filter((entry) => entry.status === 'EM_ESTOQUE').length;
-                const distributed = total - central;
-                const isCompleted = batch.status === 'CONCLUIDO' || total >= batch.expectedQuantity;
-
-                return (
-                  <tr key={batch.id} className="hover:bg-[var(--color-surface-subtle)]">
-                    <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">{batch.code}</td>
-                    <td className="py-3">
-                      <BatchStatusBadge status={batch.status} currentCount={total} expectedQuantity={batch.expectedQuantity} />
-                    </td>
-                    <td className="py-3 text-[var(--color-text-primary)]">{batch.supplier.name}</td>
-                    <td className="py-3"><span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800 font-bold">{central}</span></td>
-                    <td className="py-3"><span className="rounded bg-blue-100 px-2 py-0.5 text-blue-800 font-bold">{distributed}</span></td>
-                    <td className="py-3 text-[var(--color-text-secondary)]">{new Date(batch.receivedAt).toLocaleDateString('pt-BR')}</td>
-                    <td className="py-3 text-right">
-                      {!isCompleted ? (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedBatch(batch)}
-                          className="rounded border border-indigo-500/40 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors"
-                        >
-                          + Inserir Seriais
-                        </button>
-                      ) : (
-                        <span className="text-[11px] text-[var(--color-text-muted)] italic">Finalizado</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
+              {batches.map((batch) => (
+                <BatchListRow key={batch.id} batch={batch} onSelect={setSelectedBatch} />
+              ))}
             </tbody>
           </table>
         </div>

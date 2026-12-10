@@ -44,6 +44,10 @@ export function mapRawProduct(product: RawCatalog['products'][number], now: Date
     isHardware: product.isHardware ?? false,
     hasComodato: product.hasComodato ?? false,
     comodatoMonths: product.comodatoMonths ?? null,
+    equipmentPrice:
+      product.equipmentPrice !== undefined && product.equipmentPrice !== null
+        ? Number(String(product.equipmentPrice))
+        : null,
     active: product.active,
     hasCurrentPrice: findCurrentLicensePrice(product.licensePrices, now) !== null,
     baseServiceId: baseService?.serviceId ?? null,

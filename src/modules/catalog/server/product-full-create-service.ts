@@ -4,6 +4,7 @@ import { ConflictError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { createFullProductInputSchema } from '@/modules/catalog/product-schemas';
+import { assertHardwareComodatoPricing } from '@/modules/catalog/product-commercial-schema';
 import { attachInitialPrice } from './product-price-sync-service';
 import { attachInitialLink } from './product-company-link-sync-service';
 import {
@@ -24,6 +25,7 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
     throw new ValidationError('Dados inválidos para produto.', parsed.error.flatten().fieldErrors);
   }
   const input = parsed.data;
+  assertHardwareComodatoPricing(input);
 
   return executeTenantTransaction(session, 'config:product:manage', async (tx) => {
     const existing = await tx.product.findUnique({
@@ -42,6 +44,7 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
         isHardware: input.isHardware ?? false,
         hasComodato: input.hasComodato ?? false,
         comodatoMonths: input.comodatoMonths ?? null,
+        ...(input.equipmentPrice !== undefined ? { equipmentPrice: input.equipmentPrice } : {}),
       },
     });
 

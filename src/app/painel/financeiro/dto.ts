@@ -22,6 +22,7 @@ export type ChargeDto = {
   readonly total: number;
   readonly channel: string;
   readonly status: string;
+  readonly split: string;
   readonly asaasChargeId: string | null;
   readonly paidAt: string | null;
   readonly confirmedBy: string | null;

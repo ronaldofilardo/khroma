@@ -34,7 +34,7 @@ export async function listStockInventory(session: Session) {
     return tx.equipmentInventory.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        batch: { select: { id: true, code: true } },
+        batch: { select: { id: true, code: true, supplierInvoiceNumber: true } },
         product: { select: { id: true, code: true, name: true, description: true } },
         distributorOrg: { select: { id: true, name: true } },
         assignedOrg: { select: { id: true, name: true } },

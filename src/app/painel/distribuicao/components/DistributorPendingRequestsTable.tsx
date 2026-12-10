@@ -1,9 +1,10 @@
 'use client';
 
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import { groupEquipmentRequests } from '@/modules/equipment/domain/request-grouping-rules';
 import type { EquipmentItemDto } from '../types';
+import { DistributorPendingGroupRow } from './DistributorPendingGroupRow';
 import { RequestTableHeader } from './RequestTableHeader';
-import { RequestTableRow } from './RequestTableRow';
 
 export function DistributorPendingRequestsTable({
   pendingRequests,
@@ -30,29 +31,25 @@ export function DistributorPendingRequestsTable({
     );
   }
 
+  const groupedRequests = groupEquipmentRequests(pendingRequests);
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-xs">
         <RequestTableHeader />
         <tbody className="divide-y divide-[var(--color-border-subtle)]">
-          {pendingRequests.map((requestRecord) => {
-            const matchingStockCount = readyStock.filter(
-              (eq) => eq.status === 'ESTOQUE_GESTOR' && (eq.product.id === requestRecord.product.id || eq.product.code === requestRecord.product.code),
-            ).length;
-
-            return (
-              <RequestTableRow
-                key={requestRecord.id}
-                requestRecord={requestRecord}
-                matchingStockCount={matchingStockCount}
-                missingQuantity={missingByRequestId[requestRecord.id] ?? 0}
-                onFulfill={onFulfill}
-                onFulfillKit={onFulfillKit}
-                onReject={onReject}
-                onEscalate={onEscalate}
-              />
-            );
-          })}
+          {groupedRequests.map((group) => (
+            <DistributorPendingGroupRow
+              key={group.groupKey}
+              group={group}
+              readyStock={readyStock}
+              missingByRequestId={missingByRequestId}
+              onFulfill={onFulfill}
+              onFulfillKit={onFulfillKit}
+              onReject={onReject}
+              onEscalate={onEscalate}
+            />
+          ))}
         </tbody>
       </table>
     </div>

@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { resolveActiveRequestCodes } from '@/modules/equipment/domain/request-link-rules';
 import { matchesInventorySearch } from '@/modules/equipment/domain/request-search-rules';
-import { EquipmentTimelineButton } from '@/app/painel/components/EquipmentTimelineButton';
-import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import type { EquipmentItemDto } from '../types';
+import { groupIntegratorStock } from '../group-integrator-stock';
+import { IntegratorStockGroupRow } from './IntegratorStockGroupRow';
 
 export function IntegratorStockCard({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -14,6 +14,7 @@ export function IntegratorStockCard({ equipmentList }: { readonly equipmentList:
     .filter((equipment) => equipment.status === 'CONSIGNADO_INTEGRADOR')
     .map((equipment) => ({ equipment, ...resolveActiveRequestCodes(equipment.status, equipment.fulfillments) }))
     .filter((entry) => matchesInventorySearch({ ...entry.equipment, activeRequestCode: entry.activeRequestCode }, searchQuery));
+  const groupedStock = groupIntegratorStock(stockEquipments);
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
@@ -58,20 +59,8 @@ export function IntegratorStockCard({ equipmentList }: { readonly equipmentList:
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {stockEquipments.map(({ equipment, activeRequestCode }) => (
-                <tr key={equipment.id} className="hover:bg-[var(--color-surface-subtle)]">
-                  <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">{equipment.serialNumber}</td>
-                  <td className="py-3 font-semibold text-[var(--color-text-primary)]">{equipment.product.code} — {equipment.product.name}</td>
-                  <td className="py-3"><RequestCodeBadge code={activeRequestCode} /></td>
-                  <td className="py-3 font-mono text-[var(--color-text-secondary)]">{equipment.batch?.code ?? 'Sem Lote'}</td>
-                  <td className="py-3 text-[var(--color-text-secondary)]">{equipment.distributorOrg?.name ?? '—'}</td>
-                  <td className="py-3 text-right">
-                    <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
-                      Disponível p/ Instalar
-                    </span>
-                  </td>
-                  <td className="py-3 text-right"><EquipmentTimelineButton serialNumber={equipment.serialNumber} /></td>
-                </tr>
+              {groupedStock.map((group) => (
+                <IntegratorStockGroupRow key={group.productId} group={group} />
               ))}
             </tbody>
           </table>

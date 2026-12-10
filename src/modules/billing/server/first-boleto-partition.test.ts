@@ -26,23 +26,16 @@ function account(): FaturableAccount {
 }
 
 describe('partitionBySplit', () => {
-  it('não separa: um único grupo UNICO com todos os itens', () => {
-    const groups = partitionBySplit(account(), false);
+  it('exclui hardware e retorna somente grupo SERVICO com os serviços da conta', () => {
+    const groups = partitionBySplit(account());
 
     expect(groups).toHaveLength(1);
-    expect(groups[0]).toMatchObject({ split: 'UNICO', monthlyTotal: 166 });
-    expect(groups[0]?.items).toHaveLength(2);
+    expect(groups[0]).toMatchObject({ split: 'SERVICO', monthlyTotal: 139 });
+    expect(groups[0]?.items).toHaveLength(1);
+    expect(groups[0]?.items[0]?.id).toBe('sv-1');
   });
 
-  it('separa em EQUIPAMENTO e SERVICO com totais próprios', () => {
-    const groups = partitionBySplit(account(), true);
-
-    expect(groups).toHaveLength(2);
-    expect(groups[0]).toMatchObject({ split: 'EQUIPAMENTO', monthlyTotal: 27 });
-    expect(groups[1]).toMatchObject({ split: 'SERVICO', monthlyTotal: 139 });
-  });
-
-  it('omite grupo vazio quando não há itens daquela categoria', () => {
+  it('retorna lista vazia quando a conta possui apenas hardware (cobrado via comodato)', () => {
     const onlyHardware: FaturableAccount = {
       id: 'acc-1',
       dueDay: 20,
@@ -58,9 +51,6 @@ describe('partitionBySplit', () => {
       monthlyTotal: 27,
     };
 
-    const groups = partitionBySplit(onlyHardware, true);
-
-    expect(groups).toHaveLength(1);
-    expect(groups[0]?.split).toBe('EQUIPAMENTO');
+    expect(partitionBySplit(onlyHardware)).toEqual([]);
   });
 });

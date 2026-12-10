@@ -31,6 +31,7 @@ export type ProductDto = {
   readonly isHardware: boolean;
   readonly hasComodato: boolean;
   readonly comodatoMonths: number | null;
+  readonly equipmentPrice?: number | null;
   readonly active: boolean;
   readonly hasCurrentPrice: boolean;
   readonly baseServiceId?: string | null;

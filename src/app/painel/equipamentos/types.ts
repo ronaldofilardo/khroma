@@ -15,6 +15,7 @@ export type EquipmentRequestDto = {
   readonly kitCamerasCount?: number | null;
   readonly kitCameraProductId?: string | null;
   readonly consumerAccountId?: string | null;
+  readonly contractItemId?: string | null;
   readonly notes?: string | null;
   readonly status: EquipmentRequestStatus;
   readonly responseNotes?: string | null;
@@ -25,6 +26,14 @@ export type EquipmentRequestDto = {
   readonly escalatedRequests?: readonly { readonly id: string; readonly requestCode: string; readonly status: string }[];
   readonly product: { readonly id: string; readonly code: string; readonly name: string };
   readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
+  readonly contractItem?: {
+    readonly id: string;
+    readonly equipmentKitId?: string | null;
+    readonly equipmentKit?: { readonly name: string } | null;
+  } | null;
+  readonly fulfillments?: readonly {
+    readonly inventory: { readonly serialNumber: string; readonly status: string };
+  }[];
   readonly kitCameraProduct?: { readonly id: string; readonly code: string; readonly name: string } | null;
   readonly requesterOrg?: { readonly id: string; readonly name: string; readonly isDistributor?: boolean };
   readonly targetOrg?: { readonly id: string; readonly name: string } | null;

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import type { StockActionState } from '@/app/painel/estoque/types';
 import { createOpenEquipmentBatch } from './open-batch-creation-service';
+import { parseCreateOpenBatchFormData } from '../batch-schemas';
 
 export async function createOpenBatchAction(
   _prevState: StockActionState,
@@ -11,13 +12,15 @@ export async function createOpenBatchAction(
 ): Promise<StockActionState> {
   try {
     const session = await authenticateRequest();
-    const code = String(formData.get('code') ?? '');
-    const supplierId = String(formData.get('supplierId') ?? '');
-    const notes = String(formData.get('notes') ?? '');
-    const rawEntries = String(formData.get('productEntriesJson') ?? '[]');
-    const productEntries = JSON.parse(rawEntries) as { productId: string; quantity: number }[];
+    const { code, supplierId, supplierInvoiceNumber, notes, productEntries } = parseCreateOpenBatchFormData(formData);
 
-    const batch = await createOpenEquipmentBatch(session, { code, supplierId, productEntries, notes });
+    const batch = await createOpenEquipmentBatch(session, {
+      code,
+      supplierId,
+      supplierInvoiceNumber,
+      productEntries,
+      notes,
+    });
     revalidatePath('/painel/estoque');
     revalidatePath('/painel/estoque/scanner');
     return {

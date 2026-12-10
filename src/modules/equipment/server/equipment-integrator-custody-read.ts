@@ -1,7 +1,7 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
+import { LATEST_DISPATCH_MOVEMENT_INCLUDE, LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
 
 export async function listIntegratorEquipment(session: Session) {
   assertAuthorized(session, 'equipment:receive');
@@ -17,6 +17,7 @@ export async function listIntegratorEquipment(session: Session) {
         currentConsumerAccount: { select: { id: true, name: true } },
         bundleComponents: { select: { id: true, serialNumber: true } },
         fulfillments: LATEST_FULFILLMENT_INCLUDE,
+        movements: LATEST_DISPATCH_MOVEMENT_INCLUDE,
       },
     });
   });

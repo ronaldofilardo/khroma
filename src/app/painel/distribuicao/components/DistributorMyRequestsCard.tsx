@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/request-search-rules';
 import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import { DistributorMyRequestRow } from './DistributorMyRequestRow';
+import { groupEquipmentRequests } from '@/modules/equipment/domain/request-grouping-rules';
+import { DistributorMyRequestGroupRow } from './DistributorMyRequestGroupRow';
 
 type CardProps = {
   readonly myRequests: readonly EquipmentRequestDto[];
@@ -15,6 +16,7 @@ export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: Card
   const [searchQuery, setSearchQuery] = useState('');
   const pendingCount = myRequests.filter((req) => req.status === 'PENDENTE').length;
   const filteredRequests = myRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
+  const groupedRequests = groupEquipmentRequests(filteredRequests);
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
@@ -69,8 +71,8 @@ export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: Card
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {filteredRequests.map((requestRecord) => (
-                <DistributorMyRequestRow key={requestRecord.id} requestRecord={requestRecord} />
+              {groupedRequests.map((group) => (
+                <DistributorMyRequestGroupRow key={group.groupKey} group={group} />
               ))}
             </tbody>
           </table>

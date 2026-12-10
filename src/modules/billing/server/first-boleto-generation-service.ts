@@ -42,7 +42,7 @@ export async function generateFirstBoleto(
     const now = new Date();
     await reconcileConsumerAccountCrmService(tx, session, accountRow.id, now);
     const account = await loadFaturableAccount(tx, session.organizationId, accountRow.id, now);
-    const groups = partitionBySplit(account, split);
+    const groups = partitionBySplit(account);
     if (groups.length === 0) {
       throw new ConflictError('Nenhum ativo ligado com preço vigente para faturar.');
     }

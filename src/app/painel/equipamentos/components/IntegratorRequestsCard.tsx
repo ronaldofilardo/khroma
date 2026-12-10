@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/request-search-rules';
 import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import type { EquipmentRequestDto } from '../types';
-import { IntegratorRequestRow } from './IntegratorRequestRow';
+import { groupIntegratorRequests } from '../group-integrator-requests';
+import { IntegratorRequestGroupRow } from './IntegratorRequestGroupRow';
 
 type CardProps = {
   readonly requests: readonly EquipmentRequestDto[];
@@ -15,6 +16,7 @@ type CardProps = {
 export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: CardProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const filteredRequests = requests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
+  const groupedRequests = groupIntegratorRequests(filteredRequests);
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
@@ -62,8 +64,8 @@ export function IntegratorRequestsCard({ requests, routingInfo, onOpenModal }: C
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
-              {filteredRequests.map((requestRecord) => (
-                <IntegratorRequestRow key={requestRecord.id} requestRecord={requestRecord} />
+              {groupedRequests.map((group) => (
+                <IntegratorRequestGroupRow key={group.groupKey} group={group} />
               ))}
             </tbody>
           </table>

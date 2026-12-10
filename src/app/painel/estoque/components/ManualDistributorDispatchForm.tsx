@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { dispatchCentralToDistributorAction } from '@/modules/equipment/server/stock-actions';
+import { TransportInvoiceField } from '@/app/painel/components/TransportInvoiceField';
 import { initialStockActionState, type OptionDto, type StockInventoryItemDto } from '../types';
 
 export function ManualDistributorDispatchForm({
@@ -45,7 +46,7 @@ export function ManualDistributorDispatchForm({
         ) : (
           <form action={formAction} className="flex flex-col gap-4">
             <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div>
                 <label htmlFor="distributorOrgId" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
                   Destinatário (Gestor Distribuidor Regional):
@@ -62,6 +63,7 @@ export function ManualDistributorDispatchForm({
                   ))}
                 </select>
               </div>
+              <TransportInvoiceField id="manualTransportInvoice" />
               <div className="flex items-end">
                 <button
                   type="submit"
@@ -83,7 +85,10 @@ export function ManualDistributorDispatchForm({
                     className="rounded text-blue-600"
                   />
                   <span className="font-mono font-bold text-[var(--color-text-primary)]">{record.serialNumber}</span>
-                  <span className="text-[var(--color-text-secondary)]">— {record.product.name} (Lote: {record.batch?.code ?? 'Sem lote'})</span>
+                  <span className="text-[var(--color-text-secondary)]">
+                    — {record.product.name} (Lote: {record.batch?.code ?? 'Sem lote'}
+                    {record.batch?.supplierInvoiceNumber ? ` · NF ${record.batch.supplierInvoiceNumber}` : ''})
+                  </span>
                 </label>
               ))}
             </div>

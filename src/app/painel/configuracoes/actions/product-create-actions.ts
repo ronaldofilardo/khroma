@@ -21,6 +21,7 @@ export async function createFullProductAction(
     const comodatoMonths =
       rawMonths && String(rawMonths).trim() !== '' ? Number(rawMonths) : undefined;
     const repassAmount = hasComodato ? parseOptionalFormString(formData, 'repassAmount') : undefined;
+    const equipmentPrice = isHardware ? parseOptionalFormString(formData, 'equipmentPrice') : undefined;
     const baseServiceId = parseOptionalFormString(formData, 'baseServiceId');
     const associatedServiceIds = formData
       .getAll('associatedServiceIds')
@@ -34,6 +35,7 @@ export async function createFullProductAction(
       isHardware,
       hasComodato,
       comodatoMonths,
+      ...(equipmentPrice !== undefined ? { equipmentPrice } : {}),
       priceAmount: parseOptionalFormString(formData, 'priceAmount'),
       priceValidFrom: parseOptionalFormString(formData, 'priceValidFrom'),
       companyId: parseOptionalFormString(formData, 'companyId'),

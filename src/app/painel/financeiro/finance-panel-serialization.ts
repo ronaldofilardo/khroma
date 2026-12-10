@@ -3,8 +3,8 @@ import type {
   BlockDto,
   ChargeDto,
   FinancePanelDto,
-  ReportDto,
 } from './dto';
+import { toReportDtos } from './comodato-serialization';
 import type { RawCharge, RawPanel } from './finance-raw-panel-types';
 import { isActivationCharge, isOpenCharge } from '@/modules/billing/domain/activation-charge-rules';
 import {
@@ -54,6 +54,7 @@ function toChargeDto(charge: RawCharge, totals: Map<string, number>): ChargeDto 
     total: Number(String(charge.totalAmount)),
     channel: charge.channel,
     status: charge.status,
+    split: charge.split,
     asaasChargeId: charge.asaasChargeId,
     paidAt: toIso(charge.paidAt),
     confirmedBy: charge.confirmedBy,
@@ -76,24 +77,7 @@ export function toFinanceDto(raw: RawPanel): FinancePanelDto {
   const paidTotals = countPaidByAccount(raw.charges);
   const charges: ChargeDto[] = raw.charges.map((charge) => toChargeDto(charge, paidTotals));
 
-  const reports: ReportDto[] = raw.reports.map((report) => ({
-    id: report.id,
-    period: report.period,
-    dueDate: toIso(report.dueDate),
-    total: Number(String(report.totalAmount)),
-    status: report.status,
-    asaasChargeId: report.asaasChargeId,
-    generatedAt: report.generatedAt.toISOString(),
-    paidAt: toIso(report.paidAt),
-    lines: report.lines.map((line) => ({
-      id: line.id,
-      type: line.type,
-      description: line.description,
-      quantity: line.quantity ?? 1,
-      unitPrice: line.unitPrice === undefined ? 0 : Number(String(line.unitPrice)),
-      amount: Number(String(line.amount)),
-    })),
-  }));
+  const reports = toReportDtos(raw.reports);
 
   const blocks: BlockDto[] = raw.openBlocks.map((block) => ({
     id: block.id,

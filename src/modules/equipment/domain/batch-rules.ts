@@ -1,4 +1,5 @@
 import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
+import { validateBatchCodeFormat, validateSupplierInvoiceNumber } from './supplier-invoice-rules';
 
 export type BatchProductEntry = {
   readonly productId: string;
@@ -9,6 +10,7 @@ export type BatchProductEntry = {
 type CreateBatchValidationInput = {
   readonly code: string;
   readonly supplierId: string;
+  readonly supplierInvoiceNumber?: string | null;
   readonly productEntries: readonly BatchProductEntry[];
 };
 
@@ -21,7 +23,10 @@ export function validateBatchCreation(input: CreateBatchValidationInput): {
   readonly valid: boolean;
   readonly error?: string;
 } {
-  if (!input.code || input.code.trim().length < 3) return { valid: false, error: 'Código do lote inválido.' };
+  const codeCheck = validateBatchCodeFormat(input.code ?? '');
+  if (!codeCheck.valid) return codeCheck;
+  const invoiceCheck = validateSupplierInvoiceNumber(input.supplierInvoiceNumber);
+  if (!invoiceCheck.valid) return invoiceCheck;
   if (!input.supplierId) return { valid: false, error: 'Fornecedor / SPE deve ser selecionado.' };
   if (!input.productEntries || input.productEntries.length === 0) {
     return { valid: false, error: 'Adicione ao menos um produto à remessa do lote.' };

@@ -2,12 +2,17 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { validateCentralDispatch } from '../domain/batch-rules';
+import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 
 /** Despacha estoque central para o distribuidor (EM_ESTOQUE → EM_TRANSITO_GESTOR). */
 export async function dispatchCentralStockToDistributor(
   session: Session,
-  input: { readonly serialNumbers: readonly string[]; readonly distributorOrgId: string },
+  input: {
+    readonly serialNumbers: readonly string[];
+    readonly distributorOrgId: string;
+    readonly transportInvoiceNumber?: string | null;
+  },
 ) {
   assertAuthorized(session, 'equipment:dispatch');
   const uniqueSerials = [...new Set(input.serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
@@ -46,6 +51,14 @@ export async function dispatchCentralStockToDistributor(
       throw new Error('Conflito de concorrência: parte dos seriais já foi despachada.');
     }
 
+    const dispatchDocumentId = await resolveOrCreateDispatchDocumentId(tx, {
+      documentNumber: input.transportInvoiceNumber,
+      issuerOrgId: session.organizationId,
+      recipientOrgId: input.distributorOrgId,
+      dispatchType: 'AVULSO',
+      actorId: session.userId,
+    });
+
     await recordEquipmentMovements(
       tx,
       matchedIds.map((inventoryId) => ({
@@ -54,6 +67,7 @@ export async function dispatchCentralStockToDistributor(
         toStatus: 'EM_TRANSITO_GESTOR',
         fromOrgId: session.organizationId,
         toOrgId: input.distributorOrgId,
+        dispatchDocumentId,
         actorId: session.userId,
         reason: 'Despacho avulso do Suporte Central para Distribuidor',
       })),

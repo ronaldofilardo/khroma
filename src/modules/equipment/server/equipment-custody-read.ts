@@ -1,7 +1,7 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
+import { LATEST_DISPATCH_MOVEMENT_INCLUDE, LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
 
 export async function listDistributorEquipment(session: Session) {
   assertAuthorized(session, 'equipment:request:manage');
@@ -16,6 +16,7 @@ export async function listDistributorEquipment(session: Session) {
         assignedOrg: { select: { id: true, name: true } },
         currentConsumerAccount: { select: { id: true, name: true } },
         fulfillments: LATEST_FULFILLMENT_INCLUDE,
+        movements: LATEST_DISPATCH_MOVEMENT_INCLUDE,
       },
     });
   });

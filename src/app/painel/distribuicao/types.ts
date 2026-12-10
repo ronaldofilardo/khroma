@@ -38,6 +38,9 @@ export type EquipmentItemDto = {
       readonly originRequest?: { readonly id: string; readonly requestCode: string } | null;
     } | null;
   }[];
+  readonly movements?: readonly {
+    readonly dispatchDocument?: { readonly documentNumber: string } | null;
+  }[];
 };
 
 export type IntegratorOptionDto = {

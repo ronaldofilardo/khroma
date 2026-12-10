@@ -99,4 +99,23 @@ describe('filterEligibleLicenseItems', () => {
       crmLicense,
     ]);
   });
+
+  it('excludes Khroma hardware (comodato) from license lines while keeping linked services', () => {
+    const khromaHw = {
+      id: 'hw-khroma',
+      status: 'LIGADO' as const,
+      parentItemId: null,
+      equipmentKitId: 'kit-1',
+      product: { code: 'KME-01', active: true, isHardware: true, hasComodato: true },
+    };
+    const linkedService = {
+      id: 'svc-1',
+      status: 'LIGADO' as const,
+      parentItemId: 'hw-khroma',
+      equipmentKitId: 'kit-1',
+      product: { code: 'KMS-01', active: true, isHardware: false },
+    };
+
+    expect(filterEligibleLicenseItems([khromaHw, linkedService])).toEqual([linkedService]);
+  });
 });

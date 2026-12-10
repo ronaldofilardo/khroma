@@ -63,13 +63,18 @@ export async function validateAndLoadGestorDispatch(
       parentInventoryId: null,
       ...(pendingRequest ? { productId: pendingRequest.productId } : {}),
     },
-    select: { id: true, serialNumber: true },
+    select: { id: true, serialNumber: true, productId: true },
   });
   if (matched.length !== uniqueSerials.length) {
     throw new Error('Um ou mais seriais não estão disponíveis em ESTOQUE_GESTOR para o produto solicitado.');
   }
 
-  return { uniqueSerials, matchedIds: matched.map((record) => record.id), pendingRequest };
+  return {
+    uniqueSerials,
+    matchedIds: matched.map((record) => record.id),
+    matchedProductId: matched[0]?.productId ?? null,
+    pendingRequest,
+  };
 }
 
 export async function finalizeGestorRequestFulfillment(

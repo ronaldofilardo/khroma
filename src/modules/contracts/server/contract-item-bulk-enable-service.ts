@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { selectBulkEnableCandidates } from '@/modules/contracts/domain/bulk-enable-rules';
+import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-charge-tx-service';
 import { enableAllAccountAssetsInputSchema } from '@/modules/contracts/contract-item-schemas';
 import {
   lockConsumerAccount,
@@ -49,7 +50,8 @@ export async function enableAllAccountAssets(session: Session, rawInput: unknown
 
     await applyBulkAssetEnable(tx, session, eligible, now);
     await reconcileConsumerAccountCrmService(tx, session, consumerAccountId, now);
+    const activationChargeId = await ensureActivationChargeInTx(tx, session, consumerAccountId, now);
 
-    return { enabledCount: eligible.length, skippedCount };
+    return { enabledCount: eligible.length, skippedCount, activationChargeId };
   });
 }

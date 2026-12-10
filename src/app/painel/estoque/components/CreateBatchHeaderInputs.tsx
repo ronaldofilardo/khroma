@@ -13,7 +13,7 @@ export function CreateBatchHeaderInputs({
   onSupplierChange,
 }: HeaderInputsProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div>
         <label htmlFor="supplierId" className="block font-semibold mb-1 text-[var(--text-primary)]">
           Fornecedor / SPE Fabricante:
@@ -34,7 +34,7 @@ export function CreateBatchHeaderInputs({
       </div>
       <div>
         <label htmlFor="code" className="block font-semibold mb-1 text-[var(--text-primary)]">
-          Código do Lote / Remessa / NF:
+          Código do Lote:
         </label>
         <input
           id="code"
@@ -42,6 +42,19 @@ export function CreateBatchHeaderInputs({
           type="text"
           required
           placeholder="Ex: LOT-2026-MANTEX-01"
+          className={`${INPUT_CLASS} font-mono`}
+        />
+      </div>
+      <div>
+        <label htmlFor="supplierInvoiceNumber" className="block font-semibold mb-1 text-[var(--text-primary)]">
+          NF do Fornecedor:
+        </label>
+        <input
+          id="supplierInvoiceNumber"
+          name="supplierInvoiceNumber"
+          type="text"
+          maxLength={100}
+          placeholder="Ex: 000123456 (opcional)"
           className={`${INPUT_CLASS} font-mono`}
         />
       </div>

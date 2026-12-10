@@ -2,6 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { releaseBlocks } from '@/modules/billing/server/access-block-service';
 import { applyConsumerChargePayment } from '@/modules/billing/server/asaas-payment-unlock';
+import { applyComodatoInstallmentPayment } from '@/modules/billing/server/asaas-comodato-webhook';
 import {
   getChargePaymentOutcome,
   getReportPaymentOutcome,
@@ -46,5 +47,5 @@ export async function applyPayment(tx: TenantTransaction, asaasChargeId: string)
     return 'PROCESSED';
   }
 
-  return 'NOT_FOUND';
+  return applyComodatoInstallmentPayment(tx, asaasChargeId);
 }
