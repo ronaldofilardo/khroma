@@ -51,6 +51,11 @@ export const PERMISSIONS = [
   'equipment:receive',
   'equipment:return',
   'equipment:signal:simulate',
+  'margin:create',
+  'margin:read',
+  'margin:update',
+  'margin:activate',
+  'margin:archive',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

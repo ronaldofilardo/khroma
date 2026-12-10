@@ -4,12 +4,14 @@ export type KitEquipmentDraft =
       readonly productId: string;
       readonly description: string;
       readonly serialNumber: string;
+      readonly serviceIds?: readonly string[];
     }
   | {
       readonly kind: 'catalogRequest';
       readonly productId: string;
       readonly description: string;
       readonly quantity: number;
+      readonly serviceIds?: readonly string[];
     }
   | {
       readonly kind: 'thirdParty';
@@ -17,6 +19,7 @@ export type KitEquipmentDraft =
       readonly manufacturer: string;
       readonly serialNumber: string;
       readonly installationLocation: string;
+      readonly serviceIds?: readonly string[];
     };
 
 /** Membro nasce DESLIGADO: a ligação é exclusiva do toggle (Etapa 1). */
@@ -26,5 +29,21 @@ export function createEmptyKitEquipment(): KitEquipmentDraft {
     productId: '',
     description: '',
     serialNumber: '',
+    serviceIds: [],
   };
+}
+
+/** Expande 1 linha de remessa (`quantity > 1`) em cards individuais editáveis na tela. */
+export function expandDraftUnits(
+  member: Extract<KitEquipmentDraft, { kind: 'catalogRequest' }>,
+  remainingSlots: number,
+): KitEquipmentDraft[] {
+  const count = Math.max(1, Math.min(member.quantity, remainingSlots));
+  const base = (member.description.trim() || 'Equipamento').slice(0, 194);
+  return Array.from({ length: count }, (_, idx) => ({
+    ...member,
+    quantity: 1,
+    description: `${base} #${idx + 1}`.slice(0, 200),
+    serviceIds: [...(member.serviceIds ?? [])],
+  }));
 }

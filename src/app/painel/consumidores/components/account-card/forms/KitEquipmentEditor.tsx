@@ -6,6 +6,7 @@ import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import { KitKindToggle } from './kit-kind-toggle';
 import { CatalogEquipmentFields } from './catalog-equipment-fields';
 import { ThirdPartyEquipmentFields } from './third-party-equipment-fields';
+import { KitMemberServicesPicker } from './KitMemberServicesPicker';
 import { getAvailableCatalogOptionsForMember } from './kit-stock-availability';
 
 interface KitEquipmentEditorProps {
@@ -14,11 +15,13 @@ interface KitEquipmentEditorProps {
   readonly allMembers?: readonly KitEquipmentDraft[];
   readonly memberIndex?: number;
   readonly allowOutOfStock?: boolean;
+  readonly showServicePicker?: boolean;
   readonly products: readonly ProductOptionDto[];
   readonly disabled: boolean;
   readonly removable: boolean;
   readonly onChange: (value: KitEquipmentDraft) => void;
   readonly onRemove: () => void;
+  readonly onExpandUnits?: () => void;
 }
 
 export const KitEquipmentEditor: FC<KitEquipmentEditorProps> = ({
@@ -27,11 +30,13 @@ export const KitEquipmentEditor: FC<KitEquipmentEditorProps> = ({
   allMembers,
   memberIndex = 0,
   allowOutOfStock = true,
+  showServicePicker = true,
   products,
   disabled,
   removable,
   onChange,
   onRemove,
+  onExpandUnits,
 }) => {
   const { inStock, outOfStock } = getAvailableCatalogOptionsForMember(
     products,
@@ -59,6 +64,7 @@ export const KitEquipmentEditor: FC<KitEquipmentEditorProps> = ({
           allProducts={products}
           disabled={disabled}
           onChange={onChange}
+          onExpandUnits={onExpandUnits}
         />
       ) : (
         <ThirdPartyEquipmentFields
@@ -69,6 +75,14 @@ export const KitEquipmentEditor: FC<KitEquipmentEditorProps> = ({
         />
       )}
 
+      {showServicePicker && (
+        <KitMemberServicesPicker
+          member={value}
+          products={products}
+          disabled={disabled}
+          onChange={(serviceIds) => onChange({ ...value, serviceIds })}
+        />
+      )}
     </fieldset>
   );
 };

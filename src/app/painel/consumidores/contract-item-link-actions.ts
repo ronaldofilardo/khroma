@@ -5,6 +5,10 @@ import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createContractItem } from '@/modules/contracts/server/contract-item-create-service';
 import { setAssetStatus } from '@/modules/contracts/server/contract-item-status-service';
+import {
+  parseOptionalMarginInput,
+  upsertActiveMarginForProducts,
+} from '@/modules/billing/server/integrator-margin-upsert-service';
 
 /**
  * Server Actions de vínculo e ativação de ativos (Sprint C).
@@ -30,14 +34,27 @@ export async function createContractItemAction(
       .map(String)
       .filter((id) => id.length > 0);
 
+    const consumerAccountId = String(formData.get('consumerAccountId') ?? '');
+    const productId = String(formData.get('productId') ?? '');
+    const marginInput = parseOptionalMarginInput(formData);
+
     await createContractItem(session, {
-      consumerAccountId: String(formData.get('consumerAccountId') ?? ''),
-      productId: String(formData.get('productId') ?? ''),
+      consumerAccountId,
+      productId,
       description: String(formData.get('description') ?? ''),
       serialNumber,
       serviceIds: serviceIds.length > 0 ? serviceIds : undefined,
       parentItemId,
     });
+
+    if (session.role === 'INTEGRADOR') {
+      await upsertActiveMarginForProducts(session, {
+        consumerAccountId,
+        productIds: [productId, ...serviceIds],
+        includeProducts: marginInput.includeProducts,
+        marginPercent: marginInput.marginPercent,
+      });
+    }
 
     revalidatePath('/painel', 'layout');
     return successFormState(

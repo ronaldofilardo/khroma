@@ -1,0 +1,57 @@
+'use client';
+
+import type { AccountDto } from '@/app/painel/consumidores/dto';
+import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
+
+type AccountFinancialOverviewProps = {
+  readonly account: AccountDto;
+  readonly canManage: boolean;
+};
+
+/** Panorama de custos Khroma, faturamento ativo e margem do Integrador na conta. */
+export function AccountFinancialOverview({ account, canManage }: AccountFinancialOverviewProps) {
+  const overview = account.marginOverview;
+  const showMargin = canManage && Boolean(overview?.hasActiveMargin);
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs">
+        <span className="text-[var(--text-secondary)]">Custo Khroma mensal:</span>
+        <strong className="font-bold tabular-nums text-[var(--text-primary)]">
+          {formatMoney(account.contractedTotal)}/mês
+        </strong>
+      </div>
+
+      <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)]">
+        <span>Faturamento ativo (ligadas):</span>
+        <strong
+          className={
+            account.monthlyTotal > 0
+              ? 'font-semibold tabular-nums text-emerald-400'
+              : 'tabular-nums text-[var(--text-primary)]'
+          }
+        >
+          {formatMoney(account.monthlyTotal)}/mês
+        </strong>
+      </div>
+
+      {showMargin && overview && (
+        <>
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs">
+            <span className="text-emerald-300">Margem Integrador:</span>
+            <strong className="font-semibold tabular-nums text-emerald-400">
+              + {formatMoney(overview.totalMarginAmount)}/mês
+            </strong>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs">
+            <span className="font-medium text-emerald-300">Valor Final Cliente:</span>
+            <strong className="text-sm font-bold tabular-nums text-emerald-400">
+              {formatMoney(overview.clientMonthlyTotal)}/mês
+            </strong>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -8,47 +8,37 @@ import { computeValidation } from './catalog-form-validation';
 import { CatalogProductSelect } from './catalog-product-select';
 import { CatalogAssetFields } from './catalog-asset-fields';
 import { CatalogServiceFields } from './catalog-service-fields';
-import { CatalogActivationFooter } from './catalog-activation-footer';
+import { buildCatalogPreview, CatalogActivationFooter } from './catalog-activation-footer';
+import { useSyncComposerPreview } from './composer-preview';
 
 export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
-  accountId,
-  products,
-  parentEquipments = [],
-  selectedProductId,
-  onProductChange,
-  serialNumberInput,
-  onSerialNumberChange,
-  descriptionInput,
-  onDescriptionChange,
-  selectedServiceIds,
-  onServiceIdsChange,
-  onSubmit,
-  actionState: state,
-  actionPending: pending,
-  onCancel,
-  hasEligibleUse = false,
-  disabled = false,
+  accountId, products, parentEquipments = [], selectedProductId, onProductChange,
+  serialNumberInput, onSerialNumberChange, descriptionInput, onDescriptionChange,
+  selectedServiceIds, onServiceIdsChange, onSubmit, actionState: state, actionPending: pending,
+  onCancel, hasEligibleUse = false, disabled = false, marginControl, onPreviewChange,
 }) => {
   const {
-    selectedProduct,
-    isHardware,
-    associatedServices,
-    generalServices,
-    availableHardwareProducts,
-    hasInstalledEquipments,
+    selectedProduct, isHardware, associatedServices, generalServices,
+    availableHardwareProducts, hasInstalledEquipments,
   } = deriveCatalogFormState(products, parentEquipments, selectedProductId);
   const pricing = computeCatalogPricing({ products, selectedProduct, selectedServiceIds, hasEligibleUse });
-  const validation = computeValidation(
-    selectedProduct,
-    serialNumberInput,
-    isHardware,
-    pricing.hasHardwareStock,
-  );
+  const validation = computeValidation(selectedProduct, serialNumberInput, isHardware, pricing.hasHardwareStock);
   const handleSubmit = createCatalogSubmitHandler(accountId, onSubmit);
+  const preview = buildCatalogPreview(
+    isHardware, selectedProduct?.name ?? 'Nenhum produto selecionado.',
+    selectedServiceIds.length, pricing, disabled || pending,
+  );
+  useSyncComposerPreview(preview, onPreviewChange);
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="consumerAccountId" value={accountId} />
+      {marginControl && (
+        <>
+          <input type="hidden" name="marginPercent" value={String(marginControl.marginPercent)} />
+          <input type="hidden" name="includeProductsInMargin" value={String(marginControl.includeProducts)} />
+        </>
+      )}
 
       <CatalogProductSelect
         accountId={accountId}
@@ -60,7 +50,6 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
         generalServices={generalServices}
         fieldErrors={state.fieldErrors}
       />
-
       <CatalogAssetFields
         accountId={accountId}
         descriptionInput={descriptionInput}
@@ -73,7 +62,6 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
         fieldErrors={state.fieldErrors}
         validation={validation}
       />
-
       <CatalogServiceFields
         accountId={accountId}
         isHardware={isHardware}
@@ -84,16 +72,9 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
         onServiceIdsChange={onServiceIdsChange}
         disabled={disabled}
       />
-
       <CatalogActivationFooter
-        disabled={disabled}
-        pending={pending}
-        isHardware={isHardware}
-        selectedProductName={selectedProduct?.name ?? 'Nenhum produto selecionado.'}
-        selectedServiceCount={selectedServiceIds.length}
-        pricing={pricing}
-        state={state}
-        onCancel={onCancel}
+        disabled={disabled} pending={pending} isHardware={isHardware}
+        hasHardwareStock={pricing.hasHardwareStock} state={state} onCancel={onCancel}
       />
     </form>
   );

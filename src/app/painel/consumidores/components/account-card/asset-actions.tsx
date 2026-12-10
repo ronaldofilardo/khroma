@@ -3,9 +3,9 @@
 import type { AssetRowProps } from '@/app/painel/consumidores/types/account-card-props';
 import { ToggleAssetButton } from '@/app/painel/consumidores/components/toggle-asset-button';
 import { OpenAssetRequestBadge } from './OpenAssetRequestBadge';
+import { AssetPriceSummary } from './AssetPriceSummary';
 import {
   canShowAssetToggle,
-  formatAssetPriceLabel,
   isAwaitingHardwareSerial,
 } from './asset-action-state';
 
@@ -29,11 +29,10 @@ export function AssetActions({
 }) {
   const canEdit = canManage && !asset.isSystemManaged && asset.replacedByItemId === null;
   const awaiting = isAwaitingHardwareSerial(asset, canManage);
-  const priceLabel = formatAssetPriceLabel(asset);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 font-mono text-xs font-bold text-[var(--text-secondary)]">{priceLabel}</span>
+      <AssetPriceSummary asset={asset} canManage={canManage} />
       {canManage && canShowAssetToggle(asset) && <ToggleAssetButton asset={asset} />}
       {awaiting && (
         <div className="flex flex-wrap items-center gap-1.5 border-l border-[var(--border-default)] pl-2">

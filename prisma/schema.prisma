@@ -60,6 +60,8 @@ model Organization {
   distributorEquipmentInventories EquipmentInventory[] @relation("DistributorEquipmentInventories")
   requesterEquipmentRequests EquipmentRequest[] @relation("RequesterEquipmentRequests")
   targetEquipmentRequests    EquipmentRequest[] @relation("TargetEquipmentRequests")
+  marginConfigs              IntegratorMarginConfig[]
+  accountMarginDefaults      IntegratorAccountMarginDefault[]
 
   @@index([kind])
   @@index([managerId])
@@ -222,6 +224,8 @@ model Product {
   equipmentRequests    EquipmentRequest[]
   kitCameraEquipmentRequests EquipmentRequest[] @relation("KitCameraProduct")
   comodatoCharges            ComodatoCharge[]
+  marginConfigs              IntegratorMarginConfig[]
+  marginServiceItems         IntegratorMarginServiceItem[]
 
   @@index([deletedAt])
   @@map("products")
@@ -388,6 +392,7 @@ model ConsumerAccount {
   name             String              @map("name") @db.VarChar(160)
   kind             ConsumerAccountKind @map("kind")
   dueDay           Int                 @map("due_day")
+  dueDayLockedAt   DateTime?           @map("due_day_locked_at") @db.Timestamptz(3)
   activationSplit  Boolean             @default(true) @map("activation_split")
   personType       String?             @map("person_type") @db.VarChar(4)
   document         String?             @map("document") @db.VarChar(18)
@@ -411,6 +416,8 @@ model ConsumerAccount {
   charges Charge[]
   equipmentInventories EquipmentInventory[]
   equipmentRequests    EquipmentRequest[]
+  marginConfigs        IntegratorMarginConfig[]
+  marginDefault        IntegratorAccountMarginDefault?
 
   @@index([organizationId, deletedAt])
   @@map("consumer_accounts")
@@ -1308,6 +1315,86 @@ model EquipmentDispatchDocument {
   @@index([issuerOrgId])
   @@index([recipientOrgId])
   @@map("equipment_dispatch_documents")
+}
+
+enum MarginConfigStatus {
+  RASCUNHO
+  ATIVO
+  ARQUIVADO
+
+  @@map("margin_config_status")
+}
+
+model IntegratorMarginConfig {
+  id                      String              @id @default(uuid()) @db.Uuid
+  organizationId          String              @map("organization_id") @db.Uuid
+  consumerAccountId       String              @map("consumer_account_id") @db.Uuid
+  productId               String              @map("product_id") @db.Uuid
+
+  khromaLicensePrice      Decimal             @map("khroma_license_price") @db.Decimal(12, 2)
+  comodatoAmount          Decimal             @default(0) @map("comodato_amount") @db.Decimal(12, 2)
+  monthlyServicesAmount   Decimal             @default(0) @map("monthly_services_amount") @db.Decimal(12, 2)
+
+  marginPercent           Decimal             @map("margin_percent") @db.Decimal(5, 2)
+  marginAmount            Decimal             @map("margin_amount") @db.Decimal(12, 2)
+  finalClientAmount       Decimal             @map("final_client_amount") @db.Decimal(12, 2)
+
+  secondInstallmentAmount Decimal?            @map("second_installment_amount") @db.Decimal(12, 2)
+  secondInstallmentDetails Json?              @map("second_installment_details")
+
+  status                  MarginConfigStatus  @default(RASCUNHO) @map("status")
+  notes                   String?             @map("notes") @db.VarChar(500)
+  createdAt               DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy               String?             @map("created_by") @db.Uuid
+  updatedBy               String?             @map("updated_by") @db.Uuid
+  deletedAt               DateTime?           @map("deleted_at") @db.Timestamptz(3)
+
+  organization            Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  consumerAccount         ConsumerAccount     @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  product                 Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  serviceItems            IntegratorMarginServiceItem[]
+
+  @@index([organizationId, consumerAccountId])
+  @@index([consumerAccountId])
+  @@index([status])
+  @@map("integrator_margin_configs")
+}
+
+model IntegratorMarginServiceItem {
+  id                   String   @id @default(uuid()) @db.Uuid
+  marginConfigId       String   @map("margin_config_id") @db.Uuid
+  productId            String   @map("product_id") @db.Uuid
+  productName          String   @map("product_name") @db.VarChar(160)
+  licensePrice         Decimal  @map("license_price") @db.Decimal(12, 2)
+  quantity             Int      @default(1) @map("quantity")
+  totalAmount          Decimal  @map("total_amount") @db.Decimal(12, 2)
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  marginConfig         IntegratorMarginConfig @relation(fields: [marginConfigId], references: [id], onDelete: Cascade)
+  product              Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([marginConfigId])
+  @@map("integrator_margin_service_items")
+}
+
+model IntegratorAccountMarginDefault {
+  id                      String   @id @default(uuid()) @db.Uuid
+  organizationId          String   @map("organization_id") @db.Uuid
+  consumerAccountId       String   @unique @map("consumer_account_id") @db.Uuid
+  marginPercent           Decimal  @map("margin_percent") @db.Decimal(5, 2)
+  includeProductsInMargin Boolean  @default(false) @map("include_products_in_margin")
+  lockedAt                DateTime @default(now()) @map("locked_at") @db.Timestamptz(3)
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy               String?  @map("created_by") @db.Uuid
+  updatedBy               String?  @map("updated_by") @db.Uuid
+
+  organization            Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  consumerAccount         ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@map("integrator_account_margin_defaults")
 }
 
 

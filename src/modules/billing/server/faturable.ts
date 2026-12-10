@@ -5,6 +5,7 @@ import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigenc
 import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-payment-rules';
 import { sumAmounts, type ChargeChannelKind } from '@/modules/billing/domain/billing-rules';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
+import { applyMarginPriceOverride } from '@/modules/billing/server/margin-price-override';
 import { FATURABLE_ITEMS_WHERE, hasNonNullProductId } from './faturable-query';
 
 /**
@@ -35,6 +36,8 @@ export type FaturableAccount = {
   readonly items: readonly FaturableItem[];
   readonly prices: number[];
   readonly monthlyTotal: number;
+  /** Produtos cujo preço veio de `IntegratorMarginConfig` ATIVA em vez da licença. */
+  readonly marginAppliedProductIds?: readonly string[];
 };
 
 /** Carrega itens ativos e aprovados; a licença CRM só entra com uso elegível. */
@@ -80,12 +83,22 @@ export async function loadFaturableAccount(
     throw new ValidationError(message, { period: [message] });
   }
 
+  // Margem do Integrador ativa: valor final do cliente sobre o preço da licença.
+  const marginOverride = await applyMarginPriceOverride(
+    tx,
+    organizationId,
+    consumerAccountId,
+    prices,
+    eligibleItems.map((asset) => asset.productId),
+  );
+
   return {
     id: account.id,
     dueDay: account.dueDay,
     items: eligibleItems,
-    prices,
-    monthlyTotal: sumAmounts(prices),
+    prices: [...marginOverride.prices],
+    monthlyTotal: sumAmounts(marginOverride.prices),
+    marginAppliedProductIds: marginOverride.appliedProductIds,
   };
 }
 

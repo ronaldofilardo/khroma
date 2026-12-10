@@ -7,6 +7,7 @@ import { toAccountDto } from './account-serialization';
 import { toProductDtos } from './product-serialization';
 import { buildOpenRequestMap } from './open-request-mapping';
 import { buildAccountActivation } from './activation-serialization';
+import { applyAccountMargins } from './margin-serialization';
 
 /** Conta tem item ligado com preço vigente e nenhuma cobrança da 1ª licença em curso. */
 function canGenerateBoleto(
@@ -47,7 +48,7 @@ export function toPanelDto(
       account.id,
       rawAccount?.activationSplit ?? true,
     );
-    return {
+    const mappedAccount: AccountDto = {
       ...account,
       ...activation,
       activationSplit: rawAccount?.activationSplit ?? true,
@@ -58,6 +59,11 @@ export function toPanelDto(
         openRequest: openRequestByItem.get(asset.id) ?? null,
       })),
     };
+    return applyAccountMargins(
+      mappedAccount,
+      raw.activeMargins ?? [],
+      raw.marginDefault ?? null,
+    );
   });
 
   return { accounts, products };

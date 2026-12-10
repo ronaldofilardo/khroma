@@ -12,6 +12,7 @@ import {
   type KitRequestAsset,
 } from './kit-equipment-request-service';
 import { createKitSharedServices } from './equipment-kit-shared-services';
+import { createKitEquipmentServices } from './equipment-kit-member-services';
 
 export async function createEquipmentKit(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -36,11 +37,22 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
       data: { organizationId: session.organizationId, consumerAccountId: account.id, name: input.name },
     });
     const members = [];
+    const memberServices = [];
     const catalogHardwareProductIds: string[] = [];
     const requestAssets: KitRequestAsset[] = [];
     for (const equipment of expandKitMembers(input.items)) {
       const created = await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now);
       members.push(created);
+      if (equipment.serviceIds.length > 0) {
+        const linked = await createKitEquipmentServices(tx, session, {
+          consumerAccountId: account.id,
+          kitId: kit.id,
+          equipment: created,
+          serviceIds: equipment.serviceIds,
+          now,
+        });
+        memberServices.push(...linked);
+      }
       if (equipment.kind === 'catalogRequest' && created.productId !== null) {
         requestAssets.push({ assetId: created.id, productId: created.productId });
       }
@@ -52,7 +64,7 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
       tx, session, account.id, kit.name, requestAssets,
     );
     const hardwareProductIds = [...new Set(catalogHardwareProductIds)];
-    const services = await createKitSharedServices(tx, session, {
+    const sharedServices = await createKitSharedServices(tx, session, {
       consumerAccountId: account.id,
       kitId: kit.id,
       kitName: kit.name,
@@ -60,6 +72,7 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
       serviceIds: input.serviceIds,
       now,
     });
+    const services = [...sharedServices, ...memberServices];
 
     await reconcileConsumerAccountCrmService(tx, session, account.id, now);
     await recordAudit(tx, session.userId, session.organizationId, {

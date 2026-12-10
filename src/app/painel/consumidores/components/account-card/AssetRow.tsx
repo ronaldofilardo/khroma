@@ -13,6 +13,7 @@ export const AssetRow: FC<AssetRowProps> = ({
   childCount = 0,
   canManage = false,
   isChild = false,
+  hideProductLabel = false,
   onEdit,
   onDelete,
   onReplace,
@@ -32,7 +33,7 @@ export const AssetRow: FC<AssetRowProps> = ({
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <AssetBadges asset={asset} isChild={isChild} />
+          <AssetBadges asset={asset} isChild={isChild} hideProductLabel={hideProductLabel} />
           <AssetActions
             asset={asset}
             canManage={canManage}

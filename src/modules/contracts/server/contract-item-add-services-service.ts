@@ -6,14 +6,11 @@ import type { Session } from '@/server/session';
 import { addAccountServicesInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { CRM_APP_SERVICE_CODE, reconcileConsumerAccountCrmService } from './consumer-crm-service';
-import {
-  assertAccountHasEquipmentForStandaloneService,
-  assertParentItemValid,
-} from './contract-item-parent-validation';
+import { resolveServiceTargetLink, resolveTargetParents } from './contract-item-add-services-helper';
 
 /**
- * Adiciona um ou mais serviços Khroma a qualquer momento à conta do consumidor,
- * acoplados a um equipamento pai (Khroma ou Não Khroma) ou como serviço avulso.
+ * Adiciona um ou mais serviços Khroma a um ou mais equipamentos da conta (ou avulso),
+ * pulando duplicatas quando o equipamento já possuir o serviço.
  */
 export async function addAccountServices(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -25,6 +22,7 @@ export async function addAccountServices(session: Session, rawInput: unknown) {
   }
   const input = parsed.data;
   const uniqueIds = Array.from(new Set(input.serviceIds));
+  const targets = resolveTargetParents(input.parentItemId, input.parentItemIds);
 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
     const account = await tx.consumerAccount.findFirst({
@@ -50,41 +48,54 @@ export async function addAccountServices(session: Session, rawInput: unknown) {
     }
 
     const serviceById = new Map(services.map((srv) => [srv.id, srv]));
-    for (const serviceId of uniqueIds) {
-      const srv = serviceById.get(serviceId)!;
-      await assertAccountHasEquipmentForStandaloneService(tx, srv, input.parentItemId, account.id);
-      await assertParentItemValid(tx, srv, input.parentItemId, account.id);
+    const now = new Date();
+    let createdCount = 0;
+    let skippedCount = 0;
+
+    for (const targetParentId of targets) {
+      for (const serviceId of uniqueIds) {
+        const srv = serviceById.get(serviceId)!;
+        const resolution = await resolveServiceTargetLink(tx, account.id, targetParentId, srv);
+        if (resolution.action === 'SKIP') {
+          skippedCount += 1;
+          continue;
+        }
+        const created = await tx.contractItem.create({
+          data: {
+            organizationId: session.organizationId,
+            consumerAccountId: account.id,
+            productId: srv.id,
+            equipmentKitId: resolution.equipmentKitId,
+            parentItemId: resolution.parentItemId,
+            description: srv.name.slice(0, 200),
+            status: 'DESLIGADO',
+            activationStatus: 'DESATIVADO',
+            disabledAt: now,
+          },
+        });
+        createdCount += 1;
+        await recordAudit(tx, session.userId, session.organizationId, {
+          action: 'CREATE_CONTRACT_ASSET',
+          entityType: 'ContractItem',
+          entityId: created.id,
+          after: {
+            consumerAccountId: account.id,
+            productCode: srv.code,
+            parentItemId: resolution.parentItemId,
+            status: created.status,
+          },
+        });
+      }
     }
 
-    const now = new Date();
-    for (const serviceId of uniqueIds) {
-      const srv = serviceById.get(serviceId)!;
-      const created = await tx.contractItem.create({
-        data: {
-          organizationId: session.organizationId,
-          consumerAccountId: account.id,
-          productId: srv.id,
-          parentItemId: input.parentItemId ?? null,
-          description: srv.name.slice(0, 200),
-          status: 'DESLIGADO',
-          activationStatus: 'DESATIVADO',
-          disabledAt: now,
-        },
-      });
-      await recordAudit(tx, session.userId, session.organizationId, {
-        action: 'CREATE_CONTRACT_ASSET',
-        entityType: 'ContractItem',
-        entityId: created.id,
-        after: {
-          consumerAccountId: account.id,
-          productCode: srv.code,
-          parentItemId: input.parentItemId ?? null,
-          status: created.status,
-        },
-      });
+    if (createdCount === 0) {
+      throw new ValidationError(
+        'Todos os serviços selecionados já estão vinculados aos equipamentos escolhidos.',
+        { serviceIds: ['Serviço(s) já vinculado(s) aos equipamentos selecionados.'] },
+      );
     }
 
     await reconcileConsumerAccountCrmService(tx, session, account.id, now);
-    return { createdCount: uniqueIds.length };
+    return { createdCount, skippedCount };
   });
 }

@@ -4,6 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { requestNonKhromaEquipment } from '@/modules/contracts/server/non-khroma-equipment-request-service';
+import {
+  parseOptionalMarginInput,
+  upsertActiveMarginForProducts,
+} from '@/modules/billing/server/integrator-margin-upsert-service';
 
 /**
  * Server Action de vínculo imediato de equipamento Não Khroma (sem comodato)
@@ -21,8 +25,10 @@ export async function requestNonKhromaEquipmentAction(
       .map(String)
       .filter((id) => id.length > 0);
 
+    const consumerAccountId = String(formData.get('consumerAccountId') ?? '');
+    const marginInput = parseOptionalMarginInput(formData);
     const result = await requestNonKhromaEquipment(session, {
-      consumerAccountId: String(formData.get('consumerAccountId') ?? ''),
+      consumerAccountId,
       name: String(formData.get('name') ?? ''),
       manufacturer: String(formData.get('manufacturer') ?? ''),
       serialNumber: String(formData.get('serialNumber') ?? '').trim(),
@@ -30,6 +36,15 @@ export async function requestNonKhromaEquipmentAction(
       technicalRequirementConfirmed: formData.get('technicalRequirementConfirmed') === 'true',
       installationLocation: String(formData.get('installationLocation') ?? ''),
     });
+
+    if (session.role === 'INTEGRADOR') {
+      await upsertActiveMarginForProducts(session, {
+        consumerAccountId,
+        productIds: serviceIds,
+        includeProducts: marginInput.includeProducts,
+        marginPercent: marginInput.marginPercent,
+      });
+    }
 
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/consumidores');

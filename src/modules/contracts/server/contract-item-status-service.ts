@@ -67,12 +67,14 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
             }
           : { status: 'DESLIGADO', disabledAt: now, activationStatus: nextActivationStatus },
     });
-    await syncInventoryActivationStatus(
-      tx,
-      session.organizationId,
-      asset.serialNumber ?? asset.parentItem?.serialNumber ?? null,
-      nextActivationStatus,
-    );
+    if (!asset.parentItemId) {
+      await syncInventoryActivationStatus(
+        tx,
+        session.organizationId,
+        asset.serialNumber ?? null,
+        nextActivationStatus,
+      );
+    }
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
     const activationChargeId =
       input.status === 'LIGADO'

@@ -52,4 +52,28 @@ describe('equipment kit replacement', () => {
     );
     expect(reconcileConsumerAccountCrmService).toHaveBeenCalled();
   });
+
+  it('migra automaticamente os serviços compatíveis do equipamento substituído para o novo', async () => {
+    mocks.tx.contractItem.findMany.mockResolvedValueOnce([
+      { id: 'c1', product: { id: 'srv-x', code: 'SRV-X', name: 'Gravação', active: true, deletedAt: null, isHardware: false } },
+      { id: 'c2', product: { id: 'srv-incomp', code: 'SRV-INCOMP', name: 'Antigo', active: true, deletedAt: null, isHardware: false } },
+    ]);
+    mocks.tx.productServiceLink.findMany.mockResolvedValueOnce([{ serviceId: 'srv-x' }]);
+
+    const result = await replaceKitEquipment(session, {
+      consumerAccountId: accountId,
+      oldItemId,
+      replacement: { kind: 'catalog', productId, description: 'Câmera nova', serialNumber: 'NEW-SN-2' },
+    });
+
+    expect(result.migratedServices).toHaveLength(1);
+    expect(mocks.tx.contractItem.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        parentItemId: 'replacement-item',
+        equipmentKitId: kitId,
+        productId: 'srv-x',
+        description: 'Gravação',
+      }),
+    }));
+  });
 });

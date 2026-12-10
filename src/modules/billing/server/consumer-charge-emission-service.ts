@@ -89,6 +89,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
       total,
       dueDate: plan.dueDate,
       source: input.source,
+      marginAppliedProductIds: input.account.marginAppliedProductIds ?? [],
     },
   });
 

@@ -1,0 +1,59 @@
+import type { TenantTransaction } from '@/server/tenant-transaction';
+import { ValidationError } from '@/server/errors';
+import { assertAccountHasEquipmentForStandaloneService } from './contract-item-parent-validation';
+import { assertParentCatalogMenu } from './contract-item-menu-validation';
+
+type ServiceSummary = { readonly id: string; readonly name: string; readonly isHardware: boolean };
+
+/** Resolve lista única de destinos (`undefined` representa serviço avulso sem pai). */
+export function resolveTargetParents(
+  parentItemId?: string,
+  parentItemIds?: readonly string[],
+): readonly (string | undefined)[] {
+  if (parentItemIds && parentItemIds.length > 0) {
+    return Array.from(new Set(parentItemIds));
+  }
+  return [parentItemId];
+}
+
+type TargetLinkResolution =
+  | { readonly action: 'SKIP' }
+  | { readonly action: 'CREATE'; readonly parentItemId: string | null; readonly equipmentKitId: string | null };
+
+/** Valida compatibilidade no alvo e sinaliza SKIP quando o serviço já existe nele. */
+export async function resolveServiceTargetLink(
+  tx: TenantTransaction,
+  accountId: string,
+  targetParentId: string | undefined,
+  srv: ServiceSummary,
+): Promise<TargetLinkResolution> {
+  if (!targetParentId) {
+    await assertAccountHasEquipmentForStandaloneService(tx, srv, undefined, accountId);
+    return { action: 'CREATE', parentItemId: null, equipmentKitId: null };
+  }
+
+  const parent = await tx.contractItem.findFirst({
+    where: { id: targetParentId, consumerAccountId: accountId, deletedAt: null },
+    select: {
+      id: true,
+      productId: true,
+      isThirdPartyHardware: true,
+      equipmentKitId: true,
+      status: true,
+      product: { select: { isHardware: true, hasComodato: true, active: true } },
+    },
+  });
+  if (parent === null) {
+    throw new ValidationError('Equipamento pai selecionado não encontrado nesta conta.');
+  }
+
+  await assertParentCatalogMenu(tx, parent, srv);
+
+  const duplicate = await tx.contractItem.findFirst({
+    where: { parentItemId: parent.id, productId: srv.id, deletedAt: null },
+    select: { id: true },
+  });
+  if (duplicate !== null) return { action: 'SKIP' };
+
+  return { action: 'CREATE', parentItemId: parent.id, equipmentKitId: parent.equipmentKitId ?? null };
+}

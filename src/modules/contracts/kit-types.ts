@@ -14,6 +14,7 @@ export const kitEquipmentInputSchema = z.discriminatedUnion('kind', [
     productId: z.string().uuid(),
     description: z.string().trim().min(2).max(200),
     serialNumber: z.string().trim().min(1).max(100),
+    serviceIds: serviceIdsSchema,
   }),
   z.object({
     kind: z.literal('thirdParty'),
@@ -21,6 +22,7 @@ export const kitEquipmentInputSchema = z.discriminatedUnion('kind', [
     manufacturer: z.string().trim().min(2).max(100),
     serialNumber: z.string().trim().min(2).max(100),
     installationLocation: z.string().trim().min(2).max(200),
+    serviceIds: serviceIdsSchema,
   }),
 ]);
 
@@ -29,6 +31,7 @@ export const catalogRequestEquipmentInputSchema = z.object({
   productId: z.string().uuid(),
   description: z.string().trim().min(2).max(200),
   quantity: z.number().int().min(1).max(100).default(1),
+  serviceIds: serviceIdsSchema,
 });
 
 export const kitMemberInputSchema = z.discriminatedUnion('kind', [
@@ -65,6 +68,23 @@ export const replaceKitEquipmentInputSchema = z.object({
   oldItemId: z.string().uuid(),
   replacement: kitEquipmentInputSchema,
 });
+
+export const appendToEquipmentKitInputSchema = z
+  .object({
+    consumerAccountId: z.string().uuid(),
+    kitId: z.string().uuid(),
+    items: z
+      .array(kitMemberInputSchema)
+      .max(20)
+      .default([])
+      .refine(hasUniqueCatalogSerials, {
+        message: 'O mesmo número de série não pode ser selecionado mais de uma vez no kit.',
+      }),
+    serviceIds: serviceIdsSchema,
+  })
+  .refine((payload) => payload.items.length > 0 || payload.serviceIds.length > 0, {
+    message: 'Selecione ao menos um equipamento ou serviço para adicionar ao kit.',
+  });
 
 export type KitEquipmentInput = z.infer<typeof kitEquipmentInputSchema>;
 export type KitMemberInput = z.infer<typeof kitMemberInputSchema>;

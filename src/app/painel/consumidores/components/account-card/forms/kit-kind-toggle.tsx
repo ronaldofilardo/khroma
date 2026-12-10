@@ -40,6 +40,7 @@ export function KitKindToggle({
                     productId: '',
                     description: '',
                     serialNumber: '',
+                    serviceIds: [],
                   }
                 : {
                     kind: 'thirdParty',
@@ -47,6 +48,7 @@ export function KitKindToggle({
                     manufacturer: '',
                     serialNumber: '',
                     installationLocation: '',
+                    serviceIds: [],
                   },
             )
           }

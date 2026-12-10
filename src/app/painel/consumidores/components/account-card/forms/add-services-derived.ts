@@ -1,48 +1,82 @@
 import type { AssetDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 
-/** Deriva os serviços elegíveis e não duplicados para o equipamento selecionado. */
+function resolveMenuForEquipment(
+  parent: AssetDto,
+  products: readonly ProductOptionDto[],
+  generalServices: readonly ProductOptionDto[],
+) {
+  const matched = parent.productId ? products.find((prod) => prod.id === parent.productId) : undefined;
+  const usesMenu = Boolean(matched && (matched.hasComodato || matched.associatedServices.length > 0));
+  return usesMenu
+    ? (matched?.associatedServices.filter((srv) => srv.code !== CRM_APP_SERVICE_CODE) ?? [])
+    : generalServices;
+}
+
+/** Deriva serviços elegíveis (interseção) e quantidade real de licenças para múltiplos equipamentos. */
 export function deriveAddServicesOptions(input: {
   readonly accountItems: readonly AssetDto[];
   readonly parentEquipments: readonly AssetDto[];
   readonly products: readonly ProductOptionDto[];
   readonly generalServices: readonly ProductOptionDto[];
-  readonly selectedParentId: string;
+  readonly selectedParentIds: readonly string[];
   readonly selectedServiceIds: readonly string[];
 }) {
   const hasActiveEquipment = input.parentEquipments.some((eq) => eq.productActive);
-  const selectedParent = input.parentEquipments.find((eq) => eq.id === input.selectedParentId);
-  const matchedProduct = selectedParent?.productId
-    ? input.products.find((prod) => prod.id === selectedParent.productId)
-    : undefined;
-  const usesMenu = Boolean(
-    matchedProduct && (matchedProduct.hasComodato || matchedProduct.associatedServices.length > 0),
-  );
-  const candidateServices = usesMenu
-    ? (matchedProduct?.associatedServices.filter((srv) => srv.code !== CRM_APP_SERVICE_CODE) ?? [])
-    : input.generalServices;
-  const linkedIds = new Set(
-    input.accountItems
-      .filter(
+  const selectedParents = input.parentEquipments.filter((eq) => input.selectedParentIds.includes(eq.id));
+  const isStandalone = selectedParents.length === 0;
+
+  let candidateServices = input.generalServices as readonly {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly currentPrice: number | null;
+  }[];
+
+  if (!isStandalone) {
+    const menus = selectedParents.map((parent) =>
+      resolveMenuForEquipment(parent, input.products, input.generalServices),
+    );
+    const firstMenu = menus[0] ?? [];
+    candidateServices = firstMenu.filter((srv) =>
+      menus.every((menu) => menu.some((candidate) => candidate.id === srv.id)),
+    );
+  }
+
+  const linkedByServiceId: Record<string, number> = {};
+  const targetIds = isStandalone ? [null] : selectedParents.map((parent) => parent.id);
+
+  const availableServices = candidateServices.filter((srv) => {
+    const linkedCount = targetIds.filter((targetId) =>
+      input.accountItems.some(
         (asset) =>
-          (input.selectedParentId
-            ? asset.parentItemId === input.selectedParentId
-            : asset.parentItemId === null) &&
+          asset.parentItemId === targetId &&
           asset.replacedByItemId === null &&
-          asset.productId !== null,
-      )
-      .map((asset) => asset.productId as string),
+          asset.productId === srv.id,
+      ),
+    ).length;
+    linkedByServiceId[srv.id] = linkedCount;
+    return linkedCount < targetIds.length;
+  });
+
+  const pendingTargetsFor = (serviceId: string) =>
+    Math.max(0, targetIds.length - (linkedByServiceId[serviceId] ?? 0));
+
+  const selectedList = availableServices.filter((srv) => input.selectedServiceIds.includes(srv.id));
+  const totalNewLicenses = selectedList.reduce((sum, srv) => sum + pendingTargetsFor(srv.id), 0);
+  const totalMonthly = selectedList.reduce(
+    (sum, srv) => sum + (srv.currentPrice ?? 0) * pendingTargetsFor(srv.id),
+    0,
   );
-  const availableServices = candidateServices.filter((srv) => !linkedIds.has(srv.id));
-  const totalMonthly = availableServices
-    .filter((srv) => input.selectedServiceIds.includes(srv.id))
-    .reduce((sum, srv) => sum + (srv.currentPrice ?? 0), 0);
+  const hasPartialDuplicates = selectedList.some((srv) => (linkedByServiceId[srv.id] ?? 0) > 0);
 
   return {
     hasActiveEquipment,
-    selectedParent,
+    selectedParents,
     candidateServices,
     availableServices,
+    totalNewLicenses,
     totalMonthly,
+    hasPartialDuplicates,
   };
 }

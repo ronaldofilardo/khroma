@@ -46,6 +46,8 @@ export function createCatalogSubmitHandler(
   return (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    const rawMargin = formData.get('marginPercent');
+    const marginPercent = rawMargin !== null && String(rawMargin) !== '' ? Number(rawMargin) : undefined;
     onSubmit({
       consumerAccountId: accountId,
       productId: formData.get('productId') as string,
@@ -53,6 +55,8 @@ export function createCatalogSubmitHandler(
       serialNumber: formData.get('serialNumber') as string,
       serviceIds: formData.getAll('serviceIds') as string[],
       parentItemId: (formData.get('parentItemId') as string) || undefined,
+      marginPercent,
+      includeProductsInMargin: formData.get('includeProductsInMargin') === 'true',
     });
   };
 }

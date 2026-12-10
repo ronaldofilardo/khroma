@@ -19,6 +19,8 @@ export function useCreateContractItem() {
     readonly serialNumber: string;
     readonly serviceIds: readonly string[];
     readonly parentItemId?: string;
+    readonly marginPercent?: number;
+    readonly includeProductsInMargin?: boolean;
   }) => {
     startTransition(() => {
       formAction(buildFormData(data));

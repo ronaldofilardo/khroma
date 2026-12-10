@@ -1,10 +1,5 @@
 /** Estado de formulário e utilitários de exibição do card de conta (Sprints C e D). */
 
-export interface DueDayOption {
-  readonly value: string;
-  readonly label: string;
-}
-
 export interface ValidationResult {
   readonly message: string;
   readonly tone: 'neutral' | 'success' | 'warning' | 'error';
@@ -39,6 +34,8 @@ export interface CatalogFormData {
   readonly serialNumber: string;
   readonly serviceIds: string[];
   readonly parentItemId?: string;
+  readonly marginPercent?: number;
+  readonly includeProductsInMargin?: boolean;
 }
 
 export interface NonKhromaFormData {
@@ -49,6 +46,8 @@ export interface NonKhromaFormData {
   readonly installationLocation: string;
   readonly serviceIds: readonly string[];
   readonly technicalRequirementConfirmed: boolean;
+  readonly marginPercent?: number;
+  readonly includeProductsInMargin?: boolean;
 }
 
 export interface EditAssetFormData {

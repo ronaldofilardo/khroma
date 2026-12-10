@@ -2,6 +2,11 @@ import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
 import type { ActivationStatus } from '@prisma/client';
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
 import type { EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
+import type {
+  AccountCommercialTermsDto,
+  AccountMarginOverviewDto,
+  AssetMarginDto,
+} from './margin-dto';
 
 /**
  * DTOs serializáveis do painel do Integrador (Sprints C e D).
@@ -38,6 +43,8 @@ export type AssetDto = {
   readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null }[];
   /** Pedido de remessa em aberto que cobre este ativo (se houver). */
   readonly openRequest?: OpenAssetRequestDto | null;
+  /** Margem ativa do Integrador para este produto (ausente para FUNCIONARIO). */
+  readonly activeMargin?: AssetMarginDto | null;
 };
 
 /** Resumo de um pedido de remessa em aberto associado ao ativo. */
@@ -67,6 +74,10 @@ export type AccountDto = {
   readonly activationGroups: readonly ActivationGroupDto[];
   /** Permite gerar o 1º boleto (há itens ligados e nenhuma cobrança em curso). */
   readonly canGenerateBoleto: boolean;
+  /** Totais de margem do Integrador na conta (ausente para FUNCIONARIO). */
+  readonly marginOverview?: AccountMarginOverviewDto;
+  /** Termos comerciais travados na 1ª inserção (ausente para FUNCIONARIO). */
+  readonly commercialTerms?: AccountCommercialTermsDto;
 };
 
 /** Grupo de cobrança da 1ª licença com sua etapa e ação de relato. */

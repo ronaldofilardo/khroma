@@ -10,6 +10,7 @@ import {
 import { deleteContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { releaseInventoryToConsigned } from './contract-inventory-sync';
+import { unlockCommercialTermsIfAccountEmpty } from '@/modules/billing/server/integrator-account-terms-service';
 
 /** Desvincula logicamente (soft delete) um ativo e devolve S/N ao estoque consignado. */
 export async function deleteContractItem(session: Session, rawInput: unknown) {
@@ -82,6 +83,7 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
     }
 
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
+    await unlockCommercialTermsIfAccountEmpty(tx, session, asset.consumerAccountId);
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'DELETE_CONTRACT_ASSET',

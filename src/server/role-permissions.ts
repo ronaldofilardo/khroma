@@ -49,6 +49,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'lead:read', 'lead:delegate', 'lead:convert', 'compliance:read',
     'config:read', 'conta:read', 'conta:manage', 'billing:read', 'billing:manage',
     'equipment:request', 'equipment:receive',
+    'margin:create', 'margin:read', 'margin:update', 'margin:activate', 'margin:archive',
   ],
   FUNCIONARIO: [
     'organization:read', 'session:read-own', 'session:revoke',

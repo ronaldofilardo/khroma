@@ -1,6 +1,8 @@
 import type { FormState } from '@/lib/form-state';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { CatalogFormData } from '@/app/painel/consumidores/types/account-card';
+import type { ModalMarginControl } from '../hooks/useModalMarginControl';
+import type { ComposerPreviewData } from './composer-preview';
 
 /** Props do formulário de vínculo de ativo do catálogo (Sprint D). */
 export interface CatalogAssetFormProps {
@@ -26,4 +28,6 @@ export interface CatalogAssetFormProps {
   readonly onCancel: () => void;
   readonly hasEligibleUse?: boolean;
   readonly disabled?: boolean;
+  readonly marginControl?: ModalMarginControl;
+  readonly onPreviewChange?: (preview: ComposerPreviewData) => void;
 }

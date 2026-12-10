@@ -91,4 +91,23 @@ describe('setAssetStatus (ligar/desligar)', () => {
 
     expect(harness.tx.contractItem.update).not.toHaveBeenCalled();
   });
+
+  it('não desativa EquipmentInventory do equipamento pai ao desligar apenas um serviço filho', async () => {
+    harness.tx.contractItem.findFirst.mockResolvedValueOnce({
+      ...desligadoAsset,
+      parentItemId: 'cam-1',
+      serialNumber: null,
+      status: 'LIGADO',
+      activationStatus: 'ATIVO',
+      parentItem: { serialNumber: 'SN-CAM-1' },
+    });
+    harness.tx.contractItem.update.mockResolvedValue({
+      id: desligadoAsset.id, status: 'DESLIGADO', activationStatus: 'DESATIVADO',
+    });
+    harness.tx.auditLog.create.mockResolvedValue({});
+
+    await setAssetStatus(buildSession(), { itemId: desligadoAsset.id, status: 'DESLIGADO' });
+
+    expect(harness.tx.equipmentInventory.updateMany).not.toHaveBeenCalled();
+  });
 });

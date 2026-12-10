@@ -42,6 +42,7 @@ export const enableAllAccountAssetsInputSchema = z.object({
 export const addAccountServicesInputSchema = z.object({
   consumerAccountId: z.string().uuid('ID de conta inválido.'),
   parentItemId: z.string().uuid('ID de ativo pai inválido.').optional(),
+  parentItemIds: z.array(z.string().uuid('ID de ativo pai inválido.')).optional(),
   serviceIds: z
     .array(z.string().uuid('ID de serviço inválido.'))
     .min(1, 'Selecione ao menos um serviço Khroma.'),

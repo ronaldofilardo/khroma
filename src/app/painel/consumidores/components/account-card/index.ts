@@ -1,7 +1,7 @@
 export { StatusBadge } from './StatusBadge';
 export { ValidationPanel } from './ValidationPanel';
 export { ServiceCheckboxList } from './ServiceCheckboxList';
-export { ModalBase, LinkAssetModal, EditAssetModal, ConfirmDeleteModal } from './modals';
+export { ModalBase, EditAssetModal, ConfirmDeleteModal } from './modals';
 export { AssetRow } from './AssetRow';
 export { AccountAssetsList } from './AccountAssetsList';
 export { AccountCardHeader } from './AccountCardHeader';

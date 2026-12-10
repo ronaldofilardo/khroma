@@ -38,7 +38,7 @@ describe('createCatalogEquipment (invariante: nasce DESLIGADO)', () => {
       session,
       accountId,
       kitId,
-      { kind: 'catalog', productId, description: 'Totem portaria', serialNumber: 'SN-1' },
+      { kind: 'catalog', productId, description: 'Totem portaria', serialNumber: 'SN-1', serviceIds: [] },
       NOW,
     );
 
@@ -62,7 +62,7 @@ describe('createCatalogEquipment (invariante: nasce DESLIGADO)', () => {
         session,
         accountId,
         kitId,
-        { kind: 'catalog', productId, description: 'Totem portaria', serialNumber: 'SN-1' },
+        { kind: 'catalog', productId, description: 'Totem portaria', serialNumber: 'SN-1', serviceIds: [] },
         NOW,
       ),
     ).rejects.toThrow('Equipamento homologado não encontrado.');

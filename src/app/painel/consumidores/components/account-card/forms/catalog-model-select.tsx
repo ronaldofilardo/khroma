@@ -35,6 +35,7 @@ export function CatalogModelSelect({
         productId: nextProductId,
         description: value.description,
         serialNumber: autoSerial,
+        serviceIds: [],
       });
       return;
     }
@@ -45,10 +46,17 @@ export function CatalogModelSelect({
         productId: nextProductId,
         description: value.description,
         quantity: nextQty,
+        serviceIds: [],
       });
       return;
     }
-    onChange({ kind: 'catalog', productId: '', description: value.description, serialNumber: '' });
+    onChange({
+      kind: 'catalog',
+      productId: '',
+      description: value.description,
+      serialNumber: '',
+      serviceIds: [],
+    });
   };
 
   return (

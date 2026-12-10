@@ -36,7 +36,22 @@ export function calculateKitPriceBreakdown(
     const qty = member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 1;
     return Array.from({ length: qty }, () => product.currentPrice as number);
   });
-  const chargeableServices = [...new Set(serviceIds)].flatMap((serviceId) => {
+  const memberServicePrices = members.flatMap((member) => {
+    const qty = member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 1;
+    return [...new Set(member.serviceIds ?? [])].flatMap((serviceId) => {
+      const product = productsById.get(serviceId);
+      if (
+        !product ||
+        product.isHardware ||
+        isCrmManagedServiceCode(product.code) ||
+        product.currentPrice === null
+      ) {
+        return [];
+      }
+      return Array.from({ length: qty }, () => product.currentPrice as number);
+    });
+  });
+  const sharedServicePrices = [...new Set(serviceIds)].flatMap((serviceId) => {
     const product = productsById.get(serviceId);
     return product &&
       !product.isHardware &&
@@ -45,6 +60,7 @@ export function calculateKitPriceBreakdown(
       ? [product.currentPrice]
       : [];
   });
+  const chargeableServices = [...memberServicePrices, ...sharedServicePrices];
   const equipmentAmount = pricedEquipment.reduce((total, amount) => total + amount, 0);
   const serviceAmount = chargeableServices.reduce((total, amount) => total + amount, 0);
   const hasChargeableUse = pricedEquipment.length + chargeableServices.length > 0;

@@ -3,6 +3,8 @@
  * O servidor os converte nos DTOs públicos de `dto.ts` antes do render.
  */
 
+import type { RawActiveMargin, RawMarginDefault } from './margin-dto';
+
 export type DecimalLike = { toString(): string };
 
 export type RawPrice = {
@@ -70,6 +72,8 @@ export type RawPanel = {
   readonly products: readonly RawProduct[];
   readonly charges: readonly RawCharge[];
   readonly openRequests?: readonly RawOpenRequest[];
+  readonly activeMargins?: readonly RawActiveMargin[];
+  readonly marginDefault?: RawMarginDefault | null;
 };
 
 /** Pedido de remessa em aberto, usado para sinalizar o ativo que o originou. */

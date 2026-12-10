@@ -91,8 +91,3 @@ export const createConsumerAccountInputSchema = z
       validatePjResponsibleFields(data, ctx);
     }
   });
-
-export const updateDueDayInputSchema = z.object({
-  consumerAccountId: z.string().uuid('ID de conta inválido.'),
-  dueDay: dueDaySchema,
-});

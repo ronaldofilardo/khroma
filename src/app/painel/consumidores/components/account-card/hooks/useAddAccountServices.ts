@@ -11,7 +11,10 @@ export function useAddAccountServices() {
   const submit = (payload: {
     readonly consumerAccountId: string;
     readonly parentItemId?: string;
+    readonly parentItemIds?: readonly string[];
     readonly serviceIds: readonly string[];
+    readonly marginPercent?: number;
+    readonly includeProductsInMargin?: boolean;
   }) => {
     startTransition(() => {
       formAction(buildFormData(payload));

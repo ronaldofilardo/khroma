@@ -22,7 +22,7 @@ describe('kit-equipment-request-service', () => {
       session,
       accountId,
       'kit-1',
-      { kind: 'catalogRequest', productId, description: 'Câmera garagem', quantity: 1 },
+      { kind: 'catalogRequest', productId, description: 'Câmera garagem', quantity: 1, serviceIds: [] },
       new Date('2026-12-07T12:00:00.000Z'),
     );
 
@@ -105,7 +105,7 @@ describe('kit-equipment-request-service', () => {
 
   it('expande catalogRequest com quantity > 1 em ativos individuais numerados', () => {
     const expanded = expandKitMembers([
-      { kind: 'catalogRequest', productId, description: 'Câmera', quantity: 3 },
+      { kind: 'catalogRequest', productId, description: 'Câmera', quantity: 3, serviceIds: [] },
     ]);
 
     expect(expanded).toMatchObject([

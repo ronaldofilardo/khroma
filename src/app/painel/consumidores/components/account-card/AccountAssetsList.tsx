@@ -15,7 +15,7 @@ type AssetHandlers = Pick<
 >;
 
 export const AccountAssetsList: FC<AccountAssetsListProps> = ({
-  items, canManage, onEdit, onDelete, onReplace, onAssignSerial, onRequestShipment,
+  items, canManage, onEdit, onDelete, onReplace, onAssignSerial, onRequestShipment, onAddToKit,
 }) => {
   const parentAssets = items.filter((asset: AssetDto) => asset.parentItemId === null);
   if (parentAssets.length === 0) return <Text tone="muted">Nenhum ativo vinculado ainda.</Text>;
@@ -40,16 +40,19 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
         const equipmentGroups = groupAssetsByProduct(members.filter((member) => member.isHardware));
         const services = members.filter((member) => !member.isHardware);
         const kitName = members[0]?.equipmentKitName ?? 'Equipamentos';
-        const kitOpenCount = members.filter((member) => Boolean(member.openRequest)).length;
 
         return (
           <section key={kitId} className="flex flex-col gap-2 rounded-lg border border-indigo-500/25 bg-indigo-500/5 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-bold uppercase tracking-wide text-indigo-300">Kit — {kitName}</h3>
-              {kitOpenCount > 0 && (
-                <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">
-                  📦 {kitOpenCount} remessa(s) solicitada(s)
-                </span>
+              {canManage && onAddToKit && (
+                <button
+                  type="button"
+                  onClick={() => onAddToKit(kitId)}
+                  className="rounded border border-indigo-400/40 bg-indigo-500/15 px-2 py-0.5 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                >
+                  + Adicionar a este kit
+                </button>
               )}
             </div>
             {equipmentGroups.map((group) => (

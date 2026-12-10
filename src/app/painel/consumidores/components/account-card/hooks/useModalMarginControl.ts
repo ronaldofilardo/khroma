@@ -1,0 +1,73 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import type { AccountCommercialTermsDto } from '@/app/painel/consumidores/margin-dto';
+import { calculateMarginBreakdown } from '@/modules/billing/domain/integrator-margin-rules';
+import { calculateSecondInstallment } from '@/modules/billing/domain/second-installment-rules';
+
+export type ModalMarginControl = {
+  readonly isLocked: boolean;
+  readonly marginPercent: number;
+  readonly includeProducts: boolean;
+  readonly dueDay: number;
+  readonly onMarginPercentChange: (percent: number) => void;
+  readonly onIncludeProductsChange: (include: boolean) => void;
+};
+
+/** Estado compartilhado da margem (%) dentro do composer da conta (vencimento somente leitura). */
+export function useModalMarginControl(
+  accountDueDay: number,
+  commercialTerms?: AccountCommercialTermsDto,
+): ModalMarginControl {
+  const isLocked = Boolean(commercialTerms?.isLocked);
+  const [marginPercent, setMarginPercent] = useState(commercialTerms?.marginPercent ?? 0);
+  const [includeProducts, setIncludeProducts] = useState(commercialTerms?.includeProductsInMargin ?? false);
+
+  useEffect(() => {
+    if (commercialTerms?.isLocked) {
+      setMarginPercent(commercialTerms.marginPercent);
+      setIncludeProducts(commercialTerms.includeProductsInMargin);
+    } else if (commercialTerms && !commercialTerms.isLocked) {
+      setMarginPercent(0);
+      setIncludeProducts(false);
+    }
+  }, [commercialTerms]);
+
+  return {
+    isLocked,
+    marginPercent: isLocked ? (commercialTerms?.marginPercent ?? marginPercent) : marginPercent,
+    includeProducts: isLocked ? (commercialTerms?.includeProductsInMargin ?? includeProducts) : includeProducts,
+    dueDay: accountDueDay,
+    onMarginPercentChange: setMarginPercent,
+    onIncludeProductsChange: setIncludeProducts,
+  };
+}
+
+/** Calcula o breakdown de margem e 2ª parcela pro-rata sem incluir Licença CRM. */
+export function computeModalMarginSummary(
+  marginControl: ModalMarginControl,
+  equipmentAmount: number,
+  servicesAmount: number,
+  crmAmount: number,
+  applyProductsToggle: boolean,
+) {
+  const effectiveIncludeProducts = applyProductsToggle && marginControl.includeProducts;
+  const marginBase = (effectiveIncludeProducts ? equipmentAmount : 0) + servicesAmount;
+  const breakdown = calculateMarginBreakdown({
+    khromaLicensePrice: marginBase,
+    comodatoAmount: 0,
+    monthlyServicesAmount: 0,
+    marginPercent: marginControl.marginPercent,
+  });
+  const fixedEquipment = effectiveIncludeProducts ? 0 : equipmentAmount;
+  const finalMonthly = Number((fixedEquipment + breakdown.finalClientAmount + crmAmount).toFixed(2));
+  const secondInstallment =
+    finalMonthly > 0 && marginControl.marginPercent > 0
+      ? calculateSecondInstallment({
+          baseMonthly: finalMonthly,
+          activationDate: new Date(),
+          dueDay: marginControl.dueDay,
+        })
+      : null;
+  return { breakdown, finalMonthly, secondInstallment };
+}

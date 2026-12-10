@@ -10,6 +10,7 @@ import {
 import { createKitEquipmentEntry } from './equipment-kit-item-service';
 import { replaceKitEquipmentInputSchema } from '../kit-types';
 import { assertRmaSerialsDistinct, syncRmaEquipmentInventory } from './equipment-rma-sync';
+import { migrateRmaChildServices } from './equipment-rma-services-migration';
 
 export async function replaceKitEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -58,13 +59,16 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
     });
 
     const replacement = await createKitEquipmentEntry(
-      tx,
-      session,
-      input.consumerAccountId,
-      oldAsset.equipmentKitId,
-      input.replacement,
-      now,
+      tx, session, input.consumerAccountId, oldAsset.equipmentKitId, input.replacement, now,
     );
+    const migratedServices = await migrateRmaChildServices(tx, session, {
+      oldItemId: oldAsset.id,
+      newItemId: replacement.id,
+      newProductId: replacement.productId,
+      consumerAccountId: input.consumerAccountId,
+      kitId: oldAsset.equipmentKitId,
+      now,
+    });
     await syncRmaEquipmentInventory(tx, {
       oldSerial: oldAsset.serialNumber,
       newSerial,
@@ -85,10 +89,11 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
       after: {
         replacedByItemId: replacement.id,
         status: replacement.status,
+        migratedServicesCount: migratedServices.length,
         reason: 'EQUIPMENT_REPLACEMENT',
       },
     });
 
-    return replacement;
+    return { ...replacement, migratedServices };
   });
 }

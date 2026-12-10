@@ -201,6 +201,11 @@ Toda coluna que guarda dado entra aqui antes do código (CF-05, CF-06). Campo se
 | `batch_code` | equipment_batch | internal | Rastrear o lote de fornecedor e procedência fiscal | 5 anos após encerramento do lote | Auditado |
 | `request_code` | equipment_request | internal | Identificar e rastrear solicitações de remessa na cadeia logística | 5 anos após encerramento do pedido | RBAC + RLS + Unicidade |
 | `payload` | operational_signal | internal | Registrar o estado do dispositivo | 24 meses | Sem campo de imagem (validação de borda) |
+| `margin_percent` | integrator_margin_config | confidential | Formação de preço do Integrador (dado sensível comercial) | 5 anos (fiscal) | RBAC `margin:*` + RLS caminho 3 (exclusivo do Integrador dono; sem acesso SUPORTE/GESTOR/CONSUMIDOR); máscara `***%` em log |
+| `final_client_amount` | integrator_margin_config | confidential | Valor cobrado do consumidor final | 5 anos (fiscal) | RBAC `margin:*` + RLS caminho 3; máscara `R$ ***,**` em log |
+| `second_installment_amount` + `second_installment_details` | integrator_margin_config | confidential | Correção pro-rata da 2ª parcela | 5 anos (fiscal) | RBAC `margin:*` + RLS caminho 3 |
+| `margin_percent` + `include_products_in_margin` + `locked_at` | integrator_account_margin_defaults | confidential | Regra comercial travada na 1ª inserção de ativos da conta (separada de `consumer_accounts` para preservar sigilo frente a `SUPORTE`/`GESTOR`; `due_day_locked_at` em `consumer_accounts` registra apenas o timestamp da trava de vencimento) | 5 anos (fiscal) | RBAC `margin:*` + `FORCE RLS` exclusivo para `INTEGRADOR` (zero acesso para `SUPORTE`, `GESTOR`, `COORDENADOR`, `ESTOQUISTA` e `FUNCIONARIO`) |
+| `notes` | integrator_margin_config | internal (pode conter PII) | Observações livres do Integrador | 5 anos | RBAC + RLS; sem criptografia (não é documento) nem hash (não é campo de busca) |
 
 ---
 

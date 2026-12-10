@@ -14,10 +14,12 @@ export function AssetWithServices({
   asset,
   items,
   handlers,
+  hideProductLabel = false,
 }: {
   readonly asset: AssetDto;
   readonly items: readonly AssetDto[];
   readonly handlers: AssetHandlers;
+  readonly hideProductLabel?: boolean;
 }) {
   const childServices = items.filter((service) => service.parentItemId === asset.id);
   return (
@@ -26,6 +28,7 @@ export function AssetWithServices({
         asset={asset}
         childCount={childServices.length}
         canManage={handlers.canManage}
+        hideProductLabel={hideProductLabel}
         onEdit={handlers.onEdit}
         onDelete={handlers.onDelete}
         onReplace={handlers.onReplace}

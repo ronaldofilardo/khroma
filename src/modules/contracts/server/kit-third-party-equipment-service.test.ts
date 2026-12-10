@@ -25,6 +25,7 @@ describe('createThirdPartyEquipment (registro no cliente, fora de products)', ()
         name: 'VIP 1230 B',
         serialNumber: ' SN-INT-9988 ',
         installationLocation: 'Portaria Social',
+        serviceIds: [],
       },
       now,
     );

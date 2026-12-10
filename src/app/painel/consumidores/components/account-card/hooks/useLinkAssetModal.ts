@@ -11,19 +11,9 @@ const INITIAL_STATE: LinkAssetModalState = {
   selectedServiceIds: [],
 };
 
+/** Estado de seleção de aba e campos do composer inline de equipamentos/serviços. */
 export function useLinkAssetModal() {
   const [state, setState] = useState<LinkAssetModalState>(INITIAL_STATE);
-  const [isOpen, setIsOpen] = useState(false);
-
-  const open = useCallback(() => {
-    setState(INITIAL_STATE);
-    setIsOpen(true);
-  }, []);
-
-  const close = useCallback(() => {
-    setIsOpen(false);
-    setState(INITIAL_STATE);
-  }, []);
 
   const setActiveTab = useCallback((tab: LinkAssetModalState['activeTab']) => {
     setState((prev) => ({ ...prev, activeTab: tab }));
@@ -45,30 +35,17 @@ export function useLinkAssetModal() {
     setState((prev) => ({ ...prev, selectedServiceIds: ids }));
   }, []);
 
-  const toggleServiceId = useCallback((serviceId: string) => {
-    setState((prev) => ({
-      ...prev,
-      selectedServiceIds: prev.selectedServiceIds.includes(serviceId)
-        ? prev.selectedServiceIds.filter((id) => id !== serviceId)
-        : [...prev.selectedServiceIds, serviceId],
-    }));
-  }, []);
-
   const reset = useCallback(() => {
-    setState(INITIAL_STATE);
+    setState((prev) => ({ ...INITIAL_STATE, activeTab: prev.activeTab }));
   }, []);
 
   return {
     state,
-    isOpen,
-    open,
-    close,
     setActiveTab,
     setSelectedProductId,
     setSerialNumberInput,
     setDescriptionInput,
     setSelectedServiceIds,
-    toggleServiceId,
     reset,
   };
 }

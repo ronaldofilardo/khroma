@@ -18,6 +18,7 @@ export function CatalogEquipmentFields({
   allProducts,
   disabled,
   onChange,
+  onExpandUnits,
 }: {
   readonly id: string;
   readonly value: Extract<KitEquipmentDraft, { kind: 'catalog' | 'catalogRequest' }>;
@@ -26,6 +27,7 @@ export function CatalogEquipmentFields({
   readonly allProducts: readonly ProductOptionDto[];
   readonly disabled: boolean;
   readonly onChange: (value: KitEquipmentDraft) => void;
+  readonly onExpandUnits?: () => void;
 }) {
   const selectedProduct = allProducts.find((product) => product.id === value.productId);
   const stockOption = inStockOptions.find((opt) => opt.product.id === value.productId);
@@ -68,8 +70,18 @@ export function CatalogEquipmentFields({
           placeholder="Ex.: Totem da portaria"
         />
       </div>
-      <div className="sm:col-span-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
         <span className="text-xs text-[var(--text-secondary)]">{footerText}</span>
+        {value.kind === 'catalogRequest' && value.quantity > 1 && onExpandUnits && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onExpandUnits}
+            className="rounded border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-50"
+          >
+            Expandir em {value.quantity} unidades individuais
+          </button>
+        )}
       </div>
     </div>
   );

@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createConsumerAccount } from '@/modules/contracts/server/consumer-account-create-service';
-import { updateDueDay } from '@/modules/contracts/server/consumer-account-due-day-service';
 
 /**
  * Server Actions da conta do consumidor (Sprint C).
@@ -55,25 +54,6 @@ export async function createConsumerAccountAction(
     revalidatePath('/painel/meus-leads');
     revalidatePath('/painel/consumidores');
     return successFormState('Cliente cadastrado com sucesso.');
-  } catch (error) {
-    return failureFormState(error, formData);
-  }
-}
-
-export async function updateDueDayAction(
-  _prevState: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  try {
-    const session = await authenticateRequest();
-
-    await updateDueDay(session, {
-      consumerAccountId: String(formData.get('consumerAccountId') ?? ''),
-      dueDay: String(formData.get('dueDay') ?? ''),
-    });
-
-    revalidatePath('/painel', 'layout');
-    return successFormState('Data de vencimento atualizada.');
   } catch (error) {
     return failureFormState(error, formData);
   }

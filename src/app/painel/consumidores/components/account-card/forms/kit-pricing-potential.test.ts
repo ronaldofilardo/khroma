@@ -14,6 +14,24 @@ const products: ProductOptionDto[] = [
     associatedServices: [],
   },
   {
+    id: 'srv-x',
+    code: 'SRV-X',
+    name: 'Gravação Nuvem',
+    isHardware: false,
+    hasComodato: false,
+    currentPrice: 25,
+    associatedServices: [],
+  },
+  {
+    id: 'srv-y',
+    code: 'SRV-Y',
+    name: 'Analítico LPR',
+    isHardware: false,
+    hasComodato: false,
+    currentPrice: 40,
+    associatedServices: [],
+  },
+  {
     id: 'crm-base',
     code: 'KMC-0101',
     name: 'CRM',
@@ -65,6 +83,23 @@ describe('calculateKitPriceBreakdown projeção da 1ª licença', () => {
       total: 459,
       potentialEquipmentCount: 6,
       pendingShipmentCount: 6,
+    });
+  });
+
+  it('soma licenças individuais distintas entre Câmera 1 (X+Y) e Câmera 2 (X)', () => {
+    const cam1: KitEquipmentDraft = {
+      kind: 'catalog', productId: 'hardware-1', description: 'Câmera 1', serialNumber: 'SN-1', serviceIds: ['srv-x', 'srv-y'],
+    };
+    const cam2: KitEquipmentDraft = {
+      kind: 'catalog', productId: 'hardware-1', description: 'Câmera 2', serialNumber: 'SN-2', serviceIds: ['srv-x'],
+    };
+    const result = calculateKitPriceBreakdown(true, [cam1, cam2], [], products, 39);
+
+    expect(result).toMatchObject({
+      equipmentAmount: 140,
+      serviceAmount: 90,
+      chargeableServiceCount: 3,
+      total: 230,
     });
   });
 });

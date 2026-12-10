@@ -1,16 +1,12 @@
-'use client';
-
-import { ActivationPriceSummary } from './ActivationPriceSummary';
+import type { ComposerPreviewData } from './composer-preview';
 import type { calculateKitPriceBreakdown } from './kit-pricing';
 
-/** Resumo de preço do kit: equipamentos, serviços e licença básica CRM. */
-export function KitPriceSummary({
-  pricing,
-  hasEligibleUse,
-}: {
-  readonly pricing: ReturnType<typeof calculateKitPriceBreakdown>;
-  readonly hasEligibleUse: boolean;
-}) {
+/** Constrói o resumo de valores e a base de margem do Kit para o painel superior. */
+export function buildKitPreview(
+  pricing: ReturnType<typeof calculateKitPriceBreakdown>,
+  hasEligibleUse: boolean,
+  disabled: boolean,
+): ComposerPreviewData {
   const crmLineDetail = !pricing.hasChargeableUse
     ? 'Será aplicada quando houver um item com preço vigente.'
     : hasEligibleUse
@@ -20,11 +16,11 @@ export function KitPriceSummary({
         : 'Incluída nesta ativação.';
   const chargeNotice =
     pricing.total === null
-      ? 'Não foi possível calcular a recorrência: a licença básica do CRM não tem preço vigente.'
+      ? 'Não foi possível calcular: a licença básica do CRM não tem preço vigente.'
       : !pricing.hasChargeableUse
         ? 'Nenhum item faturável selecionado. A cobrança começa após ativar um item com preço vigente.'
         : 'A primeira cobrança considera o valor integral. Depois, a recorrência é mensal.';
-  const priceNotice = [
+  const notice = [
     pricing.pendingShipmentCount > 0
       ? `${pricing.pendingShipmentCount} equipamento(s) aguardando remessa gerarão pedido automático e só poderão ser ativados após o recebimento.`
       : null,
@@ -34,34 +30,34 @@ export function KitPriceSummary({
     chargeNotice,
     'Itens sem preço vigente ficam fora do total.',
   ]
-    .filter((notice): notice is string => notice !== null)
+    .filter((entry): entry is string => entry !== null)
     .join(' ');
 
-  return (
-    <ActivationPriceSummary
-      sticky
-      dueNow={pricing.total}
-      monthly={pricing.monthlyTotal}
-      dueLabel="Valor estimado da 1ª licença"
-      monthlyLabel="Recorrência após ativar"
-      rows={[
-        {
-          label: `Equipamentos (${pricing.potentialEquipmentCount} selecionados)`,
-          amount: pricing.equipmentAmount,
-          detail: 'Entram na 1ª licença, liberada após a confirmação do pagamento.',
-        },
-        {
-          label: `Serviços (${pricing.chargeableServiceCount})`,
-          amount: pricing.serviceAmount,
-          detail: 'Cada serviço é contabilizado uma única vez no kit.',
-        },
-        {
-          label: 'Licença básica CRM',
-          amount: pricing.crmLicenseAmount,
-          detail: crmLineDetail,
-        },
-      ]}
-      notice={priceNotice}
-    />
-  );
+  return {
+    dueNow: pricing.total,
+    dueLabel: 'Valor estimado da 1ª licença',
+    rows: [
+      {
+        label: `Equipamentos (${pricing.potentialEquipmentCount} selecionados)`,
+        amount: pricing.equipmentAmount,
+        detail: 'Entram na 1ª licença, liberada após a confirmação do pagamento.',
+      },
+      {
+        label: `Serviços (${pricing.chargeableServiceCount})`,
+        amount: pricing.serviceAmount,
+        detail: 'Soma das licenças de serviço vinculadas a cada equipamento.',
+      },
+      {
+        label: 'Licença básica CRM',
+        amount: pricing.crmLicenseAmount,
+        detail: crmLineDetail,
+      },
+    ],
+    notice,
+    equipmentAmount: pricing.equipmentAmount,
+    servicesAmount: pricing.serviceAmount,
+    crmAmount: pricing.crmLicenseAmount ?? 0,
+    showIncludeProducts: true,
+    disabled,
+  };
 }

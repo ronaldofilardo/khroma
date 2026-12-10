@@ -1,13 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import type { FC, FormEvent } from 'react';
+import { useState, type FC, type FormEvent } from 'react';
 import type { FormState } from '@/lib/form-state';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { NonKhromaFormData } from '@/app/painel/consumidores/types/account-card';
+import type { ModalMarginControl } from '../hooks/useModalMarginControl';
+import { useSyncComposerPreview, type ComposerPreviewData } from './composer-preview';
 import { NonKhromaEquipmentFields } from './NonKhromaEquipmentFields';
 import { NonKhromaServiceSelector } from './non-khroma-service-selector';
-import { NonKhromaPriceSummary } from './non-khroma-price-summary';
+import { buildNonKhromaPreview } from './non-khroma-price-summary';
 import { NonKhromaNotesActions } from './non-khroma-notes-actions';
 
 interface NonKhromaAssetFormProps {
@@ -17,29 +18,27 @@ interface NonKhromaAssetFormProps {
   readonly crmLicensePrice: number | null;
   readonly actionState: FormState;
   readonly actionPending: boolean;
+  readonly marginControl?: ModalMarginControl;
+  readonly onPreviewChange?: (preview: ComposerPreviewData) => void;
   readonly onSubmit: (data: NonKhromaFormData) => void;
   readonly onCancel: () => void;
   readonly disabled?: boolean;
 }
 
 export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
-  accountId,
-  generalServices,
-  hasEligibleUse,
-  crmLicensePrice,
-  actionState: state,
-  actionPending: pending,
-  onSubmit,
-  onCancel,
-  disabled = false,
+  accountId, generalServices, hasEligibleUse, crmLicensePrice,
+  actionState: state, actionPending: pending, marginControl, onPreviewChange, onSubmit, onCancel, disabled = false,
 }) => {
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [technicalConfirmed, setTechnicalConfirmed] = useState(false);
-  const selectedServices = generalServices.filter((service) =>
-    selectedServiceIds.includes(service.id),
-  );
+  const selectedServices = generalServices.filter((service) => selectedServiceIds.includes(service.id));
   const hasPricedService = selectedServices.some((service) => service.currentPrice !== null);
   const crmAmount = !hasPricedService || hasEligibleUse ? 0 : crmLicensePrice;
+
+  useSyncComposerPreview(
+    buildNonKhromaPreview(selectedServices, crmAmount, hasEligibleUse, hasPricedService, disabled || pending),
+    onPreviewChange,
+  );
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -52,47 +51,28 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
       installationLocation: formData.get('installationLocation') as string,
       serviceIds: selectedServiceIds,
       technicalRequirementConfirmed: technicalConfirmed,
+      marginPercent: marginControl?.marginPercent,
+      includeProductsInMargin: marginControl?.includeProducts,
     });
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="consumerAccountId" value={accountId} />
-
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
         <strong className="font-bold">Equipamento de Terceiros (Sem Comodato):</strong> O cliente já
         possui o equipamento e contrata os serviços Khroma desejados, sem necessidade de aprovação.
       </div>
-
-      <NonKhromaEquipmentFields
-        accountId={accountId}
-        disabled={disabled}
-        fieldErrors={state.fieldErrors}
-      />
-
+      <NonKhromaEquipmentFields accountId={accountId} disabled={disabled} fieldErrors={state.fieldErrors} />
       <NonKhromaServiceSelector
-        services={generalServices}
-        selectedIds={selectedServiceIds}
-        disabled={disabled}
-        error={state.fieldErrors?.['serviceIds']?.[0]}
-        onChange={setSelectedServiceIds}
+        services={generalServices} selectedIds={selectedServiceIds} disabled={disabled}
+        error={state.fieldErrors?.['serviceIds']?.[0]} onChange={setSelectedServiceIds}
       />
-
-      <NonKhromaPriceSummary
-        selectedServices={selectedServices}
-        crmAmount={crmAmount}
-        hasEligibleUse={hasEligibleUse}
-        hasPricedService={hasPricedService}
-      />
-
       <NonKhromaNotesActions
-        disabled={disabled}
-        pending={pending}
-        technicalConfirmed={technicalConfirmed}
+        disabled={disabled} pending={pending} technicalConfirmed={technicalConfirmed}
         onTechnicalConfirmedChange={setTechnicalConfirmed}
         technicalError={state.fieldErrors?.['technicalRequirementConfirmed']?.[0]}
-        state={state}
-        onCancel={onCancel}
+        state={state} onCancel={onCancel}
       />
     </form>
   );
