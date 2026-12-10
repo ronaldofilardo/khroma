@@ -22,6 +22,9 @@ export async function createEquipmentRequest(
   input: CreateEquipmentRequestInput,
 ) {
   assertAuthorized(session, 'equipment:request');
+  if (session.role === 'SUPORTE') {
+    throw new Error('O Suporte Central não solicita remessa para si mesmo.');
+  }
 
   const validation = validateEquipmentRequestInput(input.quantity);
   if (!validation.valid) throw new Error(validation.error);
@@ -39,11 +42,15 @@ export async function createEquipmentRequest(
       where: { id: session.organizationId },
       select: {
         id: true,
+        isDistributor: true,
         managerId: true,
         manager: { select: { id: true, name: true, isDistributor: true } },
       },
     });
     if (!org) throw new Error('Organização solicitante não encontrada.');
+    if (session.role === 'GESTOR' && !org.isDistributor) {
+      throw new Error('Apenas o Gestor Distribuidor pode solicitar reposição de equipamentos ao Suporte Central.');
+    }
 
     const routing = resolveEquipmentRequestDestination(org);
     if (input.isKit && routing.destination === 'SUPORTE_CENTRAL') {

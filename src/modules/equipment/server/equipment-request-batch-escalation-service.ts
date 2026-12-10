@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { canResolveEquipmentRequest } from '../domain/request-rules';
+import { recordEquipmentAudit } from './equipment-audit';
+import {
+  assertGestorDistributorForEscalation,
+  validateEscalationOrigin,
+} from './equipment-request-escalation-guards';
 
 const batchEscalateSchema = z.object({
   entries: z
@@ -21,32 +25,6 @@ const batchEscalateSchema = z.object({
     ),
 });
 
-type LoadedOriginRequest = {
-  readonly id: string;
-  readonly destination: string;
-  readonly targetOrgId: string | null;
-  readonly requesterOrgId: string;
-  readonly productId: string;
-  readonly quantity: number;
-  readonly isKit: boolean;
-  readonly status: string;
-  readonly requesterOrg: { readonly name: string } | null;
-  readonly _count: { readonly fulfillments: number };
-};
-
-function validateOriginRow(existing: LoadedOriginRequest | undefined, requestedQty: number, session: Session): LoadedOriginRequest {
-  if (!existing) throw new Error('Solicitação de origem não encontrada.');
-  if (existing.isKit) throw new Error('Solicitações de kit não podem ser encaminhadas diretamente.');
-  if (!canResolveEquipmentRequest(existing, session, 'ATENDIDO')) {
-    throw new Error('Você não tem permissão para encaminhar esta solicitação.');
-  }
-  const remaining = Math.max(0, existing.quantity - existing._count.fulfillments);
-  if (requestedQty > remaining) {
-    throw new Error('A quantidade encaminhada excede o saldo pendente da solicitação.');
-  }
-  return existing;
-}
-
 /** Encaminha em lote atômico as solicitações faltantes do Gestor ao Suporte Central. */
 export async function escalateMissingRequestsToSuporte(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'equipment:request:manage');
@@ -61,10 +39,11 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
   const originIds = entries.map((entry) => entry.originRequestId);
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
+    await assertGestorDistributorForEscalation(tx, session);
     const origins = await tx.equipmentRequest.findMany({
       where: { id: { in: originIds } },
       select: {
-        id: true, destination: true, targetOrgId: true, requesterOrgId: true,
+        id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
         productId: true, quantity: true, isKit: true, status: true,
         requesterOrg: { select: { name: true } },
         _count: { select: { fulfillments: true } },
@@ -75,7 +54,7 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
     let totalUnits = 0;
 
     for (const entry of entries) {
-      const valid = validateOriginRow(byId.get(entry.originRequestId), entry.quantity, session);
+      const valid = validateEscalationOrigin(byId.get(entry.originRequestId), session, entry.quantity);
       const locked = await tx.equipmentRequest.updateMany({
         where: { id: valid.id, status: 'PENDENTE' },
         data: {
@@ -88,7 +67,7 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
       if (locked.count !== 1) {
         throw new Error('Conflito de concorrência: uma solicitação já foi encaminhada ou resolvida.');
       }
-      await tx.equipmentRequest.create({
+      const created = await tx.equipmentRequest.create({
         data: {
           requesterOrgId: session.organizationId,
           destination: 'SUPORTE_CENTRAL',
@@ -99,6 +78,13 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
           notes: entry.notes?.trim() || `Reposição para atender solicitação de ${valid.requesterOrg?.name ?? 'Integrador'}`,
           createdBy: session.userId,
         },
+      });
+      await recordEquipmentAudit(tx, session, {
+        action: 'ESCALATE_EQUIPMENT_REQUEST_BATCH',
+        entityType: 'EquipmentRequest',
+        entityId: created.id,
+        before: { originRequestId: valid.id, status: 'PENDENTE' },
+        after: { escalatedId: created.id, quantity: entry.quantity },
       });
       totalUnits += entry.quantity;
     }

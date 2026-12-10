@@ -1,11 +1,12 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import {
-  canResolveEquipmentRequest,
-  validateEquipmentRequestInput,
-} from '../domain/request-rules';
+import { validateEquipmentRequestInput } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
+import {
+  assertGestorDistributorForEscalation,
+  validateEscalationOrigin,
+} from './equipment-request-escalation-guards';
 
 type EscalateRequestInput = {
   readonly originRequestId: string;
@@ -24,48 +25,27 @@ export async function escalateEquipmentRequestToSuporte(
   input: EscalateRequestInput,
 ) {
   assertAuthorized(session, 'equipment:request:manage');
+  if (session.role !== 'GESTOR') {
+    throw new Error('Apenas o Gestor Distribuidor pode encaminhar faltantes ao Suporte Central.');
+  }
 
   const validation = validateEquipmentRequestInput(input.quantity);
   if (!validation.valid) throw new Error(validation.error);
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
+    await assertGestorDistributorForEscalation(tx, session);
     const existing = await tx.equipmentRequest.findUnique({
       where: { id: input.originRequestId },
       select: {
-        id: true,
-        destination: true,
-        targetOrgId: true,
-        requesterOrgId: true,
-        productId: true,
-        quantity: true,
-        isKit: true,
-        status: true,
+        id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
+        productId: true, quantity: true, isKit: true, status: true,
         _count: { select: { fulfillments: true } },
       },
     });
-    if (!existing) throw new Error('Solicitação de origem não encontrada.');
-    if (existing.status !== 'PENDENTE') {
-      throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
-    }
-    if (existing.destination === 'SUPORTE_CENTRAL') {
-      throw new Error('Solicitações já destinadas ao Suporte Central não podem ser encaminhadas.');
-    }
-    if (existing.isKit) {
-      throw new Error('Solicitações de kit não podem ser encaminhadas diretamente.');
-    }
-    if (input.productId !== existing.productId) {
-      throw new Error('O produto encaminhado deve ser o mesmo da solicitação de origem.');
-    }
-    const remaining = Math.max(0, existing.quantity - (existing._count?.fulfillments ?? 0));
-    if (input.quantity > remaining) {
-      throw new Error('A quantidade encaminhada excede o saldo pendente da solicitação.');
-    }
-    if (!canResolveEquipmentRequest(existing, session, 'ATENDIDO')) {
-      throw new Error('Você não tem permissão para encaminhar esta solicitação.');
-    }
+    const valid = validateEscalationOrigin(existing, session, input.quantity, input.productId);
 
     const locked = await tx.equipmentRequest.updateMany({
-      where: { id: existing.id, status: 'PENDENTE' },
+      where: { id: valid.id, status: 'PENDENTE' },
       data: {
         status: 'ENCAMINHADO_SUPORTE',
         resolvedAt: new Date(),
@@ -84,7 +64,7 @@ export async function escalateEquipmentRequestToSuporte(
         targetOrgId: null,
         productId: input.productId,
         quantity: input.quantity,
-        originRequestId: existing.id,
+        originRequestId: valid.id,
         notes: input.notes?.trim() || null,
         createdBy: session.userId,
       },
@@ -98,7 +78,7 @@ export async function escalateEquipmentRequestToSuporte(
       action: 'ESCALATE_EQUIPMENT_REQUEST',
       entityType: 'EquipmentRequest',
       entityId: created.id,
-      before: { originRequestId: existing.id, status: 'PENDENTE' },
+      before: { originRequestId: valid.id, status: 'PENDENTE' },
       after: { escalatedId: created.id, quantity: input.quantity },
     });
     return created;

@@ -227,6 +227,8 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
 - Endpoint de ingestão de leads da landing page
 - Recriar `recordAcceptance` (registro de aceite de documento, LGPD) quando houver tela de consentimento — removido por zero uso em 2026-11-22
 - Reavaliar `enqueueOutboxEvent` (outbox) e `prune` (rate limit) — removidos por zero uso em 2026-11-22
+- 5ª aba "Cruzamento" / visão consolidada de reposição em `/painel/equipamentos` (Nível 3, com ação direta de reposição pré-preenchida; Níveis 1 e 2 entregues em 2026-12-10)
+- Coluna `Product.category` no schema Prisma + CRUD em `/painel/configuracoes` para substituir o mapa estático `service-category-rules.ts` quando o catálogo de serviços for editável pelo Suporte
 
 ---
 

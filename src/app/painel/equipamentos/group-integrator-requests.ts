@@ -1,8 +1,13 @@
+import {
+  summarizeRequestReceipt,
+  type RequestReceiptSummary,
+} from '@/modules/equipment/domain/request-receipt-summary-rules';
 import type { EquipmentRequestDto } from './types';
 
 export type IntegratorRequestGroup = {
   readonly groupKey: string;
   readonly totalQuantity: number;
+  readonly receiptSummary: RequestReceiptSummary;
   readonly requests: readonly EquipmentRequestDto[];
 };
 
@@ -24,9 +29,21 @@ export function groupIntegratorRequests(
     grouped.set(key, bucket);
   }
 
-  return Array.from(grouped.entries()).map(([groupKey, entries]) => ({
-    groupKey,
-    totalQuantity: entries.reduce((sum, req) => sum + req.quantity, 0),
-    requests: entries,
-  }));
+  return Array.from(grouped.entries()).map(([groupKey, entries]) => {
+    const totalQuantity = entries.reduce((sum, req) => sum + req.quantity, 0);
+    const fulfillments = entries.flatMap((req) => req.fulfillments ?? []);
+    const fallbackCount = entries.reduce((sum, req) => sum + (req._count?.fulfillments ?? 0), 0);
+
+    return {
+      groupKey,
+      totalQuantity,
+      receiptSummary: summarizeRequestReceipt({
+        quantity: totalQuantity,
+        isKit: entries[0]?.isKit,
+        fulfillments,
+        _count: { fulfillments: fallbackCount },
+      }),
+      requests: entries,
+    };
+  });
 }

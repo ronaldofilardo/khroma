@@ -41,12 +41,23 @@ describe('catalog-seed-data', () => {
     expect(codes).toContain('KMS-0104');
   });
 
-  it('valida todos os 14 serviços inclusos na básica do CRM KMC-0101', () => {
+  it('valida os 13 serviços inclusos na básica do CRM KMC-0101 (sem KMS-0116)', () => {
     const crm = CATALOG_PRODUCTS.find((product) => product.code === 'KMC-0101');
     const links = crm?.serviceLinks ?? [];
     const mandatory = links.filter((link) => link.kind === 'OBRIGATORIO');
     const optional = links.filter((link) => link.kind === 'OPCIONAL');
-    expect(mandatory).toHaveLength(14);
+    expect(mandatory).toHaveLength(13);
     expect(optional).toHaveLength(0);
+  });
+
+  it('classifica KMS-0116 como produto hardware com comodato e serviços de totem', () => {
+    const totem = CATALOG_PRODUCTS.find((product) => product.code === 'KMS-0116');
+    const links = totem?.serviceLinks ?? [];
+    const mandatory = links.filter((link) => link.kind === 'OBRIGATORIO');
+    const optional = links.filter((link) => link.kind === 'OPCIONAL');
+    expect(totem).toMatchObject({ isHardware: true, hasComodato: true, comodatoMonths: [24, 36, 48] });
+    expect(mandatory).toHaveLength(1);
+    expect(mandatory[0]?.serviceCode).toBe('KMS-0104');
+    expect(optional).toHaveLength(11);
   });
 });

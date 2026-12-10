@@ -17,13 +17,14 @@ import { RequestHistorySection } from './RequestHistorySection';
 type CardProps = {
   readonly requests: readonly EquipmentRequestDto[];
   readonly readyStock: readonly EquipmentItemDto[];
+  readonly inTransitStock?: readonly EquipmentItemDto[];
   readonly integrators?: readonly IntegratorOptionDto[];
   readonly canEscalate?: boolean;
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
 };
 
 export function DistributorRequestsCard({
-  requests, readyStock, integrators = [], canEscalate = true, onOpenRequestSuporte,
+  requests, readyStock, inTransitStock = [], integrators = [], canEscalate = true, onOpenRequestSuporte,
 }: CardProps) {
   const [rejectState, rejectFormAction, isRejectPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
@@ -33,7 +34,8 @@ export function DistributorRequestsCard({
   const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
   const filteredPending = pendingRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
   const filteredResolved = resolvedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
-  const shortage = calculateMissingEscalations(pendingRequests, readyStock);
+  const shortage = calculateMissingEscalations(pendingRequests, [...readyStock, ...inTransitStock]);
+  const escalateCallback = canEscalate ? onOpenRequestSuporte : undefined;
 
   useEffect(() => {
     if (rejectState.ok) setRejectTarget(null);
@@ -70,7 +72,7 @@ export function DistributorRequestsCard({
 
       <DistributorPendingRequestsTable
         pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId}
-        onFulfill={setFulfillTarget} onFulfillKit={setKitTarget} onReject={openReject} onEscalate={onOpenRequestSuporte}
+        onFulfill={setFulfillTarget} onFulfillKit={setKitTarget} onReject={openReject} onEscalate={escalateCallback}
       />
       <RequestHistorySection requests={filteredResolved} />
 
@@ -78,7 +80,7 @@ export function DistributorRequestsCard({
         fulfillTarget={fulfillTarget} kitTarget={kitTarget} rejectTarget={rejectTarget}
         readyStock={readyStock} integrators={integrators} isRejectPending={isRejectPending}
         rejectFormAction={rejectFormAction} rejectError={!rejectState.ok ? rejectState.message : null}
-        onOpenReject={openReject} onOpenRequestSuporte={onOpenRequestSuporte}
+        onOpenReject={openReject} onOpenRequestSuporte={escalateCallback}
         onCloseFulfill={() => setFulfillTarget(null)} onCloseKit={() => setKitTarget(null)} onCloseReject={() => setRejectTarget(null)}
       />
     </section>

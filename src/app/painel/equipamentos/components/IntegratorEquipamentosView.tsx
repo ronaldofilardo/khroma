@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import type { EquipmentItemDto, EquipmentRequestDto } from '../types';
+import { useIntegratorEquipmentNavigation } from '../hooks/useIntegratorEquipmentNavigation';
 import { IntegratorInTransitCard } from './IntegratorInTransitCard';
 import { IntegratorStockCard } from './IntegratorStockCard';
 import { IntegratorInstalledCard } from './IntegratorInstalledCard';
 import { IntegratorRequestsCard } from './IntegratorRequestsCard';
 import { RequestEquipmentModal } from './RequestEquipmentModal';
 import { SoftwareLicensingNotice } from './SoftwareLicensingNotice';
-import { IntegratorEquipamentosTabs, type IntegratorTabKey } from './IntegratorEquipamentosTabs';
+import { IntegratorEquipamentosTabs } from './IntegratorEquipamentosTabs';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string };
 type OptionConsumer = { readonly id: string; readonly name: string };
@@ -22,13 +23,12 @@ type ViewProps = {
 };
 
 export function IntegratorEquipamentosView({
-  equipmentList,
-  requests,
-  hardwareProducts,
-  routingInfo,
-  consumerAccounts = [],
+  equipmentList, requests, hardwareProducts, routingInfo, consumerAccounts = [],
 }: ViewProps) {
-  const [activeTab, setActiveTab] = useState<IntegratorTabKey>('transito');
+  const {
+    activeTab, stockSearchQuery, requestSearchQuery, highlightedRequestCode,
+    selectTab, setStockSearchQuery, setRequestSearchQuery, navigateToRequest, navigateToStockByRequest,
+  } = useIntegratorEquipmentNavigation();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const inTransitCount = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_INTEGRADOR').length;
@@ -42,7 +42,7 @@ export function IntegratorEquipamentosView({
     <div className="flex flex-col gap-6">
       <IntegratorEquipamentosTabs
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={selectTab}
         inTransitCount={inTransitCount}
         stockCount={stockCount}
         installedCount={installedCount}
@@ -51,7 +51,15 @@ export function IntegratorEquipamentosView({
       />
 
       {activeTab === 'transito' && <IntegratorInTransitCard equipmentList={equipmentList} />}
-      {activeTab === 'estoque' && <IntegratorStockCard equipmentList={equipmentList} />}
+      {activeTab === 'estoque' && (
+        <IntegratorStockCard
+          equipmentList={equipmentList}
+          searchQuery={stockSearchQuery}
+          onSearchChange={setStockSearchQuery}
+          onNavigateToRequest={navigateToRequest}
+          onOpenModal={() => setIsModalOpen(true)}
+        />
+      )}
       {activeTab === 'instalados' && <IntegratorInstalledCard equipmentList={equipmentList} />}
       {activeTab === 'solicitacoes' && (
         <div className="flex flex-col gap-4">
@@ -59,6 +67,10 @@ export function IntegratorEquipamentosView({
           <IntegratorRequestsCard
             requests={requests}
             routingInfo={routingInfo}
+            searchQuery={requestSearchQuery}
+            onSearchChange={setRequestSearchQuery}
+            highlightedRequestCode={highlightedRequestCode}
+            onNavigateToStock={navigateToStockByRequest}
             onOpenModal={() => setIsModalOpen(true)}
           />
         </div>

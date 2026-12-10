@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { resolveActiveRequestCodes } from '@/modules/equipment/domain/request-link-rules';
 import { matchesInventorySearch } from '@/modules/equipment/domain/request-search-rules';
 import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
@@ -8,8 +7,21 @@ import type { EquipmentItemDto } from '../types';
 import { groupIntegratorStock } from '../group-integrator-stock';
 import { IntegratorStockGroupRow } from './IntegratorStockGroupRow';
 
-export function IntegratorStockCard({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
-  const [searchQuery, setSearchQuery] = useState('');
+type StockCardProps = {
+  readonly equipmentList: readonly EquipmentItemDto[];
+  readonly searchQuery: string;
+  readonly onSearchChange: (value: string) => void;
+  readonly onNavigateToRequest: (code: string) => void;
+  readonly onOpenModal?: () => void;
+};
+
+export function IntegratorStockCard({
+  equipmentList,
+  searchQuery,
+  onSearchChange,
+  onNavigateToRequest,
+  onOpenModal,
+}: StockCardProps) {
   const stockEquipments = equipmentList
     .filter((equipment) => equipment.status === 'CONSIGNADO_INTEGRADOR')
     .map((equipment) => ({ equipment, ...resolveActiveRequestCodes(equipment.status, equipment.fulfillments) }))
@@ -30,13 +42,22 @@ export function IntegratorStockCard({ equipmentList }: { readonly equipmentList:
         <div className="flex flex-wrap items-center gap-2">
           <TableSearchInput
             value={searchQuery}
-            onChange={setSearchQuery}
+            onChange={onSearchChange}
             placeholder="Buscar S/N, ID do Pedido ou modelo..."
             label="Buscar estoque consignado por S/N ou ID do Pedido"
           />
           <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400">
             {stockEquipments.length} Equipamento(s) Disponível(is)
           </span>
+          {onOpenModal && (
+            <button
+              type="button"
+              onClick={onOpenModal}
+              className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors"
+            >
+              + Solicitar Equipamentos / Kit
+            </button>
+          )}
         </div>
       </div>
 
@@ -60,7 +81,11 @@ export function IntegratorStockCard({ equipmentList }: { readonly equipmentList:
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
               {groupedStock.map((group) => (
-                <IntegratorStockGroupRow key={group.productId} group={group} />
+                <IntegratorStockGroupRow
+                  key={group.productId}
+                  group={group}
+                  onNavigateToRequest={onNavigateToRequest}
+                />
               ))}
             </tbody>
           </table>

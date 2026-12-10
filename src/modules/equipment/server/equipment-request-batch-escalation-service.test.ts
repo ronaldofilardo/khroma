@@ -24,6 +24,7 @@ describe('escalateMissingRequestsToSuporte', () => {
     const updateMany = vi.fn().mockResolvedValue({ count: 1 });
     const create = vi.fn().mockResolvedValue({ id: 'sup-req' });
     currentMockTx = {
+      organization: { findUnique: vi.fn().mockResolvedValue({ isDistributor: true }) },
       equipmentRequest: {
         findMany: vi.fn().mockResolvedValue([
           {
@@ -73,6 +74,7 @@ describe('escalateMissingRequestsToSuporte', () => {
 
   it('rejeita quantidade acima do saldo e conflito de concorrencia', async () => {
     currentMockTx = {
+      organization: { findUnique: vi.fn().mockResolvedValue({ isDistributor: true }) },
       equipmentRequest: {
         findMany: vi.fn().mockResolvedValue([
           {

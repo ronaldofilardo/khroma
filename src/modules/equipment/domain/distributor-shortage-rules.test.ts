@@ -32,4 +32,23 @@ describe('distributor-shortage-rules', () => {
     expect(summary.missingOrders).toHaveLength(1);
     expect(summary.missingOrders[0]?.request.id).toBe('req-newer');
   });
+
+  it('desconta cargas EM_TRANSITO_GESTOR para evitar pedido duplicado ao suporte', () => {
+    const requests = [
+      {
+        id: 'req-1', status: 'PENDENTE', quantity: 3, isKit: false,
+        createdAt: '2026-12-08T10:00:00Z',
+        product: { id: 'prod-cam', code: 'KME-0205', name: 'Camera IP' },
+      },
+    ];
+    const stock = [
+      { status: 'EM_TRANSITO_GESTOR', parentInventoryId: null, product: { id: 'prod-cam', code: 'KME-0205' } },
+      { status: 'EM_TRANSITO_GESTOR', parentInventoryId: null, product: { id: 'prod-cam', code: 'KME-0205' } },
+    ];
+
+    const summary = calculateMissingEscalations(requests, stock);
+
+    expect(summary.byRequestId).toEqual({ 'req-1': 1 });
+    expect(summary.totalMissingUnits).toBe(1);
+  });
 });

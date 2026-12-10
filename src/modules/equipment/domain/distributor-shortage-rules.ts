@@ -27,14 +27,16 @@ export type MissingEscalationSummary<TReq extends ShortageRequest> = {
   readonly totalMissingUnits: number;
 };
 
-/** Calcula falta por pedido em ordem FIFO consumindo estoque local disponível. */
+const COVERED_STOCK_STATUSES = new Set(['ESTOQUE_GESTOR', 'EM_TRANSITO_GESTOR']);
+
+/** Calcula falta por pedido em ordem FIFO consumindo estoque local e cargas já em trânsito ao gestor. */
 export function calculateMissingEscalations<TReq extends ShortageRequest>(
   pendingRequests: readonly TReq[],
   readyStock: readonly LocalStockUnit[],
 ): MissingEscalationSummary<TReq> {
   const stockByKey = new Map<string, number>();
   for (const unit of readyStock) {
-    if (unit.status !== 'ESTOQUE_GESTOR' || unit.parentInventoryId) continue;
+    if (!COVERED_STOCK_STATUSES.has(unit.status) || unit.parentInventoryId) continue;
     const key = unit.product.id || unit.product.code;
     stockByKey.set(key, (stockByKey.get(key) ?? 0) + 1);
   }

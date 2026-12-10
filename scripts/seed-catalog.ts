@@ -11,9 +11,11 @@ async function linkCatalogServices(tx: TenantTransaction, productMap: Map<string
     const hardwareId = productMap.get(definition.code);
     if (!hardwareId) continue;
 
+    const validServiceIds: string[] = [];
     for (const serviceLink of definition.serviceLinks) {
       const serviceId = productMap.get(serviceLink.serviceCode);
       if (!serviceId) continue;
+      validServiceIds.push(serviceId);
 
       await tx.productServiceLink.upsert({
         where: { hardwareId_serviceId: { hardwareId, serviceId } },
@@ -21,6 +23,10 @@ async function linkCatalogServices(tx: TenantTransaction, productMap: Map<string
         create: { hardwareId, serviceId, kind: serviceLink.kind },
       });
     }
+
+    await tx.productServiceLink.deleteMany({
+      where: { hardwareId, serviceId: { notIn: validServiceIds } },
+    });
   }
 }
 

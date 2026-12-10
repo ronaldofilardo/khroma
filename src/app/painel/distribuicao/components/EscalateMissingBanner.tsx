@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Modal } from '@/design-system/primitives/modal';
 import { escalateMissingRequestsAction } from '@/modules/equipment/server/equipment-escalation-action';
 import type { MissingEscalationOrder } from '@/modules/equipment/domain/distributor-shortage-rules';
@@ -13,12 +14,14 @@ export function EscalateMissingBanner({
   readonly missingOrders: readonly MissingEscalationOrder<EquipmentRequestDto>[];
   readonly totalMissingUnits: number;
 }) {
+  const router = useRouter();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [state, formAction, isPending] = useActionState(escalateMissingRequestsAction, initialRequestActionState);
 
   useEffect(() => {
     if (state.ok) setIsConfirmOpen(false);
-  }, [state]);
+    else if (state.message) router.refresh();
+  }, [state, router]);
 
   if (missingOrders.length === 0 && !state.message) return null;
 

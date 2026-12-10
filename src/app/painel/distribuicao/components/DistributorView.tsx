@@ -23,12 +23,7 @@ type ViewProps = {
 };
 
 export function DistributorView({
-  equipmentList,
-  integrators,
-  receivedRequests,
-  sentRequests,
-  hardwareProducts,
-  canEscalate = true,
+  equipmentList, integrators, receivedRequests, sentRequests, hardwareProducts, canEscalate = true,
 }: ViewProps) {
   const [activeTab, setActiveTab] = useState<DistributorTabKey>('transito');
   const [isSuporteModalOpen, setIsSuporteModalOpen] = useState(false);
@@ -64,13 +59,9 @@ export function DistributorView({
       />
 
       {activeTab === 'transito' && <InTransitSection equipmentList={equipmentList} />}
-
       {activeTab === 'estoque' && (
         <div className="flex flex-col gap-6">
-          <AssembleKitCard
-            readyStock={equipmentList.filter((eq) => eq.status === 'ESTOQUE_GESTOR')}
-            integrators={integrators}
-          />
+          <AssembleKitCard readyStock={equipmentList.filter((eq) => eq.status === 'ESTOQUE_GESTOR')} integrators={integrators} />
           <ReadyStockSection
             equipmentList={equipmentList}
             integrators={integrators}
@@ -78,20 +69,20 @@ export function DistributorView({
           />
         </div>
       )}
-
       {activeTab === 'campo' && <FieldStockSection equipmentList={equipmentList} />}
-
       {activeTab === 'solicitacoes' && (
         <div className="flex flex-col gap-6">
           <DistributorRequestsCard
             requests={receivedRequests}
             readyStock={equipmentList.filter((equipment) => equipment.status === 'ESTOQUE_GESTOR')}
+            inTransitStock={equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_GESTOR')}
             integrators={integrators}
             canEscalate={canEscalate}
-            onOpenRequestSuporte={handleEscalateToSuporte}
+            onOpenRequestSuporte={canEscalate ? handleEscalateToSuporte : undefined}
           />
           <DistributorMyRequestsCard
             myRequests={sentRequests}
+            canRequestSuporte={canEscalate}
             onOpenNewRequest={handleOpenNewSuporteRequest}
           />
         </div>

@@ -36,7 +36,6 @@ export const CONNECTIVITY_PLUS_SERVICES: readonly string[] = [
 
 export const ALL_CRM_SERVICES: readonly string[] = [
   ...CONNECTIVITY_PLUS_SERVICES,
-  'KMS-0116',
 ] as const;
 
 export function createLinks(

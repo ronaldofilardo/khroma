@@ -30,7 +30,8 @@ describe('Guardas de pedidos: escalonamento, cancelamento e kit para suporte cen
       status: 'PENDENTE', _count: { fulfillments: 1 },
     };
 
-    currentMockTx = { equipmentRequest: { findUnique: vi.fn().mockResolvedValue(base) } };
+    const orgMock = { findUnique: vi.fn().mockResolvedValue({ isDistributor: true }) };
+    currentMockTx = { organization: orgMock, equipmentRequest: { findUnique: vi.fn().mockResolvedValue(base) } };
     await expect(
       escalateEquipmentRequestToSuporte(buildSession('GESTOR', 'org-g'), {
         originRequestId: 'req-1', productId: 'prod-outro', quantity: 1,
@@ -43,14 +44,14 @@ describe('Guardas de pedidos: escalonamento, cancelamento e kit para suporte cen
       }),
     ).rejects.toThrow('saldo pendente');
 
-    currentMockTx = { equipmentRequest: { findUnique: vi.fn().mockResolvedValue({ ...base, isKit: true }) } };
+    currentMockTx = { organization: orgMock, equipmentRequest: { findUnique: vi.fn().mockResolvedValue({ ...base, isKit: true }) } };
     await expect(
       escalateEquipmentRequestToSuporte(buildSession('GESTOR', 'org-g'), {
         originRequestId: 'req-1', productId: 'prod-1', quantity: 1,
       }),
     ).rejects.toThrow('kit');
 
-    currentMockTx = { equipmentRequest: { findUnique: vi.fn().mockResolvedValue({ ...base, destination: 'SUPORTE_CENTRAL' }) } };
+    currentMockTx = { organization: orgMock, equipmentRequest: { findUnique: vi.fn().mockResolvedValue({ ...base, destination: 'SUPORTE_CENTRAL' }) } };
     await expect(
       escalateEquipmentRequestToSuporte(buildSession('GESTOR', 'org-g'), {
         originRequestId: 'req-1', productId: 'prod-1', quantity: 1,

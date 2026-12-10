@@ -9,10 +9,11 @@ import { DistributorMyRequestGroupRow } from './DistributorMyRequestGroupRow';
 
 type CardProps = {
   readonly myRequests: readonly EquipmentRequestDto[];
+  readonly canRequestSuporte?: boolean;
   readonly onOpenNewRequest: () => void;
 };
 
-export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: CardProps) {
+export function DistributorMyRequestsCard({ myRequests, canRequestSuporte = true, onOpenNewRequest }: CardProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const pendingCount = myRequests.filter((req) => req.status === 'PENDENTE').length;
   const filteredRequests = myRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
@@ -43,13 +44,15 @@ export function DistributorMyRequestsCard({ myRequests, onOpenNewRequest }: Card
             placeholder="Buscar por ID do Pedido ou modelo..."
             label="Buscar minhas solicitações por ID do Pedido"
           />
-          <button
-            type="button"
-            onClick={onOpenNewRequest}
-            className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors shrink-0"
-          >
-            + Solicitar Remessa ao Suporte
-          </button>
+          {canRequestSuporte && (
+            <button
+              type="button"
+              onClick={onOpenNewRequest}
+              className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors shrink-0"
+            >
+              + Solicitar Remessa ao Suporte
+            </button>
+          )}
         </div>
       </div>
 

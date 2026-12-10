@@ -1,51 +1,80 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import { summarizeRequestReceipt } from '@/modules/equipment/domain/request-receipt-summary-rules';
 import type { EquipmentRequestDto } from '../types';
 import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import { RequestStatusBadge } from '@/app/painel/distribuicao/components/RequestStatusBadge';
-import { CancelRequestButton } from '@/app/painel/consumidores/components/account-card/cancel-request-button';
+import { RequestFulfillmentCell } from './RequestFulfillmentCell';
+import { IntegratorRequestDetailsRow } from './IntegratorRequestDetailsRow';
+import { RequestModelClientCell, RequestRowActionsCell } from './IntegratorRequestRowCells';
 
-export function IntegratorRequestRow({ requestRecord }: { readonly requestRecord: EquipmentRequestDto }) {
+type RowProps = {
+  readonly requestRecord: EquipmentRequestDto;
+  readonly isHighlighted?: boolean;
+  readonly isChild?: boolean;
+  readonly defaultTargetName: string;
+  readonly onNavigateToStock?: (code: string) => void;
+};
+
+export function IntegratorRequestRow({
+  requestRecord, isHighlighted = false, isChild = false, defaultTargetName, onNavigateToStock,
+}: RowProps) {
+  const rowRef = useRef<HTMLTableRowElement>(null);
+  const [showDetails, setShowDetails] = useState(false);
+  const targetName = requestRecord.targetOrg?.name;
+  const hasExtraDetails = Boolean(
+    requestRecord.responseNotes || requestRecord.notes || (targetName && targetName !== defaultTargetName),
+  );
+
+  useEffect(() => {
+    if (isHighlighted) rowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [isHighlighted]);
+
+  const baseTone = isChild ? 'bg-[var(--surface-inset)]/40 hover:bg-[var(--color-surface-subtle)]' : 'hover:bg-[var(--color-surface-subtle)]';
+  const rowTone = isHighlighted ? `${baseTone} bg-indigo-500/15 ring-1 ring-inset ring-indigo-500/40` : baseTone;
+
   return (
-    <tr className="hover:bg-[var(--color-surface-subtle)]">
-      <td className="py-3">
-        <RequestCodeBadge code={requestRecord.requestCode} />
-      </td>
-      <td className="py-3 text-[var(--color-text-secondary)]">
-        {new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}
-      </td>
-      <td className="py-3 font-semibold text-[var(--color-text-primary)]">
-        {requestRecord.product.code} — {requestRecord.product.name}
-        {requestRecord.isKit && requestRecord.consumerAccount && (
-          <span className="block text-[11px] font-normal text-indigo-400">
-            👤 Atendimento: <strong>{requestRecord.consumerAccount.name}</strong>
+    <>
+      <tr ref={rowRef} className={rowTone}>
+        <td className={isChild ? 'py-3 pl-6 border-l-2 border-indigo-500/40' : 'py-3'}>
+          <RequestCodeBadge code={requestRecord.requestCode} />
+          <span className="mt-1 block text-[11px] text-[var(--color-text-secondary)]">
+            {new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}
           </span>
-        )}
-      </td>
-      <td className="py-3">
-        <span className="font-mono font-bold text-[var(--color-text-primary)]">
-          {requestRecord.quantity} un
-        </span>
-        {requestRecord.isKit && (
-          <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
-            KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
-          </span>
-        )}
-      </td>
-      <td className="py-3 text-[var(--color-text-secondary)]">
-        {requestRecord.targetOrg?.name ?? 'Suporte Central Khroma'}
-      </td>
-      <td className="py-3 text-right">
-        <div className="inline-flex items-center gap-2 justify-end">
+        </td>
+        <RequestModelClientCell requestRecord={requestRecord} />
+        <td className="py-3">
+          <RequestFulfillmentCell
+            summary={summarizeRequestReceipt(requestRecord)}
+            requestCode={requestRecord.requestCode}
+            onNavigateToStock={onNavigateToStock}
+          />
+        </td>
+        <td className="py-3 text-right">
           <RequestStatusBadge
             status={requestRecord.status}
             resolvedAt={requestRecord.resolvedAt}
-            responseNotes={requestRecord.responseNotes}
             customLabel={requestRecord.status === 'PENDENTE' ? 'Aguardando Atendimento' : undefined}
           />
-          {requestRecord.status === 'PENDENTE' && <CancelRequestButton requestId={requestRecord.id} />}
-        </div>
-      </td>
-    </tr>
+        </td>
+        <RequestRowActionsCell
+          requestId={requestRecord.id}
+          isPending={requestRecord.status === 'PENDENTE'}
+          hasExtraDetails={hasExtraDetails}
+          showDetails={showDetails}
+          onToggleDetails={() => setShowDetails((prev) => !prev)}
+        />
+      </tr>
+      {showDetails && hasExtraDetails && (
+        <IntegratorRequestDetailsRow
+          responseNotes={requestRecord.responseNotes}
+          notes={requestRecord.notes}
+          targetOrgName={targetName}
+          defaultTargetName={defaultTargetName}
+          isChild={isChild}
+        />
+      )}
+    </>
   );
 }
