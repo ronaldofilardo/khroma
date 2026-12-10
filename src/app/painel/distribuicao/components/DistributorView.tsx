@@ -20,10 +20,11 @@ type ViewProps = {
   readonly sentRequests: readonly EquipmentRequestDto[];
   readonly hardwareProducts: readonly { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null }[];
   readonly canEscalate?: boolean;
+  readonly canFulfill?: boolean;
 };
 
 export function DistributorView({
-  equipmentList, integrators, receivedRequests, sentRequests, hardwareProducts, canEscalate = true,
+  equipmentList, integrators, receivedRequests, sentRequests, hardwareProducts, canEscalate = true, canFulfill = true,
 }: ViewProps) {
   const [activeTab, setActiveTab] = useState<DistributorTabKey>('transito');
   const [isSuporteModalOpen, setIsSuporteModalOpen] = useState(false);
@@ -78,6 +79,7 @@ export function DistributorView({
             inTransitStock={equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_GESTOR')}
             integrators={integrators}
             canEscalate={canEscalate}
+            canFulfill={canFulfill}
             onOpenRequestSuporte={canEscalate ? handleEscalateToSuporte : undefined}
           />
           <DistributorMyRequestsCard

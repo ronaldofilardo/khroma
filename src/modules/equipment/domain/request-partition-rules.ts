@@ -15,22 +15,25 @@ const REQUEST_STATUS_DISPLAY_MAP: Record<EquipmentRequestStatus, RequestStatusDi
   ENCAMINHADO_SUPORTE: { label: 'Encaminhado ao Suporte', tone: 'indigo' },
 };
 
-/** Separa solicitações pendentes das já resolvidas para exibição em seções distintas. */
+/** Separa solicitações pendentes, encaminhadas ao Suporte e resolvidas. */
 export function partitionEquipmentRequests<T extends { readonly status: EquipmentRequestStatus }>(
   requests: readonly T[],
-): { readonly pending: readonly T[]; readonly history: readonly T[] } {
+): { readonly pending: readonly T[]; readonly escalated: readonly T[]; readonly history: readonly T[] } {
   const pending: T[] = [];
+  const escalated: T[] = [];
   const history: T[] = [];
 
   for (const req of requests) {
     if (req.status === 'PENDENTE') {
       pending.push(req);
+    } else if (req.status === 'ENCAMINHADO_SUPORTE') {
+      escalated.push(req);
     } else {
       history.push(req);
     }
   }
 
-  return { pending, history };
+  return { pending, escalated, history };
 }
 
 /** Retorna rótulo amigável e tom semântico para cada status de solicitação. */

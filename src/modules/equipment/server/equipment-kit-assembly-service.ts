@@ -5,9 +5,7 @@ import {
   validateKitAssemblyContext,
   type KitAssemblyInput,
 } from './equipment-kit-assembly-validation';
-import { recordEquipmentMovements } from './equipment-movement-ledger';
-import { finalizeKitDispatchPostHook } from './equipment-kit-post-hook';
-import { recordEquipmentAudit } from './equipment-audit';
+import { recordKitDispatchAndHook } from './equipment-kit-dispatch-ledger';
 
 export async function assembleAndDispatchKit(
   session: Session,
@@ -60,31 +58,12 @@ export async function assembleAndDispatchKit(
       throw new Error('Conflito de concorrência ao despachar equipamento principal.');
     }
 
-    const allIds = [parent.id, ...componentIds];
-    await recordEquipmentMovements(
-      tx,
-      allIds.map((inventoryId) => ({
-        inventoryId,
-        fromStatus: 'ESTOQUE_GESTOR',
-        toStatus: 'EM_TRANSITO_INTEGRADOR',
-        fromOrgId: parent.distributorOrgId,
-        toOrgId: input.integratorOrgId,
-        requestId: pendingRequest?.id ?? null,
-        actorId: session.userId,
-        reason: `Montagem de kit (S/N ${parent.serialNumber} + ${components.length} câmeras)`,
-      })),
-    );
-
-    await finalizeKitDispatchPostHook(tx, session, {
+    await recordKitDispatchAndHook(tx, session, {
       parent,
-      componentCount: components.length,
+      componentIds,
       integratorOrgId: input.integratorOrgId,
+      transportInvoiceNumber: input.transportInvoiceNumber,
       pendingRequest,
-    });
-
-    await recordEquipmentAudit(tx, session, {
-      action: 'ASSEMBLE_DISPATCH_KIT', entityType: 'EquipmentInventory', entityId: parent.id,
-      after: { parentSerial: parent.serialNumber, componentCount: components.length, integratorOrgId: input.integratorOrgId, requestId: pendingRequest?.id ?? null },
     });
     return { parentSerial: parent.serialNumber, componentCount: components.length, integratorOrgId: input.integratorOrgId };
   });

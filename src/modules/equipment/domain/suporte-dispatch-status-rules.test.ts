@@ -44,6 +44,20 @@ describe('Suporte Dispatch Status Rules', () => {
     expect(resolveDispatchShipmentStatus(deliveredWithNfReq)).toBe('ENTREGUE');
   });
 
+  it('não regride status do distribuidor para EM_TRANSITO durante a 2ª perna ao integrador', () => {
+    const secondLegReq: DispatchStatusTarget = {
+      ...deliveredWithNfReq,
+      fulfillments: [{ inventory: { serialNumber: 'SN-555', status: 'EM_TRANSITO_INTEGRADOR' } }],
+    };
+    const firstLegReq: DispatchStatusTarget = {
+      ...deliveredWithNfReq,
+      fulfillments: [{ inventory: { serialNumber: 'SN-555', status: 'EM_TRANSITO_GESTOR' } }],
+    };
+
+    expect(resolveDispatchShipmentStatus(secondLegReq)).toBe('ENTREGUE');
+    expect(resolveDispatchShipmentStatus(firstLegReq)).toBe('EM_TRANSITO');
+  });
+
   it('computa resumo de expedição e remessas sem NF', () => {
     expect(computeSuporteDispatchSummary([pendingReq, inTransitNoNfReq, deliveredWithNfReq])).toEqual({
       pending: 1,

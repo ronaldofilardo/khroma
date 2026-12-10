@@ -19,8 +19,12 @@ export function EscalateMissingBanner({
   const [state, formAction, isPending] = useActionState(escalateMissingRequestsAction, initialRequestActionState);
 
   useEffect(() => {
-    if (state.ok) setIsConfirmOpen(false);
-    else if (state.message) router.refresh();
+    if (state.ok) {
+      setIsConfirmOpen(false);
+      router.refresh();
+    } else if (state.message) {
+      router.refresh();
+    }
   }, [state, router]);
 
   if (missingOrders.length === 0 && !state.message) return null;

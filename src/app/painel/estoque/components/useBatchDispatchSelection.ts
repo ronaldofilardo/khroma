@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { PendingDistributorOrder } from '@/modules/equipment/domain/distributor-dispatch-rules';
 import type { BatchDispatchEntry } from '@/modules/equipment/domain/batch-dispatch-rules';
@@ -15,13 +15,15 @@ function buildInitialSelections(orders: readonly OrderRecord[]) {
 
   for (const order of orders) {
     const picked: string[] = [];
-    for (const unit of order.availableStock) {
+    const prioritized = [
+      ...order.availableStock.filter((unit) => order.suggestedSerials.includes(unit.serialNumber)),
+      ...order.availableStock.filter((unit) => !order.suggestedSerials.includes(unit.serialNumber)),
+    ];
+    for (const unit of prioritized) {
       if (picked.length >= order.remaining) break;
       if (claimed.has(unit.serialNumber)) continue;
-      if (order.suggestedSerials.includes(unit.serialNumber) || picked.length < order.remaining) {
-        picked.push(unit.serialNumber);
-        claimed.add(unit.serialNumber);
-      }
+      picked.push(unit.serialNumber);
+      claimed.add(unit.serialNumber);
     }
     serialsByRequest[order.request.id] = picked;
     checked[order.request.id] = picked.length > 0;
@@ -35,6 +37,11 @@ export function useBatchDispatchSelection(orders: readonly OrderRecord[]) {
     () => initial.serialsByRequest,
   );
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>(() => initial.checked);
+
+  useEffect(() => {
+    setSerialsByRequest(initial.serialsByRequest);
+    setCheckedIds(initial.checked);
+  }, [initial]);
 
   const toggleSerial = (requestId: string, serial: string, remaining: number) => {
     setSerialsByRequest((prev) => {

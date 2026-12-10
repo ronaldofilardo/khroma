@@ -25,7 +25,8 @@ export type DispatchFilterInput = {
 
 export function resolveDispatchShipmentStatus(req: DispatchStatusTarget): DispatchShipmentStatus {
   if (req.status === 'PENDENTE' || req.status === 'RECUSADO' || req.status === 'CANCELADO') return req.status;
-  const inTransit = (req.fulfillments ?? []).some((entry) => entry.inventory.status.startsWith('EM_TRANSITO_'));
+  const transitStatus = req.requesterOrg?.isDistributor ? 'EM_TRANSITO_GESTOR' : 'EM_TRANSITO_INTEGRADOR';
+  const inTransit = (req.fulfillments ?? []).some((entry) => entry.inventory.status === transitStatus);
   return inTransit ? 'EM_TRANSITO' : 'ENTREGUE';
 }
 

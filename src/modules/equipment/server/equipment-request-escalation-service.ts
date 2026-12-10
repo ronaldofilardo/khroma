@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { validateEquipmentRequestInput } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
+import { lockEquipmentRequest } from './equipment-request-lock';
 import {
   assertGestorDistributorForEscalation,
   validateEscalationOrigin,
@@ -34,6 +35,7 @@ export async function escalateEquipmentRequestToSuporte(
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     await assertGestorDistributorForEscalation(tx, session);
+    await lockEquipmentRequest(tx, input.originRequestId);
     const existing = await tx.equipmentRequest.findUnique({
       where: { id: input.originRequestId },
       select: {
@@ -48,7 +50,7 @@ export async function escalateEquipmentRequestToSuporte(
       where: { id: valid.id, status: 'PENDENTE' },
       data: {
         status: 'ENCAMINHADO_SUPORTE',
-        resolvedAt: new Date(),
+        resolvedAt: null,
         responseNotes: 'Encaminhado ao Suporte Central Khroma',
         updatedBy: session.userId,
       },

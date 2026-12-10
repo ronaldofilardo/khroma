@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { EquipmentItemDto, EquipmentRequestDto } from '../types';
+import { isOpenIntegratorRequest } from '@/modules/equipment/domain/integrator-request-filter-rules';
 import { useIntegratorEquipmentNavigation } from '../hooks/useIntegratorEquipmentNavigation';
 import { IntegratorInTransitCard } from './IntegratorInTransitCard';
 import { IntegratorStockCard } from './IntegratorStockCard';
@@ -38,7 +39,7 @@ export function IntegratorEquipamentosView({
   const installedCount = equipmentList.filter((equipment) =>
     ['INSTALADO', 'RMA_DEFEITO', 'BAIXADO'].includes(equipment.status),
   ).length;
-  const pendingRequestsCount = requests.filter((req) => req.status === 'PENDENTE').length;
+  const pendingRequestsCount = requests.filter((req) => isOpenIntegratorRequest(req)).length;
 
   return (
     <div className="flex flex-col gap-6">

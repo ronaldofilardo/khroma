@@ -36,7 +36,9 @@ export function RequestStatusBadge({ status, resolvedAt, responseNotes, customLa
         <span className="text-[10px] text-[var(--color-text-muted)]">em {formattedDate}</span>
       )}
       {responseNotes && (
-        <span className="text-[10px] text-[var(--color-text-secondary)] italic">{responseNotes}</span>
+        <span title={responseNotes} className="max-w-[200px] truncate text-[10px] text-[var(--color-text-secondary)] italic">
+          {responseNotes}
+        </span>
       )}
     </div>
   );

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import type { RequestActionState } from '@/app/painel/equipamentos/types';
+import { formatEquipmentActionError, safeParseJsonArray } from './equipment-action-error';
 import { escalateMissingRequestsToSuporte } from './equipment-request-batch-escalation-service';
 
 export async function escalateMissingRequestsAction(
@@ -12,7 +13,7 @@ export async function escalateMissingRequestsAction(
   try {
     const session = await authenticateRequest();
     const rawEntries = String(formData.get('entriesJson') ?? '[]');
-    const entries: unknown = JSON.parse(rawEntries);
+    const entries = safeParseJsonArray(rawEntries, 'Payload de encaminhamento inválido.');
     const result = await escalateMissingRequestsToSuporte(session, { entries });
 
     revalidatePath('/painel/distribuicao');
@@ -25,7 +26,7 @@ export async function escalateMissingRequestsAction(
   } catch (error) {
     return {
       ok: false,
-      message: error instanceof Error ? error.message : 'Erro ao encaminhar faltantes ao Suporte.',
+      message: formatEquipmentActionError(error, 'Erro ao encaminhar faltantes ao Suporte.'),
     };
   }
 }

@@ -11,8 +11,10 @@ export async function finalizeKitDispatchPostHook(
     readonly parent: { readonly id: string; readonly serialNumber: string; readonly productId: string };
     readonly componentCount: number;
     readonly integratorOrgId: string;
+    readonly dispatchDocumentId: string | null;
     readonly pendingRequest: {
       readonly id: string;
+      readonly quantity: number;
       readonly remaining: number;
       readonly responseNotes?: string | null;
     } | null;
@@ -40,9 +42,9 @@ export async function finalizeKitDispatchPostHook(
     integratorOrgId: input.integratorOrgId,
     managerOrgId: session.organizationId,
     equipmentRequestId: input.pendingRequest?.id ?? null,
-    dispatchDocumentId: null,
+    dispatchDocumentId: input.dispatchDocumentId,
     productId: input.parent.productId,
-    quantity: 1,
+    quantity: input.pendingRequest ? input.pendingRequest.quantity : 1,
     actorId: session.userId,
   });
 }

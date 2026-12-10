@@ -70,7 +70,7 @@ export async function updateEquipmentRequestStatus(
       action: 'UPDATE_EQUIPMENT_REQUEST_STATUS',
       entityType: 'EquipmentRequest',
       entityId: existing.id,
-      before: { status: 'PENDENTE' },
+      before: { status: existing.status },
       after: { status: input.status, originReopened: Boolean(existing.originRequestId) },
     });
 

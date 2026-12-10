@@ -11,6 +11,7 @@ export type KitAssemblyInput = {
   readonly integratorOrgId: string;
   readonly requestId?: string;
   readonly consumerAccountId?: string;
+  readonly transportInvoiceNumber?: string | null;
 };
 
 async function validateKitRequest(

@@ -55,6 +55,12 @@ export async function returnHardwareToGestor(session: Session, serialNumber: str
       tx, existing.bundleComponents, healthyTarget, clearDistributor, session.userId,
     );
 
+    if (typeof tx.equipmentRequestFulfillment?.deleteMany === 'function') {
+      await tx.equipmentRequestFulfillment.deleteMany({
+        where: { inventoryId: existing.id, request: { status: 'PENDENTE' } },
+      });
+    }
+
     const movements = [
       { id: existing.id, from: existing.status as EquipmentStatus, to: nextParentStatus },
       ...healthy.map((comp) => ({ id: comp.id, from: comp.status as EquipmentStatus, to: healthyTarget })),

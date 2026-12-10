@@ -7,6 +7,7 @@ import {
 } from './equipment-kit-assembly-service';
 import { verifyAndAcceptKit } from './equipment-kit-receipt-service';
 import type { KitActionState } from '../domain/kit-types';
+import { formatEquipmentActionError, safeParseJsonArray } from './equipment-action-error';
 
 export async function assembleKitAction(
   _previousState: KitActionState,
@@ -19,7 +20,8 @@ export async function assembleKitAction(
     const integratorOrgId = String(formData.get('integratorOrgId') ?? '');
     const requestId = String(formData.get('requestId') ?? '') || undefined;
     const consumerAccountId = String(formData.get('consumerAccountId') ?? '') || undefined;
-    const componentSerials = JSON.parse(rawComponents) as string[];
+    const transportInvoiceNumber = (formData.get('transportInvoiceNumber') as string)?.trim() || null;
+    const componentSerials = safeParseJsonArray(rawComponents, 'Lista de componentes do kit inválida.') as string[];
 
     const result = await assembleAndDispatchKit(session, {
       parentSerial,
@@ -27,6 +29,7 @@ export async function assembleKitAction(
       integratorOrgId,
       requestId,
       consumerAccountId,
+      transportInvoiceNumber,
     });
 
     revalidatePath('/painel/distribuicao');
@@ -37,7 +40,7 @@ export async function assembleKitAction(
       message: `Kit ${result.parentSerial} montado com ${result.componentCount} peças e despachado com sucesso!`,
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Falha na montagem do kit.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Falha na montagem do kit.') };
   }
 }
 
@@ -49,7 +52,7 @@ export async function verifyKitAction(
     const session = await authenticateRequest();
     const parentSerial = String(formData.get('parentSerial') ?? '');
     const rawScanned = String(formData.get('scannedSerialsJson') ?? '[]');
-    const scannedComponentSerials = JSON.parse(rawScanned) as string[];
+    const scannedComponentSerials = safeParseJsonArray(rawScanned, 'Lista de seriais conferidos inválida.') as string[];
 
     const result = await verifyAndAcceptKit(session, {
       parentSerial,
@@ -63,6 +66,6 @@ export async function verifyKitAction(
       message: `Kit ${result.parentSerial} conferido com sucesso (${result.verifiedCount} itens consignados)!`,
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Falha na conferência do kit.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Falha na conferência do kit.') };
   }
 }

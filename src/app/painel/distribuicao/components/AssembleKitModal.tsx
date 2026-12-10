@@ -5,6 +5,7 @@ import { assembleKitAction } from '@/modules/equipment/server/kit-actions';
 import { initialKitActionState } from '@/modules/equipment/domain/kit-types';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
 import { AssembleKitComponentList } from './AssembleKitComponentList';
+import { AssembleKitFormFooter } from './AssembleKitFormFooter';
 
 type ModalProps = {
   readonly isOpen: boolean;
@@ -89,12 +90,11 @@ export function AssembleKitModal({
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border-subtle)]">
-            <button type="button" onClick={onClose} className="px-3 py-1.5 rounded border border-[var(--color-border-subtle)] font-semibold">Cancelar</button>
-            <button type="submit" disabled={isPending || !selectedParent || selectedComponents.length === 0} className="px-4 py-1.5 rounded bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50">
-              {isPending ? 'Montando e Despachando...' : 'Montar & Despachar Kit'}
-            </button>
-          </div>
+          <AssembleKitFormFooter
+            isPending={isPending}
+            canSubmit={Boolean(selectedParent) && selectedComponents.length > 0}
+            onClose={onClose}
+          />
         </form>
       </div>
     </div>

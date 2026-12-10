@@ -1,29 +1,13 @@
-import { z } from 'zod';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { recordEquipmentAudit } from './equipment-audit';
+import { batchEscalateSchema } from './equipment-escalation-schemas';
+import { lockEquipmentRequest } from './equipment-request-lock';
 import {
   assertGestorDistributorForEscalation,
   validateEscalationOrigin,
 } from './equipment-request-escalation-guards';
-
-const batchEscalateSchema = z.object({
-  entries: z
-    .array(
-      z.object({
-        originRequestId: z.string().uuid('Solicitação de origem inválida.'),
-        quantity: z.number().int().min(1).max(100),
-        notes: z.string().trim().max(500).optional(),
-      }),
-    )
-    .min(1, 'Nenhuma solicitação faltante selecionada.')
-    .max(50, 'Limite de 50 solicitações por envio em lote.')
-    .refine(
-      (entries) => new Set(entries.map((entry) => entry.originRequestId)).size === entries.length,
-      { message: 'Há solicitações duplicadas no envio em lote.' },
-    ),
-});
 
 /** Encaminha em lote atômico as solicitações faltantes do Gestor ao Suporte Central. */
 export async function escalateMissingRequestsToSuporte(session: Session, rawInput: unknown) {
@@ -35,11 +19,16 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? 'Dados inválidos para encaminhamento.');
   }
-  const { entries } = parsed.data;
-  const originIds = entries.map((entry) => entry.originRequestId);
+  const sortedEntries = [...parsed.data.entries].sort((first, second) =>
+    first.originRequestId.localeCompare(second.originRequestId),
+  );
+  const originIds = sortedEntries.map((entry) => entry.originRequestId);
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     await assertGestorDistributorForEscalation(tx, session);
+    for (const entry of sortedEntries) {
+      await lockEquipmentRequest(tx, entry.originRequestId);
+    }
     const origins = await tx.equipmentRequest.findMany({
       where: { id: { in: originIds } },
       select: {
@@ -50,16 +39,15 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
       },
     });
     const byId = new Map(origins.map((origin) => [origin.id, origin]));
-    const now = new Date();
     let totalUnits = 0;
 
-    for (const entry of entries) {
+    for (const entry of sortedEntries) {
       const valid = validateEscalationOrigin(byId.get(entry.originRequestId), session, entry.quantity);
       const locked = await tx.equipmentRequest.updateMany({
         where: { id: valid.id, status: 'PENDENTE' },
         data: {
           status: 'ENCAMINHADO_SUPORTE',
-          resolvedAt: now,
+          resolvedAt: null,
           responseNotes: 'Encaminhado ao Suporte Central Khroma',
           updatedBy: session.userId,
         },
@@ -89,6 +77,6 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
       totalUnits += entry.quantity;
     }
 
-    return { escalatedCount: entries.length, totalUnits };
+    return { escalatedCount: sortedEntries.length, totalUnits };
   });
 }

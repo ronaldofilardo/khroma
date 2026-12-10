@@ -18,8 +18,8 @@ export function DistributorPendingRequestsTable({
   readonly pendingRequests: readonly EquipmentRequestDto[];
   readonly readyStock: readonly EquipmentItemDto[];
   readonly missingByRequestId: Readonly<Record<string, number>>;
-  readonly onFulfill: (target: EquipmentRequestDto) => void;
-  readonly onFulfillKit: (target: EquipmentRequestDto) => void;
+  readonly onFulfill?: (target: EquipmentRequestDto) => void;
+  readonly onFulfillKit?: (target: EquipmentRequestDto) => void;
   readonly onReject: (target: EquipmentRequestDto) => void;
   readonly onEscalate?: (target: EquipmentRequestDto, missingQuantity: number) => void;
 }) {

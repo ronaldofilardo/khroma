@@ -14,7 +14,7 @@ export function RequestRowAction({
   readonly requestRecord: EquipmentRequestDto;
   readonly attendDisabled: boolean;
   readonly missingQuantity?: number;
-  readonly onAttend: () => void;
+  readonly onAttend?: () => void;
   readonly onReject: () => void;
   readonly onEscalate?: () => void;
 }) {
@@ -39,15 +39,17 @@ export function RequestRowAction({
           Pedir ao Suporte ({missingQuantity})
         </button>
       )}
-      <button
-        type="button"
-        onClick={onAttend}
-        disabled={attendDisabled}
-        title={attendDisabled ? 'Montagem de kit disponível apenas no Gestor Distribuidor' : undefined}
-        className={`rounded px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed ${btnTone}`}
-      >
-        {requestRecord.isKit ? '🛠️ Montar Kit' : 'Atender'}
-      </button>
+      {onAttend && (
+        <button
+          type="button"
+          onClick={onAttend}
+          disabled={attendDisabled}
+          title={attendDisabled ? 'Montagem de kit disponível apenas no Gestor Distribuidor' : undefined}
+          className={`rounded px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed ${btnTone}`}
+        >
+          {requestRecord.isKit ? '🛠️ Montar Kit' : 'Atender'}
+        </button>
+      )}
       <button
         type="button"
         onClick={onReject}

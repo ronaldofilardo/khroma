@@ -21,20 +21,26 @@ vi.mock('@/server/tenant-transaction', () => ({
 }));
 
 describe('escalateEquipmentRequestToSuporte', () => {
-  it('cria pedido ao Suporte com originRequestId e marca o original como ENCAMINHADO_SUPORTE', async () => {
+  it('cria pedido ao Suporte com FOR UPDATE antes da leitura e resolvedAt nulo', async () => {
+    const callOrder: string[] = [];
+    const queryRaw = vi.fn().mockImplementation(async () => {
+      callOrder.push('lock');
+      return [];
+    });
+    const findUnique = vi.fn().mockImplementation(async () => {
+      callOrder.push('findUnique');
+      return {
+        id: 'req-orig', destination: 'GESTOR_DISTRIBUIDOR', targetOrgId: 'org-gestor-1',
+        requesterOrgId: 'org-integ-1', productId: 'prod-1', quantity: 5,
+        isKit: false, status: 'PENDENTE', _count: { fulfillments: 0 },
+      };
+    });
     const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
     const createMock = vi.fn().mockResolvedValue({ id: 'req-sup', originRequestId: 'req-orig' });
     currentMockTx = {
+      $queryRaw: queryRaw,
       organization: buildDistributorOrg(),
-      equipmentRequest: {
-        findUnique: vi.fn().mockResolvedValue({
-          id: 'req-orig', destination: 'GESTOR_DISTRIBUIDOR', targetOrgId: 'org-gestor-1',
-          requesterOrgId: 'org-integ-1', productId: 'prod-1', quantity: 5,
-          isKit: false, status: 'PENDENTE', _count: { fulfillments: 0 },
-        }),
-        create: createMock,
-        updateMany: updateManyMock,
-      },
+      equipmentRequest: { findUnique, create: createMock, updateMany: updateManyMock },
     };
 
     const result = await escalateEquipmentRequestToSuporte(buildGestorSession(), {
@@ -42,12 +48,13 @@ describe('escalateEquipmentRequestToSuporte', () => {
     });
 
     expect(result.id).toBe('req-sup');
+    expect(callOrder).toEqual(['lock', 'findUnique']);
     expect(createMock).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ destination: 'SUPORTE_CENTRAL', targetOrgId: null, originRequestId: 'req-orig' }),
     }));
     expect(updateManyMock).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'req-orig', status: 'PENDENTE' },
-      data: expect.objectContaining({ status: 'ENCAMINHADO_SUPORTE' }),
+      data: expect.objectContaining({ status: 'ENCAMINHADO_SUPORTE', resolvedAt: null }),
     }));
   });
 

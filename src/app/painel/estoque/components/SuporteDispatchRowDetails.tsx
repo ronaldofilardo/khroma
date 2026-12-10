@@ -2,6 +2,7 @@
 
 import { EquipmentTimelineButton } from '@/app/painel/components/EquipmentTimelineButton';
 import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
+import { getRequestStatusDisplay } from '@/modules/equipment/domain/request-partition-rules';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 
 export function SuporteDispatchRowDetails({
@@ -36,7 +37,7 @@ export function SuporteDispatchRowDetails({
                       <button type="button" onClick={() => onReject(req)} className="rounded border border-red-400/50 px-2 py-0.5 font-semibold text-red-400">Recusar</button>
                     </span>
                   ) : (
-                    <span className="text-[var(--color-text-secondary)]">{req.status}</span>
+                    <span className="text-[var(--color-text-secondary)]">{getRequestStatusDisplay(req.status).label}</span>
                   )}
                 </div>
               ))}

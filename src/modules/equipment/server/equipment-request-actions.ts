@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 import { authenticateRequest } from '@/server/authenticate';
 import type { RequestActionState } from '@/app/painel/equipamentos/types';
 import {
@@ -8,6 +9,13 @@ import {
   updateEquipmentRequestStatus,
 } from './equipment-request-service';
 import { escalateEquipmentRequestToSuporte } from './equipment-request-escalation-service';
+import { formatEquipmentActionError } from './equipment-action-error';
+
+const requestQuantitySchema = z.coerce
+  .number()
+  .int('Quantidade deve ser um número inteiro.')
+  .min(1, 'Quantidade mínima é 1 unidade.')
+  .max(100, 'Quantidade máxima é 100 unidades por pedido.');
 
 function readOptionalString(formData: FormData, key: string): string | undefined {
   const raw = String(formData.get(key) ?? '').trim();
@@ -27,7 +35,11 @@ export async function createEquipmentRequestAction(
   try {
     const session = await authenticateRequest();
     const productId = readOptionalString(formData, 'productId') ?? '';
-    const quantity = Math.max(1, Number(formData.get('quantity')) || 1);
+    const parsedQuantity = requestQuantitySchema.safeParse(formData.get('quantity'));
+    if (!parsedQuantity.success) {
+      return { ok: false, message: parsedQuantity.error.issues[0]?.message ?? 'Quantidade inválida.' };
+    }
+    const quantity = parsedQuantity.data;
     const notes = String(formData.get('notes') ?? '');
     const originRequestId = readOptionalString(formData, 'originRequestId');
     const isKit = formData.get('isKit') === 'true';
@@ -50,7 +62,7 @@ export async function createEquipmentRequestAction(
     revalidatePath('/painel/estoque');
     return { ok: true, message: formatSuccessMessage(savedRequest.requestCode, originRequestId, isKit, quantity) };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao enviar solicitação.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro ao enviar solicitação.') };
   }
 }
 
@@ -75,6 +87,6 @@ export async function resolveEquipmentRequestAction(
     revalidatePath('/painel/equipamentos');
     return { ok: true, message: `Solicitação atualizada para ${status}.` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao processar solicitação.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro ao processar solicitação.') };
   }
 }

@@ -54,6 +54,7 @@ describe('assembleAndDispatchKit', () => {
           targetOrgId: 'org-distribuidor-01',
           requesterOrgId: 'org-integrador-99',
           productId: 'prod-totem',
+          quantity: 1,
           status: 'PENDENTE',
           isKit: true,
           kitCamerasCount: 2,

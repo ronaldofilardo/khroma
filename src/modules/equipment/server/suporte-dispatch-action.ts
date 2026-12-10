@@ -9,6 +9,7 @@ import {
 } from '../equipment-dispatch-schemas';
 import { fulfillSuporteEquipmentRequest } from './equipment-suporte-dispatch-service';
 import { fulfillSuporteRequestsBatch } from './equipment-suporte-batch-dispatch-service';
+import { formatEquipmentActionError } from './equipment-action-error';
 
 function revalidateDispatchPaths() {
   revalidatePath('/painel/estoque');
@@ -30,7 +31,7 @@ export async function fulfillSuporteRequestAction(
     const partialSuffix = result.isPartial ? ` Saldo restante: ${result.remainingQuantity} un.` : '';
     return { ok: true, message: `${result.count} equipamento(s) despachado(s) para ${destLabel}.${partialSuffix}` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao atender solicitação no Suporte.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro ao atender solicitação no Suporte.') };
   }
 }
 
@@ -58,6 +59,6 @@ export async function fulfillSuporteRequestsBatchAction(
       message: `Lote processado: ${outcome.succeeded.length} pedido(s) / ${totalUnits} equipamento(s) despachado(s).${failSuffix}`,
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao despachar lote no Suporte.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro ao despachar lote no Suporte.') };
   }
 }

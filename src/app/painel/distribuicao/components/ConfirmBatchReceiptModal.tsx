@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import type { EquipmentItemDto } from '../types';
+import { ConfirmBatchReceiptList } from './ConfirmBatchReceiptList';
 
 type ModalProps = {
   readonly isOpen: boolean;
@@ -16,9 +18,29 @@ type ModalProps = {
 export function ConfirmBatchReceiptModal({
   isOpen, onClose, batchCode, equipmentRecords, stage, isPending, formAction, errorMessage,
 }: ModalProps) {
+  const [selectedSerials, setSelectedSerials] = useState<string[]>(() =>
+    equipmentRecords.map((equipment) => equipment.serialNumber),
+  );
+
+  useEffect(() => {
+    setSelectedSerials(equipmentRecords.map((equipment) => equipment.serialNumber));
+  }, [equipmentRecords]);
+
   if (!isOpen || equipmentRecords.length === 0) return null;
 
-  const serials = equipmentRecords.map((equipment) => equipment.serialNumber).join(',');
+  const toggleSerial = (serial: string) => {
+    setSelectedSerials((prev) =>
+      prev.includes(serial) ? prev.filter((entry) => entry !== serial) : [...prev, serial],
+    );
+  };
+
+  const toggleAll = () => {
+    setSelectedSerials((prev) =>
+      prev.length === equipmentRecords.length ? [] : equipmentRecords.map((equipment) => equipment.serialNumber),
+    );
+  };
+
+  const serials = selectedSerials.join(',');
   const productSummary = equipmentRecords.reduce((acc, equipment) => {
     const label = `${equipment.product.code} — ${equipment.product.name}`;
     acc[label] = (acc[label] ?? 0) + 1;
@@ -65,18 +87,12 @@ export function ConfirmBatchReceiptModal({
             </div>
           </div>
 
-          <div>
-            <span className="font-semibold text-[var(--text-primary)] block mb-1">
-              Números de Série Inclusos ({equipmentRecords.length} peças):
-            </span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto p-2 border border-[var(--border-subtle)] rounded bg-[var(--surface-inset)]">
-              {equipmentRecords.map((equipment) => (
-                <span key={equipment.id} className="font-mono text-[11px] font-bold text-[var(--text-primary)]">
-                  {equipment.serialNumber}
-                </span>
-              ))}
-            </div>
-          </div>
+          <ConfirmBatchReceiptList
+            equipmentRecords={equipmentRecords}
+            selectedSerials={selectedSerials}
+            onToggleSerial={toggleSerial}
+            onToggleAll={toggleAll}
+          />
         </div>
 
         <form action={formAction} className="flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
@@ -85,8 +101,8 @@ export function ConfirmBatchReceiptModal({
           <button type="button" onClick={onClose} className="rounded border border-[var(--border-default)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]">
             Cancelar
           </button>
-          <button type="submit" disabled={isPending} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors">
-            {isPending ? 'Confirmando Entrada...' : 'Conferi os Seriais e Aceito o Lote'}
+          <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors">
+            {isPending ? 'Confirmando Entrada...' : `Conferi ${selectedSerials.length} Serial(is) e Aceito`}
           </button>
         </form>
       </div>

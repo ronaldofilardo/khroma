@@ -6,10 +6,11 @@ describe('request-partition-rules', () => {
   it('retorna listas vazias quando não há solicitações', () => {
     const result = partitionEquipmentRequests([]);
     expect(result.pending).toEqual([]);
+    expect(result.escalated).toEqual([]);
     expect(result.history).toEqual([]);
   });
 
-  it('separa PENDENTE do histórico incluindo ENCAMINHADO_SUPORTE', () => {
+  it('separa PENDENTE, ENCAMINHADO_SUPORTE e histórico resolvido', () => {
     const requests = [
       { id: '1', status: 'PENDENTE' as const },
       { id: '2', status: 'ATENDIDO' as const },
@@ -20,7 +21,8 @@ describe('request-partition-rules', () => {
     const result = partitionEquipmentRequests(requests);
 
     expect(result.pending.map((entry) => entry.id)).toEqual(['1']);
-    expect(result.history.map((entry) => entry.id)).toEqual(['2', '3', '4', '5']);
+    expect(result.escalated.map((entry) => entry.id)).toEqual(['5']);
+    expect(result.history.map((entry) => entry.id)).toEqual(['2', '3', '4']);
   });
 
   test.each<{ status: EquipmentRequestStatus; label: string; tone: string }>([

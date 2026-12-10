@@ -9,6 +9,7 @@ import {
   returnHardwareToGestor,
 } from './equipment-custody-service';
 import { detectReceiptLinks } from '@/modules/contracts/server/receipt-link-read';
+import { formatEquipmentActionError } from './equipment-action-error';
 
 
 function parseSerials(raw: FormDataEntryValue | null): string[] {
@@ -27,7 +28,7 @@ export async function dispatchToIntegratorAction(
     const transportInvoiceNumber = (formData.get('transportInvoiceNumber') as string)?.trim() || null;
     if (!integratorOrgId) return { ok: false, message: 'Selecione um integrador da sua equipe regional.' };
     if (serialNumbers.length === 0) return { ok: false, message: 'Nenhum equipamento selecionado.' };
-    await dispatchHardwareFromGestor(session, {
+    const dispatchResult = await dispatchHardwareFromGestor(session, {
       serialNumbers,
       integratorOrgId,
       requestId,
@@ -35,9 +36,10 @@ export async function dispatchToIntegratorAction(
     });
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    return { ok: true, message: `${serialNumbers.length} totem(s) despachado(s) em trânsito.` };
+    revalidatePath('/painel/estoque');
+    return { ok: true, message: `${dispatchResult.count} totem(s) despachado(s) em trânsito.` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao despachar.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro ao despachar.') };
   }
 }
 
@@ -60,7 +62,7 @@ export async function confirmReceiptAction(
       ...(links.length > 0 ? { links } : {}),
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro no recebimento.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro no recebimento.') };
   }
 }
 
@@ -79,6 +81,6 @@ export async function returnEquipmentAction(
     revalidatePath('/painel/estoque');
     return { ok: true, message: `Equipamento ${serialNumber} recolhido para o estoque.` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro na devolução.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro na devolução.') };
   }
 }

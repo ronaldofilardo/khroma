@@ -25,20 +25,20 @@ export async function resolveOrCreateDispatchDocumentId(
   const docRepo = tx.equipmentDispatchDocument;
   if (!docRepo || typeof docRepo.create !== 'function') return null;
 
-  const recentThreshold = new Date(Date.now() - 10 * 60 * 1000);
   if (typeof docRepo.findFirst === 'function') {
     const existing = await docRepo.findFirst({
       where: {
-        documentNumber: check.normalized,
         issuerOrgId: input.issuerOrgId,
-        recipientOrgId: input.recipientOrgId,
-        dispatchType: input.dispatchType,
-        issuedAt: { gte: recentThreshold },
+        documentNumber: check.normalized,
       },
-      orderBy: { issuedAt: 'desc' },
-      select: { id: true },
+      select: { id: true, recipientOrgId: true },
     });
-    if (existing) return existing.id;
+    if (existing) {
+      if (existing.recipientOrgId && existing.recipientOrgId !== input.recipientOrgId) {
+        throw new Error('Esta NF de remessa já está vinculada a outro destinatário.');
+      }
+      return existing.id;
+    }
   }
 
   const created = await docRepo.create({

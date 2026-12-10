@@ -3,7 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { validateKitReceiptVerification } from '../domain/kit-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
-import { findLatestDispatchRequestByInventory } from './equipment-movement-lookup';
+import { findLatestDispatchOriginByInventory } from './equipment-movement-lookup';
 
 export async function verifyAndAcceptKit(
   session: Session,
@@ -44,8 +44,8 @@ export async function verifyAndAcceptKit(
     }
 
     const allIds = [parent.id, ...parent.bundleComponents.map((component) => component.id)];
-    const requestByInventory = await findLatestDispatchRequestByInventory(tx, [parent.id], 'EM_TRANSITO_INTEGRADOR');
-    const dispatchRequestId = requestByInventory.get(parent.id) ?? null;
+    const originByInventory = await findLatestDispatchOriginByInventory(tx, [parent.id], 'EM_TRANSITO_INTEGRADOR');
+    const dispatchOrigin = originByInventory.get(parent.id);
 
     const updated = await tx.equipmentInventory.updateMany({
       where: { id: { in: allIds }, status: 'EM_TRANSITO_INTEGRADOR' },
@@ -64,9 +64,9 @@ export async function verifyAndAcceptKit(
         inventoryId,
         fromStatus: 'EM_TRANSITO_INTEGRADOR',
         toStatus: 'CONSIGNADO_INTEGRADOR',
-        fromOrgId: parent.distributorOrgId ?? null,
+        fromOrgId: dispatchOrigin?.fromOrgId ?? parent.distributorOrgId ?? null,
         toOrgId: parent.assignedOrgId ?? session.organizationId,
-        requestId: dispatchRequestId,
+        requestId: dispatchOrigin?.requestId ?? null,
         actorId: session.userId,
         reason: 'Conferência e aceite de kit pelo Integrador',
       })),

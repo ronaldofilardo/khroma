@@ -7,8 +7,8 @@ import { matchesInventorySearch } from '@/modules/equipment/domain/request-searc
 import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import { initialCustodyActionState, type EquipmentItemDto, type IntegratorOptionDto } from '../types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import { ReadyStockSerialRow } from './ReadyStockSerialRow';
 import { PendingRequestsAlert } from './PendingRequestsAlert';
+import { ReadyStockDispatchForm } from './ReadyStockDispatchForm';
 
 type SectionProps = {
   readonly equipmentList: readonly EquipmentItemDto[];
@@ -61,32 +61,16 @@ export function ReadyStockSection({ equipmentList, integrators, pendingRequests 
           Nenhum equipamento disponível encontrado no estoque local.
         </div>
       ) : (
-        <form action={formAction} className="flex flex-col gap-4">
-          <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="integratorOrgId" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">Destinatário (Integrador Regional):</label>
-              <select
-                id="integratorOrgId" name="integratorOrgId" value={selectedIntegratorId}
-                onChange={(event) => setSelectedIntegratorId(event.target.value)} required
-                className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-xs text-[var(--color-text-primary)]"
-              >
-                <option value="">Selecione o integrador credenciado...</option>
-                {integrators.map((integrator) => (<option key={integrator.id} value={integrator.id}>{integrator.name}</option>))}
-              </select>
-            </div>
-            <div className="flex items-end">
-              <button type="submit" disabled={isPending || selectedSerials.length === 0} className="w-full rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length} Equipamento(s) p/ Integrador`}
-              </button>
-            </div>
-          </div>
-          <div className="max-h-48 overflow-y-auto divide-y divide-[var(--color-border-subtle)] border rounded p-2">
-            {filteredStock.map((equipment) => (
-              <ReadyStockSerialRow key={equipment.id} equipment={equipment} isChecked={selectedSerials.includes(equipment.serialNumber)} onToggle={toggleSerial} />
-            ))}
-          </div>
-        </form>
+        <ReadyStockDispatchForm
+          formAction={formAction}
+          isPending={isPending}
+          selectedSerials={selectedSerials}
+          selectedIntegratorId={selectedIntegratorId}
+          onSelectIntegrator={setSelectedIntegratorId}
+          integrators={integrators}
+          filteredStock={filteredStock}
+          onToggleSerial={toggleSerial}
+        />
       )}
     </section>
   );

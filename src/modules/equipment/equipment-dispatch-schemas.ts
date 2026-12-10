@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { BatchDispatchEntry } from './domain/batch-dispatch-rules';
 import { validateTransportInvoiceNumber } from './domain/dispatch-document-rules';
+import { safeParseJsonArray } from './server/equipment-action-error';
 
 const singleDispatchSchema = z.object({
   requestId: z.string().trim().min(1, 'Solicitação inválida.'),
@@ -46,7 +47,7 @@ export function parseBatchDispatchFormData(formData: FormData): {
   readonly transportInvoiceNumber: string | null;
 } {
   const rawJson = String(formData.get('itemsJson') ?? '[]');
-  const parsedJson: unknown = JSON.parse(rawJson);
+  const parsedJson = safeParseJsonArray(rawJson, 'Seleção em lote inválida.');
   const parsed = batchDispatchSchema.safeParse(parsedJson);
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? 'Seleção em lote inválida.');

@@ -6,21 +6,27 @@ import { RequestStatusBadge } from './RequestStatusBadge';
 
 type HistoryProps = {
   readonly requests: readonly EquipmentRequestDto[];
+  readonly title?: string;
+  readonly emptyMessage?: string;
 };
 
-export function RequestHistorySection({ requests }: HistoryProps) {
+export function RequestHistorySection({
+  requests,
+  title = 'Histórico de Solicitações Resolvidas',
+  emptyMessage = 'Nenhuma solicitação resolvida no histórico.',
+}: HistoryProps) {
   return (
     <div className="mt-6 border-t border-[var(--color-border-subtle)] pt-5">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
-          Histórico de Solicitações Resolvidas
+          {title}
         </h3>
         <span className="text-[11px] text-[var(--color-text-muted)]">{requests.length} registro(s)</span>
       </div>
 
       {requests.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-4 text-center text-xs text-[var(--color-text-muted)]">
-          Nenhuma solicitação resolvida no histórico.
+          {emptyMessage}
         </div>
       ) : (
         <div className="overflow-x-auto">

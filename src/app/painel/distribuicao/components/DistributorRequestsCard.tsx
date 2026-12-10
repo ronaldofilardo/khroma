@@ -20,19 +20,21 @@ type CardProps = {
   readonly inTransitStock?: readonly EquipmentItemDto[];
   readonly integrators?: readonly IntegratorOptionDto[];
   readonly canEscalate?: boolean;
+  readonly canFulfill?: boolean;
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
 };
 
 export function DistributorRequestsCard({
-  requests, readyStock, inTransitStock = [], integrators = [], canEscalate = true, onOpenRequestSuporte,
+  requests, readyStock, inTransitStock = [], integrators = [], canEscalate = true, canFulfill = true, onOpenRequestSuporte,
 }: CardProps) {
   const [rejectState, rejectFormAction, isRejectPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
   const [kitTarget, setKitTarget] = useState<EquipmentRequestDto | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ResolveModalTarget | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const { pending: pendingRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
+  const { pending: pendingRequests, escalated: escalatedRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
   const filteredPending = pendingRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
+  const filteredEscalated = escalatedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
   const filteredResolved = resolvedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
   const shortage = calculateMissingEscalations(pendingRequests, [...readyStock, ...inTransitStock]);
   const escalateCallback = canEscalate ? onOpenRequestSuporte : undefined;
@@ -72,8 +74,13 @@ export function DistributorRequestsCard({
 
       <DistributorPendingRequestsTable
         pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId}
-        onFulfill={setFulfillTarget} onFulfillKit={setKitTarget} onReject={openReject} onEscalate={escalateCallback}
+        onFulfill={canFulfill ? setFulfillTarget : undefined}
+        onFulfillKit={canFulfill ? setKitTarget : undefined}
+        onReject={openReject} onEscalate={escalateCallback}
       />
+      {filteredEscalated.length > 0 && (
+        <RequestHistorySection requests={filteredEscalated} title="Aguardando Suporte Central" emptyMessage="Nenhum pedido aguardando o Suporte Central." />
+      )}
       <RequestHistorySection requests={filteredResolved} />
 
       <DistributorRequestModals

@@ -7,6 +7,7 @@ import { createEquipmentBatch } from './equipment-batch-management-service';
 import { dispatchCentralStockToDistributor } from './equipment-batch-dispatch-service';
 import { parseCreateBatchFormData } from '../batch-schemas';
 import { parseManualCentralDispatchFormData } from '../equipment-dispatch-schemas';
+import { formatEquipmentActionError } from './equipment-action-error';
 
 export async function createBatchAction(
   _prevState: StockActionState,
@@ -37,7 +38,7 @@ export async function createBatchAction(
           : `Lote ${code} aberto com sucesso (${batch.expectedQuantity} un. esperadas)!`;
     return { ok: true, message };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao cadastrar lote.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro ao cadastrar lote.') };
   }
 }
 
@@ -56,8 +57,9 @@ export async function dispatchCentralToDistributorAction(
     });
     revalidatePath('/painel/estoque');
     revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/equipamentos');
     return { ok: true, message: `${result.count} totem(s) despachado(s) em trânsito para o distribuidor.` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro no despacho.' };
+    return { ok: false, message: formatEquipmentActionError(error, 'Erro no despacho.') };
   }
 }
