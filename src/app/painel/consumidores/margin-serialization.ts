@@ -25,13 +25,13 @@ function resolveAssetMargin(asset: AssetDto, marginMap: Map<string, AssetMarginD
   return marginMap.get(asset.productId) ?? null;
 }
 
-function isBillableMarginAsset(asset: AssetDto): boolean {
+function isContractedMarginAsset(asset: AssetDto, replacedIds: Set<string>): boolean {
   return (
-    asset.status === 'LIGADO' &&
+    asset.replacedByItemId === null &&
     asset.productActive &&
-    asset.parentIsActive &&
     !isNonBillableThirdPartyHardware(asset) &&
-    asset.currentPrice !== null
+    asset.currentPrice !== null &&
+    (!asset.parentItemId || !replacedIds.has(asset.parentItemId))
   );
 }
 
@@ -59,10 +59,13 @@ export function applyAccountMargins(
     activeMargin: resolveAssetMargin(asset, marginMap),
   }));
 
+  const replacedIds = new Set(
+    items.filter((asset) => asset.replacedByItemId !== null).map((asset) => asset.id),
+  );
   let totalMarginAmount = 0;
   let hasActiveMargin = false;
   for (const asset of items) {
-    if (asset.activeMargin && isBillableMarginAsset(asset) && asset.currentPrice !== null) {
+    if (asset.activeMargin && isContractedMarginAsset(asset, replacedIds) && asset.currentPrice !== null) {
       hasActiveMargin = true;
       totalMarginAmount += asset.activeMargin.finalClientAmount - asset.currentPrice;
     }

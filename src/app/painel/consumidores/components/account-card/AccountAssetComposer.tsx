@@ -7,6 +7,7 @@ import { Text } from '@/design-system/typography/text';
 import { useLinkAssetModal } from './hooks/useLinkAssetModal';
 import { useAssetActions } from './hooks/useAssetActions';
 import { useModalMarginControl, type ModalMarginControl } from './hooks/useModalMarginControl';
+import { resolveEffectiveComposerPreview } from './forms/account-saved-totals';
 import { EMPTY_COMPOSER_PREVIEW, type ComposerPreviewData } from './forms/composer-preview';
 import { ComposerSummaryStrip } from './ComposerSummaryStrip';
 import { deriveLinkModalData } from './modals/link-asset-modal-derived';
@@ -14,14 +15,10 @@ import { LinkAssetTabs } from './modals/link-asset-tabs';
 import { LinkAssetTabContent } from './modals/link-asset-tab-content';
 
 type ComposerFormHostProps = {
-  readonly account: AccountDto;
-  readonly products: readonly ProductOptionDto[];
-  readonly linkModal: ReturnType<typeof useLinkAssetModal>;
-  readonly marginControl: ModalMarginControl;
-  readonly preferredKitId?: string | null;
-  readonly onPreviewChange: (preview: ComposerPreviewData) => void;
-  readonly onSubmitted: (message: string) => void;
-  readonly onResetForm: () => void;
+  readonly account: AccountDto; readonly products: readonly ProductOptionDto[];
+  readonly linkModal: ReturnType<typeof useLinkAssetModal>; readonly marginControl: ModalMarginControl;
+  readonly preferredKitId?: string | null; readonly onPreviewChange: (preview: ComposerPreviewData) => void;
+  readonly onSubmitted: (message: string) => void; readonly onResetForm: () => void;
 };
 
 function ComposerFormHost({
@@ -87,7 +84,7 @@ export function AccountAssetComposer({
 
   return (
     <section ref={sectionRef}>
-      <ComposerSummaryStrip preview={preview} marginControl={marginControl} />
+      <ComposerSummaryStrip preview={resolveEffectiveComposerPreview(account, products, preview)} marginControl={marginControl} />
       <Text variant="caption" tone="secondary" className="mt-4 mb-3 block">
         Adicionar ou evoluir equipamentos, kits e serviços desta conta com margem aplicada em tempo real.
       </Text>

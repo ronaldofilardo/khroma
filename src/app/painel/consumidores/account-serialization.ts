@@ -4,7 +4,10 @@ import {
   getEnabledItemsWithoutPrice,
   getMonthlyBillingTotal,
 } from '@/modules/contracts/domain/contracts-rules';
-import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import {
+  CRM_APP_SERVICE_CODE,
+  isCrmManagedServiceCode,
+} from '@/modules/contracts/domain/consumer-crm';
 import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
 import type { BaseAccountDto } from '@/app/painel/consumidores/dto';
 import type { RawAccount } from '@/app/painel/consumidores/raw-panel-types';
@@ -47,6 +50,27 @@ export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
       status: shouldDisplayDisabled ? ('DESLIGADO' as const) : asset.status,
     };
   });
+  const replacedIds = new Set(
+    assets.filter((asset) => asset.replacedByItemId !== null).map((asset) => asset.id),
+  );
+  const hasContractedUse = assets.some(
+    (asset) =>
+      asset.replacedByItemId === null &&
+      asset.productActive &&
+      !isNonBillableThirdPartyHardware(asset) &&
+      !isCrmManagedServiceCode(asset.productCode) &&
+      (!asset.parentItemId || !replacedIds.has(asset.parentItemId)),
+  );
+  const contractedLines = assets
+    .filter(
+      (asset) =>
+        asset.replacedByItemId === null &&
+        asset.productActive &&
+        !isNonBillableThirdPartyHardware(asset) &&
+        (!isCrmManagedServiceCode(asset.productCode) || hasContractedUse) &&
+        (!asset.parentItemId || !replacedIds.has(asset.parentItemId)),
+    )
+    .map((asset) => ({ status: asset.status, currentPrice: asset.currentPrice }));
   const billingLines = assets
     .filter(
       (asset) =>
@@ -66,7 +90,7 @@ export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
     kindLabel: getAccountKindLabel(raw.kind),
     dueDay: raw.dueDay,
     monthlyTotal: getMonthlyBillingTotal(billingLines),
-    contractedTotal: getContractedMonthlyTotal(billingLines),
+    contractedTotal: getContractedMonthlyTotal(contractedLines),
     enabledWithoutPrice: getEnabledItemsWithoutPrice(billingLines),
     items: assets,
   };

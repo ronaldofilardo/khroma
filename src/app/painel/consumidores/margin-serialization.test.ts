@@ -76,4 +76,21 @@ describe('applyAccountMargins', () => {
       clientMonthlyTotal: 150,
     });
   });
+
+  it('inclui itens DESLIGADO na margem e ignora itens substituídos por RMA', () => {
+    const account = makeAccount([
+      makeAsset({ id: 'srv-off', productId: 'srv-1', currentPrice: 100, status: 'DESLIGADO' }),
+      makeAsset({ id: 'srv-rma', productId: 'srv-1', currentPrice: 100, status: 'DESLIGADO', replacedByItemId: 'srv-off' }),
+    ]);
+
+    const result = applyAccountMargins(account, [
+      { productId: 'srv-1', marginPercent: '30.00', marginAmount: '30.00', finalClientAmount: '130.00' },
+    ]);
+
+    expect(result.marginOverview).toEqual({
+      hasActiveMargin: true,
+      totalMarginAmount: 30,
+      clientMonthlyTotal: 180,
+    });
+  });
 });
