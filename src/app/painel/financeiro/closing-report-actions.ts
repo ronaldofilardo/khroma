@@ -3,8 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import { generateClosingReport } from '@/modules/billing/server/closing-report-generation-service';
+import { generateAllClosingReports } from '@/modules/billing/server/closing-report-batch-service';
 import { emitClosingReport } from '@/modules/billing/server/closing-report-emission-service';
+import { emitComplementCharge } from '@/modules/billing/server/closing-complement-service';
 
 export async function generateClosingReportAction(
   _prevState: FormState,
@@ -13,10 +14,20 @@ export async function generateClosingReportAction(
   try {
     const session = await authenticateRequest();
 
-    await generateClosingReport(session, { period: String(formData.get('period') ?? '') });
+    const result = await generateAllClosingReports(session, {
+      period: String(formData.get('period') ?? ''),
+    });
 
     revalidatePath('/painel', 'layout');
-    return successFormState('Fechamento gerado: retrato das licenças ligadas e taxas do período.');
+    const skippedDetails = result.skipped
+      .map((entry) => `${entry.name}: ${entry.reason}`)
+      .join(' | ');
+    if (result.generated.length === 0) {
+      const reason = skippedDetails || 'Nenhum integrador elegível encontrado.';
+      return { ok: false, message: `Nenhum fechamento gerado. ${reason}` };
+    }
+    const suffix = result.skipped.length > 0 ? ` Não gerados: ${skippedDetails}` : '';
+    return successFormState(`Fechamentos gerados para ${result.generated.length} integrador(es).${suffix}`);
   } catch (error) {
     return failureFormState(error, formData);
   }
@@ -32,7 +43,23 @@ export async function emitClosingReportAction(
     await emitClosingReport(session, { reportId: String(formData.get('reportId') ?? '') });
 
     revalidatePath('/painel', 'layout');
-    return successFormState('Cobrança do relatório emitida com vencimento em 10 dias.');
+    return successFormState('Cobrança do relatório emitida.');
+  } catch (error) {
+    return failureFormState(error, formData);
+  }
+}
+
+export async function emitComplementChargeAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    const session = await authenticateRequest();
+
+    await emitComplementCharge(session, { reportId: String(formData.get('reportId') ?? '') });
+
+    revalidatePath('/painel', 'layout');
+    return successFormState('Cobrança complementar emitida.');
   } catch (error) {
     return failureFormState(error, formData);
   }

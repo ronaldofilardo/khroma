@@ -1,40 +1,37 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
-import { ConflictError, ValidationError } from '@/server/errors';
+import { ConflictError } from '@/server/errors';
 import {
   toNumber,
   type ProductSeed,
   type ReportSnapshot,
 } from './distribution-apuration-types';
-
-async function managerNameOf(tx: TenantTransaction, managerId: string | null): Promise<string | null> {
-  if (managerId === null) return null;
-  const manager = await tx.organization.findUnique({
-    where: { id: managerId },
-    select: { name: true },
-  });
-  return manager?.name ?? 'Gestor';
-}
+import { loadManagerNames } from './distribution-activation-seeds';
 
 /**
- * Agrega as linhas de licença dos relatórios quitados por produto. Cada
- * relatório vira uma contribuição por produto (a carteira vem do `managerId`);
- * as linhas FEE ficam fora da base e são só somadas para exibição (D-24).
+ * Agrega as linhas de licença dos relatórios quitados por produto, excluindo
+ * linhas com contestação ABERTA ou CANCELADA (S1-04) e carregando gestores em lote (S3-01).
  */
 export async function collectSeeds(
   tx: TenantTransaction,
   reports: readonly ReportSnapshot[],
 ): Promise<{ seeds: Map<string, ProductSeed>; feeExcludedAmount: number }> {
   const seeds = new Map<string, ProductSeed>();
+  const managerNames = await loadManagerNames(
+    tx,
+    reports.map((report) => report.managerId),
+  );
   let feeExcludedAmount = 0;
 
   for (const report of reports) {
-    const managerName = await managerNameOf(tx, report.managerId);
+    const managerName = report.managerId ? (managerNames.get(report.managerId) ?? 'Gestor') : null;
+    const excludedLineIds = new Set((report.disputes ?? []).map((dispute) => dispute.lineId));
+
     for (const line of report.lines) {
       if (line.type === 'FEE') {
         feeExcludedAmount = Math.round((feeExcludedAmount + toNumber(line.amount)) * 100) / 100;
         continue;
       }
-      if (line.productId === null) continue;
+      if (line.productId === null || (line.id && excludedLineIds.has(line.id))) continue;
 
       const seed =
         seeds.get(line.productId) ??
@@ -75,11 +72,14 @@ export async function loadQuitadoReports(
   tx: TenantTransaction,
   period: string,
 ): Promise<ReportSnapshot[]> {
-  const reports = await tx.closingReport.findMany({
+  return tx.closingReport.findMany({
     where: { period, status: 'QUITADO' },
-    select: { id: true, organizationId: true, managerId: true, lines: true },
+    select: {
+      id: true,
+      organizationId: true,
+      managerId: true,
+      lines: true,
+      disputes: { where: { status: { in: ['ABERTA', 'CANCELADA'] } }, select: { lineId: true } },
+    },
   });
-  if (reports.length > 0) return reports;
-  const message = `Nenhum relatório de fechamento quitado no período ${period}. Quite o fechamento antes de apurar a distribuição.`;
-  throw new ValidationError(message, { period: [message] });
 }

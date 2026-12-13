@@ -5,6 +5,7 @@ export const STATUS_LABEL: Readonly<Record<string, string>> = {
   QUITADO: 'Quitado',
   VENCIDO: 'Vencido',
   CANCELADO: 'Cancelado',
+  SUBSTITUIDO: 'Substituído',
   EMITIDA: 'Emitida',
   PAGA: 'Paga',
   CANCELADA: 'Cancelada',

@@ -1,4 +1,4 @@
-export type RequestFulfillmentLink = {
+type RequestFulfillmentLink = {
   readonly request?: {
     readonly id?: string;
     readonly requestCode: string;
@@ -9,7 +9,7 @@ export type RequestFulfillmentLink = {
   } | null;
 };
 
-export type ActiveRequestCodes = {
+type ActiveRequestCodes = {
   readonly activeRequestCode: string | null;
   readonly originRequestCode: string | null;
 };

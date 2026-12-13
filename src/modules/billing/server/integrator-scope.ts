@@ -10,3 +10,10 @@ export function assertIntegratorScope(session: Session): void {
     throw new ForbiddenError('Operação exclusiva do Integrador.');
   }
 }
+
+/** Escopo SUPORTE: gera e emite o fechamento de cada integrador (F36.4, substitui R-09 neste fluxo). */
+export function assertSupportScope(session: Session): void {
+  if (session.scope !== 'SUPORTE') {
+    throw new ForbiddenError('Operação exclusiva do SUPORTE.');
+  }
+}

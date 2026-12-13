@@ -1,4 +1,4 @@
-export type ActivationChargePlan =
+type ActivationChargePlan =
   | 'NO_OP'
   | 'CREATE_FIRST'
   | 'RECOMPOSE_DRAFT'

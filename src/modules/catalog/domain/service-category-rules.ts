@@ -1,16 +1,16 @@
-export type ServiceCategoryDefinition = {
+type ServiceCategoryDefinition = {
   readonly id: string;
   readonly label: string;
   readonly codes: readonly string[];
 };
 
-export type ServiceCategoryGroup<T extends { readonly code: string }> = {
+type ServiceCategoryGroup<T extends { readonly code: string }> = {
   readonly id: string;
   readonly label: string;
   readonly services: readonly T[];
 };
 
-export const SERVICE_CATEGORIES: readonly ServiceCategoryDefinition[] = [
+const SERVICE_CATEGORIES: readonly ServiceCategoryDefinition[] = [
   { id: 'acesso-identificacao', label: '1. Controle de Acesso & Identificação', codes: ['KMS-0102', 'KMS-0107', 'KMS-0109'] },
   { id: 'monitoramento-veicular', label: '2. Monitoramento Veicular', codes: ['KMS-0106', 'KMS-0108', 'KMS-0115'] },
   { id: 'vigilancia-perimetral', label: '3. Vigilância & Segurança Perimetral', codes: ['KMS-0104', 'KMS-0105', 'KMS-0114'] },
@@ -23,7 +23,7 @@ const CODE_TO_CATEGORY_ID = new Map<string, string>(
   SERVICE_CATEGORIES.flatMap((category) => category.codes.map((code) => [code, category.id] as const)),
 );
 
-export function resolveServiceCategoryId(code: string): string {
+function resolveServiceCategoryId(code: string): string {
   return CODE_TO_CATEGORY_ID.get(code) ?? FALLBACK_CATEGORY.id;
 }
 

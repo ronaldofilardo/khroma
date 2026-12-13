@@ -26,7 +26,11 @@ export type DistributionPayload = {
 export async function getFaturamentoDistribution(
   tx: TenantTransaction,
   session: Session,
-  reports: readonly { readonly status: string; readonly totalAmount: { toString(): string } }[],
+  reports: readonly {
+    readonly status: string;
+    readonly totalAmount: { toString(): string };
+    readonly heldAmount?: { toString(): string };
+  }[],
   charges: readonly { readonly status: string; readonly totalAmount: { toString(): string } }[],
   period?: string,
 ): Promise<DistributionPayload> {
@@ -45,10 +49,13 @@ export async function getFaturamentoDistribution(
   const distributionRuns = Array.isArray(foundRuns) ? foundRuns : [];
 
   const rows: DistributionRowDto[] = [];
-  let feeExcludedTotal = 0;
+  const feeByPeriod = new Map<string, number>();
 
   for (const run of distributionRuns) {
-    feeExcludedTotal += toNumber(run.feeExcludedAmount);
+    const periodKey = run.period ?? run.id;
+    if (!feeByPeriod.has(periodKey)) {
+      feeByPeriod.set(periodKey, toNumber(run.feeExcludedAmount));
+    }
     for (const line of run.lines) {
       rows.push({
         id: line.id,
@@ -62,12 +69,16 @@ export async function getFaturamentoDistribution(
       });
     }
   }
+  const feeExcludedTotal = Array.from(feeByPeriod.values()).reduce((acc, value) => acc + value, 0);
 
   let margin: DistributionPayload['margin'] = null;
   if (session.scope === 'INTEGRADOR') {
     const paidToSupport = reports
       .filter((report) => report.status === 'QUITADO')
-      .reduce((sum, report) => sum + toNumber(report.totalAmount), 0);
+      .reduce(
+        (sum, report) => sum + Math.max(toNumber(report.totalAmount) - toNumber(report.heldAmount ?? 0), 0),
+        0,
+      );
     const receivedFromConsumers = charges
       .filter((charge) => charge.status === 'PAGA')
       .reduce((sum, charge) => sum + toNumber(charge.totalAmount), 0);

@@ -14,7 +14,9 @@ type FakeTx = {
   contractItem: ModelMock; equipmentInventory: ModelMock; delinquencyPolicy: ModelMock;
   accessBlock: ModelMock; distributionRun: ModelMock; distributionLine: ModelMock;
   organization: ModelMock; operationalFeeEntry: ModelMock; asaasEvent: ModelMock;
-  auditLog: ModelMock;
+  auditLog: ModelMock; supportDeadlineConfig: ModelMock;
+  closingReportDispute: ModelMock; closingReportLine: ModelMock; closingComplementCharge: ModelMock;
+  user: ModelMock; acceptance: ModelMock; legalDocumentVersion: ModelMock;
 };
 
 const mocks = vi.hoisted(() => {
@@ -46,6 +48,13 @@ const mocks = vi.hoisted(() => {
     operationalFeeEntry: createModel(),
     asaasEvent: createModel(),
     auditLog: createModel(),
+    supportDeadlineConfig: createModel(),
+    closingReportDispute: createModel(),
+    closingReportLine: createModel(),
+    closingComplementCharge: createModel(),
+    user: createModel(),
+    acceptance: createModel(),
+    legalDocumentVersion: createModel(),
   });
   return {
     createTx,

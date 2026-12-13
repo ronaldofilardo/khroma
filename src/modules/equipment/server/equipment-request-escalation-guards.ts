@@ -2,7 +2,7 @@ import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { canResolveEquipmentRequest } from '../domain/request-rules';
 
-export type EscalationOriginRecord = {
+type EscalationOriginRecord = {
   readonly id: string;
   readonly requestCode?: string;
   readonly destination: string;

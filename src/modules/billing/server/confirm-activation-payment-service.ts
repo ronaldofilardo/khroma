@@ -8,6 +8,7 @@ import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charg
 import { canConfirmPayment } from '@/modules/billing/domain/activation-workflow-rules';
 import { confirmActivationInputSchema } from '@/modules/billing/types';
 import { getConfirmBlockReason } from '@/modules/billing/server/activation-confirmation-block';
+import { recordActivationFeeIfAsaas } from '@/modules/billing/server/activation-fee-ledger';
 import type { Session } from '@/server/session';
 
 /** Etapa 4 do fluxo manual: quita a 1ª licença e libera a ativação. */
@@ -36,6 +37,7 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
         boletoSentAt: true,
         integratorReportedPaidAt: true,
         confirmedBy: true,
+        channel: true,
         split: true,
       },
     });
@@ -65,6 +67,8 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
             confirmationReason: parsed.data.reason,
           },
     });
+
+    await recordActivationFeeIfAsaas(tx, charge);
 
     const activation = await activateServicesForCharge(
       tx,

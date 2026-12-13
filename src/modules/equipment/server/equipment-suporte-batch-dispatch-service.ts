@@ -7,19 +7,19 @@ import {
 } from '../domain/batch-dispatch-rules';
 import { fulfillSuporteEquipmentRequest } from './equipment-suporte-dispatch-service';
 
-export type BatchDispatchSuccess = {
+type BatchDispatchSuccess = {
   readonly requestId: string;
   readonly count: number;
   readonly isPartial: boolean;
   readonly remainingQuantity: number;
 };
 
-export type BatchDispatchFailure = {
+type BatchDispatchFailure = {
   readonly requestId: string;
   readonly reason: string;
 };
 
-export type BatchDispatchOutcome = {
+type BatchDispatchOutcome = {
   readonly succeeded: readonly BatchDispatchSuccess[];
   readonly failed: readonly BatchDispatchFailure[];
 };

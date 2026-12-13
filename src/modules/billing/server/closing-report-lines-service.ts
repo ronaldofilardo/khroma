@@ -5,16 +5,22 @@ import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigenc
 import { ValidationError } from '@/server/errors';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
 import { FATURABLE_ITEMS_WHERE, hasNonNullProductId } from './faturable-query';
+import { getLicenseTiming } from '@/modules/billing/domain/license-cycle-rules';
+import { buildLicenseDraft } from './closing-license-line-draft';
 
 export type ReportLineDraft = Prisma.ClosingReportLineCreateWithoutReportInput & {
   readonly amount: number;
 };
 
-/** Retrato do fechamento (D-16): uma linha por ativo LIGADO com preço vigente. */
+/**
+ * Linhas de licença do fechamento: só 2ª (pro-rata) e 3ª+ (cheia). A 1ª
+ * já foi paga na ativação e fica fora.
+ */
 export async function buildLicenseLines(
   tx: TenantTransaction,
   organizationId: string,
   now: Date,
+  period: string,
 ): Promise<ReportLineDraft[]> {
   const accounts = await tx.consumerAccount.findMany({
     where: { organizationId, deletedAt: null },
@@ -35,23 +41,15 @@ export async function buildLicenseLines(
   const lines: ReportLineDraft[] = [];
   for (const account of accounts) {
     for (const asset of filterEligibleLicenseItems(account.items).filter(hasNonNullProductId)) {
+      const timing = getLicenseTiming(asset.enabledAt, period);
+      if (timing.kind === 'SKIP') continue;
       const price = findCurrentLicensePrice(asset.product.licensePrices, now);
       if (price === null) {
         if (!missingCodes.includes(asset.product.code)) missingCodes.push(asset.product.code);
         continue;
       }
       const unitPrice = toNumber(price.amount);
-      lines.push({
-        organizationId,
-        type: 'LICENSE',
-        contractItemId: asset.id,
-        productId: asset.productId,
-        consumerAccountId: account.id,
-        description: `${account.name} — ${asset.description}`.slice(0, 200),
-        quantity: 1,
-        unitPrice,
-        amount: unitPrice,
-      });
+      lines.push(buildLicenseDraft({ organizationId, account, asset, timing, unitPrice }));
     }
   }
   if (missingCodes.length > 0) {

@@ -6,7 +6,7 @@ import { assertCanTransitionActivation } from '@/modules/billing/domain/activati
 import type { BulkEnableCandidate } from '@/modules/contracts/domain/bulk-enable-rules';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
 
-export type PersistedBulkCandidate = BulkEnableCandidate & {
+type PersistedBulkCandidate = BulkEnableCandidate & {
   readonly productCode: string;
 };
 

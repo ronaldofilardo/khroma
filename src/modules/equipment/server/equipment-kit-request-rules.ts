@@ -1,7 +1,7 @@
 import type { Session } from '@/server/session';
 import type { KitAssemblyInput } from './equipment-kit-assembly-validation';
 
-export type LoadedKitRequest = {
+type LoadedKitRequest = {
   readonly id: string;
   readonly destination: string;
   readonly targetOrgId: string | null;

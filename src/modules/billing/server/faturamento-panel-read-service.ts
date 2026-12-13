@@ -46,7 +46,16 @@ export async function listFaturamentoPanel(session: Session, filters: Faturament
         }),
         tx.closingReport.findMany({
           where: { organizationId: { in: allowedIds }, ...(filters.period ? { period: filters.period } : {}) },
-          include: { lines: true },
+          include: {
+            lines: true,
+            disputes: {
+              select: { id: true, status: true, chargedAt: true, complementChargeId: true },
+            },
+            complementCharges: {
+              orderBy: { createdAt: 'desc' },
+              select: { id: true, amount: true, dueDate: true, status: true, paidAt: true },
+            },
+          },
           orderBy: { generatedAt: 'desc' },
         }),
         session.scope === 'SUPORTE'

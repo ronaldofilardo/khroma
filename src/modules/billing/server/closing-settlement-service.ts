@@ -1,0 +1,95 @@
+import { z } from 'zod';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
+import { recordAudit } from '@/server/audit';
+import type { Session } from '@/server/session';
+import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
+import { releaseBlocks } from '@/modules/billing/server/access-block-service';
+
+const settleInputSchema = z.object({
+  id: z.string().uuid('Identificador inválido.'),
+});
+
+const SETTLABLE_STATUSES = new Set(['AGUARDANDO_PAGAMENTO', 'VENCIDO']);
+
+/** Quitação manual auditada de fechamento mensal pelo SUPORTE (libera bloqueio do integrador). */
+export async function settleClosingReport(session: Session, rawInput: unknown) {
+  assertAuthorized(session, 'closing:emit');
+  assertSupportScope(session);
+
+  const parsed = settleInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Dados inválidos para quitação.', parsed.error.flatten().fieldErrors);
+  }
+
+  return executeTenantTransaction(session, 'closing:emit', async (tx) => {
+    const report = await tx.closingReport.findFirst({
+      where: { id: parsed.data.id },
+      select: { id: true, organizationId: true, status: true },
+    });
+    if (report === null) throw new NotFoundError('Fechamento não encontrado.');
+    if (!SETTLABLE_STATUSES.has(report.status)) {
+      throw new ConflictError('Apenas fechamentos em aberto ou vencidos podem ser quitados.');
+    }
+
+    const now = new Date();
+    const updated = await tx.closingReport.update({
+      where: { id: report.id, organizationId: report.organizationId },
+      data: { status: 'QUITADO', paidAt: now },
+    });
+    const released = await releaseBlocks(tx, report.organizationId, {
+      scope: 'INTEGRADOR',
+      consumerAccountId: null,
+      reason: 'Quitação manual do fechamento pelo SUPORTE.',
+    });
+
+    await recordAudit(tx, session.userId, report.organizationId, {
+      action: 'QUIT_CLOSING_REPORT_MANUAL',
+      entityType: 'ClosingReport',
+      entityId: report.id,
+      before: { status: report.status },
+      after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
+    });
+
+    return updated;
+  });
+}
+
+/** Quitação manual auditada de cobrança complementar pelo SUPORTE. */
+export async function settleComplementCharge(session: Session, rawInput: unknown) {
+  assertAuthorized(session, 'closing:emit');
+  assertSupportScope(session);
+
+  const parsed = settleInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Dados inválidos para quitação.', parsed.error.flatten().fieldErrors);
+  }
+
+  return executeTenantTransaction(session, 'closing:emit', async (tx) => {
+    const charge = await tx.closingComplementCharge.findFirst({
+      where: { id: parsed.data.id },
+      select: { id: true, organizationId: true, status: true },
+    });
+    if (charge === null) throw new NotFoundError('Cobrança complementar não encontrada.');
+    if (!SETTLABLE_STATUSES.has(charge.status)) {
+      throw new ConflictError('Cobrança complementar já quitada ou encerrada.');
+    }
+
+    const now = new Date();
+    const updated = await tx.closingComplementCharge.update({
+      where: { id: charge.id },
+      data: { status: 'QUITADO', paidAt: now },
+    });
+
+    await recordAudit(tx, session.userId, charge.organizationId, {
+      action: 'QUIT_CLOSING_COMPLEMENT_MANUAL',
+      entityType: 'ClosingComplementCharge',
+      entityId: charge.id,
+      before: { status: charge.status },
+      after: { status: 'QUITADO', paidAt: now },
+    });
+
+    return updated;
+  });
+}

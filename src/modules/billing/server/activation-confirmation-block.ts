@@ -3,7 +3,7 @@
  * na ordem das etapas, para a mensagem devolvida ao SUPORTE.
  */
 
-export type ConfirmableCharge = {
+type ConfirmableCharge = {
   readonly status: string;
   readonly boletoSentAt: Date | null;
   readonly integratorReportedPaidAt: Date | null;

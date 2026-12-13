@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
 import { listCatalog, listIntegratorOptions } from '@/modules/catalog/server/catalog-read';
+import { listSupportDeadlineConfigs } from '@/modules/billing/server/closing-deadline-config-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { toCatalogDto } from '@/app/painel/configuracoes/catalog-serialization';
@@ -24,9 +25,10 @@ export default async function ConfiguracoesPage() {
     redirect('/painel');
   }
 
-  const [rawCatalog, integrators] = await Promise.all([
+  const [rawCatalog, integrators, deadlines] = await Promise.all([
     listCatalog(session),
     listIntegratorOptions(session),
+    listSupportDeadlineConfigs(session),
   ]);
 
   const catalog = toCatalogDto({ ...rawCatalog, integrators }, new Date());
@@ -43,7 +45,7 @@ export default async function ConfiguracoesPage() {
         </Text>
       </div>
 
-      <SupportConfigSubtabs catalog={catalog} />
+      <SupportConfigSubtabs catalog={catalog} deadlines={deadlines} />
     </div>
   );
 }

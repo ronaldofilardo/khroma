@@ -59,21 +59,6 @@ export async function listDistributorReceivedRequests(session: Session) {
   });
 }
 
-export async function listSuporteReceivedRequests(session: Session) {
-  assertAuthorized(session, 'equipment:stock-read');
-
-  return executeTenantTransaction(session, 'equipment:stock-read', async (tx) => {
-    return tx.equipmentRequest.findMany({
-      where: { destination: 'SUPORTE_CENTRAL' },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        ...REQUEST_INCLUDE,
-        requesterOrg: { select: { id: true, name: true, isDistributor: true } },
-      },
-    });
-  });
-}
-
 export async function getIntegratorRoutingInfo(session: Session) {
   assertAuthorized(session, 'equipment:request');
 

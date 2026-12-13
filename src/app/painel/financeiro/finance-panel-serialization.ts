@@ -4,7 +4,7 @@ import type {
   ChargeDto,
   FinancePanelDto,
 } from './dto';
-import { toReportDtos } from './comodato-serialization';
+import { toReportDtos } from './report-serialization';
 import type { RawCharge, RawPanel } from './finance-raw-panel-types';
 import { isActivationCharge, isOpenCharge } from '@/modules/billing/domain/activation-charge-rules';
 import {
@@ -59,6 +59,7 @@ function toChargeDto(charge: RawCharge, totals: Map<string, number>): ChargeDto 
     paidAt: toIso(charge.paidAt),
     confirmedBy: charge.confirmedBy,
     activationStep: isActivation ? resolveActivationStep(view) : null,
+    isFirstLicense: isActivation || charge.confirmedBy !== null || charge.boletoSentAt !== null,
     boletoSentAt: toIso(charge.boletoSentAt),
     integratorReportedPaidAt: toIso(charge.integratorReportedPaidAt),
     canReportPayment: canReportPayment(view),

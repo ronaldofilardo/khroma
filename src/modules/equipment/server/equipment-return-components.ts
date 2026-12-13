@@ -1,7 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { EquipmentStatus } from '../domain/equipment-status';
 
-export type ReturnComponentEntry = {
+type ReturnComponentEntry = {
   readonly id: string;
   readonly serialNumber: string;
   readonly status: string;

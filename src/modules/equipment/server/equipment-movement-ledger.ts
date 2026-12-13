@@ -6,7 +6,7 @@ type LedgerTx = Pick<
   'equipmentMovement' | 'equipmentRequestFulfillment'
 >;
 
-export type MovementEntry = {
+type MovementEntry = {
   readonly inventoryId: string;
   readonly fromStatus: EquipmentStatus | null;
   readonly toStatus: EquipmentStatus;

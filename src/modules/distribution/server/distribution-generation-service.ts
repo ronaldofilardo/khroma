@@ -9,6 +9,7 @@ import {
   collectSeeds,
   loadQuitadoReports,
 } from './distribution-seed-collection-service';
+import { collectPaidActivationSeeds } from './distribution-activation-seeds';
 import { buildDrafts, loadProductCatalog } from './distribution-draft-service';
 import { persistRuns } from './distribution-run-persistence-service';
 
@@ -30,9 +31,16 @@ export async function generateDistributionRun(session: Session, rawInput: unknow
   return executeTenantTransaction(session, 'distribution:manage', async (tx) => {
     await assertNoRunForPeriod(tx, period);
     const reports = await loadQuitadoReports(tx, period);
-    const { seeds, feeExcludedAmount } = await collectSeeds(tx, reports);
+    const reportSeeds = await collectSeeds(tx, reports);
+    const seeds = reportSeeds.seeds;
+    const feeExcludedAmount = await collectPaidActivationSeeds(
+      tx,
+      period,
+      seeds,
+      reportSeeds.feeExcludedAmount,
+    );
     if (seeds.size === 0) {
-      const message = `O período ${period} não tem linhas de licença nos relatórios quitados: nada a apurar.`;
+      const message = `Nenhum relatório de fechamento quitado ou 1ª licença paga no período ${period}.`;
       throw new ValidationError(message, { period: [message] });
     }
 

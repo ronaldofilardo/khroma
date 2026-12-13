@@ -71,4 +71,16 @@ describe('Gestor Portfolio Consumers Read', () => {
       latestChargeStatus: 'PAGA',
     });
   });
+
+  it('recusa consulta de integrador fora da carteira do gestor (R-39)', async () => {
+    activeMockTx = {
+      organization: {
+        findMany: vi.fn().mockResolvedValue([{ id: 'integ-01', name: 'Integrador Alfa' }]),
+      },
+    };
+
+    await expect(
+      listGestorPortfolioConsumers(buildGestorSession(), { integratorId: 'integ-outro' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
 });

@@ -4,6 +4,7 @@ import { listDistributionPanel } from '@/modules/distribution/server/distributio
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { DistributionSection } from '@/app/painel/apuracao/components/distribution-section';
+import { ClosingBatchControls } from '@/app/painel/faturamento/closing-batch-controls';
 import { ReportsTable } from '@/app/painel/faturamento/reports-table';
 import { toDistributionDto } from '@/app/painel/apuracao/dto';
 
@@ -40,8 +41,9 @@ export default async function ApuracaoPage() {
         </Text>
       </div>
 
+      <ClosingBatchControls />
       <DistributionSection runs={toDistributionDto(data.runs)} />
-      <ReportsTable reports={data.reports} orgNames={data.orgNames} />
+      <ReportsTable reports={data.reports} orgNames={data.orgNames} scope="SUPORTE" />
     </div>
   );
 }

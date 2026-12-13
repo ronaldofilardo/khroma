@@ -39,6 +39,7 @@ export async function createIntegratorAction(
       phone: getOpt('phone'),
       registrationStatus: getOpt('registrationStatus'),
       registrationStatusDate: getOpt('registrationStatusDate'),
+      settlementDay: String(formData.get('settlementDay') ?? ''),
     });
 
     revalidatePath('/painel', 'layout');
@@ -69,6 +70,7 @@ export async function updateIntegratorAction(
       email: String(formData.get('email') ?? ''),
       paymentFlow,
       managerOrganizationId,
+      settlementDay: String(formData.get('settlementDay') ?? ''),
     });
 
     revalidatePath('/painel', 'layout');

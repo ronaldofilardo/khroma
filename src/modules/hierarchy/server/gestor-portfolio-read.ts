@@ -1,5 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { ForbiddenError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { maskDocument } from '@/lib/mask';
 
@@ -31,6 +32,9 @@ export async function listGestorPortfolioConsumers(
     });
 
     const allowedIds = integrators.map((integ) => integ.id);
+    if (filters?.integratorId && !allowedIds.includes(filters.integratorId)) {
+      throw new ForbiddenError('Integrador fora da sua carteira.');
+    }
     if (allowedIds.length === 0) return { consumers: [], integrators: [] };
 
     const targetOrgIds = filters?.integratorId ? [filters.integratorId] : allowedIds;

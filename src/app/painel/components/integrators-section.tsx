@@ -69,6 +69,7 @@ export function IntegratorsSection({
               key={integ.id}
               integrator={integ}
               consumers={consumersMap.get(integ.id) ?? []}
+              isSupport={isSupport}
               onEdit={(targetInteg) => setEditingIntegrator(targetInteg)}
             />
           ))

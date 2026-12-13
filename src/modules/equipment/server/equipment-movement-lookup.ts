@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 type MovementLookupTx = Pick<Prisma.TransactionClient, 'equipmentMovement'>;
 
-export type LatestDispatchOrigin = {
+type LatestDispatchOrigin = {
   readonly requestId: string | null;
   readonly fromOrgId: string | null;
 };
@@ -39,13 +39,4 @@ export async function findLatestDispatchOriginByInventory(
     }
   }
   return result;
-}
-
-export async function findLatestDispatchRequestByInventory(
-  tx: MovementLookupTx,
-  inventoryIds: readonly string[],
-  dispatchStatus: 'EM_TRANSITO_GESTOR' | 'EM_TRANSITO_INTEGRADOR',
-): Promise<ReadonlyMap<string, string | null>> {
-  const origins = await findLatestDispatchOriginByInventory(tx, inventoryIds, dispatchStatus);
-  return new Map([...origins.entries()].map(([id, origin]) => [id, origin.requestId]));
 }

@@ -16,9 +16,9 @@ import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-buil
 import type { ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
 /** Origem da cobrança, para a auditoria distinguir o botão da solicitação. */
-export type EmitChargeSource = 'PAINEL_FINANCEIRO' | 'SOLICITACAO_ATIVACAO';
+type EmitChargeSource = 'PAINEL_FINANCEIRO' | 'SOLICITACAO_ATIVACAO';
 
-export type EmitConsumerChargeInput = {
+type EmitConsumerChargeInput = {
   readonly session: Session;
   readonly account: FaturableAccount;
   readonly period: string;

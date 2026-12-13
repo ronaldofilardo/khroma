@@ -8,7 +8,7 @@ import {
   validateComodatoEmissionInput,
 } from '@/modules/billing/domain/comodato-charge-rules';
 
-export type EmitComodatoChargeInput = {
+type EmitComodatoChargeInput = {
   readonly payerOrgId: string;
   readonly managerId?: string | null;
   readonly equipmentRequestId?: string | null;

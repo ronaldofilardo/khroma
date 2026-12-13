@@ -47,6 +47,7 @@ model Organization {
   phone             String?          @map("phone") @db.VarChar(40)
   registrationStatus String?       @map("registration_status") @db.VarChar(80)
   registrationStatusDate String?   @map("registration_status_date") @db.VarChar(30)
+  settlementDay          Int?                @map("settlement_day")
   createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy         String?          @map("created_by") @db.Uuid
@@ -694,6 +695,7 @@ enum ClosingReportStatus {
   QUITADO
   VENCIDO
   CANCELADO
+  SUBSTITUIDO
 
   @@map("closing_report_status")
 }
@@ -723,9 +725,16 @@ model ClosingReport {
   createdBy         String?          @map("created_by") @db.Uuid
   updatedBy         String?          @map("updated_by") @db.Uuid
 
-  lines ClosingReportLine[]
+  version            Int                 @default(1) @map("version")
+  cutoffDate         DateTime?           @map("cutoff_date") @db.Timestamptz(3)
+  supersededById     String?             @map("superseded_by_id") @db.Uuid
+  heldAmount         Decimal             @default(0) @map("held_amount") @db.Decimal(12, 2)
 
-  @@unique([organizationId, period])
+  lines            ClosingReportLine[]
+  disputes         ClosingReportDispute[]
+  complementCharges ClosingComplementCharge[]
+
+  @@unique([organizationId, period, version])
   @@index([organizationId, status])
   @@map("closing_reports")
 }
@@ -743,9 +752,11 @@ model ClosingReportLine {
   quantity          Int             @default(1) @map("quantity")
   unitPrice         Decimal         @map("unit_price") @db.Decimal(12, 2)
   amount            Decimal         @map("amount") @db.Decimal(12, 2)
+  licenseCycle      Int?            @map("license_cycle") // 2 = pro-rata; 3+ = cheia
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
 
   report ClosingReport @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  disputes ClosingReportDispute[]
 
   @@index([reportId])
   @@map("closing_report_lines")
@@ -1027,15 +1038,19 @@ model LegalDocumentVersion {
 }
 
 model Acceptance {
-  id           String   @id @default(uuid()) @db.Uuid
-  versionId    String   @map("version_id") @db.Uuid
-  userId       String?  @map("user_id") @db.Uuid
-  subjectEmail String   @map("subject_email") @db.VarChar(254)
-  ipAddress    String?  @map("ip_address") @db.VarChar(45)
-  userAgent    String?  @map("user_agent") @db.VarChar(512)
-  acceptedAt   DateTime @default(now()) @map("accepted_at") @db.Timestamptz(3)
-  createdBy    String?  @map("created_by") @db.Uuid
-  updatedBy    String?  @map("updated_by") @db.Uuid
+  id            String   @id @default(uuid()) @db.Uuid
+  versionId     String   @map("version_id") @db.Uuid
+  userId        String?  @map("user_id") @db.Uuid
+  subjectEmail  String   @map("subject_email") @db.VarChar(254)
+  ipAddress     String?  @map("ip_address") @db.VarChar(45)
+  ipSource      String?  @map("ip_source") @db.VarChar(32)
+  userAgent     String?  @map("user_agent") @db.VarChar(512)
+  sessionId     String?  @map("session_id") @db.Uuid
+  contentSha256 String?  @map("content_sha256") @db.VarChar(64)
+  proofHmac     String?  @map("proof_hmac") @db.VarChar(64)
+  acceptedAt    DateTime @default(now()) @map("accepted_at") @db.Timestamptz(3)
+  createdBy     String?  @map("created_by") @db.Uuid
+  updatedBy     String?  @map("updated_by") @db.Uuid
 
   version LegalDocumentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
 
@@ -1397,5 +1412,74 @@ model IntegratorAccountMarginDefault {
   @@map("integrator_account_margin_defaults")
 }
 
+// Prazos do fechamento configurados pelo SUPORTE (F36.3). Versionado como DelinquencyPolicy.
+model SupportDeadlineConfig {
+  id               String    @id @default(uuid()) @db.Uuid
+  version          Int       @unique @map("version")
+  contestationDays Int       @map("contestation_days")
+  minDaysBeforeDue Int       @map("min_days_before_due")
+  validFrom        DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo          DateTime? @map("valid_to") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?   @map("created_by") @db.Uuid
+  updatedBy        String?   @map("updated_by") @db.Uuid
 
+  @@index([validFrom])
+  @@map("support_deadline_configs")
+}
 
+enum ClosingDisputeStatus {
+  ABERTA
+  CONFIRMADA
+  CANCELADA
+
+  @@map("closing_dispute_status")
+}
+
+// Cobrança complementar: contestações confirmadas depois da cobrança principal (F36.4).
+model ClosingComplementCharge {
+  id            String              @id @default(uuid()) @db.Uuid
+  reportId      String              @map("report_id") @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  amount        Decimal             @map("amount") @db.Decimal(12, 2)
+  dueDate       DateTime            @map("due_date") @db.Timestamptz(3)
+  status        ClosingReportStatus @default(AGUARDANDO_PAGAMENTO) @map("status")
+  paidAt        DateTime?           @map("paid_at") @db.Timestamptz(3)
+  asaasChargeId String              @unique @map("asaas_charge_id") @db.VarChar(80)
+  createdBy     String?             @map("created_by") @db.Uuid
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  report   ClosingReport           @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  disputes ClosingReportDispute[]
+
+  @@index([reportId])
+  @@map("closing_complement_charges")
+}
+
+// Contestação por linha do fechamento. Vai para o gestor do integrador (F36.4).
+model ClosingReportDispute {
+  id                 String               @id @default(uuid()) @db.Uuid
+  reportId           String               @map("report_id") @db.Uuid
+  lineId             String               @map("line_id") @db.Uuid
+  organizationId     String               @map("organization_id") @db.Uuid
+  managerId          String?              @map("manager_id") @db.Uuid
+  status             ClosingDisputeStatus @default(ABERTA) @map("status")
+  reason             String               @map("reason") @db.VarChar(500)
+  resolutionNote     String?              @map("resolution_note") @db.VarChar(500)
+  openedBy           String?              @map("opened_by") @db.Uuid
+  openedAt           DateTime             @default(now()) @map("opened_at") @db.Timestamptz(3)
+  resolvedBy         String?              @map("resolved_by") @db.Uuid
+  resolvedAt         DateTime?            @map("resolved_at") @db.Timestamptz(3)
+  chargedAt          DateTime?            @map("charged_at") @db.Timestamptz(3)
+  complementChargeId String?              @map("complement_charge_id") @db.Uuid
+
+  report           ClosingReport            @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  line             ClosingReportLine        @relation(fields: [lineId], references: [id], onDelete: Restrict)
+  complementCharge ClosingComplementCharge? @relation(fields: [complementChargeId], references: [id], onDelete: Restrict)
+
+  @@index([reportId])
+  @@index([lineId])
+  @@index([managerId, status])
+  @@map("closing_report_disputes")
+}

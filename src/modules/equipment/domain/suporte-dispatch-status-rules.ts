@@ -14,7 +14,7 @@ export type DispatchStatusTarget = {
   readonly dispatchInvoiceNumbers?: readonly string[];
 };
 
-export type DispatchFilterInput = {
+type DispatchFilterInput = {
   readonly searchQuery: string;
   readonly shipmentStatus: 'ALL' | DispatchShipmentStatus;
   readonly recipientType: DispatchRecipientFilter;
@@ -30,7 +30,7 @@ export function resolveDispatchShipmentStatus(req: DispatchStatusTarget): Dispat
   return inTransit ? 'EM_TRANSITO' : 'ENTREGUE';
 }
 
-export function isDispatchedWithoutInvoice(req: DispatchStatusTarget): boolean {
+function isDispatchedWithoutInvoice(req: DispatchStatusTarget): boolean {
   return req.status === 'ATENDIDO' && (req.dispatchInvoiceNumbers?.length ?? 0) === 0;
 }
 

@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { assertAuthorized } from '@/server/authorize';
 import type { Permission } from '@/server/permissions';
 import type { Session } from '@/server/session';
+import { assertAcceptancesUpToDate } from '@/server/acceptance-guard';
 
 /**
  * Transações com contexto RLS (R-24, R-09, dados-seguranca.md §3).
@@ -57,6 +58,7 @@ export async function executeTenantTransaction<T>(
       actorId: session.userId,
       scope: session.scope,
     });
+    await assertAcceptancesUpToDate(tx, session, permission);
     return callback(tx, session);
   }, TRANSACTION_OPTIONS);
 }

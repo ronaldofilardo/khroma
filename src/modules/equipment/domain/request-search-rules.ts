@@ -1,4 +1,4 @@
-export type SearchableRequestRecord = {
+type SearchableRequestRecord = {
   readonly requestCode?: string | null;
   readonly notes?: string | null;
   readonly originRequest?: { readonly requestCode?: string | null } | null;
@@ -10,7 +10,7 @@ export type SearchableRequestRecord = {
   readonly contractItem?: { readonly equipmentKit?: { readonly name?: string | null } | null } | null;
 };
 
-export type SearchableInventoryRecord = {
+type SearchableInventoryRecord = {
   readonly serialNumber: string;
   readonly activeRequestCode?: string | null;
   readonly originRequestCode?: string | null;

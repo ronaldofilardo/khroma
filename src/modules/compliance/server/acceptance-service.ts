@@ -1,0 +1,90 @@
+import { z } from 'zod';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import { ValidationError } from '@/server/errors';
+import { recordAudit } from '@/server/audit';
+import type { Session } from '@/server/session';
+import {
+  getPendingVersions,
+  getUnconfirmedVersionIds,
+  requiresAcceptance,
+  type CurrentLegalVersion,
+} from '@/modules/compliance/domain/acceptance-rules';
+import { buildAcceptanceProofRecords } from '@/modules/compliance/server/acceptance-proof-builder';
+import { resolveAcceptanceProofSecret } from '@/modules/compliance/server/acceptance-proof-secret';
+import {
+  findAcceptedVersionIds,
+  listCurrentVersions,
+} from '@/modules/compliance/server/acceptance-queries';
+
+const acceptInputSchema = z.object({
+  versionIds: z.array(z.string().uuid()).min(1),
+  ipAddress: z.string().max(45).optional(),
+  ipSource: z.string().max(32).optional(),
+  userAgent: z.string().max(512).optional(),
+});
+
+/** Versões vigentes que o usuário ainda precisa aceitar. Só gestor e integrador. */
+export async function listPendingAcceptances(session: Session): Promise<CurrentLegalVersion[]> {
+  if (!requiresAcceptance(session.role)) return [];
+  assertAuthorized(session, 'compliance:accept');
+
+  return executeTenantTransaction(session, 'compliance:accept', async (tx) => {
+    const current = await listCurrentVersions(tx);
+    const accepted = await findAcceptedVersionIds(
+      tx,
+      session.userId,
+      current.map((version) => version.id),
+    );
+    return getPendingVersions(current, accepted);
+  });
+}
+
+/** Registra o aceite das versões pendentes. Exige que o usuário tenha confirmado todas elas. */
+export async function acceptLegalDocuments(session: Session, rawInput: unknown) {
+  assertAuthorized(session, 'compliance:accept');
+  const parsed = acceptInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Dados de aceite inválidos.', parsed.error.flatten().fieldErrors);
+  }
+  const input = parsed.data;
+
+  return executeTenantTransaction(session, 'compliance:accept', async (tx) => {
+    const current = await listCurrentVersions(tx);
+    const accepted = await findAcceptedVersionIds(
+      tx,
+      session.userId,
+      current.map((version) => version.id),
+    );
+    const pending = getPendingVersions(current, accepted);
+    if (getUnconfirmedVersionIds(pending, input.versionIds).length > 0) {
+      throw new ValidationError('Os termos foram atualizados. Releia o conteúdo antes de aceitar.');
+    }
+    if (pending.length === 0) return { accepted: 0 };
+
+    await tx.acceptance.createMany({
+      data: buildAcceptanceProofRecords({
+        versions: pending,
+        userId: session.userId,
+        subjectEmail: session.email,
+        sessionId: session.sessionId,
+        ipAddress: input.ipAddress ?? null,
+        ipSource: input.ipSource ?? null,
+        userAgent: input.userAgent ?? null,
+        acceptedAt: new Date(),
+        secret: resolveAcceptanceProofSecret(),
+      }),
+    });
+    await recordAudit(tx, session.userId, session.organizationId, {
+      action: 'ACCEPT_LEGAL_DOCUMENTS',
+      entityType: 'LegalDocumentVersion',
+      entityId: session.userId,
+      after: {
+        versionIds: pending.map((version) => version.id),
+        ipSource: input.ipSource ?? null,
+        proofCount: pending.length,
+      },
+    });
+    return { accepted: pending.length };
+  });
+}

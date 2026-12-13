@@ -4,7 +4,7 @@ import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules
 import { recordRequestFulfillments } from './equipment-movement-ledger';
 import { lockEquipmentRequest } from './equipment-request-lock';
 
-export type GestorPendingRequest = {
+type GestorPendingRequest = {
   readonly id: string;
   readonly productId: string;
   readonly quantity: number;

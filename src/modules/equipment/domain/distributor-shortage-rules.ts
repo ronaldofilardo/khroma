@@ -9,7 +9,7 @@ export interface ShortageRequest {
   readonly _count?: { readonly fulfillments: number };
 }
 
-export interface LocalStockUnit {
+interface LocalStockUnit {
   readonly status: string;
   readonly parentInventoryId?: string | null;
   readonly product: { readonly id?: string; readonly code: string };
@@ -21,7 +21,7 @@ export type MissingEscalationOrder<TReq extends ShortageRequest> = {
   readonly missingQuantity: number;
 };
 
-export type MissingEscalationSummary<TReq extends ShortageRequest> = {
+type MissingEscalationSummary<TReq extends ShortageRequest> = {
   readonly byRequestId: Readonly<Record<string, number>>;
   readonly missingOrders: readonly MissingEscalationOrder<TReq>[];
   readonly totalMissingUnits: number;

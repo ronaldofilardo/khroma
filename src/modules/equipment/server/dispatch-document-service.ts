@@ -5,7 +5,7 @@ type DispatchDocumentTx = {
   readonly equipmentDispatchDocument?: Prisma.TransactionClient['equipmentDispatchDocument'];
 };
 
-export type ResolveDispatchDocumentInput = {
+type ResolveDispatchDocumentInput = {
   readonly documentNumber?: string | null;
   readonly issuerOrgId: string;
   readonly recipientOrgId: string;

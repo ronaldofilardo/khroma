@@ -60,6 +60,11 @@ export async function createIntegrator(session: Session, rawInput: unknown) {
       registrationStatusDate: input.registrationStatusDate,
     });
 
+    await tx.organization.update({
+      where: { id: organization.id },
+      data: { settlementDay: input.settlementDay },
+    });
+
     const passwordHash = await createPasswordHash(input.password);
     const user = await tx.user.create({
       data: {
@@ -88,6 +93,7 @@ export async function createIntegrator(session: Session, rawInput: unknown) {
           paymentFlow: organization.paymentFlow,
           usesAsaas: organization.usesAsaas,
           managerId: organization.managerId,
+          settlementDay: input.settlementDay,
         },
       },
     });

@@ -8,7 +8,7 @@ import type { EquipmentTimelineDto } from '../domain/movement-types';
 
 const timelineInputSchema = z.string().trim().min(1).max(100);
 
-export type TimelineActionResult =
+type TimelineActionResult =
   | { readonly ok: true; readonly data: EquipmentTimelineDto }
   | { readonly ok: false; readonly message: string };
 

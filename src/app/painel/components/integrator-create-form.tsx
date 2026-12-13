@@ -12,6 +12,7 @@ import {
   PaymentFlowField,
 } from './integrator-fields';
 import { IntegratorUserFields } from './integrator-user-fields';
+import { SettlementDayField } from './integrator-settlement-field';
 
 export function IntegratorCreateForm({
   managers,
@@ -47,6 +48,12 @@ export function IntegratorCreateForm({
       {isSupport && managers.length > 0 && (
         <ManagerSelectField managers={managers} defaultValue={values['managerOrganizationId']} />
       )}
+
+      <SettlementDayField
+        idPrefix="int"
+        defaultValue={values['settlementDay']}
+        error={fieldErrors['settlementDay']?.[0]}
+      />
 
       <PaymentFlowField selectedFlow={selectedPaymentFlow} />
       <IntegratorUserFields values={values} fieldErrors={fieldErrors} />

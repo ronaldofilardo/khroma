@@ -3,8 +3,6 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import type { EquipmentTimelineDto } from '../domain/movement-types';
 
-export type { EquipmentTimelineDto } from '../domain/movement-types';
-
 export async function getEquipmentMovementTimeline(
   session: Session,
   serialNumber: string,

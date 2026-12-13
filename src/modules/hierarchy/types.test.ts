@@ -79,6 +79,7 @@ describe('createIntegratorInputSchema (C-01, C-02, Q-14)', () => {
     fullName: 'Roberto Ramos',
     email: 'roberto@alfa.com',
     password: validPassword,
+    settlementDay: 10,
   };
 
   it('aceita CNPJ válido sem máscara', () => {

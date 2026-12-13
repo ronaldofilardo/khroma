@@ -1,6 +1,6 @@
-export type DistributorOptionInput = { readonly id: string; readonly name: string };
+type DistributorOptionInput = { readonly id: string; readonly name: string };
 
-export type DistributorRequestSnapshot = {
+type DistributorRequestSnapshot = {
   readonly status: string;
   readonly quantity: number;
   readonly isKit?: boolean;
@@ -8,7 +8,7 @@ export type DistributorRequestSnapshot = {
   readonly _count?: { readonly fulfillments: number };
 };
 
-export type DistributorInventorySnapshot = {
+type DistributorInventorySnapshot = {
   readonly status: string;
   readonly parentInventoryId?: string | null;
   readonly distributorOrg?: { readonly id: string } | null;

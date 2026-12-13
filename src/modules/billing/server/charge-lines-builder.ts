@@ -6,7 +6,7 @@ type FaturableLineSource = {
   readonly description: string;
 };
 
-export type ChargeLineDraft = {
+type ChargeLineDraft = {
   type: 'SERVICO' | 'FEE';
   organizationId: string;
   contractItemId: string | null;

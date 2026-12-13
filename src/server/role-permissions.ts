@@ -24,6 +24,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'compliance:read', 'compliance:manage', 'outbox:read', 'equipment:stock-entry',
     'equipment:stock-read', 'equipment:request', 'equipment:request:manage',
     'equipment:dispatch', 'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
+    'closing:generate', 'closing:emit', 'closing:dispute:resolve',
   ],
   ESTOQUISTA: [
     'organization:read', 'session:read-own', 'session:revoke', 'config:read',
@@ -37,6 +38,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'config:read', 'distribution:read', 'conta:read', 'billing:read',
     'equipment:request', 'equipment:request:manage', 'equipment:dispatch',
     'equipment:receive', 'equipment:return', 'equipment:signal:simulate', 'comodato:emit',
+    'closing:dispute:resolve', 'compliance:accept',
   ],
   COORDENADOR: [
     'organization:read', 'user:read', 'session:read-own', 'session:revoke',
@@ -48,7 +50,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'session:read-own', 'session:revoke',
     'lead:read', 'lead:delegate', 'lead:convert', 'compliance:read',
     'config:read', 'conta:read', 'conta:manage', 'billing:read', 'billing:manage',
-    'equipment:request', 'equipment:receive',
+    'equipment:request', 'equipment:receive', 'closing:dispute', 'compliance:accept',
     'margin:create', 'margin:read', 'margin:update', 'margin:activate', 'margin:archive',
   ],
   FUNCIONARIO: [

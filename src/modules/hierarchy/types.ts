@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { cnpjSchema } from '@/lib/cnpj';
 import { passwordSchema } from '@/lib/password-policy';
+import { settlementDaySchema } from './settlement-day-schema';
 
 export const paymentFlowSchema = z.enum(['DIRETO', 'VIA_INTEGRADOR']);
 export type PaymentFlow = z.infer<typeof paymentFlowSchema>;
@@ -58,6 +59,7 @@ export const createIntegratorInputSchema = z.object({
   phone: z.string().trim().max(40).optional(),
   registrationStatus: z.string().trim().max(80).optional(),
   registrationStatusDate: z.string().trim().max(30).optional(),
+  settlementDay: settlementDaySchema,
 });
 
 export const createEmployeeInputSchema = z.object({
@@ -99,6 +101,7 @@ export const updateManagerInputSchema = z.object({
 
 export const updateIntegratorInputSchema = z.object({
   id: z.string().uuid('ID do Integrador inválido.'),
+  settlementDay: settlementDaySchema,
   name: z.string().trim().min(2, 'Nome da organização deve ter ao menos 2 caracteres.').max(160),
   fullName: z.string().trim().min(2, 'Nome completo deve ter ao menos 2 caracteres.').max(160),
   email: z.string().trim().email('E-mail inválido.').max(254),

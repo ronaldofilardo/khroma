@@ -3,24 +3,30 @@ import { authenticateRequest } from '@/server/authenticate';
 import { listFaturamentoPanel } from '@/modules/billing/server/faturamento-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { FeeLedgerCard } from '@/app/painel/faturamento/fee-ledger-card';
-import { ReportsTable } from '@/app/painel/faturamento/reports-table';
-import { HealthSummaryCards } from './health-summary-cards';
-import { HierarchicalChargesTable } from './hierarchical-charges-table';
-import { DistributionSplitPanel } from './distribution-split-panel';
-import { FaturamentoFilterBar } from './faturamento-filter-bar';
+import { FaturamentoSections } from './faturamento-sections';
 import type { ChargeStatus } from '@prisma/client';
 
 export const metadata = { title: 'Central de Faturamento & Saúde — KHROMA CRM' };
 
-type PageProps = {
-  readonly searchParams?: Promise<{
-    readonly period?: string;
-    readonly status?: string;
-    readonly integratorId?: string;
-    readonly consumerQuery?: string;
-  }>;
+type RawParams = {
+  readonly period?: string;
+  readonly status?: string;
+  readonly integratorId?: string;
+  readonly consumerQuery?: string;
 };
+
+type PageProps = {
+  readonly searchParams?: Promise<RawParams>;
+};
+
+function parseSearchParams(params: RawParams | undefined) {
+  const period = typeof params?.period === 'string' ? params.period : undefined;
+  const statusParam = typeof params?.status === 'string' ? params.status : undefined;
+  const chargeStatus = statusParam ? ([statusParam] as ChargeStatus[]) : undefined;
+  const integratorId = typeof params?.integratorId === 'string' ? params.integratorId : undefined;
+  const consumerQuery = typeof params?.consumerQuery === 'string' ? params.consumerQuery : undefined;
+  return { period, statusParam, chargeStatus, integratorId, consumerQuery };
+}
 
 export default async function FaturamentoPage({ searchParams }: PageProps) {
   let session;
@@ -34,21 +40,13 @@ export default async function FaturamentoPage({ searchParams }: PageProps) {
     redirect('/painel');
   }
 
-  const params = searchParams ? await searchParams : undefined;
-  const period = typeof params?.period === 'string' ? params.period : undefined;
-  const statusParam = typeof params?.status === 'string' ? params.status : undefined;
-  const chargeStatus = statusParam ? ([statusParam] as ChargeStatus[]) : undefined;
-  const integratorId = typeof params?.integratorId === 'string' ? params.integratorId : undefined;
-  const consumerQuery = typeof params?.consumerQuery === 'string' ? params.consumerQuery : undefined;
-
+  const query = parseSearchParams(searchParams ? await searchParams : undefined);
   const data = await listFaturamentoPanel(session, {
-    period,
-    chargeStatus,
-    integratorId,
-    consumerQuery,
+    period: query.period,
+    chargeStatus: query.chargeStatus,
+    integratorId: query.integratorId,
+    consumerQuery: query.consumerQuery,
   });
-
-  const integratorsList = Object.entries(data.orgNames).map(([id, name]) => ({ id, name }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -61,26 +59,13 @@ export default async function FaturamentoPage({ searchParams }: PageProps) {
         </Text>
       </div>
 
-      <FaturamentoFilterBar
-        scope={data.scope}
-        integrators={integratorsList}
-        currentPeriod={period}
-        currentStatus={statusParam}
-        currentIntegratorId={integratorId}
-        currentConsumerQuery={consumerQuery}
+      <FaturamentoSections
+        data={data}
+        currentPeriod={query.period}
+        currentStatus={query.statusParam}
+        currentIntegratorId={query.integratorId}
+        currentConsumerQuery={query.consumerQuery}
       />
-
-      <HealthSummaryCards summary={data.summary} />
-
-      <HierarchicalChargesTable hierarchy={data.hierarchy} />
-
-      {data.reports.length > 0 && (
-        <ReportsTable reports={data.reports} orgNames={data.orgNames} />
-      )}
-
-      {data.feeEntries.length > 0 && <FeeLedgerCard entries={data.feeEntries} />}
-
-      <DistributionSplitPanel scope={data.scope} distribution={data.distribution} />
     </div>
   );
 }

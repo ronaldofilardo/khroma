@@ -18,7 +18,7 @@ type StatusAssetProduct = {
   }[];
 };
 
-export type StatusGuardAsset = {
+type StatusGuardAsset = {
   readonly isThirdPartyHardware: boolean;
   readonly replacedByItemId: string | null;
   readonly status: 'LIGADO' | 'DESLIGADO';

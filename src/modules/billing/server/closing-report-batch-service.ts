@@ -1,0 +1,49 @@
+import { z } from 'zod';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, ValidationError } from '@/server/errors';
+import type { Session } from '@/server/session';
+import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
+import { generateClosingReport } from './closing-report-generation-service';
+
+const generateAllInputSchema = z.object({
+  period: z.string().trim().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Período inválido: use AAAA-MM.'),
+});
+
+/** Gera o fechamento de todos os integradores do período. Falhas individuais não param o lote. */
+export async function generateAllClosingReports(session: Session, rawInput: unknown) {
+  assertAuthorized(session, 'closing:generate');
+  assertSupportScope(session);
+
+  const parsed = generateAllInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Período inválido para fechamento.', parsed.error.flatten().fieldErrors);
+  }
+
+  const integrators = await executeTenantTransaction(session, 'closing:generate', (tx) =>
+    tx.organization.findMany({
+      where: {
+        kind: 'PARCEIRA',
+        deletedAt: null,
+        users: { some: { role: 'INTEGRADOR', deletedAt: null } },
+      },
+      select: { id: true, name: true },
+    }),
+  );
+
+  const generated: string[] = [];
+  const skipped: { integratorId: string; name: string; reason: string }[] = [];
+  for (const integrator of integrators) {
+    try {
+      await generateClosingReport(session, {
+        period: parsed.data.period,
+        integratorOrganizationId: integrator.id,
+      });
+      generated.push(integrator.id);
+    } catch (error) {
+      if (!(error instanceof ConflictError) && !(error instanceof ValidationError)) throw error;
+      skipped.push({ integratorId: integrator.id, name: integrator.name, reason: error.message });
+    }
+  }
+  return { generated, skipped };
+}

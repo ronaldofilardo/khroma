@@ -2,7 +2,7 @@ import type { FaturableAccount } from './faturable';
 import { sumAmounts } from '@/modules/billing/domain/billing-rules';
 import type { ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
-export type ChargeGroup = {
+type ChargeGroup = {
   readonly split: ChargeSplitKind;
   readonly items: FaturableAccount['items'];
   readonly prices: number[];

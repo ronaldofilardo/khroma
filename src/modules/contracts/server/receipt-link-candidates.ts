@@ -3,7 +3,7 @@ import type { DetectedReceiptLink } from '../domain/receipt-link';
 import { filterActiveFulfillments } from './receipt-link-fulfillment-filter';
 
 /** Candidato interno com os campos necessários para efetivar o vínculo. */
-export type ReceiptLinkCandidate = DetectedReceiptLink & {
+type ReceiptLinkCandidate = DetectedReceiptLink & {
   readonly productId: string;
   readonly consumerAccountId: string;
 };

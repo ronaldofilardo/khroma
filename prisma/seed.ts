@@ -85,6 +85,17 @@ async function main(): Promise<void> {
       select: { id: true, role: true, organizationId: true },
     });
 
+    const existingDeadline = await tx.supportDeadlineConfig.findFirst({ select: { id: true } });
+    if (existingDeadline === null) {
+      await tx.supportDeadlineConfig.create({
+        data: { version: 1, contestationDays: 5, minDaysBeforeDue: 3, validFrom: new Date('2026-01-01T00:00:00.000Z') },
+      });
+    }
+    await tx.organization.updateMany({
+      where: { kind: 'PARCEIRA', settlementDay: null, deletedAt: null, users: { some: { role: 'INTEGRADOR' } } },
+      data: { settlementDay: 10 },
+    });
+
     return { organization, userCreated: existingUser === null };
   });
 

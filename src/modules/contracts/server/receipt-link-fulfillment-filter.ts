@@ -1,6 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 
-export type FulfillmentWithRequest = {
+type FulfillmentWithRequest = {
   readonly inventoryId: string;
   readonly dispatchedAt?: Date;
   readonly request: {

@@ -26,7 +26,7 @@ export const kitEquipmentInputSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 
-export const catalogRequestEquipmentInputSchema = z.object({
+const catalogRequestEquipmentInputSchema = z.object({
   kind: z.literal('catalogRequest'),
   productId: z.string().uuid(),
   description: z.string().trim().min(2).max(200),

@@ -41,7 +41,9 @@ export type ReportSnapshot = {
   readonly id: string;
   readonly organizationId: string;
   readonly managerId: string | null;
+  readonly disputes?: readonly { readonly lineId: string }[];
   readonly lines: readonly {
+    readonly id?: string;
     readonly type: 'LICENSE' | 'FEE';
     readonly productId: string | null;
     readonly quantity: number;

@@ -30,9 +30,18 @@ export type ChargeDto = {
   readonly activationStep: ActivationWorkflowStep | null;
   readonly boletoSentAt: string | null;
   readonly integratorReportedPaidAt: string | null;
+  readonly isFirstLicense: boolean;
   readonly canReportPayment: boolean;
   readonly canMarkPaid: boolean;
   readonly lines: readonly ChargeLineDto[];
+};
+
+export type DisputeDto = {
+  readonly id: string;
+  readonly status: string;
+  readonly reason: string;
+  readonly resolutionNote: string | null;
+  readonly openedAt: string;
 };
 
 export type ReportLineDto = {
@@ -42,18 +51,35 @@ export type ReportLineDto = {
   readonly quantity: number;
   readonly unitPrice: number;
   readonly amount: number;
+  readonly licenseCycle: number | null;
+  /** Contestação mais recente da linha; `null` quando nunca foi contestada. */
+  readonly dispute: DisputeDto | null;
+};
+
+export type ComplementChargeDto = {
+  readonly id: string;
+  readonly amount: number;
+  readonly dueDate: string;
+  readonly status: string;
+  readonly paidAt: string | null;
 };
 
 export type ReportDto = {
   readonly id: string;
   readonly period: string;
+  readonly version: number;
   readonly dueDate: string | null;
+  readonly cutoffDate: string | null;
+  readonly heldAmount: number;
   readonly total: number;
   readonly status: string;
   readonly asaasChargeId: string | null;
   readonly generatedAt: string;
   readonly paidAt: string | null;
+  /** Contestação ainda cabe: relatório GERADO e antes do corte. */
+  readonly canContest: boolean;
   readonly lines: readonly ReportLineDto[];
+  readonly complementCharges: readonly ComplementChargeDto[];
 };
 
 export type BlockDto = {

@@ -12,8 +12,13 @@ export async function verifyAsaasPayment(
   paymentId: string,
   apiKey: string | undefined = process.env.ASAAS_API_KEY,
 ): Promise<AsaasPaymentVerification> {
-  // Em ambiente de teste ou com IDs de simulação, confirma sem chamada externa
-  if (!apiKey || apiKey.length === 0 || paymentId.startsWith('asaas_sim_')) {
+  const isNonProd = process.env.NODE_ENV !== 'production';
+  if (!apiKey || apiKey.length === 0) {
+    return isNonProd
+      ? { confirmed: true, status: 'RECEIVED' }
+      : { confirmed: false, status: 'MISSING_API_KEY' };
+  }
+  if (isNonProd && paymentId.startsWith('asaas_sim_')) {
     return { confirmed: true, status: 'RECEIVED' };
   }
 

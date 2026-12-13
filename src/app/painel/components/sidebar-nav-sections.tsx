@@ -32,7 +32,10 @@ export function getGestorNavSections(isDistributor?: boolean): readonly NavSecti
     },
     {
       sectionTitle: 'INTEGRADORES',
-      items: [{ label: 'Meus Integradores', href: '/painel/integradores' }],
+      items: [
+        { label: 'Meus Integradores', href: '/painel/integradores' },
+        { label: 'Contestações', href: '/painel/contestacoes' },
+      ],
     },
   ];
 

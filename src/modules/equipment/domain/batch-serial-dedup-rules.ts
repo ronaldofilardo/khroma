@@ -3,7 +3,7 @@ export function normalizeSerialNumber(rawSerial: string): string {
   return rawSerial.trim().toUpperCase();
 }
 
-export type SerialDedupResult = {
+type SerialDedupResult = {
   readonly duplicates: readonly string[];
   readonly duplicateSet: ReadonlySet<string>;
 };

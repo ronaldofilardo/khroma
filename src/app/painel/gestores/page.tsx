@@ -1,13 +1,22 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
 import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
+import { getSupportOverview } from '@/modules/hierarchy/server/support-overview-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { ManagersSection } from '@/app/painel/components/managers-section';
+import { SupportRegionSummary } from '@/app/painel/gestores/components/support-region-summary';
+import { SupportConsumersTable } from '@/app/painel/gestores/components/support-consumers-table';
 
 export const metadata = { title: 'Gestores (Masters) — KHROMA CRM' };
 
-export default async function GestoresPage() {
+type RawParams = { readonly ddd?: string; readonly search?: string };
+
+export default async function GestoresPage({
+  searchParams,
+}: {
+  readonly searchParams?: Promise<RawParams>;
+}) {
   let session;
   try {
     session = await authenticateRequest();
@@ -15,7 +24,16 @@ export default async function GestoresPage() {
     redirect('/entrar');
   }
 
-  const hierarchyData = await listHierarchy(session);
+  const params = searchParams ? await searchParams : undefined;
+  const ddd = typeof params?.ddd === 'string' && params.ddd.trim() !== '' ? params.ddd.trim() : undefined;
+  const search = typeof params?.search === 'string' && params.search.trim() !== '' ? params.search.trim() : undefined;
+  const isSuporte = session.role === 'SUPORTE';
+
+  const [hierarchyData, supportOverview] = await Promise.all([
+    listHierarchy(session),
+    isSuporte ? getSupportOverview(session, { ddd, search }) : Promise.resolve(null),
+  ]);
+
   const managers =
     'managers' in hierarchyData && Array.isArray(hierarchyData.managers) ? hierarchyData.managers : [];
   const unassignedIntegrators =
@@ -34,10 +52,18 @@ export default async function GestoresPage() {
         </Text>
       </div>
 
-      <ManagersSection
-        managers={managers}
-        unassignedIntegrators={unassignedIntegrators}
-      />
+      <ManagersSection managers={managers} unassignedIntegrators={unassignedIntegrators} />
+
+      {supportOverview !== null && (
+        <>
+          <SupportRegionSummary regions={supportOverview.regions} />
+          <SupportConsumersTable
+            consumers={supportOverview.consumers}
+            currentDdd={ddd}
+            currentSearch={search}
+          />
+        </>
+      )}
     </div>
   );
 }

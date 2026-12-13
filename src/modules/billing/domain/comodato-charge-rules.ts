@@ -1,4 +1,4 @@
-export type ComodatoInstallmentDraft = {
+type ComodatoInstallmentDraft = {
   readonly installmentNumber: number;
   readonly totalInstallments: number;
   readonly dueDate: Date;

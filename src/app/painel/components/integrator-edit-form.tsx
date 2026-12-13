@@ -13,6 +13,7 @@ import {
   ManagerSelectField,
   PaymentFlowField,
 } from './integrator-fields';
+import { SettlementDayField } from './integrator-settlement-field';
 
 export function IntegratorEditForm({
   integrator,
@@ -79,6 +80,11 @@ export function IntegratorEditForm({
           className={INPUT_CLASS}
         />
       </div>
+
+      <SettlementDayField
+        idPrefix="edit-int"
+        error={state.fieldErrors?.['settlementDay']?.[0]}
+      />
 
       <PaymentFlowField selectedFlow={selectedPaymentFlow} />
 

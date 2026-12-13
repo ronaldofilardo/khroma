@@ -7,6 +7,8 @@ import {
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { ComplianceManager } from '@/app/painel/compliance/compliance-manager';
+import { listAcceptanceReport } from '@/modules/compliance/server/acceptance-report-service';
+import { AcceptanceReportSection } from '@/app/painel/compliance/acceptance-report-section';
 
 export const metadata = { title: 'Compliance & Termos Jurídicos — KHROMA CRM' };
 
@@ -21,6 +23,7 @@ export default async function CompliancePage() {
   const documents = await listLegalDocuments(session);
   const guardianLinks =
     session.role === 'SUPORTE' ? await listGuardianLinks(session) : [];
+  const acceptanceReport = session.role === 'SUPORTE' ? await listAcceptanceReport(session) : [];
 
   return (
     <div className="flex flex-col gap-8">
@@ -38,6 +41,8 @@ export default async function CompliancePage() {
         guardianLinks={guardianLinks}
         isSupport={session.role === 'SUPORTE'}
       />
+
+      {session.role === 'SUPORTE' ? <AcceptanceReportSection rows={acceptanceReport} /> : null}
     </div>
   );
 }

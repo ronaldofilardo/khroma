@@ -10,6 +10,8 @@ import { EstoquistaHeader } from '@/app/painel/components/EstoquistaHeader';
 import { EstoquistaFooter } from '@/app/painel/components/EstoquistaFooter';
 import { ToastProvider } from '@/design-system/feedback/toast-context';
 import { ToastContainer } from '@/design-system/feedback/toast-container';
+import { listPendingAcceptances } from '@/modules/compliance/server/acceptance-service';
+import { AcceptanceGate } from '@/app/painel/components/acceptance-gate';
 
 export default async function PainelLayout({
   children,
@@ -21,6 +23,11 @@ export default async function PainelLayout({
     session = await authenticateRequest();
   } catch {
     redirect('/entrar');
+  }
+
+  const pendingAcceptances = await listPendingAcceptances(session);
+  if (pendingAcceptances.length > 0) {
+    return <AcceptanceGate documents={pendingAcceptances} />;
   }
 
   const organization = await getOrganizationHeaderInfo(session);

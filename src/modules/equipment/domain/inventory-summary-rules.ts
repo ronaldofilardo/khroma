@@ -1,7 +1,7 @@
 export type InventoryKpiBucket =
   | 'ALL' | 'CENTRAL' | 'IN_TRANSIT' | 'DISTRIBUTOR' | 'INTEGRATOR' | 'FIELD' | 'COMODATO_ALERT';
 
-export type InventorySummaryTarget = {
+type InventorySummaryTarget = {
   readonly status: string;
   readonly comodatoMonthsTotal: number;
   readonly comodatoMonthsElapsed: number;
@@ -17,7 +17,7 @@ export type InventorySummaryCounts = {
   readonly comodatoAlert: number;
 };
 
-export function isComodatoAlert(entry: InventorySummaryTarget): boolean {
+function isComodatoAlert(entry: InventorySummaryTarget): boolean {
   return entry.comodatoMonthsTotal > 0 && entry.comodatoMonthsElapsed >= entry.comodatoMonthsTotal - 1;
 }
 

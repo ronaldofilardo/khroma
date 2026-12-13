@@ -35,6 +35,7 @@ export const confirmActivationInputSchema = z.object({
 
 export const generateClosingReportInputSchema = z.object({
   period: periodSchema,
+  integratorOrganizationId: z.string().uuid('ID do integrador inválido.'),
 });
 
 export const reportIdInputSchema = z.object({

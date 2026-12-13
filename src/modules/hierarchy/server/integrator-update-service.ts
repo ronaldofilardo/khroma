@@ -41,6 +41,7 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
         paymentFlow,
         usesAsaas,
         managerId: input.managerOrganizationId ?? null,
+        settlementDay: input.settlementDay,
       },
     });
 
@@ -62,11 +63,17 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
         entityId: org.id,
         organizationId: org.id,
         correlationId: createCorrelationId(),
-        before: { name: org.name, paymentFlow: org.paymentFlow, managerId: org.managerId },
+        before: {
+          name: org.name,
+          paymentFlow: org.paymentFlow,
+          managerId: org.managerId,
+          settlementDay: org.settlementDay,
+        },
         after: {
           name: updatedOrg.name,
           paymentFlow: updatedOrg.paymentFlow,
           managerId: updatedOrg.managerId,
+          settlementDay: updatedOrg.settlementDay,
         },
       },
     });

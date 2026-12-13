@@ -1,5 +1,4 @@
-import type { DecimalLike, RawReport } from './finance-raw-panel-types';
-import type { ReportDto } from './dto';
+import type { DecimalLike } from './finance-raw-panel-types';
 
 export type ComodatoInstallmentDto = {
   readonly id: string;
@@ -43,27 +42,6 @@ type RawComodatoCharge = {
     readonly paidAt: Date | null;
   }[];
 };
-
-export function toReportDtos(reports: readonly RawReport[]): ReportDto[] {
-  return reports.map((report) => ({
-    id: report.id,
-    period: report.period,
-    dueDate: report.dueDate === null ? null : report.dueDate.toISOString(),
-    total: Number(String(report.totalAmount)),
-    status: report.status,
-    asaasChargeId: report.asaasChargeId,
-    generatedAt: report.generatedAt.toISOString(),
-    paidAt: report.paidAt === null ? null : report.paidAt.toISOString(),
-    lines: report.lines.map((line) => ({
-      id: line.id,
-      type: line.type,
-      description: line.description,
-      quantity: line.quantity ?? 1,
-      unitPrice: line.unitPrice === undefined ? 0 : Number(String(line.unitPrice)),
-      amount: Number(String(line.amount)),
-    })),
-  }));
-}
 
 export function toComodatoChargeDtos(rows: readonly RawComodatoCharge[]): ComodatoChargeDto[] {
   return rows.map((row) => ({

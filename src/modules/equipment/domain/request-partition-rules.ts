@@ -2,7 +2,7 @@ import type { EquipmentRequestStatus } from './request-status';
 
 export type RequestStatusTone = 'amber' | 'emerald' | 'red' | 'slate' | 'indigo';
 
-export type RequestStatusDisplay = {
+type RequestStatusDisplay = {
   readonly label: string;
   readonly tone: RequestStatusTone;
 };

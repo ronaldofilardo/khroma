@@ -3,6 +3,7 @@
 import { Button } from '@/design-system/primitives/button';
 import { IntegratorStatusButton } from './integrator-status-button';
 import { IntegratorConsumersAccordion } from './integrator-consumers-accordion';
+import { IntegratorCustodyDialog } from './integrator-custody-dialog';
 import type { IntegratorItem } from './integrator-fields';
 import type { PortfolioConsumerDto } from '@/modules/hierarchy/server/gestor-portfolio-read';
 
@@ -12,10 +13,12 @@ export function IntegratorCard({
   integrator,
   onEdit,
   consumers,
+  isSupport = false,
 }: {
   readonly integrator: IntegratorItem;
   readonly onEdit: (integrator: IntegratorItem) => void;
   readonly consumers?: readonly PortfolioConsumerDto[];
+  readonly isSupport?: boolean;
 }) {
   const titularUser = integrator.users[0];
   const isActive = titularUser?.status !== 'SUSPENDED';
@@ -52,7 +55,10 @@ export function IntegratorCard({
 
       <IntegratorConsumersAccordion consumers={consumers} />
 
-      <div className="mt-3 flex items-center justify-end gap-2 border-t border-[var(--color-border-subtle)] pt-2.5">
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-border-subtle)] pt-2.5">
+        {isSupport && integrator.inCustody !== true && (
+          <IntegratorCustodyDialog integratorId={integrator.id} integratorName={integrator.name} />
+        )}
         <Button size="sm" variant="outline" className="text-xs" onClick={() => onEdit(integrator)}>
           Editar Integrador
         </Button>

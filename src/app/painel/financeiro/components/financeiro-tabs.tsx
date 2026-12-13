@@ -56,7 +56,7 @@ export function FinanceiroTabs({
       {activeTab === 'khroma_b2b' ? (
         <div className="flex flex-col gap-6">
           <ComodatoChargesSection comodatoCharges={comodatoCharges} />
-          <ReportSection reports={reports} canManage={canManage} />
+          <ReportSection reports={reports} charges={charges} canManage={canManage} />
           {activationCharges.length > 0 && (
             <ChargesSection charges={activationCharges} accounts={accounts} canManage={canManage} />
           )}
