@@ -25,15 +25,15 @@ export function ProductLinksCard({
     <div className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-3">
         <div className="flex items-center gap-2">
-          <span className="rounded bg-indigo-100 px-2 py-0.5 font-mono text-xs font-bold text-indigo-900">
+          <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--status-info-text)]">
             {product.code}
           </span>
-          <span className="font-semibold text-gray-900">{product.name}</span>
+          <span className="font-semibold text-[var(--color-text-primary)]">{product.name}</span>
           <span
             className={
               activeLinks.length > 0
-                ? 'rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800'
-                : 'rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800'
+                ? 'rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-xs font-medium text-[var(--status-active-text)]'
+                : 'rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-xs font-medium text-[var(--status-pending-text)]'
             }
           >
             {activeLinks.length === 0
@@ -54,7 +54,7 @@ export function ProductLinksCard({
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b text-gray-500">
+              <tr className="border-b text-[var(--color-text-secondary)]">
                 <th className="pb-2 font-medium">Empresa Responsável (SPE)</th>
                 <th className="pb-2 font-medium">Repasse Comodato</th>
                 <th className="pb-2 font-medium">Início Vigência</th>
@@ -63,23 +63,23 @@ export function ProductLinksCard({
                 <th className="pb-2 font-medium text-right">Ação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-[var(--border-strong)]">
               {productLinks.map((link) => (
-                <tr key={link.id} className="hover:bg-white/50">
-                  <td className="py-2.5 font-medium text-gray-900">{link.companyName}</td>
-                  <td className="py-2.5 font-mono text-xs font-semibold text-gray-800">
+                <tr key={link.id} className="hover:bg-[var(--surface-card)]/50">
+                  <td className="py-2.5 font-medium text-[var(--color-text-primary)]">{link.companyName}</td>
+                  <td className="py-2.5 font-mono text-xs font-semibold text-[var(--color-text-primary)]">
                     {formatMoney(link.repassAmount)}
                   </td>
-                  <td className="py-2.5 text-gray-600">{formatDate(link.validFrom)}</td>
-                  <td className="py-2.5 text-gray-600">
+                  <td className="py-2.5 text-[var(--color-text-secondary)]">{formatDate(link.validFrom)}</td>
+                  <td className="py-2.5 text-[var(--color-text-secondary)]">
                     {link.validTo === null ? 'Aberta (Vigente)' : formatDate(link.validTo)}
                   </td>
                   <td className="py-2.5">
                     <span
                       className={
                         link.vigent
-                          ? 'rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800'
-                          : 'rounded bg-gray-200 px-1.5 py-0.5 text-[11px] text-gray-700'
+                          ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)]'
+                          : 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-primary)]'
                       }
                     >
                       {link.vigent ? 'Vigente' : 'Encerrado'}

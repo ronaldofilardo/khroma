@@ -30,7 +30,7 @@ export function LeadRow(props: LeadRowProps) {
 
   return (
     <tr className="hover:bg-[var(--surface-card)]/50 transition">
-      <td className="p-3 whitespace-nowrap text-xs text-[var(--text-tertiary)]">
+      <td className="p-3 whitespace-nowrap text-xs text-[var(--text-muted)]">
         {new Date(lead.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
       </td>
       <td className="p-3 font-medium text-[var(--text-primary)]">

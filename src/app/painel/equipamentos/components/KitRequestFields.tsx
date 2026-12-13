@@ -21,7 +21,7 @@ export function KitRequestFields({ consumerAccounts, cameraProducts }: KitReques
           type="checkbox"
           checked={isKit}
           onChange={(event) => setIsKit(event.target.checked)}
-          className="h-4 w-4 rounded border-[var(--border-default)] text-indigo-600 focus:ring-indigo-500"
+          className="h-4 w-4 rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
         />
         <span>🛠️ Solicitar Montado como Kit (Equipamento + Câmeras)</span>
       </label>

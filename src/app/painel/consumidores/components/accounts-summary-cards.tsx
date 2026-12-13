@@ -15,11 +15,11 @@ export function AccountsSummaryCards({ accounts }: { readonly accounts: readonly
 
   return (
     <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 flex flex-col justify-center">
-        <span className="text-xs font-medium text-emerald-400 uppercase tracking-wider">
+      <div className="rounded-lg border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3 flex flex-col justify-center">
+        <span className="text-xs font-medium text-[var(--status-active-text)] uppercase tracking-wider">
           Total Mensal Contratado da Carteira
         </span>
-        <span className="text-xl font-bold text-emerald-400 mt-0.5">
+        <span className="text-xl font-bold text-[var(--status-active-text)] mt-0.5">
           {formatMoney(totalPortfolioContracted)}/mês
         </span>
         <span className="text-xs text-[var(--text-muted)] mt-0.5">

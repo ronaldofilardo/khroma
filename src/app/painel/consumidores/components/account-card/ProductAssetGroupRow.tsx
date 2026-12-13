@@ -25,8 +25,8 @@ export function ProductAssetGroupRow({
 
   const hasOpenRequests = group.openRequestAssetCount > 0;
   const containerTone = hasOpenRequests
-    ? 'border-amber-500/40 bg-amber-500/5'
-    : 'border-[var(--border-subtle)] bg-[var(--surface-base)]/60';
+    ? 'border-[var(--status-pending-border)] bg-[var(--status-pending-surface)]'
+    : 'border-[var(--border-subtle)] bg-[var(--surface-canvas)]/60';
 
   return (
     <details open={hasOpenRequests} className={`rounded-md border p-2 ${containerTone}`}>
@@ -34,11 +34,11 @@ export function ProductAssetGroupRow({
         <span className="font-semibold text-[var(--text-primary)]">▾ {group.label}</span>
         <span className="flex flex-wrap items-center gap-2 text-[11px]">
           {hasOpenRequests && (
-            <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+            <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-pending-text)]">
               📦 {group.openRequestAssetCount} remessa(s)
             </span>
           )}
-          <span className="rounded bg-indigo-500/15 px-2 py-0.5 font-mono font-bold text-indigo-300">
+          <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 font-mono font-bold text-[var(--status-info-text)]">
             {group.totalCount} un.
           </span>
           <span className="text-[var(--text-secondary)]">

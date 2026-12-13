@@ -29,7 +29,7 @@ export function DistributorOrderRowActions({
   return (
     <div className="flex flex-col gap-2">
       {rejectState.message && (
-        <div className={`rounded p-2 text-xs font-semibold ${rejectState.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`rounded p-2 text-xs font-semibold ${rejectState.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {rejectState.message}
         </div>
       )}
@@ -45,7 +45,7 @@ export function DistributorOrderRowActions({
             <button
               type="submit"
               disabled={isRejectPending || isDispatchPending}
-              className="rounded border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+              className="rounded border border-[var(--status-danger-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)] disabled:opacity-50"
             >
               {isRejectPending ? 'Recusando...' : 'Recusar'}
             </button>
@@ -55,7 +55,7 @@ export function DistributorOrderRowActions({
               type="submit"
               form={dispatchFormId}
               disabled={isDispatchPending || isRejectPending || selectedCount === 0}
-              className="rounded bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+              className="rounded bg-[var(--accent-brand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 transition-colors"
             >
               {isDispatchPending ? 'Enviando...' : `Confirmar S/N e Enviar (${selectedCount}/${remaining})`}
             </button>

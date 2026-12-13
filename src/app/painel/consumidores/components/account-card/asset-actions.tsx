@@ -39,7 +39,7 @@ export function AssetActions({
           <button
             type="button"
             onClick={() => onAssignSerial?.(asset)}
-            className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+            className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2 py-1 text-xs font-semibold text-[var(--status-active-text)] hover:bg-[var(--status-active-surface)]"
           >
             Associar S/N
           </button>
@@ -49,7 +49,7 @@ export function AssetActions({
             <button
               type="button"
               onClick={() => onRequestShipment?.(asset)}
-              className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/20"
+              className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 text-xs font-semibold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)]"
             >
               Solicitar remessa
             </button>
@@ -62,7 +62,7 @@ export function AssetActions({
             <button
               type="button"
               onClick={() => onReplace?.(asset)}
-              className="rounded border border-amber-500/30 px-2 py-1 text-xs text-amber-300 hover:bg-amber-500/10"
+              className="rounded border border-[var(--status-pending-border)] px-2 py-1 text-xs text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)]"
             >
               Substituir
             </button>
@@ -77,7 +77,7 @@ export function AssetActions({
           <button
             type="button"
             onClick={onDelete}
-            className="rounded border border-rose-500/30 px-2 py-1 text-xs text-rose-400 hover:bg-rose-500/10"
+            className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-xs text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]"
           >
             Remover
           </button>

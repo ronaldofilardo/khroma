@@ -9,13 +9,13 @@ export function RequestModelClientCell({ requestRecord }: { readonly requestReco
       <div className="flex flex-wrap items-center gap-1.5">
         <span>{requestRecord.product.code} — {requestRecord.product.name}</span>
         {requestRecord.isKit && (
-          <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold text-indigo-300">
+          <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
             KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
           </span>
         )}
       </div>
       {requestRecord.consumerAccount ? (
-        <span className="block text-[11px] font-normal text-indigo-400">
+        <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
           👤 Atendimento: <strong>{requestRecord.consumerAccount.name}</strong>
         </span>
       ) : (

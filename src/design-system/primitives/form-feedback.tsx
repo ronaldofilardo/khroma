@@ -19,8 +19,8 @@ export function FormFeedback({ ok, message }: FormFeedbackProps) {
       className={clsx(
         'rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-sm',
         ok
-          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-          : 'border-red-300 bg-red-50 text-red-800',
+          ? 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
+          : 'border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]',
       )}
     >
       {message}
@@ -37,7 +37,7 @@ export function FieldError({ message }: FieldErrorProps) {
   if (message === undefined || message.length === 0) return null;
 
   return (
-    <p role="alert" className="mt-1 text-xs text-red-700">
+    <p role="alert" className="mt-1 text-xs text-[var(--status-danger-text)]">
       {message}
     </p>
   );

@@ -25,7 +25,7 @@ export function DistributorMyRequestGroupRow({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-300 hover:bg-indigo-500/20"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
           >
             {expanded ? '▾' : '▸'} {group.requests.length} pedidos
           </button>

@@ -25,8 +25,8 @@ export function ProductRepassesSubTable({
   );
 
   return (
-    <tr className="bg-slate-50/80 text-xs">
-      <td colSpan={6} className="p-4 border-y border-slate-200">
+    <tr className="bg-[var(--surface-subtle)] text-xs">
+      <td colSpan={6} className="p-4 border-y border-[var(--border-subtle)]">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <ProductRepassesSummary priceAmount={priceAmount} totalRepasses={totalRepasses} />
           <Button size="sm" variant="outline" onClick={() => onAddRule(product.id)}>
@@ -39,9 +39,9 @@ export function ProductRepassesSubTable({
             Nenhum repasse fixo cadastrado para este produto. O valor total da licença permanece integralmente com o Suporte.
           </Text>
         ) : (
-          <div className="overflow-x-auto rounded border border-gray-200 bg-white">
+          <div className="overflow-x-auto rounded border border-[var(--border-subtle)] bg-[var(--surface-card)]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-gray-50 border-b text-gray-600">
+              <thead className="bg-[var(--surface-subtle)] border-b text-[var(--color-text-secondary)]">
                 <tr>
                   <th className="py-2 px-3 font-semibold">Ator Participante</th>
                   <th className="py-2 px-3 font-semibold">Papel</th>
@@ -51,7 +51,7 @@ export function ProductRepassesSubTable({
                   <th className="py-2 px-3 font-semibold text-right">Ação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 px-3">
+              <tbody className="divide-y divide-[var(--border-strong)] px-3">
                 {participations.map((rule) => (
                   <InlineParticipationRow key={rule.id} participation={rule} />
                 ))}

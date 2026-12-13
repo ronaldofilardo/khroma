@@ -32,7 +32,7 @@ export function DistributorRequestSuporteModal({ isOpen, onClose, products, init
       description="Peça equipamentos diretamente à fábrica/suporte central para recompor seu estoque de distribuição."
     >
       {state.message && (
-        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}

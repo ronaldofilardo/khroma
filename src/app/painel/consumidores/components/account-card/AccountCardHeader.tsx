@@ -18,9 +18,9 @@ const STEP_BADGE: Readonly<Record<string, string>> = {
 };
 
 function GroupBadge({ group }: { readonly group: ActivationGroupDto }) {
-  const tone = group.step === 'ATIVO' ? 'text-emerald-400' : 'text-amber-400';
+  const tone = group.step === 'ATIVO' ? 'text-[var(--status-active-text)]' : 'text-[var(--status-pending-text)]';
   return (
-    <span className="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-xs font-semibold">
+    <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 text-xs font-semibold">
       <span className={tone}>{group.label}:</span>{' '}
       <span className="text-[var(--text-secondary)]">{STEP_BADGE[group.step] ?? group.step}</span>
     </span>
@@ -40,7 +40,7 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
             <Heading as="h3" variant="h3" className="text-base font-semibold">
               {account.name}
             </Heading>
-            <span className="rounded border border-blue-500/30 bg-blue-500/15 px-1.5 py-0.5 text-xs font-medium text-blue-400">
+            <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-info-text)]">
               {account.kindLabel}
             </span>
           </div>
@@ -50,7 +50,7 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {account.enabledWithoutPrice > 0 && (
-            <span className="rounded border border-amber-500/30 bg-amber-500/15 px-2 py-1 text-xs font-medium text-amber-400">
+            <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 text-xs font-medium text-[var(--status-pending-text)]">
               {account.enabledWithoutPrice} item(ns) ligado(s) sem preço vigente
             </span>
           )}

@@ -38,7 +38,7 @@ export function AccountListRow({ account }: { readonly account: AccountDto }) {
           <div
             className={
               account.monthlyTotal > 0
-                ? 'text-sm font-semibold text-emerald-400'
+                ? 'text-sm font-semibold text-[var(--status-active-text)]'
                 : 'text-sm font-semibold text-[var(--text-primary)]'
             }
           >

@@ -20,7 +20,7 @@ export function AssetPriceSummary({ asset, canManage }: AssetPriceSummaryProps) 
       {margin && (
         <span
           title={`Custo Khroma ${priceLabel} + Margem ${margin.marginPercent.toFixed(2)}%`}
-          className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-400"
+          className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--status-active-text)]"
         >
           +{margin.marginPercent.toFixed(0)}% → {formatMoney(margin.finalClientAmount)}/mês
         </span>

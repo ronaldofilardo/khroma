@@ -28,8 +28,8 @@ export function IntegratorCard({
           <span
             className={
               isActive
-                ? 'rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-800'
-                : 'rounded bg-gray-200 px-1.5 py-0.5 text-xs font-semibold text-gray-700'
+                ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)]'
+                : 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-text-primary)]'
             }
           >
             {isActive ? 'Ativo' : 'Inativo'}
@@ -38,15 +38,15 @@ export function IntegratorCard({
         <span
           className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
             integrator.paymentFlow === 'DIRETO'
-              ? 'bg-green-100 text-green-800'
-              : 'bg-amber-100 text-amber-800'
+              ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
+              : 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]'
           }`}
         >
           {integrator.paymentFlow === 'DIRETO' ? 'Asaas (R$ 2,00)' : 'Cobrança Própria'}
         </span>
       </div>
 
-      <div className="mt-1 text-xs text-gray-600">
+      <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
         Titular: {titularUser?.fullName ?? 'Sem titular'} ({titularUser?.email ?? '-'})
       </div>
 

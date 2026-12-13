@@ -19,8 +19,8 @@ export function KitTargetSelector({
   if (existingKits.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs">
-      <label htmlFor="kit-target-select" className="font-semibold text-indigo-200">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2.5 text-xs">
+      <label htmlFor="kit-target-select" className="font-semibold text-[var(--status-info-text)]">
         Destino na aba Kit
       </label>
       <select
@@ -28,7 +28,7 @@ export function KitTargetSelector({
         disabled={disabled}
         value={targetKitId}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded border border-indigo-400/40 bg-[var(--surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"
+        className="rounded border border-[var(--status-info-border)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"
       >
         {existingKits.map((kit) => (
           <option key={kit.id} value={kit.id}>

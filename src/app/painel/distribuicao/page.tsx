@@ -58,7 +58,7 @@ export default async function DistribuicaoPage() {
             Cadeia de custódia física, remessa em 2 fases, despacho regional e devolução reversa.
           </p>
         </div>
-        <span className="inline-block rounded bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800">
+        <span className="inline-block rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
           Distribuidor Autorizado
         </span>
       </div>

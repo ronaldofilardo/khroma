@@ -22,7 +22,7 @@ export function AssetGpsBadge({
           href={mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-sky-400 hover:text-sky-300 hover:underline"
+          className="inline-flex items-center gap-1 font-medium text-[var(--status-info-text)] hover:text-[var(--status-info-text)] hover:underline"
         >
           📍 {latitude.toFixed(5)}, {longitude.toFixed(5)}
           {accuracyMeters && (
@@ -42,7 +42,7 @@ export function AssetGpsBadge({
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-      <span className="h-1.5 w-1.5 rounded-full bg-amber-500/60" />
+      <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-pending-text)]" />
       Aguardando GPS da instalação
     </span>
   );

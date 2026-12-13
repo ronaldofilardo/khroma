@@ -33,7 +33,7 @@ export function LeadSupportAssignForm({
       </select>
       <button
         type="submit"
-        className="rounded bg-[var(--color-primary)] px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 transition"
+        className="rounded bg-[var(--color-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:opacity-90 disabled:opacity-50 transition"
         disabled={isAssignPending}
       >
         Salvar
@@ -58,7 +58,7 @@ export function LeadPartnerStatusForm({
       <button
         type="button"
         onClick={() => onOpenConvertModal(lead)}
-        className="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 transition"
+        className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition"
       >
         ✓ Converter em Cliente
       </button>
@@ -68,7 +68,7 @@ export function LeadPartnerStatusForm({
           type="submit"
           name="status"
           value="DISCARDED"
-          className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-card)] hover:text-red-400 disabled:opacity-50 transition"
+          className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-card)] hover:text-[var(--status-danger-text)] disabled:opacity-50 transition"
           disabled={isStatusPending}
         >
           ✕ Descartar

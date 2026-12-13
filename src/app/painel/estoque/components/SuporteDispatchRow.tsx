@@ -9,11 +9,11 @@ import { SuporteDispatchRowDetails } from './SuporteDispatchRowDetails';
 import { DestinationCell, InvoiceBadgeCell, resolveM4Badge, SerialsSummaryCell } from './SuporteDispatchRowCells';
 
 const STATUS_BADGE: Record<DispatchShipmentStatus, string> = {
-  PENDENTE: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  EM_TRANSITO: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  ENTREGUE: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  RECUSADO: 'bg-red-500/15 text-red-300 border-red-500/30',
-  CANCELADO: 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30',
+  PENDENTE: 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)] border-[var(--status-pending-border)]',
+  EM_TRANSITO: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)] border-[var(--status-info-border)]',
+  ENTREGUE: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)] border-[var(--status-active-border)]',
+  RECUSADO: 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]',
+  CANCELADO: 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] border-[var(--border-strong)]',
 };
 
 const SHIPMENT_STATUS_LABEL: Record<DispatchShipmentStatus, string> = {
@@ -64,18 +64,18 @@ export function SuporteDispatchRow({
           <span className={`inline-block rounded border px-2 py-0.5 text-[10px] font-bold ${STATUS_BADGE[shipmentStatus]}`}>
             {SHIPMENT_STATUS_LABEL[shipmentStatus]}
           </span>
-          <div className="text-[10px] text-indigo-300">{resolveM4Badge(primary)}</div>
+          <div className="text-[10px] text-[var(--status-info-text)]">{resolveM4Badge(primary)}</div>
         </td>
         <td className="py-3 text-right">
           <div className="inline-flex items-center gap-1.5">
             {canActInline && (
               <>
-                <button type="button" disabled={Boolean(primary.isKit)} onClick={() => onFulfill(primary)} className="rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-40">Atender</button>
-                <button type="button" onClick={() => onReject(primary)} className="rounded border border-red-400/50 px-2 py-1 text-[11px] font-semibold text-red-400 hover:bg-red-500/10">Recusar</button>
+                <button type="button" disabled={Boolean(primary.isKit)} onClick={() => onFulfill(primary)} className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-40">Atender</button>
+                <button type="button" onClick={() => onReject(primary)} className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-[11px] font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]">Recusar</button>
               </>
             )}
             {hasGroupPending && !expanded && (
-              <button type="button" onClick={() => setExpanded(true)} className="rounded bg-amber-600/80 px-2 py-1 text-[11px] font-semibold text-white hover:bg-amber-600">
+              <button type="button" onClick={() => setExpanded(true)} className="rounded bg-[var(--status-pending-text)] px-2 py-1 text-[11px] font-semibold text-[var(--text-inverse)] hover:bg-[var(--status-pending-text)]">
                 Pendentes
               </button>
             )}

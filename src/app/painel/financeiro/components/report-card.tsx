@@ -16,11 +16,11 @@ const STATUS_LABEL: Readonly<Record<string, string>> = {
 };
 
 const STATUS_BADGE_CLASS: Readonly<Record<string, string>> = {
-  GERADO: 'bg-slate-100 text-slate-700',
-  AGUARDANDO_PAGAMENTO: 'bg-blue-100 text-blue-800',
-  QUITADO: 'bg-emerald-100 text-emerald-800',
-  VENCIDO: 'bg-red-100 text-red-800',
-  CANCELADO: 'bg-gray-200 text-gray-700',
+  GERADO: 'bg-[var(--surface-subtle)] text-[var(--color-text-primary)]',
+  AGUARDANDO_PAGAMENTO: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]',
+  QUITADO: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]',
+  VENCIDO: 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]',
+  CANCELADO: 'bg-[var(--surface-inset)] text-[var(--color-text-primary)]',
 };
 
 function formatMoney(amount: number): string {
@@ -55,10 +55,10 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">Fechamento {report.period}</span>
-          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[report.status] ?? 'bg-gray-200 text-gray-700'}`}>
+          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[report.status] ?? 'bg-[var(--surface-inset)] text-[var(--color-text-primary)]'}`}>
             {STATUS_LABEL[report.status] ?? report.status}
           </span>
-          <span className="text-xs text-gray-600">
+          <span className="text-xs text-[var(--color-text-secondary)]">
             {licenseLines.length} licença(s) · {feeLines.length} taxa(s)
           </span>
         </div>
@@ -68,10 +68,13 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
         </div>
       </div>
 
-      <table className="mt-2 w-full text-xs">
+      <div className="-mx-1 overflow-x-auto px-1">
+
+      
+        <table className="mt-2 w-full text-xs">
         <tbody>
           {report.lines.map((line) => (
-            <tr key={line.id} className={line.type === 'FEE' ? 'text-purple-800' : 'text-gray-600'}>
+            <tr key={line.id} className={line.type === 'FEE' ? 'text-[var(--text-secondary)]' : 'text-[var(--color-text-secondary)]'}>
               <td className="py-0.5 pr-2">
                 {line.type === 'FEE' ? 'TAXA' : 'LICENÇA'} — {line.description}
               </td>
@@ -83,8 +86,9 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
           ))}
         </tbody>
       </table>
+</div>
 
-      <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-gray-600">
+      <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
         <span>
           Soma das linhas: {formatMoney(lineTotal)}
           {Math.abs(lineTotal - report.total) < 0.005 && ' ✓ confere com o total'}

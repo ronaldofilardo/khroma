@@ -28,7 +28,7 @@ export const AssetRow: FC<AssetRowProps> = ({
       <div
         className={`rounded border text-sm transition ${
           isChild
-            ? 'border-indigo-500/20 bg-indigo-500/5 p-2.5 text-xs'
+            ? 'border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2.5 text-xs'
             : 'border-[var(--border-default)] bg-[var(--surface-inset)] p-3'
         }`}
       >

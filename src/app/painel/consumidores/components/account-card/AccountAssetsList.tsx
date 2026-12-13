@@ -42,14 +42,14 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
         const kitName = members[0]?.equipmentKitName ?? 'Equipamentos';
 
         return (
-          <section key={kitId} className="flex flex-col gap-2 rounded-lg border border-indigo-500/25 bg-indigo-500/5 p-3">
+          <section key={kitId} className="flex flex-col gap-2 rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-indigo-300">Kit — {kitName}</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--status-info-text)]">Kit — {kitName}</h3>
               {canManage && onAddToKit && (
                 <button
                   type="button"
                   onClick={() => onAddToKit(kitId)}
-                  className="rounded border border-indigo-400/40 bg-indigo-500/15 px-2 py-0.5 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                  className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
                 >
                   + Adicionar a este kit
                 </button>
@@ -59,7 +59,7 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
               <ProductAssetGroupRow key={group.groupKey} group={group} allAssets={items} handlers={handlers} />
             ))}
             {services.length > 0 && (
-              <div className="flex flex-col gap-1.5 border-t border-indigo-500/20 pt-2">
+              <div className="flex flex-col gap-1.5 border-t border-[var(--status-info-border)] pt-2">
                 <h4 className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                   Serviços do kit
                 </h4>

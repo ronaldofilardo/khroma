@@ -43,7 +43,7 @@ export function CompanyEditForm({
           name="active"
           value="true"
           defaultChecked={company.active}
-          className="rounded border-[var(--border-default)] text-emerald-500 focus:ring-emerald-500"
+          className="rounded border-[var(--border-default)] text-[var(--status-active-text)] focus:ring-[var(--status-active-text)]"
         />
         <span className="font-bold text-[var(--text-primary)]">Empresa Ativa no Sistema</span>
       </label>

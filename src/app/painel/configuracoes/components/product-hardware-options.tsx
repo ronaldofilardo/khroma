@@ -19,8 +19,8 @@ export function ProductHardwareOptions({
   readonly defaultValueMonths?: string;
 }) {
   return (
-    <div className="rounded border border-dashed border-gray-300 p-2.5 bg-gray-50 flex flex-col gap-2 text-xs">
-      <span className="font-semibold text-gray-700">Modelo Operacional:</span>
+    <div className="rounded border border-dashed border-[var(--border-default)] p-2.5 bg-[var(--surface-subtle)] flex flex-col gap-2 text-xs">
+      <span className="font-semibold text-[var(--color-text-primary)]">Modelo Operacional:</span>
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input
@@ -29,9 +29,9 @@ export function ProductHardwareOptions({
             value="true"
             checked={isHardware}
             onChange={(event) => onHardwareChange(event.target.checked)}
-            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            className="rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
           />
-          <span className="text-gray-800 font-medium">Hardware Khroma (Equipamento Físico)</span>
+          <span className="text-[var(--color-text-primary)] font-medium">Hardware Khroma (Equipamento Físico)</span>
         </label>
         <label className={`flex items-center gap-1.5 ${isHardware ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}>
           <input
@@ -41,9 +41,9 @@ export function ProductHardwareOptions({
             disabled={!isHardware}
             checked={hasComodato}
             onChange={(event) => onComodatoChange(event.target.checked)}
-            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            className="rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
           />
-          <span className="text-gray-800 font-medium">Fornecido em Comodato</span>
+          <span className="text-[var(--color-text-primary)] font-medium">Fornecido em Comodato</span>
         </label>
       </div>
       {showComodato && (

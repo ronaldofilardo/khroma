@@ -55,7 +55,7 @@ export default async function EstoquePage() {
             Entrada de lotes com fornecedores, custódia central Khroma e despacho fracionado por distribuidor regional.
           </p>
         </div>
-        <span className="inline-block rounded bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-800">
+        <span className="inline-block rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
           Suporte Global Khroma
         </span>
       </div>

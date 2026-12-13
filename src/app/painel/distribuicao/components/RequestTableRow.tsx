@@ -26,7 +26,7 @@ function RequestRequesterCell({ requestRecord }: { readonly requestRecord: Equip
     <td className="py-3 font-semibold text-[var(--color-text-primary)]">
       {requestRecord.requesterOrg?.name ?? 'Integrador'}
       {requestRecord.isKit && requestRecord.consumerAccount && (
-        <span className="block text-[11px] font-normal text-indigo-400">
+        <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
           👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
         </span>
       )}
@@ -39,7 +39,7 @@ function RequestProductCell({ requestRecord }: { readonly requestRecord: Equipme
     <td className="py-3 text-[var(--color-text-primary)]">
       {requestRecord.product.code} — {requestRecord.product.name}
       {requestRecord.isKit && (
-        <span className="inline-block ml-1.5 rounded bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 text-[10px] font-bold">
+        <span className="inline-block ml-1.5 rounded bg-[var(--status-info-surface)] text-[var(--status-info-text)] px-1.5 py-0.5 text-[10px] font-bold">
           KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
         </span>
       )}

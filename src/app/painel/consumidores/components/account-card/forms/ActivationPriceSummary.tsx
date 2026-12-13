@@ -38,7 +38,7 @@ export const ActivationPriceSummary: FC<ActivationPriceSummaryProps> = ({
           Resumo de valores
         </span>
         <span className="text-xs text-[var(--text-secondary)]">{dueLabel}</span>
-        <strong className="text-3xl font-bold leading-tight tracking-tight tabular-nums text-amber-400">
+        <strong className="text-3xl font-bold leading-tight tracking-tight tabular-nums text-[var(--status-pending-text)]">
           {formatAmount(dueNow)}
         </strong>
       </header>

@@ -48,7 +48,7 @@ export function ProductActionsCell({
           disabled={isSystemManaged}
           title={protectedTitle}
           onClick={() => onDelete(product)}
-          className="text-xs border-rose-500/40 text-rose-500 hover:bg-rose-500/10"
+          className="text-xs border-[var(--status-danger-border)] text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]"
         >
           Deletar
         </Button>

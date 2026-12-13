@@ -21,7 +21,7 @@ export function AssembleKitFormFooter({
         <button
           type="submit"
           disabled={isPending || !canSubmit}
-          className="px-4 py-1.5 rounded bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-50"
+          className="px-4 py-1.5 rounded bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)] font-semibold hover:bg-[var(--accent-brand-hover)] disabled:opacity-50"
         >
           {isPending ? 'Montando e Despachando...' : 'Montar & Despachar Kit'}
         </button>

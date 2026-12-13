@@ -20,22 +20,22 @@ export function InlineParticipationRow({
   const [state, formAction, pending] = useActionState(updateParticipationAction, initialFormState);
 
   return (
-    <tr className="hover:bg-white/60">
-      <td className="py-2.5 font-medium text-gray-900">
+    <tr className="hover:bg-[var(--surface-card)]/60">
+      <td className="py-2.5 font-medium text-[var(--color-text-primary)]">
         {ACTOR_LABEL[participation.actor] ?? participation.actor}
       </td>
-      <td className="py-2.5 text-gray-600">{participation.role}</td>
+      <td className="py-2.5 text-[var(--color-text-secondary)]">{participation.role}</td>
       <td className="py-2.5">
         <form action={formAction} className="inline-flex items-center gap-1.5">
           <input type="hidden" name="participationId" value={participation.id} />
-          <span className="text-xs font-semibold text-gray-600">R$</span>
+          <span className="text-xs font-semibold text-[var(--color-text-secondary)]">R$</span>
           <input
             name="shareAmount"
             required
             inputMode="decimal"
             defaultValue={participation.shareAmount > 0 ? participation.shareAmount : ''}
             placeholder="0,00"
-            className="w-20 rounded border px-1.5 py-0.5 text-right font-bold text-xs text-gray-900"
+            className="w-20 rounded border px-1.5 py-0.5 text-right font-bold text-xs text-[var(--color-text-primary)]"
           />
           <Button
             type="submit"
@@ -47,13 +47,13 @@ export function InlineParticipationRow({
             {pending ? '…' : 'Salvar'}
           </Button>
           {state.message && (
-            <span className={`text-[10px] ${state.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+            <span className={`text-[10px] ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
               {state.message}
             </span>
           )}
         </form>
       </td>
-      <td className="py-2.5 text-gray-600">
+      <td className="py-2.5 text-[var(--color-text-secondary)]">
         {formatDate(participation.validFrom)} →{' '}
         {participation.validTo === null ? 'aberta' : formatDate(participation.validTo)}
       </td>
@@ -61,10 +61,10 @@ export function InlineParticipationRow({
         <span
           className={
             participation.usable
-              ? 'rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800'
+              ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)]'
               : participation.status === 'APROVADA'
-                ? 'rounded bg-gray-200 px-1.5 py-0.5 text-[11px] text-gray-700'
-                : 'rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800'
+                ? 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-primary)]'
+                : 'rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]'
           }
         >
           {participation.usable

@@ -57,7 +57,7 @@ export function LeadsTable({
           <tbody className="divide-y divide-[var(--border-default)]">
             {leads.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-[var(--text-tertiary)]">
+                <td colSpan={7} className="p-6 text-center text-[var(--text-muted)]">
                   Nenhum lead registrado no momento.
                 </td>
               </tr>

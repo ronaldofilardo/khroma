@@ -28,7 +28,7 @@ export function DistributorMyRequestsCard({ myRequests, canRequestSuporte = true
               5. Minhas Solicitações de Remessa ao Suporte Central Khroma
             </h2>
             {pendingCount > 0 && (
-              <span className="rounded bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[11px] font-bold text-amber-400">
+              <span className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-pending-text)]">
                 {pendingCount} Pendente(s)
               </span>
             )}
@@ -48,7 +48,7 @@ export function DistributorMyRequestsCard({ myRequests, canRequestSuporte = true
             <button
               type="button"
               onClick={onOpenNewRequest}
-              className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors shrink-0"
+              className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors shrink-0"
             >
               + Solicitar Remessa ao Suporte
             </button>

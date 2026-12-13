@@ -20,7 +20,7 @@ function RequestLinkCell({
           type="button"
           onClick={() => onNavigateToRequest(code)}
           aria-label={`Abrir pedido ${code}`}
-          className="rounded border border-indigo-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-300 hover:bg-indigo-500/15"
+          className="rounded border border-[var(--status-info-border)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
         >
           Ver pedido ↗
         </button>
@@ -47,7 +47,7 @@ function StockUnitRow({
       <td className="py-3 font-mono text-[var(--color-text-secondary)]">{equipment.batch?.code ?? 'Sem Lote'}</td>
       <td className="py-3 text-[var(--color-text-secondary)]">{equipment.distributorOrg?.name ?? '—'}</td>
       <td className="py-3 text-right">
-        <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
+        <span className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-active-text)]">
           Disponível p/ Instalar
         </span>
       </td>
@@ -76,7 +76,7 @@ export function IntegratorStockGroupRow({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-400 hover:bg-emerald-500/20"
+            className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)] hover:bg-[var(--status-active-surface)]"
           >
             {expanded ? '▾' : '▸'} {group.totalCount} S/Ns
           </button>
@@ -88,7 +88,7 @@ export function IntegratorStockGroupRow({
         <td className="py-3 text-[var(--color-text-secondary)]">—</td>
         <td className="py-3 text-[var(--color-text-secondary)]">—</td>
         <td className="py-3 text-right">
-          <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
+          <span className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-active-text)]">
             {group.totalCount} un. Disponível(is)
           </span>
         </td>

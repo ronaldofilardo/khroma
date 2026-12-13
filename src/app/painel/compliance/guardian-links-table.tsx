@@ -10,7 +10,7 @@ export function GuardianLinksTable({
   return (
     <div className="lg:col-span-2 overflow-x-auto rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-gray-600">
+        <thead className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text-secondary)]">
           <tr>
             <th className="p-3">Menor de Idade</th>
             <th className="p-3">Responsável Legal</th>
@@ -21,7 +21,7 @@ export function GuardianLinksTable({
         <tbody className="divide-y divide-[var(--color-border-subtle)]">
           {guardianLinks.length === 0 ? (
             <tr>
-              <td colSpan={4} className="p-6 text-center text-gray-500 text-xs">
+              <td colSpan={4} className="p-6 text-center text-[var(--color-text-secondary)] text-xs">
                 Nenhum vínculo de menor cadastrado.
               </td>
             </tr>
@@ -31,15 +31,15 @@ export function GuardianLinksTable({
                 <td className="p-3 font-medium text-[var(--color-text-primary)]">
                   {link.minorFullName}
                 </td>
-                <td className="p-3 text-gray-700">{link.guardianFullName}</td>
-                <td className="p-3 text-gray-600">{link.relation}</td>
+                <td className="p-3 text-[var(--color-text-primary)]">{link.guardianFullName}</td>
+                <td className="p-3 text-[var(--color-text-secondary)]">{link.relation}</td>
                 <td className="p-3">
                   {link.verifiedAt ? (
-                    <span className="rounded bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800">
+                    <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)]">
                       Verificado
                     </span>
                   ) : (
-                    <span className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                    <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]">
                       Pendente
                     </span>
                   )}

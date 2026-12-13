@@ -46,14 +46,14 @@ export function IntegratorStockCard({
             placeholder="Buscar S/N, ID do Pedido ou modelo..."
             label="Buscar estoque consignado por S/N ou ID do Pedido"
           />
-          <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400">
+          <span className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-3 py-1 text-xs font-bold text-[var(--status-active-text)]">
             {stockEquipments.length} Equipamento(s) Disponível(is)
           </span>
           {onOpenModal && (
             <button
               type="button"
               onClick={onOpenModal}
-              className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors"
+              className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors"
             >
               + Solicitar Equipamentos / Kit
             </button>

@@ -60,7 +60,7 @@ export function ManagerCompanyFields({
       </div>
       <ManagerRegistrationStatusFields status={status} statusDate={statusDate} />
       {isInactive && (
-        <p className="text-xs font-semibold text-rose-400">Cadastro bloqueado: empresa com situação cadastral {status}.</p>
+        <p className="text-xs font-semibold text-[var(--status-danger-text)]">Cadastro bloqueado: empresa com situação cadastral {status}.</p>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>

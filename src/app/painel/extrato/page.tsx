@@ -17,7 +17,7 @@ function formatMoney(amount: number): string {
 function TotalCard({ label, value }: { readonly label: string; readonly value: number }) {
   return (
     <div className="flex-1 rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-4">
-      <div className="text-xs text-gray-600">{label}</div>
+      <div className="text-xs text-[var(--color-text-secondary)]">{label}</div>
       <div className="mt-1 text-lg font-semibold">{formatMoney(value)}</div>
     </div>
   );

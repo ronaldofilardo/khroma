@@ -33,7 +33,7 @@ export function BulkEnableAssetsButton({ account }: { readonly account: AccountD
         onClick={() =>
           setSnapshot({ eligible: current.eligible, skippedCount: current.skippedCount })
         }
-        className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+        className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
       >
         ✓ Ativar Todas ({current.eligible.length})
       </Button>

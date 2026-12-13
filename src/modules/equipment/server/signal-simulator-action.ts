@@ -3,6 +3,7 @@
 import { executeSystemTransaction } from '@/server/tenant-transaction';
 import { authenticateRequest } from '@/server/authenticate';
 import { assertAuthorized } from '@/server/authorize';
+import { translateErrorMessage } from '@/lib/error-translator';
 import type { SimulatorFormState } from '@/app/painel/simulador/types';
 import { simulateSignal, type SimulatorScenario } from './signal-simulator-service';
 
@@ -29,7 +30,7 @@ export async function simulateSignalAction(
   } catch (error) {
     return {
       ok: false,
-      message: error instanceof Error ? error.message : 'Falha ao processar simulação do sinal.',
+      message: translateErrorMessage(error),
     };
   }
 }

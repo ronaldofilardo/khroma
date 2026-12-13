@@ -1,5 +1,8 @@
 'use client';
 
+import { Badge } from '@/design-system/primitives/badge';
+import { ThemeToggle } from '@/design-system/theme/theme-toggle';
+
 type EstoquistaHeaderProps = {
   readonly organizationName?: string;
   readonly userEmail: string;
@@ -13,15 +16,18 @@ export function EstoquistaHeader({ organizationName, userEmail }: EstoquistaHead
           <span className="text-lg font-bold tracking-tight text-[var(--color-text-primary)]">
             KHROMA CRM
           </span>
-          <span className="rounded bg-[var(--color-primary)] px-2 py-0.5 text-xs font-semibold text-[var(--color-primary-contrast)]">
-            ESTOQUISTA
-          </span>
+          <Badge tone="brand">ESTOQUISTA</Badge>
         </div>
-        <div className="text-right text-xs text-[var(--color-text-secondary)]">
-          {organizationName && <div className="font-semibold text-gray-900">{organizationName}</div>}
-          <div className="truncate max-w-[200px] sm:max-w-none">
-            Operador: <strong>{userEmail}</strong>
+        <div className="flex items-center gap-3">
+          <div className="text-right text-xs text-[var(--color-text-secondary)]">
+            {organizationName && (
+              <div className="font-semibold text-[var(--color-text-primary)]">{organizationName}</div>
+            )}
+            <div className="truncate max-w-[200px] sm:max-w-none">
+              Operador: <strong>{userEmail}</strong>
+            </div>
           </div>
+          <ThemeToggle />
         </div>
       </div>
     </header>

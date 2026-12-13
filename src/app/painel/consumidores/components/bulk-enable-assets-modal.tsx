@@ -63,7 +63,7 @@ export function BulkEnableAssetsModal({
             <Button
               type="button"
               onClick={() => setStep(2)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+              className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
             >
               Continuar para Confirmação Final →
             </Button>
@@ -72,9 +72,9 @@ export function BulkEnableAssetsModal({
       ) : (
         <form action={formAction} className="flex flex-col gap-4">
           <input type="hidden" name="consumerAccountId" value={accountId} />
-          <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">
+          <div className="rounded-md border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-sm text-[var(--status-pending-text)]">
             <p className="font-semibold">Dupla confirmação necessária</p>
-            <p className="mt-1 text-xs text-amber-200">
+            <p className="mt-1 text-xs text-[var(--status-pending-text)]">
               Você está prestes a ligar <strong>{eligible.length} licença(s)</strong> de{' '}
               <strong>{accountName}</strong>, adicionando{' '}
               <strong>{formatMoney(totalMonthly)}/mês</strong> ao faturamento. O 1º boleto é gerado
@@ -91,7 +91,7 @@ export function BulkEnableAssetsModal({
             <Button
               type="submit"
               disabled={submitDisabled}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+              className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
             >
               {pending ? 'Ativando…' : state.ok ? 'Concluído' : 'Confirmar Ativação de Todas'}
             </Button>

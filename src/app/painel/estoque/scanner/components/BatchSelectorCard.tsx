@@ -39,7 +39,7 @@ export function BatchSelectorCard({
               onClick={() => onSelectBatch(batch.id)}
               className={`rounded-lg border p-3.5 text-left transition-all ${
                 isSelected
-                  ? 'border-indigo-500 bg-indigo-500/10 shadow-sm'
+                  ? 'border-[var(--status-info-border)] bg-[var(--status-info-surface)] shadow-sm'
                   : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]'
               }`}
             >
@@ -47,7 +47,7 @@ export function BatchSelectorCard({
                 <span className="font-bold text-sm text-[var(--color-text-primary)]">
                   📦 {batch.code}
                 </span>
-                <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-400">
+                <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
                   {currentCount} / {batch.expectedQuantity} un ({percent}%)
                 </span>
               </div>

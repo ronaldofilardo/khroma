@@ -17,13 +17,13 @@ export function UnassignedIntegratorsSection({
   }
 
   return (
-    <div className="mt-8 rounded-[var(--radius-lg)] border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5">
+    <div className="mt-8 rounded-[var(--radius-lg)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-4 sm:p-5">
       <div className="mb-3 flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <Heading as="h3" variant="h3" className="text-amber-400">
+          <Heading as="h3" variant="h3" className="text-[var(--status-pending-text)]">
             Integradores Sem Gestor / Aguardando Atribuição ({unassignedIntegrators.length})
           </Heading>
-          <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-400 border border-emerald-500/30">
+          <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-active-text)] border border-[var(--status-active-border)]">
             100% Operacionais
           </span>
         </div>

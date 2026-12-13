@@ -26,20 +26,20 @@ export function MarginControlsSection({
             }}
             className="w-24 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-1 text-right font-semibold tabular-nums text-[var(--text-primary)]"
           />
-          <span className="font-semibold text-emerald-400">%</span>
+          <span className="font-semibold text-[var(--status-active-text)]">%</span>
         </div>
       </div>
       <input
         aria-label="Ajustar percentual de margem" type="range" min={0} max={200} step={1} disabled={disabled}
         value={Math.min(200, marginControl.marginPercent)}
         onChange={(event) => marginControl.onMarginPercentChange(Number(event.target.value))}
-        className="mt-2 w-full accent-emerald-500"
+        className="mt-2 w-full accent-[var(--status-active-text)]"
       />
       <label className="mt-2 flex cursor-pointer items-center gap-2 text-[11px] text-[var(--text-secondary)]">
         <input
           type="checkbox" disabled={disabled} checked={marginControl.includeProducts}
           onChange={(event) => marginControl.onIncludeProductsChange(event.target.checked)}
-          className="h-3.5 w-3.5 rounded border-[var(--border-default)] accent-emerald-500"
+          className="h-3.5 w-3.5 rounded border-[var(--border-default)] accent-[var(--status-active-text)]"
         />
         <span>Incluir equipamentos/produtos na margem (exceto Licença básica CRM)</span>
       </label>

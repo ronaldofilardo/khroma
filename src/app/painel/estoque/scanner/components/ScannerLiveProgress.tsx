@@ -23,7 +23,7 @@ export function ScannerLiveProgress({
     <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-sm flex flex-col gap-2.5">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-[var(--status-info-text)] uppercase tracking-wider">
             Lote em Conferência
           </span>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">
@@ -47,14 +47,14 @@ export function ScannerLiveProgress({
       <div className="w-full h-2 rounded-full bg-[var(--color-surface-subtle)] overflow-hidden border border-[var(--color-border-subtle)]">
         <div
           className={`h-full transition-all duration-300 rounded-full ${
-            isCompleted ? 'bg-emerald-500' : 'bg-indigo-600'
+            isCompleted ? 'bg-[var(--status-active-surface)]' : 'bg-[var(--accent-brand)]'
           }`}
           style={{ width: `${percent}%` }}
         />
       </div>
 
       {isCompleted ? (
-        <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-center text-xs font-bold text-emerald-400 flex items-center justify-center gap-1.5">
+        <div className="rounded-lg bg-[var(--status-active-surface)] border border-[var(--status-active-border)] p-2 text-center text-xs font-bold text-[var(--status-active-text)] flex items-center justify-center gap-1.5">
           <span>🎉</span> Lote completo! Todas as {expectedQuantity} unidades foram conferidas.
         </div>
       ) : (

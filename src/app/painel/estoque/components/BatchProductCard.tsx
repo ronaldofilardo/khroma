@@ -33,7 +33,7 @@ export function BatchProductCard({
             value={entry.productId}
             onChange={(event) => onUpdateProduct(event.target.value)}
             required
-            className="flex-1 rounded border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] p-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+            className="flex-1 rounded border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] p-1.5 text-xs focus:border-[var(--status-info-border)] focus:outline-none"
           >
             <option value="">
               {products.length === 0
@@ -55,10 +55,10 @@ export function BatchProductCard({
             max={100}
             value={entry.quantity}
             onChange={(event) => onUpdateQuantity(Math.max(1, Number(event.target.value) || 1))}
-            className="w-16 rounded border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] p-1.5 text-xs font-semibold text-center focus:border-indigo-500 focus:outline-none"
+            className="w-16 rounded border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] p-1.5 text-xs font-semibold text-center focus:border-[var(--status-info-border)] focus:outline-none"
           />
           {canRemove && (
-            <button type="button" onClick={onRemove} className="text-xs text-red-500 hover:text-red-400 font-semibold px-1">
+            <button type="button" onClick={onRemove} className="text-xs text-[var(--status-danger-text)] hover:text-[var(--status-danger-text)] font-semibold px-1">
               Remover
             </button>
           )}

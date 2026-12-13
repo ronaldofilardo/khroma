@@ -21,10 +21,10 @@ export function SuporteDispatchSummaryBar({
   readonly onSelectPreset: (nextStatus: 'ALL' | DispatchShipmentStatus, nextWithoutNf: boolean) => void;
 }) {
   const pills = [
-    { key: 'PENDENTE', label: 'Pendentes', count: summary.pending, active: shipmentStatus === 'PENDENTE' && !withoutInvoiceOnly, nextStatus: 'PENDENTE' as const, nextNoNf: false, tone: 'text-amber-400' },
-    { key: 'NO_NF', label: 'Expedidos sem NF', count: summary.dispatchedWithoutInvoice, active: withoutInvoiceOnly, nextStatus: 'ALL' as const, nextNoNf: true, tone: 'text-rose-400' },
-    { key: 'EM_TRANSITO', label: 'Em Trânsito', count: summary.inTransit, active: shipmentStatus === 'EM_TRANSITO' && !withoutInvoiceOnly, nextStatus: 'EM_TRANSITO' as const, nextNoNf: false, tone: 'text-blue-400' },
-    { key: 'ENTREGUE', label: 'Entregues', count: summary.delivered, active: shipmentStatus === 'ENTREGUE' && !withoutInvoiceOnly, nextStatus: 'ENTREGUE' as const, nextNoNf: false, tone: 'text-emerald-400' },
+    { key: 'PENDENTE', label: 'Pendentes', count: summary.pending, active: shipmentStatus === 'PENDENTE' && !withoutInvoiceOnly, nextStatus: 'PENDENTE' as const, nextNoNf: false, tone: 'text-[var(--status-pending-text)]' },
+    { key: 'NO_NF', label: 'Expedidos sem NF', count: summary.dispatchedWithoutInvoice, active: withoutInvoiceOnly, nextStatus: 'ALL' as const, nextNoNf: true, tone: 'text-[var(--status-danger-text)]' },
+    { key: 'EM_TRANSITO', label: 'Em Trânsito', count: summary.inTransit, active: shipmentStatus === 'EM_TRANSITO' && !withoutInvoiceOnly, nextStatus: 'EM_TRANSITO' as const, nextNoNf: false, tone: 'text-[var(--status-info-text)]' },
+    { key: 'ENTREGUE', label: 'Entregues', count: summary.delivered, active: shipmentStatus === 'ENTREGUE' && !withoutInvoiceOnly, nextStatus: 'ENTREGUE' as const, nextNoNf: false, tone: 'text-[var(--status-active-text)]' },
   ];
 
   return (
@@ -37,8 +37,8 @@ export function SuporteDispatchSummaryBar({
           onClick={() => onSelectPreset(pill.active ? 'ALL' : pill.nextStatus, pill.active ? false : pill.nextNoNf)}
           className={`rounded-lg border p-2.5 text-left transition-colors ${
             pill.active
-              ? 'border-indigo-500 bg-indigo-500/15'
-              : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] hover:border-indigo-500/40'
+              ? 'border-[var(--status-info-border)] bg-[var(--status-info-surface)]'
+              : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] hover:border-[var(--status-info-border)]'
           }`}
         >
           <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">

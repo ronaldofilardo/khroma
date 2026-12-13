@@ -88,7 +88,7 @@ export function SuporteRequestsCard({
       />
 
       {state.message && state.ok && (
-        <div className="mb-4 rounded p-3 text-xs font-semibold bg-emerald-50 text-emerald-800">{state.message}</div>
+        <div className="mb-4 rounded p-3 text-xs font-semibold bg-[var(--status-active-surface)] text-[var(--status-active-text)]">{state.message}</div>
       )}
 
       <SuporteDispatchTable requests={visibleRequests} onFulfill={setFulfillTarget} onReject={handleReject} />

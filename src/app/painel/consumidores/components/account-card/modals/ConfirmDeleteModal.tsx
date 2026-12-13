@@ -41,22 +41,22 @@ const ConfirmDeleteModalContent: FC<ConfirmDeleteModalProps> = ({
           <>
             <input type="hidden" name="itemId" value={asset.id} />
 
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-200">
-              <p className="font-semibold text-rose-100">
+            <div className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3.5 text-sm text-[var(--status-danger-text)]">
+              <p className="font-semibold text-[var(--status-danger-text)]">
                 Tem certeza que deseja remover este item?
               </p>
-              <p className="mt-1.5 text-xs text-rose-300">
+              <p className="mt-1.5 text-xs text-[var(--status-danger-text)]">
                 <strong>{asset.description}</strong> ({asset.productLabel})
                 {asset.serialNumber && ` — S/N: ${asset.serialNumber}`}
               </p>
               {childCount > 0 && (
-                <div className="mt-2.5 rounded border border-rose-500/40 bg-rose-950/40 p-2 text-xs font-medium text-rose-200">
+                <div className="mt-2.5 rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-2 text-xs font-medium text-[var(--status-danger-text)]">
                   ⚠️ <strong>Atenção:</strong> Este equipamento possui{' '}
                   <strong>{childCount} serviço(s) acoplado(s)</strong> que também serão
                   desvinculados/removidos em conjunto.
                 </div>
               )}
-              <p className="mt-2 text-[11px] text-rose-300">
+              <p className="mt-2 text-[11px] text-[var(--status-danger-text)]">
                 Esta ação é definitiva. As mensalidades e o total a pagar deste consumidor serão recalculados imediatamente.
               </p>
             </div>
@@ -70,7 +70,7 @@ const ConfirmDeleteModalContent: FC<ConfirmDeleteModalProps> = ({
               <Button
                 type="submit"
                 disabled={pending}
-                className="bg-rose-600 hover:bg-rose-700 text-white font-medium"
+                className="bg-[var(--status-danger-text)] hover:bg-[var(--status-danger-text)] text-[var(--text-inverse)] font-medium"
               >
                 {pending ? 'Removendo…' : 'Sim, Remover Definitivamente'}
               </Button>

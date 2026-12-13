@@ -23,45 +23,45 @@ export function PortfolioFinancialSummaryCard({ summary }: CardProps) {
           </p>
         </div>
         {summary.overdueChargesTotalCount > 0 && (
-          <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+          <span className="rounded-full bg-[var(--status-danger-surface)] px-3 py-1 text-xs font-bold text-[var(--status-danger-text)]">
             {summary.overdueChargesTotalCount} fatura(s) em atraso na região
           </span>
         )}
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
-        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-          <div className="text-[11px] font-semibold text-slate-600">Total Faturado na Região</div>
-          <div className="text-lg font-bold text-slate-900 mt-1">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+          <div className="text-[11px] font-semibold text-[var(--color-text-secondary)]">Total Faturado na Região</div>
+          <div className="text-lg font-bold text-[var(--color-text-primary)] mt-1">
             {formatMoney(summary.totalPortfolioBilled)}
           </div>
-          <div className="text-[10px] text-slate-500">Cobranças emitidas</div>
+          <div className="text-[10px] text-[var(--color-text-secondary)]">Cobranças emitidas</div>
         </div>
 
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
-          <div className="text-[11px] font-semibold text-emerald-800">Total Recebido</div>
-          <div className="text-lg font-bold text-emerald-950 mt-1">
+        <div className="rounded-lg border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3">
+          <div className="text-[11px] font-semibold text-[var(--status-active-text)]">Total Recebido</div>
+          <div className="text-lg font-bold text-[var(--status-active-text)] mt-1">
             {formatMoney(summary.totalPortfolioReceived)}
           </div>
-          <div className="text-[10px] text-emerald-700">Consumidores adimplentes</div>
+          <div className="text-[10px] text-[var(--status-active-text)]">Consumidores adimplentes</div>
         </div>
 
-        <div className="rounded-lg border border-red-200 bg-red-50/60 p-3">
-          <div className="text-[11px] font-semibold text-red-800">Inadimplência Regional</div>
-          <div className="text-lg font-bold text-red-950 mt-1">
+        <div className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3">
+          <div className="text-[11px] font-semibold text-[var(--status-danger-text)]">Inadimplência Regional</div>
+          <div className="text-lg font-bold text-[var(--status-danger-text)] mt-1">
             {formatMoney(summary.totalPortfolioOverdue)}
           </div>
-          <div className="text-[10px] text-red-700">{summary.overdueChargesTotalCount} faturas vencidas</div>
+          <div className="text-[10px] text-[var(--status-danger-text)]">{summary.overdueChargesTotalCount} faturas vencidas</div>
         </div>
 
-        <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-3">
-          <div className="text-[11px] font-semibold text-blue-800">
+        <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3">
+          <div className="text-[11px] font-semibold text-[var(--status-info-text)]">
             Comissão Master ({summary.gestorCommissionPercent}%)
           </div>
-          <div className="text-lg font-bold text-blue-950 mt-1">
+          <div className="text-lg font-bold text-[var(--status-info-text)] mt-1">
             {formatMoney(summary.gestorEstimatedCommission)}
           </div>
-          <div className="text-[10px] text-blue-700">Estimada s/ recebimento</div>
+          <div className="text-[10px] text-[var(--status-info-text)]">Estimada s/ recebimento</div>
         </div>
       </div>
     </div>

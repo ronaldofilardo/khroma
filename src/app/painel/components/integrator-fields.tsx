@@ -50,8 +50,8 @@ export function ManagerSelectField({
 
 export function PaymentFlowField({ selectedFlow }: { readonly selectedFlow: string }) {
   return (
-    <div className="rounded border border-dashed border-gray-300 p-2 text-xs">
-      <span className="font-semibold text-gray-700">Modalidade de Cobrança do Cliente Final:</span>
+    <div className="rounded border border-dashed border-[var(--border-default)] p-2 text-xs">
+      <span className="font-semibold text-[var(--color-text-primary)]">Modalidade de Cobrança do Cliente Final:</span>
       <div className="mt-1 flex flex-col gap-1">
         <label className="flex items-center gap-1.5">
           <input type="radio" name="paymentFlow" value="DIRETO" defaultChecked={selectedFlow === 'DIRETO'} />

@@ -25,7 +25,7 @@ export function ProductEditIdentityFields({
         <span className="font-bold text-[var(--color-text-primary)] uppercase tracking-wider text-[11px]">
           1. Identificação & Classificação
         </span>
-        <span className="rounded bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 font-mono font-bold text-indigo-700 dark:text-indigo-400 text-xs">
+        <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 font-mono font-bold text-[var(--status-info-text)] text-xs">
           {product.code}
         </span>
       </div>
@@ -55,18 +55,18 @@ export function ProductEditIdentityFields({
 
         {isHardware && companies.length > 0 && (
           <div className="flex items-center gap-2">
-            <Label htmlFor="edit-company" className="text-xs font-semibold text-slate-200 whitespace-nowrap">
+            <Label htmlFor="edit-company" className="text-xs font-semibold text-[var(--color-text-muted)] whitespace-nowrap">
               Fornecedor / Fabricante (SPE):
             </Label>
             <select
               id="edit-company"
               name="companyId"
               defaultValue={currentCompanyId ?? ''}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-100 [color-scheme:dark] focus:border-indigo-500 focus:outline-none cursor-pointer"
+              className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--status-info-border)] focus:outline-none cursor-pointer"
             >
-              <option value="" className="bg-slate-900 text-slate-100">Selecione o fabricante...</option>
+              <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Selecione o fabricante...</option>
               {companies.map((company) => (
-                <option key={company.id} value={company.id} className="bg-slate-900 text-slate-100">{company.name}</option>
+                <option key={company.id} value={company.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">{company.name}</option>
               ))}
             </select>
           </div>
@@ -78,7 +78,7 @@ export function ProductEditIdentityFields({
             name="active"
             value="true"
             defaultChecked={product.active}
-            className="rounded border-[var(--color-border-strong)] text-emerald-600 focus:ring-emerald-500"
+            className="rounded border-[var(--color-border-strong)] text-[var(--status-active-text)] focus:ring-[var(--status-active-text)]"
           />
           <span className="text-xs font-bold text-[var(--color-text-primary)]">Ativo no Catálogo</span>
         </label>

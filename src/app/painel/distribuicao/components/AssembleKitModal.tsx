@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
+import { Modal } from '@/design-system/primitives/modal';
 import { assembleKitAction } from '@/modules/equipment/server/kit-actions';
 import { initialKitActionState } from '@/modules/equipment/domain/kit-types';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
@@ -31,34 +32,31 @@ export function AssembleKitModal({
   useEffect(() => { if (initialIntegratorOrgId) setSelectedIntegrator(initialIntegratorOrgId); }, [initialIntegratorOrgId]);
   useEffect(() => { if (state.ok) onClose(); }, [state, onClose]);
 
-  if (!isOpen) return null;
-
   const toggleComponent = (serial: string) => {
     setSelectedComponents((prev) => prev.includes(serial) ? prev.filter((candidateSerial) => candidateSerial !== serial) : [...prev, serial]);
   };
   const availableComponents = readyStock.filter((equipment) => equipment.serialNumber !== selectedParent && !equipment.parentInventoryId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-xl max-h-[90vh] overflow-y-auto flex flex-col gap-4 text-xs">
-        <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
-          <div>
-            <h2 className="text-base font-bold text-[var(--color-text-primary)]">📦 Montar & Despachar Kit</h2>
-            <p className="text-[11px] text-[var(--color-text-secondary)]">Cruze os seriais do equipamento e das câmeras para envio montado.</p>
-          </div>
-          <button type="button" onClick={onClose} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]">✕</button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      confirmOnDismiss={false}
+      size="lg"
+      title="📦 Montar & Despachar Kit"
+      description="Cruze os seriais do equipamento e das câmeras para envio montado."
+    >
+      <div className="flex flex-col gap-4 text-xs">
         {initialConsumerName && (
-          <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-3 text-indigo-300">
+          <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3 text-[var(--status-info-text)]">
             <span className="font-bold block">🎯 Atendimento ao Cliente:</span>
-            <span className="text-sm font-semibold text-white">{initialConsumerName}</span>
-            {requiredCamerasCount && <span className="block text-[11px] mt-0.5 text-indigo-400">Demanda solicitada: <strong>{requiredCamerasCount} câmera(s)</strong></span>}
+            <span className="text-sm font-semibold text-[var(--text-primary)]">{initialConsumerName}</span>
+            {requiredCamerasCount && <span className="block text-[11px] mt-0.5 text-[var(--status-info-text)]">Demanda solicitada: <strong>{requiredCamerasCount} câmera(s)</strong></span>}
           </div>
         )}
 
         {state.message && (
-          <div className={`p-2.5 rounded text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>{state.message}</div>
+          <div className={`p-2.5 rounded text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>{state.message}</div>
         )}
 
         <form action={formAction} className="flex flex-col gap-3.5">
@@ -97,6 +95,6 @@ export function AssembleKitModal({
           />
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

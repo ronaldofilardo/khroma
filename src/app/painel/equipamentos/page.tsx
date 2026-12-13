@@ -54,7 +54,7 @@ export default async function IntegratorEquipamentosPage({
             Acompanhe remessas recebidas do distribuidor, estoque consignado em mãos e solicitação de novos equipamentos.
           </p>
         </div>
-        <span className="inline-block rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400">
+        <span className="inline-block rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
           Estoque Regional Consignado
         </span>
       </div>

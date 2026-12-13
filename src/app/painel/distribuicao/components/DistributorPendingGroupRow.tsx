@@ -46,7 +46,7 @@ export function DistributorPendingGroupRow({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-300 hover:bg-indigo-500/20"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
           >
             {expanded ? '▾' : '▸'} {group.requests.length} pedidos
           </button>
@@ -55,7 +55,7 @@ export function DistributorPendingGroupRow({
         <td className="py-3 font-semibold text-[var(--color-text-primary)]">
           {first.requesterOrg?.name ?? 'Integrador'}
           {first.consumerAccount && (
-            <span className="block text-[11px] font-normal text-indigo-400">👤 Cliente: <strong>{first.consumerAccount.name}</strong></span>
+            <span className="block text-[11px] font-normal text-[var(--status-info-text)]">👤 Cliente: <strong>{first.consumerAccount.name}</strong></span>
           )}
         </td>
         <td className="py-3 font-semibold text-[var(--color-text-primary)]">{group.title}</td>

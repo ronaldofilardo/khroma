@@ -41,7 +41,7 @@ export function CnpjField({ id, name, defaultValue, error, onLookupSuccess }: Cn
         className={`${INPUT_CLASS} font-mono`}
       />
       {loading && <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Consultando CNPJ...</span>}
-      {!loading && lookupError && <span className="mt-1 block text-[11px] text-amber-400">{lookupError}</span>}
+      {!loading && lookupError && <span className="mt-1 block text-[11px] text-[var(--status-pending-text)]">{lookupError}</span>}
       <FieldError message={error} />
     </div>
   );

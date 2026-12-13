@@ -10,8 +10,8 @@ export function FeedbackBanner({ feedback }: FeedbackBannerProps) {
     <div
       className={`p-2.5 rounded-lg text-xs font-semibold ${
         feedback.ok
-          ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
-          : 'bg-red-500/10 border border-red-500/30 text-red-400'
+          ? 'bg-[var(--status-active-surface)] border border-[var(--status-active-border)] text-[var(--status-active-text)]'
+          : 'bg-[var(--status-danger-surface)] border border-[var(--status-danger-border)] text-[var(--status-danger-text)]'
       }`}
     >
       {feedback.message}

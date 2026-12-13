@@ -11,10 +11,11 @@ function formatDate(iso: string): string {
 
 function ChargeLines({ lines }: { readonly lines: ChargeDto['lines'] }) {
   return (
-    <table className="mt-2 w-full text-xs">
+    <div className="-mx-1 overflow-x-auto px-1">
+          <table className="mt-2 w-full text-xs">
       <tbody>
         {lines.map((line) => (
-          <tr key={line.id} className={line.type === 'FEE' ? 'text-purple-800' : 'text-gray-600'}>
+          <tr key={line.id} className={line.type === 'FEE' ? 'text-[var(--text-secondary)]' : 'text-[var(--color-text-secondary)]'}>
             <td className="py-0.5 pr-2">
               {line.type === 'FEE' ? 'TAXA' : 'SERVIÇO'} — {line.description}
             </td>
@@ -23,6 +24,7 @@ function ChargeLines({ lines }: { readonly lines: ChargeDto['lines'] }) {
         ))}
       </tbody>
     </table>
+</div>
   );
 }
 
@@ -35,7 +37,7 @@ function ChargeTotals({ charge }: { readonly charge: ChargeDto }) {
     .reduce((sum, line) => sum + line.amount, 0);
 
   return (
-    <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-gray-600">
+    <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
       <span>
         Serviços: {formatMoney(serviceTotal)}
         {feeTotal > 0 && <> · Taxa: {formatMoney(feeTotal)}</>}
@@ -55,7 +57,7 @@ export function ChargeCard({ charge, canManage }: { readonly charge: ChargeDto; 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{charge.accountName}</span>
-          <span className="text-xs text-gray-600">período {charge.period}</span>
+          <span className="text-xs text-[var(--color-text-secondary)]">período {charge.period}</span>
           <StatusBadge status={charge.status} />
           <ChannelBadge channel={charge.channel} />
           <ActivationStepBadge step={charge.activationStep} />

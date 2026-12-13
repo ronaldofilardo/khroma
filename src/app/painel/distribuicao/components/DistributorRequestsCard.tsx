@@ -61,14 +61,14 @@ export function DistributorRequestsCard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <TableSearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Buscar ID do Pedido, integrador ou produto..." label="Buscar solicitações de integradores por ID do Pedido" />
-          <span className="rounded bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-400">
+          <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
             {pendingRequests.length} Pedido(s) Pendente(s)
           </span>
         </div>
       </div>
 
       {rejectState.message && (
-        <div className={`mb-4 rounded p-3 text-xs font-semibold ${rejectState.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>{rejectState.message}</div>
+        <div className={`mb-4 rounded p-3 text-xs font-semibold ${rejectState.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>{rejectState.message}</div>
       )}
       {canEscalate && <EscalateMissingBanner missingOrders={shortage.missingOrders} totalMissingUnits={shortage.totalMissingUnits} />}
 

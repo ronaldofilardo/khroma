@@ -30,7 +30,8 @@ export function ChargesTable({
       {charges.length === 0 ? (
         <Text tone="muted">Nenhuma cobrança gerada.</Text>
       ) : (
-        <table className="w-full text-sm">
+        <div className="-mx-1 overflow-x-auto px-1">
+                  <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border-strong)] text-left text-xs uppercase text-[var(--text-muted)]">
               <th className="py-2 pr-3">Integrador</th>
@@ -58,6 +59,7 @@ export function ChargesTable({
             ))}
           </tbody>
         </table>
+</div>
       )}
     </div>
   );

@@ -26,16 +26,16 @@ export function InlinePriceRow({
 
   return (
     <>
-      <tr className="hover:bg-gray-50/70">
-        <td className="py-3 px-3 font-mono text-xs font-bold text-indigo-900">{product.code}</td>
-        <td className="py-3 px-3 font-medium text-gray-900">
+      <tr className="hover:bg-[var(--surface-subtle)]">
+        <td className="py-3 px-3 font-mono text-xs font-bold text-[var(--status-info-text)]">{product.code}</td>
+        <td className="py-3 px-3 font-medium text-[var(--color-text-primary)]">
           <div>{product.name}</div>
           <div className="mt-0.5 flex items-center gap-1 text-[10px]">
-            <span className={`rounded px-1 font-semibold ${product.isHardware ? 'bg-purple-100 text-purple-800' : 'bg-blue-50 text-blue-700'}`}>
+            <span className={`rounded px-1 font-semibold ${product.isHardware ? 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]' : 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]'}`}>
               {product.isHardware ? 'Hardware Khroma' : 'Serviço Plataforma'}
             </span>
             {product.hasComodato && (
-              <span className="rounded bg-amber-100 px-1 font-semibold text-amber-800">
+              <span className="rounded bg-[var(--status-pending-surface)] px-1 font-semibold text-[var(--status-pending-text)]">
                 Comodato {product.comodatoMonths ? `(${product.comodatoMonths}m)` : ''}
               </span>
             )}
@@ -43,11 +43,11 @@ export function InlinePriceRow({
         </td>
         <td className="py-3 px-3">
           {currentPrice ? (
-            <span className="rounded bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900 text-xs">
+            <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 font-semibold text-[var(--status-active-text)] text-xs">
               {formatMoney(currentPrice.amount)}/mês
             </span>
           ) : (
-            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-900">Sem preço vigente</span>
+            <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-xs text-[var(--status-pending-text)]">Sem preço vigente</span>
           )}
         </td>
         <td className="py-3 px-3" colSpan={2}>

@@ -2,8 +2,14 @@
 @import '../design-system/tokens/tokens.css';
 
 /*
+ * `dark:` responde ao atributo data-theme (fonte única de verdade do tema),
+ * e não à preferência do sistema operacional.
+ */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
  * Superfícies e cores vêm de tokens semânticos (R-12).
- * Identidade visual KHROMA entra depois: trocar valores aqui não exige mudar componente.
+ * Identidade visual KHROMA entra depois: trocar valores de --accent-brand-* não exige mudar componente.
  */
 
 * {
@@ -37,5 +43,24 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Giro de tela (paisagem em celular): compacta header e maximiza área útil de modais. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .khroma-painel-header {
+    padding-block: 0.375rem;
+  }
+
+  .khroma-modal-panel {
+    max-height: 96dvh;
+  }
+
+  .khroma-modal-header {
+    padding: 0.75rem 1rem 0;
+  }
+
+  .khroma-modal-body {
+    padding: 0.5rem 1rem 0.75rem;
   }
 }

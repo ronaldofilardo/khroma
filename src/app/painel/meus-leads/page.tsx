@@ -32,12 +32,12 @@ export default async function MeusLeadsPage() {
   } catch (error) {
     if (error instanceof ForbiddenError) {
       return (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 text-sm">
+        <div className="rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-6 text-sm">
           <Heading as="h1" variant="h3">Sem acesso a Meus Leads</Heading>
           <Text tone="secondary" className="mt-1">
             Seu perfil atual ({session.role}) não possui permissão para visualizar leads.
           </Text>
-          <Link href="/painel" className="mt-3 inline-block text-xs font-semibold text-indigo-400 underline">
+          <Link href="/painel" className="mt-3 inline-block text-xs font-semibold text-[var(--status-info-text)] underline">
             Voltar ao painel
           </Link>
         </div>
@@ -49,7 +49,7 @@ export default async function MeusLeadsPage() {
       errorName: error instanceof Error ? error.name : 'UnknownError',
     });
     return (
-      <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6 text-sm">
+      <div className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-6 text-sm">
         <Heading as="h1" variant="h3">Erro ao carregar Meus Leads</Heading>
         <Text tone="secondary" className="mt-1">
           Não foi possível consultar seus leads no momento. Tente novamente em instantes.

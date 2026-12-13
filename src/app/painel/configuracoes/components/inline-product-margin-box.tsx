@@ -22,8 +22,8 @@ export function InlineProductMarginBox({
       <span
         className={`font-mono text-xs font-bold px-2 py-0.5 rounded ${
           margemKhroma >= 0
-            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-            : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+            ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)] border border-[var(--status-active-border)]'
+            : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)] border border-[var(--status-danger-border)]'
         }`}
       >
         {formatMoney(margemKhroma)}

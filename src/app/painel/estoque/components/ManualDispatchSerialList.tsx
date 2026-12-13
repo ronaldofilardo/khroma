@@ -40,7 +40,7 @@ export function ManualDispatchSerialList({
               checked={checked}
               disabled={limitReached}
               onChange={() => onToggleSerial(record.serialNumber)}
-              className="rounded text-blue-600"
+              className="rounded text-[var(--status-info-text)]"
             />
             <span className="font-mono font-bold text-[var(--color-text-primary)]">{record.serialNumber}</span>
             <span className="text-[var(--color-text-secondary)]">

@@ -10,7 +10,7 @@ export function RequestStockBadge({ isPending, matchingStockCount, quantity }: B
   if (matchingStockCount >= quantity) {
     return (
       <div className="mt-0.5">
-        <span className="inline-block rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+        <span className="inline-block rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-active-text)]">
           ✓ {matchingStockCount} em estoque
         </span>
       </div>
@@ -20,7 +20,7 @@ export function RequestStockBadge({ isPending, matchingStockCount, quantity }: B
   if (matchingStockCount > 0) {
     return (
       <div className="mt-0.5">
-        <span className="inline-block rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
+        <span className="inline-block rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
           ⚠ {matchingStockCount} de {quantity} em estoque
         </span>
       </div>
@@ -29,7 +29,7 @@ export function RequestStockBadge({ isPending, matchingStockCount, quantity }: B
 
   return (
     <div className="mt-0.5">
-      <span className="inline-block rounded bg-red-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-red-400">
+      <span className="inline-block rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-danger-text)]">
         ✕ 0 em estoque local
       </span>
     </div>

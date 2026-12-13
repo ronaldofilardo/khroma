@@ -60,7 +60,7 @@ export function LeadConvertModal({
           <Button
             type="submit"
             disabled={pending}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)]"
           >
             {pending ? 'Convertendo…' : '✓ Confirmar Conversão & Criar Cliente'}
           </Button>

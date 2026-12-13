@@ -23,10 +23,10 @@ export function GuardianLinksSection({
       </h2>
 
       {guardianState.ok && guardianState.message && (
-        <div className="rounded bg-green-50 p-3 text-sm text-green-800">{guardianState.message}</div>
+        <div className="rounded bg-[var(--status-active-surface)] p-3 text-sm text-[var(--status-active-text)]">{guardianState.message}</div>
       )}
       {!guardianState.ok && guardianState.message && (
-        <div className="rounded bg-red-50 p-3 text-sm text-red-800">{guardianState.message}</div>
+        <div className="rounded bg-[var(--status-danger-surface)] p-3 text-sm text-[var(--status-danger-text)]">{guardianState.message}</div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -50,7 +50,7 @@ export function AddServicesListBox({
         </p>
       )}
       {hasPartialDuplicates && (
-        <p className="mt-1 text-[11px] text-amber-300">
+        <p className="mt-1 text-[11px] text-[var(--status-pending-text)]">
           Equipamentos que já possuem o serviço selecionado serão ignorados automaticamente (sem duplicar cobrança).
         </p>
       )}

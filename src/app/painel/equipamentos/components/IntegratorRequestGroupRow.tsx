@@ -49,7 +49,7 @@ export function IntegratorRequestGroupRow({
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-300 hover:bg-indigo-500/20"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
           >
             {expanded ? '▾' : '▸'} {group.requests.length} pedidos
           </button>
@@ -61,13 +61,13 @@ export function IntegratorRequestGroupRow({
           <div className="flex flex-wrap items-center gap-1.5">
             <span>{first.product.code} — {first.product.name}</span>
             {first.isKit && (
-              <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] font-bold text-indigo-300">
+              <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
                 KIT
               </span>
             )}
           </div>
           {first.consumerAccount ? (
-            <span className="block text-[11px] font-normal text-indigo-400">
+            <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
               👤 Atendimento: <strong>{first.consumerAccount.name}</strong>
             </span>
           ) : (

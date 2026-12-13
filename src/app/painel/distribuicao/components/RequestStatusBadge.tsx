@@ -7,11 +7,11 @@ import {
 } from '@/modules/equipment/domain/request-partition-rules';
 
 const TONE_CLASSES: Record<RequestStatusTone, string> = {
-  amber: 'bg-amber-500/10 border border-amber-500/30 text-amber-500',
-  emerald: 'bg-emerald-100 text-emerald-800',
-  red: 'bg-red-100 text-red-800',
-  slate: 'bg-slate-200 text-slate-800',
-  indigo: 'bg-indigo-100 text-indigo-800',
+  amber: 'bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] text-[var(--status-pending-text)]',
+  emerald: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]',
+  red: 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]',
+  slate: 'bg-[var(--surface-inset)] text-[var(--color-text-primary)]',
+  indigo: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]',
 };
 
 type BadgeProps = {

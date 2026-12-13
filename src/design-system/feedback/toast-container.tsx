@@ -4,15 +4,15 @@ import { useToast, type ToastType } from './toast-context';
 
 function getToastStyles(type: ToastType): string {
   if (type === 'success') {
-    return 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200';
+    return 'border-[var(--status-active-border)] bg-[var(--surface-overlay)] text-[var(--status-active-text)]';
   }
   if (type === 'error') {
-    return 'border-rose-500/40 bg-rose-950/90 text-rose-200';
+    return 'border-[var(--status-danger-border)] bg-[var(--surface-overlay)] text-[var(--status-danger-text)]';
   }
   if (type === 'warning') {
-    return 'border-amber-500/40 bg-amber-950/90 text-amber-200';
+    return 'border-[var(--status-pending-border)] bg-[var(--surface-overlay)] text-[var(--status-pending-text)]';
   }
-  return 'border-sky-500/40 bg-sky-950/90 text-sky-200';
+  return 'border-[var(--status-info-border)] bg-[var(--surface-overlay)] text-[var(--status-info-text)]';
 }
 
 function getToastIcon(type: ToastType): string {
@@ -36,7 +36,7 @@ export function ToastContainer() {
       {toasts.map((toastRecord) => (
         <div
           key={toastRecord.id}
-          className={`pointer-events-auto flex items-start justify-between gap-3 rounded-lg border p-3.5 shadow-lg backdrop-blur-md text-xs transition-all animate-in fade-in slide-in-from-bottom-2 ${getToastStyles(
+          className={`pointer-events-auto flex items-start justify-between gap-3 rounded-lg border p-3.5 shadow-lg text-xs transition-all animate-in fade-in slide-in-from-bottom-2 ${getToastStyles(
             toastRecord.type,
           )}`}
         >

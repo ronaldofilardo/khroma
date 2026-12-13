@@ -24,20 +24,20 @@ export function InlinePriceUpdateForm({
         required
         inputMode="decimal"
         placeholder={currentPrice ? String(currentPrice.amount) : 'Ex: 99,00'}
-        className="w-24 rounded border px-2 py-1 text-xs font-semibold text-gray-900"
+        className="w-24 rounded border px-2 py-1 text-xs font-semibold text-[var(--color-text-primary)]"
       />
       <input
         name="validFrom"
         type="date"
         required
         defaultValue={getTodayIsoDate()}
-        className="rounded border px-2 py-1 text-xs text-gray-700"
+        className="rounded border px-2 py-1 text-xs text-[var(--color-text-primary)]"
       />
       <Button type="submit" size="sm" disabled={pending} className="text-xs">
         {pending ? 'Salvando…' : 'Atualizar Preço'}
       </Button>
       {state.message && (
-        <span className={`text-[11px] font-medium ${state.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+        <span className={`text-[11px] font-medium ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
           {state.message}
         </span>
       )}

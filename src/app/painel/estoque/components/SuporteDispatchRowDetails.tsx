@@ -33,8 +33,8 @@ export function SuporteDispatchRowDetails({
                   </span>
                   {req.status === 'PENDENTE' ? (
                     <span className="flex gap-1.5">
-                      <button type="button" disabled={Boolean(req.isKit)} onClick={() => onFulfill(req)} className="rounded bg-emerald-600 px-2 py-0.5 font-semibold text-white disabled:opacity-40">Atender</button>
-                      <button type="button" onClick={() => onReject(req)} className="rounded border border-red-400/50 px-2 py-0.5 font-semibold text-red-400">Recusar</button>
+                      <button type="button" disabled={Boolean(req.isKit)} onClick={() => onFulfill(req)} className="rounded bg-[var(--accent-brand)] px-2 py-0.5 font-semibold text-[var(--accent-brand-contrast)] disabled:opacity-40">Atender</button>
+                      <button type="button" onClick={() => onReject(req)} className="rounded border border-[var(--status-danger-border)] px-2 py-0.5 font-semibold text-[var(--status-danger-text)]">Recusar</button>
                     </span>
                   ) : (
                     <span className="text-[var(--color-text-secondary)]">{getRequestStatusDisplay(req.status).label}</span>

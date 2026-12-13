@@ -53,8 +53,8 @@ export function ProductConfirmStepBody({
         <div
           className={`rounded-lg border p-3 text-xs ${
             isDelete
-              ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
-              : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+              ? 'border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'
+              : 'border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]'
           }`}
         >
           <p className="font-semibold">1ª Confirmação — Verifique o impacto</p>
@@ -66,7 +66,7 @@ export function ProductConfirmStepBody({
           )}
         </div>
       ) : (
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-100">
+        <div className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 text-xs text-[var(--status-danger-text)]">
           <p className="font-semibold">2ª Confirmação — Confirmação final obrigatória</p>
           {isDelete ? (
             <div className="mt-2 flex flex-col gap-1.5">
@@ -83,7 +83,7 @@ export function ProductConfirmStepBody({
                 className={INPUT_CLASS}
                 autoFocus
               />
-              {codeError && <p className="text-rose-300">{codeError}</p>}
+              {codeError && <p className="text-[var(--status-danger-text)]">{codeError}</p>}
             </div>
           ) : (
             <label className="mt-2 flex cursor-pointer items-start gap-2">

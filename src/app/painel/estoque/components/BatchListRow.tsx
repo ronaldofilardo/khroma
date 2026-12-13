@@ -26,10 +26,10 @@ export function BatchListRow({
       </td>
       <td className="py-3 text-[var(--color-text-primary)]">{batch.supplier.name}</td>
       <td className="py-3">
-        <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800 font-bold">{central}</span>
+        <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-[var(--status-active-text)] font-bold">{central}</span>
       </td>
       <td className="py-3">
-        <span className="rounded bg-blue-100 px-2 py-0.5 text-blue-800 font-bold">{distributed}</span>
+        <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[var(--status-info-text)] font-bold">{distributed}</span>
       </td>
       <td className="py-3 text-[var(--color-text-secondary)]">
         {new Date(batch.receivedAt).toLocaleDateString('pt-BR')}
@@ -39,7 +39,7 @@ export function BatchListRow({
           <button
             type="button"
             onClick={() => onSelect(batch)}
-            className="rounded border border-indigo-500/40 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-1 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
           >
             + Inserir Seriais
           </button>

@@ -6,7 +6,7 @@ import type { FormState } from '@/lib/form-state';
 export function ActionStateBanner({ state }: { readonly state: FormState }) {
   if (state.ok && state.message) {
     return (
-      <div className="rounded bg-green-500/15 border border-green-500/30 p-3 text-sm text-green-300">
+      <div className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] p-3 text-sm text-[var(--status-active-text)]">
         {state.message}
       </div>
     );
@@ -14,7 +14,7 @@ export function ActionStateBanner({ state }: { readonly state: FormState }) {
 
   if (!state.ok && state.message) {
     return (
-      <div className="rounded bg-red-500/15 border border-red-500/30 p-3 text-sm text-red-300">
+      <div className="rounded bg-[var(--status-danger-surface)] border border-[var(--status-danger-border)] p-3 text-sm text-[var(--status-danger-text)]">
         {state.message}
       </div>
     );

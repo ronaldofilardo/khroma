@@ -30,7 +30,7 @@ export function ManualDistributorDirectForm({
   return (
     <div className="flex flex-col gap-3">
       {state.message && (
-        <div className={`rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`rounded p-3 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}
@@ -59,7 +59,7 @@ export function ManualDistributorDirectForm({
           <button
             type="submit"
             disabled={isPending || selectedSerials.length === 0}
-            className="w-full rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+            className="w-full rounded bg-[var(--accent-brand)] px-4 py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 transition-colors"
           >
             {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length} Equipamento(s) p/ Distribuidor`}
           </button>

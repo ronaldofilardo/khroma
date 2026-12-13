@@ -34,7 +34,7 @@ export function FulfillStockSelection({
               checked={isChecked}
               disabled={isDisabled}
               onChange={() => onToggleSerial(stockEquipment.serialNumber)}
-              className="rounded text-blue-600"
+              className="rounded text-[var(--status-info-text)]"
             />
             <span className="font-mono font-bold text-[var(--color-text-primary)]">{stockEquipment.serialNumber}</span>
           </label>

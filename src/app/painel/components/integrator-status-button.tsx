@@ -24,14 +24,14 @@ export function IntegratorStatusButton({
         disabled={isPending}
         className={
           isActive
-            ? 'text-xs text-rose-700 border-rose-200 hover:bg-rose-50'
-            : 'text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+            ? 'text-xs text-[var(--status-danger-text)] border-[var(--status-danger-border)] hover:bg-[var(--status-danger-surface)]'
+            : 'text-xs text-[var(--status-active-text)] border-[var(--status-active-border)] hover:bg-[var(--status-active-surface)]'
         }
       >
         {isPending ? 'Alterando…' : isActive ? 'Inativar' : 'Reativar'}
       </Button>
       {state.message && (
-        <span className={`text-[10px] ${state.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+        <span className={`text-[10px] ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
           {state.message}
         </span>
       )}

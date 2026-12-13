@@ -23,7 +23,7 @@ export function ManagerRegionalFields({
           defaultValue={values?.['commissionPercent'] ?? 20}
           className={INPUT_CLASS}
         />
-        <span className="text-[11px] text-gray-500">% sobre o bruto dos seus integradores.</span>
+        <span className="text-[11px] text-[var(--color-text-secondary)]">% sobre o bruto dos seus integradores.</span>
       </div>
       <div>
         <Label htmlFor="mgr-region">Região / Área de Atuação</Label>
@@ -44,7 +44,7 @@ export function ManagerRegionalFields({
           defaultValue={values?.['assignedDdds']}
           className={INPUT_CLASS}
         />
-        <span className="text-[11px] text-gray-500">Leads destes DDDs vão para este Gestor.</span>
+        <span className="text-[11px] text-[var(--color-text-secondary)]">Leads destes DDDs vão para este Gestor.</span>
       </div>
     </div>
   );

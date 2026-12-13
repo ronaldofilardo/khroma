@@ -45,7 +45,7 @@ export function ServiceOptionRow({
         />
         <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]">{service.name}</span>
         {service.isAssociated && (
-          <span className="shrink-0 rounded bg-indigo-500/15 px-1 text-[10px] font-bold text-indigo-400">
+          <span className="shrink-0 rounded bg-[var(--status-info-surface)] px-1 text-[10px] font-bold text-[var(--status-info-text)]">
             Homologado
           </span>
         )}

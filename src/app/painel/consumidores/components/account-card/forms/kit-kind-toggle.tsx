@@ -56,7 +56,7 @@ export function KitKindToggle({
         É equipamento Khroma
       </label>
       {kind === 'thirdParty' && (
-        <span className="rounded border border-amber-500/30 px-2 py-1 text-[10px] font-semibold text-amber-300">
+        <span className="rounded border border-[var(--status-pending-border)] px-2 py-1 text-[10px] font-semibold text-[var(--status-pending-text)]">
           Não Khroma · registro direto
         </span>
       )}
@@ -65,7 +65,7 @@ export function KitKindToggle({
           type="button"
           onClick={onRemove}
           disabled={disabled}
-          className="text-xs font-medium text-rose-400 hover:text-rose-300 disabled:opacity-50"
+          className="text-xs font-medium text-[var(--status-danger-text)] hover:text-[var(--status-danger-text)] disabled:opacity-50"
         >
           Remover
         </button>

@@ -17,17 +17,17 @@ export function DddRouteForm({ formState, formAction, isPending, partners }: Ddd
       <h2 className="text-base font-bold text-[var(--color-text-primary)]">
         Cadastrar / Atualizar Rota
       </h2>
-      <p className="mt-1 text-xs text-gray-500">
+      <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
         Defina qual organização parceira receberá os contatos deste DDD.
       </p>
 
       {formState.ok && formState.message && (
-        <div className="mt-4 rounded bg-green-50 p-3 text-xs text-green-800">
+        <div className="mt-4 rounded bg-[var(--status-active-surface)] p-3 text-xs text-[var(--status-active-text)]">
           {formState.message}
         </div>
       )}
       {!formState.ok && formState.message && (
-        <div className="mt-4 rounded bg-red-50 p-3 text-xs text-red-800">
+        <div className="mt-4 rounded bg-[var(--status-danger-surface)] p-3 text-xs text-[var(--status-danger-text)]">
           {formState.message}
         </div>
       )}

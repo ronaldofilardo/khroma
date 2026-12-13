@@ -13,7 +13,7 @@ export function BatchStatusBadge({
 }) {
   if (status === 'CONCLUIDO' || currentCount >= expectedQuantity) {
     return (
-      <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+      <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-active-text)]">
         Concluído ({currentCount}/{expectedQuantity})
       </span>
     );
@@ -21,14 +21,14 @@ export function BatchStatusBadge({
 
   if (status === 'EM_RECEBIMENTO') {
     return (
-      <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
+      <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
         Em Recebimento ({currentCount}/{expectedQuantity})
       </span>
     );
   }
 
   return (
-    <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+    <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-pending-text)]">
       Aberto ({currentCount}/{expectedQuantity})
     </span>
   );

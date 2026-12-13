@@ -34,7 +34,7 @@ export function FinanceiroTabs({
           onClick={() => setActiveTab('khroma_b2b')}
           className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${
             activeTab === 'khroma_b2b'
-              ? 'bg-indigo-600 text-white'
+              ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
               : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
           }`}
         >
@@ -45,7 +45,7 @@ export function FinanceiroTabs({
           onClick={() => setActiveTab('clientes_b2c')}
           className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${
             activeTab === 'clientes_b2c'
-              ? 'bg-indigo-600 text-white'
+              ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
               : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
           }`}
         >

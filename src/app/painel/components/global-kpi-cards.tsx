@@ -43,7 +43,7 @@ export function GlobalKpiCards({
         <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
           Taxa Operacional
         </div>
-        <div className="mt-2 text-3xl font-extrabold text-emerald-700">R$ 2,00</div>
+        <div className="mt-2 text-3xl font-extrabold text-[var(--color-text-primary)]">R$ 2,00</div>
         <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
           Split fixo e imutável 100% SUPORTE por transação
         </div>
@@ -53,7 +53,7 @@ export function GlobalKpiCards({
         <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
           Custódia Direta
         </div>
-        <div className="mt-2 text-3xl font-extrabold text-amber-700">{unassignedCount}</div>
+        <div className={`mt-2 text-3xl font-extrabold ${unassignedCount > 0 ? 'text-[var(--status-pending-text)]' : 'text-[var(--color-text-primary)]'}`}>{unassignedCount}</div>
         <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
           Integradores aguardando Gestor
         </div>

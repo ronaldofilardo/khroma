@@ -59,7 +59,7 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="consumerAccountId" value={accountId} />
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+      <div className="rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs text-[var(--status-pending-text)]">
         <strong className="font-bold">Equipamento de Terceiros (Sem Comodato):</strong> O cliente já
         possui o equipamento e contrata os serviços Khroma desejados, sem necessidade de aprovação.
       </div>

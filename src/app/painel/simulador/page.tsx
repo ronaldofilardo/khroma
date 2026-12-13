@@ -31,7 +31,7 @@ export default async function SimuladorPage() {
         </Text>
       </div>
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/20 p-4 text-amber-900 dark:text-amber-200 text-xs leading-relaxed">
+      <div className="rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-4 text-[var(--status-pending-text)] text-xs leading-relaxed">
         <strong>Regra de Ouro da Parceria:</strong> O sistema parceiro é responsável pelo armazenamento e processamento das imagens. O CRM Khroma apenas emite o sinal de habilitação. Se o integrador estiver inadimplente com o comodato/licença ou o consumidor bloqueado, o CRM comanda o corte imediato das imagens.
       </div>
 

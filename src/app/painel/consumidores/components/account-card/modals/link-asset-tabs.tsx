@@ -29,8 +29,8 @@ export function LinkAssetTabs({
           className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
             activeTab === tab.id
               ? tab.id === 'non-khroma'
-                ? 'bg-amber-600 text-white'
-                : 'bg-[var(--color-primary)] text-white'
+                ? 'bg-[var(--status-pending-text)] text-[var(--text-inverse)]'
+                : 'bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--surface-inset)] hover:text-[var(--text-primary)]'
           }`}
         >

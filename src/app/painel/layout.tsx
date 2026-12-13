@@ -4,6 +4,8 @@ import { authenticateRequest } from '@/server/authenticate';
 import { getOrganizationHeaderInfo } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { Sidebar } from '@/app/painel/components/sidebar';
 import { PainelHeader } from '@/app/painel/components/painel-header';
+import { PainelShellContent } from '@/app/painel/components/painel-shell-content';
+import { NavDrawerProvider } from '@/app/painel/components/nav-drawer-context';
 import { EstoquistaHeader } from '@/app/painel/components/EstoquistaHeader';
 import { EstoquistaFooter } from '@/app/painel/components/EstoquistaFooter';
 import { ToastProvider } from '@/design-system/feedback/toast-context';
@@ -26,12 +28,12 @@ export default async function PainelLayout({
   if (session.role === 'ESTOQUISTA') {
     return (
       <ToastProvider>
-        <div className="flex min-h-screen flex-col bg-[var(--color-surface)]">
+        <div className="flex min-h-dvh flex-col bg-[var(--surface-canvas)]">
           <EstoquistaHeader
             organizationName={organization?.name}
             userEmail={session.email}
           />
-          <main className="flex-1 p-4 md:p-6 mx-auto w-full max-w-4xl">{children}</main>
+          <main className="mx-auto w-full max-w-4xl flex-1 p-4 md:p-6">{children}</main>
           <EstoquistaFooter />
         </div>
         <ToastContainer />
@@ -41,23 +43,25 @@ export default async function PainelLayout({
 
   return (
     <ToastProvider>
-      <div className="flex min-h-screen flex-col md:flex-row bg-[var(--color-surface)]">
-        <Sidebar
-          userEmail={session.email}
-          userRole={session.role}
-          organizationName={organization?.name}
-          isDistributor={organization?.isDistributor}
-        />
-        <div className="flex flex-1 flex-col min-w-0">
-          <PainelHeader
+      <NavDrawerProvider>
+        <div className="flex min-h-dvh bg-[var(--surface-canvas)]">
+          <Sidebar
             userEmail={session.email}
             userRole={session.role}
             organizationName={organization?.name}
             isDistributor={organization?.isDistributor}
           />
-          <main className="flex-1 overflow-y-auto p-6 md:p-8">{children}</main>
+          <PainelShellContent>
+            <PainelHeader
+              userEmail={session.email}
+              userRole={session.role}
+              organizationName={organization?.name}
+              isDistributor={organization?.isDistributor}
+            />
+            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">{children}</main>
+          </PainelShellContent>
         </div>
-      </div>
+      </NavDrawerProvider>
       <ToastContainer />
     </ToastProvider>
   );

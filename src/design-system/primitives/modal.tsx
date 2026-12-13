@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, type ReactNode } from 'react';
+import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import { ModalDismissConfirm } from '@/design-system/primitives/modal-dismiss-confirm';
 import { ModalHeader } from '@/design-system/primitives/modal-header';
+import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
 
 interface ModalProps {
   readonly isOpen: boolean;
@@ -16,14 +17,15 @@ interface ModalProps {
 }
 
 const MODAL_SIZE_CLASSES = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-xl',
-  '2xl': 'max-w-2xl',
-  '5xl': 'max-w-5xl',
+  sm: 'sm:max-w-sm',
+  md: 'sm:max-w-md',
+  lg: 'sm:max-w-lg',
+  xl: 'sm:max-w-xl',
+  '2xl': 'sm:max-w-2xl',
+  '5xl': 'sm:max-w-5xl',
 } as const;
 
+/** <640px: bottom sheet. sm+: diálogo centralizado. Cabeçalho fixo; corpo rola. */
 export function Modal({
   isOpen,
   onClose,
@@ -35,38 +37,28 @@ export function Modal({
   children,
 }: ModalProps) {
   const [isConfirmingDismiss, setIsConfirmingDismiss] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
-  const requestDismiss = () => {
+  const requestDismiss = useCallback(() => {
     if (confirmOnDismiss) {
       setIsConfirmingDismiss(true);
       return;
     }
     onClose();
-  };
+  }, [confirmOnDismiss, onClose]);
 
-  useEffect(() => {
-    if (!isOpen) {
+  const handleEscape = useCallback(() => {
+    if (isConfirmingDismiss) {
       setIsConfirmingDismiss(false);
       return;
     }
+    requestDismiss();
+  }, [isConfirmingDismiss, requestDismiss]);
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (isConfirmingDismiss) {
-          setIsConfirmingDismiss(false);
-        } else {
-          requestDismiss();
-        }
-      }
-    };
+  useModalA11y({ isOpen, containerRef: panelRef, onEscape: handleEscape });
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  });
-
-  if (!isOpen) {
-    return null;
-  }
+  if (!isOpen) return null;
 
   const maxWidthClass = MODAL_SIZE_CLASSES[size] ?? MODAL_SIZE_CLASSES.lg;
 
@@ -74,15 +66,16 @@ export function Modal({
     <div
       role={role}
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          requestDismiss();
-        }
+        if (event.target === event.currentTarget) requestDismiss();
       }}
     >
       <div
-        className={`relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-2xl`}
+        ref={panelRef}
+        tabIndex={-1}
+        className={`khroma-modal-panel relative flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] shadow-2xl focus:outline-none sm:rounded-xl sm:pb-0`}
       >
         {isConfirmingDismiss && (
           <ModalDismissConfirm
@@ -93,10 +86,12 @@ export function Modal({
             }}
           />
         )}
-
-        <ModalHeader title={title} description={description} onClose={requestDismiss} />
-
-        <div className="pt-4">{children}</div>
+        <div className="khroma-modal-header shrink-0 px-6 pt-6">
+          <ModalHeader title={title} description={description} titleId={titleId} onClose={requestDismiss} />
+        </div>
+        <div className="khroma-modal-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-4">
+          {children}
+        </div>
       </div>
     </div>
   );

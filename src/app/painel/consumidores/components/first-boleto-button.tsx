@@ -28,7 +28,7 @@ export function FirstBoletoButton({ account }: { readonly account: AccountDto })
         size="sm"
         variant="solid"
         onClick={() => setOpen(true)}
-        className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
+        className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
       >
         Gerar 1º Boleto
       </Button>

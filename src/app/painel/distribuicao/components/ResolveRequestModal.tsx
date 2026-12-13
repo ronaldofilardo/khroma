@@ -38,7 +38,7 @@ export function ResolveRequestModal({ target, onClose, formAction, isPending, er
       </div>
 
       {errorMessage && (
-        <div className="mb-4 rounded bg-red-50 p-2.5 text-xs font-semibold text-red-800">
+        <div className="mb-4 rounded bg-[var(--status-danger-surface)] p-2.5 text-xs font-semibold text-[var(--status-danger-text)]">
           {errorMessage}
         </div>
       )}
@@ -72,7 +72,7 @@ export function ResolveRequestModal({ target, onClose, formAction, isPending, er
           <button
             type="submit"
             disabled={isPending}
-            className="rounded bg-red-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-700"
+            className="rounded bg-[var(--status-danger-text)] px-4 py-1.5 text-xs font-semibold text-[var(--text-inverse)] transition-colors hover:bg-[var(--status-danger-text)]"
           >
             {isPending ? 'Salvando...' : 'Confirmar Recusa'}
           </button>

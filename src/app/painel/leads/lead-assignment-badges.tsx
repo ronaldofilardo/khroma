@@ -21,13 +21,13 @@ export function LeadAssignmentBadges({
       <div className="flex flex-col gap-1 items-start">
         {getStatusBadge(lead.status)}
         {isGestor && isDirectlyWithGestor && (
-          <span className="inline-flex items-center rounded bg-blue-500/10 border border-blue-500/20 px-1.5 py-0.5 text-[10px] font-medium text-blue-400">
+          <span className="inline-flex items-center rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-info-text)]">
             Sua Operação Direta
           </span>
         )}
         {isGestor && !isDirectlyWithGestor && assignedPartner && (
           <span
-            className="inline-flex items-center rounded bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 text-[10px] font-medium text-indigo-400 truncate max-w-[140px]"
+            className="inline-flex items-center rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-info-text)] truncate max-w-[140px]"
             title={`Integrador: ${assignedPartner.name}`}
           >
             Integrador: {assignedPartner.name}

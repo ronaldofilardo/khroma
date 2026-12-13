@@ -23,7 +23,7 @@ export function InventoryGroupedView({
         <details key={group.key} open className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)]/40">
           <summary className="flex cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-bold text-[var(--color-text-primary)] select-none">
             <span>{group.title}</span>
-            <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+            <span className="rounded-full bg-[var(--status-info-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)]">
               {group.subtitle}
             </span>
           </summary>

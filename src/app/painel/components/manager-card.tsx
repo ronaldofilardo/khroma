@@ -30,28 +30,28 @@ export function ManagerCard({
           <span
             className={
               isActive
-                ? 'rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-800'
-                : 'rounded bg-gray-200 px-1.5 py-0.5 text-xs font-semibold text-gray-700'
+                ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)]'
+                : 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-text-primary)]'
             }
           >
             {isActive ? 'Ativo' : 'Inativo'}
           </span>
-          <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-semibold text-indigo-700 border border-indigo-200">
+          <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-info-text)] border border-[var(--status-info-border)]">
             Comissão: {managerOrg.commissionPercent ?? 0}%
           </span>
         </div>
         {managerOrg.isDistributor && (
-          <span className="rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
+          <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs text-[var(--status-info-text)]">
             Distribuidor
           </span>
         )}
       </div>
-      <div className="mt-1 text-xs text-gray-600">
+      <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
         Titular: {titularUser?.fullName ?? 'Sem titular'} ({titularUser?.email ?? '-'})
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--color-border-subtle)] pt-2 text-xs">
-        <span className="font-semibold text-gray-700">Área de Responsabilidade:</span>
+        <span className="font-semibold text-[var(--color-text-primary)]">Área de Responsabilidade:</span>
         <ManagerRoutesBadge routes={routes} />
       </div>
 
@@ -59,7 +59,7 @@ export function ManagerCard({
         <Button
           size="sm"
           variant="outline"
-          className="text-xs text-indigo-700 border-indigo-200 hover:bg-indigo-50"
+          className="text-xs text-[var(--status-info-text)] border-[var(--status-info-border)] hover:bg-[var(--status-info-surface)]"
           onClick={() => setIsExpanded((prev) => !prev)}
         >
           {isExpanded
@@ -76,7 +76,7 @@ export function ManagerCard({
       </div>
 
       {isExpanded && (
-        <div className="mt-3 border-t border-gray-200 pt-3">
+        <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
           <ManagerIntegratorsList
             integrators={managerOrg.integrators}
             onEdit={onEditIntegrator}

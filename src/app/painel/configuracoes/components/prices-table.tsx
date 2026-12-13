@@ -15,9 +15,9 @@ export function PricesTable({
   readonly onAddRule: (productId?: string) => void;
 }) {
   return (
-    <div className="overflow-x-auto rounded border border-gray-200">
+    <div className="overflow-x-auto rounded border border-[var(--border-subtle)]">
       <table className="w-full text-left text-xs">
-        <thead className="bg-gray-50 border-b text-gray-600">
+        <thead className="bg-[var(--surface-subtle)] border-b text-[var(--color-text-secondary)]">
           <tr>
             <th className="py-2.5 px-3 font-semibold">Código</th>
             <th className="py-2.5 px-3 font-semibold">Produto / Serviço</th>
@@ -28,10 +28,10 @@ export function PricesTable({
             <th className="py-2.5 px-3 font-semibold text-right">Painéis</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200">
+        <tbody className="divide-y divide-[var(--border-strong)]">
           {products.length === 0 ? (
             <tr>
-              <td colSpan={6} className="p-4 text-center text-gray-500">
+              <td colSpan={6} className="p-4 text-center text-[var(--color-text-secondary)]">
                 Nenhum produto cadastrado no catálogo.
               </td>
             </tr>

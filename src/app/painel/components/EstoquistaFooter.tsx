@@ -9,7 +9,7 @@ export function EstoquistaFooter() {
         <form action={logoutAction} className="w-full sm:w-auto">
           <button
             type="submit"
-            className="w-full sm:w-64 rounded-[var(--radius-md)] border border-red-200 bg-red-50/50 px-4 py-2 text-center text-sm font-medium text-red-700 transition-colors hover:bg-red-100 hover:text-red-800"
+            className="w-full sm:w-64 rounded-[var(--radius-md)] border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] px-4 py-2 text-center text-sm font-medium text-[var(--status-danger-text)] transition-colors hover:bg-[var(--status-danger-surface)] hover:text-[var(--status-danger-text)]"
           >
             Sair do Sistema
           </button>

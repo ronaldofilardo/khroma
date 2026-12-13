@@ -36,3 +36,13 @@ export const ROLE_CHECKLISTS: Record<string, readonly OnboardingStepDefinition[]
     { id: 'INVENTORY', title: 'Ativos em Campo', description: 'Consulte os equipamentos físicos vinculados às suas ordens de serviço.', actionHref: '/painel/consumidores', actionLabel: 'Consultar Ativos' },
   ],
 };
+
+/**
+ * Perfis com guia opcional (SUPORTE / admin): o guia começa recolhido e não é exibido como obrigação.
+ * O mesmo perfil recebe feedback silencioso em ações de rotina: só erros aparecem em toast.
+ */
+const OPTIONAL_ONBOARDING_ROLES: ReadonlySet<string> = new Set(['SUPORTE']);
+
+export function isOptionalOnboarding(role: string): boolean {
+  return OPTIONAL_ONBOARDING_ROLES.has(role);
+}

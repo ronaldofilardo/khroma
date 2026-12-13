@@ -24,7 +24,7 @@ export function BatchChargeGenerateForm() {
     >
       <div>
         <Heading as="h3" variant="h3" className="text-sm font-semibold flex items-center gap-1.5">
-          <span className="text-amber-500 font-bold">⚡</span> Faturamento em Lote (Toda a Carteira Asaas)
+          <span className="text-[var(--status-pending-text)] font-bold">⚡</span> Faturamento em Lote (Toda a Carteira Asaas)
         </Heading>
         <Text tone="secondary" className="text-xs mt-0.5">
           Gera as cobranças mensais para todas as contas ativas com licenças ligadas que ainda não possuem fatura no período.

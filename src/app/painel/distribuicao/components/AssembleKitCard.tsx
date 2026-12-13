@@ -13,7 +13,7 @@ export function AssembleKitCard({ readyStock, integrators }: CardProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <section className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div className="flex items-center gap-2">
           <span className="text-base">📦</span>
@@ -30,7 +30,7 @@ export function AssembleKitCard({ readyStock, integrators }: CardProps) {
         type="button"
         disabled={readyStock.length < 2 || integrators.length === 0}
         onClick={() => setIsOpen(true)}
-        className="rounded bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40 transition-colors whitespace-nowrap self-start sm:self-auto"
+        className="rounded bg-[var(--accent-brand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-40 transition-colors whitespace-nowrap self-start sm:self-auto"
       >
         + Montar Novo Kit
       </button>

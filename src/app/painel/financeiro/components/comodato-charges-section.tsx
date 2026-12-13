@@ -11,7 +11,7 @@ export function ComodatoChargesSection({
   readonly comodatoCharges: readonly ComodatoChargeDto[];
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-raised)] p-5">
+    <section className="flex flex-col gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-5">
       <div>
         <Heading as="h2" variant="h3">
           Boletos de Comodato de Equipamentos (Asaas → Khroma)
@@ -30,7 +30,7 @@ export function ComodatoChargesSection({
           {comodatoCharges.map((entry) => (
             <details
               key={entry.id}
-              className="rounded border border-[var(--border-subtle)] bg-[var(--surface-base)] p-3 text-xs"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 text-xs"
             >
               <summary className="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">
                 <span className="font-semibold text-[var(--text-primary)]">
@@ -40,7 +40,7 @@ export function ComodatoChargesSection({
                   <span className="font-mono font-bold text-[var(--text-primary)]">
                     {formatMoney(entry.totalAmount)} ({entry.installmentsCount}x)
                   </span>
-                  <span className="rounded bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-300">
+                  <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
                     {entry.status}
                   </span>
                 </span>
@@ -56,7 +56,7 @@ export function ComodatoChargesSection({
                       <span className="font-mono font-semibold text-[var(--text-primary)]">
                         {formatMoney(inst.amount)}
                       </span>
-                      <span className="rounded bg-slate-500/15 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                      <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--text-secondary)]">
                         {inst.status}
                       </span>
                     </span>

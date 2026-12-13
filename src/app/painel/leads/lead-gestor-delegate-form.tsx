@@ -21,7 +21,7 @@ export function LeadGestorDelegateForm({
 
   if (partners.length === 0) {
     return (
-      <div className="text-[11px] text-[var(--text-tertiary)] italic">
+      <div className="text-[11px] text-[var(--text-muted)] italic">
         Nenhum integrador na sua carteira
       </div>
     );
@@ -46,7 +46,7 @@ export function LeadGestorDelegateForm({
       </select>
       <button
         type="submit"
-        className="rounded bg-[var(--color-primary)] px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 transition whitespace-nowrap"
+        className="rounded bg-[var(--color-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:opacity-90 disabled:opacity-50 transition whitespace-nowrap"
         disabled={isDelegatePending}
       >
         {isDirectlyWithGestor ? 'Vincular' : 'Alterar'}

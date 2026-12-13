@@ -24,7 +24,7 @@ export function NonKhromaNotesActions({
 }) {
   return (
     <>
-      <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-100">
+      <div className="rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs text-[var(--status-pending-text)]">
         <label className="flex cursor-pointer items-start gap-2.5">
           <input
             type="checkbox"
@@ -32,7 +32,7 @@ export function NonKhromaNotesActions({
             checked={technicalConfirmed}
             disabled={disabled || pending}
             onChange={(event) => onTechnicalConfirmedChange(event.target.checked)}
-            className="mt-0.5 rounded border-[var(--border-default)] accent-amber-500"
+            className="mt-0.5 rounded border-[var(--border-default)] accent-[var(--status-pending-text)]"
           />
           <span>
             Confirmo que o equipamento Não Khroma atende à condição técnica obrigatória:{' '}
@@ -51,7 +51,7 @@ export function NonKhromaNotesActions({
         <Button
           type="submit"
           disabled={disabled || pending || !technicalConfirmed}
-          className="bg-amber-600 hover:bg-amber-700 text-white"
+          className="bg-[var(--status-pending-text)] hover:bg-[var(--status-pending-text)] text-[var(--text-inverse)]"
         >
           {pending ? 'Vinculando…' : 'Vincular Equipamento e Serviços'}
         </Button>

@@ -11,7 +11,7 @@ export function PendingRequestsAlert({
   if (requests.length === 0) return null;
 
   return (
-    <div className="mb-4 rounded border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-300 flex flex-col gap-1">
+    <div className="mb-4 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-2.5 text-xs text-[var(--status-pending-text)] flex flex-col gap-1">
       <div>
         <span className="font-bold">📌 Solicitação Pendente na Seção 4:</span> Este integrador solicitou:
       </div>

@@ -65,7 +65,7 @@ export default async function ConsumerAccountPage({
           </Link>
           <span>/</span>
           <span className="font-semibold text-[var(--color-text-primary)]">{account.name}</span>
-          <span className="ml-1 rounded border border-blue-500/30 bg-blue-500/15 px-1.5 py-0.5 text-xs font-medium text-blue-400">
+          <span className="ml-1 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-info-text)]">
             {account.kindLabel}
           </span>
         </nav>

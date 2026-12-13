@@ -12,7 +12,7 @@ export function DddRouteFields({
   return (
     <>
       <div>
-        <label htmlFor="ddd" className="block text-xs font-semibold text-gray-700">
+        <label htmlFor="ddd" className="block text-xs font-semibold text-[var(--color-text-primary)]">
           DDD (2 dígitos)
         </label>
         <input
@@ -22,12 +22,12 @@ export function DddRouteFields({
           maxLength={2}
           required
           placeholder="ex: 11"
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-1.5 text-sm font-mono"
+          className="mt-1 w-full rounded border border-[var(--border-default)] px-3 py-1.5 text-sm font-mono"
         />
       </div>
 
       <div>
-        <label htmlFor="regionName" className="block text-xs font-semibold text-gray-700">
+        <label htmlFor="regionName" className="block text-xs font-semibold text-[var(--color-text-primary)]">
           Nome da Região
         </label>
         <input
@@ -36,18 +36,18 @@ export function DddRouteFields({
           name="regionName"
           required
           placeholder="ex: Grande São Paulo"
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-1.5 text-sm"
+          className="mt-1 w-full rounded border border-[var(--border-default)] px-3 py-1.5 text-sm"
         />
       </div>
 
       <div>
-        <label htmlFor="responsibleType" className="block text-xs font-semibold text-gray-700">
+        <label htmlFor="responsibleType" className="block text-xs font-semibold text-[var(--color-text-primary)]">
           Tipo de Responsável
         </label>
         <select
           id="responsibleType"
           name="responsibleType"
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-1.5 text-sm"
+          className="mt-1 w-full rounded border border-[var(--border-default)] px-3 py-1.5 text-sm"
         >
           <option value="GESTOR">GESTOR (Regional)</option>
           <option value="DISTRIBUIDOR">DISTRIBUIDOR</option>
@@ -56,14 +56,14 @@ export function DddRouteFields({
       </div>
 
       <div>
-        <label htmlFor="responsibleOrgId" className="block text-xs font-semibold text-gray-700">
+        <label htmlFor="responsibleOrgId" className="block text-xs font-semibold text-[var(--color-text-primary)]">
           Organização Parceira
         </label>
         <select
           id="responsibleOrgId"
           name="responsibleOrgId"
           required
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-1.5 text-sm"
+          className="mt-1 w-full rounded border border-[var(--border-default)] px-3 py-1.5 text-sm"
         >
           <option value="" disabled>Selecione o parceiro...</option>
           {partners.map((partner) => (
@@ -78,9 +78,9 @@ export function DddRouteFields({
           id="active"
           name="active"
           defaultChecked
-          className="h-4 w-4 rounded border-gray-300"
+          className="h-4 w-4 rounded border-[var(--border-default)]"
         />
-        <label htmlFor="active" className="text-xs text-gray-700 font-medium">
+        <label htmlFor="active" className="text-xs text-[var(--color-text-primary)] font-medium">
           Rota ativa (recebe leads automaticamente)
         </label>
       </div>
@@ -88,7 +88,7 @@ export function DddRouteFields({
       <button
         type="submit"
         disabled={isPending}
-        className="mt-2 rounded bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+        className="mt-2 rounded bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-[var(--accent-brand-contrast)] hover:opacity-90 disabled:opacity-50"
       >
         {isPending ? 'Salvando...' : 'Salvar Rota'}
       </button>

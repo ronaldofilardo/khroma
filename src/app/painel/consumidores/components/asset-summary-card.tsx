@@ -13,9 +13,9 @@ export function AssetSummaryCard({ asset }: { readonly asset: AssetDto }) {
       <div className="font-semibold text-[var(--text-primary)]">{asset.description}</div>
       <div className="text-xs text-[var(--text-secondary)] mt-0.5">{asset.productLabel}</div>
       {asset.serialNumber && (
-        <div className="text-xs font-mono text-indigo-300 mt-1">S/N: {asset.serialNumber}</div>
+        <div className="text-xs font-mono text-[var(--status-info-text)] mt-1">S/N: {asset.serialNumber}</div>
       )}
-      <div className="mt-2 text-xs font-semibold text-emerald-400">
+      <div className="mt-2 text-xs font-semibold text-[var(--status-active-text)]">
         Valor mensal:{' '}
         {asset.currentPrice !== null
           ? `${formatMoney(asset.currentPrice)}/mês`
@@ -47,9 +47,9 @@ export function ConsequenceNotice({
   }
 
   return (
-    <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">
+    <div className="rounded-md border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 text-sm text-[var(--status-danger-text)]">
       <p className="font-bold">Cancelamento Imediato do Serviço:</p>
-      <p className="mt-1 text-xs text-rose-200">
+      <p className="mt-1 text-xs text-[var(--status-danger-text)]">
         O item deixará de ser cobrado no faturamento e todos os acessos, recursos ou retransmissões
         associadas a esta licença serão <strong>interrompidos imediatamente</strong>.
       </p>

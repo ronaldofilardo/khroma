@@ -35,12 +35,12 @@ export function CustodyAssignRow({
 }) {
   return (
     <tr>
-      <td className="p-3 font-medium text-gray-900">{integrator.name}</td>
-      <td className="p-3 text-gray-600">
+      <td className="p-3 font-medium text-[var(--color-text-primary)]">{integrator.name}</td>
+      <td className="p-3 text-[var(--color-text-secondary)]">
         {integrator.users[0]?.fullName ?? 'Sem titular'} ({integrator.users[0]?.email ?? '-'})
       </td>
       <td className="p-3">
-        <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
+        <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-info-text)]">
           {integrator.paymentFlow === 'DIRETO' ? 'Asaas (R$ 2,00)' : 'Cobrança Própria'}
         </span>
       </td>

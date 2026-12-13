@@ -19,14 +19,14 @@ export function InvoiceBadgeCell({
 }) {
   if (invoices.length > 0) {
     return (
-      <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-emerald-300">
+      <span className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-2 py-0.5 text-[var(--status-active-text)]">
         {invoices.join(', ')}
       </span>
     );
   }
   if (isMissingInvoice) {
     return (
-      <span className="rounded bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-rose-300 font-semibold">
+      <span className="rounded bg-[var(--status-danger-surface)] border border-[var(--status-danger-border)] px-2 py-0.5 text-[var(--status-danger-text)] font-semibold">
         Sem NF
       </span>
     );
@@ -49,7 +49,7 @@ export function DestinationCell({ primary }: { readonly primary: EquipmentReques
   return (
     <td className="py-3">
       <div className="font-semibold text-[var(--color-text-primary)]">{primary.requesterOrg?.name ?? 'Integrador'}</div>
-      {finalIntegrator && <div className="text-[11px] text-indigo-300">→ Integrador: {finalIntegrator}</div>}
+      {finalIntegrator && <div className="text-[11px] text-[var(--status-info-text)]">→ Integrador: {finalIntegrator}</div>}
       {primary.consumerAccount && (
         <div className="text-[11px] text-[var(--color-text-secondary)]">Cliente: {primary.consumerAccount.name}</div>
       )}

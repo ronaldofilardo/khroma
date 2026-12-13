@@ -11,9 +11,9 @@ const STATUS_LABEL: Readonly<Record<string, string>> = {
 };
 
 const STATUS_BADGE_CLASS: Readonly<Record<string, string>> = {
-  PREVISTO: 'bg-amber-100 text-amber-800',
-  PAGO: 'bg-blue-100 text-blue-800',
-  CONCILIADO: 'bg-emerald-100 text-emerald-800',
+  PREVISTO: 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]',
+  PAGO: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]',
+  CONCILIADO: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]',
 };
 
 const ACTOR_LABEL: Readonly<Record<string, string>> = {
@@ -37,13 +37,13 @@ export function RunCard({ run }: { readonly run: DistributionRunDto }) {
           <span className="font-semibold">
             {run.productCode} — {run.productName}
           </span>
-          <span className="text-xs text-gray-600">{run.period}</span>
+          <span className="text-xs text-[var(--color-text-secondary)]">{run.period}</span>
           <span
-            className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[run.status] ?? 'bg-gray-200 text-gray-700'}`}
+            className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[run.status] ?? 'bg-[var(--surface-inset)] text-[var(--color-text-primary)]'}`}
           >
             {STATUS_LABEL[run.status] ?? run.status}
           </span>
-          <span className="text-xs text-gray-600">
+          <span className="text-xs text-[var(--color-text-secondary)]">
             {run.licenseCount} licença(s) · {run.reportCount} fechamento(s) · taxa{' '}
             {formatMoney(run.feeExcludedAmount)} fora da base
           </span>
@@ -54,9 +54,12 @@ export function RunCard({ run }: { readonly run: DistributionRunDto }) {
         </div>
       </div>
 
-      <table className="mt-2 w-full text-xs">
+      <div className="-mx-1 overflow-x-auto px-1">
+
+      
+        <table className="mt-2 w-full text-xs">
         <thead>
-          <tr className="border-b border-[var(--color-border-subtle)] text-left text-gray-500">
+          <tr className="border-b border-[var(--color-border-subtle)] text-left text-[var(--color-text-secondary)]">
             <th className="py-1 pr-2 font-medium">Ator</th>
             <th className="py-1 pr-2 font-medium">Parcela da base</th>
             <th className="py-1 pr-2 text-right font-medium">%</th>
@@ -69,15 +72,16 @@ export function RunCard({ run }: { readonly run: DistributionRunDto }) {
               <td className="py-1 pr-2">
                 <span className="font-medium">{ACTOR_LABEL[line.actor] ?? line.actor}</span>
               </td>
-              <td className="py-1 pr-2 text-gray-600">{line.description}</td>
+              <td className="py-1 pr-2 text-[var(--color-text-secondary)]">{line.description}</td>
               <td className="py-1 pr-2 text-right">{line.sharePercent.toFixed(2)}%</td>
               <td className="py-1 text-right font-semibold">{formatMoney(line.amount)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+</div>
 
-      <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-gray-600">
+      <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
         <span>
           Soma das linhas: {formatMoney(lineTotal)}
           {Math.abs(lineTotal - run.baseAmount) < 0.005 && ' ✓ confere com a base apurada'}

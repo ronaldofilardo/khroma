@@ -48,7 +48,7 @@ export function IntegratorRequestFilterBar({
               onClick={() => onStatusChange(pill.key)}
               className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                 active
-                  ? 'border-indigo-500 bg-indigo-500/20 text-indigo-300'
+                  ? 'border-[var(--status-info-border)] bg-[var(--status-info-surface)] text-[var(--status-info-text)]'
                   : 'border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]'
               }`}
             >
@@ -69,7 +69,7 @@ export function IntegratorRequestFilterBar({
               onClick={() => onPurposeChange(option.key)}
               className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
                 active
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >

@@ -57,7 +57,7 @@ export function SignalSimulatorCard() {
           <button
             type="submit"
             disabled={isPending}
-            className="rounded bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+            className="rounded bg-[var(--accent-brand)] px-4 py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 transition-colors"
           >
             {isPending ? 'Simulando e Avaliando...' : 'Transmitir Pulso & Simular Decisão'}
           </button>
@@ -65,7 +65,7 @@ export function SignalSimulatorCard() {
       </form>
 
       {state.message && (
-        <div className={`rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`rounded p-3 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}

@@ -86,7 +86,7 @@ const EditAssetModalContent: FC<EditAssetModalProps> = ({
               <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={pending} className="bg-[var(--color-primary)] text-white">
+              <Button type="submit" disabled={pending} className="bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]">
                 {pending ? 'Salvando…' : 'Salvar Alterações'}
               </Button>
             </div>

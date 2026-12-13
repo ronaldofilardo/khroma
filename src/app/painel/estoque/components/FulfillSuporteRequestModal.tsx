@@ -49,13 +49,13 @@ export function FulfillSuporteRequestModal({ target, inventory, onClose }: Props
       <FulfillSuporteSummary target={target} remaining={remaining} />
 
       {state.message && (
-        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}
 
       {matching.length === 0 ? (
-        <div className="rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+        <div className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs text-[var(--status-pending-text)]">
           Nenhum equipamento disponível em EM_ESTOQUE para {target.product.name}. Dê entrada em um lote primeiro.
         </div>
       ) : (
@@ -71,7 +71,7 @@ export function FulfillSuporteRequestModal({ target, inventory, onClose }: Props
           />
           <div className="flex justify-end gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
             <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)]">Cancelar</button>
-            <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+            <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-[var(--accent-brand)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">
               {isPending ? 'Despachando...' : `Despachar ${selectedSerials.length}/${remaining} un`}
             </button>
           </div>

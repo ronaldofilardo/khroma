@@ -47,7 +47,7 @@ export function KitMemberServicesPicker({
           Serviços deste equipamento
         </span>
         {member.kind === 'catalogRequest' && member.quantity > 1 && (
-          <span className="text-[10px] text-amber-300">
+          <span className="text-[10px] text-[var(--status-pending-text)]">
             Aplicado em cada uma das {member.quantity} unidades (ou expanda acima para diferenciar)
           </span>
         )}

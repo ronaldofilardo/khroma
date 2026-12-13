@@ -36,7 +36,7 @@ export function CreateBatchModalFooter({
           formAction={openBatchAction}
           disabled={isPending || !canSaveOpenBatch || hasDuplicates}
           title={duplicateTitle ?? (!canSaveOpenBatch ? 'Todos os seriais foram preenchidos. Grave no Estoque Central.' : undefined)}
-          className="rounded border border-amber-500/50 bg-amber-500/10 px-3.5 py-1.5 font-semibold text-amber-400 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3.5 py-1.5 font-semibold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
           Salvar Lote em Aberto
         </button>
@@ -45,7 +45,7 @@ export function CreateBatchModalFooter({
           formNoValidate
           disabled={isPending || hasDuplicates}
           title={duplicateTitle}
-          className="rounded bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="rounded bg-[var(--accent-brand)] px-3.5 py-1.5 font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isPending ? 'Gravando...' : 'Gravar no Estoque Central'}
         </button>

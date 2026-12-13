@@ -1,15 +1,12 @@
 'use client';
 
+import clsx from 'clsx';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { logoutAction } from '@/app/painel/actions';
-import {
-  getEstoquistaNavSections,
-  getGestorNavSections,
-  getIntegratorNavSections,
-  type NavSection,
-} from '@/app/painel/components/sidebar-nav-sections';
-import { getSupportNavSections } from '@/app/painel/components/sidebar-support-nav-sections';
 import { SidebarNavList } from '@/app/painel/components/sidebar-nav-list';
+import { getNavSections } from '@/app/painel/components/sidebar-nav-resolver';
+import { SidebarBrand } from '@/app/painel/components/sidebar-brand';
+import { useIsDesktopNav, useNavDrawer } from '@/app/painel/components/nav-drawer-context';
 
 type SidebarProps = {
   readonly userEmail: string;
@@ -18,23 +15,18 @@ type SidebarProps = {
   readonly isDistributor?: boolean;
 };
 
-function getNavSections(role: string, isDistributor?: boolean): readonly NavSection[] {
-  if (role === 'SUPORTE') return getSupportNavSections();
-  if (role === 'ESTOQUISTA') return getEstoquistaNavSections();
-  if (role === 'GESTOR') return getGestorNavSections(isDistributor);
-  if (role === 'COORDENADOR') return getGestorNavSections(false);
-  if (role === 'INTEGRADOR') return getIntegratorNavSections();
-  return getIntegratorNavSections().map((section) => ({
-    ...section,
-    items: section.items.filter(
-      (navItem) => navItem.href !== '/painel/meus-leads' && navItem.href !== '/painel/equipamentos',
-    ),
-  }));
-}
-
 export function Sidebar({ userEmail, userRole, organizationName, isDistributor }: SidebarProps) {
   const currentPathname = usePathname();
   const sections = getNavSections(userRole, isDistributor);
+  const { isOpen, close } = useNavDrawer();
+  const isDesktop = useIsDesktopNav();
+  const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (isOpen && !isDesktop) {
+      asideRef.current?.focus();
+    }
+  }, [isOpen, isDesktop]);
 
   const roleBadgeLabel =
     userRole === 'SUPORTE'
@@ -46,45 +38,40 @@ export function Sidebar({ userEmail, userRole, organizationName, isDistributor }
           : userRole;
 
   return (
-    <aside className="flex w-full flex-col border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-5 md:min-h-screen md:w-64">
-      {/* Brand Header */}
-      <div className="mb-6 border-b border-[var(--color-border-strong)] pb-4">
-        <div className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
-          KHROMA CRM
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span className="inline-block rounded bg-[var(--color-primary)] px-2 py-0.5 text-xs font-semibold text-[var(--color-primary-contrast)]">
-            {roleBadgeLabel}
-          </span>
-          {isDistributor && (
-            <span className="inline-block rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800">
-              Distribuidor Autorizado
-            </span>
-          )}
-        </div>
+    <>
+      {/* Véu do drawer: só existe no mobile/tablet */}
+      <div
+        aria-hidden="true"
+        onClick={close}
+        className={clsx(
+          'fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 pointer-fine:lg:hidden',
+          isOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+      />
 
-        <div className="mt-3 text-xs text-[var(--color-text-secondary)]">
-          {organizationName && (
-            <div className="font-semibold text-gray-900">{organizationName}</div>
-          )}
-          <div>Operador: <strong>{userEmail}</strong></div>
-        </div>
-      </div>
+      <aside
+        ref={asideRef}
+        id="painel-nav"
+        tabIndex={-1}
+        aria-label="Navegação principal"
+        inert={!isOpen && !isDesktop}
+        className={clsx(
+          'flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-5 transition-transform duration-200 focus:outline-none',
+          'fixed inset-y-0 left-0 z-50 h-dvh pb-[env(safe-area-inset-bottom)]',
+          isOpen ? 'translate-x-0' : '-translate-x-full',
+          'pointer-fine:lg:static pointer-fine:lg:z-auto pointer-fine:lg:h-auto pointer-fine:lg:min-h-dvh pointer-fine:lg:w-64 pointer-fine:lg:max-w-none pointer-fine:lg:translate-x-0 pointer-fine:lg:pb-5 pointer-fine:lg:transition-none',
+        )}
+      >
+        <SidebarBrand
+          roleBadgeLabel={roleBadgeLabel}
+          userEmail={userEmail}
+          organizationName={organizationName}
+          isDistributor={isDistributor}
+          onClose={close}
+        />
 
-      {/* Nav List */}
-      <SidebarNavList sections={sections} currentPathname={currentPathname} />
-
-      {/* Footer / Logout */}
-      <div className="mt-8 border-t border-[var(--color-border-strong)] pt-4">
-        <form action={logoutAction}>
-          <button
-            type="submit"
-            className="w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-3 py-2 text-center text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:bg-red-50 hover:text-red-700"
-          >
-            Sair do Sistema
-          </button>
-        </form>
-      </div>
-    </aside>
+        <SidebarNavList sections={sections} currentPathname={currentPathname} />
+      </aside>
+    </>
   );
 }

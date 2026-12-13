@@ -36,7 +36,7 @@ export function IntegratorInstalledCard({ equipmentList }: { readonly equipmentL
             placeholder="Buscar S/N, ID do Pedido ou cliente..."
             label="Buscar equipamentos instalados por S/N ou ID do Pedido"
           />
-          <span className="rounded bg-blue-500/10 border border-blue-500/30 px-3 py-1 text-xs font-bold text-blue-400">
+          <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-3 py-1 text-xs font-bold text-[var(--status-info-text)]">
             {installedEquipments.length} Equipamento(s) em Operação
           </span>
         </div>

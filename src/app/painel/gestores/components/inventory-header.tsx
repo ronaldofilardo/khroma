@@ -58,11 +58,11 @@ export function InventoryHeader({
           </div>
         </div>
 
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+        <div className="rounded-lg border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--status-active-text)]">
             Equipamentos Ativos
           </div>
-          <div className="mt-1 text-lg font-bold text-emerald-300">
+          <div className="mt-1 text-lg font-bold text-[var(--status-active-text)]">
             {summary.activeHardwares}
           </div>
         </div>
@@ -76,11 +76,11 @@ export function InventoryHeader({
           </div>
         </div>
 
-        <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-400">
+        <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--status-info-text)]">
             Serviços Ativos
           </div>
-          <div className="mt-1 text-lg font-bold text-sky-300">
+          <div className="mt-1 text-lg font-bold text-[var(--status-info-text)]">
             {summary.activeServices}
           </div>
         </div>

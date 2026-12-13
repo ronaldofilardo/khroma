@@ -39,7 +39,7 @@ export function ProductDetailsRow({
                       {formatDate(historyPrice.validFrom)} →{' '}
                       {historyPrice.validTo ? formatDate(historyPrice.validTo) : 'aberta'}
                     </span>
-                    <span className={historyPrice.vigent ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-[var(--color-text-muted)]'}>
+                    <span className={historyPrice.vigent ? 'text-[var(--status-active-text)] font-bold' : 'text-[var(--color-text-muted)]'}>
                       {historyPrice.vigent ? 'Vigente' : 'Encerrado'}
                     </span>
                   </div>
@@ -60,7 +60,7 @@ export function ProductDetailsRow({
                   <div key={link.id} className="flex justify-between items-center text-[var(--color-text-secondary)]">
                     <span className="font-medium text-[var(--color-text-primary)]">{link.companyName}</span>
                     <span className="font-mono">{formatMoney(link.repassAmount)}</span>
-                    <span className={link.vigent ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-[var(--color-text-muted)]'}>
+                    <span className={link.vigent ? 'text-[var(--status-active-text)] font-bold' : 'text-[var(--color-text-muted)]'}>
                       {link.vigent ? 'Vigente' : 'Encerrado'}
                     </span>
                   </div>
@@ -81,7 +81,7 @@ export function ProductDetailsRow({
                   <div key={rule.id} className="flex justify-between items-center text-[var(--color-text-secondary)]">
                     <span className="font-medium text-[var(--color-text-primary)]">{rule.role} ({rule.actor})</span>
                     <span className="font-mono font-semibold">{formatMoney(rule.shareAmount)}</span>
-                    <span className={rule.usable ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-amber-600 dark:text-amber-400 font-medium'}>
+                    <span className={rule.usable ? 'text-[var(--status-active-text)] font-bold' : 'text-[var(--status-pending-text)] font-medium'}>
                       {rule.usable ? 'Em uso' : rule.status}
                     </span>
                   </div>

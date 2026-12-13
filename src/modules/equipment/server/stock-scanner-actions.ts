@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { translateErrorMessage } from '@/lib/error-translator';
 import { scanEquipmentSerialToBatch } from './equipment-scanner-service';
 import { removeScannedSerialFromBatch } from './equipment-scanner-remove-service';
 import type { ScannerActionState } from '../domain/scanner-types';
@@ -29,7 +30,7 @@ export async function scanSerialAction(
       payload: result,
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Falha ao registrar serial.' };
+    return { ok: false, message: translateErrorMessage(error) };
   }
 }
 
@@ -52,6 +53,6 @@ export async function removeSerialAction(
 
     return { ok: true, message: `S/N ${serialNumber} removido do lote.` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Falha ao remover serial.' };
+    return { ok: false, message: translateErrorMessage(error) };
   }
 }

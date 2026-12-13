@@ -7,15 +7,17 @@ import { Text } from '@/design-system/typography/text';
 export function ModalHeader({
   title,
   description,
+  titleId,
   onClose,
 }: {
   readonly title: string;
   readonly description?: string;
+  readonly titleId?: string;
   readonly onClose: () => void;
 }) {
   return (
     <div className="flex items-start justify-between gap-4 pb-3 border-b border-[var(--color-border-subtle)]">
-      <div>
+      <div id={titleId}>
         <Heading as="h3" variant="h3" className="text-base font-semibold">
           {title}
         </Heading>
@@ -29,7 +31,7 @@ export function ModalHeader({
         type="button"
         onClick={onClose}
         aria-label="Fechar modal"
-        className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+        className="rounded p-1 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--color-text-primary)]"
       >
         <svg
           className="h-5 w-5"

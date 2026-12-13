@@ -14,12 +14,12 @@ export function CancelRequestButton({ requestId }: { readonly requestId: string 
       <button
         type="submit"
         disabled={pending}
-        className="rounded border border-rose-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-rose-400 hover:bg-rose-500/10 disabled:opacity-50"
+        className="rounded border border-[var(--status-danger-border)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)] disabled:opacity-50"
       >
         {pending ? 'Cancelando…' : 'Cancelar pedido'}
       </button>
       {!state.ok && state.message ? (
-        <span className="ml-1 text-[10px] text-rose-400">{state.message}</span>
+        <span className="ml-1 text-[10px] text-[var(--status-danger-text)]">{state.message}</span>
       ) : null}
     </form>
   );

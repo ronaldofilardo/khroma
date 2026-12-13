@@ -20,12 +20,12 @@ export function InventoryKpiSummaryBar({
 }) {
   const cards: readonly KpiCardDef[] = [
     { key: 'ALL', label: 'Total Global', value: summary.total, tone: 'text-[var(--color-text-primary)]' },
-    { key: 'CENTRAL', label: 'Estoque Central', value: summary.central, tone: 'text-emerald-400' },
-    { key: 'IN_TRANSIT', label: 'Em Trânsito', value: summary.inTransit, tone: 'text-amber-400' },
-    { key: 'DISTRIBUTOR', label: 'Distribuidores', value: summary.distributor, tone: 'text-blue-400' },
-    { key: 'INTEGRATOR', label: 'Integradores', value: summary.integrator, tone: 'text-purple-400' },
-    { key: 'FIELD', label: 'Em Campo', value: summary.field, tone: 'text-indigo-400' },
-    { key: 'COMODATO_ALERT', label: 'Comodato Alerta', value: summary.comodatoAlert, tone: 'text-rose-400' },
+    { key: 'CENTRAL', label: 'Estoque Central', value: summary.central, tone: 'text-[var(--status-active-text)]' },
+    { key: 'IN_TRANSIT', label: 'Em Trânsito', value: summary.inTransit, tone: 'text-[var(--status-pending-text)]' },
+    { key: 'DISTRIBUTOR', label: 'Distribuidores', value: summary.distributor, tone: 'text-[var(--status-info-text)]' },
+    { key: 'INTEGRATOR', label: 'Integradores', value: summary.integrator, tone: 'text-[var(--text-secondary)]' },
+    { key: 'FIELD', label: 'Em Campo', value: summary.field, tone: 'text-[var(--status-info-text)]' },
+    { key: 'COMODATO_ALERT', label: 'Comodato Alerta', value: summary.comodatoAlert, tone: 'text-[var(--status-danger-text)]' },
   ];
 
   return (
@@ -40,8 +40,8 @@ export function InventoryKpiSummaryBar({
             onClick={() => onSelectBucket(isActive && card.key !== 'ALL' ? 'ALL' : card.key)}
             className={`rounded-lg border p-2.5 text-left transition-colors ${
               isActive
-                ? 'border-indigo-500 bg-indigo-500/15'
-                : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] hover:border-indigo-500/40'
+                ? 'border-[var(--status-info-border)] bg-[var(--status-info-surface)]'
+                : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] hover:border-[var(--status-info-border)]'
             }`}
           >
             <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">

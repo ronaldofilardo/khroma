@@ -47,7 +47,7 @@ export function ThirdPartyEquipmentFields({
         disabled={disabled}
         onChange={(installationLocation) => onChange({ ...value, installationLocation })}
       />
-      <p className="text-[11px] text-amber-300 sm:col-span-2">
+      <p className="text-[11px] text-[var(--status-pending-text)] sm:col-span-2">
         Equipamento próprio do cliente (sem comodato). Apenas registrado; não requer atendimento do Suporte ou Gestor.
       </p>
     </div>

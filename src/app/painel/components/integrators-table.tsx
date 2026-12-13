@@ -46,7 +46,7 @@ export function IntegratorsTable({
       ) : (
         <div className="overflow-x-auto rounded border">
           <table className="w-full text-left text-sm">
-            <thead className="border-b bg-[var(--color-surface-subtle)] text-xs font-semibold text-gray-700 uppercase">
+            <thead className="border-b bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text-primary)] uppercase">
               <tr>
                 <th className="p-3">Empresa Integrador</th>
                 <th className="p-3">Titular / Contato</th>
@@ -56,24 +56,24 @@ export function IntegratorsTable({
             </thead>
             <tbody className="divide-y">
               {integrators.map((integ) => (
-                <tr key={integ.id} className="hover:bg-gray-50">
-                  <td className="p-3 font-semibold text-gray-900">{integ.name}</td>
-                  <td className="p-3 text-gray-600">
+                <tr key={integ.id} className="hover:bg-[var(--surface-subtle)]">
+                  <td className="p-3 font-semibold text-[var(--color-text-primary)]">{integ.name}</td>
+                  <td className="p-3 text-[var(--color-text-secondary)]">
                     {integ.users[0]?.fullName ?? 'Sem titular'} ({integ.users[0]?.email ?? '-'})
                   </td>
                   <td className="p-3">
                     <span
                       className={`rounded px-2 py-0.5 text-xs font-semibold ${
                         integ.paymentFlow === 'DIRETO'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-800'
+                          ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
+                          : 'bg-[var(--surface-subtle)] text-[var(--color-text-primary)]'
                       }`}
                     >
                       {integ.paymentFlow === 'DIRETO' ? 'Via Asaas (R$ 2,00)' : 'Cobrança Própria'}
                     </span>
                   </td>
                   <td className="p-3">
-                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                    <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-xs font-bold text-[var(--status-active-text)]">
                       Ativo
                     </span>
                   </td>

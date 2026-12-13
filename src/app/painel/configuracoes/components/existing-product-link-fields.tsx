@@ -51,7 +51,7 @@ export function ExistingProductLinkFields({
           <div className="mt-1 flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
             <span className="font-medium text-[var(--text-primary)]">Classificação:</span>
             <span>{selectedProduct.isHardware ? 'Hardware Khroma' : 'Serviço Plataforma'}</span>
-            {selectedProduct.hasComodato && <span className="text-amber-400 font-semibold">• Comodato Ativo</span>}
+            {selectedProduct.hasComodato && <span className="text-[var(--status-pending-text)] font-semibold">• Comodato Ativo</span>}
           </div>
         )}
       </div>
@@ -61,7 +61,7 @@ export function ExistingProductLinkFields({
       )}
 
       {selectedProductId !== '' && !existingLink && (
-        <div className="rounded border border-blue-500/30 bg-blue-500/10 p-2 text-[11px] text-blue-300">
+        <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2 text-[11px] text-[var(--status-info-text)]">
           Primeira concessão: este produto ainda não possui concessionária vinculada. Esta empresa assumirá a vigência inicial.
         </div>
       )}

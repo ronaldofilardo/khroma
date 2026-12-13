@@ -7,10 +7,10 @@ import type {
 } from '@/modules/equipment/domain/request-receipt-summary-rules';
 
 const COVERAGE_BADGE: Record<RequestCoverageStatus, { readonly label: string; readonly tone: string }> = {
-  AGUARDANDO: { label: 'Aguardando', tone: 'border-slate-500/30 bg-slate-500/10 text-slate-300' },
-  EM_TRANSITO: { label: 'Em trânsito', tone: 'border-amber-500/30 bg-amber-500/10 text-amber-300' },
-  PARCIAL: { label: 'Parcial', tone: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-300' },
-  COMPLETO: { label: 'Completo', tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' },
+  AGUARDANDO: { label: 'Aguardando', tone: 'border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]' },
+  EM_TRANSITO: { label: 'Em trânsito', tone: 'border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]' },
+  PARCIAL: { label: 'Parcial', tone: 'border-[var(--status-info-border)] bg-[var(--status-info-surface)] text-[var(--status-info-text)]' },
+  COMPLETO: { label: 'Completo', tone: 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]' },
 };
 
 const SERIAL_STATUS_LABELS: Record<string, string> = {
@@ -58,7 +58,7 @@ export function RequestFulfillmentCell({ summary, requestCode, onNavigateToStock
           <button
             type="button"
             onClick={() => onNavigateToStock(requestCode)}
-            className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400 hover:bg-emerald-500/20"
+            className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-active-text)] hover:bg-[var(--status-active-surface)]"
           >
             Ver em mãos ({summary.inHandsCount})
           </button>

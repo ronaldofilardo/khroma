@@ -10,12 +10,12 @@ export function getOpenRequestDisplay(status: EquipmentRequestStatus): OpenReque
   if (status === 'ENCAMINHADO_SUPORTE') {
     return {
       label: 'Encaminhado ao Suporte',
-      badgeClass: 'border-indigo-500/40 bg-indigo-500/15 text-indigo-300',
+      badgeClass: 'border-[var(--status-info-border)] bg-[var(--status-info-surface)] text-[var(--status-info-text)]',
     };
   }
   return {
     label: 'Aguardando atendimento',
-    badgeClass: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+    badgeClass: 'border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]',
   };
 }
 

@@ -85,7 +85,7 @@ export function FirstBoletoModal({
           <Button
             type="submit"
             disabled={pending || totals.total === 0}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
+            className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
           >
             {pending ? 'Gerando…' : split ? 'Gerar 2 Boletos' : 'Gerar Boleto Único'}
           </Button>

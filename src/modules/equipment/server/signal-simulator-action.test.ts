@@ -43,4 +43,16 @@ describe('simulateSignalAction RBAC', () => {
       expect(executeSystemTransaction).not.toHaveBeenCalled();
     },
   );
+
+  it('traduz erro técnico inesperado para mensagem amigável', async () => {
+    vi.mocked(authenticateRequest).mockResolvedValue(buildSession('SUPORTE'));
+    vi.mocked(executeSystemTransaction).mockRejectedValue(new Error('raw db timeout'));
+    const formData = new FormData();
+    formData.set('serialNumber', 'TOT-001');
+
+    const result = await simulateSignalAction({ ok: false, message: '' }, formData);
+
+    expect(result.ok).toBe(false);
+    expect(result.message).toBe('Não foi possível concluir a operação. Tente novamente.');
+  });
 });

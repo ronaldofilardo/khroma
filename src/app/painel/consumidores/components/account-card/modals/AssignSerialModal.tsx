@@ -84,7 +84,7 @@ const AssignSerialModalContent: FC<AssignSerialModalProps> = ({ asset, isOpen, o
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending || availableSerials.length === 0} className="bg-[var(--color-primary)] text-white">
+          <Button type="submit" disabled={pending || availableSerials.length === 0} className="bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]">
             {pending ? 'Vinculando…' : 'Vincular S/N'}
           </Button>
         </div>

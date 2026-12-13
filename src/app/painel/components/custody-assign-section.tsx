@@ -39,14 +39,14 @@ export function CustodyAssignSection({
       <FormFeedback ok={state.ok} message={state.message} />
 
       {integrators.length === 0 ? (
-        <div className="rounded border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+        <div className="rounded border border-dashed border-[var(--border-default)] p-6 text-center text-sm text-[var(--color-text-secondary)]">
           Nenhum integrador em custódia direta no momento. Todas as empresas possuem Gestor
           vinculado.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded border bg-white">
+        <div className="overflow-x-auto rounded border bg-[var(--surface-card)]">
           <table className="w-full text-left text-sm">
-            <thead className="border-b bg-gray-50 text-xs font-semibold text-gray-700 uppercase">
+            <thead className="border-b bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--color-text-primary)] uppercase">
               <tr>
                 <th className="p-3">Integrador</th>
                 <th className="p-3">Responsável Técnico</th>
@@ -71,7 +71,7 @@ export function CustodyAssignSection({
       )}
 
       {integrators.length > 0 && managers.length === 0 && (
-        <p className="mt-4 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="mt-4 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-2 text-sm text-[var(--status-pending-text)]">
           Cadastre ao menos um Gestor titular para habilitar a atribuição em custódia.
         </p>
       )}

@@ -29,7 +29,7 @@ export function FulfillSuporteSerialPicker({
                 checked={checked}
                 disabled={disabled}
                 onChange={() => onToggleSerial(stockRecord.serialNumber)}
-                className="rounded text-blue-600"
+                className="rounded text-[var(--status-info-text)]"
               />
               <span className="font-mono font-bold text-[var(--color-text-primary)]">{stockRecord.serialNumber}</span>
             </span>

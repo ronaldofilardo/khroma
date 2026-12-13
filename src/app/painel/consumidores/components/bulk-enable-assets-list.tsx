@@ -30,31 +30,31 @@ export function BulkEnableAssetsList({
                   {asset.description}
                 </span>
                 {asset.serialNumber && (
-                  <span className="rounded border border-indigo-400/50 bg-indigo-500/20 px-1.5 py-0.5 font-mono font-semibold text-indigo-100">
+                  <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 font-mono font-semibold text-[var(--status-info-text)]">
                     S/N: {asset.serialNumber}
                   </span>
                 )}
               </div>
               <span className="text-[var(--text-secondary)] truncate">{asset.productLabel}</span>
             </div>
-            <span className="shrink-0 font-mono font-semibold text-emerald-400">
+            <span className="shrink-0 font-mono font-semibold text-[var(--status-active-text)]">
               {asset.currentPrice !== null ? `${formatMoney(asset.currentPrice)}/mês` : '—'}
             </span>
           </div>
         ))}
       </div>
 
-      <div className="flex items-center justify-between rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs">
-        <span className="font-medium text-emerald-200">
+      <div className="flex items-center justify-between rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-3 py-2 text-xs">
+        <span className="font-medium text-[var(--status-active-text)]">
           Valor mensal adicionado ({eligible.length} licença(s)):
         </span>
-        <strong className="font-mono text-sm font-bold text-emerald-300">
+        <strong className="font-mono text-sm font-bold text-[var(--status-active-text)]">
           {formatMoney(totalMonthly)}/mês
         </strong>
       </div>
 
       {skippedCount > 0 && (
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+        <div className="rounded-md border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-2 text-xs text-[var(--status-pending-text)]">
           {skippedCount} licença(s) desligada(s) não incluída(s) por pendência (sem S/N, sem preço
           vigente, bloqueada ou aguardando equipamento pai).
         </div>

@@ -27,10 +27,10 @@ export function RequestCodeBadge({ code, originCode, escalatedCode }: BadgeProps
         type="button"
         onClick={copyCode}
         title={copied ? 'ID copiado' : `Copiar ID do Pedido ${code}`}
-        className="inline-flex items-center gap-1 rounded border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/20 transition-colors"
+        className="inline-flex items-center gap-1 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
       >
         <span>{code}</span>
-        {copied && <span className="text-[9px] text-emerald-400">✓</span>}
+        {copied && <span className="text-[9px] text-[var(--status-active-text)]">✓</span>}
       </button>
       {originCode && (
         <span className="font-mono text-[10px] text-[var(--color-text-muted)]">
@@ -38,7 +38,7 @@ export function RequestCodeBadge({ code, originCode, escalatedCode }: BadgeProps
         </span>
       )}
       {escalatedCode && (
-        <span className="font-mono text-[10px] text-amber-400">
+        <span className="font-mono text-[10px] text-[var(--status-pending-text)]">
           → {escalatedCode}
         </span>
       )}

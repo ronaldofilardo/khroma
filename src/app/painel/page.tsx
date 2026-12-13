@@ -11,6 +11,19 @@ import { QuickActionsGrid } from '@/app/painel/components/quick-actions-grid';
 import { OnboardingBanner } from '@/app/painel/components/onboarding/onboarding-banner';
 import { ROLE_CHECKLISTS } from '@/app/painel/components/onboarding/role-checklists';
 
+const SUPORTE_COPY = {
+  title: 'Visão Geral & Indicadores Globais',
+  subtitle: 'Monitoramento em tempo real do ecossistema de parceiros, carteiras e taxa operacional.',
+};
+const OPERACAO_COPY = {
+  title: 'Visão Geral da sua operação',
+  subtitle: 'Acompanhe sua carteira, cobranças e atalhos de operação.',
+};
+
+function getOverviewCopy(role: string) {
+  return role === 'SUPORTE' ? SUPORTE_COPY : OPERACAO_COPY;
+}
+
 export const metadata = { title: 'Visão Geral & Indicadores — KHROMA CRM' };
 
 export default async function OverviewPage() {
@@ -65,6 +78,8 @@ export default async function OverviewPage() {
   const ownPaymentIntegratorsCount = totalIntegrators - asaasIntegratorsCount;
   const distributorsCount = managers.filter((mgr) => mgr.isDistributor).length;
 
+  const overviewCopy = getOverviewCopy(session.role);
+
   return (
     <div className="flex flex-col gap-8">
       <OnboardingBanner
@@ -76,10 +91,10 @@ export default async function OverviewPage() {
 
       <div>
         <Heading as="h1" variant="h2">
-          Visão Geral & Indicadores Globais
+          {overviewCopy.title}
         </Heading>
         <Text tone="secondary" className="mt-1">
-          Monitoramento em tempo real do ecossistema de parceiros, carteiras e taxa operacional.
+          {overviewCopy.subtitle}
         </Text>
       </div>
 
@@ -94,7 +109,7 @@ export default async function OverviewPage() {
 
       {unassigned.length > 0 && <CustodyDirectAlert unassigned={unassigned} />}
 
-      <QuickActionsGrid />
+      <QuickActionsGrid role={session.role} />
     </div>
   );
 }

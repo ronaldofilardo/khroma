@@ -1,6 +1,7 @@
 'use server';
 
 import { authenticateRequest } from '@/server/authenticate';
+import { translateErrorMessage } from '@/lib/error-translator';
 import { listIntegratorAssets } from '@/modules/hierarchy/server/manager-assets-service';
 import type { IntegratorAssetsSummaryDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 
@@ -16,7 +17,6 @@ export async function getIntegratorAssetsAction(
     const data = await listIntegratorAssets(session, integratorId);
     return { ok: true, data };
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Falha ao buscar ativos.';
-    return { ok: false, error: message };
+    return { ok: false, error: translateErrorMessage(error) };
   }
 }

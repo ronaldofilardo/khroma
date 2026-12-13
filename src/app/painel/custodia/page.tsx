@@ -46,7 +46,7 @@ export default async function CustodiaPage() {
       <TransferSection managers={managerOptions} />
 
       {managers.length < 2 && (
-        <div className="rounded border border-dashed p-6 text-center text-sm text-gray-500">
+        <div className="rounded border border-dashed p-6 text-center text-sm text-[var(--color-text-secondary)]">
           São necessários ao menos 2 Gestores cadastrados para habilitar a transferência de carteira.
         </div>
       )}

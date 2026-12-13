@@ -59,18 +59,18 @@ export function CreateProductIdentityFields({
 
         {isHardware && companies.length > 0 && (
           <div className="flex items-center gap-2">
-            <Label htmlFor="create-company" className="text-xs font-semibold text-slate-200 whitespace-nowrap">
+            <Label htmlFor="create-company" className="text-xs font-semibold text-[var(--color-text-muted)] whitespace-nowrap">
               Fornecedor / Fabricante (SPE):
             </Label>
             <select
               id="create-company"
               name="companyId"
               defaultValue={values?.['companyId'] ?? ''}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-100 [color-scheme:dark] focus:border-indigo-500 focus:outline-none cursor-pointer"
+              className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--status-info-border)] focus:outline-none cursor-pointer"
             >
-              <option value="" className="bg-slate-900 text-slate-100">Selecione o fabricante...</option>
+              <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Selecione o fabricante...</option>
               {companies.map((company) => (
-                <option key={company.id} value={company.id} className="bg-slate-900 text-slate-100">{company.name}</option>
+                <option key={company.id} value={company.id} className="bg-[var(--surface-card)] text-[var(--text-primary)]">{company.name}</option>
               ))}
             </select>
           </div>

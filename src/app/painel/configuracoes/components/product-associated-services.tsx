@@ -18,13 +18,13 @@ export function ProductAssociatedServices({
   if (!hardware || availableServices.length === 0) return null;
 
   return (
-    <div className="rounded border border-indigo-200 bg-indigo-50/40 p-3.5 flex flex-col gap-3">
-      <div className="flex flex-col gap-1 border-b border-indigo-200/80 pb-2.5">
+    <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3.5 flex flex-col gap-3">
+      <div className="flex flex-col gap-1 border-b border-[var(--status-info-border)] pb-2.5">
         <label htmlFor="baseServiceId" className="flex items-center gap-2">
-          <span className="font-bold text-indigo-950 text-[11px] uppercase tracking-wider">
+          <span className="font-bold text-[var(--status-info-text)] text-[11px] uppercase tracking-wider">
             1. Licença Básica Obrigatória (Khroma)
           </span>
-          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-1.5 py-0.5 rounded">
+          <span className="text-[10px] bg-[var(--status-active-surface)] text-[var(--status-active-text)] font-semibold px-1.5 py-0.5 rounded">
             Embutida no Hardware
           </span>
         </label>
@@ -33,7 +33,7 @@ export function ProductAssociatedServices({
           name="baseServiceId"
           value={baseServiceId}
           onChange={(event) => setBaseServiceId(event.target.value)}
-          className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-800 font-medium focus:border-indigo-500 focus:outline-none"
+          className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--color-text-primary)] font-medium focus:border-[var(--status-info-border)] focus:outline-none"
         >
           <option value="">Nenhuma (Hardware puro sem licença básica)</option>
           {availableServices.map((srv) => (
@@ -44,10 +44,10 @@ export function ProductAssociatedServices({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-indigo-950 text-[11px] uppercase tracking-wider">
+          <span className="font-bold text-[var(--status-info-text)] text-[11px] uppercase tracking-wider">
             2. Add-ons Homologados no Cardápio (Opcionais)
           </span>
-          <span className="text-[10px] bg-blue-100 text-blue-800 font-semibold px-1.5 py-0.5 rounded">
+          <span className="text-[10px] bg-[var(--status-info-surface)] text-[var(--status-info-text)] font-semibold px-1.5 py-0.5 rounded">
             Personalizável pelo Integrador
           </span>
         </div>
@@ -56,8 +56,8 @@ export function ProductAssociatedServices({
             const isBase = srv.id === baseServiceId;
             const checked = !isBase && Boolean(product?.associatedServiceIds?.includes(srv.id));
             const cardCls = isBase
-              ? 'bg-gray-100 border-gray-200 opacity-60 cursor-not-allowed'
-              : 'bg-white border-gray-200 hover:border-indigo-400 cursor-pointer';
+              ? 'bg-[var(--surface-subtle)] border-[var(--border-subtle)] opacity-60 cursor-not-allowed'
+              : 'bg-[var(--surface-card)] border-[var(--border-subtle)] hover:border-[var(--status-info-border)] cursor-pointer';
 
             return (
               <label key={srv.id} className={`flex items-center gap-2 p-2 rounded border ${cardCls}`}>
@@ -67,12 +67,12 @@ export function ProductAssociatedServices({
                   value={srv.id}
                   disabled={isBase}
                   defaultChecked={checked}
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
                 />
                 <div className="flex flex-col">
-                  <span className="font-semibold text-gray-800 text-xs">{srv.code} — {srv.name}</span>
+                  <span className="font-semibold text-[var(--color-text-primary)] text-xs">{srv.code} — {srv.name}</span>
                   {isBase && (
-                    <span className="text-[10px] text-emerald-700 font-medium">
+                    <span className="text-[10px] text-[var(--status-active-text)] font-medium">
                       (Licença básica obrigatória)
                     </span>
                   )}

@@ -19,15 +19,15 @@ export function AccountOpenRequestsBanner({
   if (assetCount === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-      <p className="font-bold text-amber-300">
+    <div className="flex flex-col gap-2 rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <p className="font-bold text-[var(--status-pending-text)]">
         📦 {assetCount} equipamento(s) com solicitação de remessa em aberto ({requests.length} pedido(s))
       </p>
 
       {canManage && (
         <Link
           href={buildEquipmentRequestHref()}
-          className="shrink-0 rounded border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
+          className="shrink-0 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-1.5 text-[11px] font-bold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)]"
         >
           Acompanhar em Equipamentos →
         </Link>

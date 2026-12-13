@@ -11,8 +11,8 @@ export function ProductDetailsServicesBox({ product }: { readonly product: Produ
           Modelo & Natureza do Serviço:
         </span>
         <div className="flex flex-col gap-1.5 text-[11px]">
-          <span className="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-semibold">
-            <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+          <span className="inline-flex items-center gap-1.5 text-[var(--status-info-text)] font-semibold">
+            <span className="h-2 w-2 rounded-full bg-[var(--accent-brand)]" />
             Serviço de Plataforma Khroma
           </span>
           <p className="text-[var(--color-text-secondary)] italic">
@@ -33,26 +33,26 @@ export function ProductDetailsServicesBox({ product }: { readonly product: Produ
       </span>
       <div className="flex flex-col gap-2 text-[11px]">
         {/* Licença Básica Obrigatória */}
-        <div className="rounded bg-emerald-500/10 border border-emerald-500/20 p-2">
+        <div className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] p-2">
           <div className="flex items-center justify-between gap-1 mb-1">
-            <span className="font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider text-[10px]">
+            <span className="font-bold text-[var(--status-active-text)] uppercase tracking-wider text-[10px]">
               Licença Básica (Obrigatória)
             </span>
-            <span className="text-[10px] bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.2 rounded font-semibold">
+            <span className="text-[10px] bg-[var(--status-active-surface)] text-[var(--status-active-text)] px-1.5 py-0.2 rounded font-semibold">
               Embutida
             </span>
           </div>
           {baseService ? (
-            <div className="flex items-center justify-between text-emerald-800 dark:text-emerald-200 font-medium">
+            <div className="flex items-center justify-between text-[var(--status-active-text)] font-medium">
               <span>{baseService.serviceCode} — {baseService.serviceName}</span>
               {baseService.currentPrice !== null && baseService.currentPrice !== undefined && (
-                <span className="font-mono text-emerald-700 dark:text-emerald-300 text-[10px]">
+                <span className="font-mono text-[var(--status-active-text)] text-[10px]">
                   Ref: {formatMoney(baseService.currentPrice)}/mês
                 </span>
               )}
             </div>
           ) : (
-            <span className="text-amber-700 dark:text-amber-300 text-[10px] italic">
+            <span className="text-[var(--status-pending-text)] text-[10px] italic">
               Nenhuma licença básica obrigatória vinculada.
             </span>
           )}

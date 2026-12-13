@@ -60,7 +60,7 @@ export function ScannedSerialsDrawer({
                   type="button"
                   disabled={isPending}
                   onClick={() => onRemoveSerial(entry.serialNumber)}
-                  className="text-[11px] text-red-500 hover:text-red-400 font-semibold disabled:opacity-50 transition-colors px-1.5 py-0.5 rounded hover:bg-red-500/10"
+                  className="text-[11px] text-[var(--status-danger-text)] hover:text-[var(--status-danger-text)] font-semibold disabled:opacity-50 transition-colors px-1.5 py-0.5 rounded hover:bg-[var(--status-danger-surface)]"
                 >
                   Estornar
                 </button>

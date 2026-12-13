@@ -67,8 +67,8 @@ export function ToggleAssetConfirmDialog({
             disabled={submitDisabled}
             className={
               enabling
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-medium'
-                : 'bg-rose-600 hover:bg-rose-700 text-white font-medium'
+                ? 'bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium'
+                : 'bg-[var(--status-danger-text)] hover:bg-[var(--status-danger-text)] text-[var(--text-inverse)] font-medium'
             }
           >
             {resolveConfirmButtonLabel(targetStatus, pending, state.ok)}

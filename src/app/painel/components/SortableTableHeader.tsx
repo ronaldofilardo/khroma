@@ -25,7 +25,7 @@ export function SortableTableHeader<TColumn extends string>({
         type="button"
         onClick={() => onSort(column)}
         className={`inline-flex items-center gap-1 font-medium transition-colors hover:text-[var(--color-text-primary)] ${
-          isActive ? 'text-indigo-400 font-semibold' : 'text-[var(--color-text-secondary)]'
+          isActive ? 'text-[var(--status-info-text)] font-semibold' : 'text-[var(--color-text-secondary)]'
         }`}
       >
         <span>{label}</span>

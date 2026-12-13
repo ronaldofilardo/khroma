@@ -32,12 +32,12 @@ export function IntegratorRequestRow({
   }, [isHighlighted]);
 
   const baseTone = isChild ? 'bg-[var(--surface-inset)]/40 hover:bg-[var(--color-surface-subtle)]' : 'hover:bg-[var(--color-surface-subtle)]';
-  const rowTone = isHighlighted ? `${baseTone} bg-indigo-500/15 ring-1 ring-inset ring-indigo-500/40` : baseTone;
+  const rowTone = isHighlighted ? `${baseTone} bg-[var(--status-info-surface)] ring-1 ring-inset ring-[var(--status-info-text)]` : baseTone;
 
   return (
     <>
       <tr ref={rowRef} className={rowTone}>
-        <td className={isChild ? 'py-3 pl-6 border-l-2 border-indigo-500/40' : 'py-3'}>
+        <td className={isChild ? 'py-3 pl-6 border-l-2 border-[var(--status-info-border)]' : 'py-3'}>
           <RequestCodeBadge code={requestRecord.requestCode} />
           <span className="mt-1 block text-[11px] text-[var(--color-text-secondary)]">
             {new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}

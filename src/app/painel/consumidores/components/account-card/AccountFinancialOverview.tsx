@@ -27,7 +27,7 @@ export function AccountFinancialOverview({ account, canManage }: AccountFinancia
         <strong
           className={
             account.monthlyTotal > 0
-              ? 'font-semibold tabular-nums text-emerald-400'
+              ? 'font-semibold tabular-nums text-[var(--status-active-text)]'
               : 'tabular-nums text-[var(--text-primary)]'
           }
         >
@@ -37,16 +37,16 @@ export function AccountFinancialOverview({ account, canManage }: AccountFinancia
 
       {showMargin && overview && (
         <>
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs">
-            <span className="text-emerald-300">Margem Integrador:</span>
-            <strong className="font-semibold tabular-nums text-emerald-400">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2.5 py-1 text-xs">
+            <span className="text-[var(--status-active-text)]">Margem Integrador:</span>
+            <strong className="font-semibold tabular-nums text-[var(--status-active-text)]">
               + {formatMoney(overview.totalMarginAmount)}/mês
             </strong>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs">
-            <span className="font-medium text-emerald-300">Valor Final Cliente:</span>
-            <strong className="text-sm font-bold tabular-nums text-emerald-400">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2.5 py-1 text-xs">
+            <span className="font-medium text-[var(--status-active-text)]">Valor Final Cliente:</span>
+            <strong className="text-sm font-bold tabular-nums text-[var(--status-active-text)]">
               {formatMoney(overview.clientMonthlyTotal)}/mês
             </strong>
           </div>

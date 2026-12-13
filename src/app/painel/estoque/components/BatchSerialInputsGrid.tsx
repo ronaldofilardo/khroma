@@ -30,10 +30,10 @@ export function BatchSerialInputsGrid({
           const isBlank = normalized.length === 0;
           const isDuplicate = !isBlank && duplicateSet.has(normalized);
           const inputClass = isDuplicate
-            ? 'border-red-500 bg-red-500/15 text-red-300 font-bold focus:border-red-400'
+            ? 'border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] text-[var(--status-danger-text)] font-bold focus:border-[var(--status-danger-border)]'
             : isBlank
-              ? 'border-[var(--border-default)] bg-[var(--surface-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-indigo-500'
-              : 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300 font-bold focus:border-emerald-500';
+              ? 'border-[var(--border-default)] bg-[var(--surface-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--status-info-border)]'
+              : 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)] font-bold focus:border-[var(--status-active-border)]';
 
           return (
             <div key={`serial-${entryIndex}-${serialIndex}`} className="flex flex-col gap-0.5">
@@ -46,7 +46,7 @@ export function BatchSerialInputsGrid({
                 onChange={(event) => onUpdateSerial(serialIndex, event.target.value)}
                 className={`w-full rounded border px-2 py-1 text-xs font-mono font-medium uppercase transition-colors focus:outline-none ${inputClass}`}
               />
-              {isDuplicate && <span className="text-[10px] font-semibold text-red-400">S/N duplicado</span>}
+              {isDuplicate && <span className="text-[10px] font-semibold text-[var(--status-danger-text)]">S/N duplicado</span>}
             </div>
           );
         })}

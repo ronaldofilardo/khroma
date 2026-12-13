@@ -17,7 +17,7 @@ export function CreateProductCommercialFields({
 }) {
   return (
     <div className="space-y-3 pt-2">
-      <Heading as="h3" variant="h4" className="text-sm font-bold text-gray-800 border-b pb-1">
+      <Heading as="h3" variant="h4" className="text-sm font-bold text-[var(--color-text-primary)] border-b pb-1">
         2. Preço de Licença, Fornecedor SPE & Repasse Inicial (Opcional)
       </Heading>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

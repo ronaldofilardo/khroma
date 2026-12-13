@@ -19,31 +19,31 @@ export function CustodyDirectAlert({
   readonly unassigned: readonly UnassignedIntegrator[];
 }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border-2 border-amber-300 bg-amber-50 p-6">
+    <div className="rounded-[var(--radius-lg)] border-2 border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <span className="text-lg">⚠️</span>
-            <Heading as="h2" variant="h3" className="text-amber-900">
+            <Heading as="h2" variant="h3" className="text-[var(--status-pending-text)]">
               Atenção: {unassigned.length} Integrador(es) sob Custódia Direta do SUPORTE
             </Heading>
           </div>
-          <Text variant="body-small" className="mt-1 text-amber-800">
+          <Text variant="body-small" className="mt-1 text-[var(--status-pending-text)]">
             Estas empresas integradoras não possuem um Gestor titular ativo responsável. Atribua-as
             a um Gestor para garantir o acompanhamento da carteira.
           </Text>
         </div>
         <Link
           href="/painel/custodia"
-          className="inline-flex items-center justify-center rounded-[var(--radius-md)] bg-amber-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-900"
+          className="inline-flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--status-pending-text)] px-4 py-2 text-sm font-semibold text-[var(--text-inverse)] transition-colors hover:bg-[var(--status-pending-text)]"
         >
           Transferir Carteira →
         </Link>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded border border-amber-200 bg-white">
+      <div className="mt-4 overflow-x-auto rounded border border-[var(--status-pending-border)] bg-[var(--surface-card)]">
         <table className="w-full text-left text-sm">
-          <thead className="border-b bg-amber-100 text-xs font-semibold text-amber-900 uppercase">
+          <thead className="border-b bg-[var(--status-pending-surface)] text-xs font-semibold text-[var(--status-pending-text)] uppercase">
             <tr>
               <th className="p-3">Empresa Integrador</th>
               <th className="p-3">Titular / Contato</th>
@@ -51,19 +51,19 @@ export function CustodyDirectAlert({
               <th className="p-3">Ação</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-amber-100">
+          <tbody className="divide-y divide-[var(--status-pending-text)]">
             {unassigned.map((integ) => (
               <tr key={integ.id}>
-                <td className="p-3 font-medium text-gray-900">{integ.name}</td>
-                <td className="p-3 text-gray-600">
+                <td className="p-3 font-medium text-[var(--color-text-primary)]">{integ.name}</td>
+                <td className="p-3 text-[var(--color-text-secondary)]">
                   {integ.users[0]?.fullName ?? 'Sem titular'} ({integ.users[0]?.email ?? '-'})
                 </td>
                 <td className="p-3">
                   <span
                     className={`rounded px-2 py-0.5 text-xs font-semibold ${
                       integ.paymentFlow === 'DIRETO'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-gray-100 text-gray-800'
+                        ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
+                        : 'bg-[var(--surface-subtle)] text-[var(--color-text-primary)]'
                     }`}
                   >
                     {integ.paymentFlow === 'DIRETO' ? 'Asaas (R$ 2,00)' : 'Cobrança Própria'}
@@ -72,7 +72,7 @@ export function CustodyDirectAlert({
                 <td className="p-3">
                   <Link
                     href="/painel/custodia"
-                    className="text-xs font-semibold text-amber-800 underline hover:text-amber-900"
+                    className="text-xs font-semibold text-[var(--status-pending-text)] underline hover:text-[var(--status-pending-text)]"
                   >
                     Alocar Gestor
                   </Link>

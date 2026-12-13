@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import type { NavSection } from '@/app/painel/components/sidebar-nav-sections';
+import { Badge } from '@/design-system/primitives/badge';
 
 /** Lista de navegação do sidebar com destaque do item ativo. */
 export function SidebarNavList({
@@ -37,9 +38,9 @@ export function SidebarNavList({
                   >
                     <span>{navItem.label}</span>
                     {navItem.badge && !isActive && (
-                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                      <Badge tone="warning" size="xs">
                         {navItem.badge}
-                      </span>
+                      </Badge>
                     )}
                   </Link>
                 </li>

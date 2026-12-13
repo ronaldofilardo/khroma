@@ -26,7 +26,7 @@ export function FulfillRequestFooter({
       <button
         type="submit"
         disabled={isPending || selectedCount === 0}
-        className="rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+        className="rounded bg-[var(--accent-brand)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50"
       >
         {getFulfillSubmitLabel(isPending, selectedCount, remaining)}
       </button>

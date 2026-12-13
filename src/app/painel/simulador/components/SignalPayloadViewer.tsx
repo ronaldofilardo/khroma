@@ -25,8 +25,8 @@ export function SignalPayloadViewer({ result }: Props) {
         <div>
           <span className="text-xs font-semibold text-[var(--color-text-secondary)]">STATUS DA AUTORIZAÇÃO (VMS)</span>
           <div className="flex items-center gap-2 mt-1">
-            <span className={clsx('h-3 w-3 rounded-full', isAllowed ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500')} />
-            <span className={clsx('text-base font-bold', isAllowed ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400')}>
+            <span className={clsx('h-3 w-3 rounded-full', isAllowed ? 'bg-[var(--status-active-text)] animate-pulse' : 'bg-[var(--status-danger-text)]')} />
+            <span className={clsx('text-base font-bold', isAllowed ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]')}>
               {isAllowed ? '✅ STREAMING LIBERADO — FEED ATIVO' : '🛑 STREAMING CORTADO — FEED BLOQUEADO'}
             </span>
           </div>
@@ -48,9 +48,9 @@ export function SignalPayloadViewer({ result }: Props) {
           <p className="font-medium text-[var(--color-text-primary)] mt-0.5">
             {metadata.comodato.elapsedMonths}m decorridos / {metadata.comodato.remainingMonths}m restantes (Total: {metadata.comodato.totalMonths}m)
           </p>
-          <div className="w-full bg-gray-200 dark:bg-gray-700 h-2 rounded-full mt-2 overflow-hidden">
+          <div className="w-full bg-[var(--surface-inset)] h-2 rounded-full mt-2 overflow-hidden">
             <div
-              className="bg-indigo-600 h-2 rounded-full"
+              className="bg-[var(--accent-brand)] h-2 rounded-full"
               style={{ width: `${Math.min(100, (metadata.comodato.elapsedMonths / metadata.comodato.totalMonths) * 100)}%` }}
             />
           </div>
@@ -62,7 +62,7 @@ export function SignalPayloadViewer({ result }: Props) {
           <span className="text-xs font-semibold text-[var(--color-text-secondary)]">Envelope JSON Enviado ao Parceiro (VMS):</span>
           <span className="text-[10px] text-[var(--color-text-secondary)]">HMAC SHA-256 Validated</span>
         </div>
-        <pre className="overflow-x-auto rounded-md bg-gray-950 p-4 font-mono text-xs text-emerald-400 leading-relaxed max-h-64">
+        <pre className="overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4 font-mono text-xs text-[var(--text-primary)] leading-relaxed max-h-64">
           {JSON.stringify({ signal, service: metadata.serviceCode, product: metadata.productCode }, null, 2)}
         </pre>
       </div>

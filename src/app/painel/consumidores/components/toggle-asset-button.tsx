@@ -28,8 +28,8 @@ export function ToggleAssetButton({ asset }: { readonly asset: AssetDto }) {
         aria-label={`${enabling ? 'Ativar licença de' : 'Desativar'} ${asset.description}`}
         className={
           enabling
-            ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-medium'
-            : 'border-rose-500/40 text-rose-300 hover:bg-rose-500/10 font-medium'
+            ? 'bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium'
+            : 'border-[var(--status-danger-border)] text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)] font-medium'
         }
       >
         {enabling ? '✓ Ativar Licença' : 'Desativar Licença'}

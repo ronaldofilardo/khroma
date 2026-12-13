@@ -38,7 +38,7 @@ export function FieldStockRow({ equipment, isPending, formAction }: RowProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded border border-red-300 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-xs font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)] disabled:opacity-50 transition-colors"
               >
                 {isPending ? 'Devolvendo...' : 'Registrar Devolução'}
               </button>

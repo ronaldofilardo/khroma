@@ -23,13 +23,13 @@ export function AssetStatusBadge({ status, enabledAt, disabledAt }: Props) {
       <span
         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
           isLigado
-            ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
-            : 'border border-zinc-600 bg-zinc-800 text-zinc-300'
+            ? 'border border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
+            : 'border border-[var(--color-border-strong)] bg-[var(--accent-brand-subtle)] text-[var(--color-text-secondary)]'
         }`}
       >
         <span
           className={`h-1.5 w-1.5 rounded-full ${
-            isLigado ? 'bg-emerald-400' : 'bg-zinc-400'
+            isLigado ? 'bg-[var(--status-active-text)]' : 'bg-[var(--color-text-muted)]'
           }`}
         />
         {isLigado ? 'Ativo (Ligado)' : 'Inativo (Desligado)'}

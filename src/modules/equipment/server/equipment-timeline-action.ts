@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { authenticateRequest } from '@/server/authenticate';
+import { translateErrorMessage } from '@/lib/error-translator';
 import { getEquipmentMovementTimeline } from './equipment-movement-read';
 import type { EquipmentTimelineDto } from '../domain/movement-types';
 
@@ -25,7 +26,7 @@ export async function getEquipmentTimelineAction(
   } catch (error) {
     return {
       ok: false,
-      message: error instanceof Error ? error.message : 'Falha ao consultar histórico.',
+      message: translateErrorMessage(error),
     };
   }
 }

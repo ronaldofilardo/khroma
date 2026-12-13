@@ -24,7 +24,7 @@ export function ProductEquipmentPriceField({
           required={required}
           defaultValue={defaultValue ?? ''}
           placeholder="Ex: 2400,00"
-          className="w-36 rounded border border-[var(--color-border-default)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-[var(--color-text-primary)]"
+          className="w-36 rounded border border-[var(--border-default)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-[var(--color-text-primary)]"
         />
         <span className="text-[11px] text-[var(--color-text-muted)]">
           Valor cheio cobrado do Integrador no despacho, dividido pelo nº de parcelas do comodato.

@@ -16,12 +16,12 @@ export function EndLinkForm({ linkId }: { readonly linkId: string }) {
         size="sm"
         variant="outline"
         disabled={pending}
-        className="text-xs text-rose-700 hover:bg-rose-50 border-rose-200"
+        className="text-xs text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)] border-[var(--status-danger-border)]"
       >
         {pending ? 'Encerrando…' : 'Encerrar Vínculo'}
       </Button>
       {state.message && !state.ok && (
-        <span className="text-xs text-rose-600">{state.message}</span>
+        <span className="text-xs text-[var(--status-danger-text)]">{state.message}</span>
       )}
     </form>
   );

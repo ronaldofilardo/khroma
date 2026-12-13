@@ -29,7 +29,8 @@ export function ReportsTable({
       {reports.length === 0 ? (
         <Text tone="muted">Nenhum fechamento gerado.</Text>
       ) : (
-        <table className="w-full text-sm">
+        <div className="-mx-1 overflow-x-auto px-1">
+                  <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border-strong)] text-left text-xs uppercase text-[var(--text-muted)]">
               <th className="py-2 pr-3">Integrador</th>
@@ -57,6 +58,7 @@ export function ReportsTable({
             ))}
           </tbody>
         </table>
+</div>
       )}
     </div>
   );

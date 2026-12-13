@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/design-system/primitives/button';
+import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
 import { getConsumerEquipmentsAction } from './actions';
 
 type ConsumerEquipmentPayload = Awaited<ReturnType<typeof getConsumerEquipmentsAction>>;
@@ -14,6 +15,10 @@ type Props = {
 export function EquipmentStatusDrawer({ consumerAccountId, onClose }: Props) {
   const [payload, setPayload] = useState<ConsumerEquipmentPayload | null>(null);
   const [loading, setLoading] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  useModalA11y({ isOpen: Boolean(consumerAccountId), containerRef: panelRef, onEscape: onClose });
 
   useEffect(() => {
     if (!consumerAccountId) return;
@@ -27,14 +32,26 @@ export function EquipmentStatusDrawer({ consumerAccountId, onClose }: Props) {
   if (!consumerAccountId) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60">
-      <div className="flex h-full w-full max-w-lg flex-col border-l border-[var(--border-default)] bg-[var(--surface-overlay)] p-6 shadow-2xl">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-50 flex justify-end bg-black/60"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="flex h-dvh w-full max-w-lg flex-col border-l border-[var(--border-default)] bg-[var(--surface-overlay)] p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl focus:outline-none"
+      >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
           <div>
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">Equipamentos & Serviços</h3>
+            <h3 id={titleId} className="text-base font-semibold text-[var(--text-primary)]">Equipamentos & Serviços</h3>
             <p className="text-xs text-[var(--text-muted)]">{payload?.consumerName ?? 'Carregando...'}</p>
           </div>
-          <Button variant="ghost" onClick={onClose}>Fechar</Button>
+          <Button variant="ghost" aria-label="Fechar painel" onClick={onClose}>Fechar</Button>
         </div>
 
         <div className="flex-1 overflow-y-auto py-4">

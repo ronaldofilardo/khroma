@@ -90,7 +90,7 @@ export function DistributorRequestSuporteForm({
         <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">
           Cancelar
         </button>
-        <button type="submit" disabled={isPending} className="rounded bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors">
+        <button type="submit" disabled={isPending} className="rounded bg-[var(--accent-brand)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors">
           {isPending ? 'Enviando Pedido...' : 'Enviar Pedido ao Suporte'}
         </button>
       </div>

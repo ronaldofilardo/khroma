@@ -22,7 +22,7 @@ export function IntegratorRequestDetailsRow({
       <td
         colSpan={5}
         className={`py-2.5 pr-3 text-[11px] text-[var(--color-text-secondary)] ${
-          isChild ? 'pl-8 border-l-2 border-indigo-500/40' : 'pl-3'
+          isChild ? 'pl-8 border-l-2 border-[var(--status-info-border)]' : 'pl-3'
         }`}
       >
         <div className="flex flex-col gap-1">

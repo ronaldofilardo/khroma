@@ -41,7 +41,7 @@ export function BatchListFilterBar({
               onClick={() => onStatusChange(chip.key)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 isActive
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
                   : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >

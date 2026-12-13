@@ -36,7 +36,7 @@ export function AssetWithServices({
         onRequestShipment={handlers.onRequestShipment}
       />
       {childServices.length > 0 && (
-        <div className="ml-5 flex flex-col gap-1.5 border-l-2 border-indigo-500/30 pl-3 pt-0.5">
+        <div className="ml-5 flex flex-col gap-1.5 border-l-2 border-[var(--status-info-border)] pl-3 pt-0.5">
           {childServices.map((child) => (
             <AssetRow
               key={child.id}

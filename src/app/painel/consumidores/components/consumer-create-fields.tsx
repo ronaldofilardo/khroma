@@ -61,7 +61,7 @@ export function ConsumerIdentityFields({
         {cnpjLoading && <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Consultando CNPJ...</span>}
         {cnpjLoading && <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Consultando CNPJ...</span>}
         {personBadge && (
-          <span className="mt-1 inline-block text-[10px] font-semibold text-indigo-300">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-[var(--status-info-text)]">
             {personBadge}
           </span>
         )}

@@ -23,8 +23,8 @@ export function ManagerIntegratorRow({
           <span
             className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
               isActive
-                ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
-                : 'border border-zinc-600 bg-zinc-800 text-zinc-300'
+                ? 'border border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
+                : 'border border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
             }`}
           >
             {isActive ? 'Ativo' : 'Inativo'}
@@ -43,7 +43,7 @@ export function ManagerIntegratorRow({
       <div className="flex flex-wrap items-center gap-1.5">
         <Link
           href={`/painel/gestores/integrador/${integrator.id}`}
-          className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 px-2.5 py-1 text-xs text-sky-400 hover:bg-sky-500/10 transition-colors"
+          className="inline-flex items-center gap-1 rounded-md border border-[var(--status-info-border)] px-2.5 py-1 text-xs text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
         >
           🔍 Ver Equipamentos
         </Link>

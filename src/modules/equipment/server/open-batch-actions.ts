@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { translateErrorMessage } from '@/lib/error-translator';
 import type { StockActionState } from '@/app/painel/estoque/types';
 import { createOpenEquipmentBatch } from './open-batch-creation-service';
 import { parseCreateOpenBatchFormData } from '../batch-schemas';
@@ -28,6 +29,6 @@ export async function createOpenBatchAction(
       message: `Lote ${batch.code} aberto com sucesso! Pronto para conferência (${batch.expectedQuantity} un. esperadas).`,
     };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao abrir lote.' };
+    return { ok: false, message: translateErrorMessage(error) };
   }
 }

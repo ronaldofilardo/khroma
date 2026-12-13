@@ -47,7 +47,7 @@ export function IntegratorRequestsCard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <TableSearchInput value={searchQuery} onChange={onSearchChange} placeholder="Buscar por ID do Pedido, modelo ou cliente..." label="Buscar solicitações por ID do Pedido" />
-          <button type="button" onClick={onOpenModal} className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700">
+          <button type="button" onClick={onOpenModal} className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] transition-colors hover:bg-[var(--accent-brand-hover)]">
             + Solicitar Equipamentos / Kit
           </button>
         </div>

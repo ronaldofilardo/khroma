@@ -37,14 +37,14 @@ export function PolicySection({ policies }: { readonly policies: readonly Policy
                 <span
                   className={
                     policy.vigent
-                      ? 'rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-800'
-                      : 'rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-700'
+                      ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs text-[var(--status-active-text)]'
+                      : 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs text-[var(--color-text-primary)]'
                   }
                 >
                   {policy.vigent ? 'Vigente' : 'Substituída'}
                 </span>
               </div>
-              <div className="mt-1 text-xs text-gray-600">
+              <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
                 Vigência: {formatDate(policy.validFrom)} →{' '}
                 {policy.validTo === null ? 'aberta' : formatDate(policy.validTo)}
               </div>

@@ -45,7 +45,7 @@ export function PasswordField({
         type="button"
         onClick={() => setShowPassword((prev) => !prev)}
         aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-gray-500 hover:text-gray-800 transition-colors focus:outline-none"
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors focus:outline-none"
         tabIndex={-1}
       >
         {showPassword ? (

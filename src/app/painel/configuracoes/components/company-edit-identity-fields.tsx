@@ -56,7 +56,7 @@ export function CompanyLinkedProducts({
             className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-default)] shadow-2xs"
           >
             <div className="flex items-center gap-2.5">
-              <span className="font-mono font-bold text-xs text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+              <span className="font-mono font-bold text-xs text-[var(--status-info-text)] bg-[var(--status-info-surface)] px-2 py-0.5 rounded border border-[var(--status-info-border)]">
                 {link.productCode}
               </span>
               <span className="text-[var(--text-primary)] font-medium text-xs">{link.productLabel}</span>
@@ -66,7 +66,7 @@ export function CompanyLinkedProducts({
                 Comodato: <strong className="text-[var(--text-primary)]">{formatMoney(link.repassAmount)}</strong>
               </span>
               {spePart && (
-                <span className="text-xs text-emerald-400 font-medium">
+                <span className="text-xs text-[var(--status-active-text)] font-medium">
                   Licença: <strong>{formatMoney(spePart.shareAmount)}</strong>
                 </span>
               )}
@@ -74,7 +74,7 @@ export function CompanyLinkedProducts({
                 type="submit"
                 name="unlinkProductId"
                 value={link.productId}
-                className="text-xs text-rose-400 hover:text-rose-300 font-semibold underline ml-2 cursor-pointer"
+                className="text-xs text-[var(--status-danger-text)] hover:text-[var(--status-danger-text)] font-semibold underline ml-2 cursor-pointer"
                 title="Encerra a vigência deste vínculo na data de hoje mantendo histórico"
               >
                 Desvincular

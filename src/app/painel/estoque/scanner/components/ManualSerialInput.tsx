@@ -24,7 +24,7 @@ export function ManualSerialInput({ onSubmitSerial, isPending }: ManualSerialInp
       <button
         type="button"
         onClick={() => setIsExpanded(true)}
-        className="w-full text-center text-xs font-semibold text-indigo-400 hover:text-indigo-300 py-1 transition-colors"
+        className="w-full text-center text-xs font-semibold text-[var(--status-info-text)] hover:text-[var(--status-info-text)] py-1 transition-colors"
       >
         ⌨️ Etiqueta rasgada? Digitar S/N manualmente
       </button>
@@ -57,12 +57,12 @@ export function ManualSerialInput({ onSubmitSerial, isPending }: ManualSerialInp
           onChange={(event) => setManualValue(event.target.value)}
           placeholder="Ex: XT01-2026-0001"
           required
-          className="flex-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-xs font-mono text-[var(--color-text-primary)] focus:border-indigo-500 focus:outline-none"
+          className="flex-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-xs font-mono text-[var(--color-text-primary)] focus:border-[var(--status-info-border)] focus:outline-none"
         />
         <button
           type="submit"
           disabled={isPending || !manualValue.trim()}
-          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+          className="rounded-lg bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 transition-colors"
         >
           {isPending ? 'Gravando...' : 'Adicionar'}
         </button>

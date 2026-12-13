@@ -15,12 +15,12 @@ export function ApproveInlineButton({ participationId }: { readonly participatio
         type="submit"
         size="sm"
         disabled={pending}
-        className="text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5"
+        className="text-[11px] bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] px-2 py-0.5"
       >
         {pending ? '…' : 'Aprovar'}
       </Button>
       {state.message && (
-        <span className={`text-[10px] ${state.ok ? 'text-emerald-700' : 'text-rose-600 font-medium'}`}>
+        <span className={`text-[10px] ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)] font-medium'}`}>
           {state.message}
         </span>
       )}

@@ -27,8 +27,8 @@ export function CompanyCard({
           <span
             className={
               company.active
-                ? 'rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold text-emerald-400'
-                : 'rounded-full bg-gray-500/15 border border-gray-500/30 px-2.5 py-0.5 text-xs font-semibold text-gray-400'
+                ? 'rounded-full bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)]'
+                : 'rounded-full bg-[var(--surface-subtle)] border border-[var(--border-strong)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)]'
             }
           >
             {company.active ? 'Ativa' : 'Inativa'}
@@ -65,10 +65,10 @@ export function CompanyCard({
                   key={link.id}
                   className="inline-flex items-center gap-1.5 rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 border border-[var(--border-default)] text-xs font-medium text-[var(--text-primary)] shadow-2xs"
                 >
-                  <strong className="text-indigo-400 font-mono font-bold">{link.productCode}</strong>
+                  <strong className="text-[var(--status-info-text)] font-mono font-bold">{link.productCode}</strong>
                   <span className="text-[var(--text-secondary)]">• Comodato: {formatMoney(link.repassAmount)}</span>
                   {spePart && spePart.shareAmount > 0 && (
-                    <span className="text-emerald-400 font-semibold">
+                    <span className="text-[var(--status-active-text)] font-semibold">
                       | Licença: {formatMoney(spePart.shareAmount)}
                     </span>
                   )}

@@ -55,7 +55,7 @@ export function BatchesListCard({
         <button
           type="button"
           onClick={onOpenCreateModal}
-          className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors self-start sm:self-auto"
+          className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors self-start sm:self-auto"
         >
           + Dar Entrada em Novo Lote
         </button>

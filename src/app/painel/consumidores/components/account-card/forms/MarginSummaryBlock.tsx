@@ -31,7 +31,7 @@ export function MarginSummaryBlock({
   );
 
   return (
-    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 text-xs">
+    <div className="rounded-xl border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3.5 text-xs">
       {marginControl.isLocked ? (
         <LockedMarginBanner marginControl={marginControl} />
       ) : (
@@ -43,11 +43,11 @@ export function MarginSummaryBlock({
           <span>Base com margem (sem CRM):</span>
           <span className="tabular-nums">{formatMoney(breakdown.baseMonthly)}</span>
         </div>
-        <div className="flex justify-between text-[11px] text-emerald-400">
+        <div className="flex justify-between text-[11px] text-[var(--status-active-text)]">
           <span>+ Margem Integrador ({marginControl.marginPercent.toFixed(2)}%):</span>
           <span className="font-semibold tabular-nums">+ {formatMoney(breakdown.marginAmount)}</span>
         </div>
-        <div className="flex justify-between text-xs font-bold text-emerald-400">
+        <div className="flex justify-between text-xs font-bold text-[var(--status-active-text)]">
           <span>Valor Final Cliente (mensal):</span>
           <span className="tabular-nums">{formatMoney(finalMonthly)}/mês</span>
         </div>

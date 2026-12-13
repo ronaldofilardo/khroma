@@ -57,17 +57,17 @@ export function DistributorTabs({
               onClick={() => onSelectTab(option.key)}
               className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'border-blue-500 text-blue-400 font-bold'
-                  : 'border-transparent text-[var(--color-text-secondary)] hover:border-gray-500 hover:text-[var(--color-text-primary)]'
+                  ? 'border-[var(--status-info-border)] text-[var(--status-info-text)] font-bold'
+                  : 'border-transparent text-[var(--color-text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--color-text-primary)]'
               }`}
             >
               <span>{option.label}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   option.isPendingAlert
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    ? 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)] border border-[var(--status-pending-border)]'
                     : isActive
-                      ? 'bg-blue-500/20 text-blue-300'
+                      ? 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]'
                       : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]'
                 }`}
               >

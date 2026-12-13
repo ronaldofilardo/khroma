@@ -19,14 +19,14 @@ const PENDING_HINT =
 export const StatusBadge: FC<StatusBadgeProps> = ({ status, activationStatus, isThirdPartyHost = false }) => {
   if (isThirdPartyHost && status === 'LIGADO') {
     return (
-      <span className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-xs font-medium text-indigo-300">
+      <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-info-text)]">
         EQUIPAMENTO PRÓPRIO
       </span>
     );
   }
   if (status !== 'LIGADO') {
     return (
-      <span className="rounded bg-zinc-500/15 border border-zinc-500/30 px-1.5 py-0.5 text-xs font-medium text-zinc-400">
+      <span className="rounded bg-[var(--surface-subtle)] border border-[var(--border-strong)] px-1.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
         DESLIGADO (não cobrado)
       </span>
     );
@@ -34,7 +34,7 @@ export const StatusBadge: FC<StatusBadgeProps> = ({ status, activationStatus, is
 
   if (activationStatus === 'ATIVO') {
     return (
-      <span className="rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 text-xs font-medium text-emerald-400">
+      <span className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-active-text)]">
         LICENÇA ATIVA
       </span>
     );
@@ -42,7 +42,7 @@ export const StatusBadge: FC<StatusBadgeProps> = ({ status, activationStatus, is
 
   if (activationStatus === 'BLOQUEADO') {
     return (
-      <span className="rounded bg-rose-500/15 border border-rose-500/30 px-1.5 py-0.5 text-xs font-medium text-rose-400">
+      <span className="rounded bg-[var(--status-danger-surface)] border border-[var(--status-danger-border)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-danger-text)]">
         LICENÇA BLOQUEADA
       </span>
     );
@@ -50,7 +50,7 @@ export const StatusBadge: FC<StatusBadgeProps> = ({ status, activationStatus, is
 
   if (activationStatus === 'DESATIVADO') {
     return (
-      <span className="rounded bg-zinc-500/15 border border-zinc-500/30 px-1.5 py-0.5 text-xs font-medium text-zinc-400">
+      <span className="rounded bg-[var(--surface-subtle)] border border-[var(--border-strong)] px-1.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
         LICENÇA DESLIGADA
       </span>
     );
@@ -59,7 +59,7 @@ export const StatusBadge: FC<StatusBadgeProps> = ({ status, activationStatus, is
   return (
     <span
       title={PENDING_HINT}
-      className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-xs font-medium text-amber-400"
+      className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-pending-text)]"
     >
       AGUARDANDO PAGAMENTO
     </span>

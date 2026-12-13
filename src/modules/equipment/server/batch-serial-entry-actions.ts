@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { translateErrorMessage } from '@/lib/error-translator';
 import type { StockActionState } from '@/app/painel/estoque/types';
 import { scanEquipmentSerialToBatch } from './equipment-scanner-service';
 
@@ -38,7 +39,7 @@ export async function addSerialsToBatchAction(
       revalidatePath('/painel/estoque');
       revalidatePath('/painel/estoque/scanner');
     }
-    const baseMsg = error instanceof Error ? error.message : 'Erro ao adicionar seriais ao lote.';
+    const baseMsg = translateErrorMessage(error);
     return {
       ok: false,
       message: addedCount > 0 ? `${addedCount} serial(is) salvo(s) antes do erro: ${baseMsg}` : baseMsg,

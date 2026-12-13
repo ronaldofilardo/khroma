@@ -24,7 +24,7 @@ export function BatchDispatchGroupCard({
             Confirme os números de série puxados do estoque central para envio individual ou em lote ao distribuidor.
           </p>
         </div>
-        <span className="rounded bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-1 text-xs font-bold text-indigo-300">
+        <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
           {group.orders.length} pedido(s) pendente(s) · {group.totalUnits} un
         </span>
       </div>

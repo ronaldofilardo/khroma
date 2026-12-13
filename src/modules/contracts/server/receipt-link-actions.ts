@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { translateErrorMessage } from '@/lib/error-translator';
 import { applyReceiptLinks } from './receipt-link-apply-service';
 
 type ReceiptLinkActionState = { readonly ok: boolean; readonly message: string };
@@ -27,6 +28,6 @@ export async function applyReceiptLinksAction(
     const skippedNote = result.skipped > 0 ? ` ${result.skipped} ficou pendente para vínculo manual.` : '';
     return { ok: true, message: `${result.linked} S/N vinculado(s) automaticamente.${skippedNote}` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : 'Erro ao vincular recebimento.' };
+    return { ok: false, message: translateErrorMessage(error) };
   }
 }

@@ -12,7 +12,7 @@ export function AccessBanner({ blocks }: { readonly blocks: readonly BlockDto[] 
     return (
       <div
         role="alert"
-        className="rounded-[var(--radius-lg)] border border-red-300 bg-red-50 p-4 text-sm text-red-800"
+        className="rounded-[var(--radius-lg)] border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-4 text-sm text-[var(--status-danger-text)]"
       >
         <strong>Acesso bloqueado:</strong> {integradorBlock.reason} Quite o relatório de
         fechamento para liberar o uso dos equipamentos do período seguinte.
@@ -24,7 +24,7 @@ export function AccessBanner({ blocks }: { readonly blocks: readonly BlockDto[] 
     return (
       <div
         role="alert"
-        className="rounded-[var(--radius-lg)] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"
+        className="rounded-[var(--radius-lg)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-4 text-sm text-[var(--status-pending-text)]"
       >
         <strong>Acesso com restrição:</strong> {contaBlocks.length} conta(s) com cobrança em
         atraso além do prazo da política — equipamentos não liberados até a quitação.
@@ -38,7 +38,7 @@ export function AccessBanner({ blocks }: { readonly blocks: readonly BlockDto[] 
   }
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-4 text-sm text-[var(--status-active-text)]">
       <strong>Acesso liberado:</strong> nenhuma pendência de quitação — todos os equipamentos
       estão liberados para uso.
     </div>

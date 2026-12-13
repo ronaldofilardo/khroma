@@ -20,7 +20,7 @@ export function ReadyStockSerialRow({ equipment, isChecked, onToggle }: RowProps
           type="checkbox"
           checked={isChecked}
           onChange={() => onToggle(equipment.serialNumber)}
-          className="rounded text-blue-600"
+          className="rounded text-[var(--status-info-text)]"
         />
         <span className="font-mono font-bold text-[var(--color-text-primary)]">{equipment.serialNumber}</span>
         <span className="text-[var(--color-text-secondary)]">— {equipment.product.code} — {equipment.product.name}</span>

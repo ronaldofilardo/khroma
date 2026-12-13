@@ -24,7 +24,7 @@ export function ConfirmBatchReceiptList({
         <button
           type="button"
           onClick={onToggleAll}
-          className="text-[11px] font-semibold text-indigo-400 hover:underline"
+          className="text-[11px] font-semibold text-[var(--status-info-text)] hover:underline"
         >
           {allSelected ? 'Desmarcar todos' : 'Marcar todos'}
         </button>

@@ -46,7 +46,7 @@ export function DistributorOrderDispatchRow({
               checked={Boolean(isBatchChecked)}
               disabled={availableStock.length === 0 || isPending}
               onChange={onToggleBatch}
-              className="mt-1 rounded text-indigo-600"
+              className="mt-1 rounded text-[var(--status-info-text)]"
             />
           )}
           <div className="space-y-1">
@@ -58,17 +58,17 @@ export function DistributorOrderDispatchRow({
             </p>
           </div>
         </div>
-        <span className="rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-bold text-amber-300">
+        <span className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-pending-text)]">
           Saldo pendente: {remaining} un
         </span>
       </div>
       {state.message && (
-        <div className={`rounded p-2.5 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`rounded p-2.5 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}
       {availableStock.length === 0 ? (
-        <div className="rounded border border-amber-300/40 bg-amber-500/10 p-3 text-xs text-amber-200">
+        <div className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs text-[var(--status-pending-text)]">
           Sem unidades em EM_ESTOQUE no estoque central para {request.product.name}.
         </div>
       ) : (

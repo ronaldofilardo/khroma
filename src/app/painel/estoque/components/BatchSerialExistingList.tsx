@@ -23,7 +23,7 @@ export function BatchSerialExistingList({ inventories, totalExpected }: Existing
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between text-xs font-semibold">
         <span className="text-[var(--text-secondary)]">Seriais já conferidos no lote:</span>
-        <span className="text-emerald-400 font-mono text-[11px]">
+        <span className="text-[var(--status-active-text)] font-mono text-[11px]">
           {inventories.length} de {totalExpected} conferidos
         </span>
       </div>
@@ -31,7 +31,7 @@ export function BatchSerialExistingList({ inventories, totalExpected }: Existing
         {inventories.map((inventory) => (
           <span
             key={inventory.id}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--status-active-surface)] text-[var(--status-active-text)] border border-[var(--status-active-border)]"
           >
             <span>✓</span>
             <span>{inventory.serialNumber}</span>

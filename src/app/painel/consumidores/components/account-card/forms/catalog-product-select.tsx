@@ -65,16 +65,16 @@ export function CatalogProductSelect({
         )}
       </select>
       {!hasInstalledEquipments && (
-        <div className="mt-2 rounded-md border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs text-indigo-300">
+        <div className="mt-2 rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2.5 text-xs text-[var(--status-info-text)]">
           ℹ️ <strong>Equipamento Necessário:</strong> Este consumidor ainda não possui equipamentos instalados. Para vincular serviços e licenças Khroma, instale primeiro um equipamento físico homologado ou cadastre um equipamento Não-Khroma.
         </div>
       )}
       {availableHardwareProducts.length === 0 && (
-        <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-300">
+        <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-2.5 text-xs text-[var(--status-pending-text)]">
           <span>Você não possui totens físicos em estoque consignado.</span>
           <a
             href="/painel/equipamentos"
-            className="font-bold underline hover:text-amber-200 transition-colors self-start sm:self-auto"
+            className="font-bold underline hover:text-[var(--status-pending-text)] transition-colors self-start sm:self-auto"
           >
             Pedir Remessa ao Gestor / Suporte →
           </a>

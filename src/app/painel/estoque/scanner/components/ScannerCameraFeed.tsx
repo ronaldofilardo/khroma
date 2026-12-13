@@ -32,13 +32,13 @@ export function ScannerCameraFeed({
 
       {cameraActive && (
         <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
-          <div className="w-56 h-56 border-2 border-dashed border-indigo-400/90 rounded-2xl relative animate-pulse shadow-[0_0_20px_rgba(99,102,241,0.3)]">
-            <div className="absolute -top-1 -left-1 w-5 h-5 border-t-4 border-l-4 border-indigo-400 rounded-tl-lg" />
-            <div className="absolute -top-1 -right-1 w-5 h-5 border-t-4 border-r-4 border-indigo-400 rounded-tr-lg" />
-            <div className="absolute -bottom-1 -left-1 w-5 h-5 border-b-4 border-l-4 border-indigo-400 rounded-bl-lg" />
-            <div className="absolute -bottom-1 -right-1 w-5 h-5 border-b-4 border-r-4 border-indigo-400 rounded-br-lg" />
+          <div className="w-56 h-56 border-2 border-dashed border-[var(--status-info-border)] rounded-2xl relative animate-pulse shadow-[0_0_20px_rgba(99,102,241,0.3)]">
+            <div className="absolute -top-1 -left-1 w-5 h-5 border-t-4 border-l-4 border-[var(--status-info-border)] rounded-tl-lg" />
+            <div className="absolute -top-1 -right-1 w-5 h-5 border-t-4 border-r-4 border-[var(--status-info-border)] rounded-tr-lg" />
+            <div className="absolute -bottom-1 -left-1 w-5 h-5 border-b-4 border-l-4 border-[var(--status-info-border)] rounded-bl-lg" />
+            <div className="absolute -bottom-1 -right-1 w-5 h-5 border-b-4 border-r-4 border-[var(--status-info-border)] rounded-br-lg" />
           </div>
-          <span className="mt-3 px-2.5 py-1 rounded bg-black/60 text-[11px] font-semibold text-white tracking-wide backdrop-blur-sm">
+          <span className="mt-3 px-2.5 py-1 rounded bg-black/60 text-[11px] font-semibold text-[var(--text-inverse)] tracking-wide backdrop-blur-sm">
             Aponte a câmera para o QR Code / Código
           </span>
         </div>
@@ -50,8 +50,8 @@ export function ScannerCameraFeed({
           onClick={onToggleTorch}
           className={`absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md transition-all shadow-md ${
             torchActive
-              ? 'bg-amber-400 text-black ring-2 ring-amber-300'
-              : 'bg-black/60 text-white hover:bg-black/80'
+              ? 'bg-[var(--status-pending-surface)] text-black ring-2 ring-[var(--status-pending-text)]'
+              : 'bg-black/60 text-[var(--text-inverse)] hover:bg-black/80'
           }`}
         >
           {torchActive ? '🔦 Lanterna Ligada' : '💡 Ligar Lanterna'}
@@ -61,8 +61,8 @@ export function ScannerCameraFeed({
       {cameraError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-4 bg-black/90 text-center">
           <span className="text-2xl mb-1">📷</span>
-          <p className="text-xs font-bold text-red-400 mb-1">Acesso à câmera bloqueado</p>
-          <p className="text-[11px] text-zinc-300 max-w-xs">{cameraError}</p>
+          <p className="text-xs font-bold text-[var(--status-danger-text)] mb-1">Acesso à câmera bloqueado</p>
+          <p className="text-[11px] text-[var(--color-text-muted)] max-w-xs">{cameraError}</p>
         </div>
       )}
     </div>

@@ -56,7 +56,7 @@ export function InventoryFilterBar({
               onClick={() => onViewModeChange(tab.key)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 viewMode === tab.key
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
                   : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >

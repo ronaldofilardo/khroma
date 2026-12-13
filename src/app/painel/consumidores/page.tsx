@@ -44,7 +44,7 @@ export default async function ConsumidoresPage() {
         </div>
         <Link
           href="/painel/equipamentos"
-          className="self-start sm:self-auto rounded bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors whitespace-nowrap shadow-sm"
+          className="self-start sm:self-auto rounded bg-[var(--accent-brand)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors whitespace-nowrap shadow-sm"
         >
           📦 Solicitar Equipamentos
         </Link>

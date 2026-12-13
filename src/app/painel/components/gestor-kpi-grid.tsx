@@ -26,7 +26,7 @@ export function GestorKpiGrid({
         <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
           Modalidade de Cobrança
         </div>
-        <div className="mt-2 text-3xl font-extrabold text-emerald-700">{asaasCount} Asaas</div>
+        <div className="mt-2 text-3xl font-extrabold text-[var(--color-text-primary)]">{asaasCount} Asaas</div>
         <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
           {ownPaymentCount} com cobrança própria
         </div>

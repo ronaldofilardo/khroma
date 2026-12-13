@@ -42,7 +42,7 @@ export function DistributorOrderSerialListForm({
                   checked={checked}
                   disabled={limitReached || claimedElsewhere || isPending}
                   onChange={() => onToggleSerial(stockUnit.serialNumber)}
-                  className="rounded text-blue-600"
+                  className="rounded text-[var(--status-info-text)]"
                 />
                 <span className={`font-mono font-bold ${claimedElsewhere ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-text-primary)]'}`}>
                   {stockUnit.serialNumber}

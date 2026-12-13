@@ -32,19 +32,19 @@ function RouteRow({
       <td className="p-3 font-medium text-[var(--color-text-primary)]">
         {route.regionName}
       </td>
-      <td className="p-3 text-xs text-gray-600">{route.responsibleType}</td>
+      <td className="p-3 text-xs text-[var(--color-text-secondary)]">{route.responsibleType}</td>
       <td className="p-3 text-sm">
         {partner?.name ?? (
-          <span className="text-gray-400">ID: {route.responsibleOrgId}</span>
+          <span className="text-[var(--color-text-muted)]">ID: {route.responsibleOrgId}</span>
         )}
       </td>
       <td className="p-3">
         {route.active ? (
-          <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">
+          <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-active-text)]">
             Ativo
           </span>
         ) : (
-          <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-800">
+          <span className="rounded bg-[var(--surface-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--color-text-primary)]">
             Inativo
           </span>
         )}
@@ -69,7 +69,7 @@ export function DddRouteTable({ routes, partners }: DddRouteTableProps) {
         <tbody className="divide-y divide-[var(--color-border-subtle)]">
           {routes.length === 0 ? (
             <tr>
-              <td colSpan={5} className="p-6 text-center text-gray-500">
+              <td colSpan={5} className="p-6 text-center text-[var(--color-text-secondary)]">
                 Nenhuma rota regional cadastrada.
               </td>
             </tr>

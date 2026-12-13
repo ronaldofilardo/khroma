@@ -5,15 +5,15 @@ import type { PortfolioConsumerDto } from '@/modules/hierarchy/server/gestor-por
 
 function formatChargeBadge(chargeStatus: string | null) {
   if (!chargeStatus) {
-    return <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">Sem cobrança</span>;
+    return <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--color-text-secondary)]">Sem cobrança</span>;
   }
   if (chargeStatus === 'PAGA') {
-    return <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">Em dia</span>;
+    return <span className="rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-active-text)]">Em dia</span>;
   }
   if (chargeStatus === 'VENCIDA') {
-    return <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-800">Inadimplente</span>;
+    return <span className="rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-danger-text)]">Inadimplente</span>;
   }
-  return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{chargeStatus}</span>;
+  return <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-pending-text)]">{chargeStatus}</span>;
 }
 
 export function IntegratorConsumersAccordion({
@@ -36,7 +36,7 @@ export function IntegratorConsumersAccordion({
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="inline-flex items-center gap-1.5 rounded bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+        className="inline-flex items-center gap-1.5 rounded bg-[var(--status-info-surface)] px-2 py-1 text-xs font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
       >
         <span>Clientes Atendidos ({consumers.length})</span>
         <span className="text-[10px]">{isExpanded ? '▲' : '▼'}</span>
@@ -61,7 +61,7 @@ export function IntegratorConsumersAccordion({
                     <div className="text-[10px] text-[var(--color-text-muted)]">{consumer.documentMasked}</div>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                    <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-text-primary)]">
                       {consumer.activeContractsCount} ativo(s)
                     </span>
                   </td>
@@ -71,7 +71,7 @@ export function IntegratorConsumersAccordion({
                         <span className="text-[10px] text-[var(--color-text-muted)]">—</span>
                       ) : (
                         consumer.equipmentSerials.map((serial) => (
-                          <span key={serial} className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[9px] text-slate-700">
+                          <span key={serial} className="rounded bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-[9px] text-[var(--color-text-primary)]">
                             {serial}
                           </span>
                         ))

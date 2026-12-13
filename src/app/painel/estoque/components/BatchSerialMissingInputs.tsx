@@ -13,7 +13,7 @@ export function BatchSerialMissingInputs({
 }: MissingInputsProps) {
   if (serialValues.length === 0) {
     return (
-      <div className="rounded border border-emerald-500/30 bg-emerald-500/10 p-3 text-center text-xs font-semibold text-emerald-400">
+      <div className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3 text-center text-xs font-semibold text-[var(--status-active-text)]">
         ✓ Todas as unidades previstas deste lote já foram conferidas!
       </div>
     );
@@ -40,10 +40,10 @@ export function BatchSerialMissingInputs({
                 value={serial}
                 placeholder={`S/N da unidade #${unitNumber}`}
                 onChange={(event) => onChangeSerial(slotIndex, event.target.value)}
-                className={`w-full rounded border px-2.5 py-1.5 text-xs font-mono font-medium transition-colors focus:outline-none [color-scheme:dark] ${
+                className={`w-full rounded border px-2.5 py-1.5 text-xs font-mono font-medium transition-colors focus:outline-none ${
                   isFilled
-                    ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300 font-bold focus:border-emerald-500'
-                    : 'border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:border-indigo-500'
+                    ? 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)] font-bold focus:border-[var(--status-active-border)]'
+                    : 'border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--status-info-border)]'
                 }`}
               />
             </div>

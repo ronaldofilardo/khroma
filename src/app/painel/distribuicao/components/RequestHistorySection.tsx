@@ -57,7 +57,7 @@ export function RequestHistorySection({
                   <td className="py-2.5 font-semibold text-[var(--color-text-primary)]">
                     {requestRecord.requesterOrg?.name ?? 'Integrador'}
                     {requestRecord.isKit && requestRecord.consumerAccount && (
-                      <span className="block text-[11px] font-normal text-indigo-400">
+                      <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
                         👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
                       </span>
                     )}

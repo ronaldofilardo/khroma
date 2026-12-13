@@ -65,7 +65,7 @@ function ReplaceEquipmentModalContent({
           <div className="text-xs text-[var(--text-secondary)]">
             {asset.productLabel}{asset.serialNumber ? ` — S/N: ${asset.serialNumber}` : ''}
           </div>
-          <p className="mt-1 text-[11px] text-emerald-300">
+          <p className="mt-1 text-[11px] text-[var(--status-active-text)]">
             Os serviços compatíveis já vinculados a este equipamento serão migrados automaticamente para o substituto.
           </p>
         </div>

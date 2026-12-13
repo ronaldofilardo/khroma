@@ -28,12 +28,12 @@ export function ConsumerPortfolioTable({ consumers, integrators }: TableProps) {
           placeholder="Buscar por nome ou documento..."
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
-          className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-1 focus:ring-blue-500 flex-1"
+          className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--status-info-text)] flex-1"
         />
         <select
           value={selectedIntegratorId}
           onChange={(event) => setSelectedIntegratorId(event.target.value)}
-          className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--status-info-text)]"
         >
           <option value="">Todos os integradores ({integrators.length})</option>
           {integrators.map((integ) => (
@@ -69,7 +69,7 @@ export function ConsumerPortfolioTable({ consumers, integrators }: TableProps) {
                   </td>
                   <td className="px-4 py-3 text-[var(--color-text-secondary)]">{consumer.integratorName}</td>
                   <td className="px-4 py-3 text-center">
-                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                    <span className="rounded-full bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
                       {consumer.activeContractsCount} ativo(s)
                     </span>
                   </td>
@@ -79,7 +79,7 @@ export function ConsumerPortfolioTable({ consumers, integrators }: TableProps) {
                         <span className="text-[10px] text-[var(--color-text-muted)]">Sem equipamento</span>
                       ) : (
                         consumer.equipmentSerials.map((serial) => (
-                          <span key={serial} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+                          <span key={serial} className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-text-primary)]">
                             {serial}
                           </span>
                         ))

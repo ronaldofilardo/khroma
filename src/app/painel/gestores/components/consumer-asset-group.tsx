@@ -44,7 +44,7 @@ export function ConsumerAssetGroup({
           <span className="font-bold text-sm text-[var(--color-text-primary)]">
             🏢 {group.consumerAccountName}
           </span>
-          <span className="rounded border border-[var(--color-border-default)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-text-secondary)]">
+          <span className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-text-secondary)]">
             {group.consumerAccountKind}
           </span>
         </div>

@@ -49,13 +49,13 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
       size="lg"
       title="📦 Solicitar Nova Remessa / Kit"
     >
-      <div className="mb-4 rounded-md border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs">
-        <span className="font-semibold text-indigo-400 block mb-0.5">Destinatário do Pedido:</span>
+      <div className="mb-4 rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3 text-xs">
+        <span className="font-semibold text-[var(--status-info-text)] block mb-0.5">Destinatário do Pedido:</span>
         <div className="font-bold text-[var(--text-primary)]">{routingInfo.targetName}</div>
       </div>
 
       {state.message && (
-        <div className={`mb-4 rounded p-2.5 text-xs font-semibold ${state.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`mb-4 rounded p-2.5 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}
@@ -104,7 +104,7 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
 
         <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
           <button type="button" onClick={onClose} disabled={isPending} className="px-3 py-1.5 rounded border border-[var(--border-default)] font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]">Cancelar</button>
-          <button type="submit" disabled={isPending} className="px-4 py-1.5 rounded bg-indigo-600 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">{isPending ? 'Enviando...' : 'Confirmar Pedido'}</button>
+          <button type="submit" disabled={isPending} className="px-4 py-1.5 rounded bg-[var(--accent-brand)] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">{isPending ? 'Enviando...' : 'Confirmar Pedido'}</button>
         </div>
       </form>
     </Modal>

@@ -32,7 +32,7 @@ export function InTransitSection({ equipmentList }: { readonly equipmentList: re
       </div>
 
       {state.message && (
-        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border border-red-500/30 bg-red-500/10 text-red-400'}`}>
+        <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'border border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}

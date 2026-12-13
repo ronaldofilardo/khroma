@@ -17,7 +17,7 @@ export function InventoryTableRow({
             <span className="font-bold text-[var(--color-text-primary)] text-xs">
               {asset.productName}
             </span>
-            <span className="rounded border border-[var(--color-border-default)] bg-[var(--surface-inset)] px-1.5 py-0.2 font-mono text-[10px] text-[var(--color-text-secondary)]">
+            <span className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-1.5 py-0.2 font-mono text-[10px] text-[var(--color-text-secondary)]">
               {asset.productCode}
             </span>
           </div>
@@ -25,7 +25,7 @@ export function InventoryTableRow({
           {asset.serialNumber ? (
             <div className="text-[11px] text-[var(--color-text-secondary)]">
               S/N:{' '}
-              <span className="font-mono font-semibold text-amber-400">
+              <span className="font-mono font-semibold text-[var(--status-pending-text)]">
                 {asset.serialNumber}
               </span>
             </div>
@@ -61,8 +61,8 @@ export function InventoryTableRow({
                 key={serviceEntry.id}
                 className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium border ${
                   serviceEntry.status === 'LIGADO'
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                    : 'border-zinc-700 bg-zinc-800 text-zinc-400'
+                    ? 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
+                    : 'border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
                 <span>{serviceEntry.productName}</span>

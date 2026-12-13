@@ -4,37 +4,37 @@ export function getStatusBadge(status: string) {
   switch (status) {
     case 'ASSIGNED':
       return (
-        <span className="inline-flex items-center rounded bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-xs font-semibold text-blue-400">
+        <span className="inline-flex items-center rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2 py-0.5 text-xs font-semibold text-[var(--status-info-text)]">
           Atribuído
         </span>
       );
     case 'UNROUTED':
       return (
-        <span className="inline-flex items-center rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-xs font-semibold text-amber-400">
+        <span className="inline-flex items-center rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
           Sem Rota
         </span>
       );
     case 'CONVERTED':
       return (
-        <span className="inline-flex items-center rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-xs font-semibold text-emerald-400">
+        <span className="inline-flex items-center rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-2 py-0.5 text-xs font-semibold text-[var(--status-active-text)]">
           ✓ Convertido
         </span>
       );
     case 'DISCARDED':
       return (
-        <span className="inline-flex items-center rounded bg-zinc-500/15 border border-zinc-500/30 px-2 py-0.5 text-xs font-semibold text-zinc-400">
+        <span className="inline-flex items-center rounded bg-[var(--surface-subtle)] border border-[var(--border-strong)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
           ✕ Descartado
         </span>
       );
     case 'DUPLICATE':
       return (
-        <span className="inline-flex items-center rounded bg-purple-500/15 border border-purple-500/30 px-2 py-0.5 text-xs font-semibold text-purple-400">
+        <span className="inline-flex items-center rounded bg-[var(--surface-subtle)] border border-[var(--border-default)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
           Duplicado
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center rounded bg-zinc-500/15 border border-zinc-500/30 px-2 py-0.5 text-xs font-semibold text-zinc-400">
+        <span className="inline-flex items-center rounded bg-[var(--surface-subtle)] border border-[var(--border-strong)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
           {status}
         </span>
       );

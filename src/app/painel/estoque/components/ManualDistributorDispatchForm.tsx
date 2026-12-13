@@ -37,7 +37,7 @@ export function ManualDistributorDispatchForm({
             type="button"
             onClick={() => setDispatchMode('ORDER')}
             className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
-              dispatchMode === 'ORDER' ? 'bg-indigo-600 text-white' : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
+              dispatchMode === 'ORDER' ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]' : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
             }`}
           >
             Por Nº de Pedido (Gestor / Integrador)
@@ -46,7 +46,7 @@ export function ManualDistributorDispatchForm({
             type="button"
             onClick={() => setDispatchMode('MANUAL')}
             className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
-              dispatchMode === 'MANUAL' ? 'bg-indigo-600 text-white' : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
+              dispatchMode === 'MANUAL' ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]' : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
             }`}
           >
             Avulso sem Pedido (Somente Gestor)

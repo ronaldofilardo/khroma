@@ -13,7 +13,7 @@ export function InlineProductHardwareFields({
           name="isHardware"
           value="true"
           defaultChecked={values?.['isHardware'] === 'true'}
-          className="rounded border-[var(--border-default)] text-indigo-500 focus:ring-indigo-500"
+          className="rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
         />
         <span className="text-[var(--text-primary)] font-medium">Hardware Físico</span>
       </label>
@@ -23,7 +23,7 @@ export function InlineProductHardwareFields({
           name="hasComodato"
           value="true"
           defaultChecked={values?.['hasComodato'] === 'true'}
-          className="rounded border-[var(--border-default)] text-indigo-500 focus:ring-indigo-500"
+          className="rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
         />
         <span className="text-[var(--text-primary)] font-medium">Em Comodato</span>
       </label>

@@ -42,7 +42,7 @@ export function ProductConfirmFooter({
           type="submit"
           disabled={pending || !isSecondStepReady}
           aria-busy={pending}
-          className={isDelete ? 'bg-rose-600 hover:bg-rose-700 text-white' : undefined}
+          className={isDelete ? 'bg-[var(--status-danger-text)] hover:bg-[var(--status-danger-text)] text-[var(--text-inverse)]' : undefined}
         >
           {pending ? 'Processando…' : submitLabel}
         </Button>
