@@ -16,6 +16,11 @@ import { assertAcceptancesUpToDate } from '@/server/acceptance-guard';
 
 export type TenantTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
+export type TenantTransactionOptions = {
+  readonly maxWait?: number;
+  readonly timeout?: number;
+};
+
 const TRANSACTION_OPTIONS = { maxWait: 5_000, timeout: 10_000 } as const;
 
 /** Aplica o contexto de sessão dentro da transação corrente. Idempotente por transação. */
@@ -23,10 +28,13 @@ async function applyContext(
   tx: TenantTransaction,
   context: { organizationId: string; actorId: string; scope: string },
 ): Promise<void> {
-  await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${context.organizationId}, true)`;
-  await tx.$executeRaw`SELECT set_config('app.current_actor_id', ${context.actorId}, true)`;
-  await tx.$executeRaw`SELECT set_config('app.current_scope', ${context.scope}, true)`;
-  await tx.$executeRaw`SELECT set_config('app.current_manager_id', '', true)`;
+  await tx.$executeRaw`
+    SELECT
+      set_config('app.current_organization_id', ${context.organizationId}, true),
+      set_config('app.current_actor_id', ${context.actorId}, true),
+      set_config('app.current_scope', ${context.scope}, true),
+      set_config('app.current_manager_id', '', true)
+  `;
   if (context.scope === 'INTEGRADOR' && context.organizationId !== '') {
     await tx.$executeRaw`
       SELECT set_config(
@@ -49,8 +57,14 @@ export async function executeTenantTransaction<T>(
   session: Session,
   permission: Permission,
   callback: (tx: TenantTransaction, session: Session) => Promise<T>,
+  options?: TenantTransactionOptions,
 ): Promise<T> {
   assertAuthorized(session, permission);
+
+  const txOptions = {
+    maxWait: options?.maxWait ?? TRANSACTION_OPTIONS.maxWait,
+    timeout: options?.timeout ?? TRANSACTION_OPTIONS.timeout,
+  };
 
   return prisma.$transaction(async (tx) => {
     await applyContext(tx, {
@@ -60,7 +74,7 @@ export async function executeTenantTransaction<T>(
     });
     await assertAcceptancesUpToDate(tx, session, permission);
     return callback(tx, session);
-  }, TRANSACTION_OPTIONS);
+  }, txOptions);
 }
 
 /**

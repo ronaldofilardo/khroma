@@ -5,6 +5,7 @@ import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
 import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inventory-sync';
 import type { KitEquipmentInput, CreatedKitEquipment } from '../kit-types';
+import type { KitBatchContext } from './kit-batch-preload';
 
 /**
  * Cria o item de equipamento de catálogo dentro de um kit de consumidor.
@@ -18,16 +19,19 @@ export async function createCatalogEquipment(
   equipmentKitId: string,
   input: Extract<KitEquipmentInput, { kind: 'catalog' }>,
   now: Date,
+  batchContext?: KitBatchContext | null,
 ): Promise<CreatedKitEquipment> {
-  const product = await tx.product.findFirst({
-    where: { id: input.productId, active: true, deletedAt: null },
-    select: {
-      id: true,
-      code: true,
-      name: true,
-      isHardware: true,
-    },
-  });
+  const product = batchContext
+    ? (batchContext.productsById.get(input.productId) ?? null)
+    : await tx.product.findFirst({
+        where: { id: input.productId, active: true, deletedAt: null },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          isHardware: true,
+        },
+      });
   if (!product?.isHardware || product.code === CRM_APP_SERVICE_CODE) {
     throw new NotFoundError('Equipamento homologado não encontrado.');
   }

@@ -13,6 +13,7 @@ import {
 } from './kit-equipment-request-service';
 import { createKitSharedServices } from './equipment-kit-shared-services';
 import { createKitEquipmentServices } from './equipment-kit-member-services';
+import { preloadKitBatchContext } from './kit-batch-preload';
 
 export async function createEquipmentKit(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -40,8 +41,12 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
     const memberServices = [];
     const catalogHardwareProductIds: string[] = [];
     const requestAssets: KitRequestAsset[] = [];
-    for (const equipment of expandKitMembers(input.items)) {
-      const created = await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now);
+    const expanded = expandKitMembers(input.items);
+    const batchContext = await preloadKitBatchContext(tx, expanded, input.serviceIds);
+    for (const equipment of expanded) {
+      const created = batchContext
+        ? await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now, batchContext)
+        : await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now);
       members.push(created);
       if (equipment.serviceIds.length > 0) {
         const linked = await createKitEquipmentServices(tx, session, {
@@ -50,6 +55,7 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
           equipment: created,
           serviceIds: equipment.serviceIds,
           now,
+          ...(batchContext ? { batchContext } : {}),
         });
         memberServices.push(...linked);
       }
@@ -71,6 +77,7 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
       hardwareProductIds,
       serviceIds: input.serviceIds,
       now,
+      ...(batchContext ? { batchContext } : {}),
     });
     const services = [...sharedServices, ...memberServices];
 
@@ -83,5 +90,5 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
     });
 
     return { kit, members, services, requestedCount };
-  });
+  }, { timeout: 30_000 });
 }

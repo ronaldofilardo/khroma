@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from '@/server/errors';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { isCrmManagedServiceCode } from '../domain/consumer-crm';
 import type { CreatedKitEquipment } from '../kit-types';
+import { resolveKitServiceProduct, type KitBatchContext, type PreloadedKitProduct } from './kit-batch-preload';
 
 type MemberServicesInput = {
   readonly consumerAccountId: string;
@@ -11,36 +12,33 @@ type MemberServicesInput = {
   readonly equipment: CreatedKitEquipment;
   readonly serviceIds: readonly string[];
   readonly now: Date;
+  readonly batchContext?: KitBatchContext | null;
 };
 
-/**
- * Cria os serviços individuais acoplados a um equipamento específico do kit
- * (`parentItemId = equipment.id`, `equipmentKitId = kitId`), preservando
- * descrição limpa (`service.name`) para agrupamento correto no boleto.
- */
-export async function createKitEquipmentServices(
+type ValidatedMemberService = Pick<PreloadedKitProduct, 'id' | 'code' | 'name'>;
+
+async function resolveAllowedServiceIds(
   tx: TenantTransaction,
-  session: Session,
+  hardwareId: string | null,
+  batchContext?: KitBatchContext | null,
+): Promise<ReadonlySet<string> | null> {
+  if (hardwareId === null) return null;
+  const cached = batchContext?.allowedServicesByHardwareId;
+  if (cached?.has(hardwareId)) return cached.get(hardwareId) ?? null;
+  if (!tx.productServiceLink) return null;
+  const links = await tx.productServiceLink.findMany({ where: { hardwareId }, select: { serviceId: true } });
+  return new Set(links.map((link) => link.serviceId));
+}
+
+async function validateMemberServices(
+  tx: TenantTransaction,
   input: MemberServicesInput,
-) {
-  if (input.serviceIds.length === 0) return [];
-
-  let allowedServiceIds: Set<string> | null = null;
-  if (input.equipment.productId !== null && tx.productServiceLink) {
-    const links = await tx.productServiceLink.findMany({
-      where: { hardwareId: input.equipment.productId },
-      select: { serviceId: true },
-    });
-    allowedServiceIds = new Set(links.map((link) => link.serviceId));
-  }
-
-  const services = [];
+  allowedServiceIds: ReadonlySet<string> | null,
+): Promise<ValidatedMemberService[]> {
+  const validated: ValidatedMemberService[] = [];
   for (const serviceId of input.serviceIds) {
-    const service = await tx.product.findFirst({
-      where: { id: serviceId, active: true, deletedAt: null, isHardware: false },
-      select: { id: true, code: true, name: true, licensePrices: true },
-    });
-    if (service === null || isCrmManagedServiceCode(service.code)) {
+    const service = await resolveKitServiceProduct(tx, serviceId, input.batchContext);
+    if (service === null || service.isHardware || isCrmManagedServiceCode(service.code)) {
       throw new NotFoundError('Serviço homologado não encontrado.');
     }
     if (findCurrentLicensePrice(service.licensePrices, input.now) === null) {
@@ -54,28 +52,59 @@ export async function createKitEquipmentServices(
         { serviceIds: ['Serviço incompatível com o equipamento selecionado.'] },
       );
     }
+    validated.push({ id: service.id, code: service.code, name: service.name });
+  }
+  return validated;
+}
 
-    const created = await tx.contractItem.create({
-      data: {
-        organizationId: session.organizationId,
-        consumerAccountId: input.consumerAccountId,
-        productId: service.id,
-        equipmentKitId: input.kitId,
-        parentItemId: input.equipment.id,
-        description: service.name.slice(0, 200),
-        status: 'DESLIGADO',
-        activationStatus: 'DESATIVADO',
-        enabledAt: null,
-        disabledAt: input.now,
-      },
+async function persistMemberServices(
+  tx: TenantTransaction,
+  session: Session,
+  input: MemberServicesInput,
+  validated: readonly ValidatedMemberService[],
+) {
+  const entries = validated.map((service) => ({
+    service,
+    row: {
+      organizationId: session.organizationId, consumerAccountId: input.consumerAccountId,
+      productId: service.id, equipmentKitId: input.kitId, parentItemId: input.equipment.id,
+      description: service.name.slice(0, 200), status: 'DESLIGADO' as const,
+      activationStatus: 'DESATIVADO' as const, enabledAt: null, disabledAt: input.now,
+    },
+  }));
+  if (entries.length > 1 && typeof tx.contractItem.createManyAndReturn === 'function') {
+    const createdRows = await tx.contractItem.createManyAndReturn({
+      data: entries.map((entry) => entry.row), select: { id: true, productId: true },
     });
+    const idByProductId = new Map(createdRows.map((row) => [row.productId, row.id]));
+    return validated.map((service) => ({
+      id: idByProductId.get(service.id) ?? '', productId: service.id,
+      productCode: service.code, parentItemId: input.equipment.id, status: 'DESLIGADO' as const,
+    }));
+  }
+  const services = [];
+  for (const entry of entries) {
+    const created = await tx.contractItem.create({ data: entry.row });
     services.push({
-      id: created.id,
-      productId: service.id,
-      productCode: service.code,
-      parentItemId: input.equipment.id,
-      status: 'DESLIGADO' as const,
+      id: created.id, productId: entry.service.id, productCode: entry.service.code,
+      parentItemId: input.equipment.id, status: 'DESLIGADO' as const,
     });
   }
   return services;
+}
+
+/**
+ * Cria os serviços individuais acoplados a um equipamento específico do kit
+ * (`parentItemId = equipment.id`, `equipmentKitId = kitId`), preservando
+ * descrição limpa (`service.name`) para agrupamento correto no boleto.
+ */
+export async function createKitEquipmentServices(
+  tx: TenantTransaction,
+  session: Session,
+  input: MemberServicesInput,
+) {
+  if (input.serviceIds.length === 0) return [];
+  const allowedServiceIds = await resolveAllowedServiceIds(tx, input.equipment.productId, input.batchContext);
+  const validated = await validateMemberServices(tx, input, allowedServiceIds);
+  return persistMemberServices(tx, session, input, validated);
 }

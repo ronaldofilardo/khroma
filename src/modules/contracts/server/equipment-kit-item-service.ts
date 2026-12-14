@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import type { KitMemberInput, CreatedKitEquipment } from '../kit-types';
+import type { KitBatchContext } from './kit-batch-preload';
 import { createCatalogEquipment } from './kit-catalog-equipment-service';
 import { createCatalogRequestEquipment } from './kit-equipment-request-service';
 import { createThirdPartyEquipment } from './kit-third-party-equipment-service';
@@ -16,12 +17,17 @@ export async function createKitEquipmentEntry(
   equipmentKitId: string,
   input: KitMemberInput,
   now: Date,
+  batchContext?: KitBatchContext | null,
 ): Promise<CreatedKitEquipment> {
   if (input.kind === 'catalog') {
-    return createCatalogEquipment(tx, session, consumerAccountId, equipmentKitId, input, now);
+    return createCatalogEquipment(
+      tx, session, consumerAccountId, equipmentKitId, input, now, batchContext,
+    );
   }
   if (input.kind === 'catalogRequest') {
-    return createCatalogRequestEquipment(tx, session, consumerAccountId, equipmentKitId, input, now);
+    return createCatalogRequestEquipment(
+      tx, session, consumerAccountId, equipmentKitId, input, now, batchContext,
+    );
   }
   return createThirdPartyEquipment(tx, session, consumerAccountId, equipmentKitId, input, now);
 }

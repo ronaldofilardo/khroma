@@ -4,6 +4,7 @@ import { NotFoundError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { resolveEquipmentRequestDestination } from '@/modules/equipment/domain/request-rules';
 import type { KitMemberInput, CreatedKitEquipment } from '../kit-types';
+import type { KitBatchContext } from './kit-batch-preload';
 
 /**
  * Cria o item de equipamento Khroma sem S/N (aguardando remessa) dentro do kit.
@@ -16,11 +17,14 @@ export async function createCatalogRequestEquipment(
   equipmentKitId: string,
   input: Extract<KitMemberInput, { kind: 'catalogRequest' }>,
   now: Date,
+  batchContext?: KitBatchContext | null,
 ): Promise<CreatedKitEquipment> {
-  const product = await tx.product.findFirst({
-    where: { id: input.productId, active: true, deletedAt: null },
-    select: { id: true, code: true, isHardware: true },
-  });
+  const product = batchContext
+    ? (batchContext.productsById.get(input.productId) ?? null)
+    : await tx.product.findFirst({
+        where: { id: input.productId, active: true, deletedAt: null },
+        select: { id: true, code: true, isHardware: true },
+      });
   if (!product?.isHardware || product.code === CRM_APP_SERVICE_CODE) {
     throw new NotFoundError('Equipamento homologado não encontrado.');
   }
@@ -88,20 +92,23 @@ export async function createEquipmentRequestsForKitAssets(
   if (!org) throw new NotFoundError('Organização solicitante não encontrada.');
 
   const routing = resolveEquipmentRequestDestination(org);
-  for (const asset of assets) {
-    await tx.equipmentRequest.create({
-      data: {
-        requesterOrgId: session.organizationId,
-        destination: routing.destination,
-        targetOrgId: routing.targetOrgId,
-        productId: asset.productId,
-        quantity: 1,
-        consumerAccountId,
-        contractItemId: asset.assetId,
-        notes: `Solicitação do kit "${kitName}"`,
-        createdBy: session.userId,
-      },
-    });
+  const rows = assets.map((asset) => ({
+    requesterOrgId: session.organizationId,
+    destination: routing.destination,
+    targetOrgId: routing.targetOrgId,
+    productId: asset.productId,
+    quantity: 1,
+    consumerAccountId,
+    contractItemId: asset.assetId,
+    notes: `Solicitação do kit "${kitName}"`,
+    createdBy: session.userId,
+  }));
+  if (typeof tx.equipmentRequest.createMany === 'function') {
+    await tx.equipmentRequest.createMany({ data: rows });
+    return assets.length;
+  }
+  for (const row of rows) {
+    await tx.equipmentRequest.create({ data: row });
   }
 
   return assets.length;

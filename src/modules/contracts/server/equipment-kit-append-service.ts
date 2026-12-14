@@ -106,5 +106,5 @@ export async function appendToEquipmentKit(session: Session, rawInput: unknown) 
     });
 
     return { kit, members, services, requestedCount };
-  });
+  }, { timeout: 30_000 });
 }

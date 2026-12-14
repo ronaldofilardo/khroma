@@ -38,6 +38,10 @@ function translatePrismaConstraint(error: PrismaErrorLike): string | null {
     return 'O registro solicitado não foi localizado no banco de dados.';
   }
 
+  if (error.code === 'P2028') {
+    return 'A operação excedeu o tempo limite no servidor. Tente novamente em instantes.';
+  }
+
   return null;
 }
 

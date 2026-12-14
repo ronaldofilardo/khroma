@@ -49,6 +49,13 @@ describe('error-translator (R-35)', () => {
     );
   });
 
+  it('traduz erro P2028 de timeout de transação do Prisma', () => {
+    const error = { code: 'P2028', message: 'Transaction API error: Transaction not found.' };
+    expect(translateErrorMessage(error)).toBe(
+      'A operação excedeu o tempo limite no servidor. Tente novamente em instantes.',
+    );
+  });
+
   it('traduz erro de rede/conexão com mensagem amigável', () => {
     const error = new Error('fetch failed ECONNREFUSED');
     expect(translateErrorMessage(error)).toBe(
