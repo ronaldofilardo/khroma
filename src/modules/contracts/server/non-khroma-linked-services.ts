@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
+import { assertServicesHaveCurrentPrice } from './contract-service-price-guard';
 
 type LinkedServiceSummary = {
   readonly id: string;
@@ -30,7 +31,12 @@ export async function createNonKhromaLinkedServices(
       isHardware: false,
       code: { not: CRM_APP_SERVICE_CODE },
     },
-    select: { id: true, code: true, name: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      licensePrices: { orderBy: { validFrom: 'desc' }, select: { amount: true, validFrom: true, validTo: true } },
+    },
   });
 
   if (services.length !== uniqueIds.length) {
@@ -39,6 +45,7 @@ export async function createNonKhromaLinkedServices(
       { serviceIds: ['Selecione apenas serviços ativos do catálogo Khroma.'] },
     );
   }
+  assertServicesHaveCurrentPrice(services, input.now);
 
   const serviceById = new Map(services.map((srv) => [srv.id, srv]));
   const serialLabel = input.serialNumber || 'N/A';

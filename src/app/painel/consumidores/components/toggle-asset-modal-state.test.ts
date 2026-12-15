@@ -27,7 +27,7 @@ describe('toggle-asset-modal-state', () => {
   });
 
   it('exibe o rotulo correto para cada estado do modal sem inverter o fluxo', () => {
-    expect(resolveConfirmButtonLabel('LIGADO', false, false)).toBe('Confirmar Ativação');
+    expect(resolveConfirmButtonLabel('LIGADO', false, false)).toBe('Solicitar Boleto da 1ª Licença');
     expect(resolveConfirmButtonLabel('DESLIGADO', false, false)).toBe(
       'Confirmar Cancelamento Imediato',
     );

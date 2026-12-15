@@ -34,6 +34,29 @@ describe('generateBatchConsumerCharges (Lote de cobranças)', () => {
     expect(result.generatedCount).toBe(1);
     expect(result.skippedCount).toBe(0);
     expect(result.totalAmount).toBe(102);
+    expect(harness.tx.charge.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        items: {
+          create: expect.arrayContaining([
+            expect.objectContaining({
+              type: 'SERVICO',
+              contractItemLinks: {
+                create: [{ organizationId: 'org-1', contractItemId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' }],
+              },
+            }),
+          ]),
+        },
+      }),
+    });
+    expect(harness.tx.consumerAccount.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: expect.objectContaining({
+          items: expect.objectContaining({
+            where: expect.objectContaining({ activationStatus: { not: 'AGUARDANDO_PAGAMENTO' } }),
+          }),
+        }),
+      }),
+    );
     expect(result.generated).toEqual([
       { id: CHARGE_ID, accountName: 'Conta Alpha', totalAmount: 102 },
     ]);

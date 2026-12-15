@@ -7,6 +7,8 @@ import type { AccountDto, ProductOptionDto } from '@/app/painel/consumidores/dto
 import type { ModalMarginControl } from '../hooks/useModalMarginControl';
 import { useSyncComposerPreview, type ComposerPreviewData } from './composer-preview';
 import { KitConfiguration } from './kit-configuration';
+import { KitSharedServicesPicker } from './KitSharedServicesPicker';
+import { KitFieldErrors } from './kit-form-errors';
 import { buildKitPreview } from './kit-price-summary';
 import { KitTargetSelector } from './KitTargetSelector';
 import { extractExistingKits, getInitialKitMembers, resolveKitFormState } from './kit-existing-summary';
@@ -32,22 +34,24 @@ export const EquipmentKitForm: FC<EquipmentKitFormProps> = ({
   const [targetKitId, setTargetKitId] = useState<string>(preferredKitId ?? existingKits[0]?.id ?? 'NEW');
   const [name, setName] = useState('Kit de equipamentos');
   const [members, setMembers] = useState<KitEquipmentDraft[]>(() => getInitialKitMembers(existingKits, preferredKitId));
+  const [sharedServiceIds, setSharedServiceIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (preferredKitId) setTargetKitId(preferredKitId);
   }, [preferredKitId]);
 
-  const kitMeta = resolveKitFormState(existingKits, targetKitId, products, members.length, 0, false);
+  const kitMeta = resolveKitFormState(existingKits, targetKitId, products, members.length, sharedServiceIds.length, false);
   const { state, formAction, pending } = useKitFormAction(kitMeta.isAppendMode, onSuccess);
   const submitLabel = pending ? 'Salvando…' : kitMeta.submitLabel;
   const hasEligibleUse = accountHasEligibleUse(account);
-  const pricing = calculateKitPriceBreakdown(hasEligibleUse, members, [], products, kitMeta.crmLicensePrice);
+  const pricing = calculateKitPriceBreakdown(hasEligibleUse, members, sharedServiceIds, products, kitMeta.crmLicensePrice);
 
   useSyncComposerPreview(buildKitPreview(pricing, hasEligibleUse, pending), onPreviewChange);
 
   const handleTargetChange = (nextId: string) => {
     setTargetKitId(nextId);
     setMembers(nextId === 'NEW' ? [createEmptyKitEquipment()] : []);
+    setSharedServiceIds([]);
   };
 
   const handleExpandMember = (index: number) => {
@@ -65,14 +69,13 @@ export const EquipmentKitForm: FC<EquipmentKitFormProps> = ({
       <input type="hidden" name="consumerAccountId" value={account.id} />
       {kitMeta.targetKit && <input type="hidden" name="kitId" value={kitMeta.targetKit.id} />}
       <input type="hidden" name="items" value={JSON.stringify(members)} />
-      <input type="hidden" name="serviceIds" value="[]" />
+      <input type="hidden" name="serviceIds" value={JSON.stringify(sharedServiceIds)} />
       {marginControl && <input type="hidden" name="marginPercent" value={String(marginControl.marginPercent)} />}
       {marginControl && <input type="hidden" name="includeProductsInMargin" value={String(marginControl.includeProducts)} />}
 
       <KitTargetSelector existingKits={existingKits} targetKitId={targetKitId} disabled={pending} onChange={handleTargetChange} />
       <p className="text-[11px] text-[var(--text-secondary)]">
-        Cada equipamento recebe suas próprias licenças de serviço (ex.: Câmera 1 com X+Y e Câmera 2 só com X).
-        A Licença básica CRM é compartilhada 1× por conta. Para adicionar serviços em equipamentos já existentes, use a aba <strong>+ Adicionar Serviços</strong>.
+        Cada equipamento recebe suas próprias licenças de serviço ou use serviços compartilhados no kit. A Licença básica CRM é compartilhada 1× por conta.
       </p>
 
       <KitConfiguration
@@ -85,6 +88,17 @@ export const EquipmentKitForm: FC<EquipmentKitFormProps> = ({
         onMemberExpand={handleExpandMember}
       />
 
+      <KitSharedServicesPicker
+        products={products}
+        members={members}
+        existingHardwareIds={kitMeta.targetKit?.hardwareProductIds ?? []}
+        existingServiceIds={kitMeta.targetKit?.serviceProductIds ?? []}
+        selectedIds={sharedServiceIds}
+        disabled={pending}
+        onChange={setSharedServiceIds}
+      />
+
+      <KitFieldErrors fieldErrors={state.fieldErrors} />
       <FormFeedback ok={state.ok} message={state.message} />
       <div className="flex justify-end gap-3 border-t border-[var(--border-default)] pt-3">
         <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>Cancelar</Button>

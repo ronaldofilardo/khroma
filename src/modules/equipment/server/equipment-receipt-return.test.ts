@@ -82,7 +82,10 @@ describe('Receipt and Return Guardrails', () => {
         }),
         updateMany: updateManyInventory,
       },
-      contractItem: { updateMany: updateManyContract },
+      contractItem: {
+        findMany: vi.fn().mockResolvedValue([{ id: 'ci-tot-1', organizationId: 'org-integ' }]),
+        updateMany: updateManyContract,
+      },
       equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 2 }) },
     };
 

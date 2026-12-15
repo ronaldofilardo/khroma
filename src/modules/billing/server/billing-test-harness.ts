@@ -10,6 +10,7 @@ type ModelMock = {
 };
 
 type FakeTx = {
+  $queryRaw: ReturnType<typeof vi.fn>;
   charge: ModelMock; chargeItem: ModelMock; closingReport: ModelMock; consumerAccount: ModelMock;
   contractItem: ModelMock; equipmentInventory: ModelMock; delinquencyPolicy: ModelMock;
   accessBlock: ModelMock; distributionRun: ModelMock; distributionLine: ModelMock;
@@ -34,27 +35,14 @@ const mocks = vi.hoisted(() => {
     groupBy: vi.fn(),
   });
   const createTx = () => ({
-    charge: createModel(),
-    chargeItem: createModel(),
-    closingReport: createModel(),
-    consumerAccount: createModel(),
-    contractItem: createModel(),
-    equipmentInventory: createModel(),
-    delinquencyPolicy: createModel(),
-    accessBlock: createModel(),
-    distributionRun: createModel(),
-    distributionLine: createModel(),
-    organization: createModel(),
-    operationalFeeEntry: createModel(),
-    asaasEvent: createModel(),
-    auditLog: createModel(),
-    supportDeadlineConfig: createModel(),
-    closingReportDispute: createModel(),
-    closingReportLine: createModel(),
-    closingComplementCharge: createModel(),
-    user: createModel(),
-    acceptance: createModel(),
-    legalDocumentVersion: createModel(),
+    $queryRaw: vi.fn(),
+    charge: createModel(), chargeItem: createModel(), closingReport: createModel(), consumerAccount: createModel(),
+    contractItem: createModel(), equipmentInventory: createModel(), delinquencyPolicy: createModel(),
+    accessBlock: createModel(), distributionRun: createModel(), distributionLine: createModel(),
+    organization: createModel(), operationalFeeEntry: createModel(), asaasEvent: createModel(),
+    auditLog: createModel(), supportDeadlineConfig: createModel(), closingReportDispute: createModel(),
+    closingReportLine: createModel(), closingComplementCharge: createModel(), user: createModel(),
+    acceptance: createModel(), legalDocumentVersion: createModel(),
   });
   return {
     createTx,

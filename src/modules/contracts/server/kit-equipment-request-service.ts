@@ -1,6 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
-import { NotFoundError } from '@/server/errors';
+import { NotFoundError, ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { resolveEquipmentRequestDestination } from '@/modules/equipment/domain/request-rules';
 import type { KitMemberInput, CreatedKitEquipment } from '../kit-types';
@@ -38,6 +38,7 @@ export async function createCatalogRequestEquipment(
       description: input.description,
       serialNumber: null,
       status: 'DESLIGADO',
+      activationStatus: 'DESATIVADO',
       enabledAt: null,
       disabledAt: now,
     },
@@ -57,6 +58,11 @@ export function expandKitMembers(members: readonly KitMemberInput[]): KitMemberI
     for (let idx = 1; idx <= member.quantity; idx += 1) {
       expanded.push({ ...member, quantity: 1, description: `${member.description.slice(0, 194)} #${idx}`.slice(0, 200) });
     }
+  }
+  if (expanded.length > 20) {
+    throw new ValidationError('O kit pode conter no máximo 20 equipamentos no total.', {
+      items: ['Limite máximo de 20 equipamentos por kit.'],
+    });
   }
   return expanded;
 }

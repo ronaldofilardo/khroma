@@ -3,7 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
+import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
@@ -33,6 +33,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       select: { id: true, name: true },
     });
     if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
+    await lockConsumerAccount(tx, account.id);
 
     const product = await loadContractProductForCreation(tx, input.productId);
 
@@ -69,6 +70,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
         description: input.description,
         serialNumber: trimmedSn,
         status: 'DESLIGADO',
+        activationStatus: 'DESATIVADO',
         enabledAt: null,
         disabledAt: now,
       },

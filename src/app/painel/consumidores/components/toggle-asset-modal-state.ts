@@ -23,5 +23,5 @@ export function resolveConfirmButtonLabel(
 ): string {
   if (pending) return 'Processando…';
   if (succeeded) return 'Concluído';
-  return targetStatus === 'LIGADO' ? 'Confirmar Ativação' : 'Confirmar Cancelamento Imediato';
+  return targetStatus === 'LIGADO' ? 'Solicitar Boleto da 1ª Licença' : 'Confirmar Cancelamento Imediato';
 }

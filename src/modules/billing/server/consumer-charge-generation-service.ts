@@ -25,6 +25,7 @@ export async function generateConsumerCharge(session: Session, rawInput: unknown
       session.organizationId,
       input.consumerAccountId,
       now,
+      { excludePendingActivation: true },
     );
 
     const allCharges = await tx.charge.findMany({
@@ -32,8 +33,10 @@ export async function generateConsumerCharge(session: Session, rawInput: unknown
       orderBy: { createdAt: 'asc' },
       select: { id: true, period: true, paidAt: true, status: true },
     });
-    // Canceladas não consomem sequência, período nem servem de base para o pró-rata.
-    const active = allCharges.filter((charge) => charge.status !== 'CANCELADA');
+    // Canceladas e estornadas não consomem sequência, período nem servem de base para o pró-rata.
+    const active = allCharges.filter(
+      (charge) => charge.status !== 'CANCELADA' && charge.status !== 'ESTORNADA',
+    );
     if (active.some((charge) => charge.period === input.period)) {
       throw new ConflictError(`Já existe cobrança para o período ${input.period} nesta conta.`);
     }

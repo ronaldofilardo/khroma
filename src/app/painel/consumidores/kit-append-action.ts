@@ -5,10 +5,7 @@ import { authenticateRequest } from '@/server/authenticate';
 import { ValidationError } from '@/server/errors';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { appendToEquipmentKit } from '@/modules/contracts/server/equipment-kit-append-service';
-import {
-  parseOptionalMarginInput,
-  upsertActiveMarginForProducts,
-} from '@/modules/billing/server/integrator-margin-upsert-service';
+import { parseOptionalMarginInput } from '@/modules/billing/server/integrator-margin-upsert-service';
 
 function parseJsonArray(formData: FormData, fieldName: string): unknown {
   const value = formData.get(fieldName);
@@ -32,25 +29,16 @@ export async function appendToEquipmentKitAction(
     const kitId = String(formData.get('kitId') ?? '');
     const marginInput = parseOptionalMarginInput(formData);
 
-    const result = await appendToEquipmentKit(session, {
-      consumerAccountId,
-      kitId,
-      items: parseJsonArray(formData, 'items'),
-      serviceIds: parseJsonArray(formData, 'serviceIds'),
-    });
-
-    if (session.role === 'INTEGRADOR') {
-      const productIds = [
-        ...result.members.map((member) => member.productId),
-        ...result.services.map((service) => service.productId),
-      ].filter((id): id is string => typeof id === 'string');
-      await upsertActiveMarginForProducts(session, {
+    const result = await appendToEquipmentKit(
+      session,
+      {
         consumerAccountId,
-        productIds,
-        includeProducts: marginInput.includeProducts,
-        marginPercent: marginInput.marginPercent,
-      });
-    }
+        kitId,
+        items: parseJsonArray(formData, 'items'),
+        serviceIds: parseJsonArray(formData, 'serviceIds'),
+      },
+      session.role === 'INTEGRADOR' ? marginInput : undefined,
+    );
 
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/equipamentos');

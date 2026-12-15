@@ -10,7 +10,7 @@ import {
   planConsumerCharge,
   type ChargeChannelKind,
 } from '@/modules/billing/domain/billing-rules';
-import { buildChargeLines } from './charge-lines-builder';
+import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-builder';
 
 type BatchChargeOutcome =
   | {
@@ -31,7 +31,12 @@ export async function generateChargeForAccount(
   now: Date,
 ): Promise<BatchChargeOutcome> {
   const existingCharge = await tx.charge.findFirst({
-    where: { consumerAccountId: account.id, period, status: { not: 'CANCELADA' }, deletedAt: null },
+    where: {
+      consumerAccountId: account.id,
+      period,
+      status: { notIn: ['CANCELADA', 'ESTORNADA'] },
+      deletedAt: null,
+    },
   });
   if (existingCharge !== null) {
     return { ok: false, reason: 'Já possui cobrança ativa neste período' };
@@ -39,7 +44,9 @@ export async function generateChargeForAccount(
 
   let faturable: FaturableAccount;
   try {
-    faturable = await loadFaturableAccount(tx, session.organizationId, account.id, now);
+    faturable = await loadFaturableAccount(tx, session.organizationId, account.id, now, {
+      excludePendingActivation: true,
+    });
   } catch (error: unknown) {
     return { ok: false, reason: error instanceof Error ? error.message : 'Sem itens faturáveis' };
   }
@@ -49,7 +56,9 @@ export async function generateChargeForAccount(
     orderBy: { createdAt: 'asc' },
     select: { id: true, period: true, paidAt: true, status: true },
   });
-  const active = allCharges.filter((charge) => charge.status !== 'CANCELADA');
+  const active = allCharges.filter(
+    (charge) => charge.status !== 'CANCELADA' && charge.status !== 'ESTORNADA',
+  );
 
   const plan = planConsumerCharge({
     sequence: active.length + 1,
@@ -81,7 +90,7 @@ export async function generateChargeForAccount(
       channel,
       status: 'EMITIDA',
       asaasChargeId: channel === 'ASAAS' ? `asaas_sim_${randomUUID()}` : null,
-      items: { create: lines },
+      items: { create: toPrismaChargeItemCreates(lines) },
     },
   });
 

@@ -21,7 +21,6 @@ export async function releaseAccountBlockWhenFullyPaid(
       id: { not: input.excludeChargeId },
       deletedAt: null,
       status: { in: ['EMITIDA', 'VENCIDA'] },
-      split: { in: ['EQUIPAMENTO', 'SERVICO'] },
     },
   });
   if ((typeof remaining === 'number' ? remaining : 0) > 0) return 0;

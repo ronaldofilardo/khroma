@@ -5,7 +5,6 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
-import { activateServicesForCharge } from '@/modules/billing/server/service-activation-service';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { isActivationCharge } from '@/modules/billing/domain/activation-charge-rules';
 import { chargeIdInputSchema } from '@/modules/billing/types';
@@ -70,13 +69,6 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
       excludeChargeId: charge.id,
       reason: 'Quitação manual da cobrança de canal próprio.',
     });
-    const activation = await activateServicesForCharge(
-      tx,
-      charge,
-      'INTEGRADOR_OWN',
-      null,
-      session.userId,
-    );
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'MARK_CHARGE_PAID',
@@ -87,7 +79,7 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
         status: updated.status,
         paidAt: now,
         releasedBlocks: released,
-        activatedItems: activation.activatedCount,
+        activatedItems: 0,
       },
     });
 

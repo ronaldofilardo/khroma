@@ -86,7 +86,9 @@ export async function markOwnChargePaidAction(
     await markOwnChargePaid(session, { chargeId: String(formData.get('chargeId') ?? '') });
 
     revalidatePath('/painel', 'layout');
-    return successFormState('Pagamento registrado. Acesso liberado quando aplicável.');
+    return successFormState(
+      'Pagamento registrado. Desbloqueio aplicado quando não houver outras cobranças em aberto.',
+    );
   } catch (error) {
     return failureFormState(error, formData);
   }

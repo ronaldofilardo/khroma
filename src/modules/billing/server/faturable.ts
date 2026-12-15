@@ -6,7 +6,7 @@ import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarch
 import { sumAmounts, type ChargeChannelKind } from '@/modules/billing/domain/billing-rules';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
 import { applyMarginPriceOverride } from '@/modules/billing/server/margin-price-override';
-import { FATURABLE_ITEMS_WHERE, hasNonNullProductId } from './faturable-query';
+import { buildFaturableItemsWhere, hasNonNullProductId } from './faturable-query';
 
 /**
  * Conta faturável: itens LIGADOS com preço vigente (D-33).
@@ -17,6 +17,7 @@ type FaturableItem = {
   readonly id: string;
   readonly productId: string;
   readonly description: string;
+  readonly activationStatus?: string;
   readonly product: {
     readonly code: string;
     readonly active: boolean;
@@ -46,12 +47,13 @@ export async function loadFaturableAccount(
   organizationId: string,
   consumerAccountId: string,
   now: Date,
+  options?: { readonly excludePendingActivation?: boolean },
 ): Promise<FaturableAccount> {
   const account = await tx.consumerAccount.findFirst({
     where: { id: consumerAccountId, organizationId, deletedAt: null },
     include: {
       items: {
-        where: FATURABLE_ITEMS_WHERE,
+        where: buildFaturableItemsWhere(options?.excludePendingActivation),
         include: {
           product: {
             select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true },

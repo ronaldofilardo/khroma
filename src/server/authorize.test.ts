@@ -28,7 +28,7 @@ describe('Authorize RBAC Matrix', () => {
 
   it('permite SUPORTE acessar operacoes globais', () => {
     const session = buildMockSession('SUPORTE');
-    expect(() => assertAuthorized(session, 'organization:archive')).not.toThrow();
+    expect(() => assertAuthorized(session, 'billing:activation:confirm')).not.toThrow();
     expect(() => assertAuthorized(session, 'config:product:manage')).not.toThrow();
   });
 

@@ -5,8 +5,13 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { addAccountServicesInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
-import { CRM_APP_SERVICE_CODE, reconcileConsumerAccountCrmService } from './consumer-crm-service';
+import {
+  CRM_APP_SERVICE_CODE,
+  lockConsumerAccount,
+  reconcileConsumerAccountCrmService,
+} from './consumer-crm-service';
 import { resolveServiceTargetLink, resolveTargetParents } from './contract-item-add-services-helper';
+import { assertServicesHaveCurrentPrice } from './contract-service-price-guard';
 
 /**
  * Adiciona um ou mais serviços Khroma a um ou mais equipamentos da conta (ou avulso),
@@ -30,6 +35,7 @@ export async function addAccountServices(session: Session, rawInput: unknown) {
       select: { id: true },
     });
     if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
+    await lockConsumerAccount(tx, account.id);
 
     const services = await tx.product.findMany({
       where: {
@@ -39,7 +45,10 @@ export async function addAccountServices(session: Session, rawInput: unknown) {
         isHardware: false,
         code: { not: CRM_APP_SERVICE_CODE },
       },
-      select: { id: true, code: true, name: true, isHardware: true },
+      select: {
+        id: true, code: true, name: true, isHardware: true,
+        licensePrices: { orderBy: { validFrom: 'desc' }, select: { amount: true, validFrom: true, validTo: true } },
+      },
     });
     if (services.length !== uniqueIds.length) {
       throw new ValidationError('Um ou mais serviços selecionados são inválidos ou inativos.', {
@@ -47,8 +56,9 @@ export async function addAccountServices(session: Session, rawInput: unknown) {
       });
     }
 
-    const serviceById = new Map(services.map((srv) => [srv.id, srv]));
     const now = new Date();
+    assertServicesHaveCurrentPrice(services, now);
+    const serviceById = new Map(services.map((srv) => [srv.id, srv]));
     let createdCount = 0;
     let skippedCount = 0;
 

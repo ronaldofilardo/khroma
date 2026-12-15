@@ -40,7 +40,12 @@ export async function enableCrmBaseLicense(
   if (existing !== undefined) {
     await tx.contractItem.update({
       where: { id: existing.id },
-      data: { status: 'LIGADO', enabledAt: now, disabledAt: null },
+      data: {
+        status: 'LIGADO',
+        activationStatus: 'AGUARDANDO_PAGAMENTO',
+        enabledAt: now,
+        disabledAt: null,
+      },
     });
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'ENABLE_CRM_BASE_LICENSE',
@@ -60,6 +65,7 @@ export async function enableCrmBaseLicense(
       parentItemId: null,
       description: CRM_APP_SERVICE_DESCRIPTION,
       status: 'LIGADO',
+      activationStatus: 'AGUARDANDO_PAGAMENTO',
       enabledAt: now,
       disabledAt: null,
     },

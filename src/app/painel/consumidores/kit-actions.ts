@@ -32,25 +32,16 @@ export async function createEquipmentKitAction(
     const session = await authenticateRequest();
     const consumerAccountId = String(formData.get('consumerAccountId') ?? '');
     const marginInput = parseOptionalMarginInput(formData);
-    const result = await createEquipmentKit(session, {
-      consumerAccountId,
-      name: String(formData.get('name') ?? ''),
-      items: parseJsonField(formData, 'items'),
-      serviceIds: parseJsonField(formData, 'serviceIds'),
-    });
-
-    if (session.role === 'INTEGRADOR') {
-      const productIds = [
-        ...result.members.map((member) => member.productId),
-        ...result.services.map((service) => service.productId),
-      ].filter((id): id is string => typeof id === 'string');
-      await upsertActiveMarginForProducts(session, {
+    const result = await createEquipmentKit(
+      session,
+      {
         consumerAccountId,
-        productIds,
-        includeProducts: marginInput.includeProducts,
-        marginPercent: marginInput.marginPercent,
-      });
-    }
+        name: String(formData.get('name') ?? ''),
+        items: parseJsonField(formData, 'items'),
+        serviceIds: parseJsonField(formData, 'serviceIds'),
+      },
+      session.role === 'INTEGRADOR' ? marginInput : undefined,
+    );
 
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/equipamentos');

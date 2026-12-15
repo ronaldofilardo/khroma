@@ -2,6 +2,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
+import { lockConsumerAccount } from '@/modules/contracts/server/consumer-crm-service';
 
 export { unlockCommercialTermsIfAccountEmpty } from './integrator-account-terms-unlock';
 
@@ -39,6 +40,7 @@ export async function lockOrReadCommercialTerms(
     };
   }
 
+  await lockConsumerAccount(tx, input.consumerAccountId);
   const existing = await tx.integratorAccountMarginDefault.findUnique({
     where: { consumerAccountId: input.consumerAccountId },
     select: { marginPercent: true, includeProductsInMargin: true },

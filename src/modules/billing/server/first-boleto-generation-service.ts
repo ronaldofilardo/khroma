@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, NotFoundError } from '@/server/errors';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
+import { assertIntegratorScope } from './integrator-scope';
 import { loadFaturableAccount } from './faturable';
 import { emitConsumerCharge } from './consumer-charge-emission-service';
 import { partitionBySplit } from './first-boleto-partition';
@@ -12,16 +14,28 @@ import {
   reconcileConsumerAccountCrmService,
 } from '@/modules/contracts/server/consumer-crm-service';
 
+const firstBoletoInputSchema = z.object({
+  consumerAccountId: z.string().uuid('Conta de cliente inválida.'),
+  split: z.boolean().optional(),
+});
+
 /**
  * Etapa 1 do fluxo manual da 1ª licença, agora explícita: gera o 1º boleto
  * da conta — único (kit + serviços) ou separado (equipamentos × serviços) —
  * em uma única transação. Bloqueia se a conta já possui cobrança em curso.
  */
-export async function generateFirstBoleto(
-  session: Session,
-  input: { readonly consumerAccountId: string; readonly split?: boolean },
-) {
+export async function generateFirstBoleto(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
+  assertIntegratorScope(session);
+
+  const parsed = firstBoletoInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError(
+      'Dados inválidos para gerar o 1º boleto.',
+      parsed.error.flatten().fieldErrors,
+    );
+  }
+  const input = parsed.data;
 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
     const accountRow = await tx.consumerAccount.findFirst({

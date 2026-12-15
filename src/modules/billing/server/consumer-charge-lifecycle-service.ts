@@ -20,7 +20,13 @@ export async function cancelCharge(session: Session, rawInput: unknown) {
   return executeTenantTransaction(session, 'billing:manage', async (tx) => {
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, organizationId: session.organizationId, deletedAt: null },
-      select: { id: true, status: true, period: true },
+      select: {
+        id: true,
+        status: true,
+        period: true,
+        boletoSentAt: true,
+        integratorReportedPaidAt: true,
+      },
     });
     if (charge === null) throw new NotFoundError('Cobrança não encontrada.');
     if (!canCancelCharge(charge.status)) {
@@ -28,6 +34,11 @@ export async function cancelCharge(session: Session, rawInput: unknown) {
         charge.status === 'PAGA'
           ? 'Cobrança já quitada: cancelamento indisponível.'
           : 'Cobrança já cancelada.',
+      );
+    }
+    if (charge.boletoSentAt != null || charge.integratorReportedPaidAt != null) {
+      throw new ConflictError(
+        'Boleto já enviado ou pagamento informado: cancelamento indisponível pelo integrador.',
       );
     }
 

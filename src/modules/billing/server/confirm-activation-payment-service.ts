@@ -9,6 +9,7 @@ import { canConfirmPayment } from '@/modules/billing/domain/activation-workflow-
 import { confirmActivationInputSchema } from '@/modules/billing/types';
 import { getConfirmBlockReason } from '@/modules/billing/server/activation-confirmation-block';
 import { recordActivationFeeIfAsaas } from '@/modules/billing/server/activation-fee-ledger';
+import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import type { Session } from '@/server/session';
 
 /** Etapa 4 do fluxo manual: quita a 1ª licença e libera a ativação. */
@@ -27,6 +28,7 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
   }
 
   return executeTenantTransaction(session, 'billing:activation:confirm', async (tx) => {
+    await lockChargeForUpdate(tx, parsed.data.chargeId);
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, deletedAt: null },
       select: {

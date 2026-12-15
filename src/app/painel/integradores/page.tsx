@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
+import { hasRolePermission } from '@/server/role-permissions';
 import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
 import { listGestorPortfolioConsumers } from '@/modules/hierarchy/server/gestor-portfolio-read';
 import { listIntegratorChanges } from '@/modules/hierarchy/server/integrator-changes-read';
@@ -18,10 +19,10 @@ export default async function IntegradoresPage() {
     redirect('/entrar');
   }
 
-  const isGestor = session.role === 'GESTOR' || session.scope === 'GESTOR';
+  const canReadPortfolio = session.role === 'GESTOR' && hasRolePermission(session.role, 'conta:read');
   const [hierarchyData, portfolioData, changes] = await Promise.all([
     listHierarchy(session),
-    isGestor ? listGestorPortfolioConsumers(session) : Promise.resolve({ consumers: [] }),
+    canReadPortfolio ? listGestorPortfolioConsumers(session) : Promise.resolve({ consumers: [] }),
     listIntegratorChanges(session),
   ]);
 

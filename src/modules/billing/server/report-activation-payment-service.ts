@@ -3,10 +3,11 @@ import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { canReportPayment } from '@/modules/billing/domain/activation-workflow-rules';
-import { isOpenCharge } from '@/modules/billing/domain/activation-charge-rules';
+import { isActivationCharge, isOpenCharge } from '@/modules/billing/domain/activation-charge-rules';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { chargeIdInputSchema } from '@/modules/billing/types';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
+import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import type { Session } from '@/server/session';
 
 /**
@@ -26,6 +27,7 @@ export async function reportActivationPayment(session: Session, rawInput: unknow
   }
 
   return executeTenantTransaction(session, 'billing:manage', async (tx) => {
+    await lockChargeForUpdate(tx, parsed.data.chargeId);
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, organizationId: session.organizationId, deletedAt: null },
       select: {
@@ -74,10 +76,13 @@ function getReportBlockReason(
     readonly status: string;
     readonly boletoSentAt: Date | null;
     readonly integratorReportedPaidAt: Date | null;
+    readonly split?: string;
   },
   priorPaidChargesCount: number,
 ): string {
-  if (priorPaidChargesCount > 0) return 'Esta cobrança não é a 1ª licença da conta.';
+  if (!isActivationCharge({ priorPaidChargesCount, split: charge.split })) {
+    return 'Esta cobrança não é a 1ª licença da conta.';
+  }
   if (!isOpenCharge(charge.status)) return 'Cobrança não está em aberto.';
   if (charge.boletoSentAt === null) return 'Aguardando o envio do boleto pelo SUPORTE.';
   return 'Pagamento já informado: aguarde a confirmação do SUPORTE.';

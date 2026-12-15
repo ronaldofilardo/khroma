@@ -2,6 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import { NotFoundError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
+import { assertServicesHaveCurrentPrice } from './contract-service-price-guard';
 
 /** Cria os serviços ligados como filhos do ativo recém-criado (sempre DESLIGADOS). */
 export async function createLinkedServices(
@@ -18,16 +19,18 @@ export async function createLinkedServices(
 
   for (const serviceId of serviceIds) {
     const service = await tx.product.findFirst({
-      where: { id: serviceId, deletedAt: null, active: true },
+      where: { id: serviceId, deletedAt: null, active: true, isHardware: false },
       select: {
         id: true,
         code: true,
         name: true,
+        licensePrices: { orderBy: { validFrom: 'desc' }, select: { amount: true, validFrom: true, validTo: true } },
       },
     });
     if (!service || service.code === CRM_APP_SERVICE_CODE) {
       throw new NotFoundError('Serviço homologado não encontrado.');
     }
+    assertServicesHaveCurrentPrice([service], now);
 
     await tx.contractItem.create({
       data: {
@@ -37,6 +40,7 @@ export async function createLinkedServices(
         parentItemId: asset.id,
         description: `Serviço ${service.name} (vinculado a ${product.name} S/N: ${serialNumber ?? 'N/A'})`.slice(0, 200),
         status: 'DESLIGADO',
+        activationStatus: 'DESATIVADO',
         enabledAt: null,
         disabledAt: now,
       },

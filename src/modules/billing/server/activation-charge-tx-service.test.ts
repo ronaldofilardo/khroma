@@ -78,7 +78,7 @@ describe('activation-charge-tx-service', () => {
       items: [serviceRow('sv-1', 'prod-sv', false, 100), serviceRow('sv-2', 'prod-sv-2', false, 50)],
     });
     harness.tx.charge.findMany.mockResolvedValue([
-      { id: 'charge-draft', status: 'EMITIDA', boletoSentAt: null },
+      { id: 'charge-draft', status: 'EMITIDA', boletoSentAt: null, split: 'SERVICO' },
     ]);
     harness.tx.chargeItem.findMany.mockResolvedValue([{ contractItemId: 'sv-1' }]);
     harness.tx.chargeItem.deleteMany.mockResolvedValue({ count: 1 });

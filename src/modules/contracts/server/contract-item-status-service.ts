@@ -6,7 +6,8 @@ import type { Session } from '@/server/session';
 import type { ActivationStatus } from '@prisma/client';
 import { assertCanTransitionActivation } from '@/modules/billing/domain/activation-status-rules';
 import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-charge-tx-service';
-import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
+import { syncDraftActivationOnDisableInTx } from '@/modules/billing/server/activation-draft-sync';
+import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
 import { assertAssetStatusToggleable } from './contract-item-status-guards';
 import { setAssetStatusInputSchema } from '@/modules/contracts/contract-item-schemas';
@@ -48,6 +49,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     });
 
     assertAssetStatusToggleable(asset, input.status);
+    await lockConsumerAccount(tx, asset.consumerAccountId);
     await assertAssetCanBeEnabled(tx, asset, input.status);
 
     const now = new Date();
@@ -79,7 +81,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     const activationChargeId =
       input.status === 'LIGADO'
         ? await ensureActivationChargeInTx(tx, session, asset.consumerAccountId, now)
-        : null;
+        : await syncDraftActivationOnDisableInTx(tx, session, asset.consumerAccountId, now);
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: input.status === 'LIGADO' ? 'ENABLE_CONTRACT_ASSET' : 'DISABLE_CONTRACT_ASSET',

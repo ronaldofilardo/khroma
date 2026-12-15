@@ -465,7 +465,7 @@ model ContractItem {
   description       String              @map("description") @db.VarChar(200)
   serialNumber      String?             @map("serial_number") @db.VarChar(100)
   status            AssetLicenseStatus  @default(DESLIGADO) @map("status")
-  activationStatus  ActivationStatus    @default(AGUARDANDO_PAGAMENTO) @map("activation_status")
+  activationStatus  ActivationStatus    @default(DESATIVADO) @map("activation_status")
   paymentConfirmedAt DateTime?          @map("payment_confirmed_at") @db.Timestamptz(3)
   confirmedBy       ActivationConfirmedBy? @map("confirmed_by")
   confirmationReason String?            @map("confirmation_reason") @db.VarChar(500)

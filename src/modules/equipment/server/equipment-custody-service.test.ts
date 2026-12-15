@@ -78,7 +78,10 @@ describe('Equipment Custody Service', () => {
         }),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
-      contractItem: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      contractItem: {
+        findMany: vi.fn().mockResolvedValue([{ id: 'ci-1', organizationId: 'org-integ-1' }]),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
       equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
     };
     currentMockTx = mockTx;

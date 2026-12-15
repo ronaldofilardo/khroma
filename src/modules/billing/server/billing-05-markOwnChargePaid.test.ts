@@ -47,10 +47,11 @@ describe('markOwnChargePaid (Quitação manual de canal próprio)', () => {
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'RELEASE_ACCESS' }),
     });
+    expect(harness.tx.contractItem.update).not.toHaveBeenCalled();
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         action: 'MARK_CHARGE_PAID',
-        after: expect.objectContaining({ releasedBlocks: 1 }),
+        after: expect.objectContaining({ releasedBlocks: 1, activatedItems: 0 }),
       }),
     });
   });

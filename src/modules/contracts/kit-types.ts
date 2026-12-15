@@ -39,15 +39,23 @@ export const kitMemberInputSchema = z.discriminatedUnion('kind', [
   catalogRequestEquipmentInputSchema,
 ]);
 
-function hasUniqueCatalogSerials(entries: readonly z.infer<typeof kitMemberInputSchema>[]): boolean {
+function hasUniqueMemberSerials(entries: readonly z.infer<typeof kitMemberInputSchema>[]): boolean {
   const seen = new Set<string>();
   for (const entry of entries) {
-    if (entry.kind !== 'catalog') continue;
+    if (entry.kind !== 'catalog' && entry.kind !== 'thirdParty') continue;
     const serial = entry.serialNumber.trim();
     if (seen.has(serial)) return false;
     seen.add(serial);
   }
   return true;
+}
+
+function hasMaxExpandedUnits(entries: readonly z.infer<typeof kitMemberInputSchema>[]): boolean {
+  const total = entries.reduce(
+    (sum, entry) => sum + (entry.kind === 'catalogRequest' ? entry.quantity : 1),
+    0,
+  );
+  return total <= 20;
 }
 
 export const createEquipmentKitInputSchema = z.object({
@@ -57,8 +65,11 @@ export const createEquipmentKitInputSchema = z.object({
     .array(kitMemberInputSchema)
     .min(1)
     .max(20)
-    .refine(hasUniqueCatalogSerials, {
+    .refine(hasUniqueMemberSerials, {
       message: 'O mesmo número de série não pode ser selecionado mais de uma vez no kit.',
+    })
+    .refine(hasMaxExpandedUnits, {
+      message: 'O kit pode conter no máximo 20 equipamentos no total.',
     }),
   serviceIds: serviceIdsSchema,
 });
@@ -77,8 +88,11 @@ export const appendToEquipmentKitInputSchema = z
       .array(kitMemberInputSchema)
       .max(20)
       .default([])
-      .refine(hasUniqueCatalogSerials, {
+      .refine(hasUniqueMemberSerials, {
         message: 'O mesmo número de série não pode ser selecionado mais de uma vez no kit.',
+      })
+      .refine(hasMaxExpandedUnits, {
+        message: 'O kit pode conter no máximo 20 equipamentos no total.',
       }),
     serviceIds: serviceIdsSchema,
   })

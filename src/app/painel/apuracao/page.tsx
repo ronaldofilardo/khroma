@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
+import { hasRolePermission } from '@/server/role-permissions';
 import { listDistributionPanel } from '@/modules/distribution/server/distribution-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
@@ -23,7 +24,7 @@ export default async function ApuracaoPage() {
     redirect('/entrar');
   }
 
-  if (session.scope !== 'SUPORTE') {
+  if (!hasRolePermission(session.role, 'distribution:manage')) {
     redirect('/painel');
   }
 

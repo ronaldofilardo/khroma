@@ -55,6 +55,7 @@ export async function createCatalogEquipment(
       description: input.description,
       serialNumber: input.serialNumber,
       status: 'DESLIGADO',
+      activationStatus: 'DESATIVADO',
       enabledAt: null,
       disabledAt: now,
     },

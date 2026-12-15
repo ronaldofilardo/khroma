@@ -5,6 +5,7 @@ import { Button } from '@/design-system/primitives/button';
 import { Modal } from '@/design-system/primitives/modal';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { setAssetStatusAction } from '@/app/painel/consumidores/contract-item-link-actions';
+import { requestServiceFirstBoletoAction } from '@/app/painel/consumidores/activation-boleto-actions';
 import { initialFormState } from '@/lib/form-state';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
@@ -25,8 +26,11 @@ export function ToggleAssetConfirmDialog({
   readonly targetStatus: AssetStatus;
   readonly onClose: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(setAssetStatusAction, initialFormState);
   const enabling = isEnablingTarget(targetStatus);
+  const [state, formAction, pending] = useActionState(
+    enabling ? requestServiceFirstBoletoAction : setAssetStatusAction,
+    initialFormState,
+  );
   const submitDisabled = isConfirmSubmitDisabled(pending, state.ok);
 
   useEffect(() => {
@@ -40,11 +44,11 @@ export function ToggleAssetConfirmDialog({
       isOpen
       onClose={() => !pending && onClose()}
       title={
-        enabling ? 'Ativar Licença' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
+        enabling ? 'Solicitar Boleto da 1ª Licença' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
       }
       description={
         enabling
-          ? `Confirmação da ativação de "${asset.description}". O 1º boleto é gerado depois, no card da conta.`
+          ? `Solicita ao SUPORTE o boleto da 1ª licença cheia de "${asset.description}". A licença só será ativada pelo SUPORTE após confirmação do pagamento.`
           : `Atenção: o cancelamento do serviço tem efeito imediato.`
       }
       size="md"

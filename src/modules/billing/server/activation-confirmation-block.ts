@@ -1,3 +1,5 @@
+import { isActivationCharge } from '@/modules/billing/domain/activation-charge-rules';
+
 /**
  * Etapa 4 do fluxo manual da 1ª licença: motiva o bloqueio da confirmação
  * na ordem das etapas, para a mensagem devolvida ao SUPORTE.
@@ -8,10 +10,13 @@ type ConfirmableCharge = {
   readonly boletoSentAt: Date | null;
   readonly integratorReportedPaidAt: Date | null;
   readonly confirmedBy: string | null;
+  readonly split?: string;
 };
 
 export function getConfirmBlockReason(charge: ConfirmableCharge, priorPaidChargesCount: number): string {
-  if (priorPaidChargesCount > 0) return 'Esta cobrança não é a cobrança inicial de ativação.';
+  if (!isActivationCharge({ priorPaidChargesCount, split: charge.split })) {
+    return 'Esta cobrança não é a cobrança inicial de ativação.';
+  }
   if (charge.status === 'CANCELADA' || charge.status === 'ESTORNADA') {
     return 'Cobrança fora do fluxo de ativação.';
   }

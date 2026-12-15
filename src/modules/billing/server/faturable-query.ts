@@ -34,6 +34,13 @@ export const FATURABLE_ITEMS_WHERE: Prisma.ContractItemWhereInput = {
   ],
 };
 
+export function buildFaturableItemsWhere(
+  excludePendingActivation = false,
+): Prisma.ContractItemWhereInput {
+  if (!excludePendingActivation) return FATURABLE_ITEMS_WHERE;
+  return { ...FATURABLE_ITEMS_WHERE, activationStatus: { not: 'AGUARDANDO_PAGAMENTO' } };
+}
+
 export function hasNonNullProductId<T extends { readonly productId: string | null }>(
   asset: T,
 ): asset is T & { readonly productId: string } {

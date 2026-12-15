@@ -29,18 +29,18 @@ describe('access-block-service (sync activation)', () => {
       data: { activationStatus: 'BLOQUEADO' },
     });
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: { serialNumber: 'SN-999' },
+      where: { serialNumber: 'SN-999', assignedOrgId: 'org-1' },
       data: { activationStatus: 'BLOQUEADO' },
     });
   });
 
-  it('ao liberar bloqueios de conta, transiciona itens BLOQUEADO para ATIVO', async () => {
+  it('ao liberar bloqueios de conta, transiciona apenas itens confirmados (BLOQUEADO -> ATIVO)', async () => {
     harness.tx.accessBlock.findMany.mockResolvedValue([
       { id: 'block-1', reason: 'Inadimplência' },
     ]);
     harness.tx.accessBlock.update.mockResolvedValue({});
     harness.tx.contractItem.findMany.mockResolvedValue([
-      { id: 'item-1', serialNumber: 'SN-999' },
+      { id: 'item-1', serialNumber: null, parentItem: { serialNumber: 'SN-999' } },
     ]);
     harness.tx.contractItem.update.mockResolvedValue({});
     harness.tx.equipmentInventory.updateMany.mockResolvedValue({});
@@ -53,12 +53,20 @@ describe('access-block-service (sync activation)', () => {
     });
 
     expect(count).toBe(1);
+    expect(harness.tx.contractItem.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          activationStatus: 'BLOQUEADO',
+          paymentConfirmedAt: { not: null },
+        }),
+      }),
+    );
     expect(harness.tx.contractItem.update).toHaveBeenCalledWith({
       where: { id: 'item-1', organizationId: 'org-1' },
       data: { activationStatus: 'ATIVO' },
     });
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({
-      where: { serialNumber: 'SN-999' },
+      where: { serialNumber: 'SN-999', assignedOrgId: 'org-1' },
       data: { activationStatus: 'ATIVO' },
     });
   });

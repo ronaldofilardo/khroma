@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
+import { hasRolePermission } from '@/server/role-permissions';
 import { listManagerStatement } from '@/modules/distribution/server/distribution-panel-read-service';
 import { getGestorPortfolioFinancialSummary } from '@/modules/billing/server/gestor-financial-360-read';
 import { Heading } from '@/design-system/typography/heading';
@@ -31,7 +32,7 @@ export default async function ExtratoPage() {
     redirect('/entrar');
   }
 
-  if (session.scope !== 'GESTOR') {
+  if (session.role !== 'GESTOR' || !hasRolePermission(session.role, 'distribution:read')) {
     redirect('/painel');
   }
 

@@ -2,9 +2,6 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
-import { activateServicesForCharge } from '@/modules/billing/server/service-activation-service';
-import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
-import { isActivationCharge } from '@/modules/billing/domain/activation-charge-rules';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
 
 type PaidConsumerCharge = {
@@ -50,12 +47,6 @@ export async function applyConsumerChargePayment(
     reason: 'Quitação da cobrança via webhook Asaas.',
   });
 
-  const priorPaidChargesCount = await countPriorPaidCharges(tx, charge.consumerAccountId, charge.id);
-  // P2: a 1ª licença só ativa com a confirmação do SUPORTE (Etapa 4).
-  const activation = isActivationCharge({ priorPaidChargesCount, split: charge.split })
-    ? { activatedCount: 0, activatedIds: [] as string[] }
-    : await activateServicesForCharge(tx, charge, 'GATEWAY');
-
   await recordAudit(tx, null, charge.organizationId, {
     action: 'MARK_CHARGE_PAID',
     entityType: 'Charge',
@@ -66,7 +57,7 @@ export async function applyConsumerChargePayment(
       paidAt: now,
       feeRegistered: hasFee,
       releasedBlocks: released,
-      activatedItems: activation.activatedCount,
+      activatedItems: 0,
     },
   });
 }

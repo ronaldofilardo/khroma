@@ -3,21 +3,30 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
+import { upsertActiveMarginForProductsInTx } from '@/modules/billing/server/integrator-margin-upsert-tx';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createEquipmentKitInputSchema } from '../kit-types';
-import { createKitEquipmentEntry } from './equipment-kit-item-service';
-import {
-  createEquipmentRequestsForKitAssets,
-  expandKitMembers,
-  type KitRequestAsset,
-} from './kit-equipment-request-service';
+import { createEquipmentRequestsForKitAssets, expandKitMembers } from './kit-equipment-request-service';
 import { createKitSharedServices } from './equipment-kit-shared-services';
-import { createKitEquipmentServices } from './equipment-kit-member-services';
 import { preloadKitBatchContext } from './kit-batch-preload';
+import { createKitMembersBatchInTx } from './equipment-kit-append-helper';
 
-export async function createEquipmentKit(session: Session, rawInput: unknown) {
+type KitMarginOptions = {
+  readonly marginPercent?: number;
+  readonly includeProducts: boolean;
+};
+
+export async function createEquipmentKit(
+  session: Session,
+  rawInput: unknown,
+  margin?: KitMarginOptions,
+) {
   assertAuthorized(session, 'conta:manage');
   if (session.scope !== 'INTEGRADOR') throw new ForbiddenError('Painel exclusivo do Integrador.');
+  if (margin && session.role === 'INTEGRADOR') {
+    assertAuthorized(session, 'margin:create');
+    assertAuthorized(session, 'margin:activate');
+  }
 
   const parsed = createEquipmentKitInputSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -37,55 +46,32 @@ export async function createEquipmentKit(session: Session, rawInput: unknown) {
     const kit = await tx.equipmentKit.create({
       data: { organizationId: session.organizationId, consumerAccountId: account.id, name: input.name },
     });
-    const members = [];
-    const memberServices = [];
-    const catalogHardwareProductIds: string[] = [];
-    const requestAssets: KitRequestAsset[] = [];
     const expanded = expandKitMembers(input.items);
     const batchContext = await preloadKitBatchContext(tx, expanded, input.serviceIds);
-    for (const equipment of expanded) {
-      const created = batchContext
-        ? await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now, batchContext)
-        : await createKitEquipmentEntry(tx, session, account.id, kit.id, equipment, now);
-      members.push(created);
-      if (equipment.serviceIds.length > 0) {
-        const linked = await createKitEquipmentServices(tx, session, {
-          consumerAccountId: account.id,
-          kitId: kit.id,
-          equipment: created,
-          serviceIds: equipment.serviceIds,
-          now,
-          ...(batchContext ? { batchContext } : {}),
-        });
-        memberServices.push(...linked);
-      }
-      if (equipment.kind === 'catalogRequest' && created.productId !== null) {
-        requestAssets.push({ assetId: created.id, productId: created.productId });
-      }
-      if (equipment.kind !== 'thirdParty' && created.productId !== null) {
-        catalogHardwareProductIds.push(created.productId);
-      }
-    }
+    const { members, memberServices, catalogHardwareProductIds, requestAssets } =
+      await createKitMembersBatchInTx(tx, session, account.id, kit.id, expanded, batchContext, now);
+
     const requestedCount = await createEquipmentRequestsForKitAssets(
       tx, session, account.id, kit.name, requestAssets,
     );
     const hardwareProductIds = [...new Set(catalogHardwareProductIds)];
     const sharedServices = await createKitSharedServices(tx, session, {
-      consumerAccountId: account.id,
-      kitId: kit.id,
-      kitName: kit.name,
-      hardwareProductIds,
-      serviceIds: input.serviceIds,
-      now,
-      ...(batchContext ? { batchContext } : {}),
+      consumerAccountId: account.id, kitId: kit.id, kitName: kit.name,
+      hardwareProductIds, serviceIds: input.serviceIds, now, ...(batchContext ? { batchContext } : {}),
     });
     const services = [...sharedServices, ...memberServices];
 
     await reconcileConsumerAccountCrmService(tx, session, account.id, now);
+    if (margin && session.role === 'INTEGRADOR') {
+      const productIds = [...members.map((member) => member.productId), ...services.map((srv) => srv.productId)]
+        .filter((id): id is string => typeof id === 'string');
+      await upsertActiveMarginForProductsInTx(tx, session, {
+        consumerAccountId: account.id, productIds,
+        includeProducts: margin.includeProducts, marginPercent: margin.marginPercent,
+      });
+    }
     await recordAudit(tx, session.userId, session.organizationId, {
-      action: 'CREATE_EQUIPMENT_KIT',
-      entityType: 'EquipmentKit',
-      entityId: kit.id,
+      action: 'CREATE_EQUIPMENT_KIT', entityType: 'EquipmentKit', entityId: kit.id,
       after: { consumerAccountId: account.id, name: kit.name, members, services },
     });
 

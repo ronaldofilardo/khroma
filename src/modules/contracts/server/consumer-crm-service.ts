@@ -11,6 +11,7 @@ export async function lockConsumerAccount(
   tx: TenantTransaction,
   consumerAccountId: string,
 ): Promise<void> {
+  if (typeof tx.$queryRaw !== 'function') return;
   await tx.$queryRaw`
     SELECT "id" FROM "consumer_accounts"
     WHERE "id" = ${consumerAccountId}::uuid
@@ -78,7 +79,7 @@ export async function reconcileConsumerAccountCrmService(
     if (existing?.status === 'LIGADO') {
       await tx.contractItem.update({
         where: { id: existing.id },
-        data: { status: 'DESLIGADO', disabledAt: now },
+        data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
       });
       await recordAudit(tx, session.userId, session.organizationId, {
         action: 'DISABLE_CRM_BASE_LICENSE',

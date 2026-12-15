@@ -5,6 +5,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import {
   CRM_APP_SERVICE_CODE,
+  lockConsumerAccount,
   reconcileConsumerAccountCrmService,
 } from './consumer-crm-service';
 import { deleteContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
@@ -37,6 +38,7 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
       },
     });
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
+    await lockConsumerAccount(tx, asset.consumerAccountId);
     if (asset.product?.code === CRM_APP_SERVICE_CODE) {
       throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
     }

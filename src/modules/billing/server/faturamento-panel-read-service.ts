@@ -41,7 +41,7 @@ export async function listFaturamentoPanel(session: Session, filters: Faturament
           orderBy: [{ consumerAccountId: 'asc' }, { createdAt: 'asc' }],
         }),
         tx.contractItem.findMany({
-          where: { organizationId: { in: allowedIds }, deletedAt: null },
+          where: { organizationId: { in: allowedIds }, status: 'LIGADO', deletedAt: null },
           select: { id: true, activationStatus: true },
         }),
         tx.closingReport.findMany({
@@ -58,7 +58,7 @@ export async function listFaturamentoPanel(session: Session, filters: Faturament
           },
           orderBy: { generatedAt: 'desc' },
         }),
-        session.scope === 'SUPORTE'
+        session.role === 'SUPORTE'
           ? tx.operationalFeeEntry.findMany({
               where: { organizationId: { in: allowedIds } },
               orderBy: { createdAt: 'desc' },
@@ -71,7 +71,7 @@ export async function listFaturamentoPanel(session: Session, filters: Faturament
         }),
       ]);
 
-    const isSuporte = session.scope === 'SUPORTE';
+    const isSuporte = session.role === 'SUPORTE';
     const chargesSummary = rawCharges.map((charge) => ({
       status: charge.status,
       totalAmount: toNumber(charge.totalAmount),

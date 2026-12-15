@@ -16,22 +16,23 @@ export type AccountActivation = {
 
 type GroupCharge = RawCharge & { readonly priorPaidChargesCount: number };
 
-function findActivationCharge(groupCharges: readonly RawCharge[], kind: ChargeSplitKind): GroupCharge | null {
+function findActivationCharge(
+  groupCharges: readonly RawCharge[],
+  kind: ChargeSplitKind,
+  totalPaidOnAccount: number,
+): GroupCharge | null {
   if (groupCharges.length === 0) return null;
-  if (kind !== 'UNICO') {
-    const charge = groupCharges[0];
-    if (charge === undefined) return null;
-    return { ...charge, priorPaidChargesCount: 0 };
-  }
-  const paidTotal = groupCharges.filter((charge) => charge.status === 'PAGA').length;
-  const activation = groupCharges.find(
-    (charge) => (charge.status === 'PAGA' ? paidTotal - 1 : paidTotal) === 0,
-  );
-  if (activation === undefined) return null;
-  return {
-    ...activation,
-    priorPaidChargesCount: activation.status === 'PAGA' ? paidTotal - 1 : paidTotal,
-  };
+  const views: GroupCharge[] = groupCharges
+    .map((charge) => ({
+      ...charge,
+      priorPaidChargesCount:
+        charge.status === 'PAGA' ? Math.max(totalPaidOnAccount - 1, 0) : totalPaidOnAccount,
+    }))
+    .filter((charge) => kind !== 'UNICO' || charge.priorPaidChargesCount === 0);
+
+  if (views.length === 0) return null;
+  const pending = views.find((charge) => resolveActivationStep(charge) !== 'ATIVO');
+  return pending ?? views[0] ?? null;
 }
 
 /** Agrega as cobranças da 1ª licença (única ou equipamentos × serviços). */
@@ -43,12 +44,15 @@ export function buildAccountActivation(
   const fromAccount = charges.filter(
     (charge) => charge.consumerAccountId === consumerAccountId && charge.status !== 'CANCELADA',
   );
-  const kinds: readonly ChargeSplitKind[] = activationSplit ? ['EQUIPAMENTO', 'SERVICO'] : ['UNICO'];
+  const totalPaidOnAccount = fromAccount.filter((charge) => charge.status === 'PAGA').length;
+  const kinds: readonly ChargeSplitKind[] = activationSplit
+    ? ['EQUIPAMENTO', 'SERVICO']
+    : ['UNICO', 'SERVICO'];
 
   const groups: ActivationGroupDto[] = [];
   for (const kind of kinds) {
     const groupCharges = fromAccount.filter((charge) => charge.split === kind);
-    const activation = findActivationCharge(groupCharges, kind);
+    const activation = findActivationCharge(groupCharges, kind, totalPaidOnAccount);
     if (activation === null) continue;
     const step = resolveActivationStep(activation);
     if (step === null) continue;

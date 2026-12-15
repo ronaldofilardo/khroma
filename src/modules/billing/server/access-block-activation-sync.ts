@@ -13,7 +13,11 @@ export async function syncContractItemsToBlocked(
       activationStatus: 'ATIVO',
       deletedAt: null,
     },
-    select: { id: true, serialNumber: true },
+    select: {
+      id: true,
+      serialNumber: true,
+      parentItem: { select: { serialNumber: true } },
+    },
   });
   const activeServices = Array.isArray(foundServices) ? foundServices : [];
 
@@ -22,9 +26,10 @@ export async function syncContractItemsToBlocked(
       where: { id: service.id, organizationId },
       data: { activationStatus: 'BLOQUEADO' },
     });
-    if (service.serialNumber !== null && service.serialNumber.trim() !== '') {
+    const serial = service.serialNumber?.trim() || service.parentItem?.serialNumber?.trim() || '';
+    if (serial !== '') {
       await tx.equipmentInventory.updateMany({
-        where: { serialNumber: service.serialNumber },
+        where: { serialNumber: serial, assignedOrgId: organizationId },
         data: { activationStatus: 'BLOQUEADO' },
       });
     }
@@ -48,9 +53,14 @@ export async function syncContractItemsToActive(
     where: {
       consumerAccountId,
       activationStatus: 'BLOQUEADO',
+      paymentConfirmedAt: { not: null },
       deletedAt: null,
     },
-    select: { id: true, serialNumber: true },
+    select: {
+      id: true,
+      serialNumber: true,
+      parentItem: { select: { serialNumber: true } },
+    },
   });
   const blockedServices = Array.isArray(foundServices) ? foundServices : [];
 
@@ -59,9 +69,10 @@ export async function syncContractItemsToActive(
       where: { id: service.id, organizationId },
       data: { activationStatus: 'ATIVO' },
     });
-    if (service.serialNumber !== null && service.serialNumber.trim() !== '') {
+    const serial = service.serialNumber?.trim() || service.parentItem?.serialNumber?.trim() || '';
+    if (serial !== '') {
       await tx.equipmentInventory.updateMany({
-        where: { serialNumber: service.serialNumber },
+        where: { serialNumber: serial, assignedOrgId: organizationId },
         data: { activationStatus: 'ATIVO' },
       });
     }

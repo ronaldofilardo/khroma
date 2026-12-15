@@ -91,4 +91,34 @@ describe('cancelCharge (Cancelamento)', () => {
       });
     expect(harness.permissions).toEqual([]);
   });
+
+  it('recusa cancelamento após envio de boleto pelo SUPORTE', async () => {
+    harness.tx.charge.findFirst.mockResolvedValue({
+      id: CHARGE_ID,
+      status: 'EMITIDA',
+      period: '2026-12',
+      boletoSentAt: FROZEN_NOW,
+      integratorReportedPaidAt: null,
+    });
+
+    await expect(cancelCharge(buildSession(), { chargeId: CHARGE_ID })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    expect(harness.tx.charge.update).not.toHaveBeenCalled();
+  });
+
+  it('recusa cancelamento após pagamento informado pelo integrador', async () => {
+    harness.tx.charge.findFirst.mockResolvedValue({
+      id: CHARGE_ID,
+      status: 'EMITIDA',
+      period: '2026-12',
+      boletoSentAt: null,
+      integratorReportedPaidAt: FROZEN_NOW,
+    });
+
+    await expect(cancelCharge(buildSession(), { chargeId: CHARGE_ID })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    expect(harness.tx.charge.update).not.toHaveBeenCalled();
+  });
 });

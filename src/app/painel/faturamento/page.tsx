@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
+import { hasRolePermission } from '@/server/role-permissions';
 import { listFaturamentoPanel } from '@/modules/billing/server/faturamento-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
@@ -36,7 +37,7 @@ export default async function FaturamentoPage({ searchParams }: PageProps) {
     redirect('/entrar');
   }
 
-  if (!['SUPORTE', 'GESTOR', 'INTEGRADOR'].includes(session.scope)) {
+  if (!hasRolePermission(session.role, 'billing:read')) {
     redirect('/painel');
   }
 

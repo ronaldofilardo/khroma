@@ -6,6 +6,7 @@ import type { Session } from '@/server/session';
 import { requestNonKhromaEquipmentInputSchema } from '@/modules/contracts/non-khroma-equipment-schemas';
 import { NON_KHROMA_TECHNICAL_REQUIREMENT } from '@/modules/contracts/domain/third-party-hardware';
 import { assertIntegratorScope } from './integrator-scope-guard';
+import { lockConsumerAccount } from './consumer-crm-service';
 import { createNonKhromaLinkedServices } from './non-khroma-linked-services';
 
 /**
@@ -32,6 +33,7 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
       select: { id: true, name: true },
     });
     if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
+    await lockConsumerAccount(tx, account.id);
 
     const now = new Date();
     const trimmedSerial = input.serialNumber.trim();

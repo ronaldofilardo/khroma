@@ -6,6 +6,7 @@ import { recordAudit } from '@/server/audit';
 import { endOfDay, startOfDay } from '@/modules/billing/domain/billing-date-utils';
 import { canSendBoleto } from '@/modules/billing/domain/activation-workflow-rules';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
+import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import type { Session } from '@/server/session';
 
 const dueDateSchema = z
@@ -60,6 +61,7 @@ export async function sendActivationBoleto(session: Session, rawInput: unknown) 
       });
     }
 
+    await lockChargeForUpdate(tx, parsed.data.chargeId);
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, deletedAt: null },
       select: {

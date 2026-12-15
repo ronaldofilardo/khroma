@@ -32,11 +32,12 @@ describe('applyAsaasEvent (porta de ativação da 1ª licença)', () => {
     const result = await applyAsaasEvent(paymentReceived);
 
     expect(result.outcome).toBe('PROCESSED');
+    expect(harness.tx.contractItem.update).not.toHaveBeenCalled();
     expect(harness.tx.charge.count).toHaveBeenCalledWith({
       where: {
         consumerAccountId: ACCOUNT_ID,
         id: { not: CHARGE_ID },
-        status: 'PAGA',
+        status: { in: ['EMITIDA', 'VENCIDA'] },
         deletedAt: null,
       },
     });
@@ -48,34 +49,28 @@ describe('applyAsaasEvent (porta de ativação da 1ª licença)', () => {
     });
   });
 
-  it('ativa itens pendentes quando a cobrança quitada não é a 1ª licença', async () => {
+  it('nunca ativa itens AGUARDANDO_PAGAMENTO pelo webhook mesmo em ciclos seguintes (Opção A)', async () => {
     harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-1' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',
       consumerAccountId: ACCOUNT_ID,
       status: 'EMITIDA',
+      split: 'UNICO',
       items: [{ type: 'SERVICO' }],
     });
-    harness.tx.charge.count.mockResolvedValue(1);
+    harness.tx.charge.count.mockResolvedValue(0);
     harness.tx.charge.update.mockResolvedValue({ id: CHARGE_ID, status: 'PAGA' });
     harness.tx.accessBlock.findMany.mockResolvedValue([]);
-    harness.tx.chargeItem.findMany.mockResolvedValue([{ contractItemId: 'item-2' }]);
-    harness.tx.contractItem.findMany.mockResolvedValue([{ id: 'item-2', serialNumber: null }]);
-    harness.tx.contractItem.update.mockResolvedValue({});
 
     const result = await applyAsaasEvent(paymentReceived);
 
     expect(result.outcome).toBe('PROCESSED');
-    expect(harness.tx.contractItem.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ activationStatus: 'ATIVO' }),
-      }),
-    );
+    expect(harness.tx.contractItem.update).not.toHaveBeenCalled();
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         action: 'MARK_CHARGE_PAID',
-        after: expect.objectContaining({ activatedItems: 1 }),
+        after: expect.objectContaining({ activatedItems: 0 }),
       }),
     });
   });

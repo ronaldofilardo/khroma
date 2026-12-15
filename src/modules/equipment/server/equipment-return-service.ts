@@ -41,7 +41,13 @@ export async function returnHardwareToGestor(session: Session, serialNumber: str
 
     if (existing.currentConsumerAccountId) {
       const serials = [existing.serialNumber, ...existing.bundleComponents.map((comp) => comp.serialNumber)];
-      await cleanupReturnedContractItems(tx, existing.currentConsumerAccountId, serials, new Date());
+      await cleanupReturnedContractItems(
+        tx,
+        session,
+        existing.currentConsumerAccountId,
+        serials,
+        new Date(),
+      );
     }
 
     const updatedParent = await tx.equipmentInventory.updateMany({

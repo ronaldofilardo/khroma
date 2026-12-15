@@ -79,7 +79,8 @@ async function persistSharedServices(
       organizationId: session.organizationId, consumerAccountId: input.consumerAccountId,
       productId: service.id, equipmentKitId: input.kitId,
       description: `Serviço ${service.name} (${input.kitName})`.slice(0, 200),
-      status: 'DESLIGADO' as const, enabledAt: null, disabledAt: input.now,
+      status: 'DESLIGADO' as const, activationStatus: 'DESATIVADO' as const,
+      enabledAt: null, disabledAt: input.now,
     },
   }));
   if (entries.length > 1 && typeof tx.contractItem.createManyAndReturn === 'function') {
