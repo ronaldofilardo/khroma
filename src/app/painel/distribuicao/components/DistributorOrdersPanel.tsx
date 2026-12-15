@@ -24,9 +24,9 @@ export function DistributorOrdersPanel({
   receivedRequests, sentRequests, readyStock, inTransitStock, integrators,
   canEscalate, canFulfill, initialOpen = false, onEscalateToSuporte, onOpenNewSuporteRequest, onOperationSuccess,
 }: Props) {
-  const [isExpanded, setIsExpanded] = useState(initialOpen);
   const pendingReceivedCount = receivedRequests.filter((req) => req.status === 'PENDENTE').length;
   const openSentCount = sentRequests.filter((req) => req.status === 'PENDENTE').length;
+  const [isExpanded, setIsExpanded] = useState(initialOpen || pendingReceivedCount > 0);
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-sm">

@@ -66,8 +66,20 @@ export function ComodatoBoletosTable({
         </div>
       )}
 
-      <SendComodatoBoletoModal target={sendTarget} onClose={() => setSendTarget(null)} />
-      <ConfirmComodatoPaymentModal installmentId={confirmTarget} onClose={() => setConfirmTarget(null)} />
+      {sendTarget && (
+        <SendComodatoBoletoModal
+          key={sendTarget.installmentId}
+          target={sendTarget}
+          onClose={() => setSendTarget(null)}
+        />
+      )}
+      {confirmTarget && (
+        <ConfirmComodatoPaymentModal
+          key={confirmTarget}
+          installmentId={confirmTarget}
+          onClose={() => setConfirmTarget(null)}
+        />
+      )}
     </section>
   );
 }

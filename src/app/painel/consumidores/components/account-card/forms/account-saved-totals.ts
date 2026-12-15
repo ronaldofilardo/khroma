@@ -3,6 +3,11 @@ import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/thir
 import type { AccountDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import type { ComposerPreviewData } from './composer-preview';
+import {
+  buildSavedNamesSummary,
+  formatMergedDetail,
+  type SavedNamesSummary,
+} from './succinct-summary-list';
 
 export type AccountSavedTotals = {
   readonly hasSavedBillable: boolean;
@@ -52,6 +57,7 @@ export function mergeAccountWithDraftPreview(
   saved: AccountSavedTotals,
   draft: ComposerPreviewData,
   catalogCrmPrice: number | null,
+  names?: SavedNamesSummary,
 ): ComposerPreviewData {
   if (!saved.hasSavedBillable) return draft;
 
@@ -66,24 +72,16 @@ export function mergeAccountWithDraftPreview(
     dueLabel: hasDraft ? 'Total mensal projetado (conta + rascunho)' : 'Total mensal previsto da conta',
     rows: [
       {
-        label: draft.equipmentAmount > 0 ? `Equipamentos (${saved.equipmentCount} na conta + rascunho)` : `Equipamentos na conta (${saved.equipmentCount})`,
+        label: draft.equipmentAmount > 0 ? `Equipamentos (${saved.equipmentCount} + rascunho)` : `Equipamentos (${saved.equipmentCount})`,
         amount: totalEquipment,
-        detail: draft.equipmentAmount > 0
-          ? `${formatMoney(saved.equipmentAmount)} na conta + ${formatMoney(draft.equipmentAmount)} no rascunho.`
-          : 'Hardwares Khroma vinculados na conta (mesmo aguardando remessa ou ativação).',
+        detail: formatMergedDetail(names?.equipmentSummary, saved.equipmentCount, draft.equipmentAmount, formatMoney(draft.equipmentAmount), 'Nenhum equipamento vinculado.'),
       },
       {
-        label: draft.servicesAmount > 0 ? `Serviços (${saved.serviceCount} na conta + rascunho)` : `Serviços na conta (${saved.serviceCount})`,
+        label: draft.servicesAmount > 0 ? `Serviços (${saved.serviceCount} + rascunho)` : `Serviços (${saved.serviceCount})`,
         amount: totalServices,
-        detail: draft.servicesAmount > 0
-          ? `${formatMoney(saved.serviceAmount)} na conta + ${formatMoney(draft.servicesAmount)} no rascunho.`
-          : 'Licenças de serviço vinculadas na conta.',
+        detail: formatMergedDetail(names?.serviceSummary, saved.serviceCount, draft.servicesAmount, formatMoney(draft.servicesAmount), 'Nenhum serviço vinculado.'),
       },
-      {
-        label: 'Licença básica CRM',
-        amount: crmAmount,
-        detail: 'Compartilhada 1× por conta (aplicada quando há item faturável).',
-      },
+      { label: 'Licença básica CRM', amount: crmAmount, detail: '1× por conta (compartilhada).' },
     ],
     notice: hasDraft ? draft.notice : 'Inclui todos os itens vinculados na conta, mesmo aguardando instalação ou ativação.',
     equipmentAmount: totalEquipment,
@@ -101,5 +99,10 @@ export function resolveEffectiveComposerPreview(
   draft: ComposerPreviewData,
 ): ComposerPreviewData {
   const catalogCrmPrice = products.find((prod) => prod.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
-  return mergeAccountWithDraftPreview(computeAccountSavedTotals(account, products), draft, catalogCrmPrice);
+  return mergeAccountWithDraftPreview(
+    computeAccountSavedTotals(account, products),
+    draft,
+    catalogCrmPrice,
+    buildSavedNamesSummary(account),
+  );
 }

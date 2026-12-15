@@ -17,7 +17,6 @@ function makeAccount(overrides: Partial<AccountDto> = {}): AccountDto {
     canReportPayment: false,
     activationSplit: false,
     activationGroups: [],
-    canGenerateBoleto: false,
     ...overrides,
   };
 }

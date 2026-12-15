@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { confirmReceiptAction } from '@/modules/equipment/server/custody-actions';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import { groupInTransitByBatch } from '../in-transit-grouping';
@@ -22,9 +22,11 @@ export function IntegratorInTransitCard({
   const [state, formAction, isPending] = useActionState(confirmReceiptAction, initialCustodyActionState);
   const [selectedBatch, setSelectedBatch] = useState<SelectedBatchState>(null);
   const [selectedKit, setSelectedKit] = useState<EquipmentItemDto | null>(null);
+  const lastHandledStateRef = useRef(state);
 
   useEffect(() => {
-    if (!state.ok) return;
+    if (!state.ok || lastHandledStateRef.current === state) return;
+    lastHandledStateRef.current = state;
     setSelectedBatch(null);
     setSelectedKit(null);
     onReceiptConfirmed?.();
@@ -35,7 +37,7 @@ export function IntegratorInTransitCard({
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
       <div className="mb-4">
-        <h2 className="text-base font-bold text-[var(--color-text-primary)]">1. Remessas em Trânsito (Enviadas pelo Distribuidor)</h2>
+        <h2 className="text-base font-bold text-[var(--color-text-primary)]">Remessas em Trânsito (Enviadas pelo Distribuidor)</h2>
         <p className="text-xs text-[var(--color-text-secondary)]">Equipamentos e kits despachados pelo seu Gestor Distribuidor. Confira os seriais antes de confirmar a entrada.</p>
       </div>
 

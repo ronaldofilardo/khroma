@@ -18,20 +18,19 @@ export async function loadSuportePendingRequest(tx: Prisma.TransactionClient, re
   return request;
 }
 
-export async function reopenEscalatedOriginRequest(
+export async function annotateEscalatedOriginDispatched(
   tx: Prisma.TransactionClient,
   originRequestId: string | null,
   actorId: string,
+  dispatchedCount: number,
   suporteRequestCode?: string,
 ) {
   if (!originRequestId) return;
-  const codePart = suporteRequestCode ? ` do pedido ${suporteRequestCode}` : '';
+  const codePart = suporteRequestCode ? ` (${suporteRequestCode})` : '';
   await tx.equipmentRequest.updateMany({
     where: { id: originRequestId, status: 'ENCAMINHADO_SUPORTE' },
     data: {
-      status: 'PENDENTE',
-      resolvedAt: null,
-      responseNotes: `Remessa${codePart} despachada pelo Suporte Central ao Gestor — pronta para atendimento após recebimento.`,
+      responseNotes: `Suporte despachou ${dispatchedCount} un.${codePart} ao Gestor — aguardando recebimento físico.`,
       updatedBy: actorId,
     },
   });

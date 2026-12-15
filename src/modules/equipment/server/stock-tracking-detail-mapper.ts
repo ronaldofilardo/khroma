@@ -40,7 +40,7 @@ function mapDetailLists(bundle: DetailBundle, currentContractId: string | undefi
       paidAtIso: toIso(inst.paidAt), integratorReportedPaidAtIso: toIso(inst.integratorReportedPaidAt),
     })),
     contractHistory: contracts.map((ci) => ({
-      id: ci.id, consumerName: ci.consumerAccount.name, status: ci.status,
+      id: ci.id, consumerAccountId: ci.consumerAccountId, consumerName: ci.consumerAccount.name, status: ci.status,
       activationStatus: ci.activationStatus, addressSnapshot: ci.addressSnapshot,
       installedAtIso: toIso(ci.installedAt), isCurrent: currentContractId === ci.id,
       childServices: ci.childServices,
@@ -68,6 +68,7 @@ export function mapStockSerialDetail(bundle: DetailBundle, referenceNow: Date): 
 
   return {
     serialNumber: equipment.serialNumber,
+    productId: equipment.productId,
     productLabel: `${equipment.product.code} — ${equipment.product.name}`,
     batchCode: batch ? batch.code : null,
     supplierInvoiceNumber: batch ? batch.supplierInvoiceNumber : null,

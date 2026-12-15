@@ -61,6 +61,8 @@ function toChargeDto(charge: RawCharge, totals: Map<string, number>): ChargeDto 
     activationStep: isActivation ? resolveActivationStep(view) : null,
     isFirstLicense: isActivation || charge.confirmedBy !== null || charge.boletoSentAt !== null,
     boletoSentAt: toIso(charge.boletoSentAt),
+    boletoReference: charge.boletoReference ?? null,
+    hasComodato: charge.items.some((line) => line.type === 'COMODATO'),
     integratorReportedPaidAt: toIso(charge.integratorReportedPaidAt),
     canReportPayment: canReportPayment(view),
     canMarkPaid: isOpenCharge(charge.status) && !isActivation,

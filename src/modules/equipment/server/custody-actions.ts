@@ -56,10 +56,12 @@ export async function confirmReceiptAction(
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
     const links = stage === 'INTEGRADOR' ? await detectReceiptLinks(session, serialNumbers) : [];
+    const reopenedRequests = stage === 'GESTOR' ? (receiptResult.reopenedRequests ?? []) : [];
     return {
       ok: true,
       message: `Recebimento de ${receiptResult.count} equipamento(s) confirmado.`,
       ...(links.length > 0 ? { links } : {}),
+      ...(reopenedRequests.length > 0 ? { reopenedRequests } : {}),
     };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro no recebimento.') };

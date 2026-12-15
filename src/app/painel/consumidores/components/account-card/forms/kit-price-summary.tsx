@@ -1,5 +1,6 @@
 import type { ComposerPreviewData } from './composer-preview';
 import type { calculateKitPriceBreakdown } from './kit-pricing';
+import { formatSuccinctNames } from './succinct-summary-list';
 
 /** Constrói o resumo de valores e a base de margem do Kit para o painel superior. */
 export function buildKitPreview(
@@ -33,19 +34,22 @@ export function buildKitPreview(
     .filter((entry): entry is string => entry !== null)
     .join(' ');
 
+  const equipmentDetail = formatSuccinctNames(pricing.equipmentNames ?? []) || 'Nenhum equipamento selecionado.';
+  const serviceDetail = formatSuccinctNames(pricing.serviceNames ?? []) || 'Nenhum serviço selecionado.';
+
   return {
     dueNow: pricing.total,
-    dueLabel: 'Valor estimado da 1ª licença',
+    dueLabel: 'Custo Khroma estimado (1ª licença)',
     rows: [
       {
-        label: `Equipamentos (${pricing.potentialEquipmentCount} selecionados)`,
+        label: `Equipamentos (${pricing.potentialEquipmentCount})`,
         amount: pricing.equipmentAmount,
-        detail: 'Entram na 1ª licença, liberada após a confirmação do pagamento.',
+        detail: equipmentDetail,
       },
       {
         label: `Serviços (${pricing.chargeableServiceCount})`,
         amount: pricing.serviceAmount,
-        detail: 'Soma das licenças de serviço vinculadas a cada equipamento.',
+        detail: serviceDetail,
       },
       {
         label: 'Licença básica CRM',

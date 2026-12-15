@@ -3,11 +3,14 @@ import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
 import type { ActivationStatus } from '@prisma/client';
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
 import type { EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
+import type { ActivationGroupDto } from './activation-dto';
 import type {
   AccountCommercialTermsDto,
   AccountMarginOverviewDto,
   AssetMarginDto,
 } from './margin-dto';
+
+export type { ActivationGroupDto };
 
 /**
  * DTOs serializáveis do painel do Integrador (Sprints C e D).
@@ -38,6 +41,10 @@ export type AssetDto = {
   /** Etapa da ativação: `AGUARDANDO_PAGAMENTO` até o SUPORTE confirmar a 1ª licença. */
   readonly activationStatus: ActivationStatus;
   readonly currentPrice: number | null;
+  /** Valor estimado da 1ª parcela de comodato (equipmentPrice / comodatoMonths). */
+  readonly estimatedComodatoInstallment?: number | null;
+  /** Estado agregado dos serviços ligados a este hardware (para exibir badge real pós-ativação). */
+  readonly linkedServiceState?: 'ATIVO' | 'AGUARDANDO_PAGAMENTO' | 'NONE';
   readonly enabledAt: string | null;
   readonly disabledAt: string | null;
   /** S/N livres no estoque consignado deste modelo, para o vínculo inline. */
@@ -74,21 +81,10 @@ export type AccountDto = {
   readonly activationSplit: boolean;
   /** Grupos de ativação (único ou equipamentos/serviços) com a etapa de cada um. */
   readonly activationGroups: readonly ActivationGroupDto[];
-  /** Permite gerar o 1º boleto (há itens ligados e nenhuma cobrança em curso). */
-  readonly canGenerateBoleto: boolean;
   /** Totais de margem do Integrador na conta (ausente para FUNCIONARIO). */
   readonly marginOverview?: AccountMarginOverviewDto;
   /** Termos comerciais travados na 1ª inserção (ausente para FUNCIONARIO). */
   readonly commercialTerms?: AccountCommercialTermsDto;
-};
-
-/** Grupo de cobrança da 1ª licença com sua etapa e ação de relato. */
-export type ActivationGroupDto = {
-  readonly kind: 'EQUIPAMENTO' | 'SERVICO' | 'UNICO';
-  readonly label: string;
-  readonly chargeId: string;
-  readonly step: ActivationWorkflowStep;
-  readonly canReportPayment: boolean;
 };
 
 /** Conta montada pela serialização de itens, antes da etapa da 1ª licença. */
@@ -99,7 +95,6 @@ export type BaseAccountDto = Omit<
   | 'canReportPayment'
   | 'activationSplit'
   | 'activationGroups'
-  | 'canGenerateBoleto'
 >;
 
 export type AssociatedServiceOptionDto = {

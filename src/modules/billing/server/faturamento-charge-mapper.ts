@@ -51,6 +51,7 @@ export function toChargeItemDto(input: {
     status: charge.status,
     type: resolveChargeKind(sequence),
     split: charge.split,
+    hasComodato: Array.isArray(charge.items) && charge.items.length > 0,
     paidAt: charge.paidAt,
     confirmedBy: charge.confirmedBy,
     confirmationReason: isSuporte ? charge.confirmationReason : null,

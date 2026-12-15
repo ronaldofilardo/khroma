@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import type { StockTrackingQueryInput } from '@/modules/equipment/stock-tracking-schemas';
 import { getStockSerialDetailAction, listStockTrackingAction } from '@/modules/equipment/server/stock-tracking-action';
@@ -40,6 +40,8 @@ export function useStockTrackingState(initialPage: StockTrackingPageDto, options
   const [detailState, setDetailState] = useState<SerialDetailAsyncState>({ status: 'idle' });
   const seqRef = useRef(0);
   const mountedRef = useRef(false);
+  const queryRef = useRef(query);
+  queryRef.current = query;
 
   const fetchTracking = useCallback(async (nextQuery: StockTrackingQueryInput) => {
     const seq = ++seqRef.current;
@@ -64,16 +66,16 @@ export function useStockTrackingState(initialPage: StockTrackingPageDto, options
     void fetchTracking(query);
   }, [query, fetchTracking]);
 
-  const updateQuery = (patch: Partial<StockTrackingQueryInput>) => {
+  const updateQuery = useCallback((patch: Partial<StockTrackingQueryInput>) => {
     setQuery((prev) => ({ ...prev, ...patch, page: patch.page ?? 1 }));
-  };
+  }, []);
 
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setSearchDraft('');
     setQuery(EMPTY_QUERY);
-  };
+  }, []);
 
-  const refreshNow = () => { void fetchTracking(query); };
+  const refreshNow = useCallback(() => { void fetchTracking(queryRef.current); }, [fetchTracking]);
 
   const openSerialDetail = useCallback(async (serialNumber: string) => {
     setDetailState({ status: 'loading', serialNumber });
@@ -82,15 +84,19 @@ export function useStockTrackingState(initialPage: StockTrackingPageDto, options
     else setDetailState({ status: 'error', serialNumber, message: result.message });
   }, [detailAction]);
 
-  const closeSerialDetail = () => setDetailState({ status: 'idle' });
+  const closeSerialDetail = useCallback(() => setDetailState({ status: 'idle' }), []);
   const hasActiveFilters = Boolean(
     query.search || query.bucket !== 'ALL' || query.stage || query.kitRole || query.comodatoState
     || query.licenseState || query.productId || query.distributorId || query.batchCode,
   );
 
-  return {
+  return useMemo(() => ({
     pageData, query, searchDraft, setSearchDraft, isLoading, errorMessage,
     updateQuery, clearFilters, refreshNow, hasActiveFilters,
     detailState, openSerialDetail, closeSerialDetail,
-  };
+  }), [
+    pageData, query, searchDraft, isLoading, errorMessage,
+    updateQuery, clearFilters, refreshNow, hasActiveFilters,
+    detailState, openSerialDetail, closeSerialDetail,
+  ]);
 }

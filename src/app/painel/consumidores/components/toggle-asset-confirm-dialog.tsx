@@ -44,11 +44,11 @@ export function ToggleAssetConfirmDialog({
       isOpen
       onClose={() => !pending && onClose()}
       title={
-        enabling ? 'Solicitar Boleto da 1ª Licença' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
+        enabling ? 'Solicitar 1º Boleto (Licença + Comodato)' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
       }
       description={
         enabling
-          ? `Solicita ao SUPORTE o boleto da 1ª licença cheia de "${asset.description}". A licença só será ativada pelo SUPORTE após confirmação do pagamento.`
+          ? `Solicita ao SUPORTE o 1º boleto de "${asset.description}" (inclui a 1ª parcela do comodato do equipamento vinculado, se aplicável). A licença só será ativada pelo SUPORTE após confirmação do pagamento.`
           : `Atenção: o cancelamento do serviço tem efeito imediato.`
       }
       size="md"

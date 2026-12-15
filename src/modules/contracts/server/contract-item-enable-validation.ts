@@ -34,23 +34,22 @@ async function assertParentEnabled(tx: TenantTransaction, asset: ToggleableAsset
 
 async function assertKitHardwareEnabled(tx: TenantTransaction, asset: ToggleableAsset): Promise<void> {
   if (asset.parentItemId !== null || !asset.equipmentKitId || asset.product?.isHardware) return;
-  const activeKitHardware = await tx.contractItem.findFirst({
+  const readyKitHardware = await tx.contractItem.findFirst({
     where: {
       equipmentKitId: asset.equipmentKitId,
       consumerAccountId: asset.consumerAccountId,
       deletedAt: null,
-      status: 'LIGADO',
-      serialNumber: { not: null },
       OR: [
         { isThirdPartyHardware: true },
-        { product: { is: { isHardware: true, active: true, deletedAt: null } } },
+        { serialNumber: { not: null }, product: { is: { isHardware: true, active: true, deletedAt: null } } },
+        { status: 'LIGADO', serialNumber: { not: null }, product: { is: { isHardware: true, active: true, deletedAt: null } } },
       ],
     },
     select: { id: true },
   });
-  if (activeKitHardware === null) {
-    throw new ValidationError('Ative primeiro ao menos um equipamento deste kit.', {
-      status: ['O serviço compartilhado exige ao menos um equipamento ativo no kit.'],
+  if (readyKitHardware === null) {
+    throw new ValidationError('Associe primeiro o número de série (S/N) a ao menos um equipamento deste kit.', {
+      status: ['O serviço compartilhado exige ao menos um equipamento com S/N associado no kit.'],
     });
   }
 }

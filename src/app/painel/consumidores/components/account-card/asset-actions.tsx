@@ -18,6 +18,7 @@ export function AssetActions({
   onReplace,
   onAssignSerial,
   onRequestShipment,
+  onAddService,
 }: {
   readonly asset: AssetRowProps['asset'];
   readonly canManage: boolean;
@@ -26,6 +27,7 @@ export function AssetActions({
   readonly onReplace?: AssetRowProps['onReplace'];
   readonly onAssignSerial?: AssetRowProps['onAssignSerial'];
   readonly onRequestShipment?: AssetRowProps['onRequestShipment'];
+  readonly onAddService?: () => void;
 }) {
   const canEdit = canManage && !asset.isSystemManaged && asset.replacedByItemId === null;
   const awaiting = isAwaitingHardwareSerial(asset, canManage);
@@ -34,6 +36,15 @@ export function AssetActions({
     <div className="flex flex-wrap items-center gap-2">
       <AssetPriceSummary asset={asset} canManage={canManage} />
       {canManage && canShowAssetToggle(asset) && <ToggleAssetButton asset={asset} />}
+      {onAddService && (
+        <button
+          type="button"
+          onClick={onAddService}
+          className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-1 text-xs font-semibold text-[var(--status-info-text)] hover:opacity-90"
+        >
+          + Serviço
+        </button>
+      )}
       {awaiting && (
         <div className="flex flex-wrap items-center gap-1.5 border-l border-[var(--border-default)] pl-2">
           <button

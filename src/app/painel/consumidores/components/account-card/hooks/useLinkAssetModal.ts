@@ -11,9 +11,20 @@ const INITIAL_STATE: LinkAssetModalState = {
   selectedServiceIds: [],
 };
 
+export type LinkAssetPreset = {
+  readonly activeTab?: LinkAssetModalState['activeTab'];
+  readonly selectedProductId?: string;
+  readonly serialNumberInput?: string;
+};
+
 /** Estado de seleção de aba e campos do composer inline de equipamentos/serviços. */
-export function useLinkAssetModal() {
-  const [state, setState] = useState<LinkAssetModalState>(INITIAL_STATE);
+export function useLinkAssetModal(preset?: LinkAssetPreset) {
+  const [state, setState] = useState<LinkAssetModalState>(() => ({
+    ...INITIAL_STATE,
+    ...(preset?.activeTab ? { activeTab: preset.activeTab } : {}),
+    ...(preset?.selectedProductId ? { selectedProductId: preset.selectedProductId } : {}),
+    ...(preset?.serialNumberInput ? { serialNumberInput: preset.serialNumberInput } : {}),
+  }));
 
   const setActiveTab = useCallback((tab: LinkAssetModalState['activeTab']) => {
     setState((prev) => ({ ...prev, activeTab: tab }));

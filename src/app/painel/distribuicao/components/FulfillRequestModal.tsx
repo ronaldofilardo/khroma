@@ -15,6 +15,7 @@ import { TransportInvoiceField } from '@/app/painel/components/TransportInvoiceF
 type ModalProps = {
   readonly target: EquipmentRequestDto | null;
   readonly availableStock: readonly EquipmentItemDto[];
+  readonly initialSelectedSerials?: readonly string[];
   readonly onClose: () => void;
   readonly onSuccess?: () => void;
   readonly onOpenReject?: (req: EquipmentRequestDto) => void;
@@ -22,9 +23,9 @@ type ModalProps = {
 };
 
 export function FulfillRequestModal({
-  target, availableStock, onClose, onSuccess, onOpenReject, onOpenRequestSuporte,
+  target, availableStock, initialSelectedSerials, onClose, onSuccess, onOpenReject, onOpenRequestSuporte,
 }: ModalProps) {
-  const [selectedSerials, setSelectedSerials] = useState<readonly string[]>([]);
+  const [selectedSerials, setSelectedSerials] = useState<readonly string[]>(() => initialSelectedSerials ?? []);
   const [state, formAction, isPending] = useActionState(dispatchToIntegratorAction, initialCustodyActionState);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function FulfillRequestModal({
       confirmOnDismiss={false}
       size="lg"
       title="Atender Pedido de Remessa"
-      description="Despacho físico da Seção 2 diretamente vinculado a esta solicitação."
+      description="Despacho físico do estoque local diretamente vinculado a esta solicitação."
     >
       <FulfillRequestSummary target={target} remaining={remaining} />
 

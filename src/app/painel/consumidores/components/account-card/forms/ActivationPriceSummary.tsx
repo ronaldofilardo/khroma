@@ -20,7 +20,7 @@ function formatAmount(amount: number | null): string {
   return amount === null ? 'A definir' : formatMoney(amount);
 }
 
-/** Resumo de valores Khroma (sem coluna de recorrência), com total em destaque. */
+/** Resumo de valores Khroma com fontes legíveis e listagem sucinta de itens. */
 export const ActivationPriceSummary: FC<ActivationPriceSummaryProps> = ({
   dueNow,
   dueLabel,
@@ -30,27 +30,30 @@ export const ActivationPriceSummary: FC<ActivationPriceSummaryProps> = ({
   <aside
     aria-live="polite"
     aria-label="Resumo de cobrança"
-    className="flex h-full min-w-0 flex-col justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4"
+    className="flex h-full min-w-0 flex-col justify-between gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5"
   >
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3.5">
       <header className="flex flex-col gap-1">
-        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-          Resumo de valores
+        <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+          Resumo de valores — Custo Khroma
         </span>
-        <span className="text-xs text-[var(--text-secondary)]">{dueLabel}</span>
-        <strong className="text-3xl font-bold leading-tight tracking-tight tabular-nums text-[var(--status-pending-text)]">
-          {formatAmount(dueNow)}
-        </strong>
+        <span className="text-sm text-[var(--text-secondary)]">{dueLabel}</span>
+        <div className="flex items-baseline gap-1.5">
+          <strong className="text-4xl font-extrabold leading-tight tracking-tight tabular-nums text-[var(--status-pending-text)]">
+            {formatAmount(dueNow)}
+          </strong>
+          {dueNow !== null && <span className="text-sm font-medium text-[var(--text-secondary)]">/mês</span>}
+        </div>
       </header>
 
       <dl className="flex flex-col divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-start justify-between gap-3 py-2">
+          <div key={row.label} className="flex items-start justify-between gap-4 py-2.5">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <dt className="text-xs font-medium text-[var(--text-primary)]">{row.label}</dt>
-              <dd className="text-[11px] leading-snug text-[var(--text-secondary)]">{row.detail}</dd>
+              <dt className="text-sm font-semibold text-[var(--text-primary)]">{row.label}</dt>
+              <dd className="text-xs leading-relaxed text-[var(--text-secondary)]">{row.detail}</dd>
             </div>
-            <span className="shrink-0 text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+            <span className="shrink-0 text-base font-bold tabular-nums text-[var(--text-primary)]">
               {formatAmount(row.amount)}
             </span>
           </div>
@@ -59,7 +62,7 @@ export const ActivationPriceSummary: FC<ActivationPriceSummaryProps> = ({
     </div>
 
     {notice && (
-      <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">{notice}</p>
+      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{notice}</p>
     )}
   </aside>
 );

@@ -37,6 +37,7 @@ export type RawCharge = {
   readonly paidAt: Date | null;
   readonly confirmedBy: string | null;
   readonly boletoSentAt: Date | null;
+  readonly boletoReference?: string | null;
   readonly integratorReportedPaidAt: Date | null;
   readonly consumerAccount: { readonly name: string };
   readonly items: readonly RawLine[];

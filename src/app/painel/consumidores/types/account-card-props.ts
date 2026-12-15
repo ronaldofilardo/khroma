@@ -15,6 +15,7 @@ export interface AssetRowProps {
   readonly onToggle?: (asset: AccountDto['items'][number]) => void;
   readonly onAssignSerial?: (asset: AccountDto['items'][number]) => void;
   readonly onRequestShipment?: (asset: AccountDto['items'][number]) => void;
+  readonly onAddService?: () => void;
 }
 
 export interface AccountCardHeaderProps {
@@ -26,12 +27,14 @@ export interface AccountCardHeaderProps {
 export interface AccountAssetsListProps {
   readonly items: readonly AccountDto['items'][number][];
   readonly canManage: boolean;
+  readonly serviceEligibleProductIds?: ReadonlySet<string>;
   readonly onEdit: (asset: AccountDto['items'][number]) => void;
   readonly onDelete: (asset: AccountDto['items'][number], childCount: number) => void;
   readonly onReplace: (asset: AccountDto['items'][number]) => void;
   readonly onAssignSerial: (asset: AccountDto['items'][number]) => void;
   readonly onRequestShipment: (asset: AccountDto['items'][number]) => void;
   readonly onAddToKit?: (kitId: string) => void;
+  readonly onAddServiceForHardware?: (hardwareId: string) => void;
 }
 
 export interface EditAssetModalProps {

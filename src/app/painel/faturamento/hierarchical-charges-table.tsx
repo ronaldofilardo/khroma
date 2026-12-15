@@ -52,8 +52,20 @@ export function HierarchicalChargesTable({ hierarchy }: { readonly hierarchy: re
         </div>
       </div>
 
-      <ConfirmActivationModal chargeId={activeChargeId} onClose={() => setActiveChargeId(null)} />
-      <SendActivationBoletoModal chargeId={boletoChargeId} onClose={() => setBoletoChargeId(null)} />
+      {activeChargeId && (
+        <ConfirmActivationModal
+          key={activeChargeId}
+          chargeId={activeChargeId}
+          onClose={() => setActiveChargeId(null)}
+        />
+      )}
+      {boletoChargeId && (
+        <SendActivationBoletoModal
+          key={boletoChargeId}
+          chargeId={boletoChargeId}
+          onClose={() => setBoletoChargeId(null)}
+        />
+      )}
       <EquipmentStatusDrawer consumerAccountId={activeConsumerId} onClose={() => setActiveConsumerId(null)} />
     </div>
   );

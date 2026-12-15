@@ -29,6 +29,8 @@ export type ChargeDto = {
   /** Etapa do fluxo manual da 1ª licença; `null` quando não é a 1ª licença. */
   readonly activationStep: ActivationWorkflowStep | null;
   readonly boletoSentAt: string | null;
+  readonly boletoReference?: string | null;
+  readonly hasComodato?: boolean;
   readonly integratorReportedPaidAt: string | null;
   readonly isFirstLicense: boolean;
   readonly canReportPayment: boolean;

@@ -49,6 +49,12 @@ export function toAssetDto(raw: RawAsset, now: Date, contractTermMonths = 24): A
   const price = product.licensePrices
     ? findCurrentLicensePrice(product.licensePrices, now, contractTermMonths)
     : null;
+  const equipPrice = product.equipmentPrice ? Number(String(product.equipmentPrice)) : null;
+  const comodatoMonths = product.comodatoMonths ?? contractTermMonths;
+  const estimatedComodatoInstallment =
+    Boolean(product.isHardware) && (product.hasComodato ?? true) && equipPrice !== null && equipPrice > 0 && comodatoMonths > 0
+      ? Math.round((equipPrice / comodatoMonths) * 100) / 100
+      : null;
   return {
     ...base,
     productId: raw.productId,
@@ -60,5 +66,6 @@ export function toAssetDto(raw: RawAsset, now: Date, contractTermMonths = 24): A
     isHardware: Boolean(product.isHardware),
     hasComodato: product.hasComodato ?? true,
     currentPrice: price === null ? null : Number(String(price.amount)),
+    estimatedComodatoInstallment,
   };
 }

@@ -34,6 +34,8 @@ export type RawAsset = {
     readonly active: boolean;
     readonly isHardware?: boolean;
     readonly hasComodato?: boolean;
+    readonly comodatoMonths?: number | null;
+    readonly equipmentPrice?: DecimalLike | null;
     readonly licensePrices?: readonly RawPrice[];
   } | null;
   readonly equipmentKit: { readonly id: string; readonly name: string } | null;
@@ -99,6 +101,10 @@ export type RawCharge = {
   readonly confirmedBy: string | null;
   readonly boletoSentAt: Date | null;
   readonly integratorReportedPaidAt: Date | null;
+  readonly boletoReference?: string | null;
+  readonly dueDate?: Date | null;
+  readonly totalAmount?: DecimalLike | null;
+  readonly items?: readonly { readonly id: string }[];
 };
 
 export type RawAvailableStock = {

@@ -127,10 +127,9 @@ describe('toPanelDto — etapa da 1ª licença por conta', () => {
     expect(account.canReportPayment).toBe(true);
   });
 
-  it('permite gerar o 1º boleto quando há item ligado e nenhuma cobrança', () => {
+  it('retorna activationGroups vazio quando ainda não há cobrança gerada', () => {
     const account = firstAccount([]);
 
-    expect(account.canGenerateBoleto).toBe(true);
     expect(account.activationGroups).toHaveLength(0);
   });
 });

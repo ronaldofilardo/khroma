@@ -4,6 +4,7 @@ import type { FC } from 'react';
 import { Heading } from '@/design-system/typography/heading';
 import type { AccountCardHeaderProps } from '@/app/painel/consumidores/types/account-card-props';
 import type { ActivationGroupDto } from '@/app/painel/consumidores/dto';
+import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import { ReportPaymentButton } from '../report-payment-button';
 import { BulkEnableAssetsButton } from '../bulk-enable-assets-button';
 import { DueDaySelector } from './DueDaySelector';
@@ -18,10 +19,24 @@ const STEP_BADGE: Readonly<Record<string, string>> = {
 
 function GroupBadge({ group }: { readonly group: ActivationGroupDto }) {
   const tone = group.step === 'ATIVO' ? 'text-[var(--status-active-text)]' : 'text-[var(--status-pending-text)]';
+  const showBoletoMeta = group.step === 'BOLETO_ENVIADO' || group.step === 'PAGO_INFORMADO';
   return (
-    <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 text-xs font-semibold">
-      <span className={tone}>{group.label}:</span>{' '}
+    <span className="inline-flex flex-wrap items-center gap-1.5 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 text-xs font-semibold">
+      <span className={tone}>{group.label}:</span>
       <span className="text-[var(--text-secondary)]">{STEP_BADGE[group.step] ?? group.step}</span>
+      {showBoletoMeta && group.totalAmount != null && (
+        <span className="font-mono text-[var(--text-primary)]">· {formatMoney(group.totalAmount)}</span>
+      )}
+      {showBoletoMeta && group.dueDate && (
+        <span className="text-[11px] font-normal text-[var(--text-secondary)]">
+          · Venc. {new Date(group.dueDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+        </span>
+      )}
+      {showBoletoMeta && group.boletoReference && (
+        <span className="rounded bg-[var(--surface-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-primary)]">
+          Ref: {group.boletoReference}
+        </span>
+      )}
     </span>
   );
 }

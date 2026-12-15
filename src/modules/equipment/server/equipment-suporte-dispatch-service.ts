@@ -4,8 +4,8 @@ import type { Session } from '@/server/session';
 import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
 import { recordSuporteDispatchLedger } from './equipment-dispatch-post-hook';
 import {
+  annotateEscalatedOriginDispatched,
   loadSuportePendingRequest,
-  reopenEscalatedOriginRequest,
 } from './equipment-suporte-request-loader';
 import { lockEquipmentRequest } from './equipment-request-lock';
 import { recordEquipmentAudit } from './equipment-audit';
@@ -90,9 +90,13 @@ export async function fulfillSuporteEquipmentRequest(
       },
     });
 
-    if (!outcome.isPartial) {
-      await reopenEscalatedOriginRequest(tx, request.originRequestId, session.userId, request.requestCode);
-    }
+    await annotateEscalatedOriginDispatched(
+      tx,
+      request.originRequestId,
+      session.userId,
+      matchedIds.length,
+      request.requestCode,
+    );
     await recordEquipmentAudit(tx, session, {
       action: 'DISPATCH_SUPORTE_EQUIPMENT',
       entityType: 'EquipmentRequest',

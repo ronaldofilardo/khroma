@@ -11,21 +11,6 @@ import { buildOpenRequestMap } from './open-request-mapping';
 import { buildAccountActivation } from './activation-serialization';
 import { applyAccountMargins } from './margin-serialization';
 
-/** Conta tem item ligado com preço vigente e nenhuma cobrança da 1ª licença em curso. */
-function canGenerateBoleto(
-  rawAccountId: string,
-  charges: RawPanel['charges'],
-  items: AccountDto['items'],
-): boolean {
-  const hasAnyCharge = charges.some(
-    (charge) => charge.consumerAccountId === rawAccountId && charge.status !== 'CANCELADA',
-  );
-  const hasEligibleItem = items.some(
-    (asset) => asset.status === 'LIGADO' && asset.currentPrice !== null && !asset.isSystemManaged,
-  );
-  return !hasAnyCharge && hasEligibleItem;
-}
-
 function resolveProjectedCrmAddition(
   items: AccountDto['items'],
   crmCatalogPrice: number | null,
@@ -76,7 +61,6 @@ export function toPanelDto(
       ...activation,
       contractedTotal: Number((account.contractedTotal + projectedCrm).toFixed(2)),
       activationSplit: rawAccount?.activationSplit ?? true,
-      canGenerateBoleto: canGenerateBoleto(account.id, raw.charges, account.items),
       items: account.items.map((asset) => ({
         ...asset,
         availableSerials: asset.productId ? (serialsByProduct.get(asset.productId) ?? []) : [],

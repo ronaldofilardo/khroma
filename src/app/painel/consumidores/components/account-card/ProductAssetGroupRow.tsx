@@ -7,7 +7,7 @@ import { AssetWithServices } from './asset-with-services';
 
 type AssetHandlers = Pick<
   AccountAssetsListProps,
-  'canManage' | 'onEdit' | 'onDelete' | 'onReplace' | 'onAssignSerial' | 'onRequestShipment'
+  'canManage' | 'serviceEligibleProductIds' | 'onEdit' | 'onDelete' | 'onReplace' | 'onAssignSerial' | 'onRequestShipment' | 'onAddServiceForHardware'
 >;
 
 export function ProductAssetGroupRow({
@@ -46,7 +46,7 @@ export function ProductAssetGroupRow({
           </span>
         </span>
       </summary>
-      <div className="mt-2 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-2">
+      <div className="mt-2.5 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-2.5">
         {group.entries.map((entry) => (
           <AssetWithServices
             key={entry.id}

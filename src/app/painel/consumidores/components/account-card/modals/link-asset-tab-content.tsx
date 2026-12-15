@@ -22,6 +22,7 @@ type TabContentProps = {
   readonly actions: ReturnType<typeof useAssetActions>;
   readonly marginControl: ModalMarginControl;
   readonly preferredKitId?: string | null;
+  readonly preferredParentId?: string | null;
   readonly onPreviewChange: (preview: ComposerPreviewData) => void;
   readonly onResetForm: () => void;
   readonly onKitSuccess: () => void;
@@ -31,7 +32,7 @@ type TabContentProps = {
 export function LinkAssetTabContent({
   activeTab, account, products, generalServices, parentEquipments,
   hasEligibleUse, crmLicensePrice, linkModal, actions, marginControl,
-  preferredKitId, onPreviewChange, onResetForm, onKitSuccess,
+  preferredKitId, preferredParentId, onPreviewChange, onResetForm, onKitSuccess,
 }: TabContentProps) {
   if (activeTab === 'kit') {
     return (
@@ -46,7 +47,7 @@ export function LinkAssetTabContent({
     return (
       <AddServicesForm
         accountId={account.id} accountItems={account.items} parentEquipments={parentEquipments}
-        products={products} generalServices={generalServices}
+        preferredParentId={preferredParentId} products={products} generalServices={generalServices}
         hasEligibleUse={hasEligibleUse} crmLicensePrice={crmLicensePrice}
         actionState={actions.addAccountServices.state} actionPending={actions.addAccountServices.pending}
         marginControl={marginControl} onPreviewChange={onPreviewChange}

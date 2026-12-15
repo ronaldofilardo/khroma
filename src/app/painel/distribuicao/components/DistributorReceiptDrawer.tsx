@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import type { EquipmentItemDto } from '../types';
 import { InTransitSection } from './InTransitSection';
 
@@ -9,9 +10,12 @@ type Props = {
   readonly inTransitStock: readonly EquipmentItemDto[];
   readonly onClose: () => void;
   readonly onReceiptConfirmed: () => void;
+  readonly onDispatchReopened?: (summary: ReopenedRequestSummary) => void;
 };
 
-export function DistributorReceiptDrawer({ isOpen, inTransitStock, onClose, onReceiptConfirmed }: Props) {
+export function DistributorReceiptDrawer({
+  isOpen, inTransitStock, onClose, onReceiptConfirmed, onDispatchReopened,
+}: Props) {
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (ev: KeyboardEvent) => { if (ev.key === 'Escape') onClose(); };
@@ -39,6 +43,7 @@ export function DistributorReceiptDrawer({ isOpen, inTransitStock, onClose, onRe
           <InTransitSection
             equipmentList={inTransitStock}
             onReceiptConfirmed={onReceiptConfirmed}
+            onDispatchReopened={onDispatchReopened}
           />
         </div>
       </div>

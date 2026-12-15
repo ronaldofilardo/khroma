@@ -43,7 +43,7 @@ function buildMockTx(overrides: {
 }
 
 describe('fulfillSuporteEquipmentRequest', () => {
-  it('despacha para Gestor Distribuidor e reabre originRequestId quando escalado', async () => {
+  it('despacha para Gestor Distribuidor e anota originRequestId mantendo ENCAMINHADO_SUPORTE', async () => {
     const tx = buildMockTx({ quantity: 2, isDistributor: true, originRequestId: 'req-orig-1', matchedIds: ['inv-1', 'inv-2'] });
     currentMockTx = tx;
 
@@ -59,7 +59,7 @@ describe('fulfillSuporteEquipmentRequest', () => {
     expect(tx.equipmentRequest.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'req-orig-1', status: 'ENCAMINHADO_SUPORTE' },
-        data: expect.objectContaining({ status: 'PENDENTE' }),
+        data: expect.objectContaining({ responseNotes: expect.stringContaining('aguardando recebimento físico') }),
       }),
     );
   });

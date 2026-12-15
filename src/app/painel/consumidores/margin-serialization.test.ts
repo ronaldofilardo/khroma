@@ -43,7 +43,6 @@ function makeAccount(items: AssetDto[]): AccountDto {
     canReportPayment: false,
     activationSplit: true,
     activationGroups: [],
-    canGenerateBoleto: false,
   };
 }
 

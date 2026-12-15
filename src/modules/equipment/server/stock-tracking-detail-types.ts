@@ -41,6 +41,7 @@ export type StockDetailInstallmentDto = {
 
 export type StockDetailContractDto = {
   readonly id: string;
+  readonly consumerAccountId: string;
   readonly consumerName: string;
   readonly status: string;
   readonly activationStatus: string;
@@ -68,6 +69,7 @@ export type StockDetailLicenseChargeDto = {
 
 export type StockSerialDetailDto = {
   readonly serialNumber: string;
+  readonly productId: string;
   readonly productLabel: string;
   readonly batchCode: string | null;
   readonly supplierInvoiceNumber: string | null;

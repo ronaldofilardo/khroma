@@ -30,8 +30,8 @@ export function ConfirmComodatoPaymentModal({ installmentId, onClose }: Props) {
       confirmOnDismiss={false}
       role="alertdialog"
       size="md"
-      title="Confirmar Pagamento da 1ª Parcela (Comodato)"
-      description="O integrador informou o pagamento do boleto do equipamento. Confirme para quitar a 1ª parcela e liberar o despacho."
+      title="Confirmar Pagamento da Parcela (Comodato)"
+      description="O integrador informou o pagamento da parcela de comodato. Confirme para quitar esta parcela."
     >
       {installmentId && (
         <form action={formAction} className="flex flex-col gap-4">
@@ -61,7 +61,7 @@ export function ConfirmComodatoPaymentModal({ installmentId, onClose }: Props) {
               Cancelar
             </Button>
             <Button type="submit" variant="solid" disabled={isPending}>
-              {isPending ? 'Confirmando...' : 'Confirmar e Liberar'}
+              {isPending ? 'Confirmando...' : 'Confirmar Quitação'}
             </Button>
           </div>
         </form>

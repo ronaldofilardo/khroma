@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
 import { partitionEquipmentRequests } from '@/modules/equipment/domain/request-partition-rules';
 import { calculateMissingEscalations } from '@/modules/equipment/domain/distributor-shortage-rules';
@@ -41,8 +41,11 @@ export function DistributorRequestsCard({
   const shortage = calculateMissingEscalations(pendingRequests, [...readyStock, ...inTransitStock]);
   const escalateCallback = canEscalate ? onOpenRequestSuporte : undefined;
 
+  const lastHandledRejectRef = useRef(rejectState);
+
   useEffect(() => {
-    if (!rejectState.ok) return;
+    if (!rejectState.ok || lastHandledRejectRef.current === rejectState) return;
+    lastHandledRejectRef.current = rejectState;
     setRejectTarget(null);
     onOperationSuccess?.();
   }, [rejectState, onOperationSuccess]);
@@ -57,7 +60,7 @@ export function DistributorRequestsCard({
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-            4. Solicitações de Remessa & Kits dos seus Integradores
+            Solicitações de Remessa & Kits dos seus Integradores
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Pedidos de hardware e kits enviados por integradores da sua carteira regional.

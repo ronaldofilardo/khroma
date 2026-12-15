@@ -1,26 +1,32 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { confirmReceiptAction } from '@/modules/equipment/server/custody-actions';
+import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import { ConfirmBatchReceiptModal } from './ConfirmBatchReceiptModal';
 import { InTransitBatchCard } from './InTransitBatchCard';
+import { ReceiptNextStepBanner } from './ReceiptNextStepBanner';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
 
 export function InTransitSection({
   equipmentList,
   onReceiptConfirmed,
+  onDispatchReopened,
 }: {
   readonly equipmentList: readonly EquipmentItemDto[];
   readonly onReceiptConfirmed?: () => void;
+  readonly onDispatchReopened?: (summary: ReopenedRequestSummary) => void;
 }) {
   const inTransit = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_GESTOR');
   const [state, formAction, isPending] = useActionState(confirmReceiptAction, initialCustodyActionState);
   const [selectedBatch, setSelectedBatch] = useState<SelectedBatchState>(null);
+  const lastHandledStateRef = useRef(state);
 
   useEffect(() => {
-    if (!state.ok) return;
+    if (!state.ok || lastHandledStateRef.current === state) return;
+    lastHandledStateRef.current = state;
     setSelectedBatch(null);
     onReceiptConfirmed?.();
   }, [state, onReceiptConfirmed]);
@@ -36,7 +42,7 @@ export function InTransitSection({
   return (
     <section className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-overlay)] p-6 shadow-sm">
       <div className="mb-4">
-        <h2 className="text-base font-bold text-[var(--text-primary)]">1. Cargas em Trânsito (Remessas do Suporte Khroma)</h2>
+        <h2 className="text-base font-bold text-[var(--text-primary)]">Cargas em Trânsito (Remessas do Suporte Khroma)</h2>
         <p className="text-xs text-[var(--text-secondary)]">Equipamentos despachados pela Khroma aguardando conferência física e confirmação para entrada no seu estoque.</p>
       </div>
 
@@ -45,6 +51,11 @@ export function InTransitSection({
           {state.message}
         </div>
       )}
+
+      <ReceiptNextStepBanner
+        reopenedRequests={state.reopenedRequests ?? []}
+        onDispatchNow={onDispatchReopened}
+      />
 
       {inTransit.length === 0 ? (
         <div className="rounded-lg border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">

@@ -48,9 +48,7 @@ export function InTransitBatchCard({
                   </span>
                 )}
                 <span className="rounded bg-[var(--surface-inset)] border border-[var(--border-default)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
-                  {originRequestCode
-                    ? 'Boleto de comodato emitido ao Integrador'
-                    : 'Boleto será emitido ao despachar ao Integrador'}
+                  Comodato faturado na ativação da 1ª licença
                 </span>
               </div>
               <form action={formAction}>

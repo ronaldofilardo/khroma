@@ -2,6 +2,12 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
+import {
+  CATALOG_PRODUCT_SELECT,
+  CHARGE_SELECT,
+  ITEM_PRODUCT_SELECT,
+  REQUEST_SELECT,
+} from './integrator-panel-selects';
 
 /**
  * Leitura do painel do Integrador (Sprints C e D, §6.4): contas de consumidor
@@ -23,17 +29,7 @@ export async function listIntegratorPanel(session: Session) {
             where: { deletedAt: null },
             include: {
               equipmentKit: { select: { id: true, name: true } },
-              product: {
-                select: {
-                  id: true,
-                  code: true,
-                  name: true,
-                  isHardware: true,
-                  hasComodato: true,
-                  active: true,
-                  licensePrices: { orderBy: { validFrom: 'desc' } },
-                },
-              },
+              product: { select: ITEM_PRODUCT_SELECT },
             },
           },
         },
@@ -41,41 +37,12 @@ export async function listIntegratorPanel(session: Session) {
       tx.product.findMany({
         where: { deletedAt: null, active: true },
         orderBy: { name: 'asc' },
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          isHardware: true,
-          hasComodato: true,
-          licensePrices: { orderBy: { validFrom: 'desc' } },
-          hardwareServiceLinks: {
-            select: {
-              kind: true,
-              service: {
-                select: {
-                  id: true,
-                  code: true,
-                  name: true,
-                  active: true,
-                  licensePrices: { orderBy: { validFrom: 'desc' } },
-                },
-              },
-            },
-          },
-        },
+        select: CATALOG_PRODUCT_SELECT,
       }),
       tx.charge.findMany({
         where: { organizationId: session.organizationId, deletedAt: null },
         orderBy: { createdAt: 'asc' },
-        select: {
-          id: true,
-          consumerAccountId: true,
-          status: true,
-          split: true,
-          confirmedBy: true,
-          boletoSentAt: true,
-          integratorReportedPaidAt: true,
-        },
+        select: CHARGE_SELECT,
       }),
       tx.equipmentRequest.findMany({
         where: {
@@ -83,7 +50,7 @@ export async function listIntegratorPanel(session: Session) {
           status: { in: ['PENDENTE', 'ENCAMINHADO_SUPORTE'] },
         },
         orderBy: { createdAt: 'asc' },
-        select: { id: true, requestCode: true, contractItemId: true, consumerAccountId: true, productId: true, quantity: true, status: true, createdAt: true },
+        select: REQUEST_SELECT,
       }),
     ]);
 

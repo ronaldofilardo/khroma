@@ -56,12 +56,17 @@ export function buildAccountActivation(
     if (activation === null) continue;
     const step = resolveActivationStep(activation);
     if (step === null) continue;
+    const hasComodato = Array.isArray(activation.items) && activation.items.length > 0;
     groups.push({
       kind,
-      label: chargeSplitLabel(kind),
+      label: hasComodato ? 'Licença + Comodato' : chargeSplitLabel(kind),
       chargeId: activation.id,
       step,
       canReportPayment: canReportPayment(activation),
+      boletoReference: activation.boletoReference ?? null,
+      dueDate: activation.dueDate ? activation.dueDate.toISOString() : null,
+      totalAmount: activation.totalAmount ? Number(String(activation.totalAmount)) : null,
+      hasComodato,
     });
   }
 

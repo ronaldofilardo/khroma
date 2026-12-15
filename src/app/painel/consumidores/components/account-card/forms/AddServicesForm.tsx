@@ -26,6 +26,7 @@ type Props = {
   readonly accountId: string;
   readonly accountItems: readonly AssetDto[];
   readonly parentEquipments: readonly AssetDto[];
+  readonly preferredParentId?: string | null;
   readonly products: readonly ProductOptionDto[];
   readonly generalServices: readonly ProductOptionDto[];
   readonly hasEligibleUse: boolean;
@@ -40,13 +41,14 @@ type Props = {
 
 /** Formulário para adicionar um ou mais serviços Khroma a um ou múltiplos equipamentos. */
 export function AddServicesForm({
-  accountId, accountItems, parentEquipments, products, generalServices,
+  accountId, accountItems, parentEquipments, preferredParentId, products, generalServices,
   hasEligibleUse, crmLicensePrice,
   actionState: state, actionPending: pending, marginControl, onPreviewChange, onSubmit, onCancel,
 }: Props) {
-  const [selectedParentIds, setSelectedParentIds] = useState<string[]>(
-    () => (parentEquipments[0] ? [parentEquipments[0].id] : []),
-  );
+  const initialParent = preferredParentId && parentEquipments.some((eq) => eq.id === preferredParentId)
+    ? [preferredParentId]
+    : parentEquipments[0] ? [parentEquipments[0].id] : [];
+  const [selectedParentIds, setSelectedParentIds] = useState<string[]>(initialParent);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const derived = deriveAddServicesOptions({
     accountItems, parentEquipments, products, generalServices, selectedParentIds, selectedServiceIds,

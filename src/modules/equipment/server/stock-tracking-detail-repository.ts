@@ -52,7 +52,7 @@ export async function fetchStockSerialDetailRecords(
   const equipment = await tx.equipmentInventory.findFirst({
     where,
     select: {
-      id: true, serialNumber: true, status: true, activationStatus: true,
+      id: true, serialNumber: true, productId: true, status: true, activationStatus: true,
       replacedBySerial: true, replacesSerial: true, parentInventoryId: true,
       parentInventory: {
         select: {
@@ -111,7 +111,7 @@ export async function fetchStockSerialDetailRecords(
       where: { serialNumber },
       orderBy: { createdAt: 'desc' },
       select: {
-        id: true, status: true, activationStatus: true, deletedAt: true, replacedByItemId: true,
+        id: true, consumerAccountId: true, status: true, activationStatus: true, deletedAt: true, replacedByItemId: true,
         installedAt: true, createdAt: true, addressSnapshot: true,
         consumerAccount: { select: { name: true } },
         childServices: {

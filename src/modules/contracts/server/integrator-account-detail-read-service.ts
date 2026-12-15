@@ -3,34 +3,12 @@ import { assertAuthorized } from '@/server/authorize';
 import { hasRolePermission } from '@/server/role-permissions';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
-
-const LICENSE_ORDER = { orderBy: { validFrom: 'desc' as const } } as const;
-
-const ITEM_PRODUCT_SELECT = {
-  id: true, code: true, name: true, isHardware: true, hasComodato: true, active: true,
-  licensePrices: LICENSE_ORDER,
-} as const;
-
-const CATALOG_PRODUCT_SELECT = {
-  id: true, code: true, name: true, isHardware: true, hasComodato: true,
-  licensePrices: LICENSE_ORDER,
-  hardwareServiceLinks: {
-    select: {
-      kind: true,
-      service: { select: { id: true, code: true, name: true, active: true, licensePrices: LICENSE_ORDER } },
-    },
-  },
-} as const;
-
-const CHARGE_SELECT = {
-  id: true, consumerAccountId: true, status: true, split: true,
-  confirmedBy: true, boletoSentAt: true, integratorReportedPaidAt: true,
-} as const;
-
-const REQUEST_SELECT = {
-  id: true, requestCode: true, contractItemId: true, consumerAccountId: true,
-  productId: true, quantity: true, status: true, createdAt: true,
-} as const;
+import {
+  CATALOG_PRODUCT_SELECT,
+  CHARGE_SELECT,
+  ITEM_PRODUCT_SELECT,
+  REQUEST_SELECT,
+} from './integrator-panel-selects';
 
 /**
  * Leitura detalhada de uma única conta do Integrador (R-50), incluindo margens

@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import type { AccountDto, AssetDto } from '@/app/painel/consumidores/dto';
 import { BulkEnableAssetsModal } from './bulk-enable-assets-modal';
+import { computeFirstBoletoPreview } from './bulk-enable-totals';
 
 type ModalSnapshot = {
   readonly eligible: readonly AssetDto[];
@@ -31,6 +32,12 @@ export function BulkEnableAssetsButton({ account }: { readonly account: AccountD
 
   if (eligibleServices.length === 0) return null;
 
+  const preview = computeFirstBoletoPreview(eligibleServices, account.items);
+  const buttonLabel =
+    preview.comodatoHardwares.length > 0
+      ? `Solicitar 1º Boleto (Licenças + Comodato) · ${eligibleServices.length}`
+      : `Solicitar 1º Boleto (1ªs Licenças) · ${eligibleServices.length}`;
+
   return (
     <>
       <Button
@@ -40,13 +47,14 @@ export function BulkEnableAssetsButton({ account }: { readonly account: AccountD
         onClick={() => setSnapshot({ eligible: eligibleServices, skippedCount })}
         className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
       >
-        Solicitar Boleto — Todas as 1ªs Licenças ({eligibleServices.length})
+        {buttonLabel}
       </Button>
 
       {snapshot !== null && (
         <BulkEnableAssetsModal
           accountId={account.id}
           accountName={account.name}
+          accountItems={account.items}
           eligible={snapshot.eligible}
           skippedCount={snapshot.skippedCount}
           onClose={closeModal}

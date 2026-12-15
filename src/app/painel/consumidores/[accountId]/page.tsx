@@ -13,10 +13,27 @@ export const metadata = { title: 'Cliente — KHROMA CRM' };
  * Detalhe da conta de consumidor final: ativos vinculados, liga/desliga por
  * item e vencimento de livre escolha (D-25). RLS isola a conta por integrador.
  */
+function resolveComposerPreset(query: {
+  readonly tab?: string;
+  readonly productId?: string;
+  readonly serial?: string;
+}) {
+  const validTabs = new Set(['catalog', 'services', 'non-khroma', 'kit']);
+  const tab = query.tab && validTabs.has(query.tab)
+    ? (query.tab as 'catalog' | 'services' | 'non-khroma' | 'kit')
+    : undefined;
+  const selectedProductId = query.productId?.trim() || '';
+  const serialNumberInput = query.serial?.trim() || '';
+  if (!tab && !selectedProductId && !serialNumberInput) return undefined;
+  return { activeTab: tab ?? 'catalog', selectedProductId, serialNumberInput };
+}
+
 export default async function ConsumerAccountPage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ readonly accountId: string }>;
+  readonly searchParams: Promise<{ readonly tab?: string; readonly productId?: string; readonly serial?: string }>;
 }) {
   let session;
   try {
@@ -29,7 +46,8 @@ export default async function ConsumerAccountPage({
     redirect('/painel');
   }
 
-  const { accountId } = await params;
+  const [{ accountId }, query] = await Promise.all([params, searchParams]);
+  const initialComposerPreset = resolveComposerPreset(query);
   const canManage = session.role === 'INTEGRADOR';
   const [rawDetail, availableStock, routingInfo] = await Promise.all([
     getIntegratorAccountDetail(session, accountId),
@@ -84,6 +102,7 @@ export default async function ConsumerAccountPage({
         canManage={canManage}
         showAccountName={false}
         requestRouting={routingInfo}
+        initialComposerPreset={initialComposerPreset}
       />
     </div>
   );

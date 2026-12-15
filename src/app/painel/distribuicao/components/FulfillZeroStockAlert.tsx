@@ -18,7 +18,7 @@ export function FulfillZeroStockAlert({
       <div className="rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 text-xs text-[var(--status-danger-text)]">
         <p className="font-bold">❌ Estoque local zerado para este modelo</p>
         <p className="mt-1 text-[11px] text-[var(--color-text-secondary)]">
-          Você possui 0 unidades de &quot;{productName}&quot; disponíveis no estoque da Seção 2.
+          Você possui 0 unidades de &quot;{productName}&quot; disponíveis no seu estoque local.
           Para atender, solicite uma remessa à Khroma ou recuse o pedido informando a previsão.
         </p>
       </div>

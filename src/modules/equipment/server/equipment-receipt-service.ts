@@ -4,6 +4,10 @@ import type { Session } from '@/server/session';
 import { validateReceiptTransition } from '../domain/custody-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { findLatestDispatchOriginByInventory } from './equipment-movement-lookup';
+import {
+  reopenEscalatedOriginsOnReceipt,
+  type ReopenedRequestSummary,
+} from './equipment-receipt-reopen-service';
 
 export async function confirmHardwareReceipt(
   session: Session,
@@ -72,6 +76,21 @@ export async function confirmHardwareReceipt(
       }),
     );
 
-    return updated;
+    let reopenedRequests: readonly ReopenedRequestSummary[] = [];
+    if (stage === 'GESTOR') {
+      const serialsByRequest = new Map<string, string[]>();
+      for (const record of validRecords) {
+        const reqId = originByInventory.get(record.id)?.requestId;
+        if (!reqId) continue;
+        const list = serialsByRequest.get(reqId) ?? [];
+        list.push(record.serialNumber);
+        serialsByRequest.set(reqId, list);
+      }
+      if (serialsByRequest.size > 0) {
+        reopenedRequests = await reopenEscalatedOriginsOnReceipt(tx, serialsByRequest, session.userId);
+      }
+    }
+
+    return { ...updated, reopenedRequests };
   });
 }

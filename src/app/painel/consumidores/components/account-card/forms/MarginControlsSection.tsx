@@ -13,7 +13,7 @@ export function MarginControlsSection({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor="modal-margin-percent" className="font-semibold text-[var(--text-primary)]">
+        <label htmlFor="modal-margin-percent" className="text-sm font-bold text-[var(--text-primary)]">
           Margem do Integrador (%)
         </label>
         <div className="flex items-center gap-2">
@@ -24,18 +24,18 @@ export function MarginControlsSection({
               const parsed = Number(event.target.value);
               marginControl.onMarginPercentChange(Number.isFinite(parsed) ? Math.min(999.99, Math.max(0, parsed)) : 0);
             }}
-            className="w-24 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-1 text-right font-semibold tabular-nums text-[var(--text-primary)]"
+            className="w-24 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1.5 text-right text-sm font-bold tabular-nums text-[var(--text-primary)]"
           />
-          <span className="font-semibold text-[var(--status-active-text)]">%</span>
+          <span className="text-sm font-bold text-[var(--status-active-text)]">%</span>
         </div>
       </div>
       <input
         aria-label="Ajustar percentual de margem" type="range" min={0} max={200} step={1} disabled={disabled}
         value={Math.min(200, marginControl.marginPercent)}
         onChange={(event) => marginControl.onMarginPercentChange(Number(event.target.value))}
-        className="mt-2 w-full accent-[var(--status-active-text)]"
+        className="mt-2.5 w-full accent-[var(--status-active-text)]"
       />
-      <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
+      <p className="mt-2 text-xs text-[var(--text-secondary)]">
         Aplicada sobre equipamentos + serviços (exceto Licença básica CRM).
       </p>
     </>

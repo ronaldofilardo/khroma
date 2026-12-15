@@ -3,6 +3,23 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
 
+async function collectSerialsToActivate(
+  tx: TenantTransaction,
+  record: { readonly serialNumber: string | null; readonly equipmentKitId: string | null; readonly parentItem: { readonly serialNumber: string | null } | null },
+  consumerAccountId: string,
+): Promise<string[]> {
+  const direct = record.serialNumber?.trim() || record.parentItem?.serialNumber?.trim() || '';
+  if (direct) return [direct];
+  if (!record.equipmentKitId || typeof tx.contractItem?.findMany !== 'function') return [];
+  const kitHardwares = await tx.contractItem.findMany({
+    where: { equipmentKitId: record.equipmentKitId, consumerAccountId, deletedAt: null, serialNumber: { not: null } },
+    select: { serialNumber: true },
+  });
+  return (Array.isArray(kitHardwares) ? kitHardwares : [])
+    .map((hw) => hw.serialNumber?.trim() ?? '')
+    .filter(Boolean);
+}
+
 /**
  * Libera os itens da conta que estavam AGUARDANDO_PAGAMENTO quando uma
  * cobrança é confirmada: vale para a 1ª licença (Etapa 4 do fluxo manual)
@@ -36,6 +53,7 @@ export async function activateServicesForCharge(
     select: {
       id: true,
       serialNumber: true,
+      equipmentKitId: true,
       parentItem: { select: { serialNumber: true } },
     },
   });
@@ -60,10 +78,11 @@ export async function activateServicesForCharge(
       },
     });
 
-    const serial = record.serialNumber?.trim() || record.parentItem?.serialNumber?.trim() || '';
-    if (serial !== '') {
+    const serialsToActivate = await collectSerialsToActivate(tx, record, charge.consumerAccountId);
+    if (serialsToActivate.length > 0) {
+      const serialFilter = serialsToActivate.length === 1 ? serialsToActivate[0] : { in: serialsToActivate };
       await tx.equipmentInventory.updateMany({
-        where: { serialNumber: serial, assignedOrgId: charge.organizationId },
+        where: { serialNumber: serialFilter, assignedOrgId: charge.organizationId },
         data: { activationStatus: 'ATIVO' },
       });
     }

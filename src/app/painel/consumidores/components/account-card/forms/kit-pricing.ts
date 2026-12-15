@@ -10,6 +10,8 @@ export interface KitPriceBreakdown {
   readonly monthlyTotal: number | null;
   readonly potentialEquipmentCount: number;
   readonly chargeableServiceCount: number;
+  readonly equipmentNames?: readonly string[];
+  readonly serviceNames?: readonly string[];
   readonly pendingApprovalCount: number;
   readonly pendingShipmentCount: number;
   readonly hasChargeableUse: boolean;
@@ -34,35 +36,27 @@ export function calculateKitPriceBreakdown(
     const product = productsById.get(member.productId);
     if (!product?.isHardware || product.currentPrice === null) return [];
     const qty = member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 1;
-    return Array.from({ length: qty }, () => product.currentPrice as number);
+    return Array.from({ length: qty }, () => ({ price: product.currentPrice as number, name: product.name }));
   });
-  const memberServicePrices = members.flatMap((member) => {
+  const memberServiceEntries = members.flatMap((member) => {
     const qty = member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 1;
     return [...new Set(member.serviceIds ?? [])].flatMap((serviceId) => {
       const product = productsById.get(serviceId);
-      if (
-        !product ||
-        product.isHardware ||
-        isCrmManagedServiceCode(product.code) ||
-        product.currentPrice === null
-      ) {
+      if (!product || product.isHardware || isCrmManagedServiceCode(product.code) || product.currentPrice === null) {
         return [];
       }
-      return Array.from({ length: qty }, () => product.currentPrice as number);
+      return Array.from({ length: qty }, () => ({ price: product.currentPrice as number, name: product.name }));
     });
   });
-  const sharedServicePrices = [...new Set(serviceIds)].flatMap((serviceId) => {
+  const sharedServiceEntries = [...new Set(serviceIds)].flatMap((serviceId) => {
     const product = productsById.get(serviceId);
-    return product &&
-      !product.isHardware &&
-      !isCrmManagedServiceCode(product.code) &&
-      product.currentPrice !== null
-      ? [product.currentPrice]
+    return product && !product.isHardware && !isCrmManagedServiceCode(product.code) && product.currentPrice !== null
+      ? [{ price: product.currentPrice, name: product.name }]
       : [];
   });
-  const chargeableServices = [...memberServicePrices, ...sharedServicePrices];
-  const equipmentAmount = Number(pricedEquipment.reduce((total, amount) => total + amount, 0).toFixed(2));
-  const serviceAmount = Number(chargeableServices.reduce((total, amount) => total + amount, 0).toFixed(2));
+  const chargeableServices = [...memberServiceEntries, ...sharedServiceEntries];
+  const equipmentAmount = Number(pricedEquipment.reduce((total, entry) => total + entry.price, 0).toFixed(2));
+  const serviceAmount = Number(chargeableServices.reduce((total, entry) => total + entry.price, 0).toFixed(2));
   const hasChargeableUse = pricedEquipment.length + chargeableServices.length > 0;
   const crmLicenseAmount = hasChargeableUse && !accountHasEligibleUse ? crmLicensePrice : 0;
   const total =
@@ -80,6 +74,8 @@ export function calculateKitPriceBreakdown(
     monthlyTotal: total,
     potentialEquipmentCount: pricedEquipment.length,
     chargeableServiceCount: chargeableServices.length,
+    equipmentNames: pricedEquipment.map((entry) => entry.name),
+    serviceNames: chargeableServices.map((entry) => entry.name),
     pendingApprovalCount: members.filter((member) => member.kind === 'thirdParty').length,
     pendingShipmentCount,
     hasChargeableUse,

@@ -1,10 +1,12 @@
 import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
 import type { DetectedReceiptLink } from '@/modules/contracts/domain/receipt-link';
+import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 
 export type CustodyActionState = {
   readonly ok: boolean;
   readonly message: string;
   readonly links?: readonly DetectedReceiptLink[];
+  readonly reopenedRequests?: readonly ReopenedRequestSummary[];
 };
 
 export const initialCustodyActionState: CustodyActionState = {

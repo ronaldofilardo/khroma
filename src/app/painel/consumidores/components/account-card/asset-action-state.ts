@@ -22,8 +22,11 @@ export function isAwaitingHardwareSerial(asset: AssetDto, canManage: boolean): b
 }
 
 export function formatAssetPriceLabel(asset: AssetDto): string {
-  if (asset.currentPrice !== null) return `${formatMoney(asset.currentPrice)}/mês`;
-  return isNonBillableThirdPartyHardware(asset)
-    ? 'Equipamento próprio (sem comodato)'
-    : 'sem preço vigente';
+  if (isNonBillableThirdPartyHardware(asset)) return 'Equipamento próprio (sem comodato)';
+  if (asset.currentPrice !== null) {
+    return asset.isHardware && asset.hasComodato
+      ? `Comodato ${formatMoney(asset.currentPrice)}/mês`
+      : `${formatMoney(asset.currentPrice)}/mês`;
+  }
+  return 'sem preço vigente';
 }

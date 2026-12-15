@@ -8,29 +8,23 @@ import {
 } from '@/modules/equipment/server/integrator-stock-tracking-action';
 import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
 import { StockKpiStrip } from '@/app/painel/estoque/components/StockKpiStrip';
-import { StockSerialDrawer } from '@/app/painel/estoque/components/StockSerialDrawer';
 import { StockTrackingFilterBar } from '@/app/painel/estoque/components/StockTrackingFilterBar';
 import { StockTrackingTable } from '@/app/painel/estoque/components/StockTrackingTable';
 import { useStockTrackingState } from '@/app/painel/estoque/components/useStockTrackingState';
 import type { EquipmentItemDto, EquipmentRequestDto } from '../types';
 import { IntegratorOpenRequestsPanel } from './IntegratorOpenRequestsPanel';
-import { IntegratorReceiptDrawer } from './IntegratorReceiptDrawer';
+import { IntegratorSerialLinkFooter } from './IntegratorSerialLinkFooter';
 import { IntegratorStockActionBar } from './IntegratorStockActionBar';
-import { RequestEquipmentModal } from './RequestEquipmentModal';
+import { IntegratorStockOverlays } from './IntegratorStockOverlays';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string };
 type OptionConsumer = { readonly id: string; readonly name: string };
-
 type ViewProps = {
-  readonly initialPage: StockTrackingPageDto;
-  readonly inTransitItems: readonly EquipmentItemDto[];
-  readonly requests: readonly EquipmentRequestDto[];
-  readonly hardwareProducts: readonly OptionProduct[];
+  readonly initialPage: StockTrackingPageDto; readonly inTransitItems: readonly EquipmentItemDto[];
+  readonly requests: readonly EquipmentRequestDto[]; readonly hardwareProducts: readonly OptionProduct[];
   readonly routingInfo: { readonly destination: string; readonly targetName: string };
-  readonly consumerAccounts?: readonly OptionConsumer[];
-  readonly initialBucket?: StockKpiBucket;
-  readonly initialRequestCode?: string | null;
-  readonly initialRequestsOpen?: boolean;
+  readonly consumerAccounts?: readonly OptionConsumer[]; readonly initialBucket?: StockKpiBucket;
+  readonly initialRequestCode?: string | null; readonly initialRequestsOpen?: boolean;
 };
 
 export function IntegratorUnifiedStockView({
@@ -49,10 +43,11 @@ export function IntegratorUnifiedStockView({
     initialBucket,
   });
 
+  const { refreshNow } = tracking;
   const refreshAll = useCallback(() => {
-    tracking.refreshNow();
+    refreshNow();
     router.refresh();
-  }, [tracking, router]);
+  }, [refreshNow, router]);
 
   const filterByRequestCode = (code: string) => {
     setHighlightedRequestCode(code);
@@ -90,20 +85,23 @@ export function IntegratorUnifiedStockView({
         onSelectRequestCode={filterByRequestCode}
         onChangePage={(page) => tracking.updateQuery({ page })}
       />
-      <StockSerialDrawer
-        state={tracking.detailState} onClose={tracking.closeSerialDetail}
+      <IntegratorStockOverlays
+        detailState={tracking.detailState} isReceiptDrawerOpen={isReceiptDrawerOpen}
+        isRequestModalOpen={isRequestModalOpen} inTransitItems={inTransitItems}
+        hardwareProducts={hardwareProducts} consumerAccounts={consumerAccounts} routingInfo={routingInfo}
+        onCloseDetail={tracking.closeSerialDetail}
         onSelectSerial={(sn) => { void tracking.openSerialDetail(sn); }}
+        onCloseReceiptDrawer={() => setIsReceiptDrawerOpen(false)}
+        onCloseRequestModal={() => setIsRequestModalOpen(false)}
+        onRefreshAll={refreshAll}
+        renderSerialFooter={(detail) => (
+          <IntegratorSerialLinkFooter
+            detail={detail}
+            consumerAccounts={consumerAccounts}
+            onClose={tracking.closeSerialDetail}
+          />
+        )}
       />
-      <IntegratorReceiptDrawer
-        isOpen={isReceiptDrawerOpen} inTransitItems={inTransitItems}
-        onClose={() => setIsReceiptDrawerOpen(false)} onReceiptConfirmed={refreshAll}
-      />
-      {isRequestModalOpen && (
-        <RequestEquipmentModal
-          isOpen={true} onClose={() => { setIsRequestModalOpen(false); refreshAll(); }}
-          hardwareProducts={hardwareProducts} consumerAccounts={consumerAccounts} routingInfo={routingInfo}
-        />
-      )}
     </div>
   );
 }

@@ -24,7 +24,7 @@ function makeAccount(items: AssetDto[]): AccountDto {
     id: 'acc-1', name: 'Condomínio', kindLabel: 'Condomínio', dueDay: 10,
     monthlyTotal: 0, contractedTotal: 0, enabledWithoutPrice: 0, items,
     activationChargeId: null, activationStep: null, canReportPayment: false,
-    activationSplit: true, activationGroups: [], canGenerateBoleto: false,
+    activationSplit: true, activationGroups: [],
   };
 }
 

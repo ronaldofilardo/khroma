@@ -11,26 +11,34 @@ import { ProductAssetGroupRow } from './ProductAssetGroupRow';
 
 type AssetHandlers = Pick<
   AccountAssetsListProps,
-  'canManage' | 'onEdit' | 'onDelete' | 'onReplace' | 'onAssignSerial' | 'onRequestShipment'
+  'canManage' | 'serviceEligibleProductIds' | 'onEdit' | 'onDelete' | 'onReplace' | 'onAssignSerial' | 'onRequestShipment' | 'onAddServiceForHardware'
 >;
 
 export const AccountAssetsList: FC<AccountAssetsListProps> = ({
-  items, canManage, onEdit, onDelete, onReplace, onAssignSerial, onRequestShipment, onAddToKit,
+  items, canManage, serviceEligibleProductIds, onEdit, onDelete, onReplace, onAssignSerial, onRequestShipment, onAddToKit, onAddServiceForHardware,
 }) => {
   const parentAssets = items.filter((asset: AssetDto) => asset.parentItemId === null);
   if (parentAssets.length === 0) return <Text tone="muted">Nenhum ativo vinculado ainda.</Text>;
 
-  const handlers: AssetHandlers = { canManage, onEdit, onDelete, onReplace, onAssignSerial, onRequestShipment };
+  const activeItems = items.filter((asset) => asset.replacedByItemId === null);
+  const equipmentCount = activeItems.filter((asset) => asset.isHardware).length;
+  const serviceCount = activeItems.filter((asset) => !asset.isHardware && !asset.isSystemManaged).length;
+
+  const handlers: AssetHandlers = {
+    canManage, serviceEligibleProductIds, onEdit, onDelete, onReplace, onAssignSerial, onRequestShipment, onAddServiceForHardware,
+  };
   const standaloneGroups = groupAssetsByProduct(parentAssets.filter((asset) => asset.equipmentKitId === null));
   const kitIds = [
     ...new Set(parentAssets.map((asset) => asset.equipmentKitId).filter((id): id is string => Boolean(id))),
   ];
 
   return (
-    <div className="flex flex-col gap-2">
-      <Text tone="muted" className="text-xs font-semibold uppercase tracking-wider">
-        Ativos vinculados ({items.length})
-      </Text>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Text tone="muted" className="text-xs font-semibold uppercase tracking-wider">
+          Ativos vinculados — {equipmentCount} equipamento(s) · {serviceCount} serviço(s)
+        </Text>
+      </div>
       <AccountOpenRequestsBanner assets={items} canManage={canManage} />
       {standaloneGroups.map((group) => (
         <ProductAssetGroupRow key={group.groupKey} group={group} allAssets={items} handlers={handlers} />
@@ -61,7 +69,7 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
             {services.length > 0 && (
               <div className="flex flex-col gap-1.5 border-t border-[var(--status-info-border)] pt-2">
                 <h4 className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-                  Serviços do kit
+                  Serviços compartilhados do kit ({services.length})
                 </h4>
                 {services.map((service) => (
                   <AssetRow

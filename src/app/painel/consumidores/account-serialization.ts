@@ -18,74 +18,55 @@ import { toAssetDto } from './asset-serialization';
  * Converte uma conta bruta em `AccountDto`: itens com pai ativo,
  * estado de exibição e apuração do faturamento mensal.
  */
+function resolveHardwareServiceState(
+  asset: ReturnType<typeof toAssetDto>,
+  allAssets: readonly ReturnType<typeof toAssetDto>[],
+): 'ATIVO' | 'AGUARDANDO_PAGAMENTO' | 'NONE' | undefined {
+  if (!asset.isHardware) return undefined;
+  const related = allAssets.filter(
+    (entry) =>
+      !entry.isHardware &&
+      (entry.parentItemId === asset.id || (asset.equipmentKitId !== null && entry.equipmentKitId === asset.equipmentKitId)),
+  );
+  if (related.some((entry) => entry.activationStatus === 'ATIVO')) return 'ATIVO';
+  if (related.some((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'AGUARDANDO_PAGAMENTO')) {
+    return 'AGUARDANDO_PAGAMENTO';
+  }
+  return 'NONE';
+}
+
 export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
   const contractTermMonths = resolveContractTermMonths(raw.contractTermMonths);
   const mappedAssets = raw.items.map((asset) => toAssetDto(asset, now, contractTermMonths));
   const activeParentIds = new Set(
     mappedAssets
-      .filter(
-        (asset) =>
-          asset.parentItemId === null &&
-          asset.isHardware &&
-          asset.productActive &&
-          (asset.status === 'LIGADO' || asset.serialNumber !== null || asset.isThirdPartyHardware === true),
-      )
+      .filter((asset) => asset.parentItemId === null && asset.isHardware && asset.productActive && (asset.status === 'LIGADO' || asset.serialNumber !== null || asset.isThirdPartyHardware === true))
       .map((asset) => asset.id),
   );
   const hasEligibleUse = mappedAssets.some(
-    (asset) =>
-      asset.status === 'LIGADO' &&
-      asset.productActive &&
-      !isNonBillableThirdPartyHardware(asset) &&
-      asset.productCode !== CRM_APP_SERVICE_CODE &&
-      (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
+    (asset) => asset.status === 'LIGADO' && asset.productActive && !isNonBillableThirdPartyHardware(asset) && asset.productCode !== CRM_APP_SERVICE_CODE && (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
   );
   const assets = mappedAssets.map((asset) => {
-    const parentIsActive =
-      asset.parentItemId === null || activeParentIds.has(asset.parentItemId);
-    const shouldDisplayDisabled =
-      !parentIsActive ||
-      (asset.isSystemManaged && (!hasEligibleUse || !asset.productActive));
+    const parentIsActive = asset.parentItemId === null || activeParentIds.has(asset.parentItemId);
+    const shouldDisplayDisabled = !parentIsActive || (asset.isSystemManaged && (!hasEligibleUse || !asset.productActive));
+    const linkedServiceState = resolveHardwareServiceState(asset, mappedAssets);
     return {
       ...asset,
       parentIsActive,
+      ...(linkedServiceState ? { linkedServiceState } : {}),
       status: shouldDisplayDisabled ? ('DESLIGADO' as const) : asset.status,
     };
   });
-  const replacedIds = new Set(
-    assets.filter((asset) => asset.replacedByItemId !== null).map((asset) => asset.id),
-  );
-  const hasContractedUse = assets.some(
-    (asset) =>
-      asset.replacedByItemId === null &&
-      asset.productActive &&
-      !isNonBillableThirdPartyHardware(asset) &&
-      !isCrmManagedServiceCode(asset.productCode) &&
-      (!asset.parentItemId || !replacedIds.has(asset.parentItemId)),
-  );
+  const replacedIds = new Set(assets.filter((asset) => asset.replacedByItemId !== null).map((asset) => asset.id));
+  const isBillableCandidate = (asset: (typeof assets)[number]) =>
+    asset.replacedByItemId === null && asset.productActive && !isNonBillableThirdPartyHardware(asset) && (!asset.parentItemId || !replacedIds.has(asset.parentItemId));
+  const hasContractedUse = assets.some((asset) => isBillableCandidate(asset) && !isCrmManagedServiceCode(asset.productCode));
   const contractedLines = assets
-    .filter(
-      (asset) =>
-        asset.replacedByItemId === null &&
-        asset.productActive &&
-        !isNonBillableThirdPartyHardware(asset) &&
-        (!isCrmManagedServiceCode(asset.productCode) || hasContractedUse) &&
-        (!asset.parentItemId || !replacedIds.has(asset.parentItemId)),
-    )
+    .filter((asset) => isBillableCandidate(asset) && (!isCrmManagedServiceCode(asset.productCode) || hasContractedUse))
     .map((asset) => ({ status: asset.status, currentPrice: asset.currentPrice }));
   const billingLines = assets
-    .filter(
-      (asset) =>
-        asset.status === 'LIGADO' &&
-        asset.productActive &&
-        !isNonBillableThirdPartyHardware(asset) &&
-        (asset.productCode !== CRM_APP_SERVICE_CODE || hasEligibleUse) &&
-        (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
-    )
-    .map((asset) => ({
-      status: asset.status,
-      currentPrice: asset.currentPrice,
-    }));
+    .filter((asset) => asset.status === 'LIGADO' && asset.productActive && !isNonBillableThirdPartyHardware(asset) && (asset.productCode !== CRM_APP_SERVICE_CODE || hasEligibleUse) && (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)))
+    .map((asset) => ({ status: asset.status, currentPrice: asset.currentPrice }));
   return {
     id: raw.id,
     name: raw.name,

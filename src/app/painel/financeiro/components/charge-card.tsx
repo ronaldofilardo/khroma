@@ -17,7 +17,7 @@ function ChargeLines({ lines }: { readonly lines: ChargeDto['lines'] }) {
         {lines.map((line) => (
           <tr key={line.id} className={line.type === 'FEE' ? 'text-[var(--text-secondary)]' : 'text-[var(--color-text-secondary)]'}>
             <td className="py-0.5 pr-2">
-              {line.type === 'FEE' ? 'TAXA' : 'SERVIÇO'} — {line.description}
+              {line.type === 'FEE' ? 'TAXA' : line.type === 'COMODATO' ? 'COMODATO' : 'SERVIÇO'} — {line.description}
             </td>
             <td className="py-0.5 text-right">{formatMoney(line.amount)}</td>
           </tr>
@@ -32,6 +32,9 @@ function ChargeTotals({ charge }: { readonly charge: ChargeDto }) {
   const serviceTotal = charge.lines
     .filter((line) => line.type === 'SERVICO')
     .reduce((sum, line) => sum + line.amount, 0);
+  const comodatoTotal = charge.lines
+    .filter((line) => line.type === 'COMODATO')
+    .reduce((sum, line) => sum + line.amount, 0);
   const feeTotal = charge.lines
     .filter((line) => line.type === 'FEE')
     .reduce((sum, line) => sum + line.amount, 0);
@@ -40,10 +43,12 @@ function ChargeTotals({ charge }: { readonly charge: ChargeDto }) {
     <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
       <span>
         Serviços: {formatMoney(serviceTotal)}
+        {comodatoTotal > 0 && <> · Comodato: {formatMoney(comodatoTotal)}</>}
         {feeTotal > 0 && <> · Taxa: {formatMoney(feeTotal)}</>}
       </span>
       <span>
         Vencimento: {formatDate(charge.dueDate)}
+        {charge.boletoReference && <> · Ref: <strong className="font-mono">{charge.boletoReference}</strong></>}
         {charge.paidAt !== null && <> · Paga em {formatDate(charge.paidAt)}</>}
         {charge.asaasChargeId !== null && <> · {charge.asaasChargeId}</>}
       </span>
@@ -61,6 +66,11 @@ export function ChargeCard({ charge, canManage }: { readonly charge: ChargeDto; 
           <StatusBadge status={charge.status} />
           <ChannelBadge channel={charge.channel} />
           <ActivationStepBadge step={charge.activationStep} />
+          {charge.hasComodato && (
+            <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">
+              Licença + Comodato
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <span className="font-semibold">{formatMoney(charge.total)}</span>
