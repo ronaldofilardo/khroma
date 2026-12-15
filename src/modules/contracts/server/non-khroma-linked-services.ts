@@ -20,6 +20,7 @@ export async function createNonKhromaLinkedServices(
     readonly serialNumber: string | null;
     readonly serviceIds: readonly string[];
     readonly now: Date;
+    readonly contractTermMonths?: number;
   },
 ): Promise<readonly LinkedServiceSummary[]> {
   const uniqueIds = Array.from(new Set(input.serviceIds));
@@ -35,7 +36,7 @@ export async function createNonKhromaLinkedServices(
       id: true,
       code: true,
       name: true,
-      licensePrices: { orderBy: { validFrom: 'desc' }, select: { amount: true, validFrom: true, validTo: true } },
+      licensePrices: { orderBy: { validFrom: 'desc' }, select: { termMonths: true, amount: true, validFrom: true, validTo: true } },
     },
   });
 
@@ -45,7 +46,7 @@ export async function createNonKhromaLinkedServices(
       { serviceIds: ['Selecione apenas serviços ativos do catálogo Khroma.'] },
     );
   }
-  assertServicesHaveCurrentPrice(services, input.now);
+  assertServicesHaveCurrentPrice(services, input.now, input.contractTermMonths ?? 24);
 
   const serviceById = new Map(services.map((srv) => [srv.id, srv]));
   const serialLabel = input.serialNumber || 'N/A';

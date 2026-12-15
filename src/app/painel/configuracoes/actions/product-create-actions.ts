@@ -36,7 +36,11 @@ export async function createFullProductAction(
       hasComodato,
       comodatoMonths,
       ...(equipmentPrice !== undefined ? { equipmentPrice } : {}),
-      priceAmount: parseOptionalFormString(formData, 'priceAmount'),
+      priceAmount:
+        parseOptionalFormString(formData, 'priceAmount24') ??
+        parseOptionalFormString(formData, 'priceAmount'),
+      priceAmount36: parseOptionalFormString(formData, 'priceAmount36'),
+      priceAmount48: parseOptionalFormString(formData, 'priceAmount48'),
       priceValidFrom: parseOptionalFormString(formData, 'priceValidFrom'),
       companyId: parseOptionalFormString(formData, 'companyId'),
       repassAmount,

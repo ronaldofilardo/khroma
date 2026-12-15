@@ -31,7 +31,7 @@ export async function createLicensePrice(session: Session, rawInput: unknown) {
     if (product === null) throw new NotFoundError('Produto não encontrado.');
 
     const openPrice = await tx.licensePrice.findFirst({
-      where: { productId: product.id, validTo: null },
+      where: { productId: product.id, termMonths: input.termMonths, validTo: null },
       select: { id: true, amount: true, validFrom: true, validTo: true },
     });
     const conflict = getVigencyConflictError(
@@ -50,7 +50,12 @@ export async function createLicensePrice(session: Session, rawInput: unknown) {
     }
 
     const price = await tx.licensePrice.create({
-      data: { productId: product.id, amount: input.amount, validFrom: input.validFrom },
+      data: {
+        productId: product.id,
+        termMonths: input.termMonths,
+        amount: input.amount,
+        validFrom: input.validFrom,
+      },
     });
 
     await recordAudit(tx, session.userId, session.organizationId, {

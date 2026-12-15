@@ -31,12 +31,13 @@ function computeServicesPrice(
   canActivate: boolean,
 ): number {
   if (!isHardware || !canActivate) return 0;
-  return [...new Set(selectedServiceIds)].reduce((sum, serviceId) => {
+  const rawServices = [...new Set(selectedServiceIds)].reduce((sum, serviceId) => {
     const service = products.find((product) => product.id === serviceId);
     return service && service.code !== CRM_APP_SERVICE_CODE && !service.isHardware
       ? sum + (service.currentPrice ?? 0)
       : sum;
   }, 0);
+  return Number(rawServices.toFixed(2));
 }
 
 function computeCrmLicenseAmount(
@@ -72,7 +73,7 @@ export function computeCatalogPricing(input: {
     products.find((product) => product.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
   const crmLicenseAmount = computeCrmLicenseAmount(hasEligibleUse, hasNewEligibleUse, crmLicensePrice);
   const totalMonthlyEstimate =
-    crmLicenseAmount === null ? null : productPrice + servicesPrice + crmLicenseAmount;
+    crmLicenseAmount === null ? null : Number((productPrice + servicesPrice + crmLicenseAmount).toFixed(2));
   const dueAtActivation = canActivateSelectedProduct ? totalMonthlyEstimate : 0;
   const crmLineDetail = computeCrmLineDetail(hasEligibleUse, hasNewEligibleUse, crmLicenseAmount);
   const priceNotice = computePriceNotice(

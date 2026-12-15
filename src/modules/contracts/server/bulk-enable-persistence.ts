@@ -34,6 +34,11 @@ export async function loadAccountBulkCandidates(
     },
   });
 
+  const account = typeof tx.consumerAccount?.findUnique === 'function'
+    ? await tx.consumerAccount.findUnique({ where: { id: consumerAccountId }, select: { contractTermMonths: true } })
+    : null;
+  const termMonths = account?.contractTermMonths ?? 24;
+
   return rows.map((row) => ({
     id: row.id,
     status: row.status,
@@ -45,7 +50,7 @@ export async function loadAccountBulkCandidates(
     isHardware: row.isThirdPartyHardware || Boolean(row.product?.isHardware),
     productActive: row.isThirdPartyHardware || Boolean(row.product?.active && row.product.deletedAt === null),
     serialNumber: row.serialNumber,
-    hasCurrentPrice: row.product ? findCurrentLicensePrice(row.product.licensePrices, now) !== null : false,
+    hasCurrentPrice: row.product ? findCurrentLicensePrice(row.product.licensePrices, now, termMonths) !== null : false,
     productCode: row.product?.code ?? 'TERCEIRO',
   }));
 }

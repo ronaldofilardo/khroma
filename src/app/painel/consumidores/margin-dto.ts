@@ -1,3 +1,5 @@
+import type { ContractTermMonths } from '@/modules/catalog/domain/contract-term-rules';
+
 export type RawActiveMargin = {
   readonly productId: string;
   readonly marginPercent: { toString(): string };
@@ -27,5 +29,6 @@ export type AccountCommercialTermsDto = {
   readonly isLocked: boolean;
   readonly marginPercent: number;
   readonly includeProductsInMargin: boolean;
+  readonly contractTermMonths?: ContractTermMonths;
   readonly lockedAt: string | null;
 };

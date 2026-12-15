@@ -18,7 +18,8 @@ export function InTransitSection({ equipmentList }: { readonly equipmentList: re
   }, [state]);
 
   const batches = inTransit.reduce((acc, equipment) => {
-    const code = equipment.batch?.code ?? 'Sem Lote Vinculado';
+    const invoiceNumber = equipment.movements?.[0]?.dispatchDocument?.documentNumber?.trim();
+    const code = invoiceNumber ? `NF ${invoiceNumber}` : (equipment.batch?.code ?? 'Sem Lote Vinculado');
     if (!acc[code]) acc[code] = [];
     acc[code].push(equipment);
     return acc;

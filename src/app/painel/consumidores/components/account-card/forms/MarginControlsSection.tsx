@@ -35,14 +35,9 @@ export function MarginControlsSection({
         onChange={(event) => marginControl.onMarginPercentChange(Number(event.target.value))}
         className="mt-2 w-full accent-[var(--status-active-text)]"
       />
-      <label className="mt-2 flex cursor-pointer items-center gap-2 text-[11px] text-[var(--text-secondary)]">
-        <input
-          type="checkbox" disabled={disabled} checked={marginControl.includeProducts}
-          onChange={(event) => marginControl.onIncludeProductsChange(event.target.checked)}
-          className="h-3.5 w-3.5 rounded border-[var(--border-default)] accent-[var(--status-active-text)]"
-        />
-        <span>Incluir equipamentos/produtos na margem (exceto Licença básica CRM)</span>
-      </label>
+      <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
+        Aplicada sobre equipamentos + serviços (exceto Licença básica CRM).
+      </p>
     </>
   );
 }

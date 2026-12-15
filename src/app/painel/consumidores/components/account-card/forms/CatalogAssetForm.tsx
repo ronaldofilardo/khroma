@@ -37,6 +37,7 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
         <>
           <input type="hidden" name="marginPercent" value={String(marginControl.marginPercent)} />
           <input type="hidden" name="includeProductsInMargin" value={String(marginControl.includeProducts)} />
+          <input type="hidden" name="contractTermMonths" value={String(marginControl.contractTermMonths)} />
         </>
       )}
 

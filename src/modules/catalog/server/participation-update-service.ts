@@ -32,7 +32,7 @@ export async function updateParticipation(session: Session, rawInput: unknown) {
     let calculatedPercent = input.sharePercent ?? Number(existing.sharePercent);
     if (input.shareAmount !== undefined) {
       const currentPrice = await tx.licensePrice.findFirst({
-        where: { productId: existing.productId, validTo: null },
+        where: { productId: existing.productId, termMonths: 24, validTo: null },
         orderBy: { validFrom: 'desc' },
         select: { amount: true },
       });

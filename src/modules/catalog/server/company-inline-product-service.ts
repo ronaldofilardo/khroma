@@ -41,7 +41,7 @@ export async function createInlineProductForCompany(
   const now = new Date();
   if (input.priceAmount !== undefined && input.priceAmount > 0) {
     await tx.licensePrice.create({
-      data: { productId: product.id, amount: input.priceAmount, validFrom: now },
+      data: { productId: product.id, termMonths: 24, amount: input.priceAmount, validFrom: now },
     });
   }
 

@@ -10,6 +10,7 @@ import { createEquipmentRequestsForKitAssets, expandKitMembers } from './kit-equ
 import { createKitSharedServices } from './equipment-kit-shared-services';
 import { preloadKitBatchContext } from './kit-batch-preload';
 import { createKitMembersBatchInTx } from './equipment-kit-append-helper';
+import { resolveOrPersistAccountTermMonths } from './account-term-persist';
 
 type KitMarginOptions = {
   readonly marginPercent?: number;
@@ -43,11 +44,12 @@ export async function createEquipmentKit(
     if (account === null) throw new NotFoundError('Conta de cliente não encontrada.');
 
     const now = new Date();
+    const termMonths = await resolveOrPersistAccountTermMonths(tx, account.id, input.contractTermMonths);
     const kit = await tx.equipmentKit.create({
       data: { organizationId: session.organizationId, consumerAccountId: account.id, name: input.name },
     });
     const expanded = expandKitMembers(input.items);
-    const batchContext = await preloadKitBatchContext(tx, expanded, input.serviceIds);
+    const batchContext = await preloadKitBatchContext(tx, expanded, input.serviceIds, termMonths);
     const { members, memberServices, catalogHardwareProductIds, requestAssets } =
       await createKitMembersBatchInTx(tx, session, account.id, kit.id, expanded, batchContext, now);
 

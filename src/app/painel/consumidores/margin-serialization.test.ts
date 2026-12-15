@@ -75,6 +75,7 @@ describe('applyAccountMargins', () => {
       totalMarginAmount: 0,
       clientMonthlyTotal: 150,
     });
+    expect(result.commercialTerms?.includeProductsInMargin).toBe(true);
   });
 
   it('inclui itens DESLIGADO na margem e ignora itens substituídos por RMA', () => {

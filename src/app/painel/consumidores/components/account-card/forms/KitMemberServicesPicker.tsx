@@ -40,6 +40,8 @@ export function KitMemberServicesPicker({
     );
   }
 
+  if (eligible.length === 0) return null;
+
   return (
     <div className="mt-1 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 p-2.5">
       <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
@@ -52,19 +54,13 @@ export function KitMemberServicesPicker({
           </span>
         )}
       </div>
-      {eligible.length === 0 ? (
-        <span className="text-[11px] text-[var(--text-muted)]">
-          Nenhum serviço homologado compatível com este modelo.
-        </span>
-      ) : (
-        <CategorizedServicesSelector
-          services={eligible}
-          selectedIds={selectedIds}
-          disabled={disabled}
-          layout="list"
-          onChange={onChange}
-        />
-      )}
+      <CategorizedServicesSelector
+        services={eligible}
+        selectedIds={selectedIds}
+        disabled={disabled}
+        layout="list"
+        onChange={onChange}
+      />
     </div>
   );
 }

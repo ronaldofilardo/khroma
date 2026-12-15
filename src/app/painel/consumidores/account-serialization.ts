@@ -11,6 +11,7 @@ import {
 import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
 import type { BaseAccountDto } from '@/app/painel/consumidores/dto';
 import type { RawAccount } from '@/app/painel/consumidores/raw-panel-types';
+import { resolveContractTermMonths } from '@/modules/catalog/domain/contract-term-rules';
 import { toAssetDto } from './asset-serialization';
 
 /**
@@ -18,7 +19,8 @@ import { toAssetDto } from './asset-serialization';
  * estado de exibição e apuração do faturamento mensal.
  */
 export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
-  const mappedAssets = raw.items.map((asset) => toAssetDto(asset, now));
+  const contractTermMonths = resolveContractTermMonths(raw.contractTermMonths);
+  const mappedAssets = raw.items.map((asset) => toAssetDto(asset, now, contractTermMonths));
   const activeParentIds = new Set(
     mappedAssets
       .filter(
@@ -89,6 +91,7 @@ export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
     name: raw.name,
     kindLabel: getAccountKindLabel(raw.kind),
     dueDay: raw.dueDay,
+    contractTermMonths,
     monthlyTotal: getMonthlyBillingTotal(billingLines),
     contractedTotal: getContractedMonthlyTotal(contractedLines),
     enabledWithoutPrice: getEnabledItemsWithoutPrice(billingLines),

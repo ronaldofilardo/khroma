@@ -11,6 +11,7 @@ import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inve
 import { loadContractProductForCreation } from './contract-item-creation-rules';
 import { assertAccountHasEquipmentForStandaloneService, assertHardwareCompatibleServices, assertParentItemValid } from './contract-item-parent-validation';
 import { createLinkedServices } from './contract-item-linked-services-service';
+import { resolveOrPersistAccountTermMonths } from './account-term-persist';
 
 /**
  * Cria um ativo vinculado à conta (fato gerador da licença), auditado.
@@ -41,6 +42,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
     await assertHardwareSerialAvailable(tx, product, trimmedSn, session.organizationId);
 
     const now = new Date();
+    const termMonths = await resolveOrPersistAccountTermMonths(tx, account.id, input.contractTermMonths);
 
     await assertAccountHasEquipmentForStandaloneService(
       tx,
@@ -85,6 +87,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       trimmedSn,
       input.serviceIds,
       now,
+      termMonths,
     );
 
     await reconcileConsumerAccountCrmService(tx, session, account.id, now);

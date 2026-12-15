@@ -1,5 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { CatalogProductDefinition } from '@/modules/catalog/catalog-seed-definitions';
+import { syncProductTermPrices } from './seed-catalog-term-prices';
 
 /**
  * Sincronização de um produto do catálogo (upsert + preço vigente + repasses).
@@ -31,7 +32,7 @@ export async function upsertCatalogProduct(
     select: { id: true },
   });
 
-  await syncLicensePrice(tx, product.id, definition.total, now);
+  await syncProductTermPrices(tx, product.id, definition.code, definition.total, now);
 
   if (companyId) {
     await syncCompanyLink(tx, product.id, companyId, now);
@@ -42,19 +43,6 @@ export async function upsertCatalogProduct(
   }
 
   return product.id;
-}
-
-async function syncLicensePrice(tx: TenantTransaction, productId: string, total: number, now: Date): Promise<void> {
-  const currentPrice = await tx.licensePrice.findFirst({
-    where: { productId, validTo: null },
-    orderBy: { validFrom: 'desc' },
-  });
-  if (currentPrice === null || Number(currentPrice.amount) !== total) {
-    if (currentPrice !== null) {
-      await tx.licensePrice.update({ where: { id: currentPrice.id }, data: { validTo: now } });
-    }
-    await tx.licensePrice.create({ data: { productId, amount: total, validFrom: now } });
-  }
 }
 
 async function syncCompanyLink(tx: TenantTransaction, productId: string, companyId: string, now: Date): Promise<void> {

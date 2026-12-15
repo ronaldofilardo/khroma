@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
-import { toNumber } from '@/modules/billing/server/amount';
+import { resolveComodatoChargePricing } from './comodato-charge-pricing';
 import {
   buildComodatoInstallments,
   validateComodatoEmissionInput,
@@ -46,56 +46,38 @@ export async function emitComodatoChargeInTx(
   const [product, payerOrg] = await Promise.all([
     tx.product.findUnique({
       where: { id: input.productId },
-      select: { id: true, isHardware: true, equipmentPrice: true, comodatoMonths: true },
+      select: { id: true, isHardware: true, equipmentPrice: true, comodatoMonths: true, licensePrices: { orderBy: { validFrom: 'desc' } } },
     }),
-    tx.organization.findUnique({
-      where: { id: input.payerOrgId },
-      select: { id: true, isDistributor: true, managerId: true },
-    }),
+    tx.organization.findUnique({ where: { id: input.payerOrgId }, select: { id: true, isDistributor: true, managerId: true } }),
   ]);
-  if (!product || !payerOrg || product.equipmentPrice === null || product.equipmentPrice === undefined) {
-    return null;
-  }
+  if (!product || !payerOrg) return null;
 
-  const unitPrice = toNumber(product.equipmentPrice);
+  const now = input.now ?? new Date();
+  const pricing = await resolveComodatoChargePricing(tx, product, input.equipmentRequestId, now);
+  if (!pricing) return null;
+
+  const { unitPrice, installmentsCount } = pricing;
   const check = validateComodatoEmissionInput({
-    isHardware: product.isHardware,
-    equipmentPrice: unitPrice,
-    comodatoMonths: product.comodatoMonths,
-    quantity: input.quantity,
-    payerIsDistributor: payerOrg.isDistributor,
+    isHardware: product.isHardware, equipmentPrice: unitPrice, comodatoMonths: installmentsCount,
+    quantity: input.quantity, payerIsDistributor: payerOrg.isDistributor,
   });
   if (!check.valid) throw new Error(check.error);
 
-  const installmentsCount = product.comodatoMonths ?? 1;
   const totalAmount = Math.round(unitPrice * input.quantity * 100) / 100;
-  const installments = buildComodatoInstallments(totalAmount, installmentsCount, input.now ?? new Date());
+  const installments = buildComodatoInstallments(totalAmount, installmentsCount, now);
   const managerId = input.managerId ?? payerOrg.managerId ?? null;
 
   const created = await tx.comodatoCharge.create({
     data: {
-      organizationId: payerOrg.id,
-      managerId,
-      equipmentRequestId: input.equipmentRequestId ?? null,
-      dispatchDocumentId: input.dispatchDocumentId ?? null,
-      productId: product.id,
-      quantity: input.quantity,
-      totalAmount,
-      installmentsCount,
-      channel: 'ASAAS',
-      status: 'EMITIDA',
-      createdBy: input.actorId,
-      updatedBy: input.actorId,
+      organizationId: payerOrg.id, managerId, equipmentRequestId: input.equipmentRequestId ?? null,
+      dispatchDocumentId: input.dispatchDocumentId ?? null, productId: product.id, quantity: input.quantity,
+      totalAmount, installmentsCount, channel: 'ASAAS', status: 'EMITIDA',
+      createdBy: input.actorId, updatedBy: input.actorId,
       installments: {
         create: installments.map((inst) => ({
-          organizationId: payerOrg.id,
-          managerId,
-          installmentNumber: inst.installmentNumber,
-          totalInstallments: inst.totalInstallments,
-          dueDate: inst.dueDate,
-          amount: inst.amount,
-          status: 'EMITIDA',
-          asaasChargeId: `asaas_sim_${randomUUID()}`,
+          organizationId: payerOrg.id, managerId, installmentNumber: inst.installmentNumber,
+          totalInstallments: inst.totalInstallments, dueDate: inst.dueDate, amount: inst.amount,
+          status: 'EMITIDA', asaasChargeId: `asaas_sim_${randomUUID()}`,
         })),
       },
     },

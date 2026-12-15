@@ -5,7 +5,7 @@ import {
   participationActorSchema,
   vigencyDateSchema,
 } from '@/modules/catalog/catalog-field-schemas';
-import { equipmentPriceField } from '@/modules/catalog/product-commercial-schema';
+import { equipmentPriceField, termPriceFields } from '@/modules/catalog/product-commercial-schema';
 
 /** Entradas de produto/serviço do catálogo (Sprint B, §6.1). */
 
@@ -48,6 +48,7 @@ export const updateFullProductInputSchema = z.object({
   equipmentPrice: equipmentPriceField,
   active: z.boolean().optional(),
   priceAmount: moneySchema.optional(),
+  ...termPriceFields,
   companyId: z.string().uuid('ID de empresa inválido.').nullable().optional(),
   repassAmount: moneySchema.optional(),
   khromaRepassAmount: nonNegativeMoneySchema.optional(),
@@ -81,6 +82,7 @@ export const createFullProductInputSchema = z.object({
   baseServiceId: z.string().uuid('ID de serviço inválido.').nullable().optional(),
   associatedServiceIds: z.array(z.string().uuid()).optional(),
   priceAmount: moneySchema.optional(),
+  ...termPriceFields,
   priceValidFrom: vigencyDateSchema.optional(),
   companyId: z.string().uuid('ID de empresa inválido.').optional(),
   repassAmount: moneySchema.optional(),

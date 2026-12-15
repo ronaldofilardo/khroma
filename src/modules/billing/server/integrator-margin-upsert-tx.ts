@@ -24,7 +24,7 @@ export async function upsertActiveMarginForProductsInTx(
 ): Promise<number> {
   const account = await tx.consumerAccount.findFirst({
     where: { id: input.consumerAccountId, organizationId: session.organizationId, deletedAt: null },
-    select: { id: true },
+    select: { id: true, contractTermMonths: true },
   });
   if (!account) throw new NotFoundError('Conta de consumidor não encontrada.');
 
@@ -55,7 +55,7 @@ export async function upsertActiveMarginForProductsInTx(
       comodatoMonths: true,
       licensePrices: {
         orderBy: { validFrom: 'desc' },
-        select: { amount: true, validFrom: true, validTo: true },
+        select: { termMonths: true, amount: true, validFrom: true, validTo: true },
       },
     },
   });
@@ -68,7 +68,15 @@ export async function upsertActiveMarginForProductsInTx(
   for (const product of eligible) {
     await archivePreviousActiveMargin(tx, session, input.consumerAccountId, product.id);
     if (terms.marginPercent <= 0) continue;
-    await createActiveMarginForProduct(tx, session, input.consumerAccountId, product, terms.marginPercent, now);
+    await createActiveMarginForProduct(
+      tx,
+      session,
+      input.consumerAccountId,
+      product,
+      terms.marginPercent,
+      now,
+      account.contractTermMonths ?? 24,
+    );
     updatedCount += 1;
   }
   return updatedCount;

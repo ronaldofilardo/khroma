@@ -15,7 +15,7 @@ type ParsedMarginFormInput = {
 /** Lê os campos opcionais de margem do FormData. */
 export function parseOptionalMarginInput(formData: FormData): ParsedMarginFormInput {
   const rawPercent = formData.get('marginPercent');
-  const includeProducts = formData.get('includeProductsInMargin') === 'true';
+  const includeProducts = formData.get('includeProductsInMargin') !== 'false';
 
   if (rawPercent === null || String(rawPercent).trim() === '') {
     return { includeProducts };

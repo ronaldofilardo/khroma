@@ -8,7 +8,9 @@ export function computeProductRowMetrics(
   participations: readonly ParticipationDto[],
 ) {
   const productPrices = prices.filter((price) => price.productId === productId);
-  const currentPrice = productPrices.find((price) => price.vigent);
+  const currentPrice =
+    productPrices.find((price) => price.vigent && (price.termMonths ?? 24) === 24) ??
+    productPrices.find((price) => price.vigent);
   const productLinks = links.filter((link) => link.productId === productId && link.vigent);
   const productParticipations = participations.filter((rule) => rule.productId === productId);
   const activeRules = productParticipations.filter((rule) => rule.usable);

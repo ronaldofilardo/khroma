@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { ScopedComodatoRowDto } from '@/modules/billing/server/comodato-admin-types';
 import { groupPendingDistributorRequests } from '@/modules/equipment/domain/distributor-dispatch-rules';
@@ -19,7 +20,10 @@ export function DispatchToDistributorCard({
   readonly requests: readonly EquipmentRequestDto[];
   readonly comodatoBoletos?: readonly ScopedComodatoRowDto[];
 }) {
-  const groups = groupPendingDistributorRequests(requests, inventory);
+  const groups = useMemo(
+    () => groupPendingDistributorRequests(requests, inventory),
+    [requests, inventory],
+  );
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm flex flex-col gap-5">

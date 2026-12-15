@@ -30,7 +30,10 @@ export async function enableCrmBaseLicense(
     throw new ValidationError('A licença básica do CRM não está aprovada e ativa no catálogo.');
   }
 
-  const currentPrice = findCurrentLicensePrice(crmProduct.licensePrices, now);
+  const account = typeof tx.consumerAccount?.findUnique === 'function'
+    ? await tx.consumerAccount.findUnique({ where: { id: consumerAccountId }, select: { contractTermMonths: true } })
+    : null;
+  const currentPrice = findCurrentLicensePrice(crmProduct.licensePrices, now, account?.contractTermMonths ?? 24);
   if (currentPrice === null) {
     throw new ValidationError('A licença básica do CRM não possui preço vigente.');
   }

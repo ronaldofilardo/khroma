@@ -58,7 +58,7 @@ export async function dispatchCentralToDistributorAction(
     revalidatePath('/painel/estoque');
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    return { ok: true, message: `${result.count} totem(s) despachado(s) em trânsito para o distribuidor.` };
+    return { ok: true, message: `${result.count} equipamento(s) despachado(s) em trânsito para o distribuidor.` };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro no despacho.') };
   }

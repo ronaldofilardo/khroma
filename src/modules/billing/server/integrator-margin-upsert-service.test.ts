@@ -62,7 +62,7 @@ describe('integrator-margin-upsert-service', () => {
     expect(count).toBe(1);
     expect(mocks.tx.integratorMarginConfig.update).toHaveBeenCalledWith({ where: { id: 'old-active' }, data: { status: 'ARQUIVADO', updatedBy: 'user-1' } });
     expect(mocks.tx.integratorMarginConfig.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ productId: 'hw-1', khromaLicensePrice: dec(150), comodatoAmount: dec(80), finalClientAmount: dec(276) }),
+      data: expect.objectContaining({ productId: 'hw-1', khromaLicensePrice: dec(150), comodatoAmount: dec(0), finalClientAmount: dec(180) }),
     }));
   });
 
@@ -87,12 +87,12 @@ describe('integrator-margin-upsert-service', () => {
     await expect(upsertActiveMarginForProducts(sessionOf('INTEGRADOR', 'org-int-2'), { consumerAccountId: 'acc-1', productIds: ['svc-1'], includeProducts: false, marginPercent: 10 })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('parseOptionalMarginInput lê vírgula, checkbox e vazio', () => {
+  it('parseOptionalMarginInput lê vírgula, padrão true e false explícito', () => {
     const fd = new FormData();
-    expect(parseOptionalMarginInput(fd)).toEqual({ includeProducts: false });
+    expect(parseOptionalMarginInput(fd)).toEqual({ includeProducts: true });
     fd.set('marginPercent', '35,5');
-    fd.set('includeProductsInMargin', 'true');
-    expect(parseOptionalMarginInput(fd)).toEqual({ marginPercent: 35.5, includeProducts: true });
+    fd.set('includeProductsInMargin', 'false');
+    expect(parseOptionalMarginInput(fd)).toEqual({ marginPercent: 35.5, includeProducts: false });
   });
 
   it('ignora margem enviada pelo cliente quando conta já tem termos travados', async () => {

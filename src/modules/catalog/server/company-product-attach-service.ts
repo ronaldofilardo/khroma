@@ -47,7 +47,7 @@ export async function attachCompanyProductLink(
 
   if (input.speShareAmount !== undefined && input.speShareAmount > 0) {
     const currentPrice = await tx.licensePrice.findFirst({
-      where: { productId: input.productId, validTo: null },
+      where: { productId: input.productId, termMonths: 24, validTo: null },
       orderBy: { validFrom: 'desc' },
     });
     const priceAmount = currentPrice ? Number(currentPrice.amount) : 0;

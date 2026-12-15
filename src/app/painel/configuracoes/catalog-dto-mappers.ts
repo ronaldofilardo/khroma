@@ -20,6 +20,23 @@ export function maskStoredDocument(documentEncrypted: string | null): string | n
   }
 }
 
+function toTermPrices(
+  licensePrices: RawCatalog['products'][number]['licensePrices'],
+  now: Date,
+) {
+  const p24 = findCurrentLicensePrice(licensePrices, now, 24);
+  const p36 = findCurrentLicensePrice(licensePrices, now, 36);
+  const p48 = findCurrentLicensePrice(licensePrices, now, 48);
+  return {
+    hasCurrentPrice: p24 !== null,
+    pricesByTerm: {
+      24: p24?.amount !== undefined ? Number(String(p24.amount)) : null,
+      36: p36?.amount !== undefined ? Number(String(p36.amount)) : null,
+      48: p48?.amount !== undefined ? Number(String(p48.amount)) : null,
+    },
+  };
+}
+
 export function mapRawProduct(product: RawCatalog['products'][number], now: Date): ProductDto {
   const serviceLinks: ProductServiceLinkDto[] = (product.hardwareServiceLinks ?? []).map((link) => {
     const srvPrice = link.service?.licensePrices ? findCurrentLicensePrice(link.service.licensePrices, now) : null;
@@ -36,6 +53,8 @@ export function mapRawProduct(product: RawCatalog['products'][number], now: Date
     .filter((serviceLink) => serviceLink.kind === 'OPCIONAL')
     .map((serviceLink) => serviceLink.serviceId);
 
+  const { hasCurrentPrice, pricesByTerm } = toTermPrices(product.licensePrices, now);
+
   return {
     id: product.id,
     code: product.code,
@@ -49,7 +68,8 @@ export function mapRawProduct(product: RawCatalog['products'][number], now: Date
         ? Number(String(product.equipmentPrice))
         : null,
     active: product.active,
-    hasCurrentPrice: findCurrentLicensePrice(product.licensePrices, now) !== null,
+    hasCurrentPrice,
+    pricesByTerm,
     baseServiceId: baseService?.serviceId ?? null,
     associatedServiceIds: optionalServiceIds,
     serviceLinks,

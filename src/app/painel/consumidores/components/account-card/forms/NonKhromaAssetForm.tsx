@@ -53,6 +53,7 @@ export const NonKhromaAssetForm: FC<NonKhromaAssetFormProps> = ({
       technicalRequirementConfirmed: technicalConfirmed,
       marginPercent: marginControl?.marginPercent,
       includeProductsInMargin: marginControl?.includeProducts,
+      contractTermMonths: marginControl?.contractTermMonths,
     });
   };
 

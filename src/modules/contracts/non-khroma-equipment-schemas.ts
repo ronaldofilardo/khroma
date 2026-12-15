@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { contractTermMonthsSchema } from '@/modules/catalog/product-commercial-schema';
 
 /** Entrada de pedido de equipamento Não Khroma para homologação (Sprint D). */
 
@@ -19,4 +20,5 @@ export const requestNonKhromaEquipmentInputSchema = z.object({
     .trim()
     .min(2, 'Local de instalação deve ter ao menos 2 caracteres.')
     .max(200),
+  contractTermMonths: contractTermMonthsSchema,
 });

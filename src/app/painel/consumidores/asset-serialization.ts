@@ -28,7 +28,7 @@ function buildBaseFields(raw: RawAsset) {
 }
 
 /** Converte um item bruto em `AssetDto`, apurando o preço vigente do produto. */
-export function toAssetDto(raw: RawAsset, now: Date): AssetDto {
+export function toAssetDto(raw: RawAsset, now: Date, contractTermMonths = 24): AssetDto {
   const base = buildBaseFields(raw);
   if (raw.isThirdPartyHardware || raw.product === null) {
     return {
@@ -46,7 +46,9 @@ export function toAssetDto(raw: RawAsset, now: Date): AssetDto {
   }
 
   const product = raw.product;
-  const price = product.licensePrices ? findCurrentLicensePrice(product.licensePrices, now) : null;
+  const price = product.licensePrices
+    ? findCurrentLicensePrice(product.licensePrices, now, contractTermMonths)
+    : null;
   return {
     ...base,
     productId: raw.productId,

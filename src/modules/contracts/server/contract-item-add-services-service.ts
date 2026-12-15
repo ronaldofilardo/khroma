@@ -6,12 +6,15 @@ import type { Session } from '@/server/session';
 import { addAccountServicesInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import {
-  CRM_APP_SERVICE_CODE,
   lockConsumerAccount,
   reconcileConsumerAccountCrmService,
 } from './consumer-crm-service';
-import { resolveServiceTargetLink, resolveTargetParents } from './contract-item-add-services-helper';
-import { assertServicesHaveCurrentPrice } from './contract-service-price-guard';
+import {
+  loadValidatedAccountServices,
+  resolveServiceTargetLink,
+  resolveTargetParents,
+} from './contract-item-add-services-helper';
+import { resolveOrPersistAccountTermMonths } from './account-term-persist';
 
 /**
  * Adiciona um ou mais serviços Khroma a um ou mais equipamentos da conta (ou avulso),
@@ -37,27 +40,9 @@ export async function addAccountServices(session: Session, rawInput: unknown) {
     if (account === null) throw new NotFoundError('Conta de consumidor não encontrada.');
     await lockConsumerAccount(tx, account.id);
 
-    const services = await tx.product.findMany({
-      where: {
-        id: { in: uniqueIds },
-        deletedAt: null,
-        active: true,
-        isHardware: false,
-        code: { not: CRM_APP_SERVICE_CODE },
-      },
-      select: {
-        id: true, code: true, name: true, isHardware: true,
-        licensePrices: { orderBy: { validFrom: 'desc' }, select: { amount: true, validFrom: true, validTo: true } },
-      },
-    });
-    if (services.length !== uniqueIds.length) {
-      throw new ValidationError('Um ou mais serviços selecionados são inválidos ou inativos.', {
-        serviceIds: ['Selecione apenas serviços ativos do catálogo Khroma.'],
-      });
-    }
-
     const now = new Date();
-    assertServicesHaveCurrentPrice(services, now);
+    const termMonths = await resolveOrPersistAccountTermMonths(tx, account.id, input.contractTermMonths);
+    const services = await loadValidatedAccountServices(tx, uniqueIds, now, termMonths);
     const serviceById = new Map(services.map((srv) => [srv.id, srv]));
     let createdCount = 0;
     let skippedCount = 0;

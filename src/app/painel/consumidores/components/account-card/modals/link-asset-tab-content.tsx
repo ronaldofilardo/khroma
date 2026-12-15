@@ -47,6 +47,7 @@ export function LinkAssetTabContent({
       <AddServicesForm
         accountId={account.id} accountItems={account.items} parentEquipments={parentEquipments}
         products={products} generalServices={generalServices}
+        hasEligibleUse={hasEligibleUse} crmLicensePrice={crmLicensePrice}
         actionState={actions.addAccountServices.state} actionPending={actions.addAccountServices.pending}
         marginControl={marginControl} onPreviewChange={onPreviewChange}
         onSubmit={actions.addAccountServices.submit} onCancel={onResetForm}

@@ -4,6 +4,7 @@ import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigenc
 type PricedServiceCandidate = {
   readonly name: string;
   readonly licensePrices?: readonly {
+    readonly termMonths?: number;
     readonly validFrom: Date;
     readonly validTo: Date | null;
   }[];
@@ -13,10 +14,11 @@ type PricedServiceCandidate = {
 export function assertServicesHaveCurrentPrice(
   services: readonly PricedServiceCandidate[],
   now: Date,
+  contractTermMonths = 24,
 ): void {
   for (const service of services) {
     if (!Array.isArray(service.licensePrices)) continue;
-    if (findCurrentLicensePrice(service.licensePrices, now) === null) {
+    if (findCurrentLicensePrice(service.licensePrices, now, contractTermMonths) === null) {
       throw new ValidationError(
         `O serviço "${service.name}" não possui preço de licença vigente.`,
         { serviceIds: ['Selecione apenas serviços com preço vigente.'] },

@@ -25,6 +25,7 @@ describe('createLicensePrice (Preço de licença) (parte 1)', () => {
     expect(harness.tx.licensePrice.create).toHaveBeenCalledWith({
       data: {
         productId: PRODUCT_ID,
+        termMonths: 24,
         amount: 99.9,
         validFrom: new Date(`${FUTURE_VIGENCY}T00:00:00.000Z`),
       },

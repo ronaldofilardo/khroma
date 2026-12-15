@@ -43,6 +43,7 @@ export function toCatalogDto(raw: RawCatalog, now: Date): CatalogDto {
     id: price.id,
     productId: price.productId,
     productLabel: productLabel(price.product),
+    termMonths: price.termMonths ?? 24,
     amount: Number(String(price.amount)),
     validFrom: price.validFrom.toISOString(),
     validTo: price.validTo === null ? null : price.validTo.toISOString(),

@@ -29,6 +29,7 @@ export async function addAccountServicesAction(
       parentItemId: parentItemId || undefined,
       parentItemIds: parentItemIds.length > 0 ? parentItemIds : undefined,
       serviceIds,
+      contractTermMonths: formData.get('contractTermMonths') ?? undefined,
     });
 
     if (session.role === 'INTEGRADOR') {

@@ -8,6 +8,7 @@ import { NON_KHROMA_TECHNICAL_REQUIREMENT } from '@/modules/contracts/domain/thi
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { lockConsumerAccount } from './consumer-crm-service';
 import { createNonKhromaLinkedServices } from './non-khroma-linked-services';
+import { resolveOrPersistAccountTermMonths } from './account-term-persist';
 
 /**
  * Vincula um equipamento Não Khroma (próprio do cliente, sem comodato e sem
@@ -36,6 +37,7 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
     await lockConsumerAccount(tx, account.id);
 
     const now = new Date();
+    const termMonths = await resolveOrPersistAccountTermMonths(tx, account.id, input.contractTermMonths);
     const trimmedSerial = input.serialNumber.trim();
     const createdHost = await tx.contractItem.create({
       data: {
@@ -61,6 +63,7 @@ export async function requestNonKhromaEquipment(session: Session, rawInput: unkn
       serialNumber: trimmedSerial,
       serviceIds: input.serviceIds,
       now,
+      contractTermMonths: termMonths,
     });
 
     await recordAudit(tx, session.userId, session.organizationId, {

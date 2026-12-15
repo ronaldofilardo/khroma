@@ -45,6 +45,7 @@ export async function createContractItemAction(
       serialNumber,
       serviceIds: serviceIds.length > 0 ? serviceIds : undefined,
       parentItemId,
+      contractTermMonths: formData.get('contractTermMonths') ?? undefined,
     });
 
     if (session.role === 'INTEGRADOR') {

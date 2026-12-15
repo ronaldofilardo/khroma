@@ -35,14 +35,24 @@ function isContractedMarginAsset(asset: AssetDto, replacedIds: Set<string>): boo
   );
 }
 
-function buildCommercialTerms(rawDefault?: RawMarginDefault | null): AccountCommercialTermsDto {
+function buildCommercialTerms(
+  rawDefault: RawMarginDefault | null | undefined,
+  contractTermMonths: AccountDto['contractTermMonths'],
+): AccountCommercialTermsDto {
   if (!rawDefault) {
-    return { isLocked: false, marginPercent: 0, includeProductsInMargin: false, lockedAt: null };
+    return {
+      isLocked: false,
+      marginPercent: 0,
+      includeProductsInMargin: true,
+      contractTermMonths: contractTermMonths ?? 24,
+      lockedAt: null,
+    };
   }
   return {
     isLocked: true,
     marginPercent: Number(rawDefault.marginPercent.toString()),
     includeProductsInMargin: rawDefault.includeProductsInMargin,
+    contractTermMonths: contractTermMonths ?? 24,
     lockedAt: rawDefault.lockedAt.toISOString(),
   };
 }
@@ -82,6 +92,6 @@ export function applyAccountMargins(
     ...account,
     items,
     marginOverview,
-    commercialTerms: buildCommercialTerms(rawMarginDefault),
+    commercialTerms: buildCommercialTerms(rawMarginDefault, account.contractTermMonths),
   };
 }

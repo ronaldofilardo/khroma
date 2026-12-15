@@ -2,6 +2,8 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { assertAccountHasEquipmentForStandaloneService } from './contract-item-parent-validation';
 import { assertParentCatalogMenu } from './contract-item-menu-validation';
+import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
+import { assertServicesHaveCurrentPrice } from './contract-service-price-guard';
 
 type ServiceSummary = { readonly id: string; readonly name: string; readonly isHardware: boolean };
 
@@ -56,4 +58,39 @@ export async function resolveServiceTargetLink(
   if (duplicate !== null) return { action: 'SKIP' };
 
   return { action: 'CREATE', parentItemId: parent.id, equipmentKitId: parent.equipmentKitId ?? null };
+}
+
+/** Carrega e valida serviços ativos do catálogo com preço vigente no prazo da conta. */
+export async function loadValidatedAccountServices(
+  tx: TenantTransaction,
+  uniqueIds: readonly string[],
+  now: Date,
+  contractTermMonths: number,
+) {
+  const services = await tx.product.findMany({
+    where: {
+      id: { in: [...uniqueIds] },
+      deletedAt: null,
+      active: true,
+      isHardware: false,
+      code: { not: CRM_APP_SERVICE_CODE },
+    },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      isHardware: true,
+      licensePrices: {
+        orderBy: { validFrom: 'desc' },
+        select: { termMonths: true, amount: true, validFrom: true, validTo: true },
+      },
+    },
+  });
+  if (services.length !== uniqueIds.length) {
+    throw new ValidationError('Um ou mais serviços selecionados são inválidos ou inativos.', {
+      serviceIds: ['Selecione apenas serviços ativos do catálogo Khroma.'],
+    });
+  }
+  assertServicesHaveCurrentPrice(services, now, contractTermMonths);
+  return services;
 }

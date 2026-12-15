@@ -1,6 +1,7 @@
 export type VigencyWindow = {
   readonly validFrom: Date;
   readonly validTo: Date | null;
+  readonly termMonths?: number;
 };
 
 /** Janela [validFrom, validTo) vigente na data `at`. */
@@ -10,21 +11,27 @@ export function isVigent(window: VigencyWindow, at: Date): boolean {
   return window.validTo > at;
 }
 
-/** Preço de licença vigente na data `at`; null quando não há (não licencia). */
+/** Preço de licença vigente na data `at` para o prazo solicitado (padrão 24 meses). */
 export function findCurrentLicensePrice<T extends VigencyWindow>(
   prices: readonly T[],
   at: Date,
+  termMonths = 24,
 ): T | null {
   let current: T | null = null;
   for (const price of prices) {
+    if ((price.termMonths ?? 24) !== termMonths) continue;
     if (!isVigent(price, at)) continue;
     if (current === null || price.validFrom > current.validFrom) current = price;
   }
   return current;
 }
 
-export function hasCurrentLicensePrice(prices: readonly VigencyWindow[], at: Date): boolean {
-  return findCurrentLicensePrice(prices, at) !== null;
+export function hasCurrentLicensePrice(
+  prices: readonly VigencyWindow[],
+  at: Date,
+  termMonths = 24,
+): boolean {
+  return findCurrentLicensePrice(prices, at, termMonths) !== null;
 }
 
 /** Política vigente: a de maior início entre as janelas abertas em `at`. */

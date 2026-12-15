@@ -1,7 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { NotFoundError, ValidationError } from '@/server/errors';
-import { toNumber } from '@/modules/billing/server/amount';
-import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
+import { resolveFaturableItemPrices } from './faturable-prices';
 import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-payment-rules';
 import { sumAmounts, type ChargeChannelKind } from '@/modules/billing/domain/billing-rules';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
@@ -70,20 +69,7 @@ export async function loadFaturableAccount(
     });
   }
 
-  const missingCodes: string[] = [];
-  const prices: number[] = [];
-  for (const asset of eligibleItems) {
-    const current = findCurrentLicensePrice(asset.product.licensePrices, now);
-    if (current === null) {
-      if (!missingCodes.includes(asset.product.code)) missingCodes.push(asset.product.code);
-    } else {
-      prices.push(toNumber(current.amount));
-    }
-  }
-  if (missingCodes.length > 0) {
-    const message = `Licença sem preço vigente: ${missingCodes.join(', ')}. Cadastre o preço no SUPORTE antes de faturar.`;
-    throw new ValidationError(message, { period: [message] });
-  }
+  const prices = resolveFaturableItemPrices(eligibleItems, now, account.contractTermMonths ?? 24);
 
   // Margem do Integrador ativa: valor final do cliente sobre o preço da licença.
   const marginOverride = await applyMarginPriceOverride(

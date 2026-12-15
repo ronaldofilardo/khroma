@@ -47,7 +47,10 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
       },
     });
 
-    await syncFullProductPrice(tx, updated.id, input.priceAmount);
+    await syncFullProductPrice(tx, updated.id, input.priceAmount, {
+      priceAmount36: input.priceAmount36,
+      priceAmount48: input.priceAmount48,
+    });
     await syncFullProductCompanyLink(tx, updated.id, input.companyId, input.repassAmount);
 
     const priceBase = input.priceAmount ?? 0;

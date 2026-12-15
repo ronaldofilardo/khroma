@@ -61,12 +61,12 @@ export function calculateKitPriceBreakdown(
       : [];
   });
   const chargeableServices = [...memberServicePrices, ...sharedServicePrices];
-  const equipmentAmount = pricedEquipment.reduce((total, amount) => total + amount, 0);
-  const serviceAmount = chargeableServices.reduce((total, amount) => total + amount, 0);
+  const equipmentAmount = Number(pricedEquipment.reduce((total, amount) => total + amount, 0).toFixed(2));
+  const serviceAmount = Number(chargeableServices.reduce((total, amount) => total + amount, 0).toFixed(2));
   const hasChargeableUse = pricedEquipment.length + chargeableServices.length > 0;
   const crmLicenseAmount = hasChargeableUse && !accountHasEligibleUse ? crmLicensePrice : 0;
   const total =
-    crmLicenseAmount === null ? null : equipmentAmount + serviceAmount + crmLicenseAmount;
+    crmLicenseAmount === null ? null : Number((equipmentAmount + serviceAmount + crmLicenseAmount).toFixed(2));
   const pendingShipmentCount = members.reduce(
     (sum, member) => sum + (member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 0),
     0,

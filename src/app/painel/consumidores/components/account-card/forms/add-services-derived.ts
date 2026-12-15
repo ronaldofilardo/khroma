@@ -64,10 +64,13 @@ export function deriveAddServicesOptions(input: {
 
   const selectedList = availableServices.filter((srv) => input.selectedServiceIds.includes(srv.id));
   const totalNewLicenses = selectedList.reduce((sum, srv) => sum + pendingTargetsFor(srv.id), 0);
-  const totalMonthly = selectedList.reduce(
-    (sum, srv) => sum + (srv.currentPrice ?? 0) * pendingTargetsFor(srv.id),
-    0,
+  const totalMonthly = Number(
+    selectedList.reduce(
+      (sum, srv) => sum + (srv.currentPrice ?? 0) * pendingTargetsFor(srv.id),
+      0,
+    ).toFixed(2),
   );
+  const hasPricedService = selectedList.some((srv) => srv.currentPrice !== null);
   const hasPartialDuplicates = selectedList.some((srv) => (linkedByServiceId[srv.id] ?? 0) > 0);
 
   return {
@@ -77,6 +80,7 @@ export function deriveAddServicesOptions(input: {
     availableServices,
     totalNewLicenses,
     totalMonthly,
+    hasPricedService,
     hasPartialDuplicates,
   };
 }

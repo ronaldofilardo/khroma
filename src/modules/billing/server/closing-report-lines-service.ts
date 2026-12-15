@@ -43,7 +43,11 @@ export async function buildLicenseLines(
     for (const asset of filterEligibleLicenseItems(account.items).filter(hasNonNullProductId)) {
       const timing = getLicenseTiming(asset.enabledAt, period);
       if (timing.kind === 'SKIP') continue;
-      const price = findCurrentLicensePrice(asset.product.licensePrices, now);
+      const price = findCurrentLicensePrice(
+        asset.product.licensePrices,
+        now,
+        account.contractTermMonths ?? 24,
+      );
       if (price === null) {
         if (!missingCodes.includes(asset.product.code)) missingCodes.push(asset.product.code);
         continue;

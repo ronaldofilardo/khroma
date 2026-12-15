@@ -10,6 +10,7 @@ import { createEquipmentRequestsForKitAssets, expandKitMembers } from './kit-equ
 import { createKitSharedServices } from './equipment-kit-shared-services';
 import { preloadKitBatchContext } from './kit-batch-preload';
 import { createKitMembersBatchInTx, loadExistingKitConstraints } from './equipment-kit-append-helper';
+import { resolveOrPersistAccountTermMonths } from './account-term-persist';
 
 type KitMarginOptions = {
   readonly marginPercent?: number;
@@ -45,8 +46,9 @@ export async function appendToEquipmentKit(
 
     const { existingHardwareIds } = await loadExistingKitConstraints(tx, kit.id, input.serviceIds);
     const now = new Date();
+    const termMonths = await resolveOrPersistAccountTermMonths(tx, input.consumerAccountId, input.contractTermMonths);
     const expanded = expandKitMembers(input.items);
-    const batchContext = await preloadKitBatchContext(tx, expanded, input.serviceIds);
+    const batchContext = await preloadKitBatchContext(tx, expanded, input.serviceIds, termMonths);
     const { members, memberServices, catalogHardwareProductIds, requestAssets } =
       await createKitMembersBatchInTx(tx, session, input.consumerAccountId, kit.id, expanded, batchContext, now);
 

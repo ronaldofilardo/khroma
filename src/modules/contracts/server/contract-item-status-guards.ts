@@ -12,6 +12,7 @@ type StatusAssetProduct = {
   readonly hasComodato: boolean;
   readonly active: boolean;
   readonly licensePrices: readonly {
+    readonly termMonths?: number;
     readonly validFrom: Date;
     readonly validTo: Date | null;
     readonly amount: { toString(): string };
@@ -29,6 +30,7 @@ type StatusGuardAsset = {
 export function assertAssetStatusToggleable(
   asset: StatusGuardAsset | null,
   desiredStatus: 'LIGADO' | 'DESLIGADO',
+  contractTermMonths = 24,
 ): asserts asset is StatusGuardAsset & { readonly product: StatusAssetProduct } {
   if (asset === null) throw new NotFoundError('Ativo não encontrado.');
   if (isThirdPartyHardwareAsset(asset) || asset.product === null) {
@@ -43,7 +45,8 @@ export function assertAssetStatusToggleable(
     throw new ConflictError('Um equipamento já substituído não pode ser reativado.');
   }
 
-  const hasCurrentPrice = findCurrentLicensePrice(asset.product.licensePrices, new Date()) !== null;
+  const hasCurrentPrice =
+    findCurrentLicensePrice(asset.product.licensePrices, new Date(), contractTermMonths) !== null;
   const stateError = getEnableValidationError({
     currentStatus: asset.status,
     desiredStatus,

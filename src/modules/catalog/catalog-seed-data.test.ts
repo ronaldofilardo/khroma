@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CATALOG_COMPANIES, CATALOG_PRODUCTS } from './catalog-seed-data';
+import { CATALOG_TERM_PRICES } from './catalog-seed-term-prices';
 import { isValidCnpj } from '@/lib/cnpj';
 
 describe('catalog-seed-data', () => {
@@ -12,8 +13,9 @@ describe('catalog-seed-data', () => {
     expect(isValidCnpj(documents[3] ?? '')).toBe(true);
   });
 
-  it('contém exatamente 21 produtos e serviços cadastrados', () => {
-    expect(CATALOG_PRODUCTS).toHaveLength(21);
+  it('contém exatamente 22 produtos e serviços cadastrados com tabela 24/36/48m', () => {
+    expect(CATALOG_PRODUCTS).toHaveLength(22);
+    expect(Object.keys(CATALOG_TERM_PRICES)).toHaveLength(22);
   });
 
   it('valida prazos de comodato 24, 36 e 48 meses nos produtos base', () => {
@@ -22,14 +24,12 @@ describe('catalog-seed-data', () => {
     expect(kme0202?.comodatoMonths).toEqual([24, 36, 48]);
   });
 
-  it('valida assinatura básica e add-ons do Totem KME-0202', () => {
-    const kme0202 = CATALOG_PRODUCTS.find((product) => product.code === 'KME-0202');
-    const links = kme0202?.serviceLinks ?? [];
-    const mandatory = links.filter((link) => link.kind === 'OBRIGATORIO');
-    const optional = links.filter((link) => link.kind === 'OPCIONAL');
-    expect(mandatory).toHaveLength(1);
-    expect(mandatory[0]?.serviceCode).toBe('KMS-0104');
-    expect(optional).toHaveLength(11);
+  it('garante que Painel Led, Totens, Roteador e Chip não possuem vínculos de serviços (exclusivo para câmeras)', () => {
+    const nonCameraCodes = ['KME-0201', 'KME-0202', 'KME-0203', 'KME-0204', 'KME-0206', 'KME-0207', 'KMS-0116'];
+    const linkedCounts = nonCameraCodes.map(
+      (code) => CATALOG_PRODUCTS.find((product) => product.code === code)?.serviceLinks?.length ?? 0,
+    );
+    expect(linkedCounts).toEqual([0, 0, 0, 0, 0, 0, 0]);
   });
 
   it('valida assinatura básica dupla da Câmera IP KME-0205', () => {
@@ -50,14 +50,9 @@ describe('catalog-seed-data', () => {
     expect(optional).toHaveLength(0);
   });
 
-  it('classifica KMS-0116 como produto hardware com comodato e serviços de totem', () => {
+  it('classifica KMS-0116 como produto hardware com comodato sem vínculos de serviço', () => {
     const totem = CATALOG_PRODUCTS.find((product) => product.code === 'KMS-0116');
-    const links = totem?.serviceLinks ?? [];
-    const mandatory = links.filter((link) => link.kind === 'OBRIGATORIO');
-    const optional = links.filter((link) => link.kind === 'OPCIONAL');
     expect(totem).toMatchObject({ isHardware: true, hasComodato: true, comodatoMonths: [24, 36, 48] });
-    expect(mandatory).toHaveLength(1);
-    expect(mandatory[0]?.serviceCode).toBe('KMS-0104');
-    expect(optional).toHaveLength(11);
+    expect(totem?.serviceLinks ?? []).toHaveLength(0);
   });
 });

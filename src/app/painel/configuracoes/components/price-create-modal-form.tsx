@@ -10,6 +10,39 @@ import { getTodayIsoDate } from '@/lib/format';
 import type { ProductDto } from '@/app/painel/configuracoes/dto';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 
+function PriceProductSelect({
+  products, defaultValue, error,
+}: {
+  readonly products: readonly ProductDto[]; readonly defaultValue?: string; readonly error?: string;
+}) {
+  return (
+    <div>
+      <Label htmlFor="price-product">Produto</Label>
+      <select id="price-product" name="productId" required key={`productId:${defaultValue ?? ''}`} defaultValue={defaultValue} className={INPUT_CLASS}>
+        <option value="">Selecione…</option>
+        {products.map((product) => (
+          <option key={product.id} value={product.id}>{product.code} — {product.name}</option>
+        ))}
+      </select>
+      <FieldError message={error} />
+    </div>
+  );
+}
+
+function PriceTermSelect({ defaultValue, error }: { readonly defaultValue?: string; readonly error?: string }) {
+  return (
+    <div>
+      <Label htmlFor="price-termMonths">Prazo (meses)</Label>
+      <select id="price-termMonths" name="termMonths" defaultValue={defaultValue ?? '24'} className={INPUT_CLASS}>
+        <option value="24">24 meses</option>
+        <option value="36">36 meses</option>
+        <option value="48">48 meses</option>
+      </select>
+      <FieldError message={error} />
+    </div>
+  );
+}
+
 export function PriceCreateModalForm({
   products,
   onSuccess,
@@ -28,26 +61,10 @@ export function PriceCreateModalForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div>
-          <Label htmlFor="price-product">Produto</Label>
-          <select
-            id="price-product"
-            name="productId"
-            required
-            key={`productId:${values?.['productId'] ?? ''}`}
-            defaultValue={values?.['productId']}
-            className={INPUT_CLASS}
-          >
-            <option value="">Selecione…</option>
-            {products.map((product) => (
-              <option key={product.id} value={product.id}>
-                {product.code} — {product.name}
-              </option>
-            ))}
-          </select>
-          <FieldError message={state.fieldErrors?.['productId']?.[0]} />
-        </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <PriceProductSelect products={products} defaultValue={values?.['productId']} error={state.fieldErrors?.['productId']?.[0]} />
+
+        <PriceTermSelect defaultValue={values?.['termMonths']} error={state.fieldErrors?.['termMonths']?.[0]} />
 
         <div>
           <Label htmlFor="price-amount">Valor mensal (R$)</Label>

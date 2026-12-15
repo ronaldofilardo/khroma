@@ -19,7 +19,17 @@ export async function assertAccountHasEquipmentForStandaloneService(
       deletedAt: null,
       OR: [
         { isThirdPartyHardware: true },
-        { product: { is: { isHardware: true, active: true, deletedAt: null } } },
+        { product: { is: { isHardware: true, hasComodato: false, active: true, deletedAt: null } } },
+        {
+          product: {
+            is: {
+              isHardware: true,
+              active: true,
+              deletedAt: null,
+              hardwareServiceLinks: { some: {} },
+            },
+          },
+        },
       ],
     },
     select: { id: true },

@@ -36,6 +36,7 @@ export interface CatalogFormData {
   readonly parentItemId?: string;
   readonly marginPercent?: number;
   readonly includeProductsInMargin?: boolean;
+  readonly contractTermMonths?: number;
 }
 
 export interface NonKhromaFormData {
@@ -48,6 +49,7 @@ export interface NonKhromaFormData {
   readonly technicalRequirementConfirmed: boolean;
   readonly marginPercent?: number;
   readonly includeProductsInMargin?: boolean;
+  readonly contractTermMonths?: number;
 }
 
 export interface EditAssetFormData {

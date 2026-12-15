@@ -6,6 +6,8 @@
  * `catalog-serialization.ts` e `catalog-dto-mappers.ts`.
  */
 
+import type { TermPricesMap } from '@/modules/catalog/domain/contract-term-rules';
+
 export type InventorySerialDto = {
   readonly id: string;
   readonly serialNumber: string;
@@ -34,6 +36,7 @@ export type ProductDto = {
   readonly equipmentPrice?: number | null;
   readonly active: boolean;
   readonly hasCurrentPrice: boolean;
+  readonly pricesByTerm?: TermPricesMap;
   readonly baseServiceId?: string | null;
   readonly associatedServiceIds?: readonly string[];
   readonly serviceLinks?: readonly ProductServiceLinkDto[];
@@ -64,6 +67,7 @@ export type PriceDto = {
   readonly id: string;
   readonly productId: string;
   readonly productLabel: string;
+  readonly termMonths?: number;
   readonly amount: number;
   readonly validFrom: string;
   readonly validTo: string | null;

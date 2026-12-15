@@ -1,7 +1,20 @@
+import { z } from 'zod';
 import { moneySchema } from '@/modules/catalog/catalog-field-schemas';
 import { ValidationError } from '@/server/errors';
 
 export const equipmentPriceField = moneySchema.nullable().optional();
+
+export const termPriceFields = {
+  priceAmount36: moneySchema.optional(),
+  priceAmount48: moneySchema.optional(),
+};
+
+export const contractTermMonthsSchema = z.preprocess(
+  (raw) => (raw === '' || raw === null || raw === undefined ? undefined : Number(raw)),
+  z.union([z.literal(24), z.literal(36), z.literal(48)], {
+    message: 'Prazo de comodato inválido: escolha 24, 36 ou 48 meses.',
+  }).optional(),
+);
 
 export function assertHardwareComodatoPricing(input: {
   readonly isHardware?: boolean;

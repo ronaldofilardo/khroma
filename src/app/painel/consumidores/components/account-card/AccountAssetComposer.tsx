@@ -8,6 +8,7 @@ import { useLinkAssetModal } from './hooks/useLinkAssetModal';
 import { useAssetActions } from './hooks/useAssetActions';
 import { useModalMarginControl, type ModalMarginControl } from './hooks/useModalMarginControl';
 import { resolveEffectiveComposerPreview } from './forms/account-saved-totals';
+import { resolveProductsForContractTerm } from './forms/resolve-term-products';
 import { EMPTY_COMPOSER_PREVIEW, type ComposerPreviewData } from './forms/composer-preview';
 import { ComposerSummaryStrip } from './ComposerSummaryStrip';
 import { deriveLinkModalData } from './modals/link-asset-modal-derived';
@@ -42,7 +43,7 @@ function ComposerFormHost({
   return (
     <LinkAssetTabContent
       activeTab={linkModal.state.activeTab} account={account} products={products}
-      generalServices={derived.generalServices} parentEquipments={derived.parentEquipments}
+      generalServices={derived.generalServices} parentEquipments={derived.serviceEligibleParents}
       hasEligibleUse={derived.hasEligibleUse} crmLicensePrice={derived.crmLicensePrice}
       linkModal={linkModal} actions={actions} marginControl={marginControl}
       preferredKitId={preferredKitId} onPreviewChange={onPreviewChange}
@@ -82,17 +83,19 @@ export function AccountAssetComposer({
     setLastFeedback(null); reset(); setPreview(EMPTY_COMPOSER_PREVIEW); setFormVersion((ver) => ver + 1);
   }, [reset]);
 
+  const termProducts = resolveProductsForContractTerm(products, marginControl.contractTermMonths);
+
   return (
     <section ref={sectionRef}>
-      <ComposerSummaryStrip preview={resolveEffectiveComposerPreview(account, products, preview)} marginControl={marginControl} />
+      <ComposerSummaryStrip preview={resolveEffectiveComposerPreview(account, termProducts, preview)} marginControl={marginControl} />
       <Text variant="caption" tone="secondary" className="mt-4 mb-3 block">
         Adicionar ou evoluir equipamentos, kits e serviços desta conta com margem aplicada em tempo real.
       </Text>
       {lastFeedback && <div className="mb-3"><FormFeedback ok message={lastFeedback} /></div>}
       <div className="flex flex-col gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-inset)] p-4">
-        <LinkAssetTabs activeTab={linkModal.state.activeTab} setActiveTab={(tab) => { setLastFeedback(null); setPreview(EMPTY_COMPOSER_PREVIEW); setActiveTab(tab); }} productCount={products.length} />
+        <LinkAssetTabs activeTab={linkModal.state.activeTab} setActiveTab={(tab) => { setLastFeedback(null); setPreview(EMPTY_COMPOSER_PREVIEW); setActiveTab(tab); }} productCount={termProducts.length} />
         <ComposerFormHost
-          key={formVersion} account={account} products={products} linkModal={linkModal}
+          key={formVersion} account={account} products={termProducts} linkModal={linkModal}
           marginControl={marginControl} preferredKitId={preferredKitId}
           onPreviewChange={setPreview} onSubmitted={handleSubmitted} onResetForm={handleReset}
         />

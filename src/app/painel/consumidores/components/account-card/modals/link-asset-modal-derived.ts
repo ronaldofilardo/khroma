@@ -31,5 +31,12 @@ export function deriveLinkModalData(
       (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
   );
 
-  return { generalServices, crmLicensePrice, parentEquipments, hasEligibleUse };
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  const serviceEligibleParents = parentEquipments.filter((asset) => {
+    if (asset.isThirdPartyHardware || !asset.hasComodato) return true;
+    const matched = asset.productId ? productsById.get(asset.productId) : undefined;
+    return (matched?.associatedServices.length ?? 0) > 0;
+  });
+
+  return { generalServices, crmLicensePrice, parentEquipments, serviceEligibleParents, hasEligibleUse };
 }

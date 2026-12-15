@@ -62,10 +62,10 @@ export const SERVICE_PRODUCTS: readonly CatalogProductDefinition[] = [
     name: 'Botão S.O.S.',
     supplierName: 'Khroma',
     isHardware: false,
-    total: 9.9,
+    total: 8.9,
     participations: [
-      { actor: 'SUPORTE', role: 'KHROMA', amount: 7.92 },
-      { actor: 'GESTOR', role: 'GESTOR', amount: 0.99 },
+      { actor: 'SUPORTE', role: 'KHROMA', amount: 8.01 },
+      { actor: 'GESTOR', role: 'GESTOR', amount: 0.89 },
     ],
   },
 ] as const;

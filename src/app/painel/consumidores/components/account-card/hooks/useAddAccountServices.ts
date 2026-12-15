@@ -15,6 +15,7 @@ export function useAddAccountServices() {
     readonly serviceIds: readonly string[];
     readonly marginPercent?: number;
     readonly includeProductsInMargin?: boolean;
+    readonly contractTermMonths?: number;
   }) => {
     startTransition(() => {
       formAction(buildFormData(payload));

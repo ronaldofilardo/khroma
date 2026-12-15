@@ -21,7 +21,7 @@ describe('updateFullProduct (Produtos compostos)', () => {
     });
 
     expect(harness.tx.licensePrice.create).toHaveBeenCalledWith({
-      data: { productId: PRODUCT_ID, amount: 100, validFrom: expect.any(Date) },
+      data: { productId: PRODUCT_ID, termMonths: 24, amount: 100, validFrom: expect.any(Date) },
     });
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({

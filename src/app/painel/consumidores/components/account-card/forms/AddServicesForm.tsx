@@ -8,6 +8,7 @@ import type { AssetDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { ModalMarginControl } from '../hooks/useModalMarginControl';
 import { useSyncComposerPreview, type ComposerPreviewData } from './composer-preview';
 import { deriveAddServicesOptions } from './add-services-derived';
+import { buildAddServicesPreview } from './add-services-preview';
 import { AddServicesParentSelect } from './add-services-parent-select';
 import { AddServicesListBox } from './AddServicesListBox';
 
@@ -18,6 +19,7 @@ type AddServicesPayload = {
   readonly serviceIds: readonly string[];
   readonly marginPercent?: number;
   readonly includeProductsInMargin?: boolean;
+  readonly contractTermMonths?: number;
 };
 
 type Props = {
@@ -26,6 +28,8 @@ type Props = {
   readonly parentEquipments: readonly AssetDto[];
   readonly products: readonly ProductOptionDto[];
   readonly generalServices: readonly ProductOptionDto[];
+  readonly hasEligibleUse: boolean;
+  readonly crmLicensePrice: number | null;
   readonly actionState: FormState;
   readonly actionPending: boolean;
   readonly marginControl?: ModalMarginControl;
@@ -37,6 +41,7 @@ type Props = {
 /** Formulário para adicionar um ou mais serviços Khroma a um ou múltiplos equipamentos. */
 export function AddServicesForm({
   accountId, accountItems, parentEquipments, products, generalServices,
+  hasEligibleUse, crmLicensePrice,
   actionState: state, actionPending: pending, marginControl, onPreviewChange, onSubmit, onCancel,
 }: Props) {
   const [selectedParentIds, setSelectedParentIds] = useState<string[]>(
@@ -47,28 +52,19 @@ export function AddServicesForm({
     accountItems, parentEquipments, products, generalServices, selectedParentIds, selectedServiceIds,
   });
 
-  useSyncComposerPreview({
-    dueNow: derived.totalMonthly,
-    dueLabel: 'Valor estimado dos serviços',
-    rows: [
-      {
-        label: `Serviços (${derived.totalNewLicenses} licença(s))`,
-        amount: derived.totalMonthly,
-        detail: derived.selectedParents.length > 0
-          ? `Vinculados a ${derived.selectedParents.length} equipamento(s) selecionado(s).`
-          : 'Modo avulso (sem equipamento pai).',
-      },
-      { label: 'Equipamentos', amount: 0, detail: 'Nenhum novo equipamento incluído nesta aba.' },
-    ],
-    notice: derived.hasPartialDuplicates
-      ? 'Vínculos duplicados serão ignorados automaticamente. Os serviços nascem DESLIGADOS.'
-      : 'Os serviços nascem DESLIGADOS e entram na cobrança quando forem ativados.',
-    equipmentAmount: 0,
-    servicesAmount: derived.totalMonthly,
-    crmAmount: 0,
-    showIncludeProducts: false,
-    disabled: pending,
-  }, onPreviewChange);
+  useSyncComposerPreview(
+    buildAddServicesPreview({
+      totalNewLicenses: derived.totalNewLicenses,
+      totalMonthly: derived.totalMonthly,
+      selectedParentsCount: derived.selectedParents.length,
+      hasPricedService: derived.hasPricedService,
+      hasPartialDuplicates: derived.hasPartialDuplicates,
+      hasEligibleUse,
+      crmLicensePrice,
+      disabled: pending,
+    }),
+    onPreviewChange,
+  );
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -78,6 +74,7 @@ export function AddServicesForm({
       serviceIds: selectedServiceIds,
       marginPercent: marginControl?.marginPercent,
       includeProductsInMargin: marginControl?.includeProducts,
+      contractTermMonths: marginControl?.contractTermMonths,
     });
   };
 

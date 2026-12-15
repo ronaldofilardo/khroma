@@ -7,12 +7,19 @@ import { upsertCatalogProduct } from './seed-catalog-products';
 /** Orquestrador do seed do catálogo: empresas, produtos e vínculos de serviço (R-03). */
 async function linkCatalogServices(tx: TenantTransaction, productMap: Map<string, string>) {
   for (const definition of CATALOG_PRODUCTS) {
-    if (!definition.serviceLinks || definition.serviceLinks.length === 0) continue;
     const hardwareId = productMap.get(definition.code);
     if (!hardwareId) continue;
 
+    const links = definition.serviceLinks ?? [];
+    if (links.length === 0) {
+      if (definition.isHardware) {
+        await tx.productServiceLink.deleteMany({ where: { hardwareId } });
+      }
+      continue;
+    }
+
     const validServiceIds: string[] = [];
-    for (const serviceLink of definition.serviceLinks) {
+    for (const serviceLink of links) {
       const serviceId = productMap.get(serviceLink.serviceCode);
       if (!serviceId) continue;
       validServiceIds.push(serviceId);

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { assetStatusSchema } from '@/modules/contracts/contract-enum-schemas';
+import { contractTermMonthsSchema } from '@/modules/catalog/product-commercial-schema';
 
 /** Entradas dos ativos vinculados à conta do consumidor (Sprints C e D). */
 
@@ -14,6 +15,7 @@ export const createContractItemInputSchema = z.object({
   serialNumber: z.string().trim().max(100).optional(),
   serviceIds: z.array(z.string().uuid()).optional(),
   parentItemId: z.string().uuid('ID de ativo pai inválido.').optional(),
+  contractTermMonths: contractTermMonthsSchema,
 });
 
 export const setAssetStatusInputSchema = z.object({
@@ -46,4 +48,5 @@ export const addAccountServicesInputSchema = z.object({
   serviceIds: z
     .array(z.string().uuid('ID de serviço inválido.'))
     .min(1, 'Selecione ao menos um serviço Khroma.'),
+  contractTermMonths: contractTermMonthsSchema,
 });

@@ -39,6 +39,7 @@ export async function createEquipmentKitAction(
         name: String(formData.get('name') ?? ''),
         items: parseJsonField(formData, 'items'),
         serviceIds: parseJsonField(formData, 'serviceIds'),
+        contractTermMonths: formData.get('contractTermMonths') ?? undefined,
       },
       session.role === 'INTEGRADOR' ? marginInput : undefined,
     );

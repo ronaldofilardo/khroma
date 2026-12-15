@@ -13,6 +13,7 @@ export type PreloadedKitProduct = {
 export type KitBatchContext = {
   readonly productsById: ReadonlyMap<string, PreloadedKitProduct>;
   readonly allowedServicesByHardwareId: ReadonlyMap<string, ReadonlySet<string>> | null;
+  readonly contractTermMonths?: number;
 };
 
 function collectKitProductIds(
@@ -69,6 +70,7 @@ export async function preloadKitBatchContext(
   tx: TenantTransaction,
   members: readonly KitMemberInput[],
   sharedServiceIds: readonly string[],
+  contractTermMonths = 24,
 ): Promise<KitBatchContext | null> {
   const { hardwareIds, allProductIds } = collectKitProductIds(members, sharedServiceIds);
   if (allProductIds.length === 0 || typeof tx.product?.findMany !== 'function') {
@@ -82,14 +84,14 @@ export async function preloadKitBatchContext(
       code: true,
       name: true,
       isHardware: true,
-      licensePrices: { select: { validFrom: true, validTo: true } },
+      licensePrices: { select: { termMonths: true, validFrom: true, validTo: true } },
     },
   });
   if (!Array.isArray(products)) return null;
 
   const productsById = new Map(products.map((prod) => [prod.id, prod]));
   const allowedServicesByHardwareId = await preloadAllowedServices(tx, hardwareIds);
-  return { productsById, allowedServicesByHardwareId };
+  return { productsById, allowedServicesByHardwareId, contractTermMonths };
 }
 
 /** Resolve um produto de serviço no cache em lote ou por consulta direta (fallback). */

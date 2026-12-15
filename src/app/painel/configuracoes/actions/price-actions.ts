@@ -19,6 +19,7 @@ export async function createLicensePriceAction(
 
     await createLicensePrice(session, {
       productId: String(formData.get('productId') ?? ''),
+      termMonths: formData.get('termMonths') ? Number(formData.get('termMonths')) : 24,
       amount: String(formData.get('amount') ?? ''),
       validFrom: String(formData.get('validFrom') ?? ''),
     });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { contractTermMonthsSchema } from '@/modules/catalog/product-commercial-schema';
 
 const serviceIdsSchema = z
   .array(z.string().uuid())
@@ -15,6 +16,7 @@ export const kitEquipmentInputSchema = z.discriminatedUnion('kind', [
     description: z.string().trim().min(2).max(200),
     serialNumber: z.string().trim().min(1).max(100),
     serviceIds: serviceIdsSchema,
+    contractTermMonths: contractTermMonthsSchema,
   }),
   z.object({
     kind: z.literal('thirdParty'),
@@ -23,6 +25,7 @@ export const kitEquipmentInputSchema = z.discriminatedUnion('kind', [
     serialNumber: z.string().trim().min(2).max(100),
     installationLocation: z.string().trim().min(2).max(200),
     serviceIds: serviceIdsSchema,
+    contractTermMonths: contractTermMonthsSchema,
   }),
 ]);
 
@@ -32,6 +35,7 @@ const catalogRequestEquipmentInputSchema = z.object({
   description: z.string().trim().min(2).max(200),
   quantity: z.number().int().min(1).max(100).default(1),
   serviceIds: serviceIdsSchema,
+  contractTermMonths: contractTermMonthsSchema,
 });
 
 export const kitMemberInputSchema = z.discriminatedUnion('kind', [
@@ -58,20 +62,24 @@ function hasMaxExpandedUnits(entries: readonly z.infer<typeof kitMemberInputSche
   return total <= 20;
 }
 
+const kitItemsArraySchema = z
+  .array(kitMemberInputSchema)
+  .max(20)
+  .refine(hasUniqueMemberSerials, {
+    message: 'O mesmo número de série não pode ser selecionado mais de uma vez no kit.',
+  })
+  .refine(hasMaxExpandedUnits, {
+    message: 'O kit pode conter no máximo 20 equipamentos no total.',
+  });
+
 export const createEquipmentKitInputSchema = z.object({
   consumerAccountId: z.string().uuid(),
   name: z.string().trim().min(2).max(160),
-  items: z
-    .array(kitMemberInputSchema)
-    .min(1)
-    .max(20)
-    .refine(hasUniqueMemberSerials, {
-      message: 'O mesmo número de série não pode ser selecionado mais de uma vez no kit.',
-    })
-    .refine(hasMaxExpandedUnits, {
-      message: 'O kit pode conter no máximo 20 equipamentos no total.',
-    }),
+  items: kitItemsArraySchema.refine((entries) => entries.length >= 1, {
+    message: 'Adicione ao menos um equipamento ao kit.',
+  }),
   serviceIds: serviceIdsSchema,
+  contractTermMonths: contractTermMonthsSchema,
 });
 
 export const replaceKitEquipmentInputSchema = z.object({
@@ -84,17 +92,9 @@ export const appendToEquipmentKitInputSchema = z
   .object({
     consumerAccountId: z.string().uuid(),
     kitId: z.string().uuid(),
-    items: z
-      .array(kitMemberInputSchema)
-      .max(20)
-      .default([])
-      .refine(hasUniqueMemberSerials, {
-        message: 'O mesmo número de série não pode ser selecionado mais de uma vez no kit.',
-      })
-      .refine(hasMaxExpandedUnits, {
-        message: 'O kit pode conter no máximo 20 equipamentos no total.',
-      }),
+    items: kitItemsArraySchema.default([]),
     serviceIds: serviceIdsSchema,
+    contractTermMonths: contractTermMonthsSchema,
   })
   .refine((payload) => payload.items.length > 0 || payload.serviceIds.length > 0, {
     message: 'Selecione ao menos um equipamento ou serviço para adicionar ao kit.',

@@ -38,7 +38,7 @@ export async function createParticipation(session: Session, rawInput: unknown) {
     if (product === null) throw new NotFoundError('Produto não encontrado.');
 
     const currentPrice = await tx.licensePrice.findFirst({
-      where: { productId: product.id, validTo: null },
+      where: { productId: product.id, termMonths: 24, validTo: null },
       orderBy: { validFrom: 'desc' },
       select: { amount: true },
     });

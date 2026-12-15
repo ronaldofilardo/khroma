@@ -48,6 +48,8 @@ export function createCatalogSubmitHandler(
     const formData = new FormData(event.currentTarget);
     const rawMargin = formData.get('marginPercent');
     const marginPercent = rawMargin !== null && String(rawMargin) !== '' ? Number(rawMargin) : undefined;
+    const rawTerm = formData.get('contractTermMonths');
+    const contractTermMonths = rawTerm !== null && String(rawTerm) !== '' ? Number(rawTerm) : undefined;
     onSubmit({
       consumerAccountId: accountId,
       productId: formData.get('productId') as string,
@@ -57,6 +59,7 @@ export function createCatalogSubmitHandler(
       parentItemId: (formData.get('parentItemId') as string) || undefined,
       marginPercent,
       includeProductsInMargin: formData.get('includeProductsInMargin') === 'true',
+      contractTermMonths,
     });
   };
 }

@@ -9,6 +9,7 @@ import type { CompanyDto, ProductDto } from '@/app/painel/configuracoes/dto';
 import { CreateProductIdentityFields } from './product-create-identity-fields';
 import { ProductCreateComodatoFields } from './product-create-comodato-fields';
 import { ProductCreateDistributionFields } from './product-create-distribution-fields';
+import { ProductTermPricesFields } from './ProductTermPricesFields';
 import { ProductAssociatedServices } from './product-associated-services';
 import { useProductCreateState } from './use-product-create-state';
 
@@ -45,6 +46,12 @@ export function ProductCreateModalForm({
         onComodatoChange={formState.setHasComodato}
         allowedMonths={formState.allowedMonths}
         onToggleMonth={formState.handleToggleMonth}
+      />
+
+      <ProductTermPricesFields
+        values={values}
+        price24Value={formState.priceAmount24}
+        onPrice24Change={formState.setPriceAmount24}
       />
 
       <ProductCreateDistributionFields

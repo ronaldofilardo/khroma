@@ -56,7 +56,7 @@ async function validateSharedServices(
     if (service === null || service.isHardware || isCrmManagedServiceCode(service.code)) {
       throw new NotFoundError('Serviço homologado não encontrado.');
     }
-    if (findCurrentLicensePrice(service.licensePrices, input.now) === null) {
+    if (findCurrentLicensePrice(service.licensePrices, input.now, input.batchContext?.contractTermMonths ?? 24) === null) {
       throw new ValidationError('Serviço compartilhado sem preço de licença vigente.', {
         serviceIds: ['Selecione apenas serviços com preço vigente.'],
       });

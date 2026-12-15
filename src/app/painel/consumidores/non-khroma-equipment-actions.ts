@@ -35,6 +35,7 @@ export async function requestNonKhromaEquipmentAction(
       serviceIds,
       technicalRequirementConfirmed: formData.get('technicalRequirementConfirmed') === 'true',
       installationLocation: String(formData.get('installationLocation') ?? ''),
+      contractTermMonths: formData.get('contractTermMonths') ?? undefined,
     });
 
     if (session.role === 'INTEGRADOR') {

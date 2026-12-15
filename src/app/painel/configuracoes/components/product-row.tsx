@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { formatMoney } from '@/lib/format';
 import type { LinkDto, ParticipationDto, PriceDto, ProductDto } from '@/app/painel/configuracoes/dto';
 import { ProductDetailsRow } from './product-details-row';
+import { ProductTermPriceCell } from './ProductTermPriceCell';
 import {
   ProductIdentityCell,
   ProductRepassesCell,
@@ -39,17 +39,7 @@ export function ProductRow({
           {product.code}
         </td>
         <ProductIdentityCell product={product} />
-        <td className="py-3 px-3">
-          {metrics.currentPrice ? (
-            <span className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-2 py-0.5 font-bold text-[var(--status-active-text)] text-xs">
-              {formatMoney(metrics.currentPrice.amount)}/mês
-            </span>
-          ) : (
-            <span className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-1.5 py-0.5 text-[11px] text-[var(--status-pending-text)]">
-              Sem preço vigente
-            </span>
-          )}
-        </td>
+        <ProductTermPriceCell currentPrice={metrics.currentPrice} pricesByTerm={product.pricesByTerm} />
         <ProductSpeCell productLinks={metrics.productLinks} />
         <ProductRepassesCell
           totalRepasses={metrics.totalRepasses}

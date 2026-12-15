@@ -5,7 +5,11 @@
 
 export type DecimalLike = { toString(): string };
 
-export type RawVigency = { readonly validFrom: Date; readonly validTo: Date | null };
+export type RawVigency = {
+  readonly validFrom: Date;
+  readonly validTo: Date | null;
+  readonly termMonths?: number;
+};
 
 export type RawCatalog = {
   readonly products: readonly {
@@ -18,7 +22,7 @@ export type RawCatalog = {
     readonly comodatoMonths: number | null;
     readonly equipmentPrice?: DecimalLike | null;
     readonly active: boolean;
-    readonly licensePrices: readonly RawVigency[];
+    readonly licensePrices: readonly (RawVigency & { readonly amount?: DecimalLike })[];
     readonly hardwareServiceLinks?: readonly {
       readonly serviceId: string;
       readonly kind?: string;
@@ -55,6 +59,7 @@ export type RawCatalog = {
   readonly prices: readonly (RawVigency & {
     readonly id: string;
     readonly productId: string;
+    readonly termMonths?: number;
     readonly amount: DecimalLike;
     readonly product: { readonly code: string; readonly name: string };
   })[];

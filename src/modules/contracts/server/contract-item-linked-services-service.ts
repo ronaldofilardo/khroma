@@ -14,6 +14,7 @@ export async function createLinkedServices(
   serialNumber: string | null,
   serviceIds: readonly string[] | undefined,
   now: Date,
+  contractTermMonths = 24,
 ): Promise<void> {
   if (serviceIds === undefined || serviceIds.length === 0) return;
 
@@ -24,13 +25,13 @@ export async function createLinkedServices(
         id: true,
         code: true,
         name: true,
-        licensePrices: { orderBy: { validFrom: 'desc' }, select: { amount: true, validFrom: true, validTo: true } },
+        licensePrices: { orderBy: { validFrom: 'desc' }, select: { termMonths: true, amount: true, validFrom: true, validTo: true } },
       },
     });
     if (!service || service.code === CRM_APP_SERVICE_CODE) {
       throw new NotFoundError('Serviço homologado não encontrado.');
     }
-    assertServicesHaveCurrentPrice([service], now);
+    assertServicesHaveCurrentPrice([service], now, contractTermMonths);
 
     await tx.contractItem.create({
       data: {

@@ -300,19 +300,21 @@ model ProductServiceLink {
 
 // Preço de licença 1:1 por produto. Sem preço vigente, o licenciamento é recusado.
 model LicensePrice {
-  id        String    @id @default(uuid()) @db.Uuid
-  productId String    @map("product_id") @db.Uuid
-  amount    Decimal   @map("amount") @db.Decimal(12, 2)
-  validFrom DateTime  @map("valid_from") @db.Timestamptz(3)
-  validTo   DateTime? @map("valid_to") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  id         String    @id @default(uuid()) @db.Uuid
+  productId  String    @map("product_id") @db.Uuid
+  termMonths Int       @default(24) @map("term_months")
+  amount     Decimal   @map("amount") @db.Decimal(12, 2)
+  validFrom  DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo    DateTime? @map("valid_to") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedBy  String?   @map("updated_by") @db.Uuid
 
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([productId, validFrom])
+  @@index([productId, termMonths, validFrom])
   @@map("license_prices")
 }
 
@@ -392,9 +394,10 @@ model ConsumerAccount {
   organizationId String              @map("organization_id") @db.Uuid
   name             String              @map("name") @db.VarChar(160)
   kind             ConsumerAccountKind @map("kind")
-  dueDay           Int                 @map("due_day")
-  dueDayLockedAt   DateTime?           @map("due_day_locked_at") @db.Timestamptz(3)
-  activationSplit  Boolean             @default(true) @map("activation_split")
+  dueDay             Int                 @map("due_day")
+  dueDayLockedAt     DateTime?           @map("due_day_locked_at") @db.Timestamptz(3)
+  contractTermMonths Int                 @default(24) @map("contract_term_months")
+  activationSplit    Boolean             @default(true) @map("activation_split")
   personType       String?             @map("person_type") @db.VarChar(4)
   document         String?             @map("document") @db.VarChar(18)
   cep              String?             @map("cep") @db.VarChar(9)

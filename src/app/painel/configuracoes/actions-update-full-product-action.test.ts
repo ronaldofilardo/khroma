@@ -76,4 +76,22 @@ describe('updateFullProductAction', () => {
     expect(vi.mocked(updateFullProduct)).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
   });
+
+  it('prioriza priceAmount24 sobre priceAmount e envia 36 e 48 meses', async () => {
+    const formData = fixtures.buildForm({
+      productId: '11111111-1111-4111-8111-111111111111',
+      name: 'Totem Piso',
+      priceAmount: '70,00',
+      priceAmount24: '75,00',
+      priceAmount36: '68,49',
+      priceAmount48: '62,55',
+    });
+
+    await updateFullProductAction({ ok: false, message: '' }, formData);
+
+    expect(vi.mocked(updateFullProduct)).toHaveBeenCalledWith(
+      fixtures.SESSION,
+      expect.objectContaining({ priceAmount: '75,00', priceAmount36: '68,49', priceAmount48: '62,55' }),
+    );
+  });
 });

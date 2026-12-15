@@ -1,3 +1,4 @@
+import type { ContractTermMonths, TermPricesMap } from '@/modules/catalog/domain/contract-term-rules';
 import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
 import type { ActivationStatus } from '@prisma/client';
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
@@ -60,6 +61,7 @@ export type AccountDto = {
   readonly name: string;
   readonly kindLabel: string;
   readonly dueDay: number;
+  readonly contractTermMonths?: ContractTermMonths;
   readonly monthlyTotal: number;
   readonly contractedTotal: number;
   readonly enabledWithoutPrice: number;
@@ -105,6 +107,7 @@ export type AssociatedServiceOptionDto = {
   readonly code: string;
   readonly name: string;
   readonly currentPrice: number | null;
+  readonly pricesByTerm?: TermPricesMap;
 };
 
 export type ProductOptionDto = {
@@ -114,6 +117,7 @@ export type ProductOptionDto = {
   readonly isHardware: boolean;
   readonly hasComodato: boolean;
   readonly currentPrice: number | null;
+  readonly pricesByTerm?: TermPricesMap;
   readonly associatedServices: readonly AssociatedServiceOptionDto[];
   readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null }[];
 };

@@ -8,6 +8,7 @@ import type { RawActiveMargin, RawMarginDefault } from './margin-dto';
 export type DecimalLike = { toString(): string };
 
 export type RawPrice = {
+  readonly termMonths?: number;
   readonly validFrom: Date;
   readonly validTo: Date | null;
   readonly amount: DecimalLike;
@@ -44,6 +45,7 @@ export type RawAccount = {
   readonly name: string;
   readonly kind: string;
   readonly dueDay: number;
+  readonly contractTermMonths?: number;
   readonly activationSplit: boolean;
   readonly items: readonly RawAsset[];
 };

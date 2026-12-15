@@ -36,6 +36,7 @@ export async function appendToEquipmentKitAction(
         kitId,
         items: parseJsonArray(formData, 'items'),
         serviceIds: parseJsonArray(formData, 'serviceIds'),
+        contractTermMonths: formData.get('contractTermMonths') ?? undefined,
       },
       session.role === 'INTEGRADOR' ? marginInput : undefined,
     );

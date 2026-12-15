@@ -1,50 +1,64 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
+import type { ContractTermMonths } from '@/modules/catalog/domain/contract-term-rules';
 
-/** Sincroniza o preço vigente do produto: fecha o anterior e cria o novo (Sprint B). */
+type TermPriceSyncInput = {
+  readonly priceAmount?: number;
+  readonly priceAmount36?: number;
+  readonly priceAmount48?: number;
+  readonly priceValidFrom?: Date;
+};
+
+async function syncSingleTermPrice(
+  tx: TenantTransaction,
+  productId: string,
+  termMonths: ContractTermMonths,
+  newAmount: number | undefined,
+  now: Date,
+): Promise<void> {
+  if (newAmount === undefined || newAmount <= 0) return;
+  const currentPrice = await tx.licensePrice.findFirst({
+    where: { productId, termMonths, validTo: null },
+    orderBy: { validFrom: 'desc' },
+  });
+  if (currentPrice !== null && Number(currentPrice.amount) === newAmount) return;
+
+  if (currentPrice !== null) {
+    await tx.licensePrice.update({ where: { id: currentPrice.id }, data: { validTo: now } });
+  }
+  await tx.licensePrice.create({
+    data: { productId, termMonths, amount: newAmount, validFrom: now },
+  });
+}
+
+/** Sincroniza os preços vigentes do produto (24, 36 e 48 meses). */
 export async function syncFullProductPrice(
   tx: TenantTransaction,
   productId: string,
   newAmount?: number,
+  extraTerms?: { readonly priceAmount36?: number; readonly priceAmount48?: number },
 ) {
-  if (newAmount === undefined || newAmount <= 0) return;
-  const currentPrice = await tx.licensePrice.findFirst({
-    where: { productId, validTo: null },
-    orderBy: { validFrom: 'desc' },
-  });
-
-  if (currentPrice !== null && Number(currentPrice.amount) === newAmount) {
-    return;
-  }
-
   const now = new Date();
-  if (currentPrice !== null) {
-    await tx.licensePrice.update({
-      where: { id: currentPrice.id },
-      data: { validTo: now },
-    });
-  }
-
-  await tx.licensePrice.create({
-    data: {
-      productId,
-      amount: newAmount,
-      validFrom: now,
-    },
-  });
+  await syncSingleTermPrice(tx, productId, 24, newAmount, now);
+  await syncSingleTermPrice(tx, productId, 36, extraTerms?.priceAmount36, now);
+  await syncSingleTermPrice(tx, productId, 48, extraTerms?.priceAmount48, now);
 }
 
-/** Grava o preço inicial do produto recém-criado. */
+/** Grava os preços iniciais (24, 36 e 48 meses) do produto recém-criado. */
 export async function attachInitialPrice(
   tx: TenantTransaction,
   productId: string,
-  input: { priceAmount?: number; priceValidFrom?: Date },
+  input: TermPriceSyncInput,
 ) {
-  if (input.priceAmount === undefined || input.priceAmount <= 0) return;
-  await tx.licensePrice.create({
-    data: {
-      productId,
-      amount: input.priceAmount,
-      validFrom: input.priceValidFrom ?? new Date(),
-    },
-  });
+  const validFrom = input.priceValidFrom ?? new Date();
+  const entries: readonly [ContractTermMonths, number | undefined][] = [
+    [24, input.priceAmount],
+    [36, input.priceAmount36],
+    [48, input.priceAmount48],
+  ];
+  for (const [termMonths, amount] of entries) {
+    if (amount === undefined || amount <= 0) continue;
+    await tx.licensePrice.create({
+      data: { productId, termMonths, amount, validFrom },
+    });
+  }
 }

@@ -11,6 +11,7 @@ type EligibleMarginProduct = {
   readonly equipmentPrice: Decimal | null;
   readonly comodatoMonths: number | null;
   readonly licensePrices: readonly {
+    readonly termMonths?: number;
     readonly amount: Decimal;
     readonly validFrom: Date;
     readonly validTo: Date | null;
@@ -54,12 +55,13 @@ export async function createActiveMarginForProduct(
   product: EligibleMarginProduct,
   marginPercent: number,
   now: Date,
+  contractTermMonths = 24,
 ): Promise<void> {
-  const currentPrice = findCurrentLicensePrice(product.licensePrices, now);
+  const currentPrice = findCurrentLicensePrice(product.licensePrices, now, contractTermMonths);
   const khromaLicensePrice = currentPrice?.amount ?? new Decimal(0);
   const comodatoAmount =
-    product.isHardware && product.equipmentPrice
-      ? product.equipmentPrice.div(product.comodatoMonths ?? 1).toDecimalPlaces(2)
+    currentPrice === null && product.isHardware && product.equipmentPrice
+      ? product.equipmentPrice.div(contractTermMonths).toDecimalPlaces(2)
       : new Decimal(0);
   const breakdown = calculateMarginBreakdown({
     khromaLicensePrice,
