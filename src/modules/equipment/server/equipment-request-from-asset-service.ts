@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { resolveEquipmentRequestDestination } from '../domain/request-rules';
+import { emitComodatoChargeInTx } from '@/modules/billing/server/comodato-charge-service';
 
 const OPEN_STATUSES = ['PENDENTE', 'ENCAMINHADO_SUPORTE'] as const;
 
@@ -66,7 +67,7 @@ export async function requestEquipmentForAsset(
     if (org === null) throw new NotFoundError('Organização solicitante não encontrada.');
     const routing = resolveEquipmentRequestDestination(org);
 
-    return tx.equipmentRequest.create({
+    const created = await tx.equipmentRequest.create({
       data: {
         requesterOrgId: session.organizationId,
         destination: routing.destination,
@@ -83,5 +84,14 @@ export async function requestEquipmentForAsset(
         consumerAccount: { select: { id: true, name: true } },
       },
     });
+    await emitComodatoChargeInTx(tx, {
+      payerOrgId: session.organizationId,
+      managerId: org.managerId,
+      equipmentRequestId: created.id,
+      productId: asset.productId,
+      quantity: 1,
+      actorId: session.userId,
+    });
+    return created;
   });
 }

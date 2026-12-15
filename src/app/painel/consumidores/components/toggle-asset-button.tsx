@@ -25,14 +25,14 @@ export function ToggleAssetButton({ asset }: { readonly asset: AssetDto }) {
         size="sm"
         variant={enabling ? 'solid' : 'outline'}
         onClick={() => setConfirmTarget(resolveNextAssetStatus(asset.status))}
-        aria-label={`${enabling ? 'Ativar licença de' : 'Desativar'} ${asset.description}`}
+        aria-label={`${enabling ? 'Solicitar boleto da 1ª licença de' : 'Desativar'} ${asset.description}`}
         className={
           enabling
             ? 'bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium'
             : 'border-[var(--status-danger-border)] text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)] font-medium'
         }
       >
-        {enabling ? '✓ Ativar Licença' : 'Desativar Licença'}
+        {enabling ? 'Solicitar Boleto (1ª Licença)' : 'Desativar Licença'}
       </Button>
 
       {confirmTarget !== null && (

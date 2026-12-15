@@ -6,18 +6,22 @@ import { HealthSummaryCards } from './health-summary-cards';
 import { HierarchicalChargesTable } from './hierarchical-charges-table';
 import { DistributionSplitPanel } from './distribution-split-panel';
 import { FaturamentoFilterBar } from './faturamento-filter-bar';
+import { ComodatoBoletosTable } from './comodato-boletos-table';
 import type { listFaturamentoPanel } from '@/modules/billing/server/faturamento-panel-read-service';
+import type { ScopedComodatoRowDto } from '@/modules/billing/server/comodato-admin-read';
 
 type FaturamentoPanelData = Awaited<ReturnType<typeof listFaturamentoPanel>>;
 
 export function FaturamentoSections({
   data,
+  comodatoBoletos,
   currentPeriod,
   currentStatus,
   currentIntegratorId,
   currentConsumerQuery,
 }: {
   readonly data: FaturamentoPanelData;
+  readonly comodatoBoletos: readonly ScopedComodatoRowDto[];
   readonly currentPeriod?: string;
   readonly currentStatus?: string;
   readonly currentIntegratorId?: string;
@@ -40,6 +44,7 @@ export function FaturamentoSections({
       <HealthSummaryCards summary={data.summary} />
       {data.scope === 'SUPORTE' && <ClosingBatchControls />}
       {isSupervisor && <IntegratorHealthTable hierarchy={data.hierarchy} />}
+      {data.scope === 'GESTOR' && <ComodatoBoletosTable rows={comodatoBoletos} />}
       <HierarchicalChargesTable hierarchy={data.hierarchy} />
       {showReports && (
         <ReportsTable reports={data.reports} orgNames={data.orgNames} scope={data.scope} />

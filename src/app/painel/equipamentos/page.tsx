@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
+import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import { listHardwareProducts, listIntegratorConsumers } from '@/modules/equipment/server/equipment-custody-read';
-import { listIntegratorEquipment } from '@/modules/equipment/server/equipment-integrator-custody-read';
+import { listIntegratorInTransitEquipment } from '@/modules/equipment/server/equipment-integrator-custody-read';
 import { listIntegratorRequests, getIntegratorRoutingInfo } from '@/modules/equipment/server/equipment-request-read';
-import type { IntegratorTabKey } from './components/IntegratorEquipamentosTabs';
-import { IntegratorEquipamentosView } from './components/IntegratorEquipamentosView';
+import { listIntegratorStockTracking } from '@/modules/equipment/server/stock-tracking-read';
+import { IntegratorUnifiedStockView } from './components/IntegratorUnifiedStockView';
 
 export const metadata = {
   title: 'Meus Equipamentos — KHROMA CRM',
@@ -12,7 +13,11 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-const VALID_TABS = new Set<IntegratorTabKey>(['transito', 'estoque', 'instalados', 'solicitacoes']);
+const LEGACY_TAB_BUCKET: Record<string, StockKpiBucket> = {
+  transito: 'IN_TRANSIT',
+  estoque: 'WITH_PARTNER',
+  instalados: 'ACTIVE_AT_CLIENT',
+};
 
 export default async function IntegratorEquipamentosPage({
   searchParams,
@@ -30,18 +35,25 @@ export default async function IntegratorEquipamentosPage({
     redirect('/painel');
   }
 
-  const [resolvedParams, equipmentList, requests, hardwareProducts, routingInfo, consumerAccounts] = await Promise.all([
-    searchParams,
-    listIntegratorEquipment(session),
+  const resolvedParams = await searchParams;
+  const initialRequestCode = resolvedParams.requestCode?.trim() || null;
+  const rawTab = resolvedParams.tab?.trim() || '';
+  const initialBucket: StockKpiBucket = LEGACY_TAB_BUCKET[rawTab] ?? 'ALL';
+  const initialRequestsOpen = rawTab === 'solicitacoes';
+
+  const [initialPage, inTransitItems, requests, hardwareProducts, routingInfo, consumerAccounts] = await Promise.all([
+    listIntegratorStockTracking(session, {
+      page: 1,
+      pageSize: 50,
+      bucket: initialBucket,
+      search: initialRequestCode ?? '',
+    }),
+    listIntegratorInTransitEquipment(session),
     listIntegratorRequests(session),
     listHardwareProducts(session),
     getIntegratorRoutingInfo(session),
     listIntegratorConsumers(session),
   ]);
-
-  const rawTab = resolvedParams.tab as IntegratorTabKey | undefined;
-  const initialTab = rawTab && VALID_TABS.has(rawTab) ? rawTab : undefined;
-  const initialRequestCode = resolvedParams.requestCode?.trim() || null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,7 +63,7 @@ export default async function IntegratorEquipamentosPage({
             Gestão de Equipamentos do Integrador
           </h1>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Acompanhe remessas recebidas do distribuidor, estoque consignado em mãos e solicitação de novos equipamentos.
+            Visão unificada por série: pedidos em aberto, cargas em trânsito, estoque em mãos, instalação, parcelas do comodato e licença.
           </p>
         </div>
         <span className="inline-block rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
@@ -59,14 +71,16 @@ export default async function IntegratorEquipamentosPage({
         </span>
       </div>
 
-      <IntegratorEquipamentosView
-        equipmentList={equipmentList}
+      <IntegratorUnifiedStockView
+        initialPage={initialPage}
+        inTransitItems={inTransitItems}
         requests={requests}
         hardwareProducts={hardwareProducts}
         routingInfo={routingInfo}
         consumerAccounts={consumerAccounts}
-        initialTab={initialTab}
+        initialBucket={initialBucket}
         initialRequestCode={initialRequestCode}
+        initialRequestsOpen={initialRequestsOpen}
       />
     </div>
   );

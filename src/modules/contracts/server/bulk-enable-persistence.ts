@@ -5,6 +5,7 @@ import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigenc
 import { assertCanTransitionActivation } from '@/modules/billing/domain/activation-status-rules';
 import type { BulkEnableCandidate } from '@/modules/contracts/domain/bulk-enable-rules';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
+import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
 
 type PersistedBulkCandidate = BulkEnableCandidate & {
   readonly productCode: string;
@@ -68,6 +69,9 @@ export async function applyBulkAssetEnable(
         activationStatus: 'AGUARDANDO_PAGAMENTO',
       },
     });
+    if (!candidate.parentItemId && candidate.serialNumber) {
+      await syncInventoryActivationStatus(tx, session.organizationId, candidate.serialNumber, 'AGUARDANDO_PAGAMENTO');
+    }
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'ENABLE_CONTRACT_ASSET',

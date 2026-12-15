@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
+import { syncComodatoElapsedOnInventory } from './comodato-inventory-sync';
 
 type WebhookStatus = 'PROCESSED' | 'IGNORED' | 'NOT_FOUND';
 
@@ -30,6 +31,7 @@ export async function applyComodatoInstallmentPayment(
     where: { id: installment.comodatoChargeId, organizationId: installment.organizationId },
     data: { status: headerStatus, ...(headerStatus === 'PAGA' ? { confirmedBy: 'GATEWAY' } : {}) },
   });
+  await syncComodatoElapsedOnInventory(tx, installment.comodatoChargeId);
 
   await recordAudit(tx, null, installment.organizationId, {
     action: 'QUIT_COMODATO_INSTALLMENT',
@@ -66,6 +68,7 @@ export async function applyComodatoInstallmentRefund(
     where: { id: installment.comodatoChargeId, organizationId: installment.organizationId },
     data: { status: headerStatus },
   });
+  await syncComodatoElapsedOnInventory(tx, installment.comodatoChargeId);
 
   await recordAudit(tx, null, installment.organizationId, {
     action: 'REFUND_COMODATO_INSTALLMENT',

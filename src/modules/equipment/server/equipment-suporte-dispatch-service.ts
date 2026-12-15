@@ -9,6 +9,7 @@ import {
 } from './equipment-suporte-request-loader';
 import { lockEquipmentRequest } from './equipment-request-lock';
 import { recordEquipmentAudit } from './equipment-audit';
+import { assertComodatoFirstInstallmentPaid } from '@/modules/billing/server/comodato-dispatch-gate';
 
 function normalizeUniqueSerials(serialNumbers: readonly string[]): string[] {
   const unique = [...new Set(serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
@@ -52,6 +53,7 @@ export async function fulfillSuporteEquipmentRequest(
 
     const matchedIds = matched.map((record) => record.id);
     const toDistributor = request.requesterOrg.isDistributor;
+    await assertComodatoFirstInstallmentPaid(tx, { requestId: request.id, originRequestId: request.originRequestId, toDistributor });
     const toStatus = toDistributor ? ('EM_TRANSITO_GESTOR' as const) : ('EM_TRANSITO_INTEGRADOR' as const);
     const updateData = toDistributor
       ? { distributorOrgId: request.requesterOrgId, status: toStatus, updatedBy: session.userId }

@@ -5,7 +5,6 @@ import { Heading } from '@/design-system/typography/heading';
 import type { AccountCardHeaderProps } from '@/app/painel/consumidores/types/account-card-props';
 import type { ActivationGroupDto } from '@/app/painel/consumidores/dto';
 import { ReportPaymentButton } from '../report-payment-button';
-import { FirstBoletoButton } from '../first-boleto-button';
 import { BulkEnableAssetsButton } from '../bulk-enable-assets-button';
 import { DueDaySelector } from './DueDaySelector';
 import { AccountFinancialOverview } from './AccountFinancialOverview';
@@ -63,7 +62,6 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
           ))}
 
           {canManage && <BulkEnableAssetsButton account={account} />}
-          {canManage && <FirstBoletoButton account={account} />}
         </div>
       </div>
       {canManage && <DueDaySelector account={account} />}

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
 import { listFaturamentoPanel } from '@/modules/billing/server/faturamento-panel-read-service';
+import { listScopedComodatoCharges } from '@/modules/billing/server/comodato-admin-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { FaturamentoSections } from './faturamento-sections';
@@ -42,12 +43,15 @@ export default async function FaturamentoPage({ searchParams }: PageProps) {
   }
 
   const query = parseSearchParams(searchParams ? await searchParams : undefined);
-  const data = await listFaturamentoPanel(session, {
-    period: query.period,
-    chargeStatus: query.chargeStatus,
-    integratorId: query.integratorId,
-    consumerQuery: query.consumerQuery,
-  });
+  const [data, comodatoBoletos] = await Promise.all([
+    listFaturamentoPanel(session, {
+      period: query.period,
+      chargeStatus: query.chargeStatus,
+      integratorId: query.integratorId,
+      consumerQuery: query.consumerQuery,
+    }),
+    listScopedComodatoCharges(session),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -62,6 +66,7 @@ export default async function FaturamentoPage({ searchParams }: PageProps) {
 
       <FaturamentoSections
         data={data}
+        comodatoBoletos={comodatoBoletos}
         currentPeriod={query.period}
         currentStatus={query.statusParam}
         currentIntegratorId={query.integratorId}

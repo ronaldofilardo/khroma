@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { validateEquipmentRequestInput } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
 import { lockEquipmentRequest } from './equipment-request-lock';
+import { emitComodatoChargeInTx } from '@/modules/billing/server/comodato-charge-service';
 import {
   assertGestorDistributorForEscalation,
   validateEscalationOrigin,
@@ -75,6 +76,10 @@ export async function escalateEquipmentRequestToSuporte(
         consumerAccount: { select: { id: true, name: true } },
         kitCameraProduct: { select: { id: true, code: true, name: true } },
       },
+    });
+    await emitComodatoChargeInTx(tx, {
+      payerOrgId: valid.requesterOrgId, managerId: session.organizationId,
+      equipmentRequestId: valid.id, productId: valid.productId, quantity: valid.quantity, actorId: session.userId,
     });
     await recordEquipmentAudit(tx, session, {
       action: 'ESCALATE_EQUIPMENT_REQUEST',

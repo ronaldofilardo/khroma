@@ -5,6 +5,7 @@ import {
   validateRmaSerials,
 } from '@/modules/equipment/domain/rma-comodato-rules';
 import { recordEquipmentMovements } from '@/modules/equipment/server/equipment-movement-ledger';
+import { transferComodatoLinksOnRma } from '@/modules/billing/server/comodato-inventory-sync';
 
 export function assertRmaSerialsDistinct(oldSerial: string | null, newSerial: string | null): void {
   if (!oldSerial || !newSerial) return;
@@ -81,19 +82,13 @@ export async function syncRmaEquipmentInventory(
     });
 
     if (input.newSerial) {
-      const transfer = calculateRmaComodatoTransfer(
-        oldInv.comodatoMonthsTotal,
-        oldInv.comodatoMonthsElapsed,
-      );
+      const transfer = calculateRmaComodatoTransfer(oldInv.comodatoMonthsTotal, oldInv.comodatoMonthsElapsed);
       await tx.equipmentInventory.updateMany({
         where: { serialNumber: input.newSerial, assignedOrgId: input.organizationId },
-        data: {
-          replacesSerial: input.oldSerial,
-          comodatoMonthsTotal: transfer.newMonthsTotal,
-          comodatoMonthsElapsed: transfer.newMonthsElapsed,
-          updatedBy: input.actorId,
-        },
+        data: { replacesSerial: input.oldSerial, comodatoMonthsTotal: transfer.newMonthsTotal, comodatoMonthsElapsed: transfer.newMonthsElapsed, updatedBy: input.actorId },
       });
+      const newInv = await tx.equipmentInventory.findUnique({ where: { serialNumber: input.newSerial }, select: { id: true } });
+      if (newInv) await transferComodatoLinksOnRma(tx, { oldInventoryId: oldInv.id, newInventoryId: newInv.id, now: new Date() });
     }
   }
 }

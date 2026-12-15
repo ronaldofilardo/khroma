@@ -4,6 +4,14 @@ import type { ComodatoChargeDto } from '@/app/painel/financeiro/comodato-seriali
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { formatMoney } from '@/lib/format';
+import { ReportComodatoPaymentButton } from './report-comodato-payment-button';
+
+const STEP_LABEL: Readonly<Record<string, string>> = {
+  SOLICITACAO: 'Aguardando envio do boleto',
+  BOLETO_ENVIADO: 'Boleto disponível — pague e informe',
+  PAGO_INFORMADO: 'Pagamento informado — aguardando SUPORTE',
+  PAGA: 'Paga',
+};
 
 export function ComodatoChargesSection({
   comodatoCharges,
@@ -35,10 +43,15 @@ export function ComodatoChargesSection({
               <summary className="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">
                 <span className="font-semibold text-[var(--text-primary)]">
                   {entry.productCode} — {entry.productName} ({entry.quantity} un.)
+                  {entry.linkedSerials.length > 0 && (
+                    <span className="ml-2 font-mono text-[10px] text-[var(--status-info-text)]">
+                      S/N: {entry.linkedSerials.map((sn) => sn.serialNumber).join(', ')}
+                    </span>
+                  )}
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="font-mono font-bold text-[var(--text-primary)]">
-                    {formatMoney(entry.totalAmount)} ({entry.installmentsCount}x)
+                    {formatMoney(entry.totalAmount)} ({entry.paidInstallmentsCount}/{entry.installmentsCount} pagas)
                   </span>
                   <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
                     {entry.status}
@@ -52,13 +65,19 @@ export function ComodatoChargesSection({
                       Parcela {inst.installmentNumber}/{inst.totalInstallments} · Venc.{' '}
                       {new Date(inst.dueDate).toLocaleDateString('pt-BR')}
                     </span>
-                    <span className="flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-2">
+                      {inst.boletoReference && (
+                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                          Ref: {inst.boletoReference}
+                        </span>
+                      )}
                       <span className="font-mono font-semibold text-[var(--text-primary)]">
                         {formatMoney(inst.amount)}
                       </span>
                       <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--text-secondary)]">
-                        {inst.status}
+                        {inst.step ? (STEP_LABEL[inst.step] ?? inst.status) : inst.status}
                       </span>
+                      {inst.canReportPayment && <ReportComodatoPaymentButton installmentId={inst.id} />}
                     </span>
                   </div>
                 ))}

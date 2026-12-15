@@ -9,18 +9,21 @@ import type { EquipmentItemDto } from '../types';
 type ModalProps = {
   readonly isOpen: boolean;
   readonly onClose: () => void;
+  readonly onSuccess?: () => void;
   readonly parentEquipment: EquipmentItemDto | null;
 };
 
-export function KitReceiptVerificationModal({ isOpen, onClose, parentEquipment }: ModalProps) {
+export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, parentEquipment }: ModalProps) {
   const [state, formAction, isPending] = useActionState(verifyKitAction, initialKitActionState);
   const [confirmedSerials, setConfirmedSerials] = useState<readonly string[]>([]);
 
   const expectedComponents = parentEquipment?.bundleComponents ?? [];
 
   useEffect(() => {
-    if (state.ok) onClose();
-  }, [state.ok, onClose]);
+    if (!state.ok) return;
+    onSuccess?.();
+    onClose();
+  }, [state.ok, onSuccess, onClose]);
 
   const toggleSerial = (serial: string) => {
     setConfirmedSerials((prev) =>

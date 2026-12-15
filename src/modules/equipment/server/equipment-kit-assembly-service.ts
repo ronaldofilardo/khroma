@@ -6,6 +6,7 @@ import {
   type KitAssemblyInput,
 } from './equipment-kit-assembly-validation';
 import { recordKitDispatchAndHook } from './equipment-kit-dispatch-ledger';
+import { assertComodatoFirstInstallmentPaid } from '@/modules/billing/server/comodato-dispatch-gate';
 
 export async function assembleAndDispatchKit(
   session: Session,
@@ -15,6 +16,11 @@ export async function assembleAndDispatchKit(
 
   return executeTenantTransaction(session, 'equipment:dispatch', async (tx) => {
     const { parent, pendingRequest } = await validateKitAssemblyContext(tx, session, input);
+    await assertComodatoFirstInstallmentPaid(tx, {
+      requestId: pendingRequest?.id ?? null,
+      toDistributor: false,
+      requireRequest: true,
+    });
     const trimmedComponents = input.componentSerials.map((serial) => serial.trim());
 
     const components = await tx.equipmentInventory.findMany({

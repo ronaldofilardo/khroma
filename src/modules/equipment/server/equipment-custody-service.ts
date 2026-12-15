@@ -10,6 +10,7 @@ import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
 import { emitGestorComodatoIfApplicable } from './equipment-comodato-dispatch';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { recordEquipmentAudit } from './equipment-audit';
+import { assertComodatoFirstInstallmentPaid } from '@/modules/billing/server/comodato-dispatch-gate';
 
 export async function dispatchHardwareFromGestor(
   session: Session,
@@ -31,6 +32,11 @@ export async function dispatchHardwareFromGestor(
     assertCanDispatchToIntegrator(integrator, session.organizationId);
 
     const { matchedIds, matchedProductId, uniqueSerials, pendingRequest } = await validateAndLoadGestorDispatch(tx, session, input);
+    await assertComodatoFirstInstallmentPaid(tx, {
+      requestId: pendingRequest?.id ?? null,
+      toDistributor: false,
+      requireRequest: true,
+    });
 
     const updateResult = await tx.equipmentInventory.updateMany({
       where: {

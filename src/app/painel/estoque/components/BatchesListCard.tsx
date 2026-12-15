@@ -46,7 +46,7 @@ export function BatchesListCard({
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-            1. Lotes de Entrada de Hardware (Fornecedores & SPEs)
+            Lotes de Entrada de Hardware (Fornecedores & SPEs)
           </h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Remessas recebidas no estoque central. Lotes abertos aceitam entrada de seriais a qualquer momento.

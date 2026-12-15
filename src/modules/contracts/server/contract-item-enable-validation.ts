@@ -17,14 +17,17 @@ async function assertParentEnabled(tx: TenantTransaction, asset: ToggleableAsset
       id: asset.parentItemId,
       consumerAccountId: asset.consumerAccountId,
       deletedAt: null,
-      status: 'LIGADO',
-      OR: [{ isThirdPartyHardware: true }, { product: { is: { active: true, deletedAt: null } } }],
+      OR: [
+        { isThirdPartyHardware: true },
+        { serialNumber: { not: null }, product: { is: { active: true, deletedAt: null } } },
+        { status: 'LIGADO', product: { is: { active: true, deletedAt: null } } },
+      ],
     },
     select: { id: true },
   });
   if (parent === null) {
-    throw new ValidationError('Ative primeiro o equipamento associado a este serviço.', {
-      status: ['O serviço só pode ser ativado com o equipamento pai ativo e aprovado.'],
+    throw new ValidationError('Associe primeiro o número de série (S/N) ao equipamento deste serviço.', {
+      status: ['O serviço só pode solicitar a 1ª licença com o equipamento pai associado a um S/N.'],
     });
   }
 }

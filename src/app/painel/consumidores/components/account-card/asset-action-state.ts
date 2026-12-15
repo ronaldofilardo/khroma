@@ -6,7 +6,7 @@ export function canShowAssetToggle(asset: AssetDto): boolean {
   if (isNonBillableThirdPartyHardware(asset)) return false;
   if (asset.isSystemManaged || asset.replacedByItemId !== null || !asset.parentIsActive) return false;
   if (asset.status === 'LIGADO') return true;
-  if (asset.isHardware && asset.productActive && !asset.serialNumber) return false;
+  if (asset.isHardware) return false;
   return asset.productActive && asset.currentPrice !== null;
 }
 

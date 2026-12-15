@@ -3,6 +3,7 @@ import type { EquipmentStatus } from '../domain/equipment-status';
 import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
 import { recordEquipmentMovements, recordRequestFulfillments } from './equipment-movement-ledger';
 import { emitSuporteComodatoIfApplicable } from './equipment-comodato-dispatch';
+import { activateComodatoLinksOnDispatch } from '@/modules/billing/server/comodato-inventory-sync';
 
 export async function recordSuporteDispatchLedger(
   tx: Prisma.TransactionClient,
@@ -55,6 +56,11 @@ export async function recordSuporteDispatchLedger(
     productId: input.productId,
     quantity: input.quantity ?? input.matchedIds.length,
     actorId: input.actorId,
+  });
+  await activateComodatoLinksOnDispatch(tx, {
+    requestId: input.requestId,
+    originRequestId: input.originRequestId,
+    inventoryIds: input.matchedIds,
   });
   return dispatchDocumentId;
 }

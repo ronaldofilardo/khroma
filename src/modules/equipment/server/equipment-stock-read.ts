@@ -27,11 +27,12 @@ export async function listBatches(session: Session) {
   });
 }
 
-export async function listStockInventory(session: Session) {
+export async function listCentralAvailableStock(session: Session) {
   assertAuthorized(session, 'equipment:stock-read');
 
   return executeTenantTransaction(session, 'equipment:stock-read', async (tx) => {
     return tx.equipmentInventory.findMany({
+      where: { status: { in: ['EM_ESTOQUE', 'ESTOQUE_GESTOR', 'EM_TRANSITO_GESTOR'] } },
       orderBy: { createdAt: 'desc' },
       include: {
         batch: { select: { id: true, code: true, supplierInvoiceNumber: true } },

@@ -1,4 +1,9 @@
 import type { DecimalLike } from './finance-raw-panel-types';
+import {
+  canReportComodatoPayment,
+  resolveComodatoInstallmentStep,
+  type ComodatoManualStep,
+} from '@/modules/billing/domain/comodato-manual-workflow-rules';
 
 export type ComodatoInstallmentDto = {
   readonly id: string;
@@ -8,7 +13,12 @@ export type ComodatoInstallmentDto = {
   readonly amount: number;
   readonly status: string;
   readonly asaasChargeId: string | null;
+  readonly boletoSentAt: string | null;
+  readonly boletoReference: string | null;
+  readonly integratorReportedPaidAt: string | null;
   readonly paidAt: string | null;
+  readonly step: ComodatoManualStep | null;
+  readonly canReportPayment: boolean;
 };
 
 export type ComodatoChargeDto = {
@@ -18,8 +28,10 @@ export type ComodatoChargeDto = {
   readonly quantity: number;
   readonly totalAmount: number;
   readonly installmentsCount: number;
+  readonly paidInstallmentsCount: number;
   readonly status: string;
   readonly createdAt: string;
+  readonly linkedSerials: readonly { readonly serialNumber: string; readonly linkStatus: string }[];
   readonly installments: readonly ComodatoInstallmentDto[];
 };
 
@@ -31,6 +43,7 @@ type RawComodatoCharge = {
   readonly status: string;
   readonly createdAt: Date;
   readonly product: { readonly code: string; readonly name: string };
+  readonly inventoryLinks?: readonly { readonly status: string; readonly inventory: { readonly serialNumber: string } }[];
   readonly installments: readonly {
     readonly id: string;
     readonly installmentNumber: number;
@@ -39,6 +52,9 @@ type RawComodatoCharge = {
     readonly amount: DecimalLike;
     readonly status: string;
     readonly asaasChargeId: string | null;
+    readonly boletoSentAt: Date | null;
+    readonly boletoReference: string | null;
+    readonly integratorReportedPaidAt: Date | null;
     readonly paidAt: Date | null;
   }[];
 };
@@ -51,8 +67,13 @@ export function toComodatoChargeDtos(rows: readonly RawComodatoCharge[]): Comoda
     quantity: row.quantity,
     totalAmount: Number(String(row.totalAmount)),
     installmentsCount: row.installmentsCount,
+    paidInstallmentsCount: row.installments.filter((inst) => inst.status === 'PAGA').length,
     status: row.status,
     createdAt: row.createdAt.toISOString(),
+    linkedSerials: (row.inventoryLinks ?? []).map((link) => ({
+      serialNumber: link.inventory.serialNumber,
+      linkStatus: link.status,
+    })),
     installments: row.installments.map((inst) => ({
       id: inst.id,
       installmentNumber: inst.installmentNumber,
@@ -61,7 +82,14 @@ export function toComodatoChargeDtos(rows: readonly RawComodatoCharge[]): Comoda
       amount: Number(String(inst.amount)),
       status: inst.status,
       asaasChargeId: inst.asaasChargeId,
+      boletoSentAt: inst.boletoSentAt ? inst.boletoSentAt.toISOString() : null,
+      boletoReference: inst.boletoReference,
+      integratorReportedPaidAt: inst.integratorReportedPaidAt
+        ? inst.integratorReportedPaidAt.toISOString()
+        : null,
       paidAt: inst.paidAt ? inst.paidAt.toISOString() : null,
+      step: resolveComodatoInstallmentStep(inst),
+      canReportPayment: canReportComodatoPayment(inst),
     })),
   }));
 }

@@ -23,8 +23,17 @@ describe('Equipment Custody Service', () => {
   it('despacha hardware para integrador da equipe regional do gestor', async () => {
     const mockTx = {
       organization: { findUnique: vi.fn().mockResolvedValue({ id: 'org-integ-1', isDistributor: false, managerId: 'org-gestor-1' }) },
+      equipmentRequest: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'req-1', destination: 'GESTOR_DISTRIBUIDOR', targetOrgId: 'org-gestor-1',
+          requesterOrgId: 'org-integ-1', productId: 'prod-1', quantity: 1, isKit: false,
+          status: 'PENDENTE', responseNotes: null, _count: { fulfillments: 0 },
+        }),
+        update: vi.fn().mockResolvedValue({ id: 'req-1' }),
+      },
+      equipmentRequestFulfillment: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
       equipmentInventory: {
-        findMany: vi.fn().mockResolvedValue([{ id: 'eq-1', serialNumber: 'TOT-2026-001' }]),
+        findMany: vi.fn().mockResolvedValue([{ id: 'eq-1', serialNumber: 'TOT-2026-001', productId: 'prod-1' }]),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
       equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
@@ -34,6 +43,7 @@ describe('Equipment Custody Service', () => {
     const result = await dispatchHardwareFromGestor(buildGestorSession('org-gestor-1'), {
       serialNumbers: ['TOT-2026-001'],
       integratorOrgId: 'org-integ-1',
+      requestId: 'req-1',
     });
 
     expect(result.count).toBe(1);

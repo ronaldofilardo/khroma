@@ -12,6 +12,10 @@ export async function listIntegratorComodatoCharges(session: Session) {
       include: {
         product: { select: { id: true, code: true, name: true } },
         installments: { orderBy: { installmentNumber: 'asc' } },
+        inventoryLinks: {
+          where: { status: { in: ['RESERVED', 'ACTIVE'] } },
+          select: { status: true, inventory: { select: { serialNumber: true } } },
+        },
       },
     });
   });

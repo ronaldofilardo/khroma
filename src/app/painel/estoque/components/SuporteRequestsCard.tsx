@@ -61,7 +61,7 @@ export function SuporteRequestsCard({
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
       <div className="mb-4">
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-          4. Controle Final de Solicitações e Expedição
+          Controle Final de Solicitações e Expedição
         </h2>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Rastreio de destino final, S/Ns enviados, NF de remessa, status de entrega e comodato (M4).

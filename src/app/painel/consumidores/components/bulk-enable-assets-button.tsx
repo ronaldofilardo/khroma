@@ -3,7 +3,6 @@
 import { useCallback, useState } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import type { AccountDto, AssetDto } from '@/app/painel/consumidores/dto';
-import { selectBulkEnableCandidates } from '@/modules/contracts/domain/bulk-enable-rules';
 import { BulkEnableAssetsModal } from './bulk-enable-assets-modal';
 
 type ModalSnapshot = {
@@ -16,13 +15,21 @@ export function BulkEnableAssetsButton({ account }: { readonly account: AccountD
   const [snapshot, setSnapshot] = useState<ModalSnapshot | null>(null);
   const closeModal = useCallback(() => setSnapshot(null), []);
 
-  const candidates = account.items.map((asset) => ({
-    ...asset,
-    hasCurrentPrice: asset.currentPrice !== null,
-  }));
-  const current = selectBulkEnableCandidates(candidates);
+  const eligibleServices = account.items.filter(
+    (asset) =>
+      !asset.isHardware &&
+      !asset.isSystemManaged &&
+      asset.status === 'DESLIGADO' &&
+      asset.replacedByItemId === null &&
+      asset.parentIsActive &&
+      asset.productActive &&
+      asset.currentPrice !== null,
+  );
+  const skippedCount = account.items.filter(
+    (asset) => !asset.isHardware && !asset.isSystemManaged && asset.status === 'DESLIGADO',
+  ).length - eligibleServices.length;
 
-  if (current.eligible.length === 0) return null;
+  if (eligibleServices.length === 0) return null;
 
   return (
     <>
@@ -30,12 +37,10 @@ export function BulkEnableAssetsButton({ account }: { readonly account: AccountD
         type="button"
         size="sm"
         variant="solid"
-        onClick={() =>
-          setSnapshot({ eligible: current.eligible, skippedCount: current.skippedCount })
-        }
+        onClick={() => setSnapshot({ eligible: eligibleServices, skippedCount })}
         className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
       >
-        ✓ Ativar Todas ({current.eligible.length})
+        Solicitar Boleto — Todas as 1ªs Licenças ({eligibleServices.length})
       </Button>
 
       {snapshot !== null && (

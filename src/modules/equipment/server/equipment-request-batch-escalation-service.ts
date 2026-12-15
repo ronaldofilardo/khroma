@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { recordEquipmentAudit } from './equipment-audit';
 import { batchEscalateSchema } from './equipment-escalation-schemas';
 import { lockEquipmentRequest } from './equipment-request-lock';
+import { emitComodatoChargeInTx } from '@/modules/billing/server/comodato-charge-service';
 import {
   assertGestorDistributorForEscalation,
   validateEscalationOrigin,
@@ -66,6 +67,10 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
           notes: entry.notes?.trim() || `Reposição para atender solicitação de ${valid.requesterOrg?.name ?? 'Integrador'}`,
           createdBy: session.userId,
         },
+      });
+      await emitComodatoChargeInTx(tx, {
+        payerOrgId: valid.requesterOrgId, managerId: session.organizationId,
+        equipmentRequestId: valid.id, productId: valid.productId, quantity: valid.quantity, actorId: session.userId,
       });
       await recordEquipmentAudit(tx, session, {
         action: 'ESCALATE_EQUIPMENT_REQUEST_BATCH',

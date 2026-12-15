@@ -7,7 +7,7 @@ import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { initialFormState } from '@/lib/form-state';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
-import { enableAllAccountAssetsAction } from '@/app/painel/consumidores/contract-item-bulk-actions';
+import { requestServiceFirstBoletoAction } from '@/app/painel/consumidores/activation-boleto-actions';
 import { BulkEnableAssetsList } from './bulk-enable-assets-list';
 
 type Props = {
@@ -27,7 +27,7 @@ export function BulkEnableAssetsModal({
   onClose,
 }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
-  const [state, formAction, pending] = useActionState(enableAllAccountAssetsAction, initialFormState);
+  const [state, formAction, pending] = useActionState(requestServiceFirstBoletoAction, initialFormState);
   const submitDisabled = pending || state.ok;
   const totalMonthly = eligible.reduce((sum, asset) => sum + (asset.currentPrice ?? 0), 0);
 
@@ -43,12 +43,12 @@ export function BulkEnableAssetsModal({
       onClose={() => !pending && onClose()}
       title={
         step === 1
-          ? 'Ativar Todas as Licenças (Etapa 1 de 2)'
-          : 'Confirmar Ativação em Lote (Etapa 2 de 2)'
+          ? 'Solicitar Boleto — Todas as 1ªs Licenças (Etapa 1 de 2)'
+          : 'Confirmar Solicitação de Boleto em Lote (Etapa 2 de 2)'
       }
       description={
         step === 1
-          ? `Revise os equipamentos (S/N) e serviços de "${accountName}" antes de prosseguir.`
+          ? `Revise os serviços de "${accountName}" antes de solicitar o boleto das 1ªs licenças.`
           : `Confirmação final para "${accountName}".`
       }
       size="lg"
@@ -75,10 +75,9 @@ export function BulkEnableAssetsModal({
           <div className="rounded-md border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-sm text-[var(--status-pending-text)]">
             <p className="font-semibold">Dupla confirmação necessária</p>
             <p className="mt-1 text-xs text-[var(--status-pending-text)]">
-              Você está prestes a ligar <strong>{eligible.length} licença(s)</strong> de{' '}
-              <strong>{accountName}</strong>, adicionando{' '}
-              <strong>{formatMoney(totalMonthly)}/mês</strong> ao faturamento. O 1º boleto é gerado
-              depois, no card da conta, e o uso libera após confirmação do pagamento.
+              Você está solicitando o boleto da 1ª licença cheia para <strong>{eligible.length} serviço(s)</strong> de{' '}
+              <strong>{accountName}</strong> ({formatMoney(totalMonthly)}/mês). O SUPORTE enviará o boleto;
+              a ativação ocorre somente após você informar o pagamento e o SUPORTE confirmar.
             </p>
           </div>
 
@@ -93,7 +92,7 @@ export function BulkEnableAssetsModal({
               disabled={submitDisabled}
               className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium"
             >
-              {pending ? 'Ativando…' : state.ok ? 'Concluído' : 'Confirmar Ativação de Todas'}
+              {pending ? 'Solicitando…' : state.ok ? 'Concluído' : 'Solicitar Boleto de Todas'}
             </Button>
           </div>
         </form>

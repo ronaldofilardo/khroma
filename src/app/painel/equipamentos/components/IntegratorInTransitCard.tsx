@@ -11,7 +11,13 @@ import { IntegratorInTransitBatchGroup } from './IntegratorInTransitBatchGroup';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
 
-export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
+export function IntegratorInTransitCard({
+  equipmentList,
+  onReceiptConfirmed,
+}: {
+  readonly equipmentList: readonly EquipmentItemDto[];
+  readonly onReceiptConfirmed?: () => void;
+}) {
   const inTransit = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_INTEGRADOR');
   const [state, formAction, isPending] = useActionState(confirmReceiptAction, initialCustodyActionState);
   const [selectedBatch, setSelectedBatch] = useState<SelectedBatchState>(null);
@@ -21,7 +27,8 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
     if (!state.ok) return;
     setSelectedBatch(null);
     setSelectedKit(null);
-  }, [state]);
+    onReceiptConfirmed?.();
+  }, [state, onReceiptConfirmed]);
 
   const batches = groupInTransitByBatch(inTransit);
 
@@ -75,6 +82,7 @@ export function IntegratorInTransitCard({ equipmentList }: { readonly equipmentL
         <KitReceiptVerificationModal
           isOpen={Boolean(selectedKit)}
           onClose={() => setSelectedKit(null)}
+          onSuccess={onReceiptConfirmed}
           parentEquipment={selectedKit}
         />
       )}

@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { ValidationError } from '@/server/errors';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
-import { FATURABLE_ITEMS_WHERE, hasNonNullProductId } from './faturable-query';
+import { buildFaturableItemsWhere, hasNonNullProductId } from './faturable-query';
 import { getLicenseTiming } from '@/modules/billing/domain/license-cycle-rules';
 import { buildLicenseDraft } from './closing-license-line-draft';
 
@@ -27,7 +27,7 @@ export async function buildLicenseLines(
     orderBy: { name: 'asc' },
     include: {
       items: {
-        where: FATURABLE_ITEMS_WHERE,
+        where: buildFaturableItemsWhere(true),
         include: {
           product: {
             select: { code: true, active: true, isHardware: true, hasComodato: true, licensePrices: true },

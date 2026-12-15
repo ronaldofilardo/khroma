@@ -28,6 +28,7 @@ export type SimulatedSignalResult = {
 
 type RealEquipmentSnapshot = {
   readonly status: string;
+  readonly activationStatus?: string | null;
 } | null;
 
 function resolveScenarioInput(
@@ -53,11 +54,13 @@ function resolveScenarioInput(
   if (scenario === 'HARDWARE_INEXISTENTE') {
     return { serialNumber, equipmentFound: false, equipmentStatus: null, itemStatus: null, hasIntegratorBlock: false, hasConsumerBlock: false };
   }
+  const isInstalledAndActive =
+    realEquipment?.status === 'INSTALADO' && realEquipment.activationStatus === 'ATIVO';
   return {
     serialNumber,
     equipmentFound: Boolean(realEquipment),
     equipmentStatus: realEquipment?.status ?? null,
-    itemStatus: realEquipment?.status === 'INSTALADO' ? 'LIGADO' : 'DESLIGADO',
+    itemStatus: isInstalledAndActive ? 'LIGADO' : 'DESLIGADO',
     hasIntegratorBlock: false,
     hasConsumerBlock: false,
   };

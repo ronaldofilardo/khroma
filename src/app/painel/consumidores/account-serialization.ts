@@ -25,8 +25,8 @@ export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
         (asset) =>
           asset.parentItemId === null &&
           asset.isHardware &&
-          asset.status === 'LIGADO' &&
-          asset.productActive,
+          asset.productActive &&
+          (asset.status === 'LIGADO' || asset.serialNumber !== null || asset.isThirdPartyHardware === true),
       )
       .map((asset) => asset.id),
   );
