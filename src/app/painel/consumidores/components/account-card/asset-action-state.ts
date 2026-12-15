@@ -5,9 +5,17 @@ import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 export function canShowAssetToggle(asset: AssetDto): boolean {
   if (isNonBillableThirdPartyHardware(asset)) return false;
   if (asset.isSystemManaged || asset.replacedByItemId !== null || !asset.parentIsActive) return false;
-  if (asset.status === 'LIGADO') return true;
+  if (asset.status === 'LIGADO') {
+    return asset.activationStatus === 'ATIVO' || asset.activationStatus === 'BLOQUEADO';
+  }
   if (asset.isHardware) return false;
   return asset.productActive && asset.currentPrice !== null;
+}
+
+export function canRemoveAsset(asset: AssetDto): boolean {
+  if (asset.activationStatus === 'AGUARDANDO_PAGAMENTO' || asset.activationStatus === 'ATIVO') return false;
+  if (asset.linkedServiceState === 'AGUARDANDO_PAGAMENTO' || asset.linkedServiceState === 'ATIVO') return false;
+  return true;
 }
 
 export function isAwaitingHardwareSerial(asset: AssetDto, canManage: boolean): boolean {

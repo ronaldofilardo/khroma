@@ -5,6 +5,7 @@ import { ToggleAssetButton } from '@/app/painel/consumidores/components/toggle-a
 import { OpenAssetRequestBadge } from './OpenAssetRequestBadge';
 import { AssetPriceSummary } from './AssetPriceSummary';
 import {
+  canRemoveAsset,
   canShowAssetToggle,
   isAwaitingHardwareSerial,
 } from './asset-action-state';
@@ -85,13 +86,15 @@ export function AssetActions({
           >
             Editar
           </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-xs text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]"
-          >
-            Remover
-          </button>
+          {canRemoveAsset(asset) && (
+            <button
+              type="button"
+              onClick={onDelete}
+              className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-xs text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]"
+            >
+              Remover
+            </button>
+          )}
         </div>
       )}
     </div>

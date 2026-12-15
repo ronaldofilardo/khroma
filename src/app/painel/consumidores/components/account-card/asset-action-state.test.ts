@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
-import { formatAssetPriceLabel } from './asset-action-state';
+import { canRemoveAsset, canShowAssetToggle, formatAssetPriceLabel } from './asset-action-state';
 
 function makeAsset(overrides: Partial<AssetDto>): AssetDto {
   return {
@@ -23,5 +23,19 @@ describe('formatAssetPriceLabel', () => {
     expect(formatAssetPriceLabel(makeAsset({ isHardware: true, isThirdPartyHardware: true, hasComodato: false, currentPrice: null }))).toBe(
       'Equipamento próprio (sem comodato)',
     );
+  });
+});
+
+describe('canShowAssetToggle e canRemoveAsset', () => {
+  it('oculta Desativar Licenca e Remover enquanto o servico esta AGUARDANDO_PAGAMENTO', () => {
+    const pendingSvc = makeAsset({ isHardware: false, hasComodato: false, status: 'LIGADO', activationStatus: 'AGUARDANDO_PAGAMENTO' });
+    expect(canShowAssetToggle(pendingSvc)).toBe(false);
+    expect(canRemoveAsset(pendingSvc)).toBe(false);
+  });
+
+  it('exibe Desativar Licenca apenas quando a licenca esta ATIVO', () => {
+    const activeSvc = makeAsset({ isHardware: false, hasComodato: false, status: 'LIGADO', activationStatus: 'ATIVO' });
+    expect(canShowAssetToggle(activeSvc)).toBe(true);
+    expect(canRemoveAsset(activeSvc)).toBe(false);
   });
 });

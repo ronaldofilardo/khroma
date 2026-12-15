@@ -23,6 +23,7 @@ type StatusGuardAsset = {
   readonly isThirdPartyHardware: boolean;
   readonly replacedByItemId: string | null;
   readonly status: 'LIGADO' | 'DESLIGADO';
+  readonly activationStatus?: string | null;
   readonly product: StatusAssetProduct | null;
 };
 
@@ -43,6 +44,11 @@ export function assertAssetStatusToggleable(
   }
   if (asset.replacedByItemId !== null) {
     throw new ConflictError('Um equipamento já substituído não pode ser reativado.');
+  }
+  if (desiredStatus === 'DESLIGADO' && asset.activationStatus === 'AGUARDANDO_PAGAMENTO') {
+    throw new ConflictError(
+      'Esta licença ainda aguarda pagamento/ativação e não pode ser desativada. Aguarde a ativação pelo SUPORTE ou cancele a cobrança em Financeiro.',
+    );
   }
 
   const hasCurrentPrice =

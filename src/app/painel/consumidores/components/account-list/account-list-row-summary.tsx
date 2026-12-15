@@ -17,13 +17,15 @@ function activationAlert(account: AccountDto): string | null {
 }
 
 export function AccountLicenseCount({ account }: { readonly account: AccountDto }) {
-  const activeCount = account.items.filter((asset) => asset.status === 'LIGADO').length;
+  const activeCount = account.items.filter(
+    (asset) => asset.status === 'LIGADO' && asset.activationStatus === 'ATIVO',
+  ).length;
   const totalLabel = account.items.length === 1 ? '1 item' : `${account.items.length} itens`;
   return (
     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--text-muted)]">
       <span>{totalLabel}</span>
       <span aria-hidden>·</span>
-      <span>{activeCount} ligado(s)</span>
+      <span>{activeCount} ativo(s)</span>
       <span aria-hidden>·</span>
       <span>Vence dia {account.dueDay}</span>
     </div>

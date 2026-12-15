@@ -64,8 +64,17 @@ export function toAccountDto(raw: RawAccount, now: Date): BaseAccountDto {
   const contractedLines = assets
     .filter((asset) => isBillableCandidate(asset) && (!isCrmManagedServiceCode(asset.productCode) || hasContractedUse))
     .map((asset) => ({ status: asset.status, currentPrice: asset.currentPrice }));
+  const hasActiveBillingUse = assets.some(
+    (asset) =>
+      asset.status === 'LIGADO' &&
+      asset.activationStatus === 'ATIVO' &&
+      asset.productActive &&
+      !isNonBillableThirdPartyHardware(asset) &&
+      asset.productCode !== CRM_APP_SERVICE_CODE &&
+      (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)),
+  );
   const billingLines = assets
-    .filter((asset) => asset.status === 'LIGADO' && asset.productActive && !isNonBillableThirdPartyHardware(asset) && (asset.productCode !== CRM_APP_SERVICE_CODE || hasEligibleUse) && (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)))
+    .filter((asset) => asset.status === 'LIGADO' && asset.activationStatus === 'ATIVO' && asset.productActive && !isNonBillableThirdPartyHardware(asset) && (asset.productCode !== CRM_APP_SERVICE_CODE || hasActiveBillingUse) && (asset.parentItemId === null || activeParentIds.has(asset.parentItemId)))
     .map((asset) => ({ status: asset.status, currentPrice: asset.currentPrice }));
   return {
     id: raw.id,

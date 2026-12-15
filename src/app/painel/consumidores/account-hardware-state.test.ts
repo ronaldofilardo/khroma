@@ -54,5 +54,6 @@ describe('toAccountDto — linkedServiceState e estimatedComodatoInstallment', (
     );
 
     expect(dto.items[0]?.linkedServiceState).toBe('AGUARDANDO_PAGAMENTO');
+    expect(dto.monthlyTotal).toBe(0);
   });
 });
