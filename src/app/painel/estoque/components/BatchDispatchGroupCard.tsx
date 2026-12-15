@@ -15,20 +15,6 @@ export function BatchDispatchGroupCard({
   const { serialsByRequest, checkedIds, toggleSerial, toggleBatchCheck, getClaimedByOthers, batchEntries } =
     useBatchDispatchSelection(group.orders);
 
-  const boletoEntries = group.orders
-    .filter(
-      (order) =>
-        checkedIds[order.request.id] &&
-        (serialsByRequest[order.request.id]?.length ?? 0) > 0 &&
-        (order.request.originRequestId != null || order.request.requesterOrg?.isDistributor === false),
-    )
-    .map((order) => ({
-      requestId: order.request.id,
-      requestCode: order.request.requestCode,
-      productLabel: `${order.request.product.code} — ${order.request.product.name}`,
-      serialNumbers: serialsByRequest[order.request.id] ?? [],
-    }));
-
   return (
     <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -46,7 +32,6 @@ export function BatchDispatchGroupCard({
       <BatchDispatchSelectionBar
         distributorId={group.distributorId}
         entries={batchEntries}
-        boletoEntries={boletoEntries}
       />
 
       <div className="flex flex-col gap-3">

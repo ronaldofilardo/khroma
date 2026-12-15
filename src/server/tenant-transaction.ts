@@ -16,7 +16,7 @@ import { assertAcceptancesUpToDate } from '@/server/acceptance-guard';
 
 export type TenantTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
-export type TenantTransactionOptions = {
+type TenantTransactionOptions = {
   readonly maxWait?: number;
   readonly timeout?: number;
 };

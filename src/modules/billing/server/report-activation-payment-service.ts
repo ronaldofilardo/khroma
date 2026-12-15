@@ -8,6 +8,7 @@ import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charg
 import { chargeIdInputSchema } from '@/modules/billing/types';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
+import { syncComodatoOnReportPaymentInTx } from '@/modules/billing/server/activation-comodato-sync';
 import type { Session } from '@/server/session';
 
 /**
@@ -57,6 +58,7 @@ export async function reportActivationPayment(session: Session, rawInput: unknow
       where: { id: charge.id, organizationId: charge.organizationId },
       data: { integratorReportedPaidAt: now },
     });
+    await syncComodatoOnReportPaymentInTx(tx, { chargeId: charge.id, now });
 
     await recordAudit(tx, session.userId, charge.organizationId, {
       action: 'REPORT_ACTIVATION_PAYMENT',

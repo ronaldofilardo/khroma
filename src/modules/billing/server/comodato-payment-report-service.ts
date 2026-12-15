@@ -31,9 +31,13 @@ export async function reportComodatoPayment(session: Session, rawInput: unknown)
         status: true,
         boletoSentAt: true,
         integratorReportedPaidAt: true,
+        comodatoCharge: { select: { activationChargeId: true } },
       },
     });
     if (installment === null) throw new NotFoundError('Parcela de comodato não encontrada.');
+    if (installment.installmentNumber === 1 && installment.comodatoCharge?.activationChargeId) {
+      throw new ConflictError('Informe o pagamento da 1ª parcela pelo boleto unificado de ativação.');
+    }
 
     if (!canReportComodatoPayment(installment)) {
       throw new ConflictError(resolveComodatoReportBlockReason(installment));

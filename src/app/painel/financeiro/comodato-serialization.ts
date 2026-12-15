@@ -18,11 +18,13 @@ export type ComodatoInstallmentDto = {
   readonly integratorReportedPaidAt: string | null;
   readonly paidAt: string | null;
   readonly step: ComodatoManualStep | null;
+  readonly isUnifiedWithActivation: boolean;
   readonly canReportPayment: boolean;
 };
 
 export type ComodatoChargeDto = {
   readonly id: string;
+  readonly activationChargeId: string | null;
   readonly productCode: string;
   readonly productName: string;
   readonly quantity: number;
@@ -37,6 +39,7 @@ export type ComodatoChargeDto = {
 
 type RawComodatoCharge = {
   readonly id: string;
+  readonly activationChargeId?: string | null;
   readonly quantity: number;
   readonly totalAmount: DecimalLike;
   readonly installmentsCount: number;
@@ -62,6 +65,7 @@ type RawComodatoCharge = {
 export function toComodatoChargeDtos(rows: readonly RawComodatoCharge[]): ComodatoChargeDto[] {
   return rows.map((row) => ({
     id: row.id,
+    activationChargeId: row.activationChargeId ?? null,
     productCode: row.product.code,
     productName: row.product.name,
     quantity: row.quantity,
@@ -89,7 +93,8 @@ export function toComodatoChargeDtos(rows: readonly RawComodatoCharge[]): Comoda
         : null,
       paidAt: inst.paidAt ? inst.paidAt.toISOString() : null,
       step: resolveComodatoInstallmentStep(inst),
-      canReportPayment: canReportComodatoPayment(inst),
+      isUnifiedWithActivation: inst.installmentNumber === 1 && Boolean(row.activationChargeId),
+      canReportPayment: !(inst.installmentNumber === 1 && Boolean(row.activationChargeId)) && canReportComodatoPayment(inst),
     })),
   }));
 }

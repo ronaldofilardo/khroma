@@ -6,6 +6,7 @@ import { getOperationalFee, sumAmounts } from '@/modules/billing/domain/billing-
 import { loadFaturableAccount, resolveChargeChannel, type FaturableAccount } from './faturable';
 import { partitionBySplit } from './first-boleto-partition';
 import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-builder';
+import { syncActivationComodatoForChargeInTx } from './activation-comodato-emitter';
 
 export async function loadServiceOnlyAccount(
   tx: TenantTransaction,
@@ -80,6 +81,11 @@ export async function recomposeDraftActivationCharge(
     where: { id: input.chargeId, organizationId: input.session.organizationId },
     data: { totalAmount: total, items: { create: toPrismaChargeItemCreates(lines) } },
   });
+  const synced = await syncActivationComodatoForChargeInTx(tx, {
+    session: input.session, chargeId: input.chargeId, consumerAccountId: input.serviceAccount.id,
+    serviceContractItemIds: input.serviceAccount.items.map((asset) => asset.id), now: input.now,
+  });
+  const finalTotal = synced.changed && synced.totalAmount !== null ? synced.totalAmount : total;
 
   await recordAudit(tx, input.session.userId, input.session.organizationId, {
     action: 'RECOMPOSE_ACTIVATION_CHARGE',
@@ -87,7 +93,7 @@ export async function recomposeDraftActivationCharge(
     entityId: input.chargeId,
     after: {
       consumerAccountId: input.serviceAccount.id,
-      total,
+      total: finalTotal,
       servicesCount: input.serviceAccount.items.length,
       at: input.now,
     },

@@ -13,6 +13,7 @@ import {
   planConsumerCharge,
 } from '@/modules/billing/domain/billing-rules';
 import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-builder';
+import { syncActivationComodatoForChargeInTx } from './activation-comodato-emitter';
 import type { ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
 /** Origem da cobrança, para a auditoria distinguir o botão da solicitação. */
@@ -75,23 +76,28 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
     include: { items: true },
   });
 
+  const comodatoSync =
+    input.source === 'SOLICITACAO_ATIVACAO'
+      ? await syncActivationComodatoForChargeInTx(tx, {
+          session: input.session,
+          chargeId: charge.id,
+          consumerAccountId: input.account.id,
+          serviceContractItemIds: input.account.items.map((asset) => asset.id),
+          now: input.now,
+        })
+      : { changed: false, totalAmount: null };
+  const finalTotal = comodatoSync.changed && comodatoSync.totalAmount !== null ? comodatoSync.totalAmount : total;
+
   await recordAudit(tx, input.session.userId, input.session.organizationId, {
     action: 'GENERATE_CONSUMER_CHARGE',
     entityType: 'Charge',
     entityId: charge.id,
     after: {
-      consumerAccountId: input.account.id,
-      period: input.period,
-      channel,
-      split,
-      sequence: input.sequence,
-      factor: plan.factor,
-      total,
-      dueDate: plan.dueDate,
-      source: input.source,
-      marginAppliedProductIds: input.account.marginAppliedProductIds ?? [],
+      consumerAccountId: input.account.id, period: input.period, channel, split,
+      sequence: input.sequence, factor: plan.factor, total: finalTotal, dueDate: plan.dueDate,
+      source: input.source, marginAppliedProductIds: input.account.marginAppliedProductIds ?? [],
     },
   });
 
-  return charge;
+  return comodatoSync.changed && comodatoSync.totalAmount !== null ? { ...charge, totalAmount: finalTotal as unknown as typeof charge.totalAmount } : charge;
 }

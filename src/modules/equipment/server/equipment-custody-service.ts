@@ -7,10 +7,8 @@ import {
   validateAndLoadGestorDispatch,
 } from './equipment-gestor-request-fulfill';
 import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
-import { emitGestorComodatoIfApplicable } from './equipment-comodato-dispatch';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { recordEquipmentAudit } from './equipment-audit';
-import { assertComodatoFirstInstallmentPaid } from '@/modules/billing/server/comodato-dispatch-gate';
 
 export async function dispatchHardwareFromGestor(
   session: Session,
@@ -31,12 +29,7 @@ export async function dispatchHardwareFromGestor(
     if (!integrator) throw new Error('Integrador de destino não encontrado.');
     assertCanDispatchToIntegrator(integrator, session.organizationId);
 
-    const { matchedIds, matchedProductId, uniqueSerials, pendingRequest } = await validateAndLoadGestorDispatch(tx, session, input);
-    await assertComodatoFirstInstallmentPaid(tx, {
-      requestId: pendingRequest?.id ?? null,
-      toDistributor: false,
-      requireRequest: true,
-    });
+    const { matchedIds, uniqueSerials, pendingRequest } = await validateAndLoadGestorDispatch(tx, session, input);
 
     const updateResult = await tx.equipmentInventory.updateMany({
       where: {
@@ -76,15 +69,6 @@ export async function dispatchHardwareFromGestor(
     if (pendingRequest) {
       await finalizeGestorRequestFulfillment(tx, session, pendingRequest, matchedIds, uniqueSerials);
     }
-    await emitGestorComodatoIfApplicable(tx, {
-      integratorOrgId: input.integratorOrgId,
-      managerOrgId: session.organizationId,
-      equipmentRequestId: pendingRequest?.id ?? null,
-      dispatchDocumentId,
-      productId: pendingRequest?.productId ?? matchedProductId,
-      quantity: pendingRequest ? pendingRequest.quantity : matchedIds.length,
-      actorId: session.userId,
-    });
     await recordEquipmentAudit(tx, session, {
       action: 'DISPATCH_GESTOR_EQUIPMENT',
       entityType: 'EquipmentInventory',

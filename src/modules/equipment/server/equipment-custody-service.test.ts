@@ -54,6 +54,26 @@ describe('Equipment Custody Service', () => {
     expect(mockTx.equipmentMovement.createMany).toHaveBeenCalled();
   });
 
+  it('permite despacho avulso do gestor para integrador sem pedido vinculado', async () => {
+    const mockTx = {
+      organization: { findUnique: vi.fn().mockResolvedValue({ id: 'org-integ-1', isDistributor: false, managerId: 'org-gestor-1' }) },
+      equipmentInventory: {
+        findMany: vi.fn().mockResolvedValue([{ id: 'eq-9', serialNumber: 'TOT-AVULSO-1', productId: 'prod-1' }]),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+      equipmentMovement: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    };
+    currentMockTx = mockTx;
+
+    const result = await dispatchHardwareFromGestor(buildGestorSession('org-gestor-1'), {
+      serialNumbers: ['TOT-AVULSO-1'],
+      integratorOrgId: 'org-integ-1',
+    });
+
+    expect(result.count).toBe(1);
+    expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalled();
+  });
+
   it('confirma recebimento de totem em trânsito', async () => {
     const mockTx = {
       equipmentInventory: {

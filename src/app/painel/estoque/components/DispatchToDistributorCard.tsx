@@ -36,7 +36,7 @@ export function DispatchToDistributorCard({
         </p>
       </div>
 
-      <ComodatoBoletosTable rows={comodatoBoletos} availableStock={inventory} />
+      <ComodatoBoletosTable rows={comodatoBoletos} />
       <DistributorPendingOrdersSection groups={groups} />
       <ManualDistributorDispatchForm inventory={inventory} distributors={distributors} requests={requests} />
     </section>

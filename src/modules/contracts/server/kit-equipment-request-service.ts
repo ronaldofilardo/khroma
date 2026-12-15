@@ -3,7 +3,6 @@ import type { Session } from '@/server/session';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { resolveEquipmentRequestDestination } from '@/modules/equipment/domain/request-rules';
-import { emitComodatoChargeInTx } from '@/modules/billing/server/comodato-charge-service';
 import type { KitMemberInput, CreatedKitEquipment } from '../kit-types';
 import type { KitBatchContext } from './kit-batch-preload';
 
@@ -95,22 +94,10 @@ export async function createEquipmentRequestsForKitAssets(
   }));
   if (typeof tx.equipmentRequest.createMany === 'function') {
     await tx.equipmentRequest.createMany({ data: rows });
-    if (typeof tx.comodatoCharge?.create === 'function') {
-      const createdReqs = await tx.equipmentRequest.findMany({
-        where: { contractItemId: { in: assets.map((entry) => entry.assetId) }, requesterOrgId: session.organizationId },
-        select: { id: true, productId: true },
-      });
-      for (const req of createdReqs) {
-        await emitComodatoChargeInTx(tx, { payerOrgId: session.organizationId, managerId: org.managerId, equipmentRequestId: req.id, productId: req.productId, quantity: 1, actorId: session.userId });
-      }
-    }
     return assets.length;
   }
   for (const row of rows) {
-    const created = await tx.equipmentRequest.create({ data: row });
-    if (created?.id) {
-      await emitComodatoChargeInTx(tx, { payerOrgId: session.organizationId, managerId: org.managerId, equipmentRequestId: created.id, productId: row.productId, quantity: 1, actorId: session.userId });
-    }
+    await tx.equipmentRequest.create({ data: row });
   }
 
   return assets.length;

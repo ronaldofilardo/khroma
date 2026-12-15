@@ -77,6 +77,11 @@ export function ComodatoChargesSection({
                       <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--text-secondary)]">
                         {inst.step ? (STEP_LABEL[inst.step] ?? inst.status) : inst.status}
                       </span>
+                      {inst.isUnifiedWithActivation && (
+                        <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">
+                          Unificada na 1ª licença
+                        </span>
+                      )}
                       {inst.canReportPayment && <ReportComodatoPaymentButton installmentId={inst.id} />}
                     </span>
                   </div>

@@ -4,7 +4,7 @@ export type ComodatoManualStep =
   | 'PAGO_INFORMADO'
   | 'PAGA';
 
-export type ComodatoInstallmentView = {
+type ComodatoInstallmentView = {
   readonly installmentNumber: number;
   readonly status: string;
   readonly boletoSentAt: Date | null;
@@ -53,12 +53,6 @@ export function canConfirmComodatoPayment(view: ComodatoInstallmentView): boolea
 
 export function canActorSendComodatoBoleto(input: {
   readonly actorScope: string;
-  readonly actorOrgId: string;
-  readonly managerId: string | null;
 }): boolean {
-  if (input.actorScope === 'SUPORTE') return true;
-  if (input.actorScope === 'GESTOR') {
-    return input.managerId !== null && input.managerId === input.actorOrgId;
-  }
-  return false;
+  return input.actorScope === 'SUPORTE';
 }

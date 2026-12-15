@@ -7,10 +7,11 @@ type FaturableLineSource = {
 };
 
 type ChargeLineDraft = {
-  type: 'SERVICO' | 'FEE';
+  type: 'SERVICO' | 'COMODATO' | 'FEE';
   organizationId: string;
   contractItemId: string | null;
   productId: string | null;
+  comodatoInstallmentId?: string | null;
   description: string;
   quantity: number;
   amount: number;
@@ -72,18 +73,11 @@ export function buildChargeLines(input: {
 
   const feeLines: ChargeLineDraft[] =
     input.fee > 0
-      ? [
-          {
-            type: 'FEE',
-            organizationId: input.organizationId,
-            contractItemId: null,
-            productId: null,
-            description: 'Taxa operacional por boleto (Asaas) — destinada ao SUPORTE',
-            quantity: 1,
-            amount: input.fee,
-            linkedContractItemIds: [],
-          },
-        ]
+      ? [{
+          type: 'FEE', organizationId: input.organizationId, contractItemId: null, productId: null,
+          description: 'Taxa operacional por boleto (Asaas) — destinada ao SUPORTE',
+          quantity: 1, amount: input.fee, linkedContractItemIds: [],
+        }]
       : [];
   const lines = [...serviceLines, ...feeLines];
   return { lines, total: sumAmounts(lines.map((line) => line.amount)) };
@@ -95,6 +89,7 @@ export function toPrismaChargeItemCreates(lines: readonly ChargeLineDraft[]) {
     organizationId: line.organizationId,
     contractItemId: line.contractItemId,
     productId: line.productId,
+    ...(line.comodatoInstallmentId ? { comodatoInstallmentId: line.comodatoInstallmentId } : {}),
     description: line.description,
     quantity: line.quantity,
     amount: line.amount,

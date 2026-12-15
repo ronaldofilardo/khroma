@@ -91,9 +91,6 @@ export function DistributorOrderDispatchRow({
         selectedCount={activeSerials.length}
         remaining={remaining}
         isDispatchPending={isPending}
-        hasIntegratorOrigin={Boolean(request.originRequest || !request.requesterOrg?.isDistributor)}
-        selectedSerials={activeSerials}
-        productLabel={`${request.product.code} — ${request.product.name}`}
       />
     </div>
   );

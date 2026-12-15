@@ -3,7 +3,6 @@ import type { Session } from '@/server/session';
 import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
 import { recordRequestFulfillments } from './equipment-movement-ledger';
 import { lockEquipmentRequest } from './equipment-request-lock';
-import { activateComodatoLinksOnDispatch } from '@/modules/billing/server/comodato-inventory-sync';
 
 type GestorPendingRequest = {
   readonly id: string;
@@ -93,5 +92,4 @@ export async function finalizeGestorRequestFulfillment(
     where: { id: request.id },
     data: { status: outcome.nextStatus, responseNotes: outcome.note, resolvedAt: outcome.isPartial ? null : new Date(), updatedBy: session.userId },
   });
-  await activateComodatoLinksOnDispatch(tx, { requestId: request.id, inventoryIds: matchedIds });
 }

@@ -31,7 +31,11 @@ export async function getFaturamentoDistribution(
     readonly totalAmount: { toString(): string };
     readonly heldAmount?: { toString(): string };
   }[],
-  charges: readonly { readonly status: string; readonly totalAmount: { toString(): string } }[],
+  charges: readonly {
+    readonly status: string;
+    readonly totalAmount: { toString(): string };
+    readonly items?: readonly { readonly amount: { toString(): string } }[];
+  }[],
   period?: string,
 ): Promise<DistributionPayload> {
   const foundRuns = await tx.distributionRun.findMany({
@@ -81,7 +85,10 @@ export async function getFaturamentoDistribution(
       );
     const receivedFromConsumers = charges
       .filter((charge) => charge.status === 'PAGA')
-      .reduce((sum, charge) => sum + toNumber(charge.totalAmount), 0);
+      .reduce((sum, charge) => {
+        const comodatoTotal = (charge.items ?? []).reduce((acc, line) => acc + toNumber(line.amount), 0);
+        return sum + Math.max(toNumber(charge.totalAmount) - comodatoTotal, 0);
+      }, 0);
     margin = {
       paidToSupport,
       receivedFromConsumers,

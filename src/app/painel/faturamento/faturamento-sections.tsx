@@ -44,7 +44,7 @@ export function FaturamentoSections({
       <HealthSummaryCards summary={data.summary} />
       {data.scope === 'SUPORTE' && <ClosingBatchControls />}
       {isSupervisor && <IntegratorHealthTable hierarchy={data.hierarchy} />}
-      {data.scope === 'GESTOR' && <ComodatoBoletosTable rows={comodatoBoletos} />}
+      {isSupervisor && <ComodatoBoletosTable rows={comodatoBoletos} />}
       <HierarchicalChargesTable hierarchy={data.hierarchy} />
       {showReports && (
         <ReportsTable reports={data.reports} orgNames={data.orgNames} scope={data.scope} />

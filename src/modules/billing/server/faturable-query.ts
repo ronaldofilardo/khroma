@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client';
  * Filtro de itens ligados para apuração de cobrança e fechamento mensal.
  * Inclui hardware Não Khroma para manter elegibilidade de serviços filhos e kits.
  */
-export const FATURABLE_ITEMS_WHERE: Prisma.ContractItemWhereInput = {
+const FATURABLE_ITEMS_WHERE: Prisma.ContractItemWhereInput = {
   status: 'LIGADO',
   deletedAt: null,
   AND: [

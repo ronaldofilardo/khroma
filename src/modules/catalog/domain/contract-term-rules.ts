@@ -7,7 +7,7 @@ export const CONTRACT_TERM_OPTIONS = [24, 36, 48] as const;
 
 export type ContractTermMonths = (typeof CONTRACT_TERM_OPTIONS)[number];
 
-export const DEFAULT_CONTRACT_TERM_MONTHS: ContractTermMonths = 24;
+const DEFAULT_CONTRACT_TERM_MONTHS: ContractTermMonths = 24;
 
 export type TermPricesMap = {
   readonly 24: number | null;

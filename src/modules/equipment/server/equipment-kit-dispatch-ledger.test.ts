@@ -2,12 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Session } from '@/server/session';
 import { recordKitDispatchAndHook } from './equipment-kit-dispatch-ledger';
 
-const emitComodatoMock = vi.fn().mockResolvedValue('chg-1');
-
-vi.mock('./equipment-comodato-dispatch', () => ({
-  emitGestorComodatoIfApplicable: (...args: unknown[]) => emitComodatoMock(...args),
-}));
-
 const gestorSession: Session = {
   sessionId: 'sess-1',
   userId: 'user-gestor',
@@ -19,7 +13,7 @@ const gestorSession: Session = {
 };
 
 describe('recordKitDispatchAndHook', () => {
-  it('cria documento de NF e propaga dispatchDocumentId para movimentos e comodato', async () => {
+  it('cria documento de NF e propaga dispatchDocumentId para os movimentos do kit', async () => {
     const createDoc = vi.fn().mockResolvedValue({ id: 'doc-nf-999' });
     const createMovements = vi.fn().mockResolvedValue({ count: 2 });
     const mockTx = {
@@ -43,6 +37,5 @@ describe('recordKitDispatchAndHook', () => {
         expect.objectContaining({ inventoryId: 'inv-c1', dispatchDocumentId: 'doc-nf-999' }),
       ]),
     });
-    expect(emitComodatoMock).toHaveBeenCalledWith(mockTx, expect.objectContaining({ dispatchDocumentId: 'doc-nf-999' }));
   });
 });

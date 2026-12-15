@@ -14,15 +14,39 @@ type ProductPricingRecord = {
   }[];
 };
 
-export type ResolvedComodatoPricing = {
+type ResolvedComodatoPricing = {
   readonly unitPrice: number;
   readonly installmentsCount: number;
 };
 
+async function resolveAccountTermMonths(
+  tx: Prisma.TransactionClient,
+  equipmentRequestId: string | null | undefined,
+  consumerAccountId: string | null | undefined,
+): Promise<number | null> {
+  if (consumerAccountId && typeof tx.consumerAccount?.findUnique === 'function') {
+    const acc = await tx.consumerAccount.findUnique({
+      where: { id: consumerAccountId },
+      select: { contractTermMonths: true },
+    });
+    if (acc?.contractTermMonths !== undefined && acc.contractTermMonths !== null) {
+      return acc.contractTermMonths;
+    }
+  }
+  if (equipmentRequestId && typeof tx.equipmentRequest?.findUnique === 'function') {
+    const req = await tx.equipmentRequest.findUnique({
+      where: { id: equipmentRequestId },
+      select: { consumerAccount: { select: { contractTermMonths: true } } },
+    });
+    return req?.consumerAccount?.contractTermMonths ?? null;
+  }
+  return null;
+}
+
 /**
  * Resolve o preço cheio unitário e o nº de parcelas do `ComodatoCharge` (B2B):
- * - Se o pedido estiver vinculado a uma conta de consumidor e houver `LicensePrice`
- *   para `account.contractTermMonths`, usa `parcela_base × contractTermMonths`.
+ * - Se a conta (direta ou via pedido) possuir `contractTermMonths` e houver `LicensePrice`
+ *   correspondente, usa `parcela_base × contractTermMonths`.
  * - Caso contrário, usa fallback em `product.equipmentPrice` / `product.comodatoMonths`.
  */
 export async function resolveComodatoChargePricing(
@@ -30,23 +54,18 @@ export async function resolveComodatoChargePricing(
   product: ProductPricingRecord,
   equipmentRequestId: string | null | undefined,
   now: Date,
+  consumerAccountId?: string | null,
 ): Promise<ResolvedComodatoPricing | null> {
-  if (equipmentRequestId && typeof tx.equipmentRequest?.findUnique === 'function') {
-    const req = await tx.equipmentRequest.findUnique({
-      where: { id: equipmentRequestId },
-      select: { consumerAccount: { select: { contractTermMonths: true } } },
-    });
-    const accountTerm = req?.consumerAccount?.contractTermMonths;
-    if (accountTerm !== undefined && accountTerm !== null && product.licensePrices) {
-      const termMonths = resolveContractTermMonths(accountTerm);
-      const termPrice = findCurrentLicensePrice(product.licensePrices, now, termMonths);
-      if (termPrice) {
-        const monthlyBase = toNumber(termPrice.amount);
-        return {
-          unitPrice: Math.round(monthlyBase * termMonths * 100) / 100,
-          installmentsCount: termMonths,
-        };
-      }
+  const accountTerm = await resolveAccountTermMonths(tx, equipmentRequestId, consumerAccountId);
+  if (accountTerm !== null && product.licensePrices) {
+    const termMonths = resolveContractTermMonths(accountTerm);
+    const termPrice = findCurrentLicensePrice(product.licensePrices, now, termMonths);
+    if (termPrice) {
+      const monthlyBase = toNumber(termPrice.amount);
+      return {
+        unitPrice: Math.round(monthlyBase * termMonths * 100) / 100,
+        installmentsCount: termMonths,
+      };
     }
   }
 

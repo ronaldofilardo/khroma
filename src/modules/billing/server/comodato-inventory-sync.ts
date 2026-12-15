@@ -26,38 +26,6 @@ export async function syncComodatoElapsedOnInventory(
   return paidCount;
 }
 
-/**
- * Promove S/Ns pré-reservados (`RESERVED`) para `ACTIVE` (e vincula S/Ns
- * despachados) ao liberar o equipamento, já inicializando `comodatoMonthsElapsed`.
- */
-export async function activateComodatoLinksOnDispatch(
-  tx: Prisma.TransactionClient,
-  input: {
-    readonly requestId?: string | null;
-    readonly originRequestId?: string | null;
-    readonly inventoryIds: readonly string[];
-  },
-): Promise<void> {
-  if (typeof tx.comodatoChargeInventory?.upsert !== 'function') return;
-  const targetRequestId = input.originRequestId ?? input.requestId ?? null;
-  if (!targetRequestId || input.inventoryIds.length === 0) return;
-
-  const charge = await tx.comodatoCharge.findFirst({
-    where: { equipmentRequestId: targetRequestId, status: { not: 'CANCELADA' }, deletedAt: null },
-    select: { id: true },
-  });
-  if (!charge) return;
-
-  for (const inventoryId of input.inventoryIds) {
-    await tx.comodatoChargeInventory.upsert({
-      where: { comodatoChargeId_inventoryId: { comodatoChargeId: charge.id, inventoryId } },
-      create: { comodatoChargeId: charge.id, inventoryId, status: 'ACTIVE' },
-      update: { status: 'ACTIVE', replacedAt: null },
-    });
-  }
-  await syncComodatoElapsedOnInventory(tx, charge.id);
-}
-
 /** Transfere o vínculo `ACTIVE` de comodato para o novo S/N durante troca por RMA. */
 export async function transferComodatoLinksOnRma(
   tx: Prisma.TransactionClient,

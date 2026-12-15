@@ -6,7 +6,6 @@ import {
   validateEquipmentRequestInput,
 } from '../domain/request-rules';
 import { validateKitRequestInput } from '../domain/kit-request-rules';
-import { emitComodatoChargeInTx } from '@/modules/billing/server/comodato-charge-service';
 
 type CreateEquipmentRequestInput = {
   readonly productId: string;
@@ -80,16 +79,6 @@ export async function createEquipmentRequest(
         kitCameraProduct: { select: { id: true, code: true, name: true } },
       },
     });
-    if (!org.isDistributor) {
-      await emitComodatoChargeInTx(tx, {
-        payerOrgId: session.organizationId,
-        managerId: org.managerId,
-        equipmentRequestId: created.id,
-        productId: input.productId,
-        quantity: input.quantity,
-        actorId: session.userId,
-      });
-    }
     return created;
   });
 }

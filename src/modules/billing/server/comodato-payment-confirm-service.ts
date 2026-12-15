@@ -38,7 +38,9 @@ export async function confirmComodatoPayment(session: Session, rawInput: unknown
       },
     });
     if (installment === null) throw new NotFoundError('Parcela de comodato não encontrada.');
-
+    if (installment.installmentNumber === 1 && installment.comodatoCharge.activationChargeId) {
+      throw new ConflictError('Confirme a 1ª parcela pela ativação da 1ª licença no Faturamento.');
+    }
     if (!canConfirmComodatoPayment(installment)) {
       throw new ConflictError(resolveConfirmBlockReason(installment));
     }

@@ -37,7 +37,10 @@ export async function listFaturamentoPanel(session: Session, filters: Faturament
               ? { consumerAccount: { name: { contains: filters.consumerQuery, mode: 'insensitive' } } }
               : {}),
           },
-          include: { consumerAccount: { select: { id: true, name: true } } },
+          include: {
+            consumerAccount: { select: { id: true, name: true } },
+            items: { where: { type: 'COMODATO', deletedAt: null }, select: { amount: true } },
+          },
           orderBy: [{ consumerAccountId: 'asc' }, { createdAt: 'asc' }],
         }),
         tx.contractItem.findMany({

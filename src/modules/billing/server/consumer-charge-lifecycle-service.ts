@@ -5,6 +5,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { canCancelCharge } from '@/modules/billing/domain/billing-rules';
+import { cancelComodatoDraftsForActivationChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
 import { chargeIdInputSchema } from '@/modules/billing/types';
 
 /** Cancelamento antes do pagamento não gera taxa (Sprint E). */
@@ -46,6 +47,7 @@ export async function cancelCharge(session: Session, rawInput: unknown) {
       where: { id: charge.id, organizationId: session.organizationId },
       data: { status: 'CANCELADA' },
     });
+    await cancelComodatoDraftsForActivationChargeInTx(tx, charge.id);
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'CANCEL_CONSUMER_CHARGE',

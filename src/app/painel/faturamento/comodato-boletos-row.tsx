@@ -48,6 +48,11 @@ export function ComodatoBoletosRow({
         {active?.boletoReference && <span className="ml-1.5 font-mono text-[10px] text-[var(--text-muted)]">Ref: {active.boletoReference}</span>}
       </td>
       <td className="py-2 text-right">
+        {active?.isUnifiedWithActivation && (
+          <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">
+            Via ativação (1ª licença)
+          </span>
+        )}
         {active?.canSendBoleto && (
           <Button variant="outline" size="sm" onClick={onSendBoleto}>Enviar Boleto</Button>
         )}

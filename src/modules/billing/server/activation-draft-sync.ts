@@ -3,6 +3,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { FaturableAccount } from './faturable';
 import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
+import { cancelComodatoDraftsForActivationChargeInTx } from './activation-comodato-sync';
 import {
   loadServiceOnlyAccount,
   pickUnbilledAccount,
@@ -89,6 +90,7 @@ export async function syncDraftActivationOnDisableInTx(
     where: { id: openDraft.id, organizationId: session.organizationId },
     data: { status: 'CANCELADA' },
   });
+  await cancelComodatoDraftsForActivationChargeInTx(tx, openDraft.id);
   await recordAudit(tx, session.userId, session.organizationId, {
     action: 'CANCEL_EMPTY_ACTIVATION_DRAFT',
     entityType: 'Charge',

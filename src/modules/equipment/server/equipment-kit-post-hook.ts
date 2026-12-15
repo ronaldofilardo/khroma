@@ -2,7 +2,6 @@ import type { Prisma } from '@prisma/client';
 import type { Session } from '@/server/session';
 import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
 import { recordRequestFulfillments } from './equipment-movement-ledger';
-import { emitGestorComodatoIfApplicable } from './equipment-comodato-dispatch';
 
 export async function finalizeKitDispatchPostHook(
   tx: Prisma.TransactionClient,
@@ -10,8 +9,6 @@ export async function finalizeKitDispatchPostHook(
   input: {
     readonly parent: { readonly id: string; readonly serialNumber: string; readonly productId: string };
     readonly componentCount: number;
-    readonly integratorOrgId: string;
-    readonly dispatchDocumentId: string | null;
     readonly pendingRequest: {
       readonly id: string;
       readonly quantity: number;
@@ -38,13 +35,4 @@ export async function finalizeKitDispatchPostHook(
       },
     });
   }
-  await emitGestorComodatoIfApplicable(tx, {
-    integratorOrgId: input.integratorOrgId,
-    managerOrgId: session.organizationId,
-    equipmentRequestId: input.pendingRequest?.id ?? null,
-    dispatchDocumentId: input.dispatchDocumentId,
-    productId: input.parent.productId,
-    quantity: input.pendingRequest ? input.pendingRequest.quantity : 1,
-    actorId: session.userId,
-  });
 }

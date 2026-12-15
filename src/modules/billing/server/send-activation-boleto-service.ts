@@ -7,6 +7,7 @@ import { endOfDay, startOfDay } from '@/modules/billing/domain/billing-date-util
 import { canSendBoleto } from '@/modules/billing/domain/activation-workflow-rules';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
+import { syncComodatoOnSendBoletoInTx } from '@/modules/billing/server/activation-comodato-sync';
 import type { Session } from '@/server/session';
 
 const dueDateSchema = z
@@ -97,6 +98,7 @@ export async function sendActivationBoleto(session: Session, rawInput: unknown) 
       where: { id: charge.id, organizationId: charge.organizationId },
       data: { boletoSentAt: now, boletoReference, dueDate: vencimento },
     });
+    await syncComodatoOnSendBoletoInTx(tx, { chargeId: charge.id, now, dueDate: vencimento, boletoReference });
 
     await recordAudit(tx, session.userId, charge.organizationId, {
       action: 'SEND_ACTIVATION_BOLETO',

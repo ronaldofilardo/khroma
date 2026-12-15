@@ -18,7 +18,7 @@ export const TOTEM_PLUS_SERVICES: readonly string[] = [
   'KMS-0115',
 ] as const;
 
-export const CONNECTIVITY_PLUS_SERVICES: readonly string[] = [
+const CONNECTIVITY_PLUS_SERVICES: readonly string[] = [
   'KMS-0101',
   'KMS-0102',
   'KMS-0104',

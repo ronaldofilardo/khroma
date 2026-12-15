@@ -1,13 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Prisma } from '@prisma/client';
 import {
-  activateComodatoLinksOnDispatch,
   syncComodatoElapsedOnInventory,
   transferComodatoLinksOnRma,
 } from './comodato-inventory-sync';
-import { reserveComodatoSerialsInTx } from './comodato-serial-reservation-service';
 
-describe('comodato-inventory-sync & pre-reserva S/N', () => {
+describe('comodato-inventory-sync', () => {
   it('sincroniza comodatoMonthsElapsed com total de parcelas PAGA nos S/Ns ativos', async () => {
     const updateMany = vi.fn().mockResolvedValue({ count: 2 });
     const tx = {
@@ -24,11 +22,10 @@ describe('comodato-inventory-sync & pre-reserva S/N', () => {
     });
   });
 
-  it('promove S/Ns para ACTIVE no despacho e transfere vínculo no RMA', async () => {
+  it('transfere vínculo ACTIVE de comodato para o novo S/N durante troca por RMA', async () => {
     const upsert = vi.fn().mockResolvedValue({});
     const updateManyLinks = vi.fn().mockResolvedValue({ count: 1 });
     const tx = {
-      comodatoCharge: { findFirst: vi.fn().mockResolvedValue({ id: 'charge-1' }) },
       comodatoInstallment: { count: vi.fn().mockResolvedValue(1) },
       comodatoChargeInventory: {
         upsert,
@@ -38,28 +35,8 @@ describe('comodato-inventory-sync & pre-reserva S/N', () => {
       equipmentInventory: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     } as unknown as Prisma.TransactionClient;
 
-    await activateComodatoLinksOnDispatch(tx, { requestId: 'req-1', inventoryIds: ['inv-old'] });
-    expect(upsert).toHaveBeenCalledTimes(1);
-
     await transferComodatoLinksOnRma(tx, { oldInventoryId: 'inv-old', newInventoryId: 'inv-new', now: new Date('2026-05-01T00:00:00Z') });
     expect(updateManyLinks).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'REPLACED_RMA' }) }));
-    expect(upsert).toHaveBeenCalledTimes(2);
-  });
-
-  it('bloqueia pré-reserva de S/N já reservado em outro comodato', async () => {
-    const tx = {
-      equipmentInventory: { findMany: vi.fn().mockResolvedValue([{ id: 'inv-1', serialNumber: 'SN-001' }]) },
-      comodatoChargeInventory: {
-        findMany: vi.fn().mockResolvedValue([{ inventory: { serialNumber: 'SN-001' } }]),
-        upsert: vi.fn(),
-      },
-    } as unknown as Prisma.TransactionClient;
-
-    await expect(
-      reserveComodatoSerialsInTx(tx, {
-        comodatoChargeId: 'charge-2', productId: 'prod-1', quantity: 1,
-        serialNumbers: ['SN-001'], actorScope: 'SUPORTE', actorOrgId: 'org-sup',
-      }),
-    ).rejects.toThrow('já reservado ou vinculado');
+    expect(upsert).toHaveBeenCalledTimes(1);
   });
 });

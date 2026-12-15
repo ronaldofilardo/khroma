@@ -10,6 +10,7 @@ import { confirmActivationInputSchema } from '@/modules/billing/types';
 import { getConfirmBlockReason } from '@/modules/billing/server/activation-confirmation-block';
 import { recordActivationFeeIfAsaas } from '@/modules/billing/server/activation-fee-ledger';
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
+import { confirmComodatoInstallmentsForChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
 import type { Session } from '@/server/session';
 
 /** Etapa 4 do fluxo manual: quita a 1ª licença e libera a ativação. */
@@ -72,13 +73,8 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
 
     await recordActivationFeeIfAsaas(tx, charge);
 
-    const activation = await activateServicesForCharge(
-      tx,
-      charge,
-      'SUPORTE_MANUAL',
-      parsed.data.reason,
-      session.userId,
-    );
+    const activation = await activateServicesForCharge(tx, charge, 'SUPORTE_MANUAL', parsed.data.reason, session.userId);
+    await confirmComodatoInstallmentsForChargeInTx(tx, { chargeId: charge.id, now, reason: parsed.data.reason, actorUserId: session.userId });
 
     const released = await releaseAccountBlockWhenFullyPaid(tx, {
       organizationId: charge.organizationId,

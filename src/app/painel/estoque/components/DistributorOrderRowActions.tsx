@@ -1,9 +1,8 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
 import { initialRequestActionState } from '@/app/painel/equipamentos/types';
-import { ReserveAndSendComodatoModal } from './ReserveAndSendComodatoModal';
 
 type Props = {
   readonly requestId: string;
@@ -12,9 +11,6 @@ type Props = {
   readonly selectedCount: number;
   readonly remaining: number;
   readonly isDispatchPending: boolean;
-  readonly hasIntegratorOrigin?: boolean;
-  readonly selectedSerials?: readonly string[];
-  readonly productLabel?: string;
 };
 
 function RejectFeedbackBanner({ ok, message }: { readonly ok: boolean; readonly message: string }) {
@@ -27,9 +23,7 @@ function RejectFeedbackBanner({ ok, message }: { readonly ok: boolean; readonly 
 
 export function DistributorOrderRowActions({
   requestId, dispatchFormId, availableCount, selectedCount, remaining, isDispatchPending,
-  hasIntegratorOrigin = false, selectedSerials = [], productLabel = '',
 }: Props) {
-  const [boletoOpen, setBoletoOpen] = useState(false);
   const [rejectState, rejectAction, isRejectPending] = useActionState(
     resolveEquipmentRequestAction,
     initialRequestActionState,
@@ -57,16 +51,6 @@ export function DistributorOrderRowActions({
               {isRejectPending ? 'Recusando...' : 'Recusar'}
             </button>
           </form>
-          {hasIntegratorOrigin && (
-            <button
-              type="button"
-              disabled={isBusy || noSelection}
-              onClick={() => setBoletoOpen(true)}
-              className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--status-info-text)] hover:opacity-90 disabled:opacity-50"
-            >
-              Reservar S/N e Enviar Boleto
-            </button>
-          )}
           {dispatchFormId && (
             <button
               type="submit"
@@ -79,15 +63,6 @@ export function DistributorOrderRowActions({
           )}
         </div>
       </div>
-      {boletoOpen && (
-        <ReserveAndSendComodatoModal
-          isOpen={boletoOpen}
-          requestId={requestId}
-          productLabel={productLabel}
-          selectedSerials={selectedSerials}
-          onClose={() => setBoletoOpen(false)}
-        />
-      )}
     </div>
   );
 }

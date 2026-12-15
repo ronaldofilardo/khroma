@@ -48,8 +48,6 @@ export async function recordKitDispatchAndHook(
   await finalizeKitDispatchPostHook(tx, session, {
     parent: input.parent,
     componentCount: input.componentIds.length,
-    integratorOrgId: input.integratorOrgId,
-    dispatchDocumentId,
     pendingRequest: input.pendingRequest,
   });
 

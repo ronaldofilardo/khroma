@@ -422,6 +422,7 @@ model ConsumerAccount {
   equipmentRequests    EquipmentRequest[]
   marginConfigs        IntegratorMarginConfig[]
   marginDefault        IntegratorAccountMarginDefault?
+  comodatoCharges      ComodatoCharge[]
 
   @@index([organizationId, deletedAt])
   @@map("consumer_accounts")
@@ -496,6 +497,7 @@ model ContractItem {
   replacedFromItem ContractItem?  @relation("ContractItemReplacement")
   equipmentRequests EquipmentRequest[]
   chargeItemLinks   ChargeItemContractItem[]
+  comodatoCharges   ComodatoCharge[]
 
   @@index([equipmentKitId])
   @@index([parentItemId])
@@ -558,6 +560,7 @@ enum ChargeSplit {
 
 enum ChargeItemType {
   SERVICO
+  COMODATO
   FEE
 
   @@map("charge_item_type")
@@ -591,6 +594,7 @@ model Charge {
   consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
   items           ChargeItem[]
   feeEntries      OperationalFeeEntry[]
+  comodatoCharges ComodatoCharge[]
 
   // Sem unique por período no banco: o cancelamento deve liberar o período
   // para regeneração. A aplicação garante uma cobrança ATIVA por período.
@@ -600,24 +604,27 @@ model Charge {
 }
 
 model ChargeItem {
-  id             String         @id @default(uuid()) @db.Uuid
-  chargeId       String         @map("charge_id") @db.Uuid
-  organizationId String         @map("organization_id") @db.Uuid
-  type           ChargeItemType @map("type")
-  contractItemId String?        @map("contract_item_id") @db.Uuid
-  productId      String?        @map("product_id") @db.Uuid
-  description    String         @map("description") @db.VarChar(200)
-  quantity       Int            @default(1) @map("quantity")
-  amount         Decimal        @map("amount") @db.Decimal(12, 2)
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  id                    String         @id @default(uuid()) @db.Uuid
+  chargeId              String         @map("charge_id") @db.Uuid
+  organizationId        String         @map("organization_id") @db.Uuid
+  type                  ChargeItemType @map("type")
+  contractItemId        String?        @map("contract_item_id") @db.Uuid
+  productId             String?        @map("product_id") @db.Uuid
+  comodatoInstallmentId String?        @map("comodato_installment_id") @db.Uuid
+  description           String         @map("description") @db.VarChar(200)
+  quantity              Int            @default(1) @map("quantity")
+  amount                Decimal        @map("amount") @db.Decimal(12, 2)
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt             DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  createdBy             String?        @map("created_by") @db.Uuid
+  updatedBy             String?        @map("updated_by") @db.Uuid
 
-  charge            Charge                   @relation(fields: [chargeId], references: [id], onDelete: Restrict)
-  contractItemLinks ChargeItemContractItem[]
+  charge              Charge                   @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+  comodatoInstallment ComodatoInstallment?     @relation(fields: [comodatoInstallmentId], references: [id], onDelete: SetNull)
+  contractItemLinks   ChargeItemContractItem[]
 
   @@index([chargeId])
+  @@index([comodatoInstallmentId])
   @@index([deletedAt])
   @@map("charge_items")
 }
@@ -626,6 +633,9 @@ model ComodatoCharge {
   id                 String                 @id @default(uuid()) @db.Uuid
   organizationId     String                 @map("organization_id") @db.Uuid
   managerId          String?                @map("manager_id") @db.Uuid
+  consumerAccountId  String?                @map("consumer_account_id") @db.Uuid
+  contractItemId     String?                @map("contract_item_id") @db.Uuid
+  activationChargeId String?                @map("activation_charge_id") @db.Uuid
   equipmentRequestId String?                @map("equipment_request_id") @db.Uuid
   dispatchDocumentId String?                @map("dispatch_document_id") @db.Uuid
   productId          String                 @map("product_id") @db.Uuid
@@ -642,12 +652,18 @@ model ComodatoCharge {
   updatedBy          String?                @map("updated_by") @db.Uuid
   deletedAt          DateTime?              @map("deleted_at") @db.Timestamptz(3)
 
-  product        Product                   @relation(fields: [productId], references: [id], onDelete: Restrict)
-  installments   ComodatoInstallment[]
-  inventoryLinks ComodatoChargeInventory[]
+  product          Product                   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  consumerAccount  ConsumerAccount?          @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  contractItem     ContractItem?             @relation(fields: [contractItemId], references: [id], onDelete: Restrict)
+  activationCharge Charge?                   @relation(fields: [activationChargeId], references: [id], onDelete: SetNull)
+  installments     ComodatoInstallment[]
+  inventoryLinks   ComodatoChargeInventory[]
 
   @@index([organizationId, status])
   @@index([managerId])
+  @@index([consumerAccountId])
+  @@index([contractItemId])
+  @@index([activationChargeId])
   @@index([dispatchDocumentId])
   @@index([equipmentRequestId])
   @@map("comodato_charges")
@@ -672,6 +688,7 @@ model ComodatoInstallment {
   updatedAt                DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   comodatoCharge ComodatoCharge @relation(fields: [comodatoChargeId], references: [id], onDelete: Restrict)
+  chargeItems    ChargeItem[]
 
   @@unique([comodatoChargeId, installmentNumber])
   @@index([organizationId, status])

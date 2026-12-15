@@ -8,32 +8,10 @@ import { SendComodatoBoletoModal, type SendComodatoTarget } from './send-comodat
 import { ConfirmComodatoPaymentModal } from './confirm-comodato-payment-modal';
 import { ComodatoBoletosRow } from './comodato-boletos-row';
 
-type StockCandidate = {
-  readonly serialNumber: string;
-  readonly productId?: string;
-  readonly product?: { readonly id?: string; readonly code?: string };
-  readonly status: string;
-};
-
-function resolveAvailableSerials(
-  row: ScopedComodatoRowDto,
-  allRows: readonly ScopedComodatoRowDto[],
-  stock: readonly StockCandidate[],
-): string[] {
-  const busySerials = new Set(
-    allRows.filter((entry) => entry.id !== row.id).flatMap((entry) => entry.linkedSerials.map((sn) => sn.serialNumber)),
-  );
-  return stock
-    .filter((unit) => unit.status === 'EM_ESTOQUE' && (unit.productId === row.productId || unit.product?.code === row.productCode) && !busySerials.has(unit.serialNumber))
-    .map((unit) => unit.serialNumber);
-}
-
 export function ComodatoBoletosTable({
   rows,
-  availableStock = [],
 }: {
   readonly rows: readonly ScopedComodatoRowDto[];
-  readonly availableStock?: readonly StockCandidate[];
 }) {
   const [sendTarget, setSendTarget] = useState<SendComodatoTarget | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<string | null>(null);
@@ -43,7 +21,7 @@ export function ComodatoBoletosTable({
       <div>
         <Heading as="h2" variant="h3">Boletos & Parcelas de Comodato (Equipamentos)</Heading>
         <Text tone="secondary" className="mt-0.5 text-xs">
-          Controle de parcelas (1..N), pré-reserva de S/N no envio da 1ª parcela e confirmação de pagamento.
+          Controle de parcelas (1..N) e confirmação de pagamento de comodato.
         </Text>
       </div>
 
@@ -78,7 +56,6 @@ export function ComodatoBoletosTable({
                       totalInstallments: row.activeInstallment.totalInstallments,
                       productLabel: `${row.productCode} — ${row.productName}`,
                       quantity: row.quantity,
-                      availableSerials: resolveAvailableSerials(row, rows, availableStock),
                     });
                   }}
                   onConfirmPayment={setConfirmTarget}

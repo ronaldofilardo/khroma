@@ -4,6 +4,7 @@ import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
 import { revokeServicesForRefundedCharge } from '@/modules/billing/server/service-revocation-service';
 import { applyComodatoInstallmentRefund } from '@/modules/billing/server/asaas-comodato-webhook';
+import { refundComodatoForActivationChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
 
 /**
  * Estorno via webhook Asaas: devolve a taxa apurada (ledger append-only) e
@@ -44,6 +45,7 @@ export async function applyPaymentDeletion(
     }
 
     const revocation = await revokeServicesForRefundedCharge(tx, charge);
+    await refundComodatoForActivationChargeInTx(tx, charge.id);
 
     await recordAudit(tx, null, charge.organizationId, {
       action: 'REFUND_CHARGE',

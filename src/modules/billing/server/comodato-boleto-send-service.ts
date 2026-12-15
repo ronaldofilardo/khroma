@@ -8,18 +8,19 @@ import {
   canActorSendComodatoBoleto,
   canSendComodatoBoleto,
 } from '@/modules/billing/domain/comodato-manual-workflow-rules';
-import { reserveComodatoSerialsInTx } from './comodato-serial-reservation-service';
 import type { Session } from '@/server/session';
 
 const sendComodatoBoletoSchema = z.object({
   installmentId: z.string().uuid('ID de parcela de comodato inválido.'),
   dueDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Vencimento inválido: use AAAA-MM-DD.'),
   reference: z.string().trim().max(120, 'Referência do boleto: máximo 120 caracteres.').optional(),
-  serialNumbers: z.array(z.string().trim().min(1)).optional(),
 });
 
 export async function sendComodatoBoleto(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'billing:comodato:send-boleto');
+  if (session.role !== 'SUPORTE') {
+    throw new ForbiddenError('Apenas o SUPORTE pode enviar boletos de comodato.');
+  }
   const parsed = sendComodatoBoletoSchema.safeParse(rawInput);
   if (!parsed.success) {
     throw new ValidationError('Dados inválidos para envio de boleto de comodato.', parsed.error.flatten().fieldErrors);
@@ -46,24 +47,21 @@ export async function sendComodatoBoleto(session: Session, rawInput: unknown) {
         id: true,
         comodatoChargeId: true,
         organizationId: true,
-        managerId: true,
         installmentNumber: true,
         status: true,
         dueDate: true,
         boletoSentAt: true,
         integratorReportedPaidAt: true,
-        comodatoCharge: { select: { productId: true, quantity: true } },
+        comodatoCharge: { select: { activationChargeId: true } },
       },
     });
     if (installment === null) throw new NotFoundError('Parcela de comodato não encontrada.');
+    if (installment.installmentNumber === 1 && installment.comodatoCharge?.activationChargeId) {
+      throw new ConflictError('A 1ª parcela deste comodato é enviada junto ao boleto de ativação da 1ª licença.');
+    }
 
-    const allowedActor = canActorSendComodatoBoleto({
-      actorScope: session.scope,
-      actorOrgId: session.organizationId,
-      managerId: installment.managerId,
-    });
-    if (!allowedActor) {
-      throw new ForbiddenError('Você não tem permissão para enviar boleto deste equipamento.');
+    if (!canActorSendComodatoBoleto({ actorScope: session.scope })) {
+      throw new ForbiddenError('Apenas o SUPORTE pode enviar boletos de comodato.');
     }
     if (!canSendComodatoBoleto(installment)) {
       throw new ConflictError(
@@ -72,18 +70,6 @@ export async function sendComodatoBoleto(session: Session, rawInput: unknown) {
           : 'Apenas parcelas em aberto aceitam envio manual de boleto.',
       );
     }
-
-    const reservedSerials =
-      installment.installmentNumber === 1 && parsed.data.serialNumbers && parsed.data.serialNumbers.length > 0
-        ? await reserveComodatoSerialsInTx(tx, {
-            comodatoChargeId: installment.comodatoChargeId,
-            productId: installment.comodatoCharge.productId,
-            quantity: installment.comodatoCharge.quantity,
-            serialNumbers: parsed.data.serialNumbers,
-            actorScope: session.scope,
-            actorOrgId: session.organizationId,
-          })
-        : [];
 
     const boletoReference = parsed.data.reference || null;
     const vencimento = endOfDay(dueDate);
@@ -97,9 +83,9 @@ export async function sendComodatoBoleto(session: Session, rawInput: unknown) {
       entityType: 'ComodatoInstallment',
       entityId: installment.id,
       before: { status: installment.status, dueDate: installment.dueDate, boletoSentAt: null },
-      after: { boletoSentAt: now, boletoReference, dueDate: vencimento, reservedSerials },
+      after: { boletoSentAt: now, boletoReference, dueDate: vencimento },
     });
 
-    return { installmentId: updated.id, dueDate: vencimento, boletoReference, reservedSerials };
+    return { installmentId: updated.id, dueDate: vencimento, boletoReference };
   });
 }

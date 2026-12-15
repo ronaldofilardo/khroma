@@ -28,10 +28,9 @@ describe('comodato-manual-workflow-rules', () => {
     expect(canConfirmComodatoPayment({ installmentNumber: 1, status: 'EMITIDA', boletoSentAt: NOW, integratorReportedPaidAt: null })).toBe(false);
   });
 
-  it('autoriza envio de boleto pelo GESTOR dono da carteira ou pelo SUPORTE', () => {
-    expect(canActorSendComodatoBoleto({ actorScope: 'SUPORTE', actorOrgId: 'org-sup', managerId: null })).toBe(true);
-    expect(canActorSendComodatoBoleto({ actorScope: 'GESTOR', actorOrgId: 'org-g1', managerId: 'org-g1' })).toBe(true);
-    expect(canActorSendComodatoBoleto({ actorScope: 'GESTOR', actorOrgId: 'org-g1', managerId: 'org-g2' })).toBe(false);
-    expect(canActorSendComodatoBoleto({ actorScope: 'INTEGRADOR', actorOrgId: 'org-i1', managerId: 'org-g1' })).toBe(false);
+  it('autoriza envio de boleto exclusivamente pelo SUPORTE', () => {
+    expect(canActorSendComodatoBoleto({ actorScope: 'SUPORTE' })).toBe(true);
+    expect(canActorSendComodatoBoleto({ actorScope: 'GESTOR' })).toBe(false);
+    expect(canActorSendComodatoBoleto({ actorScope: 'INTEGRADOR' })).toBe(false);
   });
 });
