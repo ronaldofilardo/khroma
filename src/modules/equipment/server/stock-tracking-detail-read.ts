@@ -35,3 +35,21 @@ export async function getIntegratorStockSerialDetail(
     return mapStockSerialDetail(bundle, new Date());
   });
 }
+
+export async function getDistributorStockSerialDetail(
+  session: Session,
+  serialNumber: string,
+): Promise<StockSerialDetailDto> {
+  assertAuthorized(session, 'equipment:request:manage');
+  if (session.role !== 'GESTOR' && session.role !== 'SUPORTE') {
+    throw new ForbiddenError('Acesso restrito ao painel de estoque do distribuidor.');
+  }
+  return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
+    const bundle = await fetchStockSerialDetailRecords(tx, serialNumber.trim(), {
+      scopeFilter: { distributorOrgId: session.organizationId },
+      includeSupplier: false,
+    });
+    if (!bundle) throw new NotFoundError('Equipamento não encontrado na sua carteira regional.');
+    return mapStockSerialDetail(bundle, new Date());
+  });
+}

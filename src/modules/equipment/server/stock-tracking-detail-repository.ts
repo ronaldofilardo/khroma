@@ -43,8 +43,14 @@ export async function fetchStockSerialDetailRecords(
 ) {
   const includeSupplier = options.includeSupplier ?? true;
   const assignedOrgId = options.scopeFilter?.assignedOrgId;
+  const distributorOrgId = options.scopeFilter?.distributorOrgId;
+  const where = {
+    serialNumber,
+    ...(assignedOrgId ? { assignedOrgId } : {}),
+    ...(distributorOrgId ? { distributorOrgId } : {}),
+  };
   const equipment = await tx.equipmentInventory.findFirst({
-    where: assignedOrgId ? { serialNumber, assignedOrgId } : { serialNumber },
+    where,
     select: {
       id: true, serialNumber: true, status: true, activationStatus: true,
       replacedBySerial: true, replacesSerial: true, parentInventoryId: true,

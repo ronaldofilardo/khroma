@@ -3,12 +3,16 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { LATEST_DISPATCH_MOVEMENT_INCLUDE, LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
 
-export async function listDistributorEquipment(session: Session) {
+export async function listDistributorOperationalStock(session: Session) {
   assertAuthorized(session, 'equipment:request:manage');
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     return tx.equipmentInventory.findMany({
-      where: { distributorOrgId: session.organizationId, parentInventoryId: null },
+      where: {
+        distributorOrgId: session.organizationId,
+        parentInventoryId: null,
+        status: { in: ['EM_TRANSITO_GESTOR', 'ESTOQUE_GESTOR'] },
+      },
       orderBy: { createdAt: 'desc' },
       include: {
         product: { select: { id: true, code: true, name: true, description: true } },

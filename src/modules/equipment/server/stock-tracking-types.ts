@@ -3,7 +3,7 @@ import type { StockComodatoSummary } from '../domain/stock-comodato-rules';
 import type { StockLicenseSummary } from '../domain/stock-license-rules';
 import type { StockKitRole, StockLifecycleStage } from '../domain/stock-tracking-stage-types';
 
-export type StockTrackingScope = 'GLOBAL' | 'INTEGRATOR';
+export type StockTrackingScope = 'GLOBAL' | 'DISTRIBUTOR' | 'INTEGRATOR';
 export type StockLocationKind = 'CENTRAL' | 'MANAGER' | 'INTEGRATOR' | 'CLIENT';
 
 export type StockTrackingRowDto = {
@@ -39,6 +39,9 @@ export type StockTrackingKpisDto = {
   readonly centralStock: number;
   readonly inTransit: number;
   readonly withPartner: number;
+  readonly inTransitManager: number;
+  readonly withManager: number;
+  readonly withIntegrators: number;
   readonly activeAtClient: number;
   readonly installedAwaitingLicense: number;
   readonly comodatoAttention: number;

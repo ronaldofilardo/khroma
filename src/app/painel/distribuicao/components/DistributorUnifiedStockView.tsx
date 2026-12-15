@@ -1,0 +1,103 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
+import {
+  getDistributorStockSerialDetailAction, listDistributorStockTrackingAction,
+} from '@/modules/equipment/server/distributor-stock-tracking-action';
+import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
+import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import { StockKpiStrip } from '@/app/painel/estoque/components/StockKpiStrip';
+import { StockTrackingFilterBar } from '@/app/painel/estoque/components/StockTrackingFilterBar';
+import { StockTrackingTable } from '@/app/painel/estoque/components/StockTrackingTable';
+import { useStockTrackingState } from '@/app/painel/estoque/components/useStockTrackingState';
+import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
+import { DistributorOrdersPanel } from './DistributorOrdersPanel';
+import type { InitialRequestData } from './DistributorRequestSuporteModal';
+import { DistributorStockActionBar } from './DistributorStockActionBar';
+import { DistributorStockOverlays } from './DistributorStockOverlays';
+
+type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
+
+type ViewProps = {
+  readonly initialPage: StockTrackingPageDto;
+  readonly operationalStock: readonly EquipmentItemDto[];
+  readonly integrators: readonly IntegratorOptionDto[];
+  readonly receivedRequests: readonly EquipmentRequestDto[];
+  readonly sentRequests: readonly EquipmentRequestDto[];
+  readonly hardwareProducts: readonly OptionProduct[];
+  readonly canEscalate: boolean;
+  readonly canFulfill: boolean;
+  readonly canReturn: boolean;
+  readonly initialBucket?: StockKpiBucket;
+  readonly initialRequestCode?: string | null;
+  readonly initialOrdersOpen?: boolean;
+};
+
+export function DistributorUnifiedStockView({
+  initialPage, operationalStock, integrators, receivedRequests, sentRequests, hardwareProducts,
+  canEscalate, canFulfill, canReturn, initialBucket = 'ALL', initialRequestCode = null, initialOrdersOpen = false,
+}: ViewProps) {
+  const router = useRouter();
+  const [isReceiptDrawerOpen, setIsReceiptDrawerOpen] = useState(false);
+  const [isSuporteModalOpen, setIsSuporteModalOpen] = useState(false);
+  const [suporteInitialData, setSuporteInitialData] = useState<InitialRequestData | null>(null);
+
+  const tracking = useStockTrackingState(initialPage, {
+    listAction: listDistributorStockTrackingAction,
+    detailAction: getDistributorStockSerialDetailAction,
+    initialSearch: initialRequestCode ?? '',
+    initialBucket,
+  });
+
+  const inTransitStock = useMemo(() => operationalStock.filter((eq) => eq.status === 'EM_TRANSITO_GESTOR'), [operationalStock]);
+  const readyStock = useMemo(() => operationalStock.filter((eq) => eq.status === 'ESTOQUE_GESTOR'), [operationalStock]);
+
+  const refreshAll = useCallback(() => { tracking.refreshNow(); router.refresh(); }, [tracking, router]);
+  const openEscalate = (target: EquipmentRequestDto, missingQty?: number) => {
+    setSuporteInitialData({
+      originRequestId: target.id, productId: target.product.id, quantity: missingQty ?? target.quantity,
+      notes: `Remessa para atender solicitação do integrador ${target.requesterOrg?.name ?? 'Integrador'}`,
+    });
+    setIsSuporteModalOpen(true);
+  };
+  const openNewSuporte = () => { setSuporteInitialData(null); setIsSuporteModalOpen(true); };
+  const filterByRequestCode = (code: string) => { tracking.setSearchDraft(code); tracking.updateQuery({ search: code, bucket: 'ALL' }); };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <DistributorStockActionBar
+        inTransitCount={inTransitStock.length} canEscalate={canEscalate} isRefreshing={tracking.isLoading}
+        onOpenNewSuporteRequest={openNewSuporte} onOpenReceiptDrawer={() => setIsReceiptDrawerOpen(true)} onRefresh={refreshAll}
+      />
+      <StockKpiStrip
+        kpis={tracking.pageData.kpis} activeBucket={tracking.query.bucket} scope="DISTRIBUTOR"
+        onSelectBucket={(bucket) => tracking.updateQuery({ bucket })}
+      />
+      <DistributorOrdersPanel
+        receivedRequests={receivedRequests} sentRequests={sentRequests} readyStock={readyStock} inTransitStock={inTransitStock}
+        integrators={integrators} canEscalate={canEscalate} canFulfill={canFulfill} initialOpen={initialOrdersOpen}
+        onEscalateToSuporte={openEscalate} onOpenNewSuporteRequest={openNewSuporte} onOperationSuccess={refreshAll}
+      />
+      <StockTrackingFilterBar
+        searchDraft={tracking.searchDraft} onSearchChange={tracking.setSearchDraft} query={tracking.query}
+        scope="DISTRIBUTOR" products={hardwareProducts} integrators={integrators}
+        hasActiveFilters={tracking.hasActiveFilters} onUpdateQuery={tracking.updateQuery} onClearFilters={tracking.clearFilters}
+      />
+      <StockTrackingTable
+        pageData={tracking.pageData} isLoading={tracking.isLoading} errorMessage={tracking.errorMessage}
+        onSelectSerial={(sn) => { void tracking.openSerialDetail(sn); }}
+        onSelectRequestCode={filterByRequestCode} onChangePage={(page) => tracking.updateQuery({ page })}
+      />
+      <DistributorStockOverlays
+        detailState={tracking.detailState} canReturn={canReturn}
+        isReceiptDrawerOpen={isReceiptDrawerOpen} isSuporteModalOpen={isSuporteModalOpen}
+        inTransitStock={inTransitStock} hardwareProducts={hardwareProducts} suporteInitialData={suporteInitialData}
+        onCloseDetail={tracking.closeSerialDetail} onSelectSerial={(sn) => { void tracking.openSerialDetail(sn); }}
+        onCloseReceiptDrawer={() => setIsReceiptDrawerOpen(false)} onCloseSuporteModal={() => setIsSuporteModalOpen(false)}
+        onRefreshAll={refreshAll}
+      />
+    </div>
+  );
+}

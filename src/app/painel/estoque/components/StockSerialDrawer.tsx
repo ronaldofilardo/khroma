@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import type { StockSerialDetailDto } from '@/modules/equipment/server/stock-tracking-detail-types';
 import { StockSerialContractsSection } from './StockSerialContractsSection';
 import { StockSerialFinancialSection } from './StockSerialFinancialSection';
 import { StockSerialKitSection } from './StockSerialKitSection';
@@ -12,10 +13,12 @@ export function StockSerialDrawer({
   state,
   onClose,
   onSelectSerial,
+  renderActionFooter,
 }: {
   readonly state: SerialDetailAsyncState;
   readonly onClose: () => void;
   readonly onSelectSerial?: (serialNumber: string) => void;
+  readonly renderActionFooter?: (detail: StockSerialDetailDto) => ReactNode;
 }) {
   useEffect(() => {
     if (state.status === 'idle') return;
@@ -69,6 +72,7 @@ export function StockSerialDrawer({
                 licenseCharges={state.detail.licenseCharges}
               />
               <StockSerialTimelineSection movements={state.detail.movements} />
+              {renderActionFooter?.(state.detail)}
             </>
           )}
         </div>

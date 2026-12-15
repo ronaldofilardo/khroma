@@ -20,22 +20,13 @@ type ModalsProps = {
   readonly onCloseFulfill: () => void;
   readonly onCloseKit: () => void;
   readonly onCloseReject: () => void;
+  readonly onOperationSuccess?: () => void;
 };
 
 export function DistributorRequestModals({
-  fulfillTarget,
-  kitTarget,
-  rejectTarget,
-  readyStock,
-  integrators,
-  isRejectPending,
-  rejectFormAction,
-  rejectError,
-  onOpenReject,
-  onOpenRequestSuporte,
-  onCloseFulfill,
-  onCloseKit,
-  onCloseReject,
+  fulfillTarget, kitTarget, rejectTarget, readyStock, integrators, isRejectPending,
+  rejectFormAction, rejectError, onOpenReject, onOpenRequestSuporte,
+  onCloseFulfill, onCloseKit, onCloseReject, onOperationSuccess,
 }: ModalsProps) {
   return (
     <>
@@ -44,6 +35,7 @@ export function DistributorRequestModals({
           target={fulfillTarget}
           availableStock={readyStock}
           onClose={onCloseFulfill}
+          onSuccess={onOperationSuccess}
           onOpenReject={onOpenReject}
           onOpenRequestSuporte={onOpenRequestSuporte}
         />
@@ -61,6 +53,7 @@ export function DistributorRequestModals({
         <AssembleKitModal
           isOpen={true}
           onClose={onCloseKit}
+          onSuccess={onOperationSuccess}
           readyStock={readyStock}
           integrators={integrators}
           initialIntegratorOrgId={kitTarget.requesterOrg?.id}

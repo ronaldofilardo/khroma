@@ -70,14 +70,25 @@ export async function listIntegratorStockTracking(
     throw new ForbiddenError('Acesso restrito ao painel de estoque do integrador.');
   }
   const parsed = stockTrackingQuerySchema.parse(rawInput);
-  const scopedQuery: StockTrackingQueryInput = {
-    ...parsed,
-    distributorId: undefined,
-    integratorId: undefined,
-  };
-  return runStockTrackingQuery(session, scopedQuery, {
-    permission: 'equipment:receive',
-    scopeFilter: { assignedOrgId: session.organizationId },
-    includeSupplier: false,
-  });
+  return runStockTrackingQuery(
+    session,
+    { ...parsed, distributorId: undefined, integratorId: undefined },
+    { permission: 'equipment:receive', scopeFilter: { assignedOrgId: session.organizationId }, includeSupplier: false },
+  );
+}
+
+export async function listDistributorStockTracking(
+  session: Session,
+  rawInput: Partial<StockTrackingQueryInput> = {},
+): Promise<StockTrackingPageDto> {
+  assertAuthorized(session, 'equipment:request:manage');
+  if (session.role !== 'GESTOR' && session.role !== 'SUPORTE') {
+    throw new ForbiddenError('Acesso restrito ao painel de estoque do distribuidor.');
+  }
+  const parsed = stockTrackingQuerySchema.parse(rawInput);
+  return runStockTrackingQuery(
+    session,
+    { ...parsed, distributorId: undefined },
+    { permission: 'equipment:request:manage', scopeFilter: { distributorOrgId: session.organizationId }, includeSupplier: false },
+  );
 }

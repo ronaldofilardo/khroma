@@ -8,14 +8,22 @@ import { InTransitBatchCard } from './InTransitBatchCard';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
 
-export function InTransitSection({ equipmentList }: { readonly equipmentList: readonly EquipmentItemDto[] }) {
+export function InTransitSection({
+  equipmentList,
+  onReceiptConfirmed,
+}: {
+  readonly equipmentList: readonly EquipmentItemDto[];
+  readonly onReceiptConfirmed?: () => void;
+}) {
   const inTransit = equipmentList.filter((equipment) => equipment.status === 'EM_TRANSITO_GESTOR');
   const [state, formAction, isPending] = useActionState(confirmReceiptAction, initialCustodyActionState);
   const [selectedBatch, setSelectedBatch] = useState<SelectedBatchState>(null);
 
   useEffect(() => {
-    if (state.ok) setSelectedBatch(null);
-  }, [state]);
+    if (!state.ok) return;
+    setSelectedBatch(null);
+    onReceiptConfirmed?.();
+  }, [state, onReceiptConfirmed]);
 
   const batches = inTransit.reduce((acc, equipment) => {
     const invoiceNumber = equipment.movements?.[0]?.dispatchDocument?.documentNumber?.trim();

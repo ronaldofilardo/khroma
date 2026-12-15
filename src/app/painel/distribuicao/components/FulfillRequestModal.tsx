@@ -16,25 +16,22 @@ type ModalProps = {
   readonly target: EquipmentRequestDto | null;
   readonly availableStock: readonly EquipmentItemDto[];
   readonly onClose: () => void;
+  readonly onSuccess?: () => void;
   readonly onOpenReject?: (req: EquipmentRequestDto) => void;
   readonly onOpenRequestSuporte?: (req: EquipmentRequestDto, missingQuantity?: number) => void;
 };
 
 export function FulfillRequestModal({
-  target,
-  availableStock,
-  onClose,
-  onOpenReject,
-  onOpenRequestSuporte,
+  target, availableStock, onClose, onSuccess, onOpenReject, onOpenRequestSuporte,
 }: ModalProps) {
   const [selectedSerials, setSelectedSerials] = useState<readonly string[]>([]);
   const [state, formAction, isPending] = useActionState(dispatchToIntegratorAction, initialCustodyActionState);
 
   useEffect(() => {
-    if (state.ok) {
-      onClose();
-    }
-  }, [state, onClose]);
+    if (!state.ok) return;
+    onSuccess?.();
+    onClose();
+  }, [state, onSuccess, onClose]);
 
   if (!target) return null;
 

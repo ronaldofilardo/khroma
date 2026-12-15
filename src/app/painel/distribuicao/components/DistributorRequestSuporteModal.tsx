@@ -11,16 +11,19 @@ export type { InitialRequestData };
 type ModalProps = {
   readonly isOpen: boolean;
   readonly onClose: () => void;
+  readonly onSuccess?: () => void;
   readonly products: readonly { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null }[];
   readonly initialData?: InitialRequestData | null;
 };
 
-export function DistributorRequestSuporteModal({ isOpen, onClose, products, initialData }: ModalProps) {
+export function DistributorRequestSuporteModal({ isOpen, onClose, onSuccess, products, initialData }: ModalProps) {
   const [state, formAction, isPending] = useActionState(createEquipmentRequestAction, initialRequestActionState);
 
   useEffect(() => {
-    if (state.ok) onClose();
-  }, [state, onClose]);
+    if (!state.ok) return;
+    onSuccess?.();
+    onClose();
+  }, [state, onSuccess, onClose]);
 
   return (
     <Modal

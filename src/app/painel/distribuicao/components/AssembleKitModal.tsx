@@ -11,6 +11,7 @@ import { AssembleKitFormFooter } from './AssembleKitFormFooter';
 type ModalProps = {
   readonly isOpen: boolean;
   readonly onClose: () => void;
+  readonly onSuccess?: () => void;
   readonly readyStock: readonly EquipmentItemDto[];
   readonly integrators: readonly IntegratorOptionDto[];
   readonly initialIntegratorOrgId?: string;
@@ -21,7 +22,7 @@ type ModalProps = {
 };
 
 export function AssembleKitModal({
-  isOpen, onClose, readyStock, integrators,
+  isOpen, onClose, onSuccess, readyStock, integrators,
   initialIntegratorOrgId, initialRequestId, initialConsumerAccountId, initialConsumerName, requiredCamerasCount,
 }: ModalProps) {
   const [state, formAction, isPending] = useActionState(assembleKitAction, initialKitActionState);
@@ -30,7 +31,7 @@ export function AssembleKitModal({
   const [selectedIntegrator, setSelectedIntegrator] = useState(initialIntegratorOrgId ?? '');
 
   useEffect(() => { if (initialIntegratorOrgId) setSelectedIntegrator(initialIntegratorOrgId); }, [initialIntegratorOrgId]);
-  useEffect(() => { if (state.ok) onClose(); }, [state, onClose]);
+  useEffect(() => { if (state.ok) { onSuccess?.(); onClose(); } }, [state, onSuccess, onClose]);
 
   const toggleComponent = (serial: string) => {
     setSelectedComponents((prev) => prev.includes(serial) ? prev.filter((candidateSerial) => candidateSerial !== serial) : [...prev, serial]);

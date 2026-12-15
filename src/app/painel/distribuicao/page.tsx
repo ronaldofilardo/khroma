@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
 import { authenticateRequest } from '@/server/authenticate';
+import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import { getOrganizationHeaderInfo } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import {
-  listDistributorEquipment,
+  listDistributorOperationalStock,
   listGestorIntegrators,
   listHardwareProducts,
 } from '@/modules/equipment/server/equipment-custody-read';
@@ -10,9 +11,8 @@ import {
   listDistributorReceivedRequests,
   listDistributorSentRequests,
 } from '@/modules/equipment/server/equipment-request-read';
-import { getGestorRegionalEquipmentTrace } from '@/modules/equipment/server/equipment-gestor-trace-read';
-import { DistributorView } from './components/DistributorView';
-import { RegionalFleetFunnelCard } from './components/RegionalFleetFunnelCard';
+import { listDistributorStockTracking } from '@/modules/equipment/server/stock-tracking-read';
+import { DistributorUnifiedStockView } from './components/DistributorUnifiedStockView';
 
 export const metadata = {
   title: 'Estoque de Distribuição de Hardware — KHROMA CRM',
@@ -20,7 +20,17 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function DistribuicaoPage() {
+const LEGACY_TAB_BUCKET: Record<string, StockKpiBucket> = {
+  transito: 'IN_TRANSIT_MANAGER',
+  estoque: 'WITH_MANAGER',
+  campo: 'WITH_INTEGRATORS',
+};
+
+export default async function DistribuicaoPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ readonly tab?: string; readonly requestCode?: string }>;
+}) {
   let session;
   try {
     session = await authenticateRequest();
@@ -37,15 +47,28 @@ export default async function DistribuicaoPage() {
     redirect('/painel');
   }
 
-  const [equipmentList, integrators, receivedRequests, sentRequests, hardwareProducts, regionalTrace] =
+  const resolvedParams = await searchParams;
+  const initialRequestCode = resolvedParams.requestCode?.trim() || null;
+  const rawTab = resolvedParams.tab?.trim() || '';
+  const initialBucket: StockKpiBucket = LEGACY_TAB_BUCKET[rawTab] ?? 'ALL';
+  const initialOrdersOpen = rawTab === 'solicitacoes';
+
+  const [initialPage, operationalStock, integrators, receivedRequests, sentRequests, hardwareProducts] =
     await Promise.all([
-      listDistributorEquipment(session),
+      listDistributorStockTracking(session, {
+        page: 1,
+        pageSize: 50,
+        bucket: initialBucket,
+        search: initialRequestCode ?? '',
+      }),
+      listDistributorOperationalStock(session),
       listGestorIntegrators(session),
       listDistributorReceivedRequests(session),
       listDistributorSentRequests(session),
       listHardwareProducts(session),
-      getGestorRegionalEquipmentTrace(session),
     ]);
+
+  const isGestor = session.role === 'GESTOR';
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,7 +78,7 @@ export default async function DistribuicaoPage() {
             Estoque de Distribuição & Custódia de Hardware
           </h1>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Cadeia de custódia física, remessa em 2 fases, despacho regional e devolução reversa.
+            Visão unificada por série: cargas do suporte, estoque local, pedidos de integradores, campo, comodato e licença.
           </p>
         </div>
         <span className="inline-block rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
@@ -63,16 +86,19 @@ export default async function DistribuicaoPage() {
         </span>
       </div>
 
-      <RegionalFleetFunnelCard trace={regionalTrace} />
-
-      <DistributorView
-        equipmentList={equipmentList}
+      <DistributorUnifiedStockView
+        initialPage={initialPage}
+        operationalStock={operationalStock}
         integrators={integrators}
         receivedRequests={receivedRequests}
         sentRequests={sentRequests}
         hardwareProducts={hardwareProducts}
-        canEscalate={session.role === 'GESTOR'}
-        canFulfill={session.role === 'GESTOR'}
+        canEscalate={isGestor}
+        canFulfill={isGestor}
+        canReturn={isGestor}
+        initialBucket={initialBucket}
+        initialRequestCode={initialRequestCode}
+        initialOrdersOpen={initialOrdersOpen}
       />
     </div>
   );

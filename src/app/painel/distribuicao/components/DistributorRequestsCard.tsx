@@ -22,10 +22,12 @@ type CardProps = {
   readonly canEscalate?: boolean;
   readonly canFulfill?: boolean;
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
+  readonly onOperationSuccess?: () => void;
 };
 
 export function DistributorRequestsCard({
-  requests, readyStock, inTransitStock = [], integrators = [], canEscalate = true, canFulfill = true, onOpenRequestSuporte,
+  requests, readyStock, inTransitStock = [], integrators = [],
+  canEscalate = true, canFulfill = true, onOpenRequestSuporte, onOperationSuccess,
 }: CardProps) {
   const [rejectState, rejectFormAction, isRejectPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
@@ -40,8 +42,10 @@ export function DistributorRequestsCard({
   const escalateCallback = canEscalate ? onOpenRequestSuporte : undefined;
 
   useEffect(() => {
-    if (rejectState.ok) setRejectTarget(null);
-  }, [rejectState]);
+    if (!rejectState.ok) return;
+    setRejectTarget(null);
+    onOperationSuccess?.();
+  }, [rejectState, onOperationSuccess]);
 
   const openReject = (req: EquipmentRequestDto) => setRejectTarget({
     id: req.id, status: 'RECUSADO', requesterName: req.requesterOrg?.name ?? 'Integrador',
@@ -87,7 +91,7 @@ export function DistributorRequestsCard({
         fulfillTarget={fulfillTarget} kitTarget={kitTarget} rejectTarget={rejectTarget}
         readyStock={readyStock} integrators={integrators} isRejectPending={isRejectPending}
         rejectFormAction={rejectFormAction} rejectError={!rejectState.ok ? rejectState.message : null}
-        onOpenReject={openReject} onOpenRequestSuporte={escalateCallback}
+        onOpenReject={openReject} onOpenRequestSuporte={escalateCallback} onOperationSuccess={onOperationSuccess}
         onCloseFulfill={() => setFulfillTarget(null)} onCloseKit={() => setKitTarget(null)} onCloseReject={() => setRejectTarget(null)}
       />
     </section>
