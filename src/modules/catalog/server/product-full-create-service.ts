@@ -5,7 +5,6 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { createFullProductInputSchema } from '@/modules/catalog/product-schemas';
 import { assertHardwareComodatoPricing } from '@/modules/catalog/product-commercial-schema';
-import { attachInitialPrice } from './product-price-sync-service';
 import { attachInitialLink } from './product-company-link-sync-service';
 import {
   attachActorParticipations,
@@ -48,7 +47,6 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
       },
     });
 
-    await attachInitialPrice(tx, product.id, input);
     await attachInitialLink(tx, product.id, input);
     await attachInitialParticipation(tx, product.id, input);
     await attachActorParticipations(tx, product.id, input);

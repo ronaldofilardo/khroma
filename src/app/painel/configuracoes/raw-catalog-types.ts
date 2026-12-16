@@ -80,4 +80,12 @@ export type RawCatalog = {
     readonly toleranceDays: number;
   })[];
   readonly integrators?: readonly { readonly id: string; readonly name: string }[];
+  readonly comodatoVersions?: readonly {
+    readonly id: string;
+    readonly version: number;
+    readonly effectiveFrom: Date;
+    readonly validTo: Date | null;
+    readonly notes: string | null;
+    readonly _count?: { readonly entries: number };
+  }[];
 };

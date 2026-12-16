@@ -55,12 +55,10 @@ export async function attachActorParticipations(
   },
 ) {
   const actorMap: Array<{ actor: ParticipationActor; role: string; amount?: number }> = [
-    { actor: 'SUPORTE', role: 'KHROMA', amount: input.khromaRepassAmount },
     { actor: 'SPE', role: 'XEQMATE', amount: input.xeqmateRepassAmount },
     { actor: 'SPE', role: 'SIERRA', amount: input.sierraRepassAmount },
     { actor: 'SPE', role: 'MKT', amount: input.mktRepassAmount },
     { actor: 'SPE', role: 'OMNI', amount: input.omniRepassAmount },
-    { actor: 'GESTOR', role: 'GESTOR', amount: input.gestorRepassAmount },
   ];
 
   const now = input.participationValidFrom ?? new Date();

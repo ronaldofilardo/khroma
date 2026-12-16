@@ -24,8 +24,6 @@ describe('createFullProductAction', () => {
       isHardware: false,
       hasComodato: false,
       comodatoMonths: undefined,
-      priceAmount: undefined,
-      priceValidFrom: undefined,
       companyId: undefined,
       repassAmount: undefined,
       linkValidFrom: undefined,
@@ -33,12 +31,17 @@ describe('createFullProductAction', () => {
       participationRole: undefined,
       shareAmount: undefined,
       participationValidFrom: undefined,
+      xeqmateRepassAmount: undefined,
+      sierraRepassAmount: undefined,
+      mktRepassAmount: undefined,
+      omniRepassAmount: undefined,
+      baseServiceId: undefined,
       associatedServiceIds: [],
     });
     expect(result).toEqual({ ok: true, message: 'Produto completo cadastrado com sucesso.' });
   });
 
-  it('mantém comodato e repasse quando o produto é hardware', async () => {
+  it('mantém comodato e repasse quando o produto é hardware sem enviar preços avulsos', async () => {
     const formData = fixtures.buildForm({
       code: 'hw-9',
       name: 'Hardware Novo',
@@ -46,8 +49,7 @@ describe('createFullProductAction', () => {
       hasComodato: 'true',
       comodatoMonths: '24',
       repassAmount: '10,00',
-      priceAmount: '100,00',
-      priceValidFrom: '2026-12-01',
+      sierraRepassAmount: '25,00',
     });
 
     await createFullProductAction({ ok: false, message: '' }, formData);
@@ -59,8 +61,7 @@ describe('createFullProductAction', () => {
         hasComodato: true,
         comodatoMonths: 24,
         repassAmount: '10,00',
-        priceAmount: '100,00',
-        priceValidFrom: '2026-12-01',
+        sierraRepassAmount: '25,00',
       }),
     );
   });

@@ -8,15 +8,7 @@ import {
 } from './distribution-rules';
 
 const RULES: ParticipationRule[] = [
-  { actor: 'SUPORTE', role: 'Operadora', sharePercent: 60 },
-  {
-    actor: 'SPE',
-    role: 'SPE',
-    sharePercent: 25,
-    companyId: '11111111-1111-1111-1111-111111111111',
-    label: 'SPE Vigilância',
-  },
-  { actor: 'GESTOR', role: 'Gestor de carteira', sharePercent: 15 },
+  { actor: 'SPE', role: 'XEQMATE', sharePercent: 0, shareAmount: 10 },
 ];
 
 function contribution(partial: Partial<BaseContribution>): BaseContribution {
@@ -25,52 +17,45 @@ function contribution(partial: Partial<BaseContribution>): BaseContribution {
     organizationId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     managerId: null,
     managerName: null,
+    managerCommissionPercent: 0,
     licenseCount: 1,
-    amount: 99.9,
+    effectiveLicenseUnits: partial.licenseCount ?? 1,
+    amount: 100,
     ...partial,
   };
 }
 
-function expectSuccessfulDistribution(
+function expectSuccess(
   result: ReturnType<typeof computeDistribution>,
 ): asserts result is DistributionComputation {
   expect(result).toHaveProperty('lines');
 }
 
 describe('computeDistribution edge cases', () => {
-  it('a soma das linhas fecha exatamente com a base mesmo com resíduo', () => {
+  it('recusa quando repasses absolutos e comissões ultrapassam a base', () => {
     const result = computeDistribution({
-      period: '2026-11',
-      rules: [
-        { actor: 'SUPORTE', role: 'Operadora', sharePercent: 33.34 },
-        { actor: 'SPE', role: 'SPE', sharePercent: 33.33, companyId: null },
-        { actor: 'GESTOR', role: 'Gestor', sharePercent: 33.33 },
-      ],
+      period: '2026-12',
+      rules: [{ actor: 'SPE', role: 'SIERRA', sharePercent: 0, shareAmount: 95 }],
       contributions: [
-        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', amount: 0.07, licenseCount: 1 }),
+        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', managerCommissionPercent: 10, amount: 100 }),
       ],
     });
-    expectSuccessfulDistribution(result);
-
-    expect(result.baseAmount).toBe(0.07);
-    expect(closesWithBase(result)).toBe(true);
-    expect(result.lines.reduce((sum, line) => sum + line.amount, 0)).toBeCloseTo(0.07, 2);
+    expect(result).toMatchObject({ ok: false, reason: expect.stringContaining('ultrapassam') });
   });
 
-  it('sem participação de SPE a base é só SUPORTE e Gestor', () => {
+  it('sem regras de terceiros a base vai para Gestor (%) e Khroma (resíduo)', () => {
     const result = computeDistribution({
       period: '2026-11',
-      rules: [
-        { actor: 'SUPORTE', role: 'Operadora', sharePercent: 85 },
-        { actor: 'GESTOR', role: 'Gestor de carteira', sharePercent: 15 },
+      rules: [],
+      contributions: [
+        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', managerCommissionPercent: 15, amount: 200 }),
       ],
-      contributions: [contribution({ managerId: 'g1', managerName: 'Gestor Alfa', amount: 199.8 })],
     });
-    expectSuccessfulDistribution(result);
+    expectSuccess(result);
 
     expect(result.lines).toHaveLength(2);
-    expect(result.lines.find((line) => line.actor === 'SUPORTE')?.amount).toBe(169.83);
-    expect(result.lines.find((line) => line.actor === 'GESTOR')?.amount).toBe(29.97);
+    expect(result.lines.find((line) => line.actor === 'SUPORTE')?.amount).toBe(170);
+    expect(result.lines.find((line) => line.actor === 'GESTOR')?.amount).toBe(30);
     expect(closesWithBase(result)).toBe(true);
   });
 
@@ -81,14 +66,21 @@ describe('computeDistribution edge cases', () => {
     });
   });
 
-  it('a taxa de R$ 2,00 nunca entra na base (D-24)', () => {
+  it('calcula cada gestor com seu próprio percentual cadastrado', () => {
     const result = computeDistribution({
       period: '2026-11',
-      rules: RULES,
-      contributions: [contribution({ amount: 103.9, licenseCount: 1 })],
+      rules: [],
+      contributions: [
+        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', managerCommissionPercent: 10, amount: 100 }),
+        contribution({ managerId: 'g2', managerName: 'Gestor Beta', managerCommissionPercent: 20, amount: 100 }),
+      ],
     });
-    expectSuccessfulDistribution(result);
-    expect(result.baseAmount).toBe(103.9);
-    expect(result.lines.reduce((sum, line) => sum + line.amount, 0)).toBe(103.9);
+    expectSuccess(result);
+
+    const gestores = result.lines.filter((line) => line.actor === 'GESTOR');
+    expect(gestores.find((line) => line.actorOrgId === 'g1')?.amount).toBe(10);
+    expect(gestores.find((line) => line.actorOrgId === 'g2')?.amount).toBe(20);
+    expect(result.lines.find((line) => line.actor === 'SUPORTE')?.amount).toBe(170);
+    expect(closesWithBase(result)).toBe(true);
   });
 });

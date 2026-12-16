@@ -9,51 +9,38 @@ beforeEach(() => {
 });
 
 describe('updateFullProduct (Produtos compostos)', () => {
-  it('cria preço vigente quando o valor muda', async () => {
+  it('não altera licensePrice na edição individual de produto e audita atualização', async () => {
     harness.tx.product.findUnique.mockResolvedValue(productRecord);
     harness.tx.product.update.mockResolvedValue(productRecord);
-    harness.tx.licensePrice.findFirst.mockResolvedValue(null);
+    harness.tx.licensePrice.findFirst.mockResolvedValue({ amount: 100 });
+    harness.tx.productParticipation.findFirst.mockResolvedValue(null);
 
     await updateFullProduct(buildSession(), {
       productId: PRODUCT_ID,
       name: 'Software Alpha',
-      priceAmount: '100,00',
-    });
-
-    expect(harness.tx.licensePrice.create).toHaveBeenCalledWith({
-      data: { productId: PRODUCT_ID, termMonths: 24, amount: 100, validFrom: expect.any(Date) },
-    });
-    expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        action: 'UPDATE_FULL_PRODUCT',
-        after: expect.objectContaining({ priceAmount: 100 }),
-      }),
-    });
-  });
-
-  it('não reabre janela de preço quando o valor não muda', async () => {
-    harness.tx.product.findUnique.mockResolvedValue(productRecord);
-    harness.tx.product.update.mockResolvedValue(productRecord);
-    harness.tx.licensePrice.findFirst.mockResolvedValue({
-      id: 'price-1',
-      amount: 100,
-      validFrom: OPENED_AT,
-      validTo: null,
-    });
-
-    await updateFullProduct(buildSession(), {
-      productId: PRODUCT_ID,
-      name: 'Software Alpha',
-      priceAmount: '100,00',
+      priceAmount: '250,00',
+      xeqmateRepassAmount: '15,00',
     });
 
     expect(harness.tx.licensePrice.create).not.toHaveBeenCalled();
     expect(harness.tx.licensePrice.update).not.toHaveBeenCalled();
+    expect(harness.tx.productParticipation.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        productId: PRODUCT_ID,
+        actor: 'SPE',
+        role: 'XEQMATE',
+        shareAmount: 15,
+      }),
+    });
+    expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: 'UPDATE_FULL_PRODUCT' }),
+    });
   });
 
   it('encerra vínculo aberto quando companyId é null', async () => {
     harness.tx.product.findUnique.mockResolvedValue(productRecord);
     harness.tx.product.update.mockResolvedValue(productRecord);
+    harness.tx.licensePrice.findFirst.mockResolvedValue(null);
     harness.tx.productCompanyLink.findFirst.mockResolvedValue({
       id: LINK_ID,
       companyId: OTHER_COMPANY_ID,
@@ -78,6 +65,7 @@ describe('updateFullProduct (Produtos compostos)', () => {
   it('limpa serviços associados quando a lista é vazia', async () => {
     harness.tx.product.findUnique.mockResolvedValue(productRecord);
     harness.tx.product.update.mockResolvedValue(productRecord);
+    harness.tx.licensePrice.findFirst.mockResolvedValue(null);
 
     await updateFullProduct(buildSession(), {
       productId: PRODUCT_ID,

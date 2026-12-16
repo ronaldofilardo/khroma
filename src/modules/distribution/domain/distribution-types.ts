@@ -3,8 +3,10 @@ export type DistributionActor = 'SUPORTE' | 'SPE' | 'GESTOR';
 export type ParticipationRule = {
   readonly actor: DistributionActor;
   readonly role: string;
-  /** Percentual cadastrado no produto (0–100). */
+  /** Percentual legado de referência (0–100). */
   readonly sharePercent: number;
+  /** Valor absoluto em R$ por licença para atores fixos (SPE/fornecedores). */
+  readonly shareAmount?: number;
   /** SPE: empresa responsável vinculada ao produto. */
   readonly companyId?: string | null;
   /** Rótulo de apresentação (nome da SPE, por exemplo). */
@@ -18,7 +20,11 @@ export type BaseContribution = {
   /** Carteira regional (relatório sem gestor é custódia do SUPORTE, D-04). */
   readonly managerId: string | null;
   readonly managerName?: string | null;
+  /** Percentual cadastrado no Gestor (`Organization.commissionPercent`). */
+  readonly managerCommissionPercent?: number;
   readonly licenseCount: number;
+  /** Unidades efetivas ponderadas (pro-rata no 2º ciclo, cheia nos demais). */
+  readonly effectiveLicenseUnits?: number;
   readonly amount: number;
 };
 

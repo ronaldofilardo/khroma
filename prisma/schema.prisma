@@ -30,44 +30,44 @@ enum PaymentFlow {
 }
 
 model Organization {
-  id                String           @id @default(uuid()) @db.Uuid
-  name              String           @map("name") @db.VarChar(160)
-  kind              OrganizationKind @map("kind")
-  documentEncrypted String?          @map("document_encrypted")
-  documentHash      String?          @unique @map("document_hash")
-  isDistributor     Boolean          @default(false) @map("is_distributor")
-  commissionPercent Decimal          @default(0) @map("commission_percent") @db.Decimal(5, 2)
-  paymentFlow       PaymentFlow?     @map("payment_flow")
-  usesAsaas         Boolean          @default(true) @map("uses_asaas")
-  managerId         String?          @map("manager_id") @db.Uuid
-  inCustody         Boolean          @default(false) @map("in_custody")
-  cep               String?          @map("cep") @db.VarChar(12)
-  street            String?          @map("street") @db.VarChar(255)
-  addressNumber     String?          @map("address_number") @db.VarChar(40)
-  phone             String?          @map("phone") @db.VarChar(40)
-  registrationStatus String?       @map("registration_status") @db.VarChar(80)
-  registrationStatusDate String?   @map("registration_status_date") @db.VarChar(30)
-  settlementDay          Int?                @map("settlement_day")
-  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
-  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  id                     String           @id @default(uuid()) @db.Uuid
+  name                   String           @map("name") @db.VarChar(160)
+  kind                   OrganizationKind @map("kind")
+  documentEncrypted      String?          @map("document_encrypted")
+  documentHash           String?          @unique @map("document_hash")
+  isDistributor          Boolean          @default(false) @map("is_distributor")
+  commissionPercent      Decimal          @default(0) @map("commission_percent") @db.Decimal(5, 2)
+  paymentFlow            PaymentFlow?     @map("payment_flow")
+  usesAsaas              Boolean          @default(true) @map("uses_asaas")
+  managerId              String?          @map("manager_id") @db.Uuid
+  inCustody              Boolean          @default(false) @map("in_custody")
+  cep                    String?          @map("cep") @db.VarChar(12)
+  street                 String?          @map("street") @db.VarChar(255)
+  addressNumber          String?          @map("address_number") @db.VarChar(40)
+  phone                  String?          @map("phone") @db.VarChar(40)
+  registrationStatus     String?          @map("registration_status") @db.VarChar(80)
+  registrationStatusDate String?          @map("registration_status_date") @db.VarChar(30)
+  settlementDay          Int?             @map("settlement_day")
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy              String?          @map("created_by") @db.Uuid
+  updatedBy              String?          @map("updated_by") @db.Uuid
+  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(3)
 
-  manager           Organization?    @relation("ManagerToIntegrators", fields: [managerId], references: [id], onDelete: SetNull)
-  integrators       Organization[]   @relation("ManagerToIntegrators")
-  users             User[]
-  equipmentInventories EquipmentInventory[] @relation("OrgEquipmentInventories")
-  distributorEquipmentInventories EquipmentInventory[] @relation("DistributorEquipmentInventories")
-  requesterEquipmentRequests EquipmentRequest[] @relation("RequesterEquipmentRequests")
-  targetEquipmentRequests    EquipmentRequest[] @relation("TargetEquipmentRequests")
-  marginConfigs              IntegratorMarginConfig[]
-  accountMarginDefaults      IntegratorAccountMarginDefault[]
+  manager                         Organization?                    @relation("ManagerToIntegrators", fields: [managerId], references: [id], onDelete: SetNull)
+  integrators                     Organization[]                   @relation("ManagerToIntegrators")
+  users                           User[]
+  equipmentInventories            EquipmentInventory[]             @relation("OrgEquipmentInventories")
+  distributorEquipmentInventories EquipmentInventory[]             @relation("DistributorEquipmentInventories")
+  requesterEquipmentRequests      EquipmentRequest[]               @relation("RequesterEquipmentRequests")
+  targetEquipmentRequests         EquipmentRequest[]               @relation("TargetEquipmentRequests")
+  marginConfigs                   IntegratorMarginConfig[]
+  accountMarginDefaults           IntegratorAccountMarginDefault[]
 
+  @@unique([kind, name])
   @@index([kind])
   @@index([managerId])
   @@index([deletedAt])
-  @@unique([kind, name])
   @@map("organizations")
 }
 
@@ -92,30 +92,30 @@ enum UserStatus {
 }
 
 model User {
-  id               String     @id @default(uuid()) @db.Uuid
-  organizationId   String     @map("organization_id") @db.Uuid
-  email            String     @unique @db.VarChar(254)
-  fullName         String     @map("full_name") @db.VarChar(160)
-  passwordHash     String     @map("password_hash")
-  role             UserRole   @map("role")
-  status           UserStatus @default(ACTIVE) @map("status")
-  mfaSecretEncrypted String?  @map("mfa_secret_encrypted")
-  mfaEnabled       Boolean    @default(false) @map("mfa_enabled")
-  lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
-  onboardedAt            DateTime?  @map("onboarded_at") @db.Timestamptz(3)
-  onboardingDismissedAt   DateTime?  @map("onboarding_dismissed_at") @db.Timestamptz(3)
-  onboardingCompletedSteps String[] @default([]) @map("onboarding_completed_steps")
-  failedLoginCount Int        @default(0) @map("failed_login_count")
-  lockedUntil      DateTime?  @map("locked_until") @db.Timestamptz(3)
-  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
-  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  id                       String     @id @default(uuid()) @db.Uuid
+  organizationId           String     @map("organization_id") @db.Uuid
+  email                    String     @unique @db.VarChar(254)
+  fullName                 String     @map("full_name") @db.VarChar(160)
+  passwordHash             String     @map("password_hash")
+  role                     UserRole   @map("role")
+  status                   UserStatus @default(ACTIVE) @map("status")
+  mfaSecretEncrypted       String?    @map("mfa_secret_encrypted")
+  mfaEnabled               Boolean    @default(false) @map("mfa_enabled")
+  lastLoginAt              DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  onboardedAt              DateTime?  @map("onboarded_at") @db.Timestamptz(3)
+  onboardingDismissedAt    DateTime?  @map("onboarding_dismissed_at") @db.Timestamptz(3)
+  onboardingCompletedSteps String[]   @default([]) @map("onboarding_completed_steps")
+  failedLoginCount         Int        @default(0) @map("failed_login_count")
+  lockedUntil              DateTime?  @map("locked_until") @db.Timestamptz(3)
+  createdAt                DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                String?    @map("created_by") @db.Uuid
+  updatedBy                String?    @map("updated_by") @db.Uuid
+  deletedAt                DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
-  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  sessions         Session[]
-  loginAttempts    LoginAttempt[]
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sessions      Session[]
+  loginAttempts LoginAttempt[]
 
   @@index([organizationId])
   @@index([role])
@@ -124,16 +124,16 @@ model User {
 }
 
 model Session {
-  id           String   @id @default(uuid()) @db.Uuid
-  userId       String   @map("user_id") @db.Uuid
-  tokenHash    String   @unique @map("token_hash")
-  ipAddress    String?  @map("ip_address") @db.VarChar(45)
-  userAgent    String?  @map("user_agent") @db.VarChar(512)
-  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
-  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  ipAddress String?   @map("ip_address") @db.VarChar(45)
+  userAgent String?   @map("user_agent") @db.VarChar(512)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
@@ -141,14 +141,14 @@ model Session {
 }
 
 model LoginAttempt {
-  id         String   @id @default(uuid()) @db.Uuid
-  userId     String?  @map("user_id") @db.Uuid
-  email      String   @map("email") @db.VarChar(254)
-  succeeded  Boolean  @map("succeeded")
-  ipAddress  String?  @map("ip_address") @db.VarChar(45)
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  email     String   @map("email") @db.VarChar(254)
+  succeeded Boolean  @map("succeeded")
+  ipAddress String?  @map("ip_address") @db.VarChar(45)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([email, createdAt])
   @@index([ipAddress, createdAt])
@@ -174,16 +174,16 @@ model ConsentRecord {
 }
 
 model AuditLog {
-  id            String   @id @default(uuid()) @db.Uuid
-  actorId       String?  @map("actor_id") @db.Uuid
-  action        String   @map("action") @db.VarChar(80)
-  entityType    String   @map("entity_type") @db.VarChar(80)
-  entityId      String?  @map("entity_id") @db.Uuid
-  organizationId String? @map("organization_id") @db.Uuid
-  before        Json?    @map("before")
-  after         Json?    @map("after")
-  correlationId String   @map("correlation_id") @db.VarChar(64)
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id             String   @id @default(uuid()) @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  action         String   @map("action") @db.VarChar(80)
+  entityType     String   @map("entity_type") @db.VarChar(80)
+  entityId       String?  @map("entity_id") @db.Uuid
+  organizationId String?  @map("organization_id") @db.Uuid
+  before         Json?    @map("before")
+  after          Json?    @map("after")
+  correlationId  String   @map("correlation_id") @db.VarChar(64)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([entityType, entityId])
   @@index([actorId, createdAt])
@@ -199,32 +199,33 @@ model AuditLog {
 // ---------------------------------------------------------------------------
 
 model Product {
-  id          String   @id @default(uuid()) @db.Uuid
-  code        String   @unique @map("code") @db.VarChar(40)
-  name        String   @map("name") @db.VarChar(160)
-  description String?  @map("description") @db.VarChar(500)
-  active      Boolean  @default(true) @map("active")
-  isHardware  Boolean  @default(false) @map("is_hardware")
-  hasComodato Boolean  @default(false) @map("has_comodato")
-  comodatoMonths Int?  @map("comodato_months")
-  equipmentPrice Decimal? @map("equipment_price") @db.Decimal(12, 2)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
-  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+  id             String    @id @default(uuid()) @db.Uuid
+  code           String    @unique @map("code") @db.VarChar(40)
+  name           String    @map("name") @db.VarChar(160)
+  description    String?   @map("description") @db.VarChar(500)
+  active         Boolean   @default(true) @map("active")
+  isHardware     Boolean   @default(false) @map("is_hardware")
+  hasComodato    Boolean   @default(false) @map("has_comodato")
+  comodatoMonths Int?      @map("comodato_months")
+  equipmentPrice Decimal?  @map("equipment_price") @db.Decimal(12, 2)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedBy      String?   @map("updated_by") @db.Uuid
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  companyLinks      ProductCompanyLink[]
-  licensePrices     LicensePrice[]
-  participations    ProductParticipation[]
-  contractItems     ContractItem[]
-  hardwareServiceLinks ProductServiceLink[] @relation("HardwareToServices")
-  serviceHardwareLinks ProductServiceLink[] @relation("ServiceToHardwares")
-  equipmentInventories EquipmentInventory[]
-  equipmentBatches     EquipmentBatch[]
-  equipmentRequests    EquipmentRequest[]
-  kitCameraEquipmentRequests EquipmentRequest[] @relation("KitCameraProduct")
+  companyLinks               ProductCompanyLink[]
+  licensePrices              LicensePrice[]
+  participations             ProductParticipation[]
+  contractItems              ContractItem[]
+  hardwareServiceLinks       ProductServiceLink[]          @relation("HardwareToServices")
+  serviceHardwareLinks       ProductServiceLink[]          @relation("ServiceToHardwares")
+  equipmentInventories       EquipmentInventory[]
+  equipmentBatches           EquipmentBatch[]
+  equipmentRequests          EquipmentRequest[]
+  kitCameraEquipmentRequests EquipmentRequest[]            @relation("KitCameraProduct")
   comodatoCharges            ComodatoCharge[]
+  comodatoPriceEntries       ComodatoPriceEntry[]
   marginConfigs              IntegratorMarginConfig[]
   marginServiceItems         IntegratorMarginServiceItem[]
 
@@ -233,18 +234,18 @@ model Product {
 }
 
 model ResponsibleCompany {
-  id                String   @id @default(uuid()) @db.Uuid
-  name              String   @map("name") @db.VarChar(160)
-  documentEncrypted String?  @map("document_encrypted")
-  documentHash      String?  @unique @map("document_hash")
-  active            Boolean  @default(true) @map("active")
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  id                String    @id @default(uuid()) @db.Uuid
+  name              String    @map("name") @db.VarChar(160)
+  documentEncrypted String?   @map("document_encrypted")
+  documentHash      String?   @unique @map("document_hash")
+  active            Boolean   @default(true) @map("active")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?   @map("created_by") @db.Uuid
+  updatedBy         String?   @map("updated_by") @db.Uuid
   deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  companyLinks ProductCompanyLink[]
+  companyLinks     ProductCompanyLink[]
   equipmentBatches EquipmentBatch[]
 
   @@index([deletedAt])
@@ -253,18 +254,18 @@ model ResponsibleCompany {
 
 // Uma empresa responsável por produto por faixa de vigência.
 model ProductCompanyLink {
-  id        String    @id @default(uuid()) @db.Uuid
-  productId String    @map("product_id") @db.Uuid
-  companyId String    @map("company_id") @db.Uuid
-  validFrom DateTime  @map("valid_from") @db.Timestamptz(3)
-  validTo   DateTime? @map("valid_to") @db.Timestamptz(3)
-  repassAmount Decimal @default(0) @map("repass_amount") @db.Decimal(12, 2)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  id           String    @id @default(uuid()) @db.Uuid
+  productId    String    @map("product_id") @db.Uuid
+  companyId    String    @map("company_id") @db.Uuid
+  validFrom    DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo      DateTime? @map("valid_to") @db.Timestamptz(3)
+  repassAmount Decimal   @default(0) @map("repass_amount") @db.Decimal(12, 2)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy    String?   @map("created_by") @db.Uuid
+  updatedBy    String?   @map("updated_by") @db.Uuid
 
-  product Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  product Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
   company ResponsibleCompany @relation(fields: [companyId], references: [id], onDelete: Restrict)
 
   @@index([productId, validFrom])
@@ -286,8 +287,8 @@ model ProductServiceLink {
   serviceId  String          @map("service_id") @db.Uuid
   kind       ServiceLinkKind @default(OPCIONAL) @map("kind")
   createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy  String?         @map("created_by") @db.Uuid
+  updatedBy  String?         @map("updated_by") @db.Uuid
 
   hardware Product @relation("HardwareToServices", fields: [hardwareId], references: [id], onDelete: Cascade)
   service  Product @relation("ServiceToHardwares", fields: [serviceId], references: [id], onDelete: Cascade)
@@ -318,6 +319,42 @@ model LicensePrice {
   @@map("license_prices")
 }
 
+// Versão global dos valores de comodato (24/36/48 meses) gerenciada pelo SUPORTE.
+model ComodatoPriceVersion {
+  id            String    @id @default(uuid()) @db.Uuid
+  version       Int       @unique @map("version")
+  effectiveFrom DateTime  @map("effective_from") @db.Timestamptz(3)
+  validTo       DateTime? @map("valid_to") @db.Timestamptz(3)
+  notes         String?   @map("notes") @db.VarChar(500)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedBy     String?   @map("updated_by") @db.Uuid
+
+  entries ComodatoPriceEntry[]
+
+  @@index([effectiveFrom])
+  @@map("comodato_price_versions")
+}
+
+// Valores mensais (24/36/48 meses) de cada produto/serviço em uma versão do comodato.
+model ComodatoPriceEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  versionId String   @map("version_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  price24   Decimal? @map("price_24") @db.Decimal(12, 2)
+  price36   Decimal? @map("price_36") @db.Decimal(12, 2)
+  price48   Decimal? @map("price_48") @db.Decimal(12, 2)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  version ComodatoPriceVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  product Product              @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([versionId, productId])
+  @@index([productId])
+  @@map("comodato_price_entries")
+}
+
 enum ParticipationActor {
   SUPORTE
   SPE
@@ -335,19 +372,19 @@ enum ParticipationStatus {
 
 // Regra de divisão de receita por produto. Só regra APROVADA é usada.
 model ProductParticipation {
-  id          String             @id @default(uuid()) @db.Uuid
-  productId   String             @map("product_id") @db.Uuid
-  actor       ParticipationActor @map("actor")
-  role        String             @map("role") @db.VarChar(80)
-  sharePercent Decimal           @map("share_percent") @db.Decimal(5, 2)
-  shareAmount  Decimal?          @map("share_amount") @db.Decimal(12, 2)
-  status      ParticipationStatus @default(RASCUNHO) @map("status")
-  validFrom   DateTime           @map("valid_from") @db.Timestamptz(3)
-  validTo     DateTime?          @map("valid_to") @db.Timestamptz(3)
-  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  id           String              @id @default(uuid()) @db.Uuid
+  productId    String              @map("product_id") @db.Uuid
+  actor        ParticipationActor  @map("actor")
+  role         String              @map("role") @db.VarChar(80)
+  sharePercent Decimal             @map("share_percent") @db.Decimal(5, 2)
+  shareAmount  Decimal?            @map("share_amount") @db.Decimal(12, 2)
+  status       ParticipationStatus @default(RASCUNHO) @map("status")
+  validFrom    DateTime            @map("valid_from") @db.Timestamptz(3)
+  validTo      DateTime?           @map("valid_to") @db.Timestamptz(3)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy    String?             @map("created_by") @db.Uuid
+  updatedBy    String?             @map("updated_by") @db.Uuid
 
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
@@ -357,16 +394,16 @@ model ProductParticipation {
 
 // Política de inadimplência versionada. Só SUPORTE altera; vigência por versão.
 model DelinquencyPolicy {
-  id              String    @id @default(uuid()) @db.Uuid
-  version         Int       @unique @map("version")
-  blockAfterDays  Int       @default(5) @map("block_after_days")
-  toleranceDays   Int       @default(0) @map("tolerance_days")
-  validFrom       DateTime  @map("valid_from") @db.Timestamptz(3)
-  validTo         DateTime? @map("valid_to") @db.Timestamptz(3)
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  id             String    @id @default(uuid()) @db.Uuid
+  version        Int       @unique @map("version")
+  blockAfterDays Int       @default(5) @map("block_after_days")
+  toleranceDays  Int       @default(0) @map("tolerance_days")
+  validFrom      DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo        DateTime? @map("valid_to") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedBy      String?   @map("updated_by") @db.Uuid
 
   @@index([validFrom])
   @@map("delinquency_policies")
@@ -390,34 +427,34 @@ enum ConsumerAccountKind {
 // Conta do consumidor final (contrato do integrador). dueDay: dia do mês de
 // livre escolha do integrador para o vencimento das faturas (D-25; 1..31).
 model ConsumerAccount {
-  id             String              @id @default(uuid()) @db.Uuid
-  organizationId String              @map("organization_id") @db.Uuid
-  name             String              @map("name") @db.VarChar(160)
-  kind             ConsumerAccountKind @map("kind")
+  id                 String              @id @default(uuid()) @db.Uuid
+  organizationId     String              @map("organization_id") @db.Uuid
+  name               String              @map("name") @db.VarChar(160)
+  kind               ConsumerAccountKind @map("kind")
   dueDay             Int                 @map("due_day")
   dueDayLockedAt     DateTime?           @map("due_day_locked_at") @db.Timestamptz(3)
   contractTermMonths Int                 @default(24) @map("contract_term_months")
   activationSplit    Boolean             @default(true) @map("activation_split")
-  personType       String?             @map("person_type") @db.VarChar(4)
-  document         String?             @map("document") @db.VarChar(18)
-  cep              String?             @map("cep") @db.VarChar(9)
-  addressNumber    String?             @map("address_number") @db.VarChar(20)
-  phone            String?             @map("phone") @db.VarChar(20)
-  email            String?             @map("email") @db.VarChar(160)
-  responsibleName  String?             @map("responsible_name") @db.VarChar(160)
-  responsibleCpf   String?             @map("responsible_cpf") @db.VarChar(14)
-  responsibleEmail String?             @map("responsible_email") @db.VarChar(160)
-  responsiblePhone String?             @map("responsible_phone") @db.VarChar(20)
-  responsibleRole  String?             @map("responsible_role") @db.VarChar(80)
-  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
-  deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz(3)
+  personType         String?             @map("person_type") @db.VarChar(4)
+  document           String?             @map("document") @db.VarChar(18)
+  cep                String?             @map("cep") @db.VarChar(9)
+  addressNumber      String?             @map("address_number") @db.VarChar(20)
+  phone              String?             @map("phone") @db.VarChar(20)
+  email              String?             @map("email") @db.VarChar(160)
+  responsibleName    String?             @map("responsible_name") @db.VarChar(160)
+  responsibleCpf     String?             @map("responsible_cpf") @db.VarChar(14)
+  responsibleEmail   String?             @map("responsible_email") @db.VarChar(160)
+  responsiblePhone   String?             @map("responsible_phone") @db.VarChar(20)
+  responsibleRole    String?             @map("responsible_role") @db.VarChar(80)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy          String?             @map("created_by") @db.Uuid
+  updatedBy          String?             @map("updated_by") @db.Uuid
+  deletedAt          DateTime?           @map("deleted_at") @db.Timestamptz(3)
 
-  items ContractItem[]
-  equipmentKits EquipmentKit[]
-  charges Charge[]
+  items                ContractItem[]
+  equipmentKits        EquipmentKit[]
+  charges              Charge[]
   equipmentInventories EquipmentInventory[]
   equipmentRequests    EquipmentRequest[]
   marginConfigs        IntegratorMarginConfig[]
@@ -456,45 +493,45 @@ enum ActivationConfirmedBy {
 // faturamento que o integrador paga ao SUPORTE e é liberado para uso;
 // DESLIGADO não é cobrado nem liberado. Desligar é um clique (toggle).
 model ContractItem {
-  id                String              @id @default(uuid()) @db.Uuid
-  organizationId    String              @map("organization_id") @db.Uuid // dono (integrador), denormalizado p/ RLS
-  consumerAccountId String              @map("consumer_account_id") @db.Uuid
-  productId         String?             @map("product_id") @db.Uuid
-  isThirdPartyHardware Boolean          @default(false) @map("is_third_party_hardware")
-  thirdPartyName    String?             @map("third_party_name") @db.VarChar(160)
-  thirdPartyManufacturer String?        @map("third_party_manufacturer") @db.VarChar(100)
-  equipmentKitId    String?             @map("equipment_combo_id") @db.Uuid
-  parentItemId      String?             @map("parent_item_id") @db.Uuid // Se preenchido, é serviço filho acoplado ao equipamento
-  replacedByItemId  String?             @unique @map("replaced_by_item_id") @db.Uuid
-  description       String              @map("description") @db.VarChar(200)
-  serialNumber      String?             @map("serial_number") @db.VarChar(100)
-  status            AssetLicenseStatus  @default(DESLIGADO) @map("status")
-  activationStatus  ActivationStatus    @default(DESATIVADO) @map("activation_status")
-  paymentConfirmedAt DateTime?          @map("payment_confirmed_at") @db.Timestamptz(3)
-  confirmedBy       ActivationConfirmedBy? @map("confirmed_by")
-  confirmationReason String?            @map("confirmation_reason") @db.VarChar(500)
-  disabledReason    String?             @map("disabled_reason") @db.VarChar(500)
-  enabledAt         DateTime?           @map("enabled_at") @db.Timestamptz(3)
-  disabledAt        DateTime?           @map("disabled_at") @db.Timestamptz(3)
-  latitude          Decimal?            @map("latitude") @db.Decimal(10, 8)
-  longitude         Decimal?            @map("longitude") @db.Decimal(11, 8)
-  accuracyMeters    Float?              @map("accuracy_meters")
-  installedAt       DateTime?           @map("installed_at") @db.Timestamptz(3)
-  installedBy       String?             @map("installed_by") @db.Uuid
-  addressSnapshot   String?             @map("address_snapshot") @db.VarChar(300)
-  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  id                     String                 @id @default(uuid()) @db.Uuid
+  organizationId         String                 @map("organization_id") @db.Uuid // dono (integrador), denormalizado p/ RLS
+  consumerAccountId      String                 @map("consumer_account_id") @db.Uuid
+  productId              String?                @map("product_id") @db.Uuid
+  isThirdPartyHardware   Boolean                @default(false) @map("is_third_party_hardware")
+  thirdPartyName         String?                @map("third_party_name") @db.VarChar(160)
+  thirdPartyManufacturer String?                @map("third_party_manufacturer") @db.VarChar(100)
+  equipmentKitId         String?                @map("equipment_combo_id") @db.Uuid
+  parentItemId           String?                @map("parent_item_id") @db.Uuid // Se preenchido, é serviço filho acoplado ao equipamento
+  replacedByItemId       String?                @unique @map("replaced_by_item_id") @db.Uuid
+  description            String                 @map("description") @db.VarChar(200)
+  serialNumber           String?                @map("serial_number") @db.VarChar(100)
+  status                 AssetLicenseStatus     @default(DESLIGADO) @map("status")
+  activationStatus       ActivationStatus       @default(DESATIVADO) @map("activation_status")
+  paymentConfirmedAt     DateTime?              @map("payment_confirmed_at") @db.Timestamptz(3)
+  confirmedBy            ActivationConfirmedBy? @map("confirmed_by")
+  confirmationReason     String?                @map("confirmation_reason") @db.VarChar(500)
+  disabledReason         String?                @map("disabled_reason") @db.VarChar(500)
+  enabledAt              DateTime?              @map("enabled_at") @db.Timestamptz(3)
+  disabledAt             DateTime?              @map("disabled_at") @db.Timestamptz(3)
+  latitude               Decimal?               @map("latitude") @db.Decimal(10, 8)
+  longitude              Decimal?               @map("longitude") @db.Decimal(11, 8)
+  accuracyMeters         Float?                 @map("accuracy_meters")
+  installedAt            DateTime?              @map("installed_at") @db.Timestamptz(3)
+  installedBy            String?                @map("installed_by") @db.Uuid
+  addressSnapshot        String?                @map("address_snapshot") @db.VarChar(300)
+  createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt              DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  createdBy              String?                @map("created_by") @db.Uuid
+  updatedBy              String?                @map("updated_by") @db.Uuid
 
-  consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
-  equipmentKit    EquipmentKit?   @relation(fields: [equipmentKitId], references: [id], onDelete: Restrict)
-  product         Product?        @relation(fields: [productId], references: [id], onDelete: Restrict)
-  parentItem      ContractItem?   @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
-  childServices   ContractItem[]  @relation("ItemHierarchy")
-  replacedByItem  ContractItem?   @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
-  replacedFromItem ContractItem?  @relation("ContractItemReplacement")
+  consumerAccount   ConsumerAccount          @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  equipmentKit      EquipmentKit?            @relation(fields: [equipmentKitId], references: [id], onDelete: Restrict)
+  product           Product?                 @relation(fields: [productId], references: [id], onDelete: Restrict)
+  parentItem        ContractItem?            @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
+  childServices     ContractItem[]           @relation("ItemHierarchy")
+  replacedByItem    ContractItem?            @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
+  replacedFromItem  ContractItem?            @relation("ContractItemReplacement")
   equipmentRequests EquipmentRequest[]
   chargeItemLinks   ChargeItemContractItem[]
   comodatoCharges   ComodatoCharge[]
@@ -509,13 +546,13 @@ model ContractItem {
 }
 
 model EquipmentKit {
-  id                String          @id @default(uuid()) @db.Uuid
-  organizationId    String          @map("organization_id") @db.Uuid
-  consumerAccountId String          @map("consumer_account_id") @db.Uuid
-  name              String          @map("name") @db.VarChar(160)
-  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt         DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  consumerAccountId String    @map("consumer_account_id") @db.Uuid
+  name              String    @map("name") @db.VarChar(160)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
   items           ContractItem[]
@@ -567,31 +604,31 @@ enum ChargeItemType {
 }
 
 model Charge {
-  id                String        @id @default(uuid()) @db.Uuid
-  organizationId    String        @map("organization_id") @db.Uuid // integrador dono
-  managerId         String?       @map("manager_id") @db.Uuid // gestor denormalizado (§6.5)
-  consumerAccountId String        @map("consumer_account_id") @db.Uuid
-  period            String        @db.Char(7) // AAAA-MM
-  dueDate           DateTime      @map("due_date") @db.Timestamptz(3)
-  totalAmount       Decimal       @map("total_amount") @db.Decimal(12, 2)
-  channel           ChargeChannel @map("channel")
-  status            ChargeStatus  @default(EMITIDA) @map("status")
-  split             ChargeSplit   @default(UNICO) @map("split")
-  confirmedBy       ActivationConfirmedBy? @map("confirmed_by")
-  confirmationReason String?       @map("confirmation_reason") @db.VarChar(500)
-  asaasChargeId     String?       @unique @map("asaas_charge_id") @db.VarChar(80)
-  paidAt            DateTime?     @map("paid_at") @db.Timestamptz(3)
+  id                       String                 @id @default(uuid()) @db.Uuid
+  organizationId           String                 @map("organization_id") @db.Uuid // integrador dono
+  managerId                String?                @map("manager_id") @db.Uuid // gestor denormalizado (§6.5)
+  consumerAccountId        String                 @map("consumer_account_id") @db.Uuid
+  period                   String                 @db.Char(7) // AAAA-MM
+  dueDate                  DateTime               @map("due_date") @db.Timestamptz(3)
+  totalAmount              Decimal                @map("total_amount") @db.Decimal(12, 2)
+  channel                  ChargeChannel          @map("channel")
+  status                   ChargeStatus           @default(EMITIDA) @map("status")
+  split                    ChargeSplit            @default(UNICO) @map("split")
+  confirmedBy              ActivationConfirmedBy? @map("confirmed_by")
+  confirmationReason       String?                @map("confirmation_reason") @db.VarChar(500)
+  asaasChargeId            String?                @unique @map("asaas_charge_id") @db.VarChar(80)
+  paidAt                   DateTime?              @map("paid_at") @db.Timestamptz(3)
   // Fluxo manual da 1ª licença: solicitação → boleto → pagamento informado → ativo.
-  boletoSentAt      DateTime?     @map("boleto_sent_at") @db.Timestamptz(3)
-  boletoReference   String?       @map("boleto_reference") @db.VarChar(120)
-  integratorReportedPaidAt DateTime? @map("integrator_reported_paid_at") @db.Timestamptz(3)
-  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
-  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  boletoSentAt             DateTime?              @map("boleto_sent_at") @db.Timestamptz(3)
+  boletoReference          String?                @map("boleto_reference") @db.VarChar(120)
+  integratorReportedPaidAt DateTime?              @map("integrator_reported_paid_at") @db.Timestamptz(3)
+  createdAt                DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                String?                @map("created_by") @db.Uuid
+  updatedBy                String?                @map("updated_by") @db.Uuid
+  deletedAt                DateTime?              @map("deleted_at") @db.Timestamptz(3)
 
-  consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  consumerAccount ConsumerAccount       @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
   items           ChargeItem[]
   feeEntries      OperationalFeeEntry[]
   comodatoCharges ComodatoCharge[]
@@ -769,16 +806,16 @@ model ClosingReport {
   paidAt         DateTime?           @map("paid_at") @db.Timestamptz(3)
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy      String?             @map("created_by") @db.Uuid
+  updatedBy      String?             @map("updated_by") @db.Uuid
 
-  version            Int                 @default(1) @map("version")
-  cutoffDate         DateTime?           @map("cutoff_date") @db.Timestamptz(3)
-  supersededById     String?             @map("superseded_by_id") @db.Uuid
-  heldAmount         Decimal             @default(0) @map("held_amount") @db.Decimal(12, 2)
+  version        Int       @default(1) @map("version")
+  cutoffDate     DateTime? @map("cutoff_date") @db.Timestamptz(3)
+  supersededById String?   @map("superseded_by_id") @db.Uuid
+  heldAmount     Decimal   @default(0) @map("held_amount") @db.Decimal(12, 2)
 
-  lines            ClosingReportLine[]
-  disputes         ClosingReportDispute[]
+  lines             ClosingReportLine[]
+  disputes          ClosingReportDispute[]
   complementCharges ClosingComplementCharge[]
 
   @@unique([organizationId, period, version])
@@ -802,7 +839,7 @@ model ClosingReportLine {
   licenseCycle      Int?            @map("license_cycle") // 2 = pro-rata; 3+ = cheia
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  report ClosingReport @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  report   ClosingReport          @relation(fields: [reportId], references: [id], onDelete: Restrict)
   disputes ClosingReportDispute[]
 
   @@index([reportId])
@@ -833,13 +870,13 @@ enum FeeEntryKind {
 
 // Ledger append-only da taxa operacional de R$ 2,00 (Sprint E). Nunca DELETE.
 model OperationalFeeEntry {
-  id             String        @id @default(uuid()) @db.Uuid
-  organizationId String        @map("organization_id") @db.Uuid
-  chargeId       String        @map("charge_id") @db.Uuid
-  kind           FeeEntryKind  @map("kind")
-  amount         Decimal       @map("amount") @db.Decimal(12, 2)
-  reason         String        @map("reason") @db.VarChar(120)
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  chargeId       String       @map("charge_id") @db.Uuid
+  kind           FeeEntryKind @map("kind")
+  amount         Decimal      @map("amount") @db.Decimal(12, 2)
+  reason         String       @map("reason") @db.VarChar(120)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
 
   charge Charge @relation(fields: [chargeId], references: [id], onDelete: Restrict)
 
@@ -911,8 +948,8 @@ model DistributionRun {
   reconciledAt      DateTime?             @map("reconciled_at") @db.Timestamptz(3)
   createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy         String?               @map("created_by") @db.Uuid
+  updatedBy         String?               @map("updated_by") @db.Uuid
 
   lines DistributionLine[]
 
@@ -925,21 +962,21 @@ model DistributionRun {
 // Linha do lote por ator (SUPORTE, SPE, Gestor). O integrador nunca é ator:
 // o preço que ele cobra do consumidor é receita dele e não é apurado (§6.7).
 model DistributionLine {
-  id             String               @id @default(uuid()) @db.Uuid
-  runId          String               @map("run_id") @db.Uuid
-  actor          ParticipationActor   @map("actor")
-  role           String               @map("role") @db.VarChar(80)
-  actorOrgId     String?              @map("actor_org_id") @db.Uuid // GESTOR: organização do gestor
-  actorCompanyId String?              @map("actor_company_id") @db.Uuid // SPE: empresa responsável
-  sharePercent   Decimal              @map("share_percent") @db.Decimal(5, 2)
-  baseAmount     Decimal              @map("base_amount") @db.Decimal(12, 2)
-  amount         Decimal              @map("amount") @db.Decimal(12, 2)
+  id             String                 @id @default(uuid()) @db.Uuid
+  runId          String                 @map("run_id") @db.Uuid
+  actor          ParticipationActor     @map("actor")
+  role           String                 @map("role") @db.VarChar(80)
+  actorOrgId     String?                @map("actor_org_id") @db.Uuid // GESTOR: organização do gestor
+  actorCompanyId String?                @map("actor_company_id") @db.Uuid // SPE: empresa responsável
+  sharePercent   Decimal                @map("share_percent") @db.Decimal(5, 2)
+  baseAmount     Decimal                @map("base_amount") @db.Decimal(12, 2)
+  amount         Decimal                @map("amount") @db.Decimal(12, 2)
   status         DistributionLineStatus @default(PREVISTO) @map("status")
-  description    String               @map("description") @db.VarChar(200)
-  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  description    String                 @map("description") @db.VarChar(200)
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      String?                @map("created_by") @db.Uuid
+  updatedBy      String?                @map("updated_by") @db.Uuid
 
   run DistributionRun @relation(fields: [runId], references: [id], onDelete: Restrict)
 
@@ -982,8 +1019,8 @@ model DddRoute {
   active           Boolean            @default(true) @map("active")
   createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy        String?            @map("created_by") @db.Uuid
+  updatedBy        String?            @map("updated_by") @db.Uuid
 
   @@index([active])
   @@index([responsibleOrgId])
@@ -1004,8 +1041,8 @@ model Lead {
   assignedAt    DateTime?  @map("assigned_at") @db.Timestamptz(3)
   createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy     String?    @map("created_by") @db.Uuid
+  updatedBy     String?    @map("updated_by") @db.Uuid
 
   events LeadEvent[]
 
@@ -1057,8 +1094,8 @@ model LegalDocument {
   title     String            @map("title") @db.VarChar(160)
   createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy String?           @map("created_by") @db.Uuid
+  updatedBy String?           @map("updated_by") @db.Uuid
 
   versions LegalDocumentVersion[]
 
@@ -1074,8 +1111,8 @@ model LegalDocumentVersion {
   publishedBy String?            @map("published_by") @db.Uuid
   publishedAt DateTime?          @map("published_at") @db.Timestamptz(3)
   createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy   String?            @map("created_by") @db.Uuid
+  updatedBy   String?            @map("updated_by") @db.Uuid
 
   document    LegalDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
   acceptances Acceptance[]
@@ -1125,8 +1162,8 @@ model GuardianLink {
   verifiedAt                DateTime?        @map("verified_at") @db.Timestamptz(3)
   active                    Boolean          @default(true) @map("active")
   createdAt                 DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  createdBy         String?          @map("created_by") @db.Uuid
-  updatedBy         String?          @map("updated_by") @db.Uuid
+  createdBy                 String?          @map("created_by") @db.Uuid
+  updatedBy                 String?          @map("updated_by") @db.Uuid
 
   @@index([guardianDocumentHash])
   @@index([minorDocumentHash])
@@ -1176,36 +1213,36 @@ enum EquipmentStatus {
 }
 
 model EquipmentInventory {
-  id                    String          @id @default(uuid()) @db.Uuid
-  serialNumber          String          @unique @map("serial_number") @db.VarChar(100)
-  productId             String          @map("product_id") @db.Uuid
-  batchId               String?         @map("batch_id") @db.Uuid
-  assignedOrgId         String?         @map("assigned_org_id") @db.Uuid
-  distributorOrgId      String?         @map("distributor_org_id") @db.Uuid
-  currentConsumerAccountId String?      @map("current_consumer_account_id") @db.Uuid
-  status                EquipmentStatus @default(EM_ESTOQUE) @map("status")
-  activationStatus      ActivationStatus? @map("activation_status")
-  comodatoMonthsTotal   Int             @default(24) @map("comodato_months_total")
-  comodatoMonthsElapsed Int             @default(0) @map("comodato_months_elapsed")
-  replacedBySerial      String?         @map("replaced_by_serial") @db.VarChar(100)
-  replacesSerial        String?         @map("replaces_serial") @db.VarChar(100)
-  parentInventoryId     String?         @map("parent_inventory_id") @db.Uuid
-  installedAt           DateTime?       @map("installed_at") @db.Timestamptz(3)
-  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy             String?         @map("created_by") @db.Uuid
-  updatedBy             String?         @map("updated_by") @db.Uuid
+  id                       String            @id @default(uuid()) @db.Uuid
+  serialNumber             String            @unique @map("serial_number") @db.VarChar(100)
+  productId                String            @map("product_id") @db.Uuid
+  batchId                  String?           @map("batch_id") @db.Uuid
+  assignedOrgId            String?           @map("assigned_org_id") @db.Uuid
+  distributorOrgId         String?           @map("distributor_org_id") @db.Uuid
+  currentConsumerAccountId String?           @map("current_consumer_account_id") @db.Uuid
+  status                   EquipmentStatus   @default(EM_ESTOQUE) @map("status")
+  activationStatus         ActivationStatus? @map("activation_status")
+  comodatoMonthsTotal      Int               @default(24) @map("comodato_months_total")
+  comodatoMonthsElapsed    Int               @default(0) @map("comodato_months_elapsed")
+  replacedBySerial         String?           @map("replaced_by_serial") @db.VarChar(100)
+  replacesSerial           String?           @map("replaces_serial") @db.VarChar(100)
+  parentInventoryId        String?           @map("parent_inventory_id") @db.Uuid
+  installedAt              DateTime?         @map("installed_at") @db.Timestamptz(3)
+  createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                String?           @map("created_by") @db.Uuid
+  updatedBy                String?           @map("updated_by") @db.Uuid
 
-  product               Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
-  batch                 EquipmentBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
-  assignedOrg           Organization?   @relation("OrgEquipmentInventories", fields: [assignedOrgId], references: [id], onDelete: Restrict)
-  distributorOrg        Organization?   @relation("DistributorEquipmentInventories", fields: [distributorOrgId], references: [id], onDelete: Restrict)
-  currentConsumerAccount ConsumerAccount? @relation(fields: [currentConsumerAccountId], references: [id], onDelete: Restrict)
-  parentInventory       EquipmentInventory? @relation("EquipmentBundleRelation", fields: [parentInventoryId], references: [id], onDelete: SetNull)
-  bundleComponents      EquipmentInventory[] @relation("EquipmentBundleRelation")
-  fulfillments          EquipmentRequestFulfillment[]
-  movements             EquipmentMovement[]
-  comodatoLinks         ComodatoChargeInventory[]
+  product                Product                       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  batch                  EquipmentBatch?               @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  assignedOrg            Organization?                 @relation("OrgEquipmentInventories", fields: [assignedOrgId], references: [id], onDelete: Restrict)
+  distributorOrg         Organization?                 @relation("DistributorEquipmentInventories", fields: [distributorOrgId], references: [id], onDelete: Restrict)
+  currentConsumerAccount ConsumerAccount?              @relation(fields: [currentConsumerAccountId], references: [id], onDelete: Restrict)
+  parentInventory        EquipmentInventory?           @relation("EquipmentBundleRelation", fields: [parentInventoryId], references: [id], onDelete: SetNull)
+  bundleComponents       EquipmentInventory[]          @relation("EquipmentBundleRelation")
+  fulfillments           EquipmentRequestFulfillment[]
+  movements              EquipmentMovement[]
+  comodatoLinks          ComodatoChargeInventory[]
 
   @@index([assignedOrgId, status])
   @@index([distributorOrgId, status])
@@ -1230,19 +1267,19 @@ model EquipmentBatch {
   code                  String               @unique @map("code") @db.VarChar(100)
   supplierInvoiceNumber String?              @map("supplier_invoice_number") @db.VarChar(100)
   supplierId            String               @map("supplier_id") @db.Uuid
-  productId        String?              @map("product_id") @db.Uuid
-  receivedAt       DateTime             @default(now()) @map("received_at") @db.Timestamptz(3)
-  status           EquipmentBatchStatus @default(ABERTO) @map("status")
-  expectedQuantity Int                  @default(1) @map("expected_quantity")
-  notes            String?              @map("notes") @db.Text
-  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy        String?              @map("created_by") @db.Uuid
-  updatedBy        String?              @map("updated_by") @db.Uuid
+  productId             String?              @map("product_id") @db.Uuid
+  receivedAt            DateTime             @default(now()) @map("received_at") @db.Timestamptz(3)
+  status                EquipmentBatchStatus @default(ABERTO) @map("status")
+  expectedQuantity      Int                  @default(1) @map("expected_quantity")
+  notes                 String?              @map("notes") @db.Text
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy             String?              @map("created_by") @db.Uuid
+  updatedBy             String?              @map("updated_by") @db.Uuid
 
-  supplier         ResponsibleCompany   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  product          Product?             @relation(fields: [productId], references: [id], onDelete: SetNull)
-  inventories      EquipmentInventory[]
+  supplier    ResponsibleCompany   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  product     Product?             @relation(fields: [productId], references: [id], onDelete: SetNull)
+  inventories EquipmentInventory[]
 
   @@index([supplierId])
   @@index([supplierInvoiceNumber])
@@ -1269,39 +1306,39 @@ enum EquipmentRequestDestination {
 }
 
 model EquipmentRequest {
-  id                    String                      @id @default(uuid()) @db.Uuid
-  requestCode           String                      @unique @default(dbgenerated("next_equipment_request_code()")) @map("request_code") @db.VarChar(24)
-  requesterOrgId        String                      @map("requester_org_id") @db.Uuid
-  destination           EquipmentRequestDestination @map("destination")
-  targetOrgId           String?                     @map("target_org_id") @db.Uuid
-  productId             String                      @map("product_id") @db.Uuid
-  quantity              Int                         @map("quantity")
-  consumerAccountId     String?                     @map("consumer_account_id") @db.Uuid
-  contractItemId        String?                     @map("contract_item_id") @db.Uuid
-  isKit                 Boolean                     @default(false) @map("is_combo")
-  kitCamerasCount       Int?                        @map("combo_cameras_count")
-  kitCameraProductId    String?                     @map("combo_camera_product_id") @db.Uuid
-  originRequestId       String?                     @map("origin_request_id") @db.Uuid
-  notes                 String?                     @map("notes") @db.Text
-  status                EquipmentRequestStatus      @default(PENDENTE) @map("status")
-  responseNotes         String?                     @map("response_notes") @db.Text
-  createdAt             DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy             String?                     @map("created_by") @db.Uuid
-  updatedBy             String?                     @map("updated_by") @db.Uuid
-  resolvedAt            DateTime?                   @map("resolved_at") @db.Timestamptz(3)
-  deletedAt             DateTime?                   @map("deleted_at") @db.Timestamptz(3)
+  id                 String                      @id @default(uuid()) @db.Uuid
+  requestCode        String                      @unique @default(dbgenerated("next_equipment_request_code()")) @map("request_code") @db.VarChar(24)
+  requesterOrgId     String                      @map("requester_org_id") @db.Uuid
+  destination        EquipmentRequestDestination @map("destination")
+  targetOrgId        String?                     @map("target_org_id") @db.Uuid
+  productId          String                      @map("product_id") @db.Uuid
+  quantity           Int                         @map("quantity")
+  consumerAccountId  String?                     @map("consumer_account_id") @db.Uuid
+  contractItemId     String?                     @map("contract_item_id") @db.Uuid
+  isKit              Boolean                     @default(false) @map("is_combo")
+  kitCamerasCount    Int?                        @map("combo_cameras_count")
+  kitCameraProductId String?                     @map("combo_camera_product_id") @db.Uuid
+  originRequestId    String?                     @map("origin_request_id") @db.Uuid
+  notes              String?                     @map("notes") @db.Text
+  status             EquipmentRequestStatus      @default(PENDENTE) @map("status")
+  responseNotes      String?                     @map("response_notes") @db.Text
+  createdAt          DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy          String?                     @map("created_by") @db.Uuid
+  updatedBy          String?                     @map("updated_by") @db.Uuid
+  resolvedAt         DateTime?                   @map("resolved_at") @db.Timestamptz(3)
+  deletedAt          DateTime?                   @map("deleted_at") @db.Timestamptz(3)
 
-  requesterOrg          Organization                @relation("RequesterEquipmentRequests", fields: [requesterOrgId], references: [id], onDelete: Restrict)
-  targetOrg             Organization?               @relation("TargetEquipmentRequests", fields: [targetOrgId], references: [id], onDelete: SetNull)
-  product               Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
-  consumerAccount       ConsumerAccount?            @relation(fields: [consumerAccountId], references: [id], onDelete: SetNull)
-  contractItem          ContractItem?               @relation(fields: [contractItemId], references: [id], onDelete: SetNull)
-  kitCameraProduct      Product?                    @relation("KitCameraProduct", fields: [kitCameraProductId], references: [id], onDelete: SetNull)
-  originRequest         EquipmentRequest?           @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
-  escalatedRequests     EquipmentRequest[]          @relation("EscalatedEquipmentRequests")
-  fulfillments          EquipmentRequestFulfillment[]
-  movements             EquipmentMovement[]
+  requesterOrg      Organization                  @relation("RequesterEquipmentRequests", fields: [requesterOrgId], references: [id], onDelete: Restrict)
+  targetOrg         Organization?                 @relation("TargetEquipmentRequests", fields: [targetOrgId], references: [id], onDelete: SetNull)
+  product           Product                       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  consumerAccount   ConsumerAccount?              @relation(fields: [consumerAccountId], references: [id], onDelete: SetNull)
+  contractItem      ContractItem?                 @relation(fields: [contractItemId], references: [id], onDelete: SetNull)
+  kitCameraProduct  Product?                      @relation("KitCameraProduct", fields: [kitCameraProductId], references: [id], onDelete: SetNull)
+  originRequest     EquipmentRequest?             @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
+  escalatedRequests EquipmentRequest[]            @relation("EscalatedEquipmentRequests")
+  fulfillments      EquipmentRequestFulfillment[]
+  movements         EquipmentMovement[]
 
   @@index([requesterOrgId, status])
   @@index([targetOrgId, status])
@@ -1313,14 +1350,14 @@ model EquipmentRequest {
 }
 
 model EquipmentRequestFulfillment {
-  id           String             @id @default(uuid()) @db.Uuid
-  requestId    String             @map("request_id") @db.Uuid
-  inventoryId  String             @map("inventory_id") @db.Uuid
-  dispatchedAt DateTime           @default(now()) @map("dispatched_at") @db.Timestamptz(3)
-  dispatchedBy String?            @map("dispatched_by") @db.Uuid
+  id           String   @id @default(uuid()) @db.Uuid
+  requestId    String   @map("request_id") @db.Uuid
+  inventoryId  String   @map("inventory_id") @db.Uuid
+  dispatchedAt DateTime @default(now()) @map("dispatched_at") @db.Timestamptz(3)
+  dispatchedBy String?  @map("dispatched_by") @db.Uuid
 
-  request      EquipmentRequest   @relation(fields: [requestId], references: [id], onDelete: Restrict)
-  inventory    EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  request   EquipmentRequest   @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  inventory EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
 
   @@unique([requestId, inventoryId])
   @@index([requestId])
@@ -1329,17 +1366,17 @@ model EquipmentRequestFulfillment {
 }
 
 model EquipmentMovement {
-  id                 String                     @id @default(uuid()) @db.Uuid
-  inventoryId        String                     @map("inventory_id") @db.Uuid
-  fromStatus         EquipmentStatus?           @map("from_status")
-  toStatus           EquipmentStatus            @map("to_status")
-  fromOrgId          String?                    @map("from_org_id") @db.Uuid
-  toOrgId            String?                    @map("to_org_id") @db.Uuid
-  requestId          String?                    @map("request_id") @db.Uuid
-  dispatchDocumentId String?                    @map("dispatch_document_id") @db.Uuid
-  actorId            String?                    @map("actor_id") @db.Uuid
-  reason             String?                    @map("reason") @db.VarChar(240)
-  occurredAt         DateTime                   @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  id                 String           @id @default(uuid()) @db.Uuid
+  inventoryId        String           @map("inventory_id") @db.Uuid
+  fromStatus         EquipmentStatus? @map("from_status")
+  toStatus           EquipmentStatus  @map("to_status")
+  fromOrgId          String?          @map("from_org_id") @db.Uuid
+  toOrgId            String?          @map("to_org_id") @db.Uuid
+  requestId          String?          @map("request_id") @db.Uuid
+  dispatchDocumentId String?          @map("dispatch_document_id") @db.Uuid
+  actorId            String?          @map("actor_id") @db.Uuid
+  reason             String?          @map("reason") @db.VarChar(240)
+  occurredAt         DateTime         @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
   inventory        EquipmentInventory         @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
   request          EquipmentRequest?          @relation(fields: [requestId], references: [id], onDelete: Restrict)
@@ -1389,34 +1426,34 @@ enum MarginConfigStatus {
 }
 
 model IntegratorMarginConfig {
-  id                      String              @id @default(uuid()) @db.Uuid
-  organizationId          String              @map("organization_id") @db.Uuid
-  consumerAccountId       String              @map("consumer_account_id") @db.Uuid
-  productId               String              @map("product_id") @db.Uuid
+  id                String @id @default(uuid()) @db.Uuid
+  organizationId    String @map("organization_id") @db.Uuid
+  consumerAccountId String @map("consumer_account_id") @db.Uuid
+  productId         String @map("product_id") @db.Uuid
 
-  khromaLicensePrice      Decimal             @map("khroma_license_price") @db.Decimal(12, 2)
-  comodatoAmount          Decimal             @default(0) @map("comodato_amount") @db.Decimal(12, 2)
-  monthlyServicesAmount   Decimal             @default(0) @map("monthly_services_amount") @db.Decimal(12, 2)
+  khromaLicensePrice    Decimal @map("khroma_license_price") @db.Decimal(12, 2)
+  comodatoAmount        Decimal @default(0) @map("comodato_amount") @db.Decimal(12, 2)
+  monthlyServicesAmount Decimal @default(0) @map("monthly_services_amount") @db.Decimal(12, 2)
 
-  marginPercent           Decimal             @map("margin_percent") @db.Decimal(5, 2)
-  marginAmount            Decimal             @map("margin_amount") @db.Decimal(12, 2)
-  finalClientAmount       Decimal             @map("final_client_amount") @db.Decimal(12, 2)
+  marginPercent     Decimal @map("margin_percent") @db.Decimal(5, 2)
+  marginAmount      Decimal @map("margin_amount") @db.Decimal(12, 2)
+  finalClientAmount Decimal @map("final_client_amount") @db.Decimal(12, 2)
 
-  secondInstallmentAmount Decimal?            @map("second_installment_amount") @db.Decimal(12, 2)
-  secondInstallmentDetails Json?              @map("second_installment_details")
+  secondInstallmentAmount  Decimal? @map("second_installment_amount") @db.Decimal(12, 2)
+  secondInstallmentDetails Json?    @map("second_installment_details")
 
-  status                  MarginConfigStatus  @default(RASCUNHO) @map("status")
-  notes                   String?             @map("notes") @db.VarChar(500)
-  createdAt               DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy               String?             @map("created_by") @db.Uuid
-  updatedBy               String?             @map("updated_by") @db.Uuid
-  deletedAt               DateTime?           @map("deleted_at") @db.Timestamptz(3)
+  status    MarginConfigStatus @default(RASCUNHO) @map("status")
+  notes     String?            @map("notes") @db.VarChar(500)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy String?            @map("created_by") @db.Uuid
+  updatedBy String?            @map("updated_by") @db.Uuid
+  deletedAt DateTime?          @map("deleted_at") @db.Timestamptz(3)
 
-  organization            Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  consumerAccount         ConsumerAccount     @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
-  product                 Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
-  serviceItems            IntegratorMarginServiceItem[]
+  organization    Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  consumerAccount ConsumerAccount               @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  product         Product                       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  serviceItems    IntegratorMarginServiceItem[]
 
   @@index([organizationId, consumerAccountId])
   @@index([consumerAccountId])
@@ -1425,17 +1462,17 @@ model IntegratorMarginConfig {
 }
 
 model IntegratorMarginServiceItem {
-  id                   String   @id @default(uuid()) @db.Uuid
-  marginConfigId       String   @map("margin_config_id") @db.Uuid
-  productId            String   @map("product_id") @db.Uuid
-  productName          String   @map("product_name") @db.VarChar(160)
-  licensePrice         Decimal  @map("license_price") @db.Decimal(12, 2)
-  quantity             Int      @default(1) @map("quantity")
-  totalAmount          Decimal  @map("total_amount") @db.Decimal(12, 2)
-  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id             String   @id @default(uuid()) @db.Uuid
+  marginConfigId String   @map("margin_config_id") @db.Uuid
+  productId      String   @map("product_id") @db.Uuid
+  productName    String   @map("product_name") @db.VarChar(160)
+  licensePrice   Decimal  @map("license_price") @db.Decimal(12, 2)
+  quantity       Int      @default(1) @map("quantity")
+  totalAmount    Decimal  @map("total_amount") @db.Decimal(12, 2)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  marginConfig         IntegratorMarginConfig @relation(fields: [marginConfigId], references: [id], onDelete: Cascade)
-  product              Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
+  marginConfig IntegratorMarginConfig @relation(fields: [marginConfigId], references: [id], onDelete: Cascade)
+  product      Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([marginConfigId])
   @@map("integrator_margin_service_items")
@@ -1453,8 +1490,8 @@ model IntegratorAccountMarginDefault {
   createdBy               String?  @map("created_by") @db.Uuid
   updatedBy               String?  @map("updated_by") @db.Uuid
 
-  organization            Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  consumerAccount         ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  consumerAccount ConsumerAccount @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
 
   @@index([organizationId])
   @@map("integrator_account_margin_defaults")
@@ -1487,18 +1524,18 @@ enum ClosingDisputeStatus {
 
 // Cobrança complementar: contestações confirmadas depois da cobrança principal (F36.4).
 model ClosingComplementCharge {
-  id            String              @id @default(uuid()) @db.Uuid
-  reportId      String              @map("report_id") @db.Uuid
-  organizationId String             @map("organization_id") @db.Uuid
-  amount        Decimal             @map("amount") @db.Decimal(12, 2)
-  dueDate       DateTime            @map("due_date") @db.Timestamptz(3)
-  status        ClosingReportStatus @default(AGUARDANDO_PAGAMENTO) @map("status")
-  paidAt        DateTime?           @map("paid_at") @db.Timestamptz(3)
-  asaasChargeId String              @unique @map("asaas_charge_id") @db.VarChar(80)
-  createdBy     String?             @map("created_by") @db.Uuid
-  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  id             String              @id @default(uuid()) @db.Uuid
+  reportId       String              @map("report_id") @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  amount         Decimal             @map("amount") @db.Decimal(12, 2)
+  dueDate        DateTime            @map("due_date") @db.Timestamptz(3)
+  status         ClosingReportStatus @default(AGUARDANDO_PAGAMENTO) @map("status")
+  paidAt         DateTime?           @map("paid_at") @db.Timestamptz(3)
+  asaasChargeId  String              @unique @map("asaas_charge_id") @db.VarChar(80)
+  createdBy      String?             @map("created_by") @db.Uuid
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  report   ClosingReport           @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  report   ClosingReport          @relation(fields: [reportId], references: [id], onDelete: Restrict)
   disputes ClosingReportDispute[]
 
   @@index([reportId])

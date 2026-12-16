@@ -1,4 +1,3 @@
-import type { TenantTransaction } from '@/server/tenant-transaction';
 import { getUsableParticipations } from '@/modules/catalog/domain/catalog-participation-rules';
 import { closesWithBase, computeDistribution } from '@/modules/distribution/domain/distribution-rules';
 import {
@@ -12,37 +11,7 @@ import {
   type ProductSeed,
 } from './distribution-apuration-types';
 
-export async function loadProductCatalog(tx: TenantTransaction, productIds: string[]) {
-  const [products, participations, companyLinks] = await Promise.all([
-    tx.product.findMany({
-      where: { id: { in: productIds }, deletedAt: null },
-      select: { id: true, code: true, name: true },
-    }),
-    tx.productParticipation.findMany({
-      where: { productId: { in: productIds }, status: 'APROVADA' },
-      select: {
-        productId: true,
-        actor: true,
-        role: true,
-        sharePercent: true,
-        status: true,
-        validFrom: true,
-        validTo: true,
-      },
-    }),
-    tx.productCompanyLink.findMany({
-      where: { productId: { in: productIds } },
-      select: {
-        productId: true,
-        companyId: true,
-        validFrom: true,
-        validTo: true,
-        company: { select: { name: true } },
-      },
-    }),
-  ]);
-  return { products, participations, companyLinks };
-}
+export { loadProductCatalog } from './distribution-catalog-loader';
 
 /**
  * Monta os rascunhos de lote por produto. Tudo ou nada: qualquer problema de
@@ -76,11 +45,6 @@ export function buildDrafts(input: {
       at,
     );
     const currentLink = resolveCurrentLink(input.companyLinks, productId, at);
-    if (usable.some((rule) => rule.actor === 'SPE') && currentLink === undefined) {
-      failures.push(`${product.code} — participação de SPE sem empresa vinculada ao produto na data do período.`);
-      continue;
-    }
-
     seed.rules = buildRules(usable, currentLink, companyNames);
 
     const computed = computeDistribution({

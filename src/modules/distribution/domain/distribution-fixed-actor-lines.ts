@@ -2,44 +2,49 @@ import type { DistributionLineDraft, ParticipationRule } from './distribution-ty
 import { round2 } from './participation-rules';
 
 /**
- * Linhas de atores fixos do lote: SPE (percentual próprio) e SUPORTE
- * (o que sobra depois de SPE e Gestores, absorvendo resíduo de arredondamento
- * e a base em custódia — assim a soma das linhas é exatamente a base).
+ * Demais atores (fornecedores/empresas/SPEs) recebem o valor absoluto cadastrado
+ * em R$ por licença efetiva (proporcionalizado em pro-rata); Khroma (SUPORTE) recebe o resíduo.
  */
-export function buildSpectLines(
-  speRule: ParticipationRule | undefined,
+export function buildFixedActorLines(
+  speRules: readonly ParticipationRule[],
   baseAmount: number,
+  effectiveLicenseUnits: number,
 ): DistributionLineDraft[] {
-  if (speRule === undefined) return [];
-
-  const amount = round2((baseAmount * speRule.sharePercent) / 100);
-  return [
-    {
+  const lines: DistributionLineDraft[] = [];
+  for (const rule of speRules) {
+    const fixedUnit = rule.shareAmount ?? 0;
+    if (fixedUnit <= 0) continue;
+    const amount = round2(fixedUnit * effectiveLicenseUnits);
+    if (amount <= 0) continue;
+    const effectivePercent = baseAmount > 0 ? round2((amount / baseAmount) * 100) : 0;
+    lines.push({
       actor: 'SPE',
-      role: speRule.role,
+      role: rule.role,
       actorOrgId: null,
-      actorCompanyId: speRule.companyId ?? null,
-      sharePercent: speRule.sharePercent,
+      actorCompanyId: rule.companyId ?? null,
+      sharePercent: effectivePercent,
       baseAmount,
       amount,
-      description: `SPE — ${speRule.label ?? speRule.role} (${speRule.sharePercent.toFixed(2)}% da base do produto)`,
-    },
-  ];
+      description: `${rule.role} (R$ ${fixedUnit.toFixed(2)} × ${effectiveLicenseUnits.toFixed(2).replace('.00', '')} lic.)`,
+    });
+  }
+  return lines;
 }
 
 export function buildSupportLine(
-  supportRule: ParticipationRule,
+  supportRule: ParticipationRule | undefined,
   baseAmount: number,
   supportAmount: number,
 ): DistributionLineDraft {
+  const effectivePercent = baseAmount > 0 ? round2((supportAmount / baseAmount) * 100) : 0;
   return {
     actor: 'SUPORTE',
-    role: supportRule.role,
+    role: supportRule?.role ?? 'KHROMA',
     actorOrgId: null,
     actorCompanyId: null,
-    sharePercent: supportRule.sharePercent,
+    sharePercent: effectivePercent,
     baseAmount,
     amount: supportAmount,
-    description: `SUPORTE (${supportRule.sharePercent.toFixed(2)}% da base do produto)`,
+    description: `SUPORTE (${effectivePercent.toFixed(2)}% residual da base do produto)`,
   };
 }

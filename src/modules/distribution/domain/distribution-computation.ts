@@ -1,16 +1,15 @@
 import type {
   BaseContribution,
-  DistributionActor,
   DistributionComputation,
   ParticipationRule,
 } from './distribution-types';
 import { round2, validateParticipations } from './participation-rules';
 import { buildGestorLines } from './distribution-gestor-lines';
-import { buildSpectLines, buildSupportLine } from './distribution-fixed-actor-lines';
+import { buildFixedActorLines, buildSupportLine } from './distribution-fixed-actor-lines';
 
 /**
- * Monta as linhas do lote: SUPORTE (resto), SPE (percentual próprio) e
- * Gestores (percentual sobre cada carteira regional). Domínio puro (R-05).
+ * Apura a distribuição: Gestor (% da carteira sobre parcela vigente),
+ * fornecedores/empresas (valores absolutos por licença) e Khroma (saldo residual).
  */
 export function computeDistribution(input: {
   readonly period: string;
@@ -22,40 +21,37 @@ export function computeDistribution(input: {
 
   const baseAmount = round2(input.contributions.reduce((sum, entry) => sum + entry.amount, 0));
   const licenseCount = input.contributions.reduce((sum, entry) => sum + entry.licenseCount, 0);
+  const effectiveUnits = input.contributions.reduce(
+    (sum, entry) => sum + (entry.effectiveLicenseUnits ?? entry.licenseCount),
+    0,
+  );
   const reportCount = input.contributions.length;
 
   if (!(baseAmount > 0)) {
-    return {
-      ok: false,
-      reason: `Nenhuma licença quitada no período ${input.period}: nada a apurar.`,
-    };
+    return { ok: false, reason: `Nenhuma licença quitada no período ${input.period}: nada a apurar.` };
   }
 
-  const byActor = new Map<DistributionActor, ParticipationRule>();
-  for (const rule of validation.rules) byActor.set(rule.actor, rule);
-
+  const speRules = validation.rules.filter((rule) => rule.actor === 'SPE');
+  const supportRule = validation.rules.find((rule) => rule.actor === 'SUPORTE');
   const lines = [
-    ...buildSpectLines(byActor.get('SPE'), baseAmount),
-    ...buildGestorLines(byActor.get('GESTOR'), input.contributions),
+    ...buildFixedActorLines(speRules, baseAmount, effectiveUnits),
+    ...buildGestorLines(input.contributions),
   ];
 
   const assigned = round2(lines.reduce((sum, line) => sum + line.amount, 0));
-  const supportRule = byActor.get('SUPORTE') as ParticipationRule;
   const supportAmount = round2(baseAmount - assigned);
   if (supportAmount < 0) {
     return {
       ok: false,
-      reason: 'As participações cadastradas ultrapassam a base apurada. Corrija os percentuais antes de gerar o lote.',
+      reason: 'Os repasses absolutos e comissões ultrapassam a base apurada. Ajuste os valores antes de gerar o lote.',
     };
   }
-
-  const supportLine = buildSupportLine(supportRule, baseAmount, supportAmount);
 
   return {
     baseAmount,
     licenseCount,
     reportCount,
-    lines: [supportLine, ...lines],
+    lines: [buildSupportLine(supportRule, baseAmount, supportAmount), ...lines],
   };
 }
 

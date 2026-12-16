@@ -11,6 +11,7 @@ import {
 } from './distribution-seed-collection-service';
 import { collectPaidActivationSeeds } from './distribution-activation-seeds';
 import { buildDrafts, loadProductCatalog } from './distribution-draft-service';
+import { periodBounds } from './distribution-apuration-types';
 import { persistRuns } from './distribution-run-persistence-service';
 
 /**
@@ -31,7 +32,8 @@ export async function generateDistributionRun(session: Session, rawInput: unknow
   return executeTenantTransaction(session, 'distribution:manage', async (tx) => {
     await assertNoRunForPeriod(tx, period);
     const reports = await loadQuitadoReports(tx, period);
-    const reportSeeds = await collectSeeds(tx, reports);
+    const periodAt = new Date(periodBounds(period).end.getTime() - 1);
+    const reportSeeds = await collectSeeds(tx, reports, periodAt);
     const seeds = reportSeeds.seeds;
     const feeExcludedAmount = await collectPaidActivationSeeds(
       tx,

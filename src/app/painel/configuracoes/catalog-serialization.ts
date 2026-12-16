@@ -2,6 +2,7 @@ import { isVigent } from '@/modules/catalog/domain/catalog-vigency-rules';
 import type { ParticipationRule } from '@/modules/catalog/domain/catalog-participation-rules';
 import type {
   CatalogDto,
+  ComodatoVersionDto,
   CompanyDto,
   LinkDto,
   ParticipationDto,
@@ -84,6 +85,17 @@ export function toCatalogDto(raw: RawCatalog, now: Date): CatalogDto {
     vigent: isVigent(policy, now),
   }));
 
+  const comodatoVersions: ComodatoVersionDto[] = (raw.comodatoVersions ?? []).map((ver) => ({
+    id: ver.id,
+    version: ver.version,
+    effectiveFrom: ver.effectiveFrom.toISOString(),
+    validTo: ver.validTo === null ? null : ver.validTo.toISOString(),
+    notes: ver.notes ?? null,
+    entriesCount: ver._count?.entries ?? 0,
+  }));
+  const currentComodatoVersion =
+    comodatoVersions.find((ver) => ver.validTo === null) ?? comodatoVersions[0] ?? null;
+
   return {
     products,
     companies,
@@ -92,5 +104,7 @@ export function toCatalogDto(raw: RawCatalog, now: Date): CatalogDto {
     participations,
     policies,
     integrators: raw.integrators ?? [],
+    comodatoVersions,
+    currentComodatoVersion,
   };
 }

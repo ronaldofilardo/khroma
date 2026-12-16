@@ -44,19 +44,12 @@ export async function updateFullProductAction(
       comodatoMonths,
       ...(equipmentPrice !== undefined ? { equipmentPrice } : {}),
       active,
-      priceAmount:
-        parseOptionalFormString(formData, 'priceAmount24') ??
-        parseOptionalFormString(formData, 'priceAmount'),
-      priceAmount36: parseOptionalFormString(formData, 'priceAmount36'),
-      priceAmount48: parseOptionalFormString(formData, 'priceAmount48'),
       companyId,
       repassAmount: parseOptionalFormString(formData, 'repassAmount'),
-      khromaRepassAmount: parseOptionalFormString(formData, 'khromaRepassAmount'),
       xeqmateRepassAmount: parseOptionalFormString(formData, 'xeqmateRepassAmount'),
       sierraRepassAmount: parseOptionalFormString(formData, 'sierraRepassAmount'),
       mktRepassAmount: parseOptionalFormString(formData, 'mktRepassAmount'),
       omniRepassAmount: parseOptionalFormString(formData, 'omniRepassAmount'),
-      gestorRepassAmount: parseOptionalFormString(formData, 'gestorRepassAmount'),
       baseServiceId,
       associatedServiceIds,
     });

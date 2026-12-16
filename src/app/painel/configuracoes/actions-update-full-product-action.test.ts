@@ -9,12 +9,12 @@ import { updateFullProductAction } from './actions/product-update-actions';
 beforeEach(fixtures.resetActionMocks);
 
 describe('updateFullProductAction', () => {
-  it('normaliza empresa vazia em null e filtra serviços associados', async () => {
+  it('normaliza empresa vazia em null e filtra serviços associados sem enviar preços', async () => {
     const formData = fixtures.buildForm({
       productId: '11111111-1111-4111-8111-111111111111',
       name: 'Software Alpha',
       companyId: '   ',
-      priceAmount: ' 100,00 ',
+      xeqmateRepassAmount: '12,00',
       associatedServiceIds: [
         '77777777-7777-4777-8777-777777777777',
         '88888888-8888-4888-8888-888888888888',
@@ -31,12 +31,13 @@ describe('updateFullProductAction', () => {
       hasComodato: false,
       comodatoMonths: null,
       active: undefined,
-      priceAmount: '100,00',
       companyId: null,
       repassAmount: undefined,
-      gestorRepassAmount: undefined,
-      speRepassAmount: undefined,
-      suporteRepassAmount: undefined,
+      xeqmateRepassAmount: '12,00',
+      sierraRepassAmount: undefined,
+      mktRepassAmount: undefined,
+      omniRepassAmount: undefined,
+      baseServiceId: undefined,
       associatedServiceIds: [
         '77777777-7777-4777-8777-777777777777',
         '88888888-8888-4888-8888-888888888888',
@@ -75,23 +76,5 @@ describe('updateFullProductAction', () => {
     });
     expect(vi.mocked(updateFullProduct)).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
-  });
-
-  it('prioriza priceAmount24 sobre priceAmount e envia 36 e 48 meses', async () => {
-    const formData = fixtures.buildForm({
-      productId: '11111111-1111-4111-8111-111111111111',
-      name: 'Totem Piso',
-      priceAmount: '70,00',
-      priceAmount24: '75,00',
-      priceAmount36: '68,49',
-      priceAmount48: '62,55',
-    });
-
-    await updateFullProductAction({ ok: false, message: '' }, formData);
-
-    expect(vi.mocked(updateFullProduct)).toHaveBeenCalledWith(
-      fixtures.SESSION,
-      expect.objectContaining({ priceAmount: '75,00', priceAmount36: '68,49', priceAmount48: '62,55' }),
-    );
   });
 });

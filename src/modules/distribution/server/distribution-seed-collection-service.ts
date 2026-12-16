@@ -1,11 +1,9 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ConflictError } from '@/server/errors';
-import {
-  toNumber,
-  type ProductSeed,
-  type ReportSnapshot,
-} from './distribution-apuration-types';
-import { loadManagerNames } from './distribution-activation-seeds';
+import { toNumber, type ProductSeed, type ReportSnapshot } from './distribution-apuration-types';
+import { loadManagerProfiles } from './distribution-activation-seeds';
+import { loadProrataContext, resolveEffectiveUnits } from './distribution-prorata-units';
+import { appendProductContribution, resolveManagerMeta } from './distribution-seed-accumulator';
 
 /**
  * Agrega as linhas de licença dos relatórios quitados por produto, excluindo
@@ -14,16 +12,17 @@ import { loadManagerNames } from './distribution-activation-seeds';
 export async function collectSeeds(
   tx: TenantTransaction,
   reports: readonly ReportSnapshot[],
+  at: Date = new Date(),
 ): Promise<{ seeds: Map<string, ProductSeed>; feeExcludedAmount: number }> {
   const seeds = new Map<string, ProductSeed>();
-  const managerNames = await loadManagerNames(
-    tx,
-    reports.map((report) => report.managerId),
-  );
+  const [managerProfiles, prorataContext] = await Promise.all([
+    loadManagerProfiles(tx, reports.map((report) => report.managerId)),
+    loadProrataContext(tx, reports),
+  ]);
   let feeExcludedAmount = 0;
 
   for (const report of reports) {
-    const managerName = report.managerId ? (managerNames.get(report.managerId) ?? 'Gestor') : null;
+    const { managerName, managerCommissionPercent } = resolveManagerMeta(report.managerId, managerProfiles);
     const excludedLineIds = new Set((report.disputes ?? []).map((dispute) => dispute.lineId));
 
     for (const line of report.lines) {
@@ -32,29 +31,20 @@ export async function collectSeeds(
         continue;
       }
       if (line.productId === null || (line.id && excludedLineIds.has(line.id))) continue;
-
-      const seed =
-        seeds.get(line.productId) ??
-        { productId: line.productId, code: '', name: '', contributions: [], rules: [] };
       const amount = toNumber(line.amount);
-      const accumulated = seed.contributions.find((entry) => entry.reportId === report.id);
-      if (accumulated !== undefined) {
-        accumulated.amount = Math.round((accumulated.amount + amount) * 100) / 100;
-        accumulated.licenseCount += line.quantity;
-      } else {
-        seed.contributions.push({
-          reportId: report.id,
-          organizationId: report.organizationId,
-          managerId: report.managerId,
-          managerName,
-          licenseCount: line.quantity,
-          amount,
-        });
-      }
-      seeds.set(line.productId, seed);
+      appendProductContribution(seeds, {
+        productId: line.productId,
+        reportId: report.id,
+        organizationId: report.organizationId,
+        managerId: report.managerId,
+        managerName,
+        managerCommissionPercent,
+        quantity: line.quantity,
+        effectiveUnits: resolveEffectiveUnits(line, amount, prorataContext, at),
+        amount,
+      });
     }
   }
-
   return { seeds, feeExcludedAmount };
 }
 

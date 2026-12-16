@@ -11,7 +11,8 @@ export async function listCatalog(session: Session) {
   assertAuthorized(session, 'config:read');
 
   return executeTenantTransaction(session, 'config:read', async (tx) => {
-    const [products, companies, links, prices, participations, policies] = await Promise.all([
+    const [products, companies, links, prices, participations, policies, comodatoVersions] =
+      await Promise.all([
       tx.product.findMany({
         where: { deletedAt: null },
         orderBy: { name: 'asc' },
@@ -66,9 +67,23 @@ export async function listCatalog(session: Session) {
         include: { product: { select: { code: true, name: true } } },
       }),
       tx.delinquencyPolicy.findMany({ orderBy: { validFrom: 'desc' } }),
+      typeof tx.comodatoPriceVersion?.findMany === 'function'
+        ? tx.comodatoPriceVersion.findMany({
+            orderBy: { version: 'desc' },
+            include: { _count: { select: { entries: true } } },
+          })
+        : Promise.resolve([]),
     ]);
 
-    return { products, companies, links, prices, participations, policies };
+    return {
+      products,
+      companies,
+      links,
+      prices,
+      participations,
+      policies,
+      comodatoVersions: comodatoVersions ?? [],
+    };
   });
 }
 

@@ -9,13 +9,12 @@ import type { CompanyDto, LinkDto, ParticipationDto, PriceDto, ProductDto } from
 import { ProductEditIdentityFields } from './product-edit-identity-fields';
 import { ProductCreateComodatoFields } from './product-create-comodato-fields';
 import { ProductCreateDistributionFields } from './product-create-distribution-fields';
-import { ProductTermPricesFields } from './ProductTermPricesFields';
+import { ProductTermPricesReadonly } from './product-term-prices-readonly';
 import { ProductAssociatedServices } from './product-associated-services';
 import { useProductEditState } from './use-product-edit-state';
 
 export function ProductEditFullForm({
   product,
-  currentPrice,
   currentLink,
   participations,
   companies = [],
@@ -31,7 +30,7 @@ export function ProductEditFullForm({
   readonly onClose: () => void;
 }) {
   const [state, formAction, pending] = useActionState(updateFullProductAction, initialFormState);
-  const editState = useProductEditState(product, participations, currentPrice?.amount);
+  const editState = useProductEditState(product, participations);
 
   useEffect(() => {
     if (state.ok) {
@@ -61,11 +60,7 @@ export function ProductEditFullForm({
         defaultEquipmentPrice={product.equipmentPrice}
       />
 
-      <ProductTermPricesFields
-        defaultPrices={product.pricesByTerm}
-        price24Value={editState.priceAmount24}
-        onPrice24Change={editState.setPriceAmount24}
-      />
+      <ProductTermPricesReadonly pricesByTerm={product.pricesByTerm} />
 
       <ProductCreateDistributionFields
         values={editState.distribution}

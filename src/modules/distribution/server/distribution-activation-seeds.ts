@@ -1,18 +1,33 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { toNumber, type ProductSeed } from './distribution-apuration-types';
+import {
+  appendProductContribution,
+  resolveManagerMeta,
+  type ManagerProfile,
+} from './distribution-seed-accumulator';
 
-/** Carrega nomes de gestores em lote (1 consulta, sem N+1). */
-export async function loadManagerNames(
+export type { ManagerProfile };
+
+/** Carrega nomes e percentual de comissão dos gestores em lote (1 consulta, sem N+1). */
+export async function loadManagerProfiles(
   tx: TenantTransaction,
   managerIds: ReadonlyArray<string | null>,
-): Promise<Map<string, string>> {
+): Promise<Map<string, ManagerProfile>> {
   const uniqueIds = [...new Set(managerIds.filter((id): id is string => id !== null))];
   if (uniqueIds.length === 0) return new Map();
   const orgs = await tx.organization.findMany({
     where: { id: { in: uniqueIds } },
-    select: { id: true, name: true },
+    select: { id: true, name: true, commissionPercent: true },
   });
-  return new Map(orgs.map((org) => [org.id, org.name]));
+  return new Map(
+    orgs.map((org) => [
+      org.id,
+      {
+        name: org.name,
+        commissionPercent: org.commissionPercent !== undefined ? toNumber(org.commissionPercent) : 0,
+      },
+    ]),
+  );
 }
 
 /**
@@ -44,15 +59,11 @@ export async function collectPaidActivationSeeds(
     },
   });
 
-  const managerNames = await loadManagerNames(
-    tx,
-    charges.map((charge) => charge.managerId),
-  );
+  const managerProfiles = await loadManagerProfiles(tx, charges.map((chg) => chg.managerId));
   let feeExcludedAmount = initialFeeExcluded;
 
   for (const charge of charges) {
-    const managerName = charge.managerId ? (managerNames.get(charge.managerId) ?? 'Gestor') : null;
-    const key = `activation:${charge.id}`;
+    const { managerName, managerCommissionPercent } = resolveManagerMeta(charge.managerId, managerProfiles);
     for (const entry of charge.items) {
       const amount = toNumber(entry.amount);
       if (entry.type === 'FEE') {
@@ -60,26 +71,18 @@ export async function collectPaidActivationSeeds(
         continue;
       }
       if (entry.type !== 'SERVICO' || entry.productId === null) continue;
-      const seed =
-        seeds.get(entry.productId) ??
-        { productId: entry.productId, code: '', name: '', contributions: [], rules: [] };
-      const existing = seed.contributions.find((contrib) => contrib.reportId === key);
-      if (existing) {
-        existing.amount = Math.round((existing.amount + amount) * 100) / 100;
-        existing.licenseCount += entry.quantity;
-      } else {
-        seed.contributions.push({
-          reportId: key,
-          organizationId: charge.organizationId,
-          managerId: charge.managerId,
-          managerName,
-          licenseCount: entry.quantity,
-          amount,
-        });
-      }
-      seeds.set(entry.productId, seed);
+      appendProductContribution(seeds, {
+        productId: entry.productId,
+        reportId: `activation:${charge.id}`,
+        organizationId: charge.organizationId,
+        managerId: charge.managerId,
+        managerName,
+        managerCommissionPercent,
+        quantity: entry.quantity,
+        effectiveUnits: entry.quantity,
+        amount,
+      });
     }
   }
-
   return feeExcludedAmount;
 }

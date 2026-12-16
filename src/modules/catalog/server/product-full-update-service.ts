@@ -6,7 +6,6 @@ import type { Session } from '@/server/session';
 import { updateFullProductInputSchema } from '@/modules/catalog/product-schemas';
 import { assertHardwareComodatoPricing } from '@/modules/catalog/product-commercial-schema';
 import type { ParticipationActor } from '@/modules/catalog/catalog-field-schemas';
-import { syncFullProductPrice } from './product-price-sync-service';
 import { syncFullProductCompanyLink } from './product-company-link-sync-service';
 import { syncFullProductActorParticipation } from './product-participation-sync-service';
 import { syncProductHardwareServices } from './product-hardware-service-sync';
@@ -47,20 +46,19 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
       },
     });
 
-    await syncFullProductPrice(tx, updated.id, input.priceAmount, {
-      priceAmount36: input.priceAmount36,
-      priceAmount48: input.priceAmount48,
-    });
     await syncFullProductCompanyLink(tx, updated.id, input.companyId, input.repassAmount);
 
-    const priceBase = input.priceAmount ?? 0;
+    const open24Price = await tx.licensePrice.findFirst({
+      where: { productId: updated.id, termMonths: 24, validTo: null },
+      orderBy: { validFrom: 'desc' },
+      select: { amount: true },
+    });
+    const priceBase = open24Price ? Number(String(open24Price.amount)) : 0;
     const actorEntries: Array<{ actor: ParticipationActor; role: string; amount?: number }> = [
-      { actor: 'SUPORTE', role: 'KHROMA', amount: input.khromaRepassAmount },
       { actor: 'SPE', role: 'XEQMATE', amount: input.xeqmateRepassAmount },
       { actor: 'SPE', role: 'SIERRA', amount: input.sierraRepassAmount },
       { actor: 'SPE', role: 'MKT', amount: input.mktRepassAmount },
       { actor: 'SPE', role: 'OMNI', amount: input.omniRepassAmount },
-      { actor: 'GESTOR', role: 'GESTOR', amount: input.gestorRepassAmount },
     ];
 
     for (const actorItem of actorEntries) {
@@ -94,7 +92,6 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
         isHardware: updated.isHardware,
         hasComodato: updated.hasComodato,
         active: updated.active,
-        priceAmount: input.priceAmount,
         companyId: input.companyId,
         repassAmount: input.repassAmount,
       },

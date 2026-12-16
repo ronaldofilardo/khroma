@@ -26,7 +26,7 @@ describe('createFullProduct (Produtos compostos)', () => {
     });
   });
 
-  it('anexa preço, vínculo e participação com percentual calculado', async () => {
+  it('anexa vínculo e participação sem criar preço avulso (definido via Alterar Comodato)', async () => {
     harness.tx.product.findUnique.mockResolvedValue(null);
     harness.tx.product.create.mockResolvedValue(productRecord);
 
@@ -44,14 +44,7 @@ describe('createFullProduct (Produtos compostos)', () => {
       participationValidFrom: FUTURE_VIGENCY,
     });
 
-    expect(harness.tx.licensePrice.create).toHaveBeenCalledWith({
-      data: {
-        productId: PRODUCT_ID,
-        termMonths: 24,
-        amount: 100,
-        validFrom: new Date(`${FUTURE_VIGENCY}T00:00:00.000Z`),
-      },
-    });
+    expect(harness.tx.licensePrice.create).not.toHaveBeenCalled();
     expect(harness.tx.productCompanyLink.create).toHaveBeenCalledWith({
       data: {
         productId: PRODUCT_ID,

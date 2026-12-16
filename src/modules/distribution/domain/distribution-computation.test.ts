@@ -7,16 +7,21 @@ import {
   type ParticipationRule,
 } from './distribution-rules';
 
-const SUPORTE: ParticipationRule = { actor: 'SUPORTE', role: 'Operadora', sharePercent: 60 };
-const SPE: ParticipationRule = {
+const SPE_XEQMATE: ParticipationRule = {
   actor: 'SPE',
-  role: 'SPE',
-  sharePercent: 25,
-  companyId: '11111111-1111-1111-1111-111111111111',
-  label: 'SPE Vigilância',
+  role: 'XEQMATE',
+  sharePercent: 0,
+  shareAmount: 15,
 };
-const GESTOR: ParticipationRule = { actor: 'GESTOR', role: 'Gestor de carteira', sharePercent: 15 };
-const RULES = [SUPORTE, SPE, GESTOR];
+const SPE_SIERRA: ParticipationRule = {
+  actor: 'SPE',
+  role: 'SIERRA',
+  sharePercent: 0,
+  shareAmount: 20,
+  companyId: '11111111-1111-1111-1111-111111111111',
+  label: 'SIERRA',
+};
+const FIXED_RULES = [SPE_XEQMATE, SPE_SIERRA];
 
 function contribution(partial: Partial<BaseContribution>): BaseContribution {
   return {
@@ -24,78 +29,80 @@ function contribution(partial: Partial<BaseContribution>): BaseContribution {
     organizationId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     managerId: null,
     managerName: null,
+    managerCommissionPercent: 0,
     licenseCount: 1,
-    amount: 99.9,
+    effectiveLicenseUnits: partial.licenseCount ?? 1,
+    amount: 100,
     ...partial,
   };
 }
 
-function expectSuccessfulDistribution(
+function expectSuccess(
   result: ReturnType<typeof computeDistribution>,
 ): asserts result is DistributionComputation {
   expect(result).toHaveProperty('lines');
 }
 
-describe('computeDistribution — base, carteira e fechamento (Sprint I)', () => {
-  it('distribui a base do produto entre os três atores', () => {
+describe('computeDistribution — comissão % do Gestor + valores absolutos + Khroma residual', () => {
+  it.each([
+    { term: '24x', parcel: 100, expectedGestor: 10, expectedKhroma: 55 },
+    { term: '36x', parcel: 80, expectedGestor: 8, expectedKhroma: 37 },
+    { term: '48x', parcel: 60, expectedGestor: 6, expectedKhroma: 19 },
+  ])('aplica 10% do gestor sobre parcela $term e valores absolutos para demais atores', ({ parcel, expectedGestor, expectedKhroma }) => {
     const result = computeDistribution({
-      period: '2026-11',
-      rules: RULES,
+      period: '2026-12',
+      rules: FIXED_RULES,
       contributions: [
-        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', amount: 199.8, licenseCount: 2 }),
+        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', managerCommissionPercent: 10, amount: parcel }),
       ],
     });
-    expectSuccessfulDistribution(result);
+    expectSuccess(result);
 
-    expect(result.baseAmount).toBe(199.8);
-    expect(result.licenseCount).toBe(2);
-    expect(result.reportCount).toBe(1);
-    expect(result.lines).toHaveLength(3);
-
-    const [suporte, spe, gestor] = result.lines;
-    expect(suporte).toMatchObject({ actor: 'SUPORTE', amount: 119.88 });
-    expect(spe).toMatchObject({
-      actorCompanyId: '11111111-1111-1111-1111-111111111111',
-      amount: 49.95,
-    });
-    expect(gestor).toMatchObject({ actorOrgId: 'g1', amount: 29.97 });
+    expect(result.lines.find((line) => line.actor === 'GESTOR')?.amount).toBe(expectedGestor);
+    expect(result.lines.find((line) => line.role === 'XEQMATE')?.amount).toBe(15);
+    expect(result.lines.find((line) => line.role === 'SIERRA')?.amount).toBe(20);
+    expect(result.lines.find((line) => line.actor === 'SUPORTE')?.amount).toBe(expectedKhroma);
     expect(closesWithBase(result)).toBe(true);
   });
 
-  it('calcula cada gestor sobre a base da SUA carteira regional', () => {
+  it('proporcionaliza repasses absolutos na licença pro-rata (effectiveLicenseUnits < 1)', () => {
     const result = computeDistribution({
-      period: '2026-11',
-      rules: RULES,
+      period: '2026-12',
+      rules: FIXED_RULES,
       contributions: [
-        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', amount: 120, licenseCount: 2 }),
-        contribution({ managerId: 'g2', managerName: 'Gestor Beta', amount: 79.8, licenseCount: 1 }),
+        contribution({
+          managerId: 'g1',
+          managerName: 'Gestor Alfa',
+          managerCommissionPercent: 10,
+          licenseCount: 1,
+          effectiveLicenseUnits: 0.5,
+          amount: 50,
+        }),
       ],
     });
-    expectSuccessfulDistribution(result);
+    expectSuccess(result);
 
-    const gestores = result.lines.filter((line) => line.actor === 'GESTOR');
-    expect(gestores).toHaveLength(2);
-    expect(gestores.find((line) => line.actorOrgId === 'g1')?.amount).toBe(18);
-    expect(gestores.find((line) => line.actorOrgId === 'g2')?.amount).toBe(11.97);
-    expect(gestores.find((line) => line.actorOrgId === 'g1')?.baseAmount).toBe(120);
+    expect(result.lines.find((line) => line.actor === 'GESTOR')?.amount).toBe(5);
+    expect(result.lines.find((line) => line.role === 'XEQMATE')?.amount).toBe(7.5);
+    expect(result.lines.find((line) => line.role === 'SIERRA')?.amount).toBe(10);
+    expect(result.lines.find((line) => line.actor === 'SUPORTE')?.amount).toBe(27.5);
     expect(closesWithBase(result)).toBe(true);
   });
 
-  it('manda a base em custódia (sem gestor) para o SUPORTE — D-04', () => {
+  it('manda custódia (sem gestor) integralmente para o saldo residual da Khroma', () => {
     const result = computeDistribution({
-      period: '2026-11',
-      rules: RULES,
+      period: '2026-12',
+      rules: [SPE_XEQMATE],
       contributions: [
         contribution({ managerId: null, amount: 100, licenseCount: 1 }),
-        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', amount: 99.8, licenseCount: 1 }),
+        contribution({ managerId: 'g1', managerName: 'Gestor Alfa', managerCommissionPercent: 10, amount: 100, licenseCount: 1 }),
       ],
     });
-    expectSuccessfulDistribution(result);
+    expectSuccess(result);
 
-    const suporte = result.lines.find((line) => line.actor === 'SUPORTE');
-    const spe = result.lines.find((line) => line.actor === 'SPE');
-    expect(spe?.amount).toBe(49.95);
-    expect(suporte?.amount).toBe(134.88);
+    expect(result.lines.find((line) => line.actor === 'GESTOR')?.amount).toBe(10);
+    expect(result.lines.find((line) => line.role === 'XEQMATE')?.amount).toBe(30);
+    expect(result.lines.find((line) => line.actor === 'SUPORTE')?.amount).toBe(160);
     expect(closesWithBase(result)).toBe(true);
   });
 });

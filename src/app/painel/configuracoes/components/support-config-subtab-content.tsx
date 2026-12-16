@@ -26,6 +26,7 @@ export function SupportConfigSubtabContent({
         links={catalog.links}
         prices={catalog.prices}
         participations={catalog.participations}
+        currentComodatoVersion={catalog.currentComodatoVersion}
       />
     );
   }

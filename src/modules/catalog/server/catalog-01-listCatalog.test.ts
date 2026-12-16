@@ -16,6 +16,7 @@ describe('listCatalog (Leitura)', () => {
     harness.tx.licensePrice.findMany.mockResolvedValue([]);
     harness.tx.productParticipation.findMany.mockResolvedValue([]);
     harness.tx.delinquencyPolicy.findMany.mockResolvedValue([]);
+    harness.tx.comodatoPriceVersion.findMany.mockResolvedValue([]);
 
     const result = await listCatalog(buildSession());
 
@@ -26,6 +27,7 @@ describe('listCatalog (Leitura)', () => {
       prices: [],
       participations: [],
       policies: [],
+      comodatoVersions: [],
     });
     expect(harness.permissions).toEqual(['config:read']);
   });
@@ -37,6 +39,7 @@ describe('listCatalog (Leitura)', () => {
     harness.tx.licensePrice.findMany.mockResolvedValue([]);
     harness.tx.productParticipation.findMany.mockResolvedValue([]);
     harness.tx.delinquencyPolicy.findMany.mockResolvedValue([]);
+    harness.tx.comodatoPriceVersion.findMany.mockResolvedValue([]);
 
     await listCatalog(buildSession());
 

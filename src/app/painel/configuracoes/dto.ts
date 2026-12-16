@@ -7,6 +7,9 @@
  */
 
 import type { TermPricesMap } from '@/modules/catalog/domain/contract-term-rules';
+import type { ComodatoVersionDto } from './comodato-version-dto';
+
+export type { ComodatoVersionDto };
 
 export type InventorySerialDto = {
   readonly id: string;
@@ -111,4 +114,6 @@ export type CatalogDto = {
   readonly participations: readonly ParticipationDto[];
   readonly policies: readonly PolicyDto[];
   readonly integrators: readonly IntegratorOptionDto[];
+  readonly comodatoVersions?: readonly ComodatoVersionDto[];
+  readonly currentComodatoVersion?: ComodatoVersionDto | null;
 };

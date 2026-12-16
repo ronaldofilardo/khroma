@@ -9,7 +9,6 @@ import type { CompanyDto, ProductDto } from '@/app/painel/configuracoes/dto';
 import { CreateProductIdentityFields } from './product-create-identity-fields';
 import { ProductCreateComodatoFields } from './product-create-comodato-fields';
 import { ProductCreateDistributionFields } from './product-create-distribution-fields';
-import { ProductTermPricesFields } from './ProductTermPricesFields';
 import { ProductAssociatedServices } from './product-associated-services';
 import { useProductCreateState } from './use-product-create-state';
 
@@ -48,11 +47,12 @@ export function ProductCreateModalForm({
         onToggleMonth={formState.handleToggleMonth}
       />
 
-      <ProductTermPricesFields
-        values={values}
-        price24Value={formState.priceAmount24}
-        onPrice24Change={formState.setPriceAmount24}
-      />
+      <div className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3 text-xs text-[var(--color-text-secondary)]">
+        <span className="block font-semibold text-[var(--color-text-primary)] mb-0.5">
+          Valores de Comodato (24 / 36 / 48 meses)
+        </span>
+        Após cadastrar o produto, defina os valores mensais por prazo no botão &quot;Alterar Comodato&quot; da aba Produtos &amp; Serviços.
+      </div>
 
       <ProductCreateDistributionFields
         values={formState.distribution}

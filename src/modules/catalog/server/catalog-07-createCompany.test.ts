@@ -48,7 +48,7 @@ describe('createCompany — produto inline', () => {
     expect(harness.tx.product.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ code: 'HW-9', name: 'Hardware Novo' }),
     });
-    expect(harness.tx.licensePrice.create).toHaveBeenCalledTimes(1);
+    expect(harness.tx.licensePrice.create).not.toHaveBeenCalled();
     expect(harness.tx.productCompanyLink.create).toHaveBeenCalledTimes(1);
     expect(harness.tx.productParticipation.create).toHaveBeenCalledTimes(2);
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({

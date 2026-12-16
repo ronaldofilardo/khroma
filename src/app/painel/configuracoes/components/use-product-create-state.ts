@@ -3,12 +3,10 @@
 import { useState } from 'react';
 
 export type DistributionInputs = {
-  khroma: string;
   xeqmate: string;
   sierra: string;
   mkt: string;
   omni: string;
-  gestor: string;
 };
 
 export function sanitizeDecimalInput(rawValue: string): string {
@@ -43,12 +41,10 @@ function computeNextAllowedMonths(current: readonly number[], targetMonth: numbe
 
 function buildInitialDistribution(initialValues?: Readonly<Record<string, string>>): DistributionInputs {
   return {
-    khroma: initialValues?.['khromaRepassAmount'] ?? '',
     xeqmate: initialValues?.['xeqmateRepassAmount'] ?? '',
     sierra: initialValues?.['sierraRepassAmount'] ?? '',
     mkt: initialValues?.['mktRepassAmount'] ?? '',
     omni: initialValues?.['omniRepassAmount'] ?? '',
-    gestor: initialValues?.['gestorRepassAmount'] ?? '',
   };
 }
 
@@ -60,9 +56,6 @@ export function useProductCreateState(initialValues?: Readonly<Record<string, st
   const [allowedMonths, setAllowedMonths] = useState<readonly number[]>([24, 36, 48]);
   const [distribution, setDistribution] = useState<DistributionInputs>(() =>
     buildInitialDistribution(initialValues),
-  );
-  const [priceAmount24, setPriceAmount24State] = useState<string>(
-    () => initialValues?.['priceAmount24'] ?? initialValues?.['priceAmount'] ?? '',
   );
 
   const handleHardwareChange = (checked: boolean) => {
@@ -76,20 +69,17 @@ export function useProductCreateState(initialValues?: Readonly<Record<string, st
 
   const setActorValue = (key: keyof DistributionInputs, rawValue: string) => {
     const formatted = sanitizeDecimalInput(rawValue);
-    setDistribution((prev) => {
-      const next = { ...prev, [key]: formatted };
-      const sum =
-        parseDecimalStringToNumber(next.khroma) + parseDecimalStringToNumber(next.xeqmate) +
-        parseDecimalStringToNumber(next.sierra) + parseDecimalStringToNumber(next.mkt) +
-        parseDecimalStringToNumber(next.omni) + parseDecimalStringToNumber(next.gestor);
-      setPriceAmount24State(sum > 0 ? sum.toFixed(2).replace('.', ',') : '');
-      return next;
-    });
+    setDistribution((prev) => ({ ...prev, [key]: formatted }));
   };
 
   return {
-    isHardware, hasComodato, allowedMonths, distribution, priceAmount24,
-    setHasComodato, handleToggleMonth, setActorValue, handleHardwareChange,
-    setPriceAmount24: (rawValue: string) => setPriceAmount24State(sanitizeDecimalInput(rawValue)),
+    isHardware,
+    hasComodato,
+    allowedMonths,
+    distribution,
+    setHasComodato,
+    handleToggleMonth,
+    setActorValue,
+    handleHardwareChange,
   };
 }

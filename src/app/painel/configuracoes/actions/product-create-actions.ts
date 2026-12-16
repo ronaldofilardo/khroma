@@ -36,12 +36,6 @@ export async function createFullProductAction(
       hasComodato,
       comodatoMonths,
       ...(equipmentPrice !== undefined ? { equipmentPrice } : {}),
-      priceAmount:
-        parseOptionalFormString(formData, 'priceAmount24') ??
-        parseOptionalFormString(formData, 'priceAmount'),
-      priceAmount36: parseOptionalFormString(formData, 'priceAmount36'),
-      priceAmount48: parseOptionalFormString(formData, 'priceAmount48'),
-      priceValidFrom: parseOptionalFormString(formData, 'priceValidFrom'),
       companyId: parseOptionalFormString(formData, 'companyId'),
       repassAmount,
       linkValidFrom: parseOptionalFormString(formData, 'linkValidFrom'),
@@ -49,12 +43,10 @@ export async function createFullProductAction(
       participationRole: parseOptionalFormString(formData, 'participationRole'),
       shareAmount: parseOptionalFormString(formData, 'shareAmount'),
       participationValidFrom: parseOptionalFormString(formData, 'participationValidFrom'),
-      khromaRepassAmount: parseOptionalFormString(formData, 'khromaRepassAmount'),
       xeqmateRepassAmount: parseOptionalFormString(formData, 'xeqmateRepassAmount'),
       sierraRepassAmount: parseOptionalFormString(formData, 'sierraRepassAmount'),
       mktRepassAmount: parseOptionalFormString(formData, 'mktRepassAmount'),
       omniRepassAmount: parseOptionalFormString(formData, 'omniRepassAmount'),
-      gestorRepassAmount: parseOptionalFormString(formData, 'gestorRepassAmount'),
       baseServiceId,
       associatedServiceIds,
     });

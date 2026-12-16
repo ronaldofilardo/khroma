@@ -19,6 +19,8 @@ type FakeTx = {
   licensePrice: ModelMock;
   productParticipation: ModelMock;
   delinquencyPolicy: ModelMock;
+  comodatoPriceVersion: ModelMock;
+  comodatoPriceEntry: ModelMock;
   productServiceLink: ModelMock;
   contractItem: ModelMock;
   equipmentInventory: ModelMock;
@@ -46,6 +48,8 @@ const mocks = vi.hoisted(() => {
     licensePrice: createModel(),
     productParticipation: createModel(),
     delinquencyPolicy: createModel(),
+    comodatoPriceVersion: createModel(),
+    comodatoPriceEntry: createModel(),
     productServiceLink: createModel(),
     contractItem: createModel(),
     equipmentInventory: createModel(),

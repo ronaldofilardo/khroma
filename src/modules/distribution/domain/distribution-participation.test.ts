@@ -1,54 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import { validateParticipations, type ParticipationRule } from './distribution-rules';
 
-const SUPORTE: ParticipationRule = { actor: 'SUPORTE', role: 'Operadora', sharePercent: 60 };
-const SPE: ParticipationRule = {
+const XEQMATE: ParticipationRule = {
   actor: 'SPE',
-  role: 'SPE',
-  sharePercent: 25,
-  companyId: '11111111-1111-1111-1111-111111111111',
-  label: 'SPE Vigilância',
+  role: 'XEQMATE',
+  sharePercent: 0,
+  shareAmount: 15,
 };
-const GESTOR: ParticipationRule = { actor: 'GESTOR', role: 'Gestor de carteira', sharePercent: 15 };
-const RULES = [SUPORTE, SPE, GESTOR];
+const SIERRA: ParticipationRule = {
+  actor: 'SPE',
+  role: 'SIERRA',
+  sharePercent: 0,
+  shareAmount: 20,
+  companyId: '11111111-1111-1111-1111-111111111111',
+  label: 'SIERRA',
+};
 
-describe('validateParticipations (D-22)', () => {
-  it('recusa produto sem participação aprovada', () => {
-    expect(validateParticipations([])).toMatchObject({
-      ok: false,
-      reason: expect.stringContaining('Nenhuma participação'),
-    });
+describe('validateParticipations (nova política absoluta)', () => {
+  it('aceita produto sem regras de terceiros (Gestor % + Khroma residual)', () => {
+    expect(validateParticipations([])).toEqual({ ok: true, rules: [] });
   });
 
-  it('exige o SUPORTE cadastrado', () => {
-    expect(validateParticipations([SPE, GESTOR])).toMatchObject({
-      ok: false,
-      reason: expect.stringContaining('SUPORTE'),
-    });
+  it('aceita múltiplos atores SPE com papéis distintos', () => {
+    expect(validateParticipations([XEQMATE, SIERRA]).ok).toBe(true);
   });
 
-  it('recusa soma diferente de 100%', () => {
-    expect(validateParticipations([SUPORTE, { ...SPE, sharePercent: 20 }, GESTOR])).toMatchObject({
-      ok: false,
-      reason: expect.stringContaining('95.00%'),
-    });
-  });
-
-  it('recusa ator duplicado', () => {
-    expect(validateParticipations([SUPORTE, SUPORTE, SPE, GESTOR])).toMatchObject({
+  it('recusa ator e papel duplicados no mesmo produto', () => {
+    expect(validateParticipations([XEQMATE, XEQMATE])).toMatchObject({
       ok: false,
       reason: expect.stringContaining('duplicada'),
     });
   });
 
-  it('recusa percentual zerado', () => {
-    expect(validateParticipations([SUPORTE, { ...SPE, sharePercent: 0 }, GESTOR])).toMatchObject({
+  it('recusa repasse SPE negativo', () => {
+    expect(validateParticipations([{ ...XEQMATE, shareAmount: -5 }])).toMatchObject({
       ok: false,
-      reason: expect.stringContaining('maior que zero'),
+      reason: expect.stringContaining('Repasse inválido'),
     });
-  });
-
-  it('aceita soma exata de 100%', () => {
-    expect(validateParticipations(RULES).ok).toBe(true);
   });
 });

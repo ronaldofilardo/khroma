@@ -1,27 +1,29 @@
-import type {
-  BaseContribution,
-  DistributionLineDraft,
-  ParticipationRule,
-} from './distribution-types';
+import type { BaseContribution, DistributionLineDraft } from './distribution-types';
 import { round2 } from './participation-rules';
 
+type ManagerBucket = {
+  amount: number;
+  licenseCount: number;
+  name: string;
+  commissionPercent: number;
+};
+
 /**
- * Linhas dos Gestores: uma por carteira regional (contribuições sem gestor
- * ficam com o SUPORTE — custódia, D-04), ordenadas por nome para saída estável.
+ * Linhas dos Gestores: aplica `Organization.commissionPercent` (%) sobre a
+ * parcela vigente faturada na sua carteira. Custódia fica com o SUPORTE.
  */
 export function buildGestorLines(
-  gestorRule: ParticipationRule | undefined,
   contributions: readonly BaseContribution[],
 ): DistributionLineDraft[] {
-  if (gestorRule === undefined) return [];
-
-  const byManager = new Map<string, { amount: number; licenseCount: number; name: string }>();
+  const byManager = new Map<string, ManagerBucket>();
   for (const contribution of contributions) {
-    if (contribution.managerId === null) continue; // custódia: fica com o SUPORTE (D-04)
+    if (contribution.managerId === null) continue;
+    const rate = contribution.managerCommissionPercent ?? 0;
     const bucket = byManager.get(contribution.managerId) ?? {
       amount: 0,
       licenseCount: 0,
       name: contribution.managerName ?? 'Gestor',
+      commissionPercent: rate,
     };
     bucket.amount = round2(bucket.amount + contribution.amount);
     bucket.licenseCount += contribution.licenseCount;
@@ -33,16 +35,18 @@ export function buildGestorLines(
   );
   const lines: DistributionLineDraft[] = [];
   for (const [managerId, bucket] of ordered) {
-    const amount = round2((bucket.amount * gestorRule.sharePercent) / 100);
+    if (bucket.commissionPercent <= 0) continue;
+    const amount = round2((bucket.amount * bucket.commissionPercent) / 100);
+    if (amount <= 0) continue;
     lines.push({
       actor: 'GESTOR',
-      role: gestorRule.role,
+      role: 'GESTOR',
       actorOrgId: managerId,
       actorCompanyId: null,
-      sharePercent: gestorRule.sharePercent,
+      sharePercent: bucket.commissionPercent,
       baseAmount: bucket.amount,
       amount,
-      description: `Gestor — ${bucket.name} (${gestorRule.sharePercent.toFixed(2)}% da carteira: R$ ${bucket.amount.toFixed(2)} em ${bucket.licenseCount} licença(s))`,
+      description: `Gestor — ${bucket.name} (${bucket.commissionPercent.toFixed(2)}% de R$ ${bucket.amount.toFixed(2)} em ${bucket.licenseCount} licença(s))`,
     });
   }
   return lines;

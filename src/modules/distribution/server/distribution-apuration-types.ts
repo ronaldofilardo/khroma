@@ -24,7 +24,9 @@ export type MutableContribution = {
   organizationId: string;
   managerId: string | null;
   managerName: string | null;
+  managerCommissionPercent: number;
   licenseCount: number;
+  effectiveLicenseUnits: number;
   amount: number;
 };
 
@@ -46,6 +48,8 @@ export type ReportSnapshot = {
     readonly id?: string;
     readonly type: 'LICENSE' | 'FEE';
     readonly productId: string | null;
+    readonly consumerAccountId?: string | null;
+    readonly licenseCycle?: number | null;
     readonly quantity: number;
     readonly amount: { toString(): string };
   }[];
@@ -56,6 +60,7 @@ export type ParticipationRow = {
   readonly actor: DistributionActor;
   readonly role: string;
   readonly sharePercent: { toString(): string };
+  readonly shareAmount?: { toString(): string } | null;
   readonly status: 'RASCUNHO' | 'APROVADA';
   readonly validFrom: Date;
   readonly validTo: Date | null;
@@ -92,12 +97,15 @@ export function buildRules(
 ): ParticipationRule[] {
   return usable.map((rule): ParticipationRule => {
     const isSpe = rule.actor === 'SPE';
+    const amount =
+      rule.shareAmount !== null && rule.shareAmount !== undefined ? toNumber(rule.shareAmount) : undefined;
     return {
       actor: rule.actor,
       role: rule.role,
       sharePercent: toNumber(rule.sharePercent),
+      ...(amount !== undefined ? { shareAmount: amount } : {}),
       companyId: isSpe ? currentLink?.companyId ?? null : null,
-      label: isSpe ? (companyNames.get(currentLink?.companyId ?? '') ?? 'SPE') : undefined,
+      label: isSpe ? (companyNames.get(currentLink?.companyId ?? '') ?? rule.role) : undefined,
     };
   });
 }
