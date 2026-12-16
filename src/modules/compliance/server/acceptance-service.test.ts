@@ -35,6 +35,17 @@ describe('listPendingAcceptances', () => {
     expect(await listPendingAcceptances(buildSession('SUPORTE'))).toEqual([]);
     expect(harness.tx.legalDocumentVersion.findMany).not.toHaveBeenCalled();
   });
+
+  it('retorna vazio sem buscar content quando todas as versões vigentes já foram aceitas', async () => {
+    harness.tx.legalDocumentVersion.findMany.mockResolvedValue([{ id: TERMS_ID }, { id: PRIVACY_ID }]);
+    harness.tx.acceptance.findMany.mockResolvedValue([{ versionId: TERMS_ID }, { versionId: PRIVACY_ID }]);
+
+    expect(await listPendingAcceptances(buildSession('GESTOR'))).toEqual([]);
+    expect(harness.tx.legalDocumentVersion.findMany).toHaveBeenCalledTimes(1);
+    expect(harness.tx.legalDocumentVersion.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ select: { id: true } }),
+    );
+  });
 });
 
 describe('acceptLegalDocuments', () => {

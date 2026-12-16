@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import {
   listGuardianLinks,
   listLegalDocuments,
@@ -15,7 +15,7 @@ export const metadata = { title: 'Compliance & Termos Jurídicos — KHROMA CRM'
 export default async function CompliancePage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

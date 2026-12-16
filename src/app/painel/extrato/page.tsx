@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
 import { listManagerStatement } from '@/modules/distribution/server/distribution-panel-read-service';
 import { getGestorPortfolioFinancialSummary } from '@/modules/billing/server/gestor-financial-360-read';
@@ -27,7 +27,7 @@ function TotalCard({ label, value }: { readonly label: string; readonly value: n
 export default async function ExtratoPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

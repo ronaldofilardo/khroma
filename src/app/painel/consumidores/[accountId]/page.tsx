@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { getIntegratorAccountDetail } from '@/modules/contracts/server/integrator-account-detail-read-service';
 import { listIntegratorAvailableStock } from '@/modules/equipment/server/equipment-custody-read';
 import { getIntegratorRoutingInfo } from '@/modules/equipment/server/equipment-request-read';
@@ -37,7 +37,7 @@ export default async function ConsumerAccountPage({
 }) {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

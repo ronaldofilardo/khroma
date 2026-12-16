@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { SignalSimulatorCard } from './components/SignalSimulatorCard';
@@ -11,7 +11,7 @@ export const metadata = {
 export default async function SimuladorPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

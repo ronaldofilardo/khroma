@@ -45,7 +45,9 @@ function mockActivationCharge(overrides: Record<string, unknown>): void {
       ...overrides,
     },
   ]);
-  harness.tx.contractItem.findMany.mockResolvedValue([]);
+  harness.tx.charge.count.mockResolvedValue(1);
+  harness.tx.charge.groupBy.mockResolvedValue([]);
+  harness.tx.contractItem.groupBy.mockResolvedValue([]);
   harness.tx.closingReport.findMany.mockResolvedValue([]);
   harness.tx.operationalFeeEntry.findMany.mockResolvedValue([]);
 }
@@ -94,9 +96,9 @@ describe('listFaturamentoPanel (flags do fluxo manual da 1ª licença)', () => {
       boletoSentAt: new Date('2026-11-20T10:00:00.000Z'),
       integratorReportedPaidAt: new Date('2026-11-21T10:00:00.000Z'),
     });
-    harness.tx.charge.groupBy.mockResolvedValue([
-      { consumerAccountId: 'acc-1', _count: { _all: 1 } },
-    ]);
+    harness.tx.charge.groupBy
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ consumerAccountId: 'acc-1', _count: { _all: 1 } }]);
 
     const charge = firstCharge(await listFaturamentoPanel(suporteSession));
 

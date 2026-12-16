@@ -13,7 +13,12 @@ import { ensureAccessState } from '@/modules/billing/server/access-state';
 // Painel do Integrador (leitura)
 // ---------------------------------------------------------------------------
 
-export async function listBillingPanel(session: Session) {
+export type BillingPanelOptions = {
+  readonly chargeLimit?: number;
+  readonly reportLimit?: number;
+};
+
+export async function listBillingPanel(session: Session, options?: BillingPanelOptions) {
   assertAuthorized(session, 'billing:read');
   assertIntegratorScope(session);
 
@@ -25,6 +30,7 @@ export async function listBillingPanel(session: Session) {
         where: { organizationId: session.organizationId, deletedAt: null },
         orderBy: { name: 'asc' },
         select: { id: true, name: true, dueDay: true },
+        take: 500,
       }),
       tx.charge.findMany({
         where: { organizationId: session.organizationId, deletedAt: null },
@@ -33,6 +39,7 @@ export async function listBillingPanel(session: Session) {
           items: { orderBy: { type: 'asc' } },
           consumerAccount: { select: { id: true, name: true, dueDay: true } },
         },
+        take: options?.chargeLimit ?? 200,
       }),
       tx.closingReport.findMany({
         where: { organizationId: session.organizationId },
@@ -53,10 +60,12 @@ export async function listBillingPanel(session: Session) {
             select: { id: true, amount: true, dueDate: true, status: true, paidAt: true },
           },
         },
+        take: options?.reportLimit ?? 36,
       }),
       tx.accessBlock.findMany({
         where: { organizationId: session.organizationId, endedAt: null },
         orderBy: { startedAt: 'desc' },
+        take: 100,
       }),
     ]);
 

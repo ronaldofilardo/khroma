@@ -14,6 +14,7 @@ import { buildAcceptanceProofRecords } from '@/modules/compliance/server/accepta
 import { resolveAcceptanceProofSecret } from '@/modules/compliance/server/acceptance-proof-secret';
 import {
   findAcceptedVersionIds,
+  listCurrentVersionIds,
   listCurrentVersions,
 } from '@/modules/compliance/server/acceptance-queries';
 
@@ -30,12 +31,11 @@ export async function listPendingAcceptances(session: Session): Promise<CurrentL
   assertAuthorized(session, 'compliance:accept');
 
   return executeTenantTransaction(session, 'compliance:accept', async (tx) => {
+    const currentIds = await listCurrentVersionIds(tx);
+    if (currentIds.length === 0) return [];
+    const accepted = await findAcceptedVersionIds(tx, session.userId, currentIds);
+    if (!currentIds.some((id) => !accepted.has(id))) return [];
     const current = await listCurrentVersions(tx);
-    const accepted = await findAcceptedVersionIds(
-      tx,
-      session.userId,
-      current.map((version) => version.id),
-    );
     return getPendingVersions(current, accepted);
   });
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { listIntegratorPanel } from '@/modules/contracts/server/integrator-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
@@ -17,7 +17,7 @@ export const metadata = { title: 'Clientes — KHROMA CRM' };
 export default async function ConsumidoresPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

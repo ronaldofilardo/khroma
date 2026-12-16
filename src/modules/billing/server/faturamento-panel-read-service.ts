@@ -1,14 +1,14 @@
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
-import { toNumber } from '@/modules/billing/server/amount';
-import { computeHealthSummary } from '@/modules/billing/domain/faturamento-summary-rules';
+import { computeHealthSummaryFromGroups } from '@/modules/billing/domain/faturamento-aggregate-rules';
 import {
   assembleHierarchy,
   toPaidCountMap,
 } from '@/modules/billing/server/faturamento-hierarchy-builder';
 import { resolveAllowedIntegratorIds } from '@/modules/billing/server/faturamento-panel-scope';
 import { getFaturamentoDistribution } from '@/modules/billing/server/faturamento-distribution-service';
+import { queryFaturamentoPanelData } from '@/modules/billing/server/faturamento-panel-repository';
 import type { FaturamentoFilters } from '@/modules/billing/domain/faturamento-types';
 import type { Session } from '@/server/session';
 
@@ -20,81 +20,37 @@ export async function listFaturamentoPanel(session: Session, filters: Faturament
 
   return executeTenantTransaction(session, 'billing:read', async (tx) => {
     const allowedIds = await resolveAllowedIntegratorIds(tx, session, filters);
-
-    const [organizations, rawCharges, allServices, reports, feeEntries, paidCountRows] =
-      await Promise.all([
-        tx.organization.findMany({
-          where: { id: { in: allowedIds } },
-          select: { id: true, name: true, managerId: true, manager: { select: { id: true, name: true } } },
-        }),
-        tx.charge.findMany({
-          where: {
-            organizationId: { in: allowedIds },
-            deletedAt: null,
-            ...(filters.period ? { period: filters.period } : {}),
-            ...(filters.chargeStatus?.length ? { status: { in: [...filters.chargeStatus] } } : {}),
-            ...(filters.consumerQuery
-              ? { consumerAccount: { name: { contains: filters.consumerQuery, mode: 'insensitive' } } }
-              : {}),
-          },
-          include: {
-            consumerAccount: { select: { id: true, name: true } },
-            items: { where: { type: 'COMODATO', deletedAt: null }, select: { amount: true } },
-          },
-          orderBy: [{ consumerAccountId: 'asc' }, { createdAt: 'asc' }],
-        }),
-        tx.contractItem.findMany({
-          where: { organizationId: { in: allowedIds }, status: 'LIGADO', deletedAt: null },
-          select: { id: true, activationStatus: true },
-        }),
-        tx.closingReport.findMany({
-          where: { organizationId: { in: allowedIds }, ...(filters.period ? { period: filters.period } : {}) },
-          include: {
-            lines: true,
-            disputes: {
-              select: { id: true, status: true, chargedAt: true, complementChargeId: true },
-            },
-            complementCharges: {
-              orderBy: { createdAt: 'desc' },
-              select: { id: true, amount: true, dueDate: true, status: true, paidAt: true },
-            },
-          },
-          orderBy: { generatedAt: 'desc' },
-        }),
-        session.role === 'SUPORTE'
-          ? tx.operationalFeeEntry.findMany({
-              where: { organizationId: { in: allowedIds } },
-              orderBy: { createdAt: 'desc' },
-            })
-          : [],
-        tx.charge.groupBy({
-          by: ['consumerAccountId'],
-          where: { organizationId: { in: allowedIds }, status: 'PAGA', deletedAt: null },
-          _count: { _all: true },
-        }),
-      ]);
-
+    const panelData = await queryFaturamentoPanelData(tx, session, allowedIds, filters);
     const isSuporte = session.role === 'SUPORTE';
-    const chargesSummary = rawCharges.map((charge) => ({
-      status: charge.status,
-      totalAmount: toNumber(charge.totalAmount),
-    }));
-    const summary = computeHealthSummary({ charges: chargesSummary, contractServices: allServices });
+
+    const summary = computeHealthSummaryFromGroups({
+      chargeGroups: panelData.chargeGroups,
+      serviceGroups: panelData.serviceGroups,
+    });
     const hierarchy = assembleHierarchy(
-      organizations,
-      rawCharges,
+      panelData.organizations,
+      panelData.rawCharges,
       isSuporte,
-      toPaidCountMap(paidCountRows),
+      toPaidCountMap(panelData.paidCountRows),
     );
-    const orgNames = Object.fromEntries(organizations.map((org) => [org.id, org.name]));
+    const orgNames = Object.fromEntries(panelData.organizations.map((org) => [org.id, org.name]));
     const distribution = await getFaturamentoDistribution(
       tx,
       session,
-      reports,
-      rawCharges,
+      panelData.reports,
+      panelData.rawCharges,
       filters.period,
     );
 
-    return { summary, hierarchy, reports, feeEntries, orgNames, distribution, scope: session.scope };
+    return {
+      summary,
+      hierarchy,
+      reports: panelData.reports,
+      feeEntries: panelData.feeEntries,
+      orgNames,
+      distribution,
+      scope: session.scope,
+      pagination: panelData.pagination,
+    };
   });
 }

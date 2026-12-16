@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { listLeads } from '@/modules/leads/server/lead-read-service';
 import { listActivePartners } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { Heading } from '@/design-system/typography/heading';
@@ -11,7 +11,7 @@ export const metadata = { title: 'Leads & Roteamento — KHROMA CRM' };
 export default async function LeadsPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

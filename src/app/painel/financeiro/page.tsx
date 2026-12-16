@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { listBillingPanel } from '@/modules/billing/server/billing-panel';
 import { listIntegratorComodatoCharges } from '@/modules/billing/server/comodato-charge-read';
 import { Heading } from '@/design-system/typography/heading';
@@ -14,7 +14,7 @@ export const metadata = { title: 'Financeiro — KHROMA CRM' };
 export default async function FinanceiroPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

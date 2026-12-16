@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import {
   listBatches,
   listCentralAvailableStock,
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 export default async function EstoquePage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

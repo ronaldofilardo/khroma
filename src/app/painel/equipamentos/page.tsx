@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import { listHardwareProducts, listIntegratorConsumers } from '@/modules/equipment/server/equipment-custody-read';
 import { listIntegratorInTransitEquipment } from '@/modules/equipment/server/equipment-integrator-custody-read';
@@ -26,7 +26,7 @@ export default async function IntegratorEquipamentosPage({
 }) {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

@@ -58,9 +58,12 @@ describe('listFaturamentoPanel', () => {
         consumerAccount: { id: 'acc-1', name: 'Consumidor Exemplo' },
       },
     ]);
-    harness.tx.charge.groupBy.mockResolvedValue([]);
-    harness.tx.contractItem.findMany.mockResolvedValue([
-      { id: 'item-1', activationStatus: 'AGUARDANDO_PAGAMENTO' },
+    harness.tx.charge.count.mockResolvedValue(1);
+    harness.tx.charge.groupBy
+      .mockResolvedValueOnce([{ status: 'EMITIDA', _sum: { totalAmount: 150 } }])
+      .mockResolvedValueOnce([]);
+    harness.tx.contractItem.groupBy.mockResolvedValue([
+      { activationStatus: 'AGUARDANDO_PAGAMENTO', _count: { _all: 1 } },
     ]);
     harness.tx.closingReport.findMany.mockResolvedValue([]);
     harness.tx.operationalFeeEntry.findMany.mockResolvedValue([]);

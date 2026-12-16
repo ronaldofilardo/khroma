@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { logger } from '@/lib/logger';
 import { UnauthorizedError } from '@/server/errors';
@@ -35,3 +36,9 @@ export async function tryAuthenticateRequest(): Promise<Session | null> {
     throw thrown;
   }
 }
+
+/**
+ * Deduplica a validação de sessão dentro de uma mesma renderização RSC (layout + page).
+ * Usar apenas em Server Components; Server Actions devem continuar chamando `authenticateRequest()`.
+ */
+export const getCachedSession = cache(authenticateRequest);

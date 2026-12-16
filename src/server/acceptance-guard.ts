@@ -2,10 +2,10 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ForbiddenError } from '@/server/errors';
 import type { Permission } from '@/server/permissions';
 import type { Session } from '@/server/session';
-import { getPendingVersions, requiresAcceptance } from '@/modules/compliance/domain/acceptance-rules';
+import { requiresAcceptance } from '@/modules/compliance/domain/acceptance-rules';
 import {
   findAcceptedVersionIds,
-  listCurrentVersions,
+  listCurrentVersionIds,
 } from '@/modules/compliance/server/acceptance-queries';
 
 /** Sem aceite, o usuário ainda pode aceitar, ler a própria sessão e sair. */
@@ -33,13 +33,11 @@ export async function assertAcceptancesUpToDate(
 ): Promise<void> {
   if (EXEMPT_PERMISSIONS.has(permission) || !requiresAcceptance(session.role)) return;
 
-  const current = await listCurrentVersions(tx);
-  const accepted = await findAcceptedVersionIds(
-    tx,
-    session.userId,
-    current.map((version) => version.id),
-  );
-  if (getPendingVersions(current, accepted).length > 0) {
+  const currentIds = await listCurrentVersionIds(tx);
+  if (currentIds.length === 0) return;
+
+  const accepted = await findAcceptedVersionIds(tx, session.userId, currentIds);
+  if (currentIds.some((id) => !accepted.has(id))) {
     throw new AcceptanceRequiredError();
   }
 }

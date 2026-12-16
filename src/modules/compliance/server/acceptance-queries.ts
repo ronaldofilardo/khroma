@@ -24,6 +24,15 @@ export async function listCurrentVersions(tx: TenantTransaction): Promise<Curren
   }));
 }
 
+/** Apenas os IDs das versões VIGENTE obrigatórias, evitando trafegar `content` na checagem. */
+export async function listCurrentVersionIds(tx: TenantTransaction): Promise<string[]> {
+  const rows = await tx.legalDocumentVersion.findMany({
+    where: { status: 'VIGENTE', document: { type: { in: [...REQUIRED_ACCEPTANCE_TYPES] } } },
+    select: { id: true },
+  });
+  return rows.map((row) => row.id);
+}
+
 /** Ids das versões que o usuário já aceitou, entre as informadas. */
 export async function findAcceptedVersionIds(
   tx: TenantTransaction,

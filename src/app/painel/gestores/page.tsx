@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
 import { getSupportOverview } from '@/modules/hierarchy/server/support-overview-read';
 import { Heading } from '@/design-system/typography/heading';
@@ -19,7 +19,7 @@ export default async function GestoresPage({
 }) {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

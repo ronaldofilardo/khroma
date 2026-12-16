@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { listIntegratorAssets } from '@/modules/hierarchy/server/manager-assets-service';
 import { getIntegratorConsumersOverview } from '@/modules/hierarchy/server/gestor-integrator-overview-read';
 import { listIntegratorChanges } from '@/modules/hierarchy/server/integrator-changes-read';
@@ -18,7 +18,7 @@ export default async function IntegratorInventoryPage({
 }) {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

@@ -31,6 +31,9 @@ describe('assertAcceptancesUpToDate (bloqueio no servidor)', () => {
     await expect(
       assertAcceptancesUpToDate(tx(), buildSession('GESTOR'), 'lead:read'),
     ).resolves.toBeUndefined();
+    expect(harness.tx.legalDocumentVersion.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ select: { id: true } }),
+    );
   });
 
   it('não bloqueia permissões isentas, como sair da sessão', async () => {

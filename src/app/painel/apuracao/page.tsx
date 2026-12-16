@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
 import { listDistributionPanel } from '@/modules/distribution/server/distribution-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
@@ -19,7 +19,7 @@ export const metadata = { title: 'Apuração & Distribuição — KHROMA CRM' };
 export default async function ApuracaoPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

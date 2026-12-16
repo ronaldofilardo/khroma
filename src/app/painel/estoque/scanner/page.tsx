@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { assertAuthorized } from '@/server/authorize';
 import { listOpenBatchesForScanner } from '@/modules/equipment/server/equipment-batch-read';
 import { ScannerView } from './components/ScannerView';
@@ -8,7 +8,7 @@ import type { OpenBatchCardData } from './types';
 export default async function ScannerPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
     assertAuthorized(session, 'equipment:stock-entry');
   } catch {
     redirect('/painel');

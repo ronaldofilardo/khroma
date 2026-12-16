@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { ForbiddenError } from '@/server/errors';
 import { logger } from '@/lib/logger';
 import { listLeads, listGestorIntegrators } from '@/modules/leads/server/lead-read-service';
@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function MeusLeadsPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

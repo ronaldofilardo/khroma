@@ -14,14 +14,24 @@ import {
  * final com ativos e produtos disponíveis. RLS por organization_id (tenant do
  * integrador) — cada integrador enxerga somente as suas contas.
  */
-export async function listIntegratorPanel(session: Session) {
+export type IntegratorPanelOptions = {
+  readonly accountLimit?: number;
+  readonly chargeLimit?: number;
+  readonly query?: string;
+};
+
+export async function listIntegratorPanel(session: Session, options?: IntegratorPanelOptions) {
   assertAuthorized(session, 'conta:read');
   assertIntegratorScope(session);
 
   return executeTenantTransaction(session, 'conta:read', async (tx) => {
     const [accounts, products, charges, openRequests] = await Promise.all([
       tx.consumerAccount.findMany({
-        where: { organizationId: session.organizationId, deletedAt: null },
+        where: {
+          organizationId: session.organizationId,
+          deletedAt: null,
+          ...(options?.query ? { name: { contains: options.query, mode: 'insensitive' } } : {}),
+        },
         orderBy: { name: 'asc' },
         include: {
           items: {
@@ -33,16 +43,19 @@ export async function listIntegratorPanel(session: Session) {
             },
           },
         },
+        take: options?.accountLimit ?? 100,
       }),
       tx.product.findMany({
         where: { deletedAt: null, active: true },
         orderBy: { name: 'asc' },
         select: CATALOG_PRODUCT_SELECT,
+        take: 200,
       }),
       tx.charge.findMany({
         where: { organizationId: session.organizationId, deletedAt: null },
         orderBy: { createdAt: 'asc' },
         select: CHARGE_SELECT,
+        take: options?.chargeLimit ?? 300,
       }),
       tx.equipmentRequest.findMany({
         where: {
@@ -51,6 +64,7 @@ export async function listIntegratorPanel(session: Session) {
         },
         orderBy: { createdAt: 'asc' },
         select: REQUEST_SELECT,
+        take: 100,
       }),
     ]);
 
@@ -68,6 +82,7 @@ export async function listAvailableProducts(session: Session) {
       where: { deletedAt: null, active: true },
       orderBy: { code: 'asc' },
       select: { id: true, code: true, name: true },
+      take: 200,
     });
   });
 }

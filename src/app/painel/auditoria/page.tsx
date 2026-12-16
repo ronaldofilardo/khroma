@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { listAuditLogs } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
@@ -10,7 +10,7 @@ export const metadata = { title: 'Trilha de Auditoria — KHROMA CRM' };
 export default async function AuditoriaPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

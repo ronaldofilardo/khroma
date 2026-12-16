@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
 import { listFaturamentoPanel } from '@/modules/billing/server/faturamento-panel-read-service';
 import { listScopedComodatoCharges } from '@/modules/billing/server/comodato-admin-read';
@@ -33,7 +33,7 @@ function parseSearchParams(params: RawParams | undefined) {
 export default async function FaturamentoPage({ searchParams }: PageProps) {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

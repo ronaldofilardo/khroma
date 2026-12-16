@@ -8,6 +8,8 @@ export type FaturamentoFilters = {
   readonly activationStatus?: readonly ActivationStatus[];
   readonly integratorId?: string;
   readonly consumerQuery?: string;
+  readonly page?: number;
+  readonly pageSize?: number;
 };
 
 export type FaturamentoHealthSummary = {

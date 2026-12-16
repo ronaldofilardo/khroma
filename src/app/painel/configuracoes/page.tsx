@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { listCatalog, listIntegratorOptions } from '@/modules/catalog/server/catalog-read';
 import { listSupportDeadlineConfigs } from '@/modules/billing/server/closing-deadline-config-read';
 import { Heading } from '@/design-system/typography/heading';
@@ -16,7 +16,7 @@ export const metadata = { title: 'Configurações — KHROMA CRM' };
 export default async function ConfiguracoesPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }

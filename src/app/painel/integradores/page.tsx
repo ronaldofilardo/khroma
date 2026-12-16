@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { authenticateRequest } from '@/server/authenticate';
+import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
 import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
 import { listGestorPortfolioConsumers } from '@/modules/hierarchy/server/gestor-portfolio-read';
@@ -14,7 +14,7 @@ export const metadata = { title: 'Integradores & Clientes da Rede — KHROMA CRM
 export default async function IntegradoresPage() {
   let session;
   try {
-    session = await authenticateRequest();
+    session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }
