@@ -17,3 +17,12 @@ export const generateDistributionInputSchema = z.object({
 export const distributionRunIdInputSchema = z.object({
   runId: z.string().uuid('ID de lote inválido.'),
 });
+
+export const validateDistributionLineInvoiceSchema = z.object({
+  lineId: z.string().uuid('ID de linha inválido.'),
+  invoiceNumber: z.string().trim().min(1, 'Informe o número da Nota Fiscal.').max(80),
+});
+
+export const distributionLineIdInputSchema = z.object({
+  lineId: z.string().uuid('ID de linha inválido.'),
+});

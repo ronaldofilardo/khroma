@@ -50,6 +50,7 @@ export type ReportSnapshot = {
     readonly productId: string | null;
     readonly consumerAccountId?: string | null;
     readonly licenseCycle?: number | null;
+    readonly informational?: boolean;
     readonly quantity: number;
     readonly amount: { toString(): string };
   }[];
@@ -57,6 +58,8 @@ export type ReportSnapshot = {
 
 export type ParticipationRow = {
   readonly productId: string;
+  readonly companyId?: string | null;
+  readonly termMonths?: number | null;
   readonly actor: DistributionActor;
   readonly role: string;
   readonly sharePercent: { toString(): string };
@@ -64,6 +67,7 @@ export type ParticipationRow = {
   readonly status: 'RASCUNHO' | 'APROVADA';
   readonly validFrom: Date;
   readonly validTo: Date | null;
+  readonly company?: { readonly name: string } | null;
 };
 
 export type CompanyLinkRow = {
@@ -78,34 +82,4 @@ export type ProductRow = { readonly id: string; readonly code: string; readonly 
 
 export type Draft = { readonly seed: ProductSeed; readonly computed: DistributionComputation };
 
-/** Vínculo produto x SPE vigente no último instante do período. */
-export function resolveCurrentLink(
-  links: readonly CompanyLinkRow[],
-  productId: string,
-  at: Date,
-) {
-  return links
-    .filter((link) => link.productId === productId)
-    .filter((link) => link.validFrom <= at && (link.validTo === null || link.validTo > at))
-    .sort((left, right) => right.validFrom.getTime() - left.validFrom.getTime())[0];
-}
-
-export function buildRules(
-  usable: readonly ParticipationRow[],
-  currentLink: CompanyLinkRow | undefined,
-  companyNames: ReadonlyMap<string, string>,
-): ParticipationRule[] {
-  return usable.map((rule): ParticipationRule => {
-    const isSpe = rule.actor === 'SPE';
-    const amount =
-      rule.shareAmount !== null && rule.shareAmount !== undefined ? toNumber(rule.shareAmount) : undefined;
-    return {
-      actor: rule.actor,
-      role: rule.role,
-      sharePercent: toNumber(rule.sharePercent),
-      ...(amount !== undefined ? { shareAmount: amount } : {}),
-      companyId: isSpe ? currentLink?.companyId ?? null : null,
-      label: isSpe ? (companyNames.get(currentLink?.companyId ?? '') ?? rule.role) : undefined,
-    };
-  });
-}
+export { resolveCurrentLink, buildRules } from './distribution-rule-builder';

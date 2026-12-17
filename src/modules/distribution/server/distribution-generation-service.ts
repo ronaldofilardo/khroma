@@ -10,6 +10,8 @@ import {
   loadQuitadoReports,
 } from './distribution-seed-collection-service';
 import { collectPaidActivationSeeds } from './distribution-activation-seeds';
+import { collectPaidComodatoSeeds } from './distribution-comodato-seeds';
+import { collectPaidComplementSeeds } from './distribution-complement-seeds';
 import { buildDrafts, loadProductCatalog } from './distribution-draft-service';
 import { periodBounds } from './distribution-apuration-types';
 import { persistRuns } from './distribution-run-persistence-service';
@@ -41,6 +43,8 @@ export async function generateDistributionRun(session: Session, rawInput: unknow
       seeds,
       reportSeeds.feeExcludedAmount,
     );
+    await collectPaidComodatoSeeds(tx, period, seeds);
+    await collectPaidComplementSeeds(tx, period, seeds);
     if (seeds.size === 0) {
       const message = `Nenhum relatório de fechamento quitado ou 1ª licença paga no período ${period}.`;
       throw new ValidationError(message, { period: [message] });

@@ -10,6 +10,8 @@ export async function loadProductCatalog(tx: TenantTransaction, productIds: stri
       where: { productId: { in: productIds }, status: 'APROVADA' },
       select: {
         productId: true,
+        companyId: true,
+        termMonths: true,
         actor: true,
         role: true,
         sharePercent: true,
@@ -17,6 +19,7 @@ export async function loadProductCatalog(tx: TenantTransaction, productIds: stri
         status: true,
         validFrom: true,
         validTo: true,
+        company: { select: { name: true } },
       },
     }),
     tx.productCompanyLink.findMany({

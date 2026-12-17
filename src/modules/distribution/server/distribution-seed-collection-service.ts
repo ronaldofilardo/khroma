@@ -1,6 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ConflictError } from '@/server/errors';
-import { toNumber, type ProductSeed, type ReportSnapshot } from './distribution-apuration-types';
+import { periodBounds, toNumber, type ProductSeed, type ReportSnapshot } from './distribution-apuration-types';
 import { loadManagerProfiles } from './distribution-activation-seeds';
 import { loadProrataContext, resolveEffectiveUnits } from './distribution-prorata-units';
 import { appendProductContribution, resolveManagerMeta } from './distribution-seed-accumulator';
@@ -30,7 +30,9 @@ export async function collectSeeds(
         feeExcludedAmount = Math.round((feeExcludedAmount + toNumber(line.amount)) * 100) / 100;
         continue;
       }
-      if (line.productId === null || (line.id && excludedLineIds.has(line.id))) continue;
+      if (line.informational === true || line.productId === null || (line.id && excludedLineIds.has(line.id))) {
+        continue;
+      }
       const amount = toNumber(line.amount);
       appendProductContribution(seeds, {
         productId: line.productId,
@@ -62,8 +64,15 @@ export async function loadQuitadoReports(
   tx: TenantTransaction,
   period: string,
 ): Promise<ReportSnapshot[]> {
+  const { start, end } = periodBounds(period);
   return tx.closingReport.findMany({
-    where: { period, status: 'QUITADO' },
+    where: {
+      status: 'QUITADO',
+      OR: [
+        { paidAt: { gte: start, lt: end } },
+        { period, paidAt: null },
+      ],
+    },
     select: {
       id: true,
       organizationId: true,

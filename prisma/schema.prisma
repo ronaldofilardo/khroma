@@ -246,6 +246,7 @@ model ResponsibleCompany {
   deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   companyLinks     ProductCompanyLink[]
+  participations   ProductParticipation[]
   equipmentBatches EquipmentBatch[]
 
   @@index([deletedAt])
@@ -374,6 +375,8 @@ enum ParticipationStatus {
 model ProductParticipation {
   id           String              @id @default(uuid()) @db.Uuid
   productId    String              @map("product_id") @db.Uuid
+  companyId    String?             @map("company_id") @db.Uuid
+  termMonths   Int?                @map("term_months")
   actor        ParticipationActor  @map("actor")
   role         String              @map("role") @db.VarChar(80)
   sharePercent Decimal             @map("share_percent") @db.Decimal(5, 2)
@@ -386,9 +389,11 @@ model ProductParticipation {
   createdBy    String?             @map("created_by") @db.Uuid
   updatedBy    String?             @map("updated_by") @db.Uuid
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  product Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  company ResponsibleCompany? @relation(fields: [companyId], references: [id], onDelete: Restrict)
 
   @@index([productId, status])
+  @@index([productId, status, termMonths])
   @@map("product_participations")
 }
 
@@ -396,7 +401,7 @@ model ProductParticipation {
 model DelinquencyPolicy {
   id             String    @id @default(uuid()) @db.Uuid
   version        Int       @unique @map("version")
-  blockAfterDays Int       @default(5) @map("block_after_days")
+  blockAfterDays Int       @default(15) @map("block_after_days")
   toleranceDays  Int       @default(0) @map("tolerance_days")
   validFrom      DateTime  @map("valid_from") @db.Timestamptz(3)
   validTo        DateTime? @map("valid_to") @db.Timestamptz(3)
@@ -611,6 +616,8 @@ model Charge {
   period                   String                 @db.Char(7) // AAAA-MM
   dueDate                  DateTime               @map("due_date") @db.Timestamptz(3)
   totalAmount              Decimal                @map("total_amount") @db.Decimal(12, 2)
+  interestAmount           Decimal                @default(0) @map("interest_amount") @db.Decimal(12, 2)
+  fineAmount               Decimal                @default(0) @map("fine_amount") @db.Decimal(12, 2)
   channel                  ChargeChannel          @map("channel")
   status                   ChargeStatus           @default(EMITIDA) @map("status")
   split                    ChargeSplit            @default(UNICO) @map("split")
@@ -800,6 +807,8 @@ model ClosingReport {
   period         String              @db.Char(7)
   dueDate        DateTime?           @map("due_date") @db.Timestamptz(3) // data limite (Q-06: provisório, +10 dias)
   totalAmount    Decimal             @default(0) @map("total_amount") @db.Decimal(12, 2)
+  interestAmount Decimal             @default(0) @map("interest_amount") @db.Decimal(12, 2)
+  fineAmount     Decimal             @default(0) @map("fine_amount") @db.Decimal(12, 2)
   status         ClosingReportStatus @default(GERADO) @map("status")
   asaasChargeId  String?             @unique @map("asaas_charge_id") @db.VarChar(80)
   generatedAt    DateTime            @default(now()) @map("generated_at") @db.Timestamptz(3)
@@ -837,6 +846,7 @@ model ClosingReportLine {
   unitPrice         Decimal         @map("unit_price") @db.Decimal(12, 2)
   amount            Decimal         @map("amount") @db.Decimal(12, 2)
   licenseCycle      Int?            @map("license_cycle") // 2 = pro-rata; 3+ = cheia
+  informational     Boolean         @default(false) @map("informational")
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
 
   report   ClosingReport          @relation(fields: [reportId], references: [id], onDelete: Restrict)
@@ -962,17 +972,21 @@ model DistributionRun {
 // Linha do lote por ator (SUPORTE, SPE, Gestor). O integrador nunca é ator:
 // o preço que ele cobra do consumidor é receita dele e não é apurado (§6.7).
 model DistributionLine {
-  id             String                 @id @default(uuid()) @db.Uuid
-  runId          String                 @map("run_id") @db.Uuid
-  actor          ParticipationActor     @map("actor")
-  role           String                 @map("role") @db.VarChar(80)
-  actorOrgId     String?                @map("actor_org_id") @db.Uuid // GESTOR: organização do gestor
-  actorCompanyId String?                @map("actor_company_id") @db.Uuid // SPE: empresa responsável
-  sharePercent   Decimal                @map("share_percent") @db.Decimal(5, 2)
-  baseAmount     Decimal                @map("base_amount") @db.Decimal(12, 2)
-  amount         Decimal                @map("amount") @db.Decimal(12, 2)
-  status         DistributionLineStatus @default(PREVISTO) @map("status")
-  description    String                 @map("description") @db.VarChar(200)
+  id                 String                 @id @default(uuid()) @db.Uuid
+  runId              String                 @map("run_id") @db.Uuid
+  actor              ParticipationActor     @map("actor")
+  role               String                 @map("role") @db.VarChar(80)
+  actorOrgId         String?                @map("actor_org_id") @db.Uuid // GESTOR: organização do gestor
+  actorCompanyId     String?                @map("actor_company_id") @db.Uuid // SPE: empresa responsável
+  sharePercent       Decimal                @map("share_percent") @db.Decimal(5, 2)
+  baseAmount         Decimal                @map("base_amount") @db.Decimal(12, 2)
+  amount             Decimal                @map("amount") @db.Decimal(12, 2)
+  status             DistributionLineStatus @default(PREVISTO) @map("status")
+  invoiceNumber      String?                @map("invoice_number") @db.VarChar(80)
+  invoiceStatus      String                 @default("AGUARDANDO_NF") @map("invoice_status") @db.VarChar(30)
+  invoiceValidatedAt DateTime?              @map("invoice_validated_at") @db.Timestamptz(3)
+  paidAt             DateTime?              @map("paid_at") @db.Timestamptz(3)
+  description        String                 @map("description") @db.VarChar(200)
   createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy      String?                @map("created_by") @db.Uuid
@@ -1550,6 +1564,7 @@ model ClosingReportDispute {
   organizationId     String               @map("organization_id") @db.Uuid
   managerId          String?              @map("manager_id") @db.Uuid
   status             ClosingDisputeStatus @default(ABERTA) @map("status")
+  reasonCode         String               @default("OUTRA") @map("reason_code") @db.VarChar(40)
   reason             String               @map("reason") @db.VarChar(500)
   resolutionNote     String?              @map("resolution_note") @db.VarChar(500)
   openedBy           String?              @map("opened_by") @db.Uuid

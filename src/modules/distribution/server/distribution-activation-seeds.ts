@@ -70,7 +70,7 @@ export async function collectPaidActivationSeeds(
         feeExcludedAmount = Math.round((feeExcludedAmount + amount) * 100) / 100;
         continue;
       }
-      if (entry.type !== 'SERVICO' || entry.productId === null) continue;
+      if ((entry.type !== 'SERVICO' && entry.type !== 'COMODATO') || entry.productId === null) continue;
       appendProductContribution(seeds, {
         productId: entry.productId,
         reportId: `activation:${charge.id}`,

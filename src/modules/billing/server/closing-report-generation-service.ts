@@ -10,6 +10,7 @@ import { computeCutoffDate, getRegenerationError } from '@/modules/billing/domai
 import { findCurrentDeadlineConfig } from '@/modules/billing/domain/closing-deadline-rules';
 import { buildLicenseLines } from './closing-report-lines-service';
 import { buildFeeLines } from './closing-report-fee-lines-service';
+import { buildFirstLicenseInfoLines } from './closing-report-first-license-lines';
 
 /** Fechamento de um integrador, gerado pelo SUPORTE. Cada geração vira uma nova versão. */
 export async function generateClosingReport(session: Session, rawInput: unknown) {
@@ -56,10 +57,12 @@ export async function generateClosingReport(session: Session, rawInput: unknown)
       where: { id: integratorId },
       select: { managerId: true },
     });
+    const firstLicenseLines = await buildFirstLicenseInfoLines(tx, integratorId, input.period);
     const licenseLines = await buildLicenseLines(tx, integratorId, now, input.period);
     const feeLines = await buildFeeLines(tx, integratorId, input.period);
-    const lines = [...licenseLines, ...feeLines];
-    const total = sumAmounts(lines.map((line) => line.amount));
+    const lines = [...firstLicenseLines, ...licenseLines, ...feeLines];
+    const billableLines = lines.filter((line) => line.informational !== true);
+    const total = sumAmounts(billableLines.map((line) => line.amount));
     const version = (latest?.version ?? 0) + 1;
 
     const report = await tx.closingReport.create({
@@ -94,6 +97,7 @@ export async function generateClosingReport(session: Session, rawInput: unknown)
         version,
         total,
         licenseLines: licenseLines.length,
+        firstLicenseInfoLines: firstLicenseLines.length,
         feeLines: feeLines.length,
       },
     });

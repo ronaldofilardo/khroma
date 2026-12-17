@@ -1,7 +1,7 @@
 export type VigencyWindow = {
   readonly validFrom: Date;
   readonly validTo: Date | null;
-  readonly termMonths?: number;
+  readonly termMonths?: number | null;
 };
 
 /** Janela [validFrom, validTo) vigente na data `at`. */

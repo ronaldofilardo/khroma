@@ -8,7 +8,7 @@ export type DecimalLike = { toString(): string };
 export type RawVigency = {
   readonly validFrom: Date;
   readonly validTo: Date | null;
-  readonly termMonths?: number;
+  readonly termMonths?: number | null;
 };
 
 export type RawCatalog = {
@@ -59,7 +59,7 @@ export type RawCatalog = {
   readonly prices: readonly (RawVigency & {
     readonly id: string;
     readonly productId: string;
-    readonly termMonths?: number;
+    readonly termMonths?: number | null;
     readonly amount: DecimalLike;
     readonly product: { readonly code: string; readonly name: string };
   })[];

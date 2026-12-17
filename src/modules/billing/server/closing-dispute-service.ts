@@ -6,10 +6,15 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { getContestationError } from '@/modules/billing/domain/closing-cycle-rules';
+import {
+  DISPUTE_REASON_CODES,
+  validateDisputeReason,
+} from '@/modules/billing/domain/closing-dispute-reason-rules';
 
 const openDisputeInputSchema = z.object({
   lineId: z.string().uuid('ID da linha inválido.'),
-  reason: z.string().trim().min(5, 'Descreva o motivo da contestação.').max(500),
+  reasonCode: z.enum(DISPUTE_REASON_CODES).default('OUTRA'),
+  reason: z.string().trim().max(500).optional(),
 });
 
 /** O integrador contesta só a linha que diverge; o caso vai para o gestor (ou SUPORTE se em custódia). */
@@ -22,13 +27,20 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
     throw new ValidationError('Dados inválidos para contestação.', parsed.error.flatten().fieldErrors);
   }
   const input = parsed.data;
+  const resolvedReason = validateDisputeReason(input.reasonCode, input.reason);
+  if (!resolvedReason.ok) {
+    throw new ValidationError(resolvedReason.error, { reason: [resolvedReason.error] });
+  }
 
   return executeTenantTransaction(session, 'closing:dispute', async (tx) => {
     const line = await tx.closingReportLine.findFirst({
       where: { id: input.lineId, organizationId: session.organizationId },
-      select: { id: true, reportId: true },
+      select: { id: true, reportId: true, informational: true },
     });
     if (line === null) throw new NotFoundError('Linha não encontrada.');
+    if (line.informational === true) {
+      throw new ConflictError('Linhas informativas da 1ª licença não podem ser contestadas.');
+    }
 
     const report = await tx.closingReport.findFirst({
       where: { id: line.reportId, organizationId: session.organizationId },
@@ -51,7 +63,8 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
         lineId: line.id,
         organizationId: session.organizationId,
         managerId: report.managerId,
-        reason: input.reason,
+        reasonCode: input.reasonCode,
+        reason: resolvedReason.reason,
         openedBy: session.userId,
       },
     });

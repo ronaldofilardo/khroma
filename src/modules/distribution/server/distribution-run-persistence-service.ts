@@ -2,6 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import { recordAudit } from '@/server/audit';
 import type { Draft } from './distribution-apuration-types';
+import { initialInvoiceStatus } from '@/modules/distribution/domain/distribution-line-invoice-rules';
 
 /** Persiste um lote por produto, com linhas e auditoria before/after. */
 export async function persistRuns(
@@ -37,6 +38,7 @@ export async function persistRuns(
             baseAmount: line.baseAmount,
             amount: line.amount,
             status: 'PREVISTO',
+            invoiceStatus: initialInvoiceStatus(line.actor),
             description: line.description,
           })),
         },
