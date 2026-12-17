@@ -3,11 +3,9 @@ import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
 import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
 import { listGestorPortfolioConsumers } from '@/modules/hierarchy/server/gestor-portfolio-read';
-import { listIntegratorChanges } from '@/modules/hierarchy/server/integrator-changes-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { IntegratorsSection } from '@/app/painel/components/integrators-section';
-import { IntegratorChangesList } from '@/app/painel/components/integrator-changes-list';
 
 export const metadata = { title: 'Integradores & Clientes da Rede — KHROMA CRM' };
 
@@ -20,10 +18,9 @@ export default async function IntegradoresPage() {
   }
 
   const canReadPortfolio = session.role === 'GESTOR' && hasRolePermission(session.role, 'conta:read');
-  const [hierarchyData, portfolioData, changes] = await Promise.all([
+  const [hierarchyData, portfolioData] = await Promise.all([
     listHierarchy(session),
     canReadPortfolio ? listGestorPortfolioConsumers(session) : Promise.resolve({ consumers: [] }),
-    listIntegratorChanges(session),
   ]);
 
   const managers =
@@ -62,8 +59,6 @@ export default async function IntegradoresPage() {
         isSupport={session.role === 'SUPORTE'}
         consumers={portfolioData.consumers}
       />
-
-      <IntegratorChangesList changes={changes} />
     </div>
   );
 }

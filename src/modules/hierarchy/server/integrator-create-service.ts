@@ -26,7 +26,7 @@ export async function createIntegrator(session: Session, rawInput: unknown) {
   const input = parsed.data;
 
   const resolvedManagerId =
-    session.role === 'GESTOR' ? session.organizationId : (input.managerOrganizationId ?? null);
+    session.scope === 'GESTOR' ? session.organizationId : (input.managerOrganizationId ?? null);
 
   const paymentConfig = resolvePaymentConfiguration(input.paymentFlow);
 
@@ -93,6 +93,7 @@ export async function createIntegrator(session: Session, rawInput: unknown) {
           paymentFlow: organization.paymentFlow,
           usesAsaas: organization.usesAsaas,
           managerId: organization.managerId,
+          inCustody: organization.inCustody,
           settlementDay: input.settlementDay,
         },
       },

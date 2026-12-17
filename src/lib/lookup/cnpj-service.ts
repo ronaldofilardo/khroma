@@ -27,17 +27,17 @@ async function fetchBrasilApiCnpj(digits: string): Promise<CnpjLookupResult | nu
 
   return {
     cnpj: digits,
-    legalName: String(data['razao_social'] ?? ''),
-    tradeName: String(data['nome_fantasia'] ?? ''),
-    cep: String(data['cep'] ?? '').replace(/\D/g, ''),
-    street: String(data['logradouro'] ?? ''),
-    number: String(data['numero'] ?? ''),
-    neighborhood: String(data['bairro'] ?? ''),
-    city: String(data['municipio'] ?? ''),
-    state: String(data['uf'] ?? ''),
-    status: String(data['descricao_situacao_cadastral'] ?? ''),
-    statusDate: String(data['data_situacao_cadastral'] ?? ''),
-    phone: String(data['ddd_telefone_1'] ?? ''),
+    legalName: String(data['razao_social'] ?? '').trim().slice(0, 160),
+    tradeName: String(data['nome_fantasia'] ?? '').trim().slice(0, 160),
+    cep: String(data['cep'] ?? '').replace(/\D/g, '').slice(0, 8),
+    street: String(data['logradouro'] ?? '').trim().slice(0, 200),
+    number: String(data['numero'] ?? '').trim().slice(0, 40),
+    neighborhood: String(data['bairro'] ?? '').trim(),
+    city: String(data['municipio'] ?? '').trim(),
+    state: String(data['uf'] ?? '').trim(),
+    status: String(data['descricao_situacao_cadastral'] ?? '').trim().slice(0, 80),
+    statusDate: String(data['data_situacao_cadastral'] ?? '').trim().slice(0, 30),
+    phone: String(data['ddd_telefone_1'] ?? '').trim().slice(0, 40),
   };
 }
 
@@ -52,17 +52,17 @@ async function fetchReceitaWsCnpj(digits: string): Promise<CnpjLookupResult | nu
 
   return {
     cnpj: digits,
-    legalName: String(data['nome'] ?? ''),
-    tradeName: String(data['fantasia'] ?? ''),
-    cep: String(data['cep'] ?? '').replace(/\D/g, ''),
-    street: String(data['logradouro'] ?? ''),
-    number: String(data['numero'] ?? ''),
-    neighborhood: String(data['bairro'] ?? ''),
-    city: String(data['municipio'] ?? ''),
-    state: String(data['uf'] ?? ''),
-    status: String(data['situacao'] ?? ''),
-    statusDate: String(data['data_situacao'] ?? ''),
-    phone: String(data['telefone'] ?? ''),
+    legalName: String(data['nome'] ?? '').trim().slice(0, 160),
+    tradeName: String(data['fantasia'] ?? '').trim().slice(0, 160),
+    cep: String(data['cep'] ?? '').replace(/\D/g, '').slice(0, 8),
+    street: String(data['logradouro'] ?? '').trim().slice(0, 200),
+    number: String(data['numero'] ?? '').trim().slice(0, 40),
+    neighborhood: String(data['bairro'] ?? '').trim(),
+    city: String(data['municipio'] ?? '').trim(),
+    state: String(data['uf'] ?? '').trim(),
+    status: String(data['situacao'] ?? '').trim().slice(0, 80),
+    statusDate: String(data['data_situacao'] ?? '').trim().slice(0, 30),
+    phone: String(data['telefone'] ?? '').trim().slice(0, 40),
   };
 }
 

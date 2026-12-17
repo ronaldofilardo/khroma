@@ -18,11 +18,14 @@ export function computeProductRowMetrics(
   const priceAmount = currentPrice ? currentPrice.amount : 0;
   const currentLink = productLinks[0];
   const speComodato = currentLink ? currentLink.repassAmount : 0;
-  const totalRepasses = activeRules.reduce(
-    (acc, rule) => acc + (rule.shareAmount > 0 ? rule.shareAmount : 0),
-    0,
-  );
-  const saldoKhroma = priceAmount - (totalRepasses + speComodato);
+  const totalRepasses = activeRules
+    .filter((rule) => rule.actor !== 'SUPORTE')
+    .reduce((acc, rule) => acc + (rule.shareAmount > 0 ? rule.shareAmount : 0), 0);
+  const khromaExplicitShare = activeRules
+    .filter((rule) => rule.actor === 'SUPORTE')
+    .reduce((acc, rule) => acc + (rule.shareAmount > 0 ? rule.shareAmount : 0), 0);
+  const saldoKhroma =
+    khromaExplicitShare > 0 ? khromaExplicitShare : priceAmount - (totalRepasses + speComodato);
 
   return {
     productPrices,

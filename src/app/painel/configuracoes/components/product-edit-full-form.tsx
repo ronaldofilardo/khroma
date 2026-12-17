@@ -57,7 +57,6 @@ export function ProductEditFullForm({
         onComodatoChange={editState.setHasComodato}
         allowedMonths={editState.allowedMonths}
         onToggleMonth={editState.handleToggleMonth}
-        defaultEquipmentPrice={product.equipmentPrice}
       />
 
       <ProductTermPricesReadonly pricesByTerm={product.pricesByTerm} />

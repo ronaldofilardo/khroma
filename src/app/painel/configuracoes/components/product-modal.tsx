@@ -59,6 +59,7 @@ export function ProductFullModal({
     >
       {isEditing ? (
         <ProductEditFullForm
+          key={product.id}
           product={product}
           currentPrice={currentPrice}
           currentLink={currentLink}

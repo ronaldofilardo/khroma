@@ -38,4 +38,22 @@ describe('resolveComodatoChargePricing', () => {
 
     expect(result).toEqual({ unitPrice: 1800, installmentsCount: 24 });
   });
+
+  it('usa fallback de licensePrices por comodatoMonths quando equipmentPrice e conta são nulos', async () => {
+    const tx = {} as Prisma.TransactionClient;
+    const result = await resolveComodatoChargePricing(
+      tx,
+      {
+        equipmentPrice: null,
+        comodatoMonths: 36,
+        licensePrices: [
+          { termMonths: 36, amount: new Decimal('68.49'), validFrom: new Date('2026-01-01T00:00:00.000Z'), validTo: null },
+        ],
+      },
+      null,
+      new Date('2026-12-15T12:00:00.000Z'),
+    );
+
+    expect(result).toEqual({ unitPrice: 2465.64, installmentsCount: 36 });
+  });
 });

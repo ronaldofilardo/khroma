@@ -70,7 +70,15 @@ export async function resolveComodatoChargePricing(
   }
 
   if (product.equipmentPrice === null || product.equipmentPrice === undefined) {
-    return null;
+    if (!product.licensePrices) return null;
+    const defaultTerm = resolveContractTermMonths(product.comodatoMonths ?? 24);
+    const fallbackPrice = findCurrentLicensePrice(product.licensePrices, now, defaultTerm);
+    if (!fallbackPrice) return null;
+    const monthlyBase = toNumber(fallbackPrice.amount);
+    return {
+      unitPrice: Math.round(monthlyBase * defaultTerm * 100) / 100,
+      installmentsCount: defaultTerm,
+    };
   }
   return {
     unitPrice: toNumber(product.equipmentPrice),

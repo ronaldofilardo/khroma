@@ -33,6 +33,13 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
     }
 
     const { paymentFlow, usesAsaas } = resolvePaymentConfiguration(input.paymentFlow);
+    const resolvedManagerId =
+      session.role === 'SUPORTE'
+        ? (input.managerOrganizationId ?? null)
+        : session.scope === 'GESTOR'
+          ? session.organizationId
+          : org.managerId;
+    const resolvedInCustody = resolvedManagerId === null;
 
     const updatedOrg = await tx.organization.update({
       where: { id: org.id },
@@ -40,7 +47,8 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
         name: input.name,
         paymentFlow,
         usesAsaas,
-        managerId: input.managerOrganizationId ?? null,
+        managerId: resolvedManagerId,
+        inCustody: resolvedInCustody,
         settlementDay: input.settlementDay,
       },
     });
@@ -67,12 +75,14 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
           name: org.name,
           paymentFlow: org.paymentFlow,
           managerId: org.managerId,
+          inCustody: org.inCustody,
           settlementDay: org.settlementDay,
         },
         after: {
           name: updatedOrg.name,
           paymentFlow: updatedOrg.paymentFlow,
           managerId: updatedOrg.managerId,
+          inCustody: updatedOrg.inCustody,
           settlementDay: updatedOrg.settlementDay,
         },
       },

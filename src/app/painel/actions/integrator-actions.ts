@@ -15,9 +15,11 @@ export async function createIntegratorAction(
 
     const rawPaymentFlow = String(formData.get('paymentFlow') ?? 'DIRETO');
     const paymentFlow = rawPaymentFlow === 'VIA_INTEGRADOR' ? 'VIA_INTEGRADOR' : 'DIRETO';
-    const managerOrgId = formData.get('managerOrganizationId')
-      ? String(formData.get('managerOrganizationId'))
-      : null;
+    const rawManagerOrgId = formData.get('managerOrganizationId');
+    const managerOrgId =
+      rawManagerOrgId && String(rawManagerOrgId).trim().length > 0
+        ? String(rawManagerOrgId).trim()
+        : null;
 
     const getOpt = (key: string) => {
       const val = formData.get(key);

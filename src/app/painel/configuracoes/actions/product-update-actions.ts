@@ -32,7 +32,6 @@ export async function updateFullProductAction(
       .getAll('baseServiceIds')
       .map(String)
       .filter((id) => id.length > 0);
-    const equipmentPrice = isHardware ? parseOptionalFormString(formData, 'equipmentPrice') : undefined;
     const associatedServiceIds = formData
       .getAll('associatedServiceIds')
       .map(String)
@@ -45,7 +44,6 @@ export async function updateFullProductAction(
       isHardware,
       hasComodato,
       comodatoMonths,
-      ...(equipmentPrice !== undefined ? { equipmentPrice } : {}),
       active,
       companyId,
       repassAmount: parseOptionalFormString(formData, 'repassAmount'),

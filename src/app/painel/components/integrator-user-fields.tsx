@@ -24,6 +24,7 @@ export function IntegratorUserFields({
           defaultValue={values['fullName']}
           className={INPUT_CLASS}
         />
+        <FieldError message={fieldErrors['fullName']?.[0]} />
       </div>
 
       <div>

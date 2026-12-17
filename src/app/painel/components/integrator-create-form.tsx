@@ -28,6 +28,11 @@ export function IntegratorCreateForm({
   const values: Record<string, string> = state.values ?? {};
   const fieldErrors: Record<string, readonly string[]> = state.fieldErrors ?? {};
   const selectedPaymentFlow = values['paymentFlow'] ?? 'DIRETO';
+  const detailMessages = [...new Set(Object.values(fieldErrors).flat())];
+  const feedbackMessage =
+    !state.ok && detailMessages.length > 0
+      ? `${state.message} (${detailMessages.join(' ')})`
+      : state.message;
 
   useEffect(() => {
     if (state.ok) {
@@ -45,8 +50,12 @@ export function IntegratorCreateForm({
         onStatusBlockedChange={setStatusBlocked}
       />
 
-      {isSupport && managers.length > 0 && (
+      {isSupport && managers.length > 0 ? (
         <ManagerSelectField managers={managers} defaultValue={values['managerOrganizationId']} />
+      ) : (
+        <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-3 py-2 text-xs text-[var(--status-info-text)]">
+          Vínculo automático: este integrador será vinculado diretamente à sua carteira de Gestor (sem custódia).
+        </div>
       )}
 
       <SettlementDayField
@@ -57,7 +66,7 @@ export function IntegratorCreateForm({
 
       <PaymentFlowField selectedFlow={selectedPaymentFlow} />
       <IntegratorUserFields values={values} fieldErrors={fieldErrors} />
-      <FormFeedback ok={state.ok} message={state.message} />
+      <FormFeedback ok={state.ok} message={feedbackMessage} />
 
       <Button type="submit" disabled={pending || statusBlocked}>
         {pending ? 'Cadastrando...' : 'Cadastrar Integrador'}
