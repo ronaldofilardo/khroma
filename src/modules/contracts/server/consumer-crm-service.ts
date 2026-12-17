@@ -2,10 +2,10 @@ import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ConflictError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
-import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { CRM_ACCOUNT_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { enableCrmBaseLicense } from './consumer-crm-license-service';
 
-export { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+export { CRM_APP_SERVICE_CODE, CRM_ACCOUNT_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 
 export async function lockConsumerAccount(
   tx: TenantTransaction,
@@ -37,7 +37,7 @@ export async function reconcileConsumerAccountCrmService(
           is: {
             active: true,
             deletedAt: null,
-            code: { not: CRM_APP_SERVICE_CODE },
+            code: { not: CRM_ACCOUNT_SERVICE_CODE },
             NOT: { isHardware: true, hasComodato: false },
           },
         },
@@ -63,7 +63,7 @@ export async function reconcileConsumerAccountCrmService(
       where: {
         consumerAccountId,
         deletedAt: null,
-        product: { is: { code: CRM_APP_SERVICE_CODE } },
+        product: { is: { code: CRM_ACCOUNT_SERVICE_CODE } },
       },
       select: { id: true, status: true },
       orderBy: { createdAt: 'asc' },

@@ -53,12 +53,12 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
 
     if (
       input.isHardware &&
-      (input.baseServiceId || (input.associatedServiceIds && input.associatedServiceIds.length > 0))
+      ((input.baseServiceIds?.length ?? 0) > 0 || (input.associatedServiceIds?.length ?? 0) > 0)
     ) {
       await syncProductHardwareServices(
         tx,
         product.id,
-        input.baseServiceId,
+        input.baseServiceIds,
         input.associatedServiceIds,
       );
     }

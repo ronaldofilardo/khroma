@@ -48,7 +48,9 @@ export function mapRawProduct(product: RawCatalog['products'][number], now: Date
       currentPrice: srvPrice ? Number(String(srvPrice.amount)) : null,
     };
   });
-  const baseService = serviceLinks.find((serviceLink) => serviceLink.kind === 'OBRIGATORIO');
+  const baseServiceIds = serviceLinks
+    .filter((serviceLink) => serviceLink.kind === 'OBRIGATORIO')
+    .map((serviceLink) => serviceLink.serviceId);
   const optionalServiceIds = serviceLinks
     .filter((serviceLink) => serviceLink.kind === 'OPCIONAL')
     .map((serviceLink) => serviceLink.serviceId);
@@ -70,7 +72,7 @@ export function mapRawProduct(product: RawCatalog['products'][number], now: Date
     active: product.active,
     hasCurrentPrice,
     pricesByTerm,
-    baseServiceId: baseService?.serviceId ?? null,
+    baseServiceIds,
     associatedServiceIds: optionalServiceIds,
     serviceLinks,
     inventorySerials: (product.equipmentInventories ?? []).map((inv) => ({

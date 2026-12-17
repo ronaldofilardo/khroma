@@ -28,7 +28,10 @@ export async function updateFullProductAction(
       rawCompanyId && String(rawCompanyId).trim() !== ''
         ? String(rawCompanyId).trim()
         : null;
-    const baseServiceId = parseOptionalFormString(formData, 'baseServiceId');
+    const baseServiceIds = formData
+      .getAll('baseServiceIds')
+      .map(String)
+      .filter((id) => id.length > 0);
     const equipmentPrice = isHardware ? parseOptionalFormString(formData, 'equipmentPrice') : undefined;
     const associatedServiceIds = formData
       .getAll('associatedServiceIds')
@@ -50,7 +53,7 @@ export async function updateFullProductAction(
       sierraRepassAmount: parseOptionalFormString(formData, 'sierraRepassAmount'),
       mktRepassAmount: parseOptionalFormString(formData, 'mktRepassAmount'),
       omniRepassAmount: parseOptionalFormString(formData, 'omniRepassAmount'),
-      baseServiceId,
+      baseServiceIds,
       associatedServiceIds,
     });
 

@@ -14,22 +14,27 @@ function resolveEligibleSharedServices(
   existingServiceIds: readonly string[],
 ) {
   const existingSet = new Set(existingServiceIds);
+  const memberServiceIds = new Set<string>();
   const catalogHwIds = new Set(existingHardwareIds);
   for (const member of members) {
     if (member.kind !== 'thirdParty' && member.productId) {
       catalogHwIds.add(member.productId);
+      const hardware = products.find((product) => product.id === member.productId);
+      for (const service of hardware?.baseServices ?? []) memberServiceIds.add(service.id);
     }
+    for (const serviceId of member.serviceIds ?? []) memberServiceIds.add(serviceId);
   }
 
-  const baseServices = products.filter(
+  const serviceOptions = products.filter(
     (prod) =>
       !prod.isHardware &&
       !isCrmManagedServiceCode(prod.code) &&
       prod.currentPrice !== null &&
-      !existingSet.has(prod.id),
+      !existingSet.has(prod.id) &&
+      !memberServiceIds.has(prod.id),
   );
 
-  if (catalogHwIds.size === 0) return baseServices;
+  if (catalogHwIds.size === 0) return serviceOptions;
 
   const compatibleIds = new Set<string>();
   for (const prod of products) {
@@ -38,7 +43,7 @@ function resolveEligibleSharedServices(
       compatibleIds.add(srv.id);
     }
   }
-  return baseServices.filter((srv) => compatibleIds.has(srv.id));
+  return serviceOptions.filter((srv) => compatibleIds.has(srv.id));
 }
 
 /** Seletor de serviços compartilhados no nível do kit (não acoplados a um único hardware). */

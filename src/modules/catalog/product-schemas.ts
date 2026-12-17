@@ -59,7 +59,7 @@ export const updateFullProductInputSchema = z.object({
   gestorRepassAmount: nonNegativeMoneySchema.optional(),
   speRepassAmount: moneySchema.optional(),
   suporteRepassAmount: moneySchema.optional(),
-  baseServiceId: z.string().uuid('ID de serviço inválido.').nullable().optional(),
+  baseServiceIds: z.array(z.string().uuid('ID de serviço inválido.')).optional(),
   associatedServiceIds: z.array(z.string().uuid()).optional(),
 });
 
@@ -79,7 +79,7 @@ export const createFullProductInputSchema = z.object({
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().optional(),
   equipmentPrice: equipmentPriceField,
-  baseServiceId: z.string().uuid('ID de serviço inválido.').nullable().optional(),
+  baseServiceIds: z.array(z.string().uuid('ID de serviço inválido.')).optional(),
   associatedServiceIds: z.array(z.string().uuid()).optional(),
   priceAmount: moneySchema.optional(),
   ...termPriceFields,

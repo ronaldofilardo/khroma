@@ -4,7 +4,7 @@ import { EMPTY_COMPOSER_PREVIEW } from './composer-preview';
 import { computeAccountSavedTotals, mergeAccountWithDraftPreview } from './account-saved-totals';
 
 const crmProduct: ProductOptionDto = {
-  id: 'crm-1', code: 'KMS-0101', name: 'Licença CRM',
+  id: 'crm-1', code: 'KMC-0101', name: 'Licença CRM',
   isHardware: false, hasComodato: false, currentPrice: 39, associatedServices: [],
 };
 

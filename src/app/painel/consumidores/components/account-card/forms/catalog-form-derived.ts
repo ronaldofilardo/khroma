@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import type { CatalogFormData } from '@/app/painel/consumidores/types/account-card';
 
 type ParentEquipmentOption = {
@@ -18,10 +19,10 @@ export function deriveCatalogFormState(
   const selectedProduct = products.find((product) => product.id === selectedProductId);
   const isHardware = selectedProduct?.isHardware ?? false;
   const associatedServices = (selectedProduct?.associatedServices ?? []).filter(
-    (srv) => srv.code !== 'KMS-0101',
+    (srv) => srv.code !== CRM_APP_SERVICE_CODE,
   );
   const generalServices = products.filter(
-    (product) => !product.isHardware && product.code !== 'KMS-0101',
+    (product) => !product.isHardware && product.code !== CRM_APP_SERVICE_CODE,
   );
   const availableHardwareProducts = products.filter(
     (product) => product.isHardware && (product.availableSerials?.length ?? 0) > 0,

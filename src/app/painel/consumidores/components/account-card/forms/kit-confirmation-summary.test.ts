@@ -1,8 +1,49 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { buildKitConfirmationSummary } from './kit-confirmation-summary';
+import { calculateKitPriceBreakdown } from './kit-pricing';
 
 describe('buildKitConfirmationSummary', () => {
+  it('shows each automatic basic service and its contract-term price in the kit review', () => {
+    const products: ProductOptionDto[] = [
+      {
+        id: 'hw-router', code: 'KME-0206', name: 'Roteador 4G', isHardware: true,
+        hasComodato: true, currentPrice: 49, pricesByTerm: { 24: 49, 36: 45, 48: 40 },
+        baseServices: [{
+          id: 'svc-app', code: 'KMS-0101', name: 'Personalização de APP',
+          currentPrice: 39, pricesByTerm: { 24: 39, 36: 35.62, 48: 32.53 },
+        }],
+        associatedServices: [],
+      },
+      {
+        id: 'svc-app', code: 'KMS-0101', name: 'Personalização de APP', isHardware: false,
+        hasComodato: false, currentPrice: 39, pricesByTerm: { 24: 39, 36: 35.62, 48: 32.53 },
+        associatedServices: [],
+      },
+    ];
+    const member = {
+      kind: 'catalogRequest' as const,
+      productId: 'hw-router',
+      description: 'Roteador 4G',
+      quantity: 2,
+      serviceIds: [],
+    };
+    const pricing = calculateKitPriceBreakdown(true, [member], [], products, 35, 36);
+    const summary = buildKitConfirmationSummary({
+      kitName: 'Kit Conectividade',
+      members: [member],
+      sharedServiceIds: [],
+      products,
+      pricing,
+    });
+
+    expect(summary.equipments[0]?.unitSupportAmount).toBe(45);
+    expect(summary.equipments[0]?.services).toEqual([
+      { name: 'Personalização de APP', monthlyAmount: 35.62, required: true },
+    ]);
+    expect(summary.supportMonthlyTotal).toBe(161.24);
+  });
+
   it('consolida equipamentos × serviços e separa valores pagos ao Suporte e cobrados do Cliente Final', () => {
     const products: ProductOptionDto[] = [
       {
@@ -27,7 +68,7 @@ describe('buildKitConfirmationSummary', () => {
         equipmentAmount: 24.66, serviceAmount: 8.13, crmLicenseAmount: 35.62,
         total: 68.41, monthlyTotal: 68.41, potentialEquipmentCount: 1,
         chargeableServiceCount: 1, pendingApprovalCount: 0, pendingShipmentCount: 0,
-        hasChargeableUse: true,
+        hasChargeableUse: true, termMonths: 36,
       },
       marginControl: {
         isLocked: false, marginPercent: 50, includeProducts: true, contractTermMonths: 36,

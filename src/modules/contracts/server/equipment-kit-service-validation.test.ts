@@ -36,7 +36,7 @@ describe('equipment kit service validation', () => {
   it('does not allow the system-managed CRM service to be selected', async () => {
     mocks.tx.product.findFirst.mockResolvedValue({
       id: serviceId,
-      code: 'KMS-0101',
+      code: 'KMC-0101',
       name: 'Licença CRM',
       licensePrices: [],
     });

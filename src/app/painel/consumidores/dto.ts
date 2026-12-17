@@ -113,6 +113,7 @@ export type ProductOptionDto = {
   readonly hasComodato: boolean;
   readonly currentPrice: number | null;
   readonly pricesByTerm?: TermPricesMap;
+  readonly baseServices?: readonly AssociatedServiceOptionDto[];
   readonly associatedServices: readonly AssociatedServiceOptionDto[];
   readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null }[];
 };

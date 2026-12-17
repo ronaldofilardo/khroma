@@ -1,5 +1,7 @@
 import type { AccountDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
+import type { ContractTermMonths } from '@/modules/catalog/domain/contract-term-rules';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { resolveProductPrice } from './kit-pricing';
 import { createEmptyKitEquipment, type KitEquipmentDraft } from './KitEquipmentDraft';
 
 export type ExistingKitSummary = {
@@ -60,10 +62,12 @@ export function resolveKitFormState(
   membersCount: number,
   servicesCount: number,
   pending: boolean,
+  termMonths: ContractTermMonths = 24,
 ) {
   const targetKit = existingKits.find((entry) => entry.id === targetKitId) ?? null;
   const isAppendMode = targetKit !== null;
-  const crmLicensePrice = products.find((product) => product.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
+  const crmProduct = products.find((product) => product.code === CRM_APP_SERVICE_CODE);
+  const crmLicensePrice = crmProduct ? resolveProductPrice(crmProduct, termMonths) : null;
   const hasDraft = membersCount > 0;
   const canSubmit = isAppendMode ? hasDraft || servicesCount > 0 : hasDraft;
   const submitLabel = pending ? 'Salvando…' : isAppendMode ? 'Adicionar ao kit' : 'Criar kit';

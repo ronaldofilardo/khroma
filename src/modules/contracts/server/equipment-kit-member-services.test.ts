@@ -28,7 +28,9 @@ const asTx = () => mocks.tx as unknown as TenantTransaction;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.tx.productServiceLink.findMany.mockResolvedValue([{ serviceId: SRV_X }, { serviceId: SRV_Y }]);
+  mocks.tx.productServiceLink.findMany.mockImplementation((args: { where?: { kind?: string } }) =>
+    Promise.resolve(args.where?.kind === 'OBRIGATORIO' ? [] : [{ serviceId: SRV_X }, { serviceId: SRV_Y }]),
+  );
   mocks.tx.contractItem.create.mockImplementation((args: { data: { parentItemId: string } }) =>
     Promise.resolve({ id: `child-${args.data.parentItemId}` }),
   );
@@ -73,5 +75,35 @@ describe('createKitEquipmentServices', () => {
       }),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
     expect(mocks.tx.contractItem.create).not.toHaveBeenCalled();
+  });
+
+  it('inclui automaticamente todos os serviços básicos mesmo sem IDs enviados pelo integrador', async () => {
+    const requiredServices = new Set([SRV_X, SRV_Y]);
+    const context = {
+      productsById: new Map([
+        [SRV_X, { id: SRV_X, code: 'KMS-0101', name: 'Personalização de APP', isHardware: false, licensePrices: priceList }],
+        [SRV_Y, { id: SRV_Y, code: 'KMS-0102', name: 'Portaria Inteligente', isHardware: false, licensePrices: priceList }],
+      ]),
+      allowedServicesByHardwareId: new Map([[HW_1, requiredServices]]),
+      requiredServiceIdsByHardwareId: new Map([[HW_1, requiredServices]]),
+    };
+
+    const created = await createKitEquipmentServices(asTx(), session, {
+      consumerAccountId: ACC,
+      kitId: KIT,
+      equipment: { id: 'cam-basic', productId: HW_1, productCode: 'CAM', status: 'DESLIGADO' },
+      serviceIds: [],
+      now: NOW,
+      batchContext: context,
+    });
+
+    expect(created).toHaveLength(2);
+    expect(mocks.tx.contractItem.create).toHaveBeenCalledTimes(2);
+    expect(mocks.tx.contractItem.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ parentItemId: 'cam-basic', productId: SRV_X }),
+    }));
+    expect(mocks.tx.contractItem.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ parentItemId: 'cam-basic', productId: SRV_Y }),
+    }));
   });
 });

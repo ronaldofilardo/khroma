@@ -74,11 +74,11 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
       }
     }
 
-    if (input.associatedServiceIds !== undefined || input.baseServiceId !== undefined) {
+    if (input.associatedServiceIds !== undefined || input.baseServiceIds !== undefined) {
       await syncProductHardwareServices(
         tx,
         updated.id,
-        input.baseServiceId,
+        input.baseServiceIds,
         input.associatedServiceIds,
       );
     }

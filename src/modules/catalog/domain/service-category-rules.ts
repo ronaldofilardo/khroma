@@ -15,6 +15,7 @@ const SERVICE_CATEGORIES: readonly ServiceCategoryDefinition[] = [
   { id: 'monitoramento-veicular', label: '2. Monitoramento Veicular', codes: ['KMS-0106', 'KMS-0108', 'KMS-0115'] },
   { id: 'vigilancia-perimetral', label: '3. Vigilância & Segurança Perimetral', codes: ['KMS-0104', 'KMS-0105', 'KMS-0114'] },
   { id: 'analytics-inteligencia', label: '4. Analytics & Inteligência Visual', codes: ['KMS-0110', 'KMS-0111', 'KMS-0112'] },
+  { id: 'personalizacao-plataforma', label: '5. Personalização & Plataforma', codes: ['KMS-0101'] },
 ] as const;
 
 export const FALLBACK_CATEGORY = { id: 'outros', label: 'Outros Serviços' } as const;

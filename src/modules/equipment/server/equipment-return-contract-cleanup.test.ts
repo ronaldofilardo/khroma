@@ -50,7 +50,7 @@ describe('cleanupReturnedContractItems', () => {
         consumerAccountId: 'acc-1',
         deletedAt: null,
         status: 'LIGADO',
-        product: { is: { code: 'KMS-0101' } },
+        product: { is: { code: 'KMC-0101' } },
       },
       data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
     });

@@ -2,16 +2,20 @@ import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm';
 import type { ContractTermMonths } from '@/modules/catalog/domain/contract-term-rules';
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
-import type { KitPriceBreakdown } from './kit-pricing';
+import { resolveProductPrice, type KitPriceBreakdown } from './kit-pricing';
 import { computeModalMarginSummary, type ModalMarginControl } from '../hooks/useModalMarginControl';
 
-export type KitConfirmServiceLine = { readonly name: string; readonly monthlyAmount: number };
+export type KitConfirmServiceLine = {
+  readonly name: string;
+  readonly monthlyAmount: number | null;
+  readonly required?: boolean;
+};
 
 export type KitConfirmEquipmentLine = {
   readonly label: string;
   readonly detail: string;
   readonly quantity: number;
-  readonly unitSupportAmount: number;
+  readonly unitSupportAmount: number | null;
   readonly services: readonly KitConfirmServiceLine[];
 };
 
@@ -23,15 +27,31 @@ export type KitConfirmationSummary = {
   readonly secondInstallmentAmount: number | null;
 };
 
-function mapMemberService(byId: ReadonlyMap<string, ProductOptionDto>, serviceId: string): KitConfirmServiceLine | null {
+function mapMemberService(
+  byId: ReadonlyMap<string, ProductOptionDto>,
+  serviceId: string,
+  termMonths: KitPriceBreakdown['termMonths'],
+  required = false,
+): KitConfirmServiceLine | null {
   const prod = byId.get(serviceId);
   if (!prod || prod.isHardware || isCrmManagedServiceCode(prod.code)) return null;
-  return { name: prod.name, monthlyAmount: prod.currentPrice ?? 0 };
+  return { name: prod.name, monthlyAmount: resolveProductPrice(prod, termMonths), required };
 }
 
-function mapEquipmentLine(member: KitEquipmentDraft, byId: ReadonlyMap<string, ProductOptionDto>): KitConfirmEquipmentLine {
-  const services = [...new Set(member.serviceIds ?? [])]
-    .map((serviceId) => mapMemberService(byId, serviceId))
+function mapEquipmentLine(
+  member: KitEquipmentDraft,
+  byId: ReadonlyMap<string, ProductOptionDto>,
+  termMonths: KitPriceBreakdown['termMonths'],
+): KitConfirmEquipmentLine {
+  const product = member.kind === 'thirdParty' ? undefined : byId.get(member.productId);
+  const baseServices = product?.baseServices ?? [];
+  const baseServiceIds = new Set(baseServices.map((service) => service.id));
+  const services = [
+    ...baseServices.map((service) => mapMemberService(byId, service.id, termMonths, true)),
+    ...[...new Set(member.serviceIds ?? [])]
+      .filter((serviceId) => !baseServiceIds.has(serviceId))
+      .map((serviceId) => mapMemberService(byId, serviceId, termMonths)),
+  ]
     .filter((entry): entry is KitConfirmServiceLine => entry !== null);
   if (member.kind === 'thirdParty') {
     return {
@@ -40,12 +60,11 @@ function mapEquipmentLine(member: KitEquipmentDraft, byId: ReadonlyMap<string, P
       quantity: 1, unitSupportAmount: 0, services,
     };
   }
-  const prod = byId.get(member.productId);
   const quantity = member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 1;
   const detail = member.kind === 'catalog' ? `S/N ${member.serialNumber || '—'}` : `Solicitar remessa (${quantity}x)`;
   return {
-    label: prod ? `${prod.code} — ${prod.name}` : 'Equipamento Khroma',
-    detail, quantity, unitSupportAmount: prod?.currentPrice ?? 0, services,
+    label: product ? `${product.code} — ${product.name}` : 'Equipamento Khroma',
+    detail, quantity, unitSupportAmount: product ? resolveProductPrice(product, termMonths) : null, services,
   };
 }
 
@@ -74,9 +93,9 @@ export function buildKitConfirmationSummary(input: {
   readonly pricing: KitPriceBreakdown; readonly marginControl?: ModalMarginControl;
 }): KitConfirmationSummary {
   const byId = new Map(input.products.map((prod) => [prod.id, prod]));
-  const equipments = input.members.map((member) => mapEquipmentLine(member, byId));
+  const equipments = input.members.map((member) => mapEquipmentLine(member, byId, input.pricing.termMonths));
   const sharedServices = [...new Set(input.sharedServiceIds)]
-    .map((serviceId) => mapMemberService(byId, serviceId))
+    .map((serviceId) => mapMemberService(byId, serviceId, input.pricing.termMonths))
     .filter((entry): entry is KitConfirmServiceLine => entry !== null);
   const crmAmount = input.pricing.crmLicenseAmount ?? 0;
   const supportMonthlyTotal = Number((input.pricing.equipmentAmount + input.pricing.serviceAmount + crmAmount).toFixed(2));

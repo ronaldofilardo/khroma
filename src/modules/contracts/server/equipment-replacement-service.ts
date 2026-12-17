@@ -3,14 +3,12 @@ import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import {
-  lockConsumerAccount,
-  reconcileConsumerAccountCrmService,
-} from './consumer-crm-service';
+import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createKitEquipmentEntry } from './equipment-kit-item-service';
 import { replaceKitEquipmentInputSchema } from '../kit-types';
 import { assertRmaSerialsDistinct, syncRmaEquipmentInventory } from './equipment-rma-sync';
 import { migrateRmaChildServices } from './equipment-rma-services-migration';
+import { createKitEquipmentServices } from './equipment-kit-member-services';
 
 export async function replaceKitEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -69,6 +67,13 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
       kitId: oldAsset.equipmentKitId,
       now,
     });
+    const requiredServices = await createKitEquipmentServices(tx, session, {
+      consumerAccountId: input.consumerAccountId,
+      kitId: oldAsset.equipmentKitId,
+      equipment: replacement,
+      serviceIds: [],
+      now,
+    });
     await syncRmaEquipmentInventory(tx, {
       oldSerial: oldAsset.serialNumber,
       newSerial,
@@ -90,10 +95,11 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
         replacedByItemId: replacement.id,
         status: replacement.status,
         migratedServicesCount: migratedServices.length,
+        requiredServicesCount: requiredServices.length,
         reason: 'EQUIPMENT_REPLACEMENT',
       },
     });
 
-    return { ...replacement, migratedServices };
+    return { ...replacement, migratedServices: [...migratedServices, ...requiredServices] };
   });
 }

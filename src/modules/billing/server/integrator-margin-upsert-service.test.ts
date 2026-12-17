@@ -38,7 +38,7 @@ beforeEach(() => {
 describe('integrator-margin-upsert-service', () => {
   it('aplica margem apenas sobre serviços (ignora hardware e CRM) quando includeProducts=false', async () => {
     mocks.tx.consumerAccount.findFirst.mockResolvedValue({ id: 'acc-1' });
-    mocks.tx.product.findMany.mockResolvedValue([makeProduct('hw-1', 'TOT-01', true, 150, 1920), makeProduct('svc-1', 'SRV-01', false, 100), makeProduct('crm-1', 'KMS-0101', false, 50)]);
+    mocks.tx.product.findMany.mockResolvedValue([makeProduct('hw-1', 'TOT-01', true, 150, 1920), makeProduct('svc-1', 'SRV-01', false, 100), makeProduct('crm-1', 'KMC-0101', false, 50)]);
     mocks.tx.integratorMarginConfig.findFirst.mockResolvedValue(null);
     mocks.tx.integratorMarginConfig.create.mockResolvedValue({ id: 'cfg-1' });
 

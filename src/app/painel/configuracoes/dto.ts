@@ -40,7 +40,7 @@ export type ProductDto = {
   readonly active: boolean;
   readonly hasCurrentPrice: boolean;
   readonly pricesByTerm?: TermPricesMap;
-  readonly baseServiceId?: string | null;
+  readonly baseServiceIds?: readonly string[];
   readonly associatedServiceIds?: readonly string[];
   readonly serviceLinks?: readonly ProductServiceLinkDto[];
   readonly inventorySerials?: readonly InventorySerialDto[];

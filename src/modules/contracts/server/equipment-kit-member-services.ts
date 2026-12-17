@@ -5,6 +5,7 @@ import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigenc
 import { isCrmManagedServiceCode } from '../domain/consumer-crm';
 import type { CreatedKitEquipment } from '../kit-types';
 import { resolveKitServiceProduct, type KitBatchContext, type PreloadedKitProduct } from './kit-batch-preload';
+import { resolveAllowedHardwareServiceIds, resolveRequiredHardwareServiceIds } from './kit-hardware-service-links';
 
 type MemberServicesInput = {
   readonly consumerAccountId: string;
@@ -16,19 +17,6 @@ type MemberServicesInput = {
 };
 
 type ValidatedMemberService = Pick<PreloadedKitProduct, 'id' | 'code' | 'name'>;
-
-async function resolveAllowedServiceIds(
-  tx: TenantTransaction,
-  hardwareId: string | null,
-  batchContext?: KitBatchContext | null,
-): Promise<ReadonlySet<string> | null> {
-  if (hardwareId === null) return null;
-  const cached = batchContext?.allowedServicesByHardwareId;
-  if (cached?.has(hardwareId)) return cached.get(hardwareId) ?? null;
-  if (!tx.productServiceLink) return null;
-  const links = await tx.productServiceLink.findMany({ where: { hardwareId }, select: { serviceId: true } });
-  return new Set(links.map((link) => link.serviceId));
-}
 
 async function validateMemberServices(
   tx: TenantTransaction,
@@ -68,8 +56,8 @@ async function persistMemberServices(
     row: {
       organizationId: session.organizationId, consumerAccountId: input.consumerAccountId,
       productId: service.id, equipmentKitId: input.kitId, parentItemId: input.equipment.id,
-      description: service.name.slice(0, 200), status: 'DESLIGADO' as const,
-      activationStatus: 'DESATIVADO' as const, enabledAt: null, disabledAt: input.now,
+      description: service.name.slice(0, 200), status: 'DESLIGADO' as const, activationStatus: 'DESATIVADO' as const,
+      enabledAt: null, disabledAt: input.now,
     },
   }));
   if (entries.length > 1 && typeof tx.contractItem.createManyAndReturn === 'function') {
@@ -103,8 +91,20 @@ export async function createKitEquipmentServices(
   session: Session,
   input: MemberServicesInput,
 ) {
-  if (input.serviceIds.length === 0) return [];
-  const allowedServiceIds = await resolveAllowedServiceIds(tx, input.equipment.productId, input.batchContext);
-  const validated = await validateMemberServices(tx, input, allowedServiceIds);
+  const requiredServiceIds = await resolveRequiredHardwareServiceIds(
+    tx,
+    input.equipment.productId,
+    input.batchContext?.requiredServiceIdsByHardwareId,
+    input.batchContext !== undefined && input.batchContext !== null,
+  );
+  const serviceIds = [...new Set([...requiredServiceIds, ...input.serviceIds])];
+  if (serviceIds.length === 0) return [];
+  const allowedServiceIds = await resolveAllowedHardwareServiceIds(
+    tx,
+    input.equipment.productId,
+    input.batchContext?.allowedServicesByHardwareId,
+    input.batchContext !== undefined && input.batchContext !== null,
+  );
+  const validated = await validateMemberServices(tx, { ...input, serviceIds }, allowedServiceIds);
   return persistMemberServices(tx, session, input, validated);
 }

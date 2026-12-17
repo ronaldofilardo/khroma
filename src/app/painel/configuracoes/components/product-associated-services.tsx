@@ -2,6 +2,11 @@
 
 import { useState } from 'react';
 import type { ProductDto } from '@/app/painel/configuracoes/dto';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+
+function toggleServiceSelection(selected: readonly string[], serviceId: string, checked: boolean): string[] {
+  return checked ? [...selected, serviceId] : selected.filter((id) => id !== serviceId);
+}
 
 export function ProductAssociatedServices({
   product,
@@ -13,33 +18,41 @@ export function ProductAssociatedServices({
   readonly availableServices?: readonly ProductDto[];
 }) {
   const hardware = product?.isHardware ?? isHardware ?? false;
-  const [baseServiceId, setBaseServiceId] = useState<string>(product?.baseServiceId ?? '');
+  const [baseServiceIds, setBaseServiceIds] = useState<string[]>([...(product?.baseServiceIds ?? [])]);
+  const [associatedServiceIds, setAssociatedServiceIds] = useState<string[]>([...(product?.associatedServiceIds ?? [])]);
+  const selectableServices = availableServices.filter((service) => service.code !== CRM_APP_SERVICE_CODE);
 
-  if (!hardware || availableServices.length === 0) return null;
+  if (!hardware || selectableServices.length === 0) return null;
 
   return (
     <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3.5 flex flex-col gap-3">
       <div className="flex flex-col gap-1 border-b border-[var(--status-info-border)] pb-2.5">
-        <label htmlFor="baseServiceId" className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="font-bold text-[var(--status-info-text)] text-[11px] uppercase tracking-wider">
-            1. Licença Básica Obrigatória (Khroma)
+            1. Serviços básicos obrigatórios
           </span>
           <span className="text-[10px] bg-[var(--status-active-surface)] text-[var(--status-active-text)] font-semibold px-1.5 py-0.5 rounded">
-            Embutida no Hardware
+            Incluídos automaticamente
           </span>
-        </label>
-        <select
-          id="baseServiceId"
-          name="baseServiceId"
-          value={baseServiceId}
-          onChange={(event) => setBaseServiceId(event.target.value)}
-          className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--color-text-primary)] font-medium focus:border-[var(--status-info-border)] focus:outline-none"
-        >
-          <option value="">Nenhuma (Hardware puro sem licença básica)</option>
-          {availableServices.map((srv) => (
-            <option key={srv.id} value={srv.id}>{srv.code} — {srv.name}</option>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pt-1">
+          {selectableServices.map((srv) => (
+            <label key={srv.id} className="flex items-center gap-2 p-2 rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] cursor-pointer">
+              <input
+                type="checkbox"
+                name="baseServiceIds"
+                value={srv.id}
+                checked={baseServiceIds.includes(srv.id)}
+                onChange={(event) => {
+                  setBaseServiceIds((current) => toggleServiceSelection(current, srv.id, event.target.checked));
+                  if (event.target.checked) setAssociatedServiceIds((current) => current.filter((id) => id !== srv.id));
+                }}
+                className="rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
+              />
+              <span className="font-semibold text-[var(--color-text-primary)] text-xs">{srv.code} — {srv.name}</span>
+            </label>
           ))}
-        </select>
+        </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -52,9 +65,9 @@ export function ProductAssociatedServices({
           </span>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pt-1">
-          {availableServices.map((srv) => {
-            const isBase = srv.id === baseServiceId;
-            const checked = !isBase && Boolean(product?.associatedServiceIds?.includes(srv.id));
+          {selectableServices.map((srv) => {
+            const isBase = baseServiceIds.includes(srv.id);
+            const checked = associatedServiceIds.includes(srv.id);
             const cardCls = isBase
               ? 'bg-[var(--surface-subtle)] border-[var(--border-subtle)] opacity-60 cursor-not-allowed'
               : 'bg-[var(--surface-card)] border-[var(--border-subtle)] hover:border-[var(--status-info-border)] cursor-pointer';
@@ -66,7 +79,10 @@ export function ProductAssociatedServices({
                   name="associatedServiceIds"
                   value={srv.id}
                   disabled={isBase}
-                  defaultChecked={checked}
+                  checked={!isBase && checked}
+                  onChange={(event) =>
+                    setAssociatedServiceIds((current) => toggleServiceSelection(current, srv.id, event.target.checked))
+                  }
                   className="rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
                 />
                 <div className="flex flex-col">

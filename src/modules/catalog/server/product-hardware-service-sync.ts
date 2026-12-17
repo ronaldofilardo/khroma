@@ -2,24 +2,25 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 
 /**
  * Sincroniza os serviços de hardware vinculados a um produto: recria a lista
- * com o serviço base como OBRIGATÓRIO e os associados como OPCIONAIS (Sprint B).
+ * com os serviços básicos como OBRIGATÓRIOS e os associados como OPCIONAIS.
  */
 export async function syncProductHardwareServices(
   tx: TenantTransaction,
   hardwareId: string,
-  baseServiceId?: string | null,
+  baseServiceIds?: readonly string[],
   associatedServiceIds?: readonly string[],
 ) {
   await tx.productServiceLink.deleteMany({
     where: { hardwareId },
   });
   const data: { hardwareId: string; serviceId: string; kind: 'OBRIGATORIO' | 'OPCIONAL' }[] = [];
-  if (baseServiceId) {
-    data.push({ hardwareId, serviceId: baseServiceId, kind: 'OBRIGATORIO' });
+  const requiredIds = new Set(baseServiceIds ?? []);
+  for (const serviceId of requiredIds) {
+    data.push({ hardwareId, serviceId, kind: 'OBRIGATORIO' });
   }
   if (associatedServiceIds && associatedServiceIds.length > 0) {
     for (const serviceId of associatedServiceIds) {
-      if (serviceId !== baseServiceId) {
+      if (!requiredIds.has(serviceId)) {
         data.push({ hardwareId, serviceId, kind: 'OPCIONAL' });
       }
     }

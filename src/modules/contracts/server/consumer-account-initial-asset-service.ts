@@ -4,6 +4,7 @@ import { ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
 import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inventory-sync';
+import { createLinkedServices } from './contract-item-linked-services-service';
 
 type InitialConsumerProduct = {
   readonly id: string;
@@ -69,7 +70,7 @@ export async function createInitialConsumerAsset(
     });
   }
 
-  return tx.contractItem.create({
+  const asset = await tx.contractItem.create({
     data: {
       organizationId: session.organizationId,
       consumerAccountId: accountId,
@@ -81,4 +82,15 @@ export async function createInitialConsumerAsset(
       disabledAt: now,
     },
   });
+  await createLinkedServices(
+    tx,
+    session,
+    { id: accountId },
+    { id: product.id, name: product.name, isHardware: product.isHardware },
+    asset,
+    trimmedSn,
+    [],
+    now,
+  );
+  return asset;
 }

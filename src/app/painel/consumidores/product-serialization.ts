@@ -25,18 +25,27 @@ export function toProductDtos(
 ): ProductOptionDto[] {
   return products.map((product) => {
     const pricesByTerm = toTermPrices(product.licensePrices, now);
-    const associatedServices: AssociatedServiceOptionDto[] = (product.hardwareServiceLinks ?? [])
-      .filter((link) => link.kind !== 'OBRIGATORIO' && link.service.active)
+    const serviceLinks = (product.hardwareServiceLinks ?? [])
+      .filter((link) => link.service.active)
       .map((link) => {
         const srvPrices = toTermPrices(link.service.licensePrices, now);
         return {
-          id: link.service.id,
-          code: link.service.code,
-          name: link.service.name,
-          currentPrice: srvPrices[24],
-          pricesByTerm: srvPrices,
+          kind: link.kind,
+          service: {
+            id: link.service.id,
+            code: link.service.code,
+            name: link.service.name,
+            currentPrice: srvPrices[24],
+            pricesByTerm: srvPrices,
+          },
         };
       });
+    const baseServices: AssociatedServiceOptionDto[] = serviceLinks
+      .filter((link) => link.kind === 'OBRIGATORIO')
+      .map((link) => link.service);
+    const associatedServices: AssociatedServiceOptionDto[] = serviceLinks
+      .filter((link) => link.kind !== 'OBRIGATORIO')
+      .map((link) => link.service);
 
     const availableSerials = availableStock
       .filter((inv) => inv.product.id === product.id)
@@ -50,6 +59,7 @@ export function toProductDtos(
       hasComodato: Boolean(product.hasComodato),
       currentPrice: pricesByTerm[24],
       pricesByTerm,
+      baseServices,
       associatedServices,
       availableSerials,
     };

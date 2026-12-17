@@ -82,7 +82,7 @@ export async function createContractItem(session: Session, rawInput: unknown) {
       tx,
       session,
       account,
-      product,
+      { id: product.id, name: product.name, isHardware: product.isHardware },
       asset,
       trimmedSn,
       input.serviceIds,

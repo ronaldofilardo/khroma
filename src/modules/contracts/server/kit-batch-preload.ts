@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { VigencyWindow } from '@/modules/catalog/domain/catalog-vigency-rules';
 import type { KitMemberInput } from '../kit-types';
+import { preloadHardwareServiceLinks } from './kit-hardware-service-links';
 
 export type PreloadedKitProduct = {
   readonly id: string;
@@ -13,6 +14,7 @@ export type PreloadedKitProduct = {
 export type KitBatchContext = {
   readonly productsById: ReadonlyMap<string, PreloadedKitProduct>;
   readonly allowedServicesByHardwareId: ReadonlyMap<string, ReadonlySet<string>> | null;
+  readonly requiredServiceIdsByHardwareId?: ReadonlyMap<string, ReadonlySet<string>>;
   readonly contractTermMonths?: number;
 };
 
@@ -37,30 +39,6 @@ function collectKitProductIds(
   return { hardwareIds, allProductIds };
 }
 
-async function preloadAllowedServices(
-  tx: TenantTransaction,
-  hardwareIds: readonly string[],
-): Promise<ReadonlyMap<string, ReadonlySet<string>> | null> {
-  if (hardwareIds.length === 0 || typeof tx.productServiceLink?.findMany !== 'function') {
-    return null;
-  }
-
-  const links = await tx.productServiceLink.findMany({
-    where: { hardwareId: { in: [...hardwareIds] } },
-    select: { hardwareId: true, serviceId: true },
-  });
-  if (!Array.isArray(links)) return null;
-
-  const allowedByHardware = new Map<string, Set<string>>();
-  for (const hardwareId of hardwareIds) {
-    allowedByHardware.set(hardwareId, new Set<string>());
-  }
-  for (const link of links) {
-    allowedByHardware.get(link.hardwareId)?.add(link.serviceId);
-  }
-  return allowedByHardware;
-}
-
 /**
  * Pré-carrega produtos e compatibilidades do kit em no máximo 2 consultas em lote,
  * eliminando o N+1 dentro da transação de criação do kit (R-50).
@@ -77,21 +55,29 @@ export async function preloadKitBatchContext(
     return null;
   }
 
+  const { allowedServicesByHardwareId, requiredServiceIdsByHardwareId } =
+    await preloadHardwareServiceLinks(tx, hardwareIds);
+  const requiredIds = [...requiredServiceIdsByHardwareId.values()].flatMap((ids) => [...ids]);
+  const productIds = [...new Set([...allProductIds, ...requiredIds])];
   const products = await tx.product.findMany({
-    where: { id: { in: allProductIds }, active: true, deletedAt: null },
+    where: { id: { in: productIds }, active: true, deletedAt: null },
     select: {
       id: true,
       code: true,
       name: true,
       isHardware: true,
-      licensePrices: { select: { termMonths: true, validFrom: true, validTo: true } },
+      licensePrices: { select: { termMonths: true, amount: true, validFrom: true, validTo: true } },
     },
   });
   if (!Array.isArray(products)) return null;
 
   const productsById = new Map(products.map((prod) => [prod.id, prod]));
-  const allowedServicesByHardwareId = await preloadAllowedServices(tx, hardwareIds);
-  return { productsById, allowedServicesByHardwareId, contractTermMonths };
+  return {
+    productsById,
+    allowedServicesByHardwareId,
+    requiredServiceIdsByHardwareId,
+    contractTermMonths,
+  };
 }
 
 /** Resolve um produto de serviço no cache em lote ou por consulta direta (fallback). */

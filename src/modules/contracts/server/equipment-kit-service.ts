@@ -53,6 +53,12 @@ export async function createEquipmentKit(
     const { members, memberServices, catalogHardwareProductIds, requestAssets } =
       await createKitMembersBatchInTx(tx, session, account.id, kit.id, expanded, batchContext, now);
 
+    if (input.serviceIds.some((serviceId) => memberServices.some((service) => service.productId === serviceId))) {
+      throw new ValidationError('Um serviço já incluído em um equipamento não pode ser cobrado novamente como compartilhado.', {
+        serviceIds: ['Serviço já incluído como serviço básico ou individual do equipamento.'],
+      });
+    }
+
     const requestedCount = await createEquipmentRequestsForKitAssets(
       tx, session, account.id, kit.name, requestAssets,
     );

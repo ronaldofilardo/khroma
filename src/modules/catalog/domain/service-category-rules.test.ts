@@ -4,7 +4,7 @@ import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm
 import { FALLBACK_CATEGORY, groupServicesByCategory } from './service-category-rules';
 
 describe('service-category-rules', () => {
-  it('agrupa os 12 serviços ativos do catálogo nas 4 categorias sem sobras em outros', () => {
+  it('agrupa os 13 serviços ativos do catálogo nas 5 categorias sem sobras em outros', () => {
     const activeServices = CATALOG_PRODUCTS.filter(
       (product) => !product.isHardware && !isCrmManagedServiceCode(product.code),
     );
@@ -12,10 +12,10 @@ describe('service-category-rules', () => {
     const groupedCount = groups.reduce((sum, group) => sum + group.services.length, 0);
     const hasOthers = groups.some((group) => group.id === FALLBACK_CATEGORY.id);
 
-    expect(activeServices).toHaveLength(12);
-    expect(groups).toHaveLength(4);
+    expect(activeServices).toHaveLength(13);
+    expect(groups).toHaveLength(5);
     expect(hasOthers).toBe(false);
-    expect(groupedCount).toBe(12);
+    expect(groupedCount).toBe(13);
   });
 
   it('omite categorias vazias quando recebe apenas um subconjunto compatível', () => {

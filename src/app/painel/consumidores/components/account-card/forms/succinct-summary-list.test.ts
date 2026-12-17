@@ -42,7 +42,7 @@ describe('succinct-summary-list', () => {
       makeAsset({ id: 'hw-old', isHardware: true, productLabel: 'KMS-0205 — Camera Antiga', replacedByItemId: 'hw-1' }),
       makeAsset({ id: 'hw-3p', isHardware: true, isThirdPartyHardware: true, productLabel: 'Proprio' }),
       makeAsset({ id: 'svc-1', isHardware: false, description: 'Biometria Facial', productCode: 'KMS-0107' }),
-      makeAsset({ id: 'crm-1', isHardware: false, isSystemManaged: true, description: 'CRM', productCode: 'KMS-0101' }),
+      makeAsset({ id: 'crm-1', isHardware: false, isSystemManaged: true, description: 'CRM', productCode: 'KMC-0101' }),
     ]);
 
     expect(buildSavedNamesSummary(account)).toEqual({

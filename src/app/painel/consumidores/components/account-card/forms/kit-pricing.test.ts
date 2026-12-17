@@ -42,7 +42,7 @@ const products: ProductOptionDto[] = [
   },
   {
     id: 'crm',
-    code: 'KMS-0101',
+    code: 'KMC-0101',
     name: 'Licença CRM',
     isHardware: false,
     hasComodato: false,

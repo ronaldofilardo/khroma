@@ -37,7 +37,7 @@ describe('updateFullProductAction', () => {
       sierraRepassAmount: undefined,
       mktRepassAmount: undefined,
       omniRepassAmount: undefined,
-      baseServiceId: undefined,
+      baseServiceIds: [],
       associatedServiceIds: [
         '77777777-7777-4777-8777-777777777777',
         '88888888-8888-4888-8888-888888888888',

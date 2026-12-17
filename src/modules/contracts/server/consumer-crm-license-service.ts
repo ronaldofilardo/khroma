@@ -4,12 +4,12 @@ import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import {
-  CRM_APP_SERVICE_CODE,
+  CRM_ACCOUNT_SERVICE_CODE,
   CRM_APP_SERVICE_DESCRIPTION,
 } from '@/modules/contracts/domain/consumer-crm';
 
 /**
- * Licença básica do CRM (KMS-0101): ativação auditada da base da conta
+ * Licença básica do CRM (KMC-0101): ativação auditada da base da conta
  * consumidora durante a reconciliação de CRM.
  */
 export async function enableCrmBaseLicense(
@@ -20,7 +20,7 @@ export async function enableCrmBaseLicense(
   now: Date,
 ): Promise<void> {
   const crmProduct = await tx.product.findFirst({
-    where: { code: CRM_APP_SERVICE_CODE, active: true, deletedAt: null },
+    where: { code: CRM_ACCOUNT_SERVICE_CODE, active: true, deletedAt: null },
     select: {
       id: true,
       licensePrices: { orderBy: { validFrom: 'desc' } },
@@ -77,6 +77,6 @@ export async function enableCrmBaseLicense(
     action: 'CREATE_CRM_BASE_LICENSE',
     entityType: 'ContractItem',
     entityId: created.id,
-    after: { consumerAccountId, productCode: CRM_APP_SERVICE_CODE, status: 'LIGADO' },
+    after: { consumerAccountId, productCode: CRM_ACCOUNT_SERVICE_CODE, status: 'LIGADO' },
   });
 }

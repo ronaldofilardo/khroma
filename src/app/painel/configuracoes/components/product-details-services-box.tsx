@@ -23,7 +23,7 @@ export function ProductDetailsServicesBox({ product }: { readonly product: Produ
     );
   }
 
-  const baseService = product.serviceLinks?.find((link) => link.kind === 'OBRIGATORIO');
+  const baseServices = product.serviceLinks?.filter((link) => link.kind === 'OBRIGATORIO') ?? [];
   const optionalServices = product.serviceLinks?.filter((link) => link.kind === 'OPCIONAL') ?? [];
 
   return (
@@ -32,24 +32,28 @@ export function ProductDetailsServicesBox({ product }: { readonly product: Produ
         Serviços & Matriz de Compatibilidade:
       </span>
       <div className="flex flex-col gap-2 text-[11px]">
-        {/* Licença Básica Obrigatória */}
+        {/* Serviços básicos obrigatórios */}
         <div className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] p-2">
           <div className="flex items-center justify-between gap-1 mb-1">
             <span className="font-bold text-[var(--status-active-text)] uppercase tracking-wider text-[10px]">
-              Licença Básica (Obrigatória)
+              Serviços básicos obrigatórios
             </span>
             <span className="text-[10px] bg-[var(--status-active-surface)] text-[var(--status-active-text)] px-1.5 py-0.2 rounded font-semibold">
               Embutida
             </span>
           </div>
-          {baseService ? (
-            <div className="flex items-center justify-between text-[var(--status-active-text)] font-medium">
-              <span>{baseService.serviceCode} — {baseService.serviceName}</span>
-              {baseService.currentPrice !== null && baseService.currentPrice !== undefined && (
-                <span className="font-mono text-[var(--status-active-text)] text-[10px]">
-                  Ref: {formatMoney(baseService.currentPrice)}/mês
-                </span>
-              )}
+          {baseServices.length > 0 ? (
+            <div className="flex flex-col gap-1">
+              {baseServices.map((service) => (
+                <div key={service.serviceId} className="flex items-center justify-between gap-2 text-[var(--status-active-text)] font-medium">
+                  <span>{service.serviceCode} — {service.serviceName}</span>
+                  {service.currentPrice !== null && service.currentPrice !== undefined && (
+                    <span className="shrink-0 font-mono text-[var(--status-active-text)] text-[10px]">
+                      Ref: {formatMoney(service.currentPrice)}/mês
+                    </span>
+                  )}
+                </div>
+              ))}
             </div>
           ) : (
             <span className="text-[var(--status-pending-text)] text-[10px] italic">

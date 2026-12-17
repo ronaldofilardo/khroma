@@ -22,7 +22,10 @@ export async function createFullProductAction(
       rawMonths && String(rawMonths).trim() !== '' ? Number(rawMonths) : undefined;
     const repassAmount = hasComodato ? parseOptionalFormString(formData, 'repassAmount') : undefined;
     const equipmentPrice = isHardware ? parseOptionalFormString(formData, 'equipmentPrice') : undefined;
-    const baseServiceId = parseOptionalFormString(formData, 'baseServiceId');
+    const baseServiceIds = formData
+      .getAll('baseServiceIds')
+      .map(String)
+      .filter((id) => id.length > 0);
     const associatedServiceIds = formData
       .getAll('associatedServiceIds')
       .map(String)
@@ -47,7 +50,7 @@ export async function createFullProductAction(
       sierraRepassAmount: parseOptionalFormString(formData, 'sierraRepassAmount'),
       mktRepassAmount: parseOptionalFormString(formData, 'mktRepassAmount'),
       omniRepassAmount: parseOptionalFormString(formData, 'omniRepassAmount'),
-      baseServiceId,
+      baseServiceIds,
       associatedServiceIds,
     });
 

@@ -35,7 +35,7 @@ describe('createFullProductAction', () => {
       sierraRepassAmount: undefined,
       mktRepassAmount: undefined,
       omniRepassAmount: undefined,
-      baseServiceId: undefined,
+      baseServiceIds: [],
       associatedServiceIds: [],
     });
     expect(result).toEqual({ ok: true, message: 'Produto completo cadastrado com sucesso.' });

@@ -76,4 +76,35 @@ describe('equipment kit replacement', () => {
       }),
     }));
   });
+
+  it('inclui os serviços básicos do novo equipamento durante uma substituição RMA', async () => {
+    mocks.tx.contractItem.findMany.mockResolvedValueOnce([]);
+    mocks.tx.productServiceLink.findMany.mockResolvedValue([
+      { serviceId: 'required-app', kind: 'OBRIGATORIO' },
+    ]);
+    mocks.tx.product.findFirst.mockResolvedValue({
+      id: 'required-app',
+      code: 'KMS-0101',
+      name: 'Personalização de APP',
+      isHardware: false,
+      licensePrices: [{ termMonths: 24, amount: 39, validFrom: new Date('2026-01-01'), validTo: null }],
+    });
+
+    const result = await replaceKitEquipment(session, {
+      consumerAccountId: accountId,
+      oldItemId,
+      replacement: { kind: 'catalog', productId, description: 'Roteador substituto', serialNumber: 'NEW-SN-3' },
+    });
+
+    expect(result.migratedServices).toContainEqual(
+      expect.objectContaining({ productId: 'required-app', productCode: 'KMS-0101' }),
+    );
+    expect(mocks.tx.contractItem.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        productId: 'required-app',
+        parentItemId: 'replacement-item',
+        equipmentKitId: kitId,
+      }),
+    }));
+  });
 });

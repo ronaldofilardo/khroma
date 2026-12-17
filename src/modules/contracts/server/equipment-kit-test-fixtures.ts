@@ -81,6 +81,7 @@ export function resetEquipmentKitMocks(): void {
     product: { isHardware: true },
   });
   mocks.tx.contractItem.create.mockResolvedValue({ id: 'new-item' });
+  mocks.tx.productServiceLink.findMany.mockResolvedValue([]);
   createKitEquipmentEntryMock.mockResolvedValue({
     id: 'replacement-item',
     productId,

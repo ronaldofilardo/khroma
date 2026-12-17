@@ -33,13 +33,17 @@ export async function migrateRmaChildServices(
   if (oldChildren.length === 0) return [];
 
   let allowedServiceIds: Set<string> | null = null;
+  let requiredServiceIds = new Set<string>();
   if (input.newProductId !== null && tx.productServiceLink) {
     const links =
       (await tx.productServiceLink.findMany({
         where: { hardwareId: input.newProductId },
-        select: { serviceId: true },
+        select: { serviceId: true, kind: true },
       })) ?? [];
     allowedServiceIds = new Set(links.map((link) => link.serviceId));
+    requiredServiceIds = new Set(
+      links.filter((link) => link.kind === 'OBRIGATORIO').map((link) => link.serviceId),
+    );
   }
 
   const migrated = [];
@@ -48,6 +52,7 @@ export async function migrateRmaChildServices(
     if (!srv || srv.deletedAt !== null || !srv.active || srv.isHardware || isCrmManagedServiceCode(srv.code)) {
       continue;
     }
+    if (requiredServiceIds.has(srv.id)) continue;
     if (allowedServiceIds !== null && !allowedServiceIds.has(srv.id)) {
       continue;
     }

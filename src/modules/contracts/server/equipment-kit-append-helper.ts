@@ -54,7 +54,7 @@ export async function createKitMembersBatchInTx(
       ? await createKitEquipmentEntry(tx, session, consumerAccountId, kitId, equipment, now, batchContext)
       : await createKitEquipmentEntry(tx, session, consumerAccountId, kitId, equipment, now);
     members.push(created);
-    if (equipment.serviceIds.length > 0) {
+    if (equipment.kind !== 'thirdParty' || equipment.serviceIds.length > 0) {
       const linked = await createKitEquipmentServices(tx, session, {
         consumerAccountId,
         kitId,

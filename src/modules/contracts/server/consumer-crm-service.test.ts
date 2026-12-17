@@ -59,7 +59,7 @@ describe('ensureConsumerAccountCrmService', () => {
     expect(mockTx.contractItem.update).not.toHaveBeenCalled();
   });
 
-  it('cria a licença KMS-0101 no nível da conta com status LIGADO quando produto possui preço vigente', async () => {
+  it('cria a licença KMC-0101 no nível da conta com status LIGADO quando produto possui preço vigente', async () => {
     const mockTx = {
       $queryRaw: vi.fn(),
       contractItem: {

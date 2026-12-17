@@ -9,16 +9,23 @@ export async function createLinkedServices(
   tx: TenantTransaction,
   session: Session,
   account: { readonly id: string },
-  product: { readonly name: string },
+  product: { readonly id: string; readonly name: string; readonly isHardware: boolean },
   asset: { readonly id: string },
   serialNumber: string | null,
   serviceIds: readonly string[] | undefined,
   now: Date,
   contractTermMonths = 24,
 ): Promise<void> {
-  if (serviceIds === undefined || serviceIds.length === 0) return;
+  const requiredServiceIds = product.isHardware && typeof tx.productServiceLink?.findMany === 'function'
+    ? (await tx.productServiceLink.findMany({
+        where: { hardwareId: product.id, kind: 'OBRIGATORIO' },
+        select: { serviceId: true },
+      })).map((link) => link.serviceId)
+    : [];
+  const allServiceIds = [...new Set([...requiredServiceIds, ...(serviceIds ?? [])])];
+  if (allServiceIds.length === 0) return;
 
-  for (const serviceId of serviceIds) {
+  for (const serviceId of allServiceIds) {
     const service = await tx.product.findFirst({
       where: { id: serviceId, deletedAt: null, active: true, isHardware: false },
       select: {
