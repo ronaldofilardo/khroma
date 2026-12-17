@@ -17,7 +17,6 @@ export async function escalateMissingRequestsAction(
     const result = await escalateMissingRequestsToSuporte(session, { entries });
 
     revalidatePath('/painel/distribuicao');
-    revalidatePath('/painel/estoque');
     revalidatePath('/painel/equipamentos');
     return {
       ok: true,

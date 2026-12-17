@@ -29,7 +29,7 @@ describe('getNavSections', () => {
   });
 
   it('retorna navegação dedicada para SUPORTE e ESTOQUISTA', () => {
-    expect(collectHrefs('SUPORTE').length).toBeGreaterThan(0);
-    expect(collectHrefs('ESTOQUISTA')).toContain('/painel/estoque/scanner');
+    expect(collectHrefs('SUPORTE')).toContain('/painel/distribuicao');
+    expect(collectHrefs('ESTOQUISTA')).toContain('/painel/distribuicao/scanner');
   });
 });

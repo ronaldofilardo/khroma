@@ -32,7 +32,7 @@ export function getSupportNavSections(): readonly NavSection[] {
       sectionTitle: 'CATÁLOGO & ESTOQUE',
       items: [
         { label: 'Configurações do SUPORTE', href: '/painel/configuracoes' },
-        { label: 'Gestão de Estoque', href: '/painel/estoque', badge: 'Lotes' },
+        { label: 'Gestão de Estoque', href: '/painel/distribuicao', badge: 'Lotes' },
       ],
     },
     {

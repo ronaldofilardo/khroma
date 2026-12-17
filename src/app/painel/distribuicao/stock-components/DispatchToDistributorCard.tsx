@@ -1,0 +1,44 @@
+'use client';
+
+import { useMemo } from 'react';
+import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import type { ScopedComodatoRowDto } from '@/modules/billing/server/comodato-admin-types';
+import { groupPendingDistributorRequests } from '@/modules/equipment/domain/distributor-dispatch-rules';
+import { ComodatoBoletosTable } from '@/app/painel/faturamento/comodato-boletos-table';
+import type { OptionDto, StockInventoryItemDto } from '../stock-types';
+import { DistributorPendingOrdersSection } from './DistributorPendingOrdersSection';
+import { ManualDistributorDispatchForm } from './ManualDistributorDispatchForm';
+
+export function DispatchToDistributorCard({
+  inventory,
+  distributors,
+  requests,
+  comodatoBoletos = [],
+}: {
+  readonly inventory: readonly StockInventoryItemDto[];
+  readonly distributors: readonly OptionDto[];
+  readonly requests: readonly EquipmentRequestDto[];
+  readonly comodatoBoletos?: readonly ScopedComodatoRowDto[];
+}) {
+  const groups = useMemo(
+    () => groupPendingDistributorRequests(requests, inventory),
+    [requests, inventory],
+  );
+
+  return (
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm flex flex-col gap-5">
+      <div>
+        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          Despacho p/ Distribuidores & Boletos de Comodato
+        </h2>
+        <p className="text-xs text-[var(--color-text-secondary)]">
+          Solicitações pendentes agrupadas por Gestor Distribuidor com os números de série puxados do estoque central para confirmação e envio.
+        </p>
+      </div>
+
+      <ComodatoBoletosTable rows={comodatoBoletos} />
+      <DistributorPendingOrdersSection groups={groups} />
+      <ManualDistributorDispatchForm inventory={inventory} distributors={distributors} requests={requests} />
+    </section>
+  );
+}

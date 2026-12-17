@@ -36,7 +36,6 @@ export async function dispatchToIntegratorAction(
     });
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    revalidatePath('/painel/estoque');
     return { ok: true, message: `${dispatchResult.count} totem(s) despachado(s) em trânsito.` };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro ao despachar.') };
@@ -80,7 +79,6 @@ export async function returnEquipmentAction(
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/consumidores');
-    revalidatePath('/painel/estoque');
     return { ok: true, message: `Equipamento ${serialNumber} recolhido para o estoque.` };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro na devolução.') };

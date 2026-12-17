@@ -21,8 +21,8 @@ export async function scanSerialAction(
     }
 
     const result = await scanEquipmentSerialToBatch(session, { batchId, rawSerial });
-    revalidatePath('/painel/estoque');
-    revalidatePath('/painel/estoque/scanner');
+    revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/distribuicao/scanner');
 
     return {
       ok: true,
@@ -48,8 +48,8 @@ export async function removeSerialAction(
     }
 
     await removeScannedSerialFromBatch(session, { batchId, serialNumber });
-    revalidatePath('/painel/estoque');
-    revalidatePath('/painel/estoque/scanner');
+    revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/distribuicao/scanner');
 
     return { ok: true, message: `S/N ${serialNumber} removido do lote.` };
   } catch (error) {

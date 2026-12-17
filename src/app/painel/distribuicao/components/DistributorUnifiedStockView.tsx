@@ -8,16 +8,16 @@ import {
 } from '@/modules/equipment/server/distributor-stock-tracking-action';
 import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import { StockKpiStrip } from '@/app/painel/estoque/components/StockKpiStrip';
-import { StockTrackingFilterBar } from '@/app/painel/estoque/components/StockTrackingFilterBar';
-import { StockTrackingTable } from '@/app/painel/estoque/components/StockTrackingTable';
-import { useStockTrackingState } from '@/app/painel/estoque/components/useStockTrackingState';
+import { useStockTrackingState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
 import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
-import { DistributorOrdersPanel } from './DistributorOrdersPanel';
+import { DistributorMyRequestsCard } from './DistributorMyRequestsCard';
+import { DistributorRequestsCard } from './DistributorRequestsCard';
 import type { InitialRequestData } from './DistributorRequestSuporteModal';
 import { DistributorStockActionBar } from './DistributorStockActionBar';
 import { DistributorStockOverlays, type QuickDispatchTarget } from './DistributorStockOverlays';
+import { DistributorStockTrackingTab } from './DistributorStockTrackingTab';
+import { DistributorWorkspaceTabs, type DistributorWorkspaceTab } from './DistributorWorkspaceTabs';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
 type ViewProps = {
@@ -37,12 +37,10 @@ export function DistributorUnifiedStockView({
   const [isSuporteModalOpen, setIsSuporteModalOpen] = useState(false);
   const [suporteInitialData, setSuporteInitialData] = useState<InitialRequestData | null>(null);
   const [quickDispatch, setQuickDispatch] = useState<QuickDispatchTarget | null>(null);
-
+  const [activeTab, setActiveTab] = useState<DistributorWorkspaceTab>(initialOrdersOpen && !initialRequestCode ? 'received' : 'stock');
   const tracking = useStockTrackingState(initialPage, {
-    listAction: listDistributorStockTrackingAction,
-    detailAction: getDistributorStockSerialDetailAction,
-    initialSearch: initialRequestCode ?? '',
-    initialBucket,
+    listAction: listDistributorStockTrackingAction, detailAction: getDistributorStockSerialDetailAction,
+    initialSearch: initialRequestCode ?? '', initialBucket,
   });
 
   const inTransitStock = useMemo(() => operationalStock.filter((eq) => eq.status === 'EM_TRANSITO_GESTOR'), [operationalStock]);
@@ -63,7 +61,9 @@ export function DistributorUnifiedStockView({
     setIsReceiptDrawerOpen(false);
     if (match) setQuickDispatch({ request: match, initialSerials: summary.receivedSerials });
   }, [receivedRequests]);
-  const filterByRequestCode = (code: string) => { tracking.setSearchDraft(code); tracking.updateQuery({ search: code, bucket: 'ALL' }); };
+  const filterByRequestCode = (code: string) => { setActiveTab('stock'); tracking.setSearchDraft(code); tracking.updateQuery({ search: code, bucket: 'ALL' }); };
+  const pendingReceivedCount = receivedRequests.filter((req) => req.status === 'PENDENTE').length;
+  const openSentCount = sentRequests.filter((req) => req.status === 'PENDENTE').length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -71,34 +71,30 @@ export function DistributorUnifiedStockView({
         inTransitCount={inTransitStock.length} canEscalate={canEscalate} isRefreshing={tracking.isLoading}
         onOpenNewSuporteRequest={openNewSuporte} onOpenReceiptDrawer={() => setIsReceiptDrawerOpen(true)} onRefresh={refreshAll}
       />
-      <StockKpiStrip
-        kpis={tracking.pageData.kpis} activeBucket={tracking.query.bucket} scope="DISTRIBUTOR"
-        onSelectBucket={(bucket) => tracking.updateQuery({ bucket })}
+      <DistributorWorkspaceTabs
+        activeTab={activeTab} stockTotalCount={tracking.pageData.kpis.total}
+        pendingReceivedCount={pendingReceivedCount} receivedTotalCount={receivedRequests.length}
+        openSentCount={openSentCount} sentTotalCount={sentRequests.length} onSelectTab={setActiveTab}
       />
-      <DistributorOrdersPanel
-        receivedRequests={receivedRequests} sentRequests={sentRequests} readyStock={readyStock} inTransitStock={inTransitStock}
-        integrators={integrators} canEscalate={canEscalate} canFulfill={canFulfill} initialOpen={initialOrdersOpen}
-        onEscalateToSuporte={openEscalate} onOpenNewSuporteRequest={openNewSuporte} onOperationSuccess={refreshAll}
-      />
-      <StockTrackingFilterBar
-        searchDraft={tracking.searchDraft} onSearchChange={tracking.setSearchDraft} query={tracking.query}
-        scope="DISTRIBUTOR" products={hardwareProducts} integrators={integrators}
-        hasActiveFilters={tracking.hasActiveFilters} onUpdateQuery={tracking.updateQuery} onClearFilters={tracking.clearFilters}
-      />
-      <StockTrackingTable
-        pageData={tracking.pageData} isLoading={tracking.isLoading} errorMessage={tracking.errorMessage}
-        onSelectSerial={(sn) => { void tracking.openSerialDetail(sn); }}
-        onSelectRequestCode={filterByRequestCode} onChangePage={(page) => tracking.updateQuery({ page })}
-      />
+      <div id={`dist-panel-${activeTab}`} role="tabpanel" aria-labelledby={`dist-tab-${activeTab}`}>
+        {activeTab === 'stock' && (
+          <DistributorStockTrackingTab tracking={tracking} products={hardwareProducts} integrators={integrators} onSelectRequestCode={filterByRequestCode} />
+        )}
+        {activeTab === 'received' && (
+          <DistributorRequestsCard
+            requests={receivedRequests} readyStock={readyStock} inTransitStock={inTransitStock} integrators={integrators}
+            canEscalate={canEscalate} canFulfill={canFulfill} onOpenRequestSuporte={canEscalate ? openEscalate : undefined} onOperationSuccess={refreshAll}
+          />
+        )}
+        {activeTab === 'sent' && <DistributorMyRequestsCard myRequests={sentRequests} />}
+      </div>
       <DistributorStockOverlays
-        detailState={tracking.detailState} canReturn={canReturn}
-        isReceiptDrawerOpen={isReceiptDrawerOpen} isSuporteModalOpen={isSuporteModalOpen}
+        detailState={tracking.detailState} canReturn={canReturn} isReceiptDrawerOpen={isReceiptDrawerOpen} isSuporteModalOpen={isSuporteModalOpen}
         inTransitStock={inTransitStock} readyStock={readyStock} hardwareProducts={hardwareProducts}
         suporteInitialData={suporteInitialData} quickDispatch={quickDispatch}
         onCloseDetail={tracking.closeSerialDetail} onSelectSerial={(sn) => { void tracking.openSerialDetail(sn); }}
         onCloseReceiptDrawer={() => setIsReceiptDrawerOpen(false)} onCloseSuporteModal={() => setIsSuporteModalOpen(false)}
-        onDispatchReopened={handleDispatchReopened} onCloseQuickDispatch={() => setQuickDispatch(null)}
-        onRefreshAll={refreshAll}
+        onDispatchReopened={handleDispatchReopened} onCloseQuickDispatch={() => setQuickDispatch(null)} onRefreshAll={refreshAll}
       />
     </div>
   );

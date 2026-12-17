@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react';
 import type { StockSerialDetailDto } from '@/modules/equipment/server/stock-tracking-detail-types';
-import { StockSerialDrawer } from '@/app/painel/estoque/components/StockSerialDrawer';
-import type { SerialDetailAsyncState } from '@/app/painel/estoque/components/useStockTrackingState';
+import { StockSerialDrawer } from '@/app/painel/distribuicao/stock-components/StockSerialDrawer';
+import type { SerialDetailAsyncState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
 import type { EquipmentItemDto } from '../types';
 import { IntegratorReceiptDrawer } from './IntegratorReceiptDrawer';
 import { RequestEquipmentModal } from './RequestEquipmentModal';

@@ -3,8 +3,8 @@
 import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { EquipmentItemDto } from '../types';
-import { StockSerialDrawer } from '@/app/painel/estoque/components/StockSerialDrawer';
-import type { SerialDetailAsyncState } from '@/app/painel/estoque/components/useStockTrackingState';
+import { StockSerialDrawer } from '@/app/painel/distribuicao/stock-components/StockSerialDrawer';
+import type { SerialDetailAsyncState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
 import { DistributorReceiptDrawer } from './DistributorReceiptDrawer';
 import { DistributorRequestSuporteModal, type InitialRequestData } from './DistributorRequestSuporteModal';
 import { DistributorReturnFooter } from './DistributorReturnFooter';

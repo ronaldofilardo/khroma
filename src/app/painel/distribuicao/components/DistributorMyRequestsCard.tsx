@@ -9,11 +9,9 @@ import { DistributorMyRequestGroupRow } from './DistributorMyRequestGroupRow';
 
 type CardProps = {
   readonly myRequests: readonly EquipmentRequestDto[];
-  readonly canRequestSuporte?: boolean;
-  readonly onOpenNewRequest: () => void;
 };
 
-export function DistributorMyRequestsCard({ myRequests, canRequestSuporte = true, onOpenNewRequest }: CardProps) {
+export function DistributorMyRequestsCard({ myRequests }: CardProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const pendingCount = myRequests.filter((req) => req.status === 'PENDENTE').length;
   const filteredRequests = myRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
@@ -25,7 +23,7 @@ export function DistributorMyRequestsCard({ myRequests, canRequestSuporte = true
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-              5. Minhas Solicitações de Remessa ao Suporte Central Khroma
+              Minhas Solicitações de Remessa ao Suporte Central Khroma
             </h2>
             {pendingCount > 0 && (
               <span className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-pending-text)]">
@@ -37,23 +35,12 @@ export function DistributorMyRequestsCard({ myRequests, canRequestSuporte = true
             Pedidos de hardware enviados por você à fábrica/suporte central para compor ou repor seu estoque regional.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <TableSearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Buscar por ID do Pedido ou modelo..."
-            label="Buscar minhas solicitações por ID do Pedido"
-          />
-          {canRequestSuporte && (
-            <button
-              type="button"
-              onClick={onOpenNewRequest}
-              className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors shrink-0"
-            >
-              + Solicitar Remessa ao Suporte
-            </button>
-          )}
-        </div>
+        <TableSearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Buscar por ID do Pedido ou modelo..."
+          label="Buscar minhas solicitações por ID do Pedido"
+        />
       </div>
 
       {filteredRequests.length === 0 ? (

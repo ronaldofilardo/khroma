@@ -12,7 +12,6 @@ import { fulfillSuporteRequestsBatch } from './equipment-suporte-batch-dispatch-
 import { formatEquipmentActionError } from './equipment-action-error';
 
 function revalidateDispatchPaths() {
-  revalidatePath('/painel/estoque');
   revalidatePath('/painel/distribuicao');
   revalidatePath('/painel/equipamentos');
 }

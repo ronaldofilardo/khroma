@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { translateErrorMessage } from '@/lib/error-translator';
-import type { StockActionState } from '@/app/painel/estoque/types';
+import type { StockActionState } from '@/app/painel/distribuicao/stock-types';
 import { createOpenEquipmentBatch } from './open-batch-creation-service';
 import { parseCreateOpenBatchFormData } from '../batch-schemas';
 
@@ -22,8 +22,8 @@ export async function createOpenBatchAction(
       productEntries,
       notes,
     });
-    revalidatePath('/painel/estoque');
-    revalidatePath('/painel/estoque/scanner');
+    revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/distribuicao/scanner');
     return {
       ok: true,
       message: `Lote ${batch.code} aberto com sucesso! Pronto para conferência (${batch.expectedQuantity} un. esperadas).`,

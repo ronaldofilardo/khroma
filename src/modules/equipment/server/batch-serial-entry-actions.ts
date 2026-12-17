@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { translateErrorMessage } from '@/lib/error-translator';
-import type { StockActionState } from '@/app/painel/estoque/types';
+import type { StockActionState } from '@/app/painel/distribuicao/stock-types';
 import { scanEquipmentSerialToBatch } from './equipment-scanner-service';
 
 export async function addSerialsToBatchAction(
@@ -31,13 +31,13 @@ export async function addSerialsToBatchAction(
       addedCount++;
     }
 
-    revalidatePath('/painel/estoque');
-    revalidatePath('/painel/estoque/scanner');
+    revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/distribuicao/scanner');
     return { ok: true, message: `${addedCount} número(s) de série registrado(s) com sucesso no estoque central!` };
   } catch (error) {
     if (addedCount > 0) {
-      revalidatePath('/painel/estoque');
-      revalidatePath('/painel/estoque/scanner');
+      revalidatePath('/painel/distribuicao');
+      revalidatePath('/painel/distribuicao/scanner');
     }
     const baseMsg = translateErrorMessage(error);
     return {

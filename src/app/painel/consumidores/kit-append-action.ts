@@ -44,7 +44,6 @@ export async function appendToEquipmentKitAction(
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
-    revalidatePath('/painel/estoque');
     const requestSuffix =
       result.requestedCount > 0
         ? ` e ${result.requestedCount} solicitação(ões) de remessa gerada(s)`

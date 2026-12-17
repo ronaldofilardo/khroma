@@ -26,7 +26,7 @@ vi.mock('@/modules/contracts/server/receipt-link-read', () => ({
 }));
 
 describe('dispatchToIntegratorAction', () => {
-  it('usa contagem real deduplicada e revalida /painel/estoque', async () => {
+  it('usa contagem real deduplicada e revalida /painel/distribuicao', async () => {
     dispatchHardwareMock.mockResolvedValue({ count: 1 });
     const formData = new FormData();
     formData.set('integratorOrgId', 'org-integ-1');
@@ -37,6 +37,5 @@ describe('dispatchToIntegratorAction', () => {
     expect(state).toEqual({ ok: true, message: '1 totem(s) despachado(s) em trânsito.' });
     expect(revalidatePathMock).toHaveBeenCalledWith('/painel/distribuicao');
     expect(revalidatePathMock).toHaveBeenCalledWith('/painel/equipamentos');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/painel/estoque');
   });
 });

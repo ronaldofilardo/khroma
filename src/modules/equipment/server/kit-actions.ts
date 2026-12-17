@@ -34,7 +34,6 @@ export async function assembleKitAction(
 
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    revalidatePath('/painel/estoque');
     return {
       ok: true,
       message: `Kit ${result.parentSerial} montado com ${result.componentCount} peças e despachado com sucesso!`,

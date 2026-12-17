@@ -36,7 +36,7 @@ export default async function OverviewPage() {
   }
 
   if (session.role === 'ESTOQUISTA') {
-    redirect('/painel/estoque/scanner');
+    redirect('/painel/distribuicao/scanner');
   }
 
   const checklist = ROLE_CHECKLISTS[session.role] ?? [];

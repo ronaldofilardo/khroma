@@ -7,10 +7,10 @@ import {
   getIntegratorStockSerialDetailAction, listIntegratorStockTrackingAction,
 } from '@/modules/equipment/server/integrator-stock-tracking-action';
 import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
-import { StockKpiStrip } from '@/app/painel/estoque/components/StockKpiStrip';
-import { StockTrackingFilterBar } from '@/app/painel/estoque/components/StockTrackingFilterBar';
-import { StockTrackingTable } from '@/app/painel/estoque/components/StockTrackingTable';
-import { useStockTrackingState } from '@/app/painel/estoque/components/useStockTrackingState';
+import { StockKpiStrip } from '@/app/painel/distribuicao/stock-components/StockKpiStrip';
+import { StockTrackingFilterBar } from '@/app/painel/distribuicao/stock-components/StockTrackingFilterBar';
+import { StockTrackingTable } from '@/app/painel/distribuicao/stock-components/StockTrackingTable';
+import { useStockTrackingState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
 import type { EquipmentItemDto, EquipmentRequestDto } from '../types';
 import { IntegratorOpenRequestsPanel } from './IntegratorOpenRequestsPanel';
 import { IntegratorSerialLinkFooter } from './IntegratorSerialLinkFooter';

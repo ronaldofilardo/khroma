@@ -12,15 +12,13 @@ import type { ResolveModalTarget } from './ResolveRequestModal';
 import { DistributorPendingRequestsTable } from './DistributorPendingRequestsTable';
 import { EscalateMissingBanner } from './EscalateMissingBanner';
 import { DistributorRequestModals } from './DistributorRequestModals';
+import { DistributorRequestStatusPills, type RequestStatusTab } from './DistributorRequestStatusPills';
 import { RequestHistorySection } from './RequestHistorySection';
 
 type CardProps = {
-  readonly requests: readonly EquipmentRequestDto[];
-  readonly readyStock: readonly EquipmentItemDto[];
-  readonly inTransitStock?: readonly EquipmentItemDto[];
-  readonly integrators?: readonly IntegratorOptionDto[];
-  readonly canEscalate?: boolean;
-  readonly canFulfill?: boolean;
+  readonly requests: readonly EquipmentRequestDto[]; readonly readyStock: readonly EquipmentItemDto[];
+  readonly inTransitStock?: readonly EquipmentItemDto[]; readonly integrators?: readonly IntegratorOptionDto[];
+  readonly canEscalate?: boolean; readonly canFulfill?: boolean;
   readonly onOpenRequestSuporte?: (target: EquipmentRequestDto, missingQuantity?: number) => void;
   readonly onOperationSuccess?: () => void;
 };
@@ -34,6 +32,7 @@ export function DistributorRequestsCard({
   const [kitTarget, setKitTarget] = useState<EquipmentRequestDto | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ResolveModalTarget | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusTab, setStatusTab] = useState<RequestStatusTab>('pending');
   const { pending: pendingRequests, escalated: escalatedRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
   const filteredPending = pendingRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
   const filteredEscalated = escalatedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
@@ -77,18 +76,25 @@ export function DistributorRequestsCard({
       {rejectState.message && (
         <div className={`mb-4 rounded p-3 text-xs font-semibold ${rejectState.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>{rejectState.message}</div>
       )}
-      {canEscalate && <EscalateMissingBanner missingOrders={shortage.missingOrders} totalMissingUnits={shortage.totalMissingUnits} />}
-
-      <DistributorPendingRequestsTable
-        pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId}
-        onFulfill={canFulfill ? setFulfillTarget : undefined}
-        onFulfillKit={canFulfill ? setKitTarget : undefined}
-        onReject={openReject} onEscalate={escalateCallback}
+      <DistributorRequestStatusPills
+        activeTab={statusTab} pendingCount={filteredPending.length}
+        escalatedCount={filteredEscalated.length} historyCount={filteredResolved.length} onSelect={setStatusTab}
       />
-      {filteredEscalated.length > 0 && (
+
+      {statusTab === 'pending' && (
+        <>
+          {canEscalate && <EscalateMissingBanner missingOrders={shortage.missingOrders} totalMissingUnits={shortage.totalMissingUnits} />}
+          <DistributorPendingRequestsTable
+            pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId}
+            onFulfill={canFulfill ? setFulfillTarget : undefined} onFulfillKit={canFulfill ? setKitTarget : undefined}
+            onReject={openReject} onEscalate={escalateCallback}
+          />
+        </>
+      )}
+      {statusTab === 'escalated' && (
         <RequestHistorySection requests={filteredEscalated} title="Aguardando Suporte Central" emptyMessage="Nenhum pedido aguardando o Suporte Central." />
       )}
-      <RequestHistorySection requests={filteredResolved} />
+      {statusTab === 'history' && <RequestHistorySection requests={filteredResolved} />}
 
       <DistributorRequestModals
         fulfillTarget={fulfillTarget} kitTarget={kitTarget} rejectTarget={rejectTarget}

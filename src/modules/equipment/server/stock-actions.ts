@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
-import type { StockActionState } from '@/app/painel/estoque/types';
+import type { StockActionState } from '@/app/painel/distribuicao/stock-types';
 import { createEquipmentBatch } from './equipment-batch-management-service';
 import { dispatchCentralStockToDistributor } from './equipment-batch-dispatch-service';
 import { parseCreateBatchFormData } from '../batch-schemas';
@@ -24,8 +24,8 @@ export async function createBatchAction(
       productEntries,
       notes,
     });
-    revalidatePath('/painel/estoque');
-    revalidatePath('/painel/estoque/scanner');
+    revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/distribuicao/scanner');
     const filledCount = productEntries.reduce(
       (sum, entry) => sum + entry.serialNumbers.filter((serial) => serial.trim().length > 0).length,
       0,
@@ -55,7 +55,6 @@ export async function dispatchCentralToDistributorAction(
       distributorOrgId,
       transportInvoiceNumber,
     });
-    revalidatePath('/painel/estoque');
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
     return { ok: true, message: `${result.count} equipamento(s) despachado(s) em trânsito para o distribuidor.` };
