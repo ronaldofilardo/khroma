@@ -14,7 +14,7 @@ describe('toAccountDto — linkedServiceState e estimatedComodatoInstallment', (
             id: 'hw-1', productId: 'p-hw', parentItemId: null, description: 'Portão',
             serialNumber: 'SN-1', status: 'DESLIGADO', activationStatus: 'DESATIVADO',
             enabledAt: null, disabledAt: NOW, equipmentKit: null,
-            product: { code: 'CAM-1', name: 'Câmera', active: true, isHardware: true, hasComodato: true, comodatoMonths: 24, equipmentPrice: '600.00', licensePrices: PRICE },
+            product: { code: 'CAM-1', name: 'Câmera', active: true, isHardware: true, hasComodato: true, comodatoMonths: 24, equipmentPrice: '600.00', licensePrices: [] },
           },
           {
             id: 'svc-1', productId: 'p-svc', parentItemId: 'hw-1', description: 'LPR',
@@ -53,6 +53,7 @@ describe('toAccountDto — linkedServiceState e estimatedComodatoInstallment', (
       NOW,
     );
 
+    expect(dto.items[0]?.estimatedComodatoInstallment).toBe(100);
     expect(dto.items[0]?.linkedServiceState).toBe('AGUARDANDO_PAGAMENTO');
     expect(dto.monthlyTotal).toBe(0);
   });

@@ -15,7 +15,9 @@ export async function loadServiceOnlyAccount(
   now: Date,
 ): Promise<FaturableAccount | null> {
   try {
-    const account = await loadFaturableAccount(tx, organizationId, consumerAccountId, now);
+    const account = await loadFaturableAccount(tx, organizationId, consumerAccountId, now, {
+      skipMarginOverride: true,
+    });
     const serviceGroup = partitionBySplit(account)[0];
     if (!serviceGroup) return null;
     return {

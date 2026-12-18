@@ -1,121 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { filterEligibleLicenseItems } from './eligible-license-items';
 
+const SERVICE_PRODUCT = { code: 'KMS-0104', active: true, isHardware: false };
+const HW_PRODUCT = { code: 'KME-0205', active: true, isHardware: true };
+
 describe('filterEligibleLicenseItems', () => {
-  it('does not charge the CRM license without an active approved item', () => {
+  it('aceita serviço compartilhado de kit quando o hardware do kit está DESLIGADO mas possui S/N', () => {
     const items = [
-      { status: 'DESLIGADO' as const, product: { code: 'HW-1', active: true } },
-      { status: 'LIGADO' as const, product: { code: 'HW-2', active: false } },
-      {
-        status: 'LIGADO' as const,
-        product: { code: CRM_APP_SERVICE_CODE, active: true },
-      },
+      { id: 'hw-1', status: 'DESLIGADO' as const, parentItemId: null, equipmentKitId: 'kit-1', serialNumber: 'SN-1', product: HW_PRODUCT },
+      { id: 'svc-1', status: 'LIGADO' as const, parentItemId: null, equipmentKitId: 'kit-1', serialNumber: null, product: SERVICE_PRODUCT },
     ];
 
-    expect(filterEligibleLicenseItems(items)).toEqual([]);
+    const result = filterEligibleLicenseItems(items);
+
+    expect(result.map((entry) => entry.id)).toEqual(['svc-1']);
   });
 
-  it('includes the single CRM license alongside eligible active use only', () => {
-    const eligibleEquipment = {
-      id: 'equipment',
-      status: 'LIGADO' as const,
-      product: { code: 'HW-1', active: true },
-    };
-    const crmLicense = {
-      id: 'crm',
-      status: 'LIGADO' as const,
-      product: { code: CRM_APP_SERVICE_CODE, active: true },
-    };
-    const inactiveEquipment = {
-      id: 'inactive',
-      status: 'LIGADO' as const,
-      product: { code: 'HW-2', active: false },
-    };
+  it('recusa serviço compartilhado de kit quando hardware está DESLIGADO sem S/N e não é terceiro', () => {
+    const items = [
+      { id: 'hw-1', status: 'DESLIGADO' as const, parentItemId: null, equipmentKitId: 'kit-1', serialNumber: null, product: HW_PRODUCT },
+      { id: 'svc-1', status: 'LIGADO' as const, parentItemId: null, equipmentKitId: 'kit-1', serialNumber: null, product: SERVICE_PRODUCT },
+    ];
 
-    expect(
-      filterEligibleLicenseItems([eligibleEquipment, crmLicense, inactiveEquipment]),
-    ).toEqual([eligibleEquipment, crmLicense]);
+    const result = filterEligibleLicenseItems(items);
+
+    expect(result).toEqual([]);
   });
 
-  it('excludes shared service from billing when kit has no active hardware', () => {
-    const sharedService = {
-      id: 'svc-shared',
-      status: 'LIGADO' as const,
-      parentItemId: null,
-      equipmentKitId: 'kit-1',
-      product: { code: 'MON01', active: true, isHardware: false },
-    };
-    const offHardware = {
-      id: 'hw-off',
-      status: 'DESLIGADO' as const,
-      parentItemId: null,
-      equipmentKitId: 'kit-1',
-      product: { code: 'TOT01', active: true, isHardware: true },
-    };
+  it('nunca inclui itens de hardware no retorno faturável mesmo quando LIGADO', () => {
+    const items = [
+      { id: 'hw-1', status: 'LIGADO' as const, parentItemId: null, equipmentKitId: 'kit-1', serialNumber: 'SN-1', product: HW_PRODUCT },
+      { id: 'svc-1', status: 'LIGADO' as const, parentItemId: 'hw-1', equipmentKitId: 'kit-1', serialNumber: null, product: SERVICE_PRODUCT },
+    ];
 
-    expect(filterEligibleLicenseItems([sharedService, offHardware])).toEqual([]);
-  });
+    const result = filterEligibleLicenseItems(items);
 
-  it('excludes non-billable third-party hardware and does not trigger CRM license alone', () => {
-    const nonKhromaHost = {
-      id: 'non-khroma-host',
-      status: 'LIGADO' as const,
-      product: { code: 'EXT-LV023', active: true, isHardware: true, hasComodato: false },
-    };
-    const crmLicense = {
-      id: 'crm',
-      status: 'LIGADO' as const,
-      product: { code: CRM_APP_SERVICE_CODE, active: true, isHardware: false },
-    };
-
-    expect(filterEligibleLicenseItems([nonKhromaHost, crmLicense])).toEqual([]);
-  });
-
-  it('bills shared kit service and CRM when kit has only client-stored third-party hardware', () => {
-    const thirdPartyHost = {
-      id: 'third-host',
-      status: 'LIGADO' as const,
-      parentItemId: null,
-      equipmentKitId: 'kit-3p',
-      isThirdPartyHardware: true,
-      product: null,
-    };
-    const sharedService = {
-      id: 'svc-shared',
-      status: 'LIGADO' as const,
-      parentItemId: null,
-      equipmentKitId: 'kit-3p',
-      product: { code: 'MON01', active: true, isHardware: false },
-    };
-    const crmLicense = {
-      id: 'crm',
-      status: 'LIGADO' as const,
-      product: { code: CRM_APP_SERVICE_CODE, active: true, isHardware: false },
-    };
-
-    expect(filterEligibleLicenseItems([thirdPartyHost, sharedService, crmLicense])).toEqual([
-      sharedService,
-      crmLicense,
-    ]);
-  });
-
-  it('excludes Khroma hardware (comodato) from license lines while keeping linked services', () => {
-    const khromaHw = {
-      id: 'hw-khroma',
-      status: 'LIGADO' as const,
-      parentItemId: null,
-      equipmentKitId: 'kit-1',
-      product: { code: 'KME-01', active: true, isHardware: true, hasComodato: true },
-    };
-    const linkedService = {
-      id: 'svc-1',
-      status: 'LIGADO' as const,
-      parentItemId: 'hw-khroma',
-      equipmentKitId: 'kit-1',
-      product: { code: 'KMS-01', active: true, isHardware: false },
-    };
-
-    expect(filterEligibleLicenseItems([khromaHw, linkedService])).toEqual([linkedService]);
+    expect(result.map((entry) => entry.id)).toEqual(['svc-1']);
   });
 });

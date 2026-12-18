@@ -1,4 +1,5 @@
 import type { AccountDto } from '@/app/painel/consumidores/dto';
+import { summarizeAccountOperationalStatus } from './account-status-summary';
 
 export type AccountListFilter = {
   readonly term: string;
@@ -7,12 +8,7 @@ export type AccountListFilter = {
 
 /** Conta com algo exigindo ação do integrador ou do SUPORTE. */
 export function isAccountPending(account: AccountDto): boolean {
-  const activationPending =
-    account.activationStep !== null && account.activationStep !== 'ATIVO';
-  const licensePending = account.items.some(
-    (asset) => asset.status === 'LIGADO' && asset.activationStatus === 'AGUARDANDO_PAGAMENTO',
-  );
-  return activationPending || licensePending || account.enabledWithoutPrice > 0;
+  return summarizeAccountOperationalStatus(account).hasPending;
 }
 
 function normalize(value: string): string {

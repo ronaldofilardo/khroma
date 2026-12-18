@@ -92,6 +92,19 @@ describe('isAccountPending', () => {
     expect(isAccountPending(account)).toBe(true);
   });
 
+  it('considera pendente equipamento aguardando S/N ou licença bloqueada', () => {
+    const baseAsset = {
+      id: 'c', productId: 'd', productCode: 'P-1', productActive: true,
+      parentItemId: null, parentIsActive: true, equipmentKitId: null, equipmentKitName: null,
+      replacedByItemId: null, isSystemManaged: false, description: 'Ativo', serialNumber: null,
+      productLabel: 'Ativo', currentPrice: 100, enabledAt: null, disabledAt: null,
+    };
+    const waitingSn = makeAccount({ items: [{ ...baseAsset, isHardware: true, hasComodato: true, status: 'DESLIGADO', activationStatus: 'AGUARDANDO_PAGAMENTO' }] });
+    const blocked = makeAccount({ items: [{ ...baseAsset, isHardware: false, hasComodato: false, status: 'LIGADO', activationStatus: 'BLOQUEADO' }] });
+    expect(isAccountPending(waitingSn)).toBe(true);
+    expect(isAccountPending(blocked)).toBe(true);
+  });
+
   it('não considera pendente a conta sem alertas', () => {
     expect(isAccountPending(makeAccount())).toBe(false);
   });

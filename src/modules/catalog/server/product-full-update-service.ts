@@ -10,6 +10,25 @@ import { syncFullProductCompanyLink } from './product-company-link-sync-service'
 import { syncFullProductActorParticipation } from './product-participation-sync-service';
 import { syncProductHardwareLinksForMutation } from './product-hardware-service-sync';
 
+function assertRepassWithinBasePrice(
+  input: {
+    readonly xeqmateRepassAmount?: number;
+    readonly sierraRepassAmount?: number;
+    readonly mktRepassAmount?: number;
+    readonly omniRepassAmount?: number;
+  },
+  priceBase: number,
+) {
+  const total =
+    (input.xeqmateRepassAmount ?? 0) + (input.sierraRepassAmount ?? 0) +
+    (input.mktRepassAmount ?? 0) + (input.omniRepassAmount ?? 0);
+  if (priceBase > 0 && total > priceBase) {
+    throw new ValidationError('Soma dos repasses fixos excede o preço vigente de 24 meses.', {
+      xeqmateRepassAmount: ['Soma dos repasses excede o preço vigente de 24 meses.'],
+    });
+  }
+}
+
 /**
  * Edição completa do produto (Sprint B, §6.1): atualiza os campos e
  * sincroniza preço, vínculo empresa, repasses e serviços de hardware.
@@ -48,60 +67,38 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
 
     await syncFullProductCompanyLink(tx, updated.id, input.companyId, input.repassAmount);
 
+    const now = new Date();
     const open24Price = await tx.licensePrice.findFirst({
-      where: { productId: updated.id, termMonths: 24, validTo: null },
+      where: {
+        productId: updated.id,
+        termMonths: 24,
+        validFrom: { lte: now },
+        OR: [{ validTo: null }, { validTo: { gt: now } }],
+      },
       orderBy: { validFrom: 'desc' },
       select: { amount: true },
     });
     const priceBase = open24Price ? Number(String(open24Price.amount)) : 0;
+    assertRepassWithinBasePrice(input, priceBase);
     const actorEntries: Array<{ actor: ParticipationActor; role: string; amount?: number }> = [
       { actor: 'SPE', role: 'XEQMATE', amount: input.xeqmateRepassAmount },
       { actor: 'SPE', role: 'SIERRA', amount: input.sierraRepassAmount },
       { actor: 'SPE', role: 'MKT', amount: input.mktRepassAmount },
       { actor: 'SPE', role: 'OMNI', amount: input.omniRepassAmount },
     ];
-
     for (const actorItem of actorEntries) {
       if (actorItem.amount !== undefined) {
-        await syncFullProductActorParticipation(
-          tx,
-          updated.id,
-          actorItem.actor,
-          actorItem.role,
-          actorItem.amount,
-          priceBase,
-        );
+        await syncFullProductActorParticipation(tx, updated.id, actorItem.actor, actorItem.role, actorItem.amount, priceBase);
       }
     }
-
     const syncedServices = await syncProductHardwareLinksForMutation(tx, {
-      mode: 'update',
-      isHardware: updated.isHardware,
-      productId: updated.id,
-      baseServiceIds: input.baseServiceIds,
-      associatedServiceIds: input.associatedServiceIds,
+      mode: 'update', isHardware: updated.isHardware, productId: updated.id,
+      baseServiceIds: input.baseServiceIds, associatedServiceIds: input.associatedServiceIds,
     });
-
     await recordAudit(tx, session.userId, session.organizationId, {
-      action: 'UPDATE_FULL_PRODUCT',
-      entityType: 'Product',
-      entityId: updated.id,
-      before: {
-        name: existing.name,
-        isHardware: existing.isHardware,
-        hasComodato: existing.hasComodato,
-        active: existing.active,
-        ...syncedServices.before,
-      },
-      after: {
-        name: updated.name,
-        isHardware: updated.isHardware,
-        hasComodato: updated.hasComodato,
-        active: updated.active,
-        companyId: input.companyId,
-        repassAmount: input.repassAmount,
-        ...syncedServices.after,
-      },
+      action: 'UPDATE_FULL_PRODUCT', entityType: 'Product', entityId: updated.id,
+      before: { name: existing.name, isHardware: existing.isHardware, hasComodato: existing.hasComodato, active: existing.active, ...syncedServices.before },
+      after: { name: updated.name, isHardware: updated.isHardware, hasComodato: updated.hasComodato, active: updated.active, companyId: input.companyId, repassAmount: input.repassAmount, ...syncedServices.after },
     });
 
     return updated;

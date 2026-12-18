@@ -5,6 +5,7 @@ type EligibleLicenseItem = {
   readonly status: 'LIGADO' | 'DESLIGADO';
   readonly parentItemId?: string | null;
   readonly equipmentKitId?: string | null;
+  readonly serialNumber?: string | null;
   readonly isThirdPartyHardware?: boolean;
   readonly product: {
     readonly code: string;
@@ -24,9 +25,11 @@ function isKitSharedServiceEligible(
   return items.some(
     (other) =>
       other.equipmentKitId === asset.equipmentKitId &&
-      other.status === 'LIGADO' &&
       (other.isThirdPartyHardware === true ||
-        (other.product !== null && other.product.active && other.product.isHardware === true)),
+        (other.product !== null &&
+          other.product.active &&
+          other.product.isHardware === true &&
+          (other.status === 'LIGADO' || Boolean(other.serialNumber)))),
   );
 }
 

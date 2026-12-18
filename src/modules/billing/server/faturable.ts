@@ -46,7 +46,7 @@ export async function loadFaturableAccount(
   organizationId: string,
   consumerAccountId: string,
   now: Date,
-  options?: { readonly excludePendingActivation?: boolean },
+  options?: { readonly excludePendingActivation?: boolean; readonly skipMarginOverride?: boolean },
 ): Promise<FaturableAccount> {
   const account = await tx.consumerAccount.findFirst({
     where: { id: consumerAccountId, organizationId, deletedAt: null },
@@ -71,14 +71,16 @@ export async function loadFaturableAccount(
 
   const prices = resolveFaturableItemPrices(eligibleItems, now, account.contractTermMonths ?? 24);
 
-  // Margem do Integrador ativa: valor final do cliente sobre o preço da licença.
-  const marginOverride = await applyMarginPriceOverride(
-    tx,
-    organizationId,
-    consumerAccountId,
-    prices,
-    eligibleItems.map((asset) => asset.productId),
-  );
+  // Margem do Integrador ativa: aplicada apenas na cobrança ao cliente final (não em B2B de ativação).
+  const marginOverride = options?.skipMarginOverride
+    ? { prices, appliedProductIds: [] as string[] }
+    : await applyMarginPriceOverride(
+        tx,
+        organizationId,
+        consumerAccountId,
+        prices,
+        eligibleItems.map((asset) => asset.productId),
+      );
 
   return {
     id: account.id,

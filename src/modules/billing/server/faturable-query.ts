@@ -1,44 +1,46 @@
 import type { Prisma } from '@prisma/client';
 
-/**
- * Filtro de itens ligados para apuração de cobrança e fechamento mensal.
- * Inclui hardware Não Khroma para manter elegibilidade de serviços filhos e kits.
- */
-const FATURABLE_ITEMS_WHERE: Prisma.ContractItemWhereInput = {
-  status: 'LIGADO',
+const READY_HARDWARE_OR: Prisma.ContractItemWhereInput[] = [
+  { isThirdPartyHardware: true },
+  { serialNumber: { not: null }, product: { is: { isHardware: true, active: true, deletedAt: null } } },
+  { status: 'LIGADO', product: { is: { active: true, deletedAt: null } } },
+];
+
+const KIT_HARDWARE_ANCHOR_WHERE: Prisma.ContractItemWhereInput = {
+  equipmentKitId: { not: null },
+  replacedByItemId: null,
   deletedAt: null,
-  AND: [
-    {
-      OR: [
-        { isThirdPartyHardware: true },
-        { product: { is: { active: true, deletedAt: null } } },
-      ],
-    },
-    {
-      OR: [
-        { parentItemId: null },
-        {
-          parentItem: {
-            is: {
-              status: 'LIGADO',
-              deletedAt: null,
-              OR: [
-                { isThirdPartyHardware: true },
-                { product: { is: { active: true, deletedAt: null } } },
-              ],
-            },
-          },
-        },
-      ],
-    },
-  ],
+  OR: READY_HARDWARE_OR,
 };
 
+/**
+ * Filtro de itens ligados para apuração de cobrança e fechamento mensal.
+ * Inclui hardware pai/kit pronto (com S/N ou terceiro), mesmo com status
+ * DESLIGADO, alinhado à validação de habilitação de serviços.
+ */
 export function buildFaturableItemsWhere(
   excludePendingActivation = false,
 ): Prisma.ContractItemWhereInput {
-  if (!excludePendingActivation) return FATURABLE_ITEMS_WHERE;
-  return { ...FATURABLE_ITEMS_WHERE, activationStatus: { not: 'AGUARDANDO_PAGAMENTO' } };
+  const billableWhere: Prisma.ContractItemWhereInput = {
+    status: 'LIGADO',
+    deletedAt: null,
+    ...(excludePendingActivation ? { activationStatus: { not: 'AGUARDANDO_PAGAMENTO' } } : {}),
+    AND: [
+      {
+        OR: [
+          { isThirdPartyHardware: true },
+          { product: { is: { active: true, deletedAt: null } } },
+        ],
+      },
+      {
+        OR: [
+          { parentItemId: null },
+          { parentItem: { is: { deletedAt: null, OR: READY_HARDWARE_OR } } },
+        ],
+      },
+    ],
+  };
+  return { OR: [billableWhere, KIT_HARDWARE_ANCHOR_WHERE] };
 }
 
 export function hasNonNullProductId<T extends { readonly productId: string | null }>(
