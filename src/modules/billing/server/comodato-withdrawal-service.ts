@@ -48,6 +48,16 @@ export async function startComodatoWithdrawal(session: Session, rawInput: unknow
       where: { id: inventory.id },
       data: { status: 'CONSIGNADO_INTEGRADOR', currentConsumerAccountId: null, updatedBy: session.userId },
     });
+    if (charge.contractItemId && typeof tx.contractItem?.updateMany === 'function') {
+      await tx.contractItem.updateMany({
+        where: {
+          organizationId: charge.organizationId,
+          deletedAt: null,
+          OR: [{ id: charge.contractItemId }, { parentItemId: charge.contractItemId }],
+        },
+        data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', updatedBy: session.userId },
+      });
+    }
 
     const firstOpen = openInstallments[0];
     const withdrawal = await tx.comodatoWithdrawal.create({

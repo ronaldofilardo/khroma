@@ -52,10 +52,18 @@ export async function resolveWithdrawalAsReinstalled(session: Session, rawInput:
       throw new ConflictError('Prazo de 30 dias encerrado para reinstalação.');
     }
 
+    const destinationAccount = await tx.consumerAccount.findFirst({
+      where: { id: parsed.data.consumerAccountId, organizationId: withdrawal.organizationId, deletedAt: null },
+      select: { id: true, contractTermMonths: true },
+    });
+    if (destinationAccount === null) {
+      throw new NotFoundError('Conta consumidora de destino não encontrada.');
+    }
+
     const newChargeId = await emitComodatoChargeInTx(tx, {
       payerOrgId: withdrawal.organizationId,
       managerId: withdrawal.managerId,
-      consumerAccountId: parsed.data.consumerAccountId,
+      consumerAccountId: destinationAccount.id,
       contractItemId: parsed.data.contractItemId,
       inventoryId: withdrawal.inventoryId,
       productId: withdrawal.inventory.productId,
@@ -63,10 +71,21 @@ export async function resolveWithdrawalAsReinstalled(session: Session, rawInput:
       actorId: session.userId,
       now,
     });
+    if (!newChargeId) {
+      throw new ConflictError('Não foi possível emitir o novo comodato para este prazo/produto.');
+    }
 
+    const termMonths = destinationAccount.contractTermMonths ?? 24;
     await tx.equipmentInventory.update({
       where: { id: withdrawal.inventoryId },
-      data: { status: 'INSTALADO', currentConsumerAccountId: parsed.data.consumerAccountId, installedAt: now, updatedBy: session.userId },
+      data: {
+        status: 'INSTALADO',
+        currentConsumerAccountId: destinationAccount.id,
+        comodatoMonthsElapsed: 0,
+        comodatoMonthsTotal: termMonths,
+        installedAt: now,
+        updatedBy: session.userId,
+      },
     });
 
     const updated = await tx.comodatoWithdrawal.update({

@@ -39,6 +39,7 @@ export async function loadWithdrawableComodato(
           organizationId: true,
           managerId: true,
           consumerAccountId: true,
+          contractItemId: true,
           installments: { orderBy: { installmentNumber: 'asc' }, select: { id: true, status: true, amount: true } },
         },
       },
