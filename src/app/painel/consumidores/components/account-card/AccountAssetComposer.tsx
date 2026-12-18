@@ -5,7 +5,7 @@ import type { AccountDto, ProductOptionDto } from '@/app/painel/consumidores/dto
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { Text } from '@/design-system/typography/text';
 import { useLinkAssetModal, type LinkAssetPreset } from './hooks/useLinkAssetModal';
-import { useModalMarginControl } from './hooks/useModalMarginControl';
+import { useModalMarginControl, type ModalMarginControl } from './hooks/useModalMarginControl';
 import { resolveEffectiveComposerPreview } from './forms/account-saved-totals';
 import { resolveProductsForContractTerm } from './forms/resolve-term-products';
 import { EMPTY_COMPOSER_PREVIEW, type ComposerPreviewData } from './forms/composer-preview';
@@ -16,7 +16,7 @@ import { LinkAssetTabs } from './modals/link-asset-tabs';
 /** Faixa superior (Resumo | Margem) e área inline de composição de ativos/serviços. */
 export function AccountAssetComposer({
   account, products, preferredKitId = null, preferredParentId = null,
-  focusNonce = 0, focusTab = 'kit', initialPreset, children,
+  focusNonce = 0, focusTab = 'kit', initialPreset, marginControl: externalMarginControl, children,
 }: {
   readonly account: AccountDto;
   readonly products: readonly ProductOptionDto[];
@@ -25,11 +25,13 @@ export function AccountAssetComposer({
   readonly focusNonce?: number;
   readonly focusTab?: 'kit' | 'services' | 'catalog' | 'non-khroma';
   readonly initialPreset?: LinkAssetPreset;
+  readonly marginControl?: ModalMarginControl;
   readonly children?: ReactNode;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const linkModal = useLinkAssetModal(initialPreset);
-  const marginControl = useModalMarginControl(account.dueDay, account.commercialTerms);
+  const fallbackMarginControl = useModalMarginControl(account.dueDay, account.commercialTerms);
+  const marginControl = externalMarginControl ?? fallbackMarginControl;
   const [preview, setPreview] = useState<ComposerPreviewData>(EMPTY_COMPOSER_PREVIEW);
   const [formVersion, setFormVersion] = useState(0);
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
@@ -52,14 +54,20 @@ export function AccountAssetComposer({
 
   const termProducts = resolveProductsForContractTerm(products, marginControl.contractTermMonths);
 
+  const hasSavedAssets = account.items.length > 0;
+  const summaryStrip = (
+    <ComposerSummaryStrip accountId={account.id} hasSavedAssets={hasSavedAssets} preview={resolveEffectiveComposerPreview(account, termProducts, preview)} marginControl={marginControl} />
+  );
+
   return (
     <>
-      <ComposerSummaryStrip preview={resolveEffectiveComposerPreview(account, termProducts, preview)} marginControl={marginControl} />
+      {hasSavedAssets && summaryStrip}
       {children}
       <section ref={sectionRef} className="mt-6 border-t border-[var(--border-default)] pt-5">
         <Text variant="caption" tone="secondary" className="mb-3 block">
           Adicionar ou evoluir equipamentos, kits e serviços desta conta com margem aplicada em tempo real.
         </Text>
+        {!hasSavedAssets && <div className="mb-4">{summaryStrip}</div>}
         {lastFeedback && <div className="mb-3"><FormFeedback ok message={lastFeedback} /></div>}
         <div className="flex flex-col gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-inset)] p-4">
           <LinkAssetTabs activeTab={linkModal.state.activeTab} setActiveTab={(tab) => { setLastFeedback(null); setPreview(EMPTY_COMPOSER_PREVIEW); setActiveTab(tab); }} productCount={termProducts.length} />

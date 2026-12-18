@@ -32,6 +32,7 @@ describe('Equipment Request Service', () => {
           manager: { id: 'org-gestor-dist', name: 'Distribuidor SP', isDistributor: true },
         }),
       },
+      product: { findFirst: vi.fn().mockResolvedValue({ id: 'prod-1' }) },
       equipmentRequest: {
         create: vi.fn().mockResolvedValue({
           id: 'req-1',
@@ -70,6 +71,8 @@ describe('Equipment Request Service', () => {
           manager: { id: 'org-gestor-dist', name: 'Distribuidor SP', isDistributor: true },
         }),
       },
+      product: { findFirst: vi.fn().mockResolvedValue({ id: 'totem-prod-id' }) },
+      consumerAccount: { findFirst: vi.fn().mockResolvedValue({ id: 'consumer-abc' }) },
       equipmentRequest: {
         create: vi.fn().mockResolvedValue({
           id: 'req-kit-1',

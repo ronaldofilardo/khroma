@@ -1,11 +1,12 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { ForbiddenError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
-import {
-  resolveEquipmentRequestDestination,
-  validateEquipmentRequestInput,
-} from '../domain/request-rules';
+import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
+import { validateEquipmentRequestInput } from '../domain/request-rules';
 import { validateKitRequestInput } from '../domain/kit-request-rules';
+import { recordEquipmentAudit } from './equipment-audit';
+import { validateEquipmentRequestCreation } from './equipment-request-validation';
 
 type CreateEquipmentRequestInput = {
   readonly productId: string;
@@ -23,11 +24,11 @@ export async function createEquipmentRequest(
 ) {
   assertAuthorized(session, 'equipment:request');
   if (session.role === 'SUPORTE') {
-    throw new Error('O Suporte Central não solicita remessa para si mesmo.');
+    throw new ForbiddenError('O Suporte Central não solicita remessa para si mesmo.');
   }
 
   const validation = validateEquipmentRequestInput(input.quantity);
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new ValidationError(validation.error ?? 'Quantidade inválida.');
 
   const kitValidation = validateKitRequestInput({
     isKit: Boolean(input.isKit),
@@ -35,30 +36,10 @@ export async function createEquipmentRequest(
     consumerAccountId: input.consumerAccountId,
     kitCameraProductId: input.kitCameraProductId,
   });
-  if (!kitValidation.valid) throw new Error(kitValidation.error);
+  if (!kitValidation.valid) throw new ValidationError(kitValidation.error ?? 'Dados inválidos para kit.');
 
   return executeTenantTransaction(session, 'equipment:request', async (tx) => {
-    const org = await tx.organization.findUnique({
-      where: { id: session.organizationId },
-      select: {
-        id: true,
-        isDistributor: true,
-        managerId: true,
-        manager: { select: { id: true, name: true, isDistributor: true } },
-      },
-    });
-    if (!org) throw new Error('Organização solicitante não encontrada.');
-    if (session.role === 'GESTOR' && !org.isDistributor) {
-      throw new Error('Apenas o Gestor Distribuidor pode solicitar reposição de equipamentos ao Suporte Central.');
-    }
-
-    const routing = resolveEquipmentRequestDestination(org);
-    if (input.isKit && routing.destination === 'SUPORTE_CENTRAL') {
-      throw new Error(
-        'Solicitações de kit estão disponíveis apenas via Gestor Distribuidor. Solicite o equipamento e as câmeras separadamente ao Suporte Central.',
-      );
-    }
-
+    const routing = await validateEquipmentRequestCreation(tx, session, input);
     const created = await tx.equipmentRequest.create({
       data: {
         requesterOrgId: session.organizationId,
@@ -69,7 +50,7 @@ export async function createEquipmentRequest(
         isKit: Boolean(input.isKit),
         kitCamerasCount: input.isKit ? input.kitCamerasCount : null,
         kitCameraProductId: input.isKit ? input.kitCameraProductId : null,
-        consumerAccountId: input.isKit ? input.consumerAccountId : null,
+        consumerAccountId: input.consumerAccountId ?? null,
         notes: input.notes?.trim() || null,
         createdBy: session.userId,
       },
@@ -78,6 +59,15 @@ export async function createEquipmentRequest(
         consumerAccount: { select: { id: true, name: true } },
         kitCameraProduct: { select: { id: true, code: true, name: true } },
       },
+    });
+    if (input.consumerAccountId) {
+      await lockAccountCommercialTermsOnCommitment(tx, session, input.consumerAccountId, 'EQUIPMENT_REQUEST');
+    }
+    await recordEquipmentAudit(tx, session, {
+      action: 'CREATE_EQUIPMENT_REQUEST',
+      entityType: 'EquipmentRequest',
+      entityId: created.id,
+      after: { requestCode: created.requestCode, productId: created.productId, quantity: created.quantity, destination: routing.destination },
     });
     return created;
   });

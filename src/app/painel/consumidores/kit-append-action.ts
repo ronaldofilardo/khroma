@@ -42,14 +42,9 @@ export async function appendToEquipmentKitAction(
     );
 
     revalidatePath('/painel', 'layout');
-    revalidatePath('/painel/equipamentos');
-    revalidatePath('/painel/distribuicao');
-    const requestSuffix =
-      result.requestedCount > 0
-        ? ` e ${result.requestedCount} solicitação(ões) de remessa gerada(s)`
-        : '';
+    revalidatePath('/painel/consumidores');
     return successFormState(
-      `Adicionado ao kit "${result.kit.name}": ${result.members.length} equipamento(s) e ${result.services.length} serviço(s)${requestSuffix}.`,
+      `Adicionado ao kit "${result.kit.name}": ${result.members.length} equipamento(s) e ${result.services.length} serviço(s).`,
     );
   } catch (error) {
     return failureFormState(error, formData);

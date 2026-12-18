@@ -15,11 +15,11 @@ export function KitConfirmationItems({ summary }: { readonly summary: Props }) {
             <span>{eq.quantity > 1 ? `${eq.quantity}× ` : ''}{eq.label}</span>
             <span className="tabular-nums">{formatMonthlyAmount(eq.unitSupportAmount, eq.quantity)}</span>
           </div>
-          <p className="text-[11px] text-[var(--text-muted)]">{eq.detail}</p>
+          <p className="text-xs text-[var(--text-muted)]">{eq.detail}</p>
           {eq.services.length > 0 && (
-            <ul className="mt-1 space-y-0.5 pl-3 text-[11px] text-[var(--text-secondary)]">
-              {eq.services.map((srv) => (
-                <li key={srv.name} className="flex justify-between gap-2">
+            <ul className="mt-1 space-y-0.5 pl-3 text-xs text-[var(--text-secondary)]">
+              {eq.services.map((srv, srvIdx) => (
+                <li key={`${srv.name}-${srvIdx}`} className="flex justify-between gap-2">
                   <span>• {srv.name}{eq.quantity > 1 ? ` (${eq.quantity}×)` : ''}{srv.required ? ' — básico incluído' : ''}</span>
                   <span className="tabular-nums">{formatMonthlyAmount(srv.monthlyAmount, eq.quantity)}</span>
                 </li>
@@ -31,9 +31,9 @@ export function KitConfirmationItems({ summary }: { readonly summary: Props }) {
       {summary.sharedServices.length > 0 && (
         <div className="pt-2">
           <span className="font-semibold text-[var(--text-primary)]">Serviços compartilhados do kit</span>
-          <ul className="mt-1 space-y-0.5 pl-3 text-[11px] text-[var(--text-secondary)]">
-            {summary.sharedServices.map((srv) => (
-              <li key={srv.name} className="flex justify-between gap-2">
+          <ul className="mt-1 space-y-0.5 pl-3 text-xs text-[var(--text-secondary)]">
+            {summary.sharedServices.map((srv, srvIdx) => (
+              <li key={`${srv.name}-${srvIdx}`} className="flex justify-between gap-2">
                 <span>• {srv.name}</span>
                 <span className="tabular-nums">{formatMonthlyAmount(srv.monthlyAmount)}</span>
               </li>

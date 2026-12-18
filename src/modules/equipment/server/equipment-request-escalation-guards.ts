@@ -1,5 +1,9 @@
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
+import {
+  calculateOpenEscalatedQty,
+  type OpenEscalationEntry,
+} from '../domain/distributor-escalation-balance';
 import { canResolveEquipmentRequest } from '../domain/request-rules';
 
 type EscalationOriginRecord = {
@@ -13,6 +17,7 @@ type EscalationOriginRecord = {
   readonly isKit: boolean;
   readonly status: string;
   readonly requesterOrg?: { readonly name: string } | null;
+  readonly escalatedRequests?: readonly OpenEscalationEntry[];
   readonly _count?: { readonly fulfillments: number };
 };
 
@@ -57,7 +62,8 @@ export function validateEscalationOrigin(
     throw new Error(`Você não tem permissão para encaminhar esta solicitação${label}.`);
   }
 
-  const remaining = Math.max(0, existing.quantity - (existing._count?.fulfillments ?? 0));
+  const openEscalated = calculateOpenEscalatedQty(existing.escalatedRequests);
+  const remaining = Math.max(0, existing.quantity - (existing._count?.fulfillments ?? 0) - openEscalated);
   if (requestedQty > remaining) {
     throw new Error('A quantidade encaminhada excede o saldo pendente da solicitação.');
   }

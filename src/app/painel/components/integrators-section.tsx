@@ -6,8 +6,10 @@ import { Text } from '@/design-system/typography/text';
 import { Button } from '@/design-system/primitives/button';
 import { IntegratorCard } from './integrator-card';
 import { IntegratorModals } from './integrator-modals';
+import { IntegratorStatusPills } from './integrator-status-pills';
 import { filterIntegrators } from './integrator-filter';
 import type { IntegratorItem, ManagerOption } from './integrator-fields';
+import type { IntegratorStatusFilter } from '@/modules/hierarchy/domain/integrator-status-rules';
 import type { PortfolioConsumerDto } from '@/modules/hierarchy/server/gestor-portfolio-read';
 
 export function IntegratorsSection({
@@ -24,6 +26,7 @@ export function IntegratorsSection({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingIntegrator, setEditingIntegrator] = useState<IntegratorItem | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<IntegratorStatusFilter>('ALL');
 
   const consumersMap = new Map<string, PortfolioConsumerDto[]>();
   consumers.forEach((cons) => {
@@ -32,7 +35,7 @@ export function IntegratorsSection({
     consumersMap.set(cons.integratorId, list);
   });
 
-  const displayedIntegrators = filterIntegrators(integrators, consumersMap, searchTerm);
+  const displayedIntegrators = filterIntegrators(integrators, consumersMap, searchTerm, statusFilter);
 
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-[var(--space-5)]">
@@ -50,6 +53,13 @@ export function IntegratorsSection({
         </Button>
       </div>
 
+      <IntegratorStatusPills
+        integrators={integrators}
+        activeFilter={statusFilter}
+        isSupport={isSupport}
+        onSelect={setStatusFilter}
+      />
+
       <div className="mb-4">
         <input
           type="text"
@@ -62,7 +72,7 @@ export function IntegratorsSection({
 
       <div className="flex flex-col gap-3">
         {displayedIntegrators.length === 0 ? (
-          <Text tone="muted">Nenhum integrador encontrado para a busca informada.</Text>
+          <Text tone="muted">Nenhum integrador encontrado para o filtro selecionado.</Text>
         ) : (
           displayedIntegrators.map((integ) => (
             <IntegratorCard

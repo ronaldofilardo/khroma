@@ -7,6 +7,7 @@ export async function buildFeeLines(
   tx: TenantTransaction,
   organizationId: string,
   currentPeriod: string,
+  excludeReportId?: string,
 ): Promise<ReportLineDraft[]> {
   const previousReport = await tx.closingReport.findFirst({
     where: {
@@ -25,7 +26,10 @@ export async function buildFeeLines(
             organizationId,
             type: 'FEE',
             chargeId: { not: null },
-            report: { status: { notIn: ['SUBSTITUIDO', 'CANCELADO'] } },
+            report: {
+              status: { notIn: ['SUBSTITUIDO', 'CANCELADO'] },
+              ...(excludeReportId ? { id: { not: excludeReportId } } : {}),
+            },
           },
           select: { chargeId: true },
         })

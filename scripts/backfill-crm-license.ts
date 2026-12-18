@@ -2,14 +2,15 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
+// Referência canônica: CRM_ACCOUNT_SERVICE_CODE ('KMC-0101') em src/modules/contracts/domain/consumer-crm.ts
 async function main() {
   const crmProduct = await prisma.product.findFirst({
-    where: { code: 'KMS-0101', deletedAt: null },
+    where: { code: 'KMC-0101', deletedAt: null },
     select: { id: true, code: true, name: true },
   });
 
   if (!crmProduct) {
-    console.error('Produto KMS-0101 não encontrado no catálogo.');
+    console.error('Produto KMC-0101 não encontrado no catálogo.');
     process.exit(1);
   }
 

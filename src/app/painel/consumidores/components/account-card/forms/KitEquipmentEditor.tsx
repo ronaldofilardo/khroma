@@ -81,6 +81,9 @@ export const KitEquipmentEditor: FC<KitEquipmentEditorProps> = ({
           products={products}
           disabled={disabled}
           onChange={(serviceIds) => onChange({ ...value, serviceIds })}
+          onUnitServicesChange={(unitServiceIds) => {
+            if (value.kind === 'catalogRequest') onChange({ ...value, unitServiceIds });
+          }}
         />
       )}
     </fieldset>

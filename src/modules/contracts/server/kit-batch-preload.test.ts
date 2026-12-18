@@ -3,7 +3,6 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { accountId, productId, serviceId, session } from './equipment-kit-test-fixtures';
 import { preloadKitBatchContext } from './kit-batch-preload';
 import { createKitEquipmentServices } from './equipment-kit-member-services';
-import { createEquipmentRequestsForKitAssets } from './kit-equipment-request-service';
 
 const HW_2 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb02';
 const SRV_2 = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee02';
@@ -91,23 +90,5 @@ describe('kit-batch-preload e escritas em lote (R-50)', () => {
         batchContext: ctx,
       }),
     ).rejects.toThrow('Serviço homologado não encontrado.');
-  });
-
-  it('cria solicitações de remessa em lote via equipmentRequest.createMany', async () => {
-    mocks.tx.organization.findUnique.mockResolvedValue({
-      id: session.organizationId,
-      managerId: 'dist-1',
-      manager: { id: 'dist-1', name: 'Dist', isDistributor: true },
-    });
-    mocks.tx.equipmentRequest.createMany.mockResolvedValue({ count: 2 });
-
-    const total = await createEquipmentRequestsForKitAssets(asTx(), session, accountId, 'Kit', [
-      { assetId: 'asset-1', productId },
-      { assetId: 'asset-2', productId },
-    ]);
-
-    expect(total).toBe(2);
-    expect(mocks.tx.equipmentRequest.createMany).toHaveBeenCalledTimes(1);
-    expect(mocks.tx.equipmentRequest.create).not.toHaveBeenCalled();
   });
 });

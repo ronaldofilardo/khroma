@@ -68,7 +68,7 @@ export function IntegratorRequestGroupRow({
           </div>
           {first.consumerAccount ? (
             <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
-              👤 Atendimento: <strong>{first.consumerAccount.name}</strong>
+              Atendimento: <strong>{first.consumerAccount.name}</strong>
             </span>
           ) : (
             <span className="block text-[11px] font-normal text-[var(--color-text-muted)]">Estoque próprio</span>

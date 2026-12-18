@@ -55,6 +55,8 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Hardware Homologado | `isHardware: true` | Equipamento Khroma | Totem oficial fabricado ou certificado pela Khroma com rastreabilidade de S/N e comodato. |
 | Equipamento de Terceiros | `Product (active: false)` | Equipamento Não-Khroma | Hardware preexistente no cliente cadastrado pelo integrador para homologação do Suporte. |
 | Serviço Acoplado | `parentItemId` | Serviço Acoplado | Serviço de software Khroma vinculado como filho de um equipamento físico (Khroma ou Não-Khroma). |
+| Serviço Básico Obrigatório | `ProductServiceLink (kind: OBRIGATORIO)` / `baseServices` | Serviços básicos obrigatórios / Incluídos automaticamente | Serviço faturável vinculado ao hardware no catálogo e criado automaticamente como filho (`parentItemId`) em todo fluxo de equipamento, kit ou RMA. |
+| Licença CRM da Conta | `CRM_ACCOUNT_SERVICE_CODE` (`KMC-0101`) | Licença de Uso CRM / App Khroma | Licença única compartilhada por conta de cliente, gerenciada automaticamente pelo servidor e distinta de `KMS-0101` (Personalização de APP). |
 | Unidade | `site` | Unidade | Endereço físico da organização consumidora onde há equipamentos. |
 | Sinal operacional | `OperationalSignal` | Sinal | Evento de estado do dispositivo. Sem imagem, sem vídeo. |
 

@@ -13,6 +13,7 @@ export type RawLine = {
   readonly quantity?: number;
   readonly unitPrice?: DecimalLike;
   readonly licenseCycle?: number | null;
+  readonly informational?: boolean;
   readonly disputes?: readonly RawDispute[];
 };
 

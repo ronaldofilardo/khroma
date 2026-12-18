@@ -2,7 +2,6 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
-import { resolveEquipmentRequestDestination } from '@/modules/equipment/domain/request-rules';
 import type { KitMemberInput, CreatedKitEquipment } from '../kit-types';
 import type { KitBatchContext } from './kit-batch-preload';
 
@@ -31,9 +30,16 @@ export async function createCatalogRequestEquipment(
 
   const asset = await tx.contractItem.create({
     data: {
-      organizationId: session.organizationId, consumerAccountId, productId: product.id,
-      equipmentKitId, description: input.description, serialNumber: null,
-      status: 'DESLIGADO', activationStatus: 'DESATIVADO', enabledAt: null, disabledAt: now,
+      organizationId: session.organizationId,
+      consumerAccountId,
+      productId: product.id,
+      equipmentKitId,
+      description: input.description,
+      serialNumber: null,
+      status: 'DESLIGADO',
+      activationStatus: 'DESATIVADO',
+      enabledAt: null,
+      disabledAt: now,
     },
   });
 
@@ -58,47 +64,4 @@ export function expandKitMembers(members: readonly KitMemberInput[]): KitMemberI
     });
   }
   return expanded;
-}
-
-/** Ativo fora do estoque criado no kit, pronto para gerar seu pedido de remessa. */
-export type KitRequestAsset = {
-  readonly assetId: string;
-  readonly productId: string;
-};
-
-/**
- * Cria 1 `EquipmentRequest` por ativo fora do estoque (quantity 1), direcionado
- * ao Distribuidor ou Suporte Central. Cada pedido carrega o `contractItemId` do
- * ativo para permitir o auto-vínculo do S/N no recebimento.
- */
-export async function createEquipmentRequestsForKitAssets(
-  tx: TenantTransaction,
-  session: Session,
-  consumerAccountId: string,
-  kitName: string,
-  assets: readonly KitRequestAsset[],
-): Promise<number> {
-  if (assets.length === 0) return 0;
-
-  const org = await tx.organization.findUnique({
-    where: { id: session.organizationId },
-    select: { id: true, managerId: true, manager: { select: { id: true, name: true, isDistributor: true } } },
-  });
-  if (!org) throw new NotFoundError('Organização solicitante não encontrada.');
-
-  const routing = resolveEquipmentRequestDestination(org);
-  const rows = assets.map((asset) => ({
-    requesterOrgId: session.organizationId, destination: routing.destination, targetOrgId: routing.targetOrgId,
-    productId: asset.productId, quantity: 1, consumerAccountId, contractItemId: asset.assetId,
-    notes: `Solicitação do kit "${kitName}"`, createdBy: session.userId,
-  }));
-  if (typeof tx.equipmentRequest.createMany === 'function') {
-    await tx.equipmentRequest.createMany({ data: rows });
-    return assets.length;
-  }
-  for (const row of rows) {
-    await tx.equipmentRequest.create({ data: row });
-  }
-
-  return assets.length;
 }

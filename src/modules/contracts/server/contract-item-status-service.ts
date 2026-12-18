@@ -5,6 +5,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { ActivationStatus } from '@prisma/client';
 import { assertCanTransitionActivation } from '@/modules/billing/domain/activation-status-rules';
+import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-charge-tx-service';
 import { syncDraftActivationOnDisableInTx } from '@/modules/billing/server/activation-draft-sync';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
@@ -45,10 +46,11 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
           },
         },
         parentItem: { select: { serialNumber: true } },
+        consumerAccount: { select: { contractTermMonths: true } },
       },
     });
 
-    assertAssetStatusToggleable(asset, input.status);
+    assertAssetStatusToggleable(asset, input.status, asset?.consumerAccount?.contractTermMonths ?? 24);
     await lockConsumerAccount(tx, asset.consumerAccountId);
     await assertAssetCanBeEnabled(tx, asset, input.status);
 
@@ -76,6 +78,9 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
         asset.serialNumber ?? null,
         nextActivationStatus,
       );
+    }
+    if (input.status === 'LIGADO') {
+      await lockAccountCommercialTermsOnCommitment(tx, session, asset.consumerAccountId, 'ACTIVATION');
     }
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
     const activationChargeId =

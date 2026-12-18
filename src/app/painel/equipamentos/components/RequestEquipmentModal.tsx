@@ -7,34 +7,27 @@ import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialRequestActionState } from '../types';
 import { KitRequestFields } from './KitRequestFields';
 
-type OptionProduct = {
-  readonly id: string;
-  readonly code: string;
-  readonly name: string;
-  readonly description?: string | null;
-};
-
-type OptionConsumer = {
-  readonly id: string;
-  readonly name: string;
-};
-
+type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
+type OptionConsumer = { readonly id: string; readonly name: string };
 type ModalProps = {
   readonly isOpen: boolean;
   readonly onClose: () => void;
+  readonly onSuccess?: () => void;
   readonly hardwareProducts: readonly OptionProduct[];
   readonly consumerAccounts?: readonly OptionConsumer[];
   readonly routingInfo: { readonly destination: string; readonly targetName: string };
 };
 
-export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consumerAccounts = [], routingInfo }: ModalProps) {
+export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProducts, consumerAccounts = [], routingInfo }: ModalProps) {
   const [state, formAction, isPending] = useActionState(createEquipmentRequestAction, initialRequestActionState);
   const [selectedProductId, setSelectedProductId] = useState('');
   const selectedProduct = hardwareProducts.find((prod) => prod.id === selectedProductId);
 
   useEffect(() => {
-    if (state.ok) onClose();
-  }, [state, onClose]);
+    if (!state.ok) return;
+    onSuccess?.();
+    onClose();
+  }, [state, onSuccess, onClose]);
 
   const canRequestKit = routingInfo.destination !== 'SUPORTE_CENTRAL';
   const cameraProducts = hardwareProducts.filter((prod) =>
@@ -47,7 +40,7 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
       onClose={onClose}
       confirmOnDismiss={false}
       size="lg"
-      title="📦 Solicitar Nova Remessa / Kit"
+      title="Solicitar Nova Remessa / Kit"
     >
       <div className="mb-4 rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3 text-xs">
         <span className="font-semibold text-[var(--status-info-text)] block mb-0.5">Destinatário do Pedido:</span>
@@ -77,7 +70,7 @@ export function RequestEquipmentModal({ isOpen, onClose, hardwareProducts, consu
             ))}
           </select>
           {selectedProduct?.description && (
-            <p className="mt-1 text-[11px] text-[var(--text-secondary)] italic">ℹ️ {selectedProduct.description}</p>
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)] italic">{selectedProduct.description}</p>
           )}
         </div>
 

@@ -35,6 +35,10 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
         id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
         productId: true, quantity: true, isKit: true, status: true,
         requesterOrg: { select: { name: true } },
+        escalatedRequests: {
+          where: { status: 'PENDENTE', deletedAt: null },
+          select: { id: true, status: true, quantity: true, _count: { select: { fulfillments: true } } },
+        },
         _count: { select: { fulfillments: true } },
       },
     });

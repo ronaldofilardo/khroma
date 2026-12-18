@@ -41,6 +41,10 @@ export async function escalateEquipmentRequestToSuporte(
       select: {
         id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
         productId: true, quantity: true, isKit: true, status: true,
+        escalatedRequests: {
+          where: { status: 'PENDENTE', deletedAt: null },
+          select: { id: true, status: true, quantity: true, _count: { select: { fulfillments: true } } },
+        },
         _count: { select: { fulfillments: true } },
       },
     });

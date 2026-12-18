@@ -6,7 +6,7 @@ import type { Session } from '@/server/session';
 import { upsertActiveMarginForProductsInTx } from '@/modules/billing/server/integrator-margin-upsert-tx';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createEquipmentKitInputSchema } from '../kit-types';
-import { createEquipmentRequestsForKitAssets, expandKitMembers } from './kit-equipment-request-service';
+import { expandKitMembers } from './kit-equipment-request-service';
 import { createKitSharedServices } from './equipment-kit-shared-services';
 import { preloadKitBatchContext } from './kit-batch-preload';
 import { createKitMembersBatchInTx } from './equipment-kit-append-helper';
@@ -50,7 +50,7 @@ export async function createEquipmentKit(
     });
     const expanded = expandKitMembers(input.items);
     const batchContext = await preloadKitBatchContext(tx, expanded, input.serviceIds, termMonths);
-    const { members, memberServices, catalogHardwareProductIds, requestAssets } =
+    const { members, memberServices, catalogHardwareProductIds } =
       await createKitMembersBatchInTx(tx, session, account.id, kit.id, expanded, batchContext, now);
 
     if (input.serviceIds.some((serviceId) => memberServices.some((service) => service.productId === serviceId))) {
@@ -59,9 +59,6 @@ export async function createEquipmentKit(
       });
     }
 
-    const requestedCount = await createEquipmentRequestsForKitAssets(
-      tx, session, account.id, kit.name, requestAssets,
-    );
     const hardwareProductIds = [...new Set(catalogHardwareProductIds)];
     const sharedServices = await createKitSharedServices(tx, session, {
       consumerAccountId: account.id, kitId: kit.id, kitName: kit.name,
@@ -83,6 +80,6 @@ export async function createEquipmentKit(
       after: { consumerAccountId: account.id, name: kit.name, members, services },
     });
 
-    return { kit, members, services, requestedCount };
+    return { kit, members, services };
   }, { timeout: 30_000 });
 }

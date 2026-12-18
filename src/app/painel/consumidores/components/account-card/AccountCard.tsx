@@ -10,6 +10,7 @@ import { AccountCardModals } from './AccountCardModals';
 import type { LinkAssetPreset } from './hooks/useLinkAssetModal';
 import { useEditAssetModal } from './hooks/useEditAssetModal';
 import { useDeleteAssetModal } from './hooks/useDeleteAssetModal';
+import { useModalMarginControl } from './hooks/useModalMarginControl';
 
 export interface AccountCardProps {
   readonly account: AccountDto;
@@ -26,12 +27,15 @@ export const AccountCard: FC<AccountCardProps> = ({
   const [replacementAsset, setReplacementAsset] = useState<AccountDto['items'][number] | null>(null);
   const [assignAsset, setAssignAsset] = useState<AccountDto['items'][number] | null>(null);
   const [requestAsset, setRequestAsset] = useState<AccountDto['items'][number] | null>(null);
+  const [kitShipmentTarget, setKitShipmentTarget] = useState<{ readonly kitName: string; readonly assets: readonly AccountDto['items'][number][] } | null>(null);
+  const [renameKitTarget, setRenameKitTarget] = useState<{ readonly id: string; readonly name: string } | null>(null);
   const [preferredKitId, setPreferredKitId] = useState<string | null>(null);
   const [preferredParentId, setPreferredParentId] = useState<string | null>(null);
   const [focusTab, setFocusTab] = useState<'kit' | 'services'>('kit');
   const [focusNonce, setFocusNonce] = useState(0);
   const editModal = useEditAssetModal();
   const deleteModal = useDeleteAssetModal();
+  const marginControl = useModalMarginControl(account.dueDay, account.commercialTerms);
   const serviceEligibleProductIds = useMemo(
     () => new Set(products.filter((prod) => prod.associatedServices.length > 0).map((prod) => prod.id)),
     [products],
@@ -44,6 +48,8 @@ export const AccountCard: FC<AccountCardProps> = ({
         serviceEligibleProductIds={serviceEligibleProductIds}
         onEdit={editModal.open} onDelete={deleteModal.open} onReplace={setReplacementAsset}
         onAssignSerial={setAssignAsset} onRequestShipment={setRequestAsset}
+        onRenameKit={setRenameKitTarget}
+        onRequestKitShipment={(kitName, assets) => setKitShipmentTarget({ kitName, assets })}
         onAddToKit={(kitId) => {
           setPreferredKitId(kitId); setFocusTab('kit'); setFocusNonce((cur) => cur + 1);
         }}
@@ -61,7 +67,7 @@ export const AccountCard: FC<AccountCardProps> = ({
         <AccountAssetComposer
           account={account} products={products} preferredKitId={preferredKitId}
           preferredParentId={preferredParentId} focusTab={focusTab} focusNonce={focusNonce}
-          initialPreset={initialComposerPreset}
+          initialPreset={initialComposerPreset} marginControl={marginControl}
         >
           {assetsSection}
         </AccountAssetComposer>
@@ -70,10 +76,13 @@ export const AccountCard: FC<AccountCardProps> = ({
       )}
       {canManage && (
         <AccountCardModals
-          accountId={account.id} products={products} editModal={editModal} deleteModal={deleteModal}
+          accountId={account.id} dueDay={account.dueDay} commercialTerms={account.commercialTerms} hasUnsavedTerms={Boolean(marginControl.isDirty)}
+          products={products} editModal={editModal} deleteModal={deleteModal}
           replacementAsset={replacementAsset} assignAsset={assignAsset} requestAsset={requestAsset}
+          kitShipmentTarget={kitShipmentTarget} renameKitTarget={renameKitTarget}
           requestRouting={requestRouting} onCloseReplacement={() => setReplacementAsset(null)}
           onCloseAssign={() => setAssignAsset(null)} onCloseRequest={() => setRequestAsset(null)}
+          onCloseKitShipment={() => setKitShipmentTarget(null)} onCloseRenameKit={() => setRenameKitTarget(null)}
         />
       )}
     </div>

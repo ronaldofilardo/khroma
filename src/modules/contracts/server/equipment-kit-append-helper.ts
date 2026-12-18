@@ -5,7 +5,6 @@ import type { KitMemberInput } from '../kit-types';
 import type { KitBatchContext } from './kit-batch-preload';
 import { createKitEquipmentEntry } from './equipment-kit-item-service';
 import { createKitEquipmentServices } from './equipment-kit-member-services';
-import type { KitRequestAsset } from './kit-equipment-request-service';
 
 /** Carrega hardwares existentes e impede duplicar serviços compartilhados ou filhos no kit (M10). */
 export async function loadExistingKitConstraints(
@@ -15,15 +14,25 @@ export async function loadExistingKitConstraints(
 ) {
   const existingItems = await tx.contractItem.findMany({
     where: { equipmentKitId: kitId, replacedByItemId: null, deletedAt: null },
-    select: { productId: true, product: { select: { isHardware: true } } },
+    select: {
+      parentItemId: true,
+      productId: true,
+      isThirdPartyHardware: true,
+      product: { select: { isHardware: true } },
+    },
   });
   const existingHardwareIds = existingItems
     .filter((entry) => entry.product?.isHardware && entry.productId !== null)
     .map((entry) => entry.productId!);
-  const existingServiceIds = new Set(
-    existingItems
-      .filter((entry) => entry.product && !entry.product.isHardware && entry.productId !== null)
-      .map((entry) => entry.productId!),
+  const existingHardwareCount = existingItems.filter(
+    (entry) => Boolean(entry.product?.isHardware || entry.isThirdPartyHardware),
+  ).length;
+  const existingServices = existingItems.filter(
+    (entry) => entry.product && !entry.product.isHardware && entry.productId !== null,
+  );
+  const existingServiceIds = new Set(existingServices.map((entry) => entry.productId!));
+  const existingSharedServiceIds = new Set(
+    existingServices.filter((entry) => entry.parentItemId === null).map((entry) => entry.productId!),
   );
   const duplicatedService = incomingServiceIds.find((serviceId) => existingServiceIds.has(serviceId));
   if (duplicatedService) {
@@ -31,7 +40,7 @@ export async function loadExistingKitConstraints(
       serviceIds: ['Serviço já incluído no kit.'],
     });
   }
-  return { existingHardwareIds };
+  return { existingHardwareIds, existingHardwareCount, existingSharedServiceIds };
 }
 
 /** Cria membros e serviços vinculados do kit reutilizando o contexto pré-carregado (sem N+1). */
@@ -47,7 +56,6 @@ export async function createKitMembersBatchInTx(
   const members = [];
   const memberServices = [];
   const catalogHardwareProductIds: string[] = [];
-  const requestAssets: KitRequestAsset[] = [];
 
   for (const equipment of expanded) {
     const created = batchContext
@@ -65,13 +73,10 @@ export async function createKitMembersBatchInTx(
       });
       memberServices.push(...linked);
     }
-    if (equipment.kind === 'catalogRequest' && created.productId !== null) {
-      requestAssets.push({ assetId: created.id, productId: created.productId });
-    }
     if (equipment.kind !== 'thirdParty' && created.productId !== null) {
       catalogHardwareProductIds.push(created.productId);
     }
   }
 
-  return { members, memberServices, catalogHardwareProductIds, requestAssets };
+  return { members, memberServices, catalogHardwareProductIds };
 }

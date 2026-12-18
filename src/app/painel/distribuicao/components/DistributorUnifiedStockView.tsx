@@ -37,7 +37,11 @@ export function DistributorUnifiedStockView({
   const [isSuporteModalOpen, setIsSuporteModalOpen] = useState(false);
   const [suporteInitialData, setSuporteInitialData] = useState<InitialRequestData | null>(null);
   const [quickDispatch, setQuickDispatch] = useState<QuickDispatchTarget | null>(null);
-  const [activeTab, setActiveTab] = useState<DistributorWorkspaceTab>(initialOrdersOpen && !initialRequestCode ? 'received' : 'stock');
+  const pendingReceivedCount = receivedRequests.filter((req) => req.status === 'PENDENTE').length;
+  const openSentCount = sentRequests.filter((req) => req.status === 'PENDENTE').length;
+  const [activeTab, setActiveTab] = useState<DistributorWorkspaceTab>(
+    (initialOrdersOpen || pendingReceivedCount > 0) && !initialRequestCode ? 'received' : 'stock',
+  );
   const tracking = useStockTrackingState(initialPage, {
     listAction: listDistributorStockTrackingAction, detailAction: getDistributorStockSerialDetailAction,
     initialSearch: initialRequestCode ?? '', initialBucket,
@@ -59,11 +63,10 @@ export function DistributorUnifiedStockView({
   const handleDispatchReopened = useCallback((summary: ReopenedRequestSummary) => {
     const match = receivedRequests.find((req) => req.id === summary.id);
     setIsReceiptDrawerOpen(false);
+    refreshAll();
     if (match) setQuickDispatch({ request: match, initialSerials: summary.receivedSerials });
-  }, [receivedRequests]);
+  }, [receivedRequests, refreshAll]);
   const filterByRequestCode = (code: string) => { setActiveTab('stock'); tracking.setSearchDraft(code); tracking.updateQuery({ search: code, bucket: 'ALL' }); };
-  const pendingReceivedCount = receivedRequests.filter((req) => req.status === 'PENDENTE').length;
-  const openSentCount = sentRequests.filter((req) => req.status === 'PENDENTE').length;
 
   return (
     <div className="flex flex-col gap-4">

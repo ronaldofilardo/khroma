@@ -34,8 +34,9 @@ describe('dispatchToIntegratorAction', () => {
 
     const state = await dispatchToIntegratorAction({ ok: false, message: '' }, formData);
 
-    expect(state).toEqual({ ok: true, message: '1 totem(s) despachado(s) em trânsito.' });
+    expect(state).toEqual({ ok: true, message: '1 equipamento(s) despachado(s) em trânsito.' });
     expect(revalidatePathMock).toHaveBeenCalledWith('/painel/distribuicao');
     expect(revalidatePathMock).toHaveBeenCalledWith('/painel/equipamentos');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/painel/consumidores');
   });
 });

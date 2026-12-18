@@ -2,6 +2,11 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import { isCrmManagedServiceCode } from '../domain/consumer-crm';
 
+type RmaPreloadedLinks = {
+  readonly allowedServiceIds: ReadonlySet<string> | null;
+  readonly requiredServiceIds: ReadonlySet<string>;
+};
+
 type RmaMigrationInput = {
   readonly oldItemId: string;
   readonly newItemId: string;
@@ -9,7 +14,29 @@ type RmaMigrationInput = {
   readonly consumerAccountId: string;
   readonly kitId: string;
   readonly now: Date;
+  readonly preloadedLinks?: RmaPreloadedLinks;
 };
+
+async function resolveRmaMigrationLinks(
+  tx: TenantTransaction,
+  input: RmaMigrationInput,
+): Promise<RmaPreloadedLinks> {
+  if (input.preloadedLinks) return input.preloadedLinks;
+  if (input.newProductId === null || !tx.productServiceLink) {
+    return { allowedServiceIds: null, requiredServiceIds: new Set() };
+  }
+  const links =
+    (await tx.productServiceLink.findMany({
+      where: { hardwareId: input.newProductId },
+      select: { serviceId: true, kind: true },
+    })) ?? [];
+  return {
+    allowedServiceIds: new Set(links.map((link) => link.serviceId)),
+    requiredServiceIds: new Set(
+      links.filter((link) => link.kind === 'OBRIGATORIO').map((link) => link.serviceId),
+    ),
+  };
+}
 
 /**
  * Migra automaticamente para o equipamento substituto todos os serviços filhos
@@ -32,19 +59,7 @@ export async function migrateRmaChildServices(
     })) ?? [];
   if (oldChildren.length === 0) return [];
 
-  let allowedServiceIds: Set<string> | null = null;
-  let requiredServiceIds = new Set<string>();
-  if (input.newProductId !== null && tx.productServiceLink) {
-    const links =
-      (await tx.productServiceLink.findMany({
-        where: { hardwareId: input.newProductId },
-        select: { serviceId: true, kind: true },
-      })) ?? [];
-    allowedServiceIds = new Set(links.map((link) => link.serviceId));
-    requiredServiceIds = new Set(
-      links.filter((link) => link.kind === 'OBRIGATORIO').map((link) => link.serviceId),
-    );
-  }
+  const { allowedServiceIds, requiredServiceIds } = await resolveRmaMigrationLinks(tx, input);
 
   const migrated = [];
   for (const child of oldChildren) {

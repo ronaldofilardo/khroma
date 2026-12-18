@@ -28,8 +28,10 @@ export async function preloadHardwareServiceLinks(
     requiredByHardware.set(hardwareId, new Set());
   }
   for (const link of links) {
-    allowedByHardware.get(link.hardwareId)?.add(link.serviceId);
-    if (link.kind === 'OBRIGATORIO') requiredByHardware.get(link.hardwareId)?.add(link.serviceId);
+    const targetHardwareId = link.hardwareId ?? (hardwareIds.length === 1 ? hardwareIds[0] : undefined);
+    if (!targetHardwareId) continue;
+    allowedByHardware.get(targetHardwareId)?.add(link.serviceId);
+    if (link.kind === 'OBRIGATORIO') requiredByHardware.get(targetHardwareId)?.add(link.serviceId);
   }
 
   return {

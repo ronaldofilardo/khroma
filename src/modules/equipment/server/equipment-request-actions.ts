@@ -59,6 +59,7 @@ export async function createEquipmentRequestAction(
         });
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/consumidores');
     return { ok: true, message: formatSuccessMessage(savedRequest.requestCode, originRequestId, isKit, quantity) };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro ao enviar solicitação.') };
@@ -83,7 +84,9 @@ export async function resolveEquipmentRequestAction(
     await updateEquipmentRequestStatus(session, { requestId, status, responseNotes });
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    return { ok: true, message: `Solicitação atualizada para ${status}.` };
+    revalidatePath('/painel/consumidores');
+    const resolvedMessage = status === 'RECUSADO' ? 'Solicitação recusada com sucesso.' : 'Solicitação cancelada com sucesso.';
+    return { ok: true, message: resolvedMessage };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro ao processar solicitação.') };
   }

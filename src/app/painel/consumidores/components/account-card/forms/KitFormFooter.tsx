@@ -5,6 +5,7 @@ import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import type { FormState } from '@/lib/form-state';
 import type { ModalMarginControl } from '../hooks/useModalMarginControl';
 import { expandDraftUnits, type KitEquipmentDraft } from './KitEquipmentDraft';
+import { serializeKitMembersForSubmit } from './kit-unit-services';
 import { KitFieldErrors } from './kit-form-errors';
 
 export function expandKitDraftAt(cur: readonly KitEquipmentDraft[], index: number): KitEquipmentDraft[] {
@@ -31,7 +32,7 @@ export function KitHiddenInputs({
     <>
       <input type="hidden" name="consumerAccountId" value={accountId} />
       {kitId && <input type="hidden" name="kitId" value={kitId} />}
-      <input type="hidden" name="items" value={JSON.stringify(members)} />
+      <input type="hidden" name="items" value={JSON.stringify(serializeKitMembersForSubmit(members))} />
       <input type="hidden" name="serviceIds" value={JSON.stringify(sharedServiceIds)} />
       {marginControl && <input type="hidden" name="marginPercent" value={String(marginControl.marginPercent)} />}
       {marginControl && <input type="hidden" name="includeProductsInMargin" value={String(marginControl.includeProducts)} />}

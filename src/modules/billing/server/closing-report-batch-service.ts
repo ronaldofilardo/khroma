@@ -8,9 +8,11 @@ import { generateClosingReport } from './closing-report-generation-service';
 
 const generateAllInputSchema = z.object({
   period: z.string().trim().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Período inválido: use AAAA-MM.'),
+  settlementDay: z.coerce.number().int().min(1).max(31).optional(),
+  integratorOrganizationId: z.string().uuid('ID do integrador inválido.').optional(),
 });
 
-/** Gera o fechamento de todos os integradores do período. Falhas individuais não param o lote. */
+/** Gera o fechamento dos integradores elegíveis do período. Falhas individuais não param o lote. */
 export async function generateAllClosingReports(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'closing:generate');
   assertSupportScope(session);
@@ -26,6 +28,8 @@ export async function generateAllClosingReports(session: Session, rawInput: unkn
         kind: 'PARCEIRA',
         deletedAt: null,
         users: { some: { role: 'INTEGRADOR', deletedAt: null } },
+        ...(parsed.data.settlementDay !== undefined ? { settlementDay: parsed.data.settlementDay } : {}),
+        ...(parsed.data.integratorOrganizationId ? { id: parsed.data.integratorOrganizationId } : {}),
       },
       select: { id: true, name: true },
     }),

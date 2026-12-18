@@ -47,6 +47,7 @@ export type RawAccount = {
   readonly name: string;
   readonly kind: string;
   readonly dueDay: number;
+  readonly dueDayLockedAt?: Date | null;
   readonly contractTermMonths?: number;
   readonly activationSplit: boolean;
   readonly items: readonly RawAsset[];

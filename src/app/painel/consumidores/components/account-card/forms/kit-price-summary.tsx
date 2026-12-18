@@ -23,7 +23,7 @@ export function buildKitPreview(
         : 'A primeira cobrança considera o valor integral. Depois, a recorrência é mensal.';
   const notice = [
     pricing.pendingShipmentCount > 0
-      ? `${pricing.pendingShipmentCount} equipamento(s) aguardando remessa gerarão pedido automático e só poderão ser ativados após o recebimento.`
+      ? `${pricing.pendingShipmentCount} equipamento(s) aguardam solicitação de remessa ao Gestor/Suporte e só poderão ser ativados após o recebimento.`
       : null,
     pricing.pendingApprovalCount > 0
       ? 'Equipamentos Não Khroma são apenas registrados e não geram cobrança de hardware.'

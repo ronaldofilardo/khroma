@@ -32,7 +32,7 @@ describe('generateClosingReport (fechamento do integrador, gerado pelo SUPORTE)'
   it('gera a primeira versão com corte da contestação e audita', async () => {
     harness.tx.closingReport.findFirst.mockResolvedValue(null);
     harness.tx.supportDeadlineConfig.findMany.mockResolvedValue(deadlines);
-    harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'manager-1' });
+    harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'manager-1', settlementDay: 10 });
     harness.tx.consumerAccount.findMany.mockResolvedValue([
       { id: ACCOUNT_ID, name: 'Conta Alpha', items: [itemRecord] },
     ]);
@@ -79,7 +79,7 @@ describe('generateClosingReport (fechamento do integrador, gerado pelo SUPORTE)'
   it('recusa ativo sem preço vigente', async () => {
     harness.tx.closingReport.findFirst.mockResolvedValue(null);
     harness.tx.supportDeadlineConfig.findMany.mockResolvedValue(deadlines);
-    harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'manager-1' });
+    harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'manager-1', settlementDay: 10 });
     harness.tx.consumerAccount.findMany.mockResolvedValue([
       {
         id: ACCOUNT_ID,

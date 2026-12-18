@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { validateKitReceiptVerification } from '../domain/kit-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { findLatestDispatchOriginByInventory } from './equipment-movement-lookup';
+import { recordEquipmentAudit } from './equipment-audit';
 
 export async function verifyAndAcceptKit(
   session: Session,
@@ -72,9 +73,12 @@ export async function verifyAndAcceptKit(
       })),
     );
 
-    return {
-      parentSerial: parent.serialNumber,
-      verifiedCount: parent.bundleComponents.length + 1,
-    };
+    await recordEquipmentAudit(tx, session, {
+      action: 'VERIFY_AND_ACCEPT_KIT',
+      entityType: 'EquipmentInventory',
+      entityId: parent.id,
+      after: { parentSerial: parent.serialNumber, verifiedCount: parent.bundleComponents.length + 1 },
+    });
+    return { parentSerial: parent.serialNumber, verifiedCount: parent.bundleComponents.length + 1 };
   });
 }

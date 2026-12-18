@@ -67,7 +67,7 @@ export async function assignIntegratorToManager(session: Session, rawInput: unkn
         action: 'ASSIGN_INTEGRATOR_TO_MANAGER',
         entityType: 'Organization',
         entityId: input.integratorOrganizationId,
-        organizationId: session.organizationId,
+        organizationId: input.integratorOrganizationId,
         correlationId: createCorrelationId(),
         before,
         after: {

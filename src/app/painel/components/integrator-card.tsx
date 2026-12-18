@@ -1,6 +1,10 @@
 'use client';
 
 import { Button } from '@/design-system/primitives/button';
+import {
+  resolveIntegratorOperationalStatus,
+  type IntegratorOperationalStatus,
+} from '@/modules/hierarchy/domain/integrator-status-rules';
 import { IntegratorStatusButton } from './integrator-status-button';
 import { IntegratorConsumersAccordion } from './integrator-consumers-accordion';
 import { IntegratorCustodyDialog } from './integrator-custody-dialog';
@@ -8,6 +12,29 @@ import type { IntegratorItem } from './integrator-fields';
 import type { PortfolioConsumerDto } from '@/modules/hierarchy/server/gestor-portfolio-read';
 
 export { IntegratorStatusButton };
+
+const STATUS_META: Readonly<Record<IntegratorOperationalStatus, { label: string; cls: string }>> = {
+  ACTIVE: {
+    label: 'Ativo',
+    cls: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]',
+  },
+  SUSPENDED: {
+    label: 'Suspenso',
+    cls: 'bg-[var(--status-warning-surface)] text-[var(--status-warning-text)]',
+  },
+  DEPARTED: {
+    label: 'Afastado',
+    cls: 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]',
+  },
+  CUSTODY_ACTIVE: {
+    label: 'Custódia (Ativo)',
+    cls: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]',
+  },
+  CUSTODY_DEPARTED: {
+    label: 'Custódia (Afastado)',
+    cls: 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]',
+  },
+};
 
 export function IntegratorCard({
   integrator,
@@ -20,22 +47,23 @@ export function IntegratorCard({
   readonly consumers?: readonly PortfolioConsumerDto[];
   readonly isSupport?: boolean;
 }) {
-  const titularUser = integrator.users[0];
-  const isActive = titularUser?.status !== 'SUSPENDED';
+  const summary = resolveIntegratorOperationalStatus(integrator);
+  const badge = STATUS_META[summary.status];
+  const isActive = summary.status === 'ACTIVE' || summary.status === 'CUSTODY_ACTIVE';
 
   return (
     <div className="rounded border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-3 text-sm">
-      <div className="flex items-center justify-between font-semibold">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+        <div className="flex flex-wrap items-center gap-2">
           <span>{integrator.name}</span>
-          <span
-            className={
-              isActive
-                ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)]'
-                : 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-text-primary)]'
-            }
-          >
-            {isActive ? 'Ativo' : 'Inativo'}
+          <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${badge.cls}`}>{badge.label}</span>
+          {summary.isBlocked && (
+            <span className="rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-danger-text)]">
+              Bloqueado (Inadimplência)
+            </span>
+          )}
+          <span className="rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs font-normal text-[var(--color-text-secondary)]">
+            {summary.hasSettlementDay ? `Acerto: Dia ${integrator.settlementDay}` : 'Sem dia de acerto'}
           </span>
         </div>
         <span
@@ -50,7 +78,7 @@ export function IntegratorCard({
       </div>
 
       <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
-        Titular: {titularUser?.fullName ?? 'Sem titular'} ({titularUser?.email ?? '-'})
+        Titular: {summary.titularName} ({summary.titularEmail})
       </div>
 
       <IntegratorConsumersAccordion consumers={consumers} />

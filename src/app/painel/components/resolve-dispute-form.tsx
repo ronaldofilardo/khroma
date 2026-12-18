@@ -6,8 +6,14 @@ import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { resolveClosingDisputeAction } from '@/app/painel/financeiro/closing-dispute-actions';
 import { initialFormState } from '@/lib/form-state';
 
-/** Decisão do gestor sobre uma contestação: confirmar a linha ou cancelá-la. */
-export function ResolveDisputeForm({ disputeId }: { readonly disputeId: string }) {
+/** Decisão sobre uma contestação: confirmar a linha ou cancelá-la. */
+export function ResolveDisputeForm({
+  disputeId,
+  requireNote = false,
+}: {
+  readonly disputeId: string;
+  readonly requireNote?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(resolveClosingDisputeAction, initialFormState);
 
   return (
@@ -15,9 +21,15 @@ export function ResolveDisputeForm({ disputeId }: { readonly disputeId: string }
       <input type="hidden" name="disputeId" value={disputeId} />
       <textarea
         name="note"
+        required={requireNote}
+        minLength={requireNote ? 5 : undefined}
         maxLength={500}
         rows={2}
-        placeholder="Observação (opcional)"
+        placeholder={
+          requireNote
+            ? 'Justificativa obrigatória para intervenção do SUPORTE'
+            : 'Observação (opcional)'
+        }
         className="w-full rounded border px-2 py-1 text-xs"
       />
       <div className="flex flex-wrap gap-2">

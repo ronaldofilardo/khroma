@@ -1,7 +1,7 @@
 'use client';
 
-import type { ReportDto, ReportLineDto } from '@/app/painel/financeiro/dto';
-import { LineDisputeCell } from '@/app/painel/financeiro/components/line-dispute-cell';
+import type { ReportDto } from '@/app/painel/financeiro/dto';
+import { ReportLinesTable } from '@/app/painel/financeiro/components/report-lines-table';
 import { ReportComplementList } from '@/app/painel/financeiro/components/report-complement-list';
 
 const STATUS_LABEL: Readonly<Record<string, string>> = {
@@ -30,16 +30,12 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 }
 
-function formatLineKind(line: ReportLineDto): string {
-  if (line.type === 'FEE') return 'TAXA';
-  if (line.licenseCycle === 2) return '2ª PRO-RATA';
-  return 'CHEIA 3ª+';
-}
-
 export function ReportCard({ report, canManage }: { readonly report: ReportDto; readonly canManage: boolean }) {
-  const licenseLines = report.lines.filter((line) => line.type === 'LICENSE');
+  const licenseLines = report.lines.filter((line) => line.type === 'LICENSE' && line.informational !== true);
   const feeLines = report.lines.filter((line) => line.type === 'FEE');
-  const lineTotal = report.lines.reduce((sum, line) => sum + line.amount, 0);
+  const lineTotal = report.lines
+    .filter((line) => line.informational !== true)
+    .reduce((sum, line) => sum + line.amount, 0);
   const canContest = canManage && report.canContest;
 
   return (
@@ -68,30 +64,11 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
         </div>
       </div>
 
-      <div className="-mx-1 overflow-x-auto px-1">
-        <table className="mt-2 w-full text-xs">
-          <tbody>
-            {report.lines.map((line) => (
-              <tr key={line.id} className={line.type === 'FEE' ? 'text-[var(--text-secondary)]' : 'text-[var(--color-text-secondary)]'}>
-                <td className="py-0.5 pr-2">
-                  {formatLineKind(line)} — {line.description}
-                </td>
-                <td className="py-0.5 text-right">
-                  {line.quantity > 1 && `${line.quantity} × ${formatMoney(line.unitPrice)} = `}
-                  {formatMoney(line.amount)}
-                </td>
-                <td className="py-0.5 pl-2 text-right">
-                  <LineDisputeCell line={line} canContest={canContest} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ReportLinesTable lines={report.lines} canContest={canContest} />
 
       <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
         <span>
-          Soma das linhas: {formatMoney(lineTotal)}
+          Soma das linhas faturáveis: {formatMoney(lineTotal)}
           {Math.abs(lineTotal - report.total) < 0.005 && ' ✓ confere com o total'}
         </span>
         <span>

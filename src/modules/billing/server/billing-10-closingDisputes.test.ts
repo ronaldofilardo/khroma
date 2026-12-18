@@ -92,6 +92,7 @@ describe('gestor nas contestações', () => {
       id: DISPUTE_ID,
       status: 'ABERTA',
       managerId: 'org-1',
+      organizationId: 'int-1',
     });
     harness.tx.closingReportDispute.update.mockResolvedValue({ id: DISPUTE_ID, status: 'CONFIRMADA' });
 
@@ -108,6 +109,7 @@ describe('gestor nas contestações', () => {
       id: DISPUTE_ID,
       status: 'ABERTA',
       managerId: 'outro-gestor',
+      organizationId: 'int-1',
     });
 
     await expect(

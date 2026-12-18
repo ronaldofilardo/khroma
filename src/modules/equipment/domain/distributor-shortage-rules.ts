@@ -1,13 +1,9 @@
-export interface ShortageRequest {
-  readonly id: string;
-  readonly status: string;
-  readonly quantity: number;
-  readonly isKit?: boolean;
-  readonly createdAt: Date | string;
-  readonly product: { readonly id: string; readonly code: string; readonly name: string };
-  readonly requesterOrg?: { readonly id: string; readonly name: string };
-  readonly _count?: { readonly fulfillments: number };
-}
+import {
+  calculateOpenEscalatedQty,
+  type ShortageRequest,
+} from './distributor-escalation-balance';
+
+export type { ShortageRequest };
 
 interface LocalStockUnit {
   readonly status: string;
@@ -50,7 +46,8 @@ export function calculateMissingEscalations<TReq extends ShortageRequest>(
   let totalMissingUnits = 0;
 
   for (const req of fifoRequests) {
-    const remaining = Math.max(0, req.quantity - (req._count?.fulfillments ?? 0));
+    const openEscalated = calculateOpenEscalatedQty(req.escalatedRequests);
+    const remaining = Math.max(0, req.quantity - (req._count?.fulfillments ?? 0) - openEscalated);
     if (remaining === 0) continue;
     const key = stockByKey.has(req.product.id) ? req.product.id : req.product.code;
     const localAvailable = stockByKey.get(key) ?? 0;

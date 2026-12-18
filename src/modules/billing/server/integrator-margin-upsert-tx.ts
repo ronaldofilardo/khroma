@@ -28,18 +28,20 @@ export async function upsertActiveMarginForProductsInTx(
   });
   if (!account) throw new NotFoundError('Conta de consumidor não encontrada.');
 
+  let effectiveIncludeProducts = input.includeProducts;
   if (input.onlyIfAlreadyLocked) {
     const existingDefault = await tx.integratorAccountMarginDefault.findUnique({
       where: { consumerAccountId: input.consumerAccountId },
-      select: { id: true },
+      select: { id: true, includeProductsInMargin: true },
     });
     if (!existingDefault) return 0;
+    effectiveIncludeProducts = existingDefault.includeProductsInMargin;
   }
 
   const terms = await lockOrReadCommercialTerms(tx, session, {
     consumerAccountId: input.consumerAccountId,
     requestedMarginPercent: input.marginPercent,
-    requestedIncludeProducts: input.includeProducts,
+    requestedIncludeProducts: effectiveIncludeProducts,
   });
 
   const uniqueIds = Array.from(new Set(input.productIds.filter((id) => id.length > 0)));

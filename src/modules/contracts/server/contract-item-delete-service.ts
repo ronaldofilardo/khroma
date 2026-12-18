@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
+import type { TenantTransaction } from '@/server/tenant-transaction';
 import {
   CRM_APP_SERVICE_CODE,
   lockConsumerAccount,
@@ -12,6 +13,24 @@ import { deleteContractItemInputSchema } from '@/modules/contracts/contract-item
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { releaseInventoryToConsigned } from './contract-inventory-sync';
 import { unlockCommercialTermsIfAccountEmpty } from '@/modules/billing/server/integrator-account-terms-service';
+import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
+
+async function archiveEmptyKitIfNeeded(
+  tx: TenantTransaction,
+  session: Session,
+  equipmentKitId: string | null,
+  now: Date,
+): Promise<void> {
+  if (!equipmentKitId || typeof tx.equipmentKit?.updateMany !== 'function') return;
+  const remaining = await tx.contractItem.count({
+    where: { equipmentKitId, organizationId: session.organizationId, deletedAt: null },
+  });
+  if (remaining > 0) return;
+  await tx.equipmentKit.updateMany({
+    where: { id: equipmentKitId, organizationId: session.organizationId, deletedAt: null },
+    data: { deletedAt: now },
+  });
+}
 
 /** Desvincula logicamente (soft delete) um ativo e devolve S/N ao estoque consignado. */
 export async function deleteContractItem(session: Session, rawInput: unknown) {
@@ -51,6 +70,10 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
     }
 
     const now = new Date();
+    await reconcileOpenRequestsOnAssetRemoval(tx, {
+      contractItemId: asset.id, organizationId: session.organizationId, userId: session.userId,
+      now, cancelReason: 'Cancelado automaticamente após remoção do ativo.', actionLabel: 'remover',
+    });
     if (asset.childServices.length > 0) {
       await tx.contractItem.updateMany({
         where: { parentItemId: asset.id, deletedAt: null },
@@ -64,12 +87,7 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
     if (asset.serialNumber) {
       await releaseInventoryToConsigned(tx, { serialNumber: asset.serialNumber, organizationId: session.organizationId, consumerAccountId: asset.consumerAccountId });
     }
-    if (tx.equipmentRequest) {
-      await tx.equipmentRequest.updateMany({
-        where: { contractItemId: asset.id, requesterOrgId: session.organizationId, status: 'PENDENTE', fulfillments: { none: {} } },
-        data: { status: 'CANCELADO', resolvedAt: now, responseNotes: 'Cancelado automaticamente após remoção do ativo.', updatedBy: session.userId },
-      });
-    }
+    await archiveEmptyKitIfNeeded(tx, session, asset.equipmentKitId, now);
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
     await unlockCommercialTermsIfAccountEmpty(tx, session, asset.consumerAccountId);
     await recordAudit(tx, session.userId, session.organizationId, {

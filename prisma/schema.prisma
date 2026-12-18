@@ -1399,6 +1399,8 @@ model EquipmentMovement {
   @@index([inventoryId, occurredAt])
   @@index([requestId])
   @@index([dispatchDocumentId])
+  @@index([fromOrgId])
+  @@index([toOrgId])
   @@map("equipment_movements")
 }
 
@@ -1497,9 +1499,9 @@ model IntegratorAccountMarginDefault {
   organizationId          String   @map("organization_id") @db.Uuid
   consumerAccountId       String   @unique @map("consumer_account_id") @db.Uuid
   marginPercent           Decimal  @map("margin_percent") @db.Decimal(5, 2)
-  includeProductsInMargin Boolean  @default(false) @map("include_products_in_margin")
-  lockedAt                DateTime @default(now()) @map("locked_at") @db.Timestamptz(3)
-  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  includeProductsInMargin Boolean   @default(false) @map("include_products_in_margin")
+  lockedAt                DateTime? @map("locked_at") @db.Timestamptz(3)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   createdBy               String?  @map("created_by") @db.Uuid
   updatedBy               String?  @map("updated_by") @db.Uuid
@@ -1553,6 +1555,7 @@ model ClosingComplementCharge {
   disputes ClosingReportDispute[]
 
   @@index([reportId])
+  @@index([organizationId])
   @@map("closing_complement_charges")
 }
 
@@ -1580,6 +1583,7 @@ model ClosingReportDispute {
 
   @@index([reportId])
   @@index([lineId])
+  @@index([organizationId])
   @@index([managerId, status])
   @@map("closing_report_disputes")
 }

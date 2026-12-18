@@ -49,7 +49,7 @@ export function EscalateMissingBanner({
               Falta em estoque local: {totalMissingUnits} unidade(s) em {missingOrders.length} pedido(s)
             </p>
             <p className="text-[11px] text-[var(--color-text-secondary)]">
-              Encaminhe tudo ao Suporte Central de uma vez. Os pedidos reabrem automaticamente após o despacho.
+              Encaminhe tudo ao Suporte Central de uma vez. Os pedidos reabrem automaticamente após o recebimento físico confirmado pelo Gestor.
             </p>
           </div>
           <button

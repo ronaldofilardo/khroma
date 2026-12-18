@@ -77,7 +77,7 @@ export async function emitComplementCharge(session: Session, rawInput: unknown) 
       data: { complementChargeId: charge.id, chargedAt: now },
     });
 
-    await recordAudit(tx, session.userId, session.organizationId, {
+    await recordAudit(tx, session.userId, report.organizationId, {
       action: 'EMIT_CLOSING_COMPLEMENT',
       entityType: 'ClosingComplementCharge',
       entityId: charge.id,

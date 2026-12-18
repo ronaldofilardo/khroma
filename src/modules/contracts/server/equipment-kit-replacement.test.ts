@@ -82,13 +82,15 @@ describe('equipment kit replacement', () => {
     mocks.tx.productServiceLink.findMany.mockResolvedValue([
       { serviceId: 'required-app', kind: 'OBRIGATORIO' },
     ]);
-    mocks.tx.product.findFirst.mockResolvedValue({
-      id: 'required-app',
-      code: 'KMS-0101',
-      name: 'Personalização de APP',
-      isHardware: false,
-      licensePrices: [{ termMonths: 24, amount: 39, validFrom: new Date('2026-01-01'), validTo: null }],
-    });
+    mocks.tx.product.findMany.mockResolvedValue([
+      {
+        id: 'required-app',
+        code: 'KMS-0101',
+        name: 'Personalização de APP',
+        isHardware: false,
+        licensePrices: [{ termMonths: 24, amount: 39, validFrom: new Date('2026-01-01'), validTo: null }],
+      },
+    ]);
 
     const result = await replaceKitEquipment(session, {
       consumerAccountId: accountId,

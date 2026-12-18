@@ -15,7 +15,7 @@ export function RequestRowAction({
   readonly attendDisabled: boolean;
   readonly missingQuantity?: number;
   readonly onAttend?: () => void;
-  readonly onReject: () => void;
+  readonly onReject?: () => void;
   readonly onEscalate?: () => void;
 }) {
   if (requestRecord.status !== 'PENDENTE') {
@@ -50,13 +50,15 @@ export function RequestRowAction({
           {requestRecord.isKit ? '🛠️ Montar Kit' : 'Atender'}
         </button>
       )}
-      <button
-        type="button"
-        onClick={onReject}
-        className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-[11px] font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]"
-      >
-        Recusar
-      </button>
+      {onReject && (
+        <button
+          type="button"
+          onClick={onReject}
+          className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-[11px] font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]"
+        >
+          Recusar
+        </button>
+      )}
     </div>
   );
 }

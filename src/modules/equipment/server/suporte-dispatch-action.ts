@@ -14,6 +14,7 @@ import { formatEquipmentActionError } from './equipment-action-error';
 function revalidateDispatchPaths() {
   revalidatePath('/painel/distribuicao');
   revalidatePath('/painel/equipamentos');
+  revalidatePath('/painel/consumidores');
 }
 
 export async function fulfillSuporteRequestAction(
@@ -49,13 +50,16 @@ export async function fulfillSuporteRequestsBatchAction(
       const reasons = outcome.failed.map((entry) => entry.reason).join(' | ');
       return { ok: false, message: `Nenhum pedido foi despachado: ${reasons}` };
     }
-    const failSuffix =
-      outcome.failed.length > 0
-        ? ` Falhas (${outcome.failed.length}): ${outcome.failed.map((entry) => entry.reason).join(' | ')}`
-        : '';
+    if (outcome.failed.length > 0) {
+      const reasons = outcome.failed.map((entry) => entry.reason).join(' | ');
+      return {
+        ok: false,
+        message: `Lote parcial: ${outcome.succeeded.length} pedido(s) (${totalUnits} un.) despachado(s), mas ${outcome.failed.length} falharam: ${reasons}`,
+      };
+    }
     return {
       ok: true,
-      message: `Lote processado: ${outcome.succeeded.length} pedido(s) / ${totalUnits} equipamento(s) despachado(s).${failSuffix}`,
+      message: `Lote processado: ${outcome.succeeded.length} pedido(s) / ${totalUnits} equipamento(s) despachado(s).`,
     };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro ao despachar lote no Suporte.') };

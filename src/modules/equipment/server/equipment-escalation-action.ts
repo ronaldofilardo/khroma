@@ -18,6 +18,7 @@ export async function escalateMissingRequestsAction(
 
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
+    revalidatePath('/painel/consumidores');
     return {
       ok: true,
       message: `${result.escalatedCount} pedido(s) (${result.totalUnits} un) encaminhado(s) ao Suporte Central!`,

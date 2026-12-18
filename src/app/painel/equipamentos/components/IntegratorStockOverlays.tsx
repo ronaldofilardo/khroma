@@ -45,7 +45,7 @@ export function IntegratorStockOverlays({
       />
       {isRequestModalOpen && (
         <RequestEquipmentModal
-          isOpen={true} onClose={() => { onCloseRequestModal(); onRefreshAll(); }}
+          isOpen={true} onClose={onCloseRequestModal} onSuccess={onRefreshAll}
           hardwareProducts={hardwareProducts} consumerAccounts={consumerAccounts} routingInfo={routingInfo}
         />
       )}

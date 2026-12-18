@@ -6,13 +6,18 @@ import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { initialFormState } from '@/lib/form-state';
 import type { AccountDto } from '@/app/painel/consumidores/dto';
+import type { AccountCommercialTermsDto } from '@/app/painel/consumidores/margin-dto';
 import { requestShipmentAction } from '@/app/painel/consumidores/equipment-asset-actions';
+import { CommercialTermsLockNotice } from './CommercialTermsLockNotice';
 import { ModalBase } from './ModalBase';
 import { INPUT_CLASS } from '../constants';
 
 interface RequestShipmentModalProps {
   readonly asset: AccountDto['items'][number] | null;
   readonly routing: { readonly targetName: string } | null;
+  readonly dueDay?: number;
+  readonly commercialTerms?: AccountCommercialTermsDto;
+  readonly hasUnsavedTerms?: boolean;
   readonly isOpen: boolean;
   readonly onClose: () => void;
 }
@@ -22,7 +27,9 @@ export const RequestShipmentModal: FC<RequestShipmentModalProps> = (props) => {
   return <RequestShipmentModalContent {...props} />;
 };
 
-const RequestShipmentModalContent: FC<RequestShipmentModalProps> = ({ asset, routing, isOpen, onClose }) => {
+const RequestShipmentModalContent: FC<RequestShipmentModalProps> = ({
+  asset, routing, dueDay = 10, commercialTerms, hasUnsavedTerms = false, isOpen, onClose,
+}) => {
   const [state, formAction, pending] = useActionState(requestShipmentAction, initialFormState);
 
   useEffect(() => {
@@ -48,6 +55,7 @@ const RequestShipmentModalContent: FC<RequestShipmentModalProps> = ({ asset, rou
             Destino: <strong>{routing?.targetName ?? 'Gestor Distribuidor ou Suporte Central'}</strong>
           </p>
         </div>
+        <CommercialTermsLockNotice dueDay={dueDay} commercialTerms={commercialTerms} hasUnsavedTerms={hasUnsavedTerms} />
 
         <div>
           <Label htmlFor={`ship-notes-${asset.id}`}>Observações (opcional)</Label>
@@ -67,7 +75,7 @@ const RequestShipmentModalContent: FC<RequestShipmentModalProps> = ({ asset, rou
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending} className="bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]">
+          <Button type="submit" disabled={pending || hasUnsavedTerms} className="bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]">
             {pending ? 'Enviando…' : 'Solicitar 1 unidade'}
           </Button>
         </div>

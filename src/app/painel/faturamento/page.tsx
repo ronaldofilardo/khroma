@@ -6,71 +6,61 @@ import { listScopedComodatoCharges } from '@/modules/billing/server/comodato-adm
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { FaturamentoSections } from './faturamento-sections';
+import { loadSuporteHub, type FaturamentoRawParams } from './faturamento-suporte-loader';
 import type { ChargeStatus } from '@prisma/client';
 
 export const metadata = { title: 'Central de Faturamento & Saúde — KHROMA CRM' };
 
-type RawParams = {
-  readonly period?: string;
-  readonly status?: string;
-  readonly integratorId?: string;
-  readonly consumerQuery?: string;
-};
-
-type PageProps = {
-  readonly searchParams?: Promise<RawParams>;
-};
-
-function parseSearchParams(params: RawParams | undefined) {
-  const period = typeof params?.period === 'string' ? params.period : undefined;
-  const statusParam = typeof params?.status === 'string' ? params.status : undefined;
-  const chargeStatus = statusParam ? ([statusParam] as ChargeStatus[]) : undefined;
-  const integratorId = typeof params?.integratorId === 'string' ? params.integratorId : undefined;
-  const consumerQuery = typeof params?.consumerQuery === 'string' ? params.consumerQuery : undefined;
-  return { period, statusParam, chargeStatus, integratorId, consumerQuery };
+function resolvePeriod(period?: string): string {
+  return period && /^\d{4}-(0[1-9]|1[0-2])$/.test(period) ? period : new Date().toISOString().slice(0, 7);
 }
 
-export default async function FaturamentoPage({ searchParams }: PageProps) {
+export default async function FaturamentoPage({
+  searchParams,
+}: {
+  readonly searchParams?: Promise<FaturamentoRawParams>;
+}) {
   let session;
   try {
     session = await getCachedSession();
   } catch {
     redirect('/entrar');
   }
+  if (!hasRolePermission(session.role, 'billing:read')) redirect('/painel');
 
-  if (!hasRolePermission(session.role, 'billing:read')) {
-    redirect('/painel');
-  }
+  const params = searchParams ? await searchParams : undefined;
+  const period = typeof params?.period === 'string' ? params.period : undefined;
+  const statusParam = typeof params?.status === 'string' ? params.status : undefined;
+  const integratorId = typeof params?.integratorId === 'string' ? params.integratorId : undefined;
+  const consumerQuery = typeof params?.consumerQuery === 'string' ? params.consumerQuery : undefined;
 
-  const query = parseSearchParams(searchParams ? await searchParams : undefined);
-  const [data, comodatoBoletos] = await Promise.all([
+  const [data, comodatoBoletos, suporteHub] = await Promise.all([
     listFaturamentoPanel(session, {
-      period: query.period,
-      chargeStatus: query.chargeStatus,
-      integratorId: query.integratorId,
-      consumerQuery: query.consumerQuery,
+      period,
+      chargeStatus: statusParam ? ([statusParam] as ChargeStatus[]) : undefined,
+      integratorId,
+      consumerQuery,
     }),
     listScopedComodatoCharges(session),
+    loadSuporteHub(session, params, resolvePeriod(period)),
   ]);
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Heading as="h1" variant="h2">
-          Central de Faturamento & Saúde Financeira
-        </Heading>
+        <Heading as="h1" variant="h2">Central de Faturamento & Saúde Financeira</Heading>
         <Text tone="secondary" className="mt-1">
-          Visão unificada de ativações, cobranças e repasses por gestor, integrador e consumidor.
+          Visão unificada de ativações (1ªs licenças), fechamentos diários, cobranças e repasses.
         </Text>
       </div>
-
       <FaturamentoSections
         data={data}
         comodatoBoletos={comodatoBoletos}
-        currentPeriod={query.period}
-        currentStatus={query.statusParam}
-        currentIntegratorId={query.integratorId}
-        currentConsumerQuery={query.consumerQuery}
+        suporteHub={suporteHub}
+        currentPeriod={period}
+        currentStatus={statusParam}
+        currentIntegratorId={integratorId}
+        currentConsumerQuery={consumerQuery}
       />
     </div>
   );

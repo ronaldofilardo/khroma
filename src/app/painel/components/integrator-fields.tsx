@@ -14,10 +14,13 @@ export type IntegratorItem = {
   readonly paymentFlow?: 'DIRETO' | 'VIA_INTEGRADOR' | null;
   readonly managerId?: string | null;
   readonly inCustody?: boolean;
+  readonly settlementDay?: number | null;
+  readonly isBlocked?: boolean;
   readonly users: readonly {
     readonly id: string;
     readonly fullName: string;
     readonly email: string;
+    readonly role?: string;
     readonly status?: string;
   }[];
 };

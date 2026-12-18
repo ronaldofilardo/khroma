@@ -38,6 +38,7 @@ describe('generateClosingReport (versões do fechamento)', () => {
     });
     harness.tx.closingReportDispute.count.mockResolvedValue(0);
     harness.tx.supportDeadlineConfig.findMany.mockResolvedValue(deadlines);
+    harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'manager-1', settlementDay: 10 });
     harness.tx.consumerAccount.findMany.mockResolvedValue([]);
     harness.tx.charge.findMany.mockResolvedValue([]);
     harness.tx.closingReport.create.mockResolvedValue({ id: REPORT_ID });

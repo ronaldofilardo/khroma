@@ -2,7 +2,9 @@
 
 import type { ModalMarginControl } from '../hooks/useModalMarginControl';
 
-/** Campos editáveis de margem exibidos apenas na 1ª inserção. */
+const MARGIN_PRESETS = [0, 15, 25, 35, 50] as const;
+
+/** Campos editáveis de margem (%) com atalhos rápidos e seleção de base de incidência. */
 export function MarginControlsSection({
   marginControl,
   disabled,
@@ -11,7 +13,7 @@ export function MarginControlsSection({
   readonly disabled: boolean;
 }) {
   return (
-    <>
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor="modal-margin-percent" className="text-sm font-bold text-[var(--text-primary)]">
           Margem do Integrador (%)
@@ -29,15 +31,55 @@ export function MarginControlsSection({
           <span className="text-sm font-bold text-[var(--status-active-text)]">%</span>
         </div>
       </div>
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Atalhos rápidos de margem">
+        {MARGIN_PRESETS.map((preset) => {
+          const active = Math.abs(marginControl.marginPercent - preset) < 0.001;
+          return (
+            <button
+              key={preset} type="button" disabled={disabled}
+              onClick={() => marginControl.onMarginPercentChange(preset)}
+              className={`rounded-md border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors disabled:opacity-60 ${
+                active
+                  ? 'border-[var(--status-active-text)] bg-[var(--status-active-text)] text-[var(--surface-card)]'
+                  : 'border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {preset}%
+            </button>
+          );
+        })}
+      </div>
       <input
         aria-label="Ajustar percentual de margem" type="range" min={0} max={200} step={1} disabled={disabled}
         value={Math.min(200, marginControl.marginPercent)}
         onChange={(event) => marginControl.onMarginPercentChange(Number(event.target.value))}
-        className="mt-2.5 w-full accent-[var(--status-active-text)]"
+        className="w-full accent-[var(--status-active-text)]"
       />
-      <p className="mt-2 text-xs text-[var(--text-secondary)]">
-        Aplicada sobre equipamentos + serviços (exceto Licença básica CRM).
-      </p>
-    </>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+        <span className="font-medium text-[var(--text-secondary)]">Base de incidência:</span>
+        <div className="flex items-center gap-1.5" role="group" aria-label="Base de incidência da margem">
+          {[
+            { value: true, label: 'Equipamentos + Serviços' },
+            { value: false, label: 'Apenas Serviços' },
+          ].map((option) => {
+            const active = marginControl.includeProducts === option.value;
+            return (
+              <button
+                key={String(option.value)} type="button" disabled={disabled} aria-pressed={active}
+                onClick={() => marginControl.onIncludeProductsChange(option.value)}
+                className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60 ${
+                  active
+                    ? 'border-[var(--status-active-text)] bg-[var(--status-active-text)] text-[var(--surface-card)]'
+                    : 'border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p className="text-[11px] text-[var(--text-secondary)]">A Licença básica CRM nunca recebe margem.</p>
+    </div>
   );
 }

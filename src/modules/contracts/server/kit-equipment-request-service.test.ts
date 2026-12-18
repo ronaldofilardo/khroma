@@ -3,7 +3,6 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { accountId, productId, session } from './equipment-kit-test-fixtures';
 import {
   createCatalogRequestEquipment,
-  createEquipmentRequestsForKitAssets,
   expandKitMembers,
 } from './kit-equipment-request-service';
 
@@ -34,72 +33,6 @@ describe('kit-equipment-request-service', () => {
     });
     expect(createMock).toHaveBeenCalledWith({
       data: expect.objectContaining({ serialNumber: null, status: 'DESLIGADO' }),
-    });
-  });
-
-  it('cria 1 EquipmentRequest por ativo com contractItemId para o Distribuidor', async () => {
-    const requestCreateMock = vi.fn().mockResolvedValue({ id: 'req-1' });
-    const fakeTx = {
-      organization: {
-        findUnique: vi.fn().mockResolvedValue({
-          id: session.organizationId,
-          managerId: 'dist-1',
-          manager: { id: 'dist-1', name: 'Distribuidor SP', isDistributor: true },
-        }),
-      },
-      equipmentRequest: { create: requestCreateMock },
-    } as unknown as TenantTransaction;
-
-    const count = await createEquipmentRequestsForKitAssets(
-      fakeTx,
-      session,
-      accountId,
-      'Portaria',
-      [
-        { assetId: 'asset-1', productId },
-        { assetId: 'asset-2', productId },
-      ],
-    );
-
-    expect(count).toBe(2);
-    expect(requestCreateMock).toHaveBeenCalledTimes(2);
-    expect(requestCreateMock).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        destination: 'GESTOR_DISTRIBUIDOR',
-        targetOrgId: 'dist-1',
-        productId,
-        quantity: 1,
-        consumerAccountId: accountId,
-        contractItemId: 'asset-1',
-      }),
-    });
-  });
-
-  it('direciona para SUPORTE_CENTRAL quando o gestor não é distribuidor', async () => {
-    const requestCreateMock = vi.fn().mockResolvedValue({ id: 'req-2' });
-    const fakeTx = {
-      organization: {
-        findUnique: vi.fn().mockResolvedValue({
-          id: session.organizationId,
-          managerId: 'gestor-1',
-          manager: { id: 'gestor-1', name: 'Gestor Regional', isDistributor: false },
-        }),
-      },
-      equipmentRequest: { create: requestCreateMock },
-    } as unknown as TenantTransaction;
-
-    const count = await createEquipmentRequestsForKitAssets(fakeTx, session, accountId, 'Portaria', [
-      { assetId: 'asset-3', productId },
-    ]);
-
-    expect(count).toBe(1);
-    expect(requestCreateMock).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        destination: 'SUPORTE_CENTRAL',
-        targetOrgId: null,
-        quantity: 1,
-        contractItemId: 'asset-3',
-      }),
     });
   });
 

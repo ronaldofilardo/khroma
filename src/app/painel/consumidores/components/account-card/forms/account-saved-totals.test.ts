@@ -72,4 +72,13 @@ describe('account-saved-totals', () => {
     expect(merged.dueNow).toBe(0);
     expect(merged.crmAmount).toBe(0);
   });
+
+  it('recalcula itens salvos usando o preço projetado do catálogo para o prazo escolhido', () => {
+    const account = makeAccount([makeAsset({ id: 'hw-a', productId: 'hw-1', isHardware: true, currentPrice: 27 })]);
+    const hw36: ProductOptionDto = {
+      id: 'hw-1', code: 'CAM-1', name: 'Câmera', isHardware: true, hasComodato: true, currentPrice: 22, associatedServices: [],
+    };
+    const saved = computeAccountSavedTotals(account, [crmProduct, hw36]);
+    expect(saved.equipmentAmount).toBe(22);
+  });
 });

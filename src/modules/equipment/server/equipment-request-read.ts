@@ -15,7 +15,11 @@ const REQUEST_INCLUDE = {
   },
   kitCameraProduct: { select: { id: true, code: true, name: true } },
   originRequest: { select: { id: true, requestCode: true } },
-  escalatedRequests: { select: { id: true, requestCode: true, status: true }, orderBy: { createdAt: 'desc' as const } },
+  escalatedRequests: {
+    where: { deletedAt: null },
+    select: { id: true, requestCode: true, status: true, quantity: true, _count: { select: { fulfillments: true } } },
+    orderBy: { createdAt: 'desc' as const },
+  },
   fulfillments: { select: { inventory: { select: { serialNumber: true, status: true } } } },
   _count: { select: { fulfillments: true } },
 };
@@ -25,7 +29,7 @@ export async function listIntegratorRequests(session: Session) {
 
   return executeTenantTransaction(session, 'equipment:request', async (tx) => {
     return tx.equipmentRequest.findMany({
-      where: { requesterOrgId: session.organizationId },
+      where: { requesterOrgId: session.organizationId, deletedAt: null },
       orderBy: { createdAt: 'desc' },
       include: {
         ...REQUEST_INCLUDE,
@@ -45,8 +49,8 @@ export async function listDistributorReceivedRequests(session: Session) {
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     const whereClause =
       session.role === 'SUPORTE'
-        ? { destination: 'GESTOR_DISTRIBUIDOR' as const }
-        : { destination: 'GESTOR_DISTRIBUIDOR' as const, targetOrgId: session.organizationId };
+        ? { destination: 'GESTOR_DISTRIBUIDOR' as const, deletedAt: null }
+        : { destination: 'GESTOR_DISTRIBUIDOR' as const, targetOrgId: session.organizationId, deletedAt: null };
 
     return tx.equipmentRequest.findMany({
       where: whereClause,

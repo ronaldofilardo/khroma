@@ -12,6 +12,42 @@ type GestorPendingRequest = {
   readonly remaining: number;
 };
 
+async function loadAndValidatePendingRequest(
+  tx: Prisma.TransactionClient,
+  session: Session,
+  integratorOrgId: string,
+  requestId: string,
+  serialCount: number,
+): Promise<GestorPendingRequest> {
+  await lockEquipmentRequest(tx, requestId);
+  const request = await tx.equipmentRequest.findUnique({
+    where: { id: requestId },
+    select: {
+      id: true, destination: true, targetOrgId: true, requesterOrgId: true,
+      productId: true, quantity: true, isKit: true, status: true, responseNotes: true, deletedAt: true,
+      _count: { select: { fulfillments: true } },
+    },
+  });
+  if (!request || request.deletedAt) throw new Error('Solicitação de remessa não encontrada.');
+  if (request.status !== 'PENDENTE') throw new Error('Apenas solicitações pendentes podem ser atendidas.');
+  if (request.isKit) throw new Error('Solicitações de kit devem ser atendidas via montagem de kit.');
+  if (request.destination !== 'GESTOR_DISTRIBUIDOR' || request.targetOrgId !== session.organizationId) {
+    throw new Error('Solicitação não pertence à carteira deste gestor.');
+  }
+  if (request.requesterOrgId !== integratorOrgId) {
+    throw new Error('O integrador selecionado não é o solicitante deste pedido.');
+  }
+  const remaining = request.quantity - request._count.fulfillments;
+  if (remaining <= 0) throw new Error('Esta solicitação já foi integralmente atendida.');
+  if (serialCount > remaining) {
+    throw new Error(`Selecione no máximo ${remaining} equipamento(s) para o saldo pendente.`);
+  }
+  return {
+    id: request.id, productId: request.productId, quantity: request.quantity,
+    responseNotes: request.responseNotes, remaining,
+  };
+}
+
 export async function validateAndLoadGestorDispatch(
   tx: Prisma.TransactionClient,
   session: Session,
@@ -24,36 +60,9 @@ export async function validateAndLoadGestorDispatch(
   const uniqueSerials = [...new Set(input.serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
   if (uniqueSerials.length === 0) throw new Error('Nenhum número de série informado.');
 
-  let pendingRequest: GestorPendingRequest | null = null;
-  if (input.requestId) {
-    await lockEquipmentRequest(tx, input.requestId);
-    const request = await tx.equipmentRequest.findUnique({
-      where: { id: input.requestId },
-      select: {
-        id: true, destination: true, targetOrgId: true, requesterOrgId: true,
-        productId: true, quantity: true, isKit: true, status: true, responseNotes: true,
-        _count: { select: { fulfillments: true } },
-      },
-    });
-    if (!request) throw new Error('Solicitação de remessa não encontrada.');
-    if (request.status !== 'PENDENTE') throw new Error('Apenas solicitações pendentes podem ser atendidas.');
-    if (request.isKit) throw new Error('Solicitações de kit devem ser atendidas via montagem de kit.');
-    if (request.destination !== 'GESTOR_DISTRIBUIDOR' || request.targetOrgId !== session.organizationId) {
-      throw new Error('Solicitação não pertence à carteira deste gestor.');
-    }
-    if (request.requesterOrgId !== input.integratorOrgId) {
-      throw new Error('O integrador selecionado não é o solicitante deste pedido.');
-    }
-    const remaining = request.quantity - request._count.fulfillments;
-    if (remaining <= 0) throw new Error('Esta solicitação já foi integralmente atendida.');
-    if (uniqueSerials.length > remaining) {
-      throw new Error(`Selecione no máximo ${remaining} equipamento(s) para o saldo pendente.`);
-    }
-    pendingRequest = {
-      id: request.id, productId: request.productId, quantity: request.quantity,
-      responseNotes: request.responseNotes, remaining,
-    };
-  }
+  const pendingRequest = input.requestId
+    ? await loadAndValidatePendingRequest(tx, session, input.integratorOrgId, input.requestId, uniqueSerials.length)
+    : null;
 
   const matched = await tx.equipmentInventory.findMany({
     where: {

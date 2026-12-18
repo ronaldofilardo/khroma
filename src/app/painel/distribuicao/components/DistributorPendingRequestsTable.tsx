@@ -1,7 +1,10 @@
 'use client';
 
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import { groupEquipmentRequests } from '@/modules/equipment/domain/request-grouping-rules';
+import {
+  groupEquipmentRequests,
+  type EquipmentRequestGroup,
+} from '@/modules/equipment/domain/request-grouping-rules';
 import type { EquipmentItemDto } from '../types';
 import { DistributorPendingGroupRow } from './DistributorPendingGroupRow';
 import { RequestTableHeader } from './RequestTableHeader';
@@ -12,6 +15,7 @@ export function DistributorPendingRequestsTable({
   missingByRequestId,
   onFulfill,
   onFulfillKit,
+  onFulfillGroup,
   onReject,
   onEscalate,
 }: {
@@ -20,7 +24,8 @@ export function DistributorPendingRequestsTable({
   readonly missingByRequestId: Readonly<Record<string, number>>;
   readonly onFulfill?: (target: EquipmentRequestDto) => void;
   readonly onFulfillKit?: (target: EquipmentRequestDto) => void;
-  readonly onReject: (target: EquipmentRequestDto) => void;
+  readonly onFulfillGroup?: (group: EquipmentRequestGroup<EquipmentRequestDto>) => void;
+  readonly onReject?: (target: EquipmentRequestDto) => void;
   readonly onEscalate?: (target: EquipmentRequestDto, missingQuantity: number) => void;
 }) {
   if (pendingRequests.length === 0) {
@@ -46,6 +51,7 @@ export function DistributorPendingRequestsTable({
               missingByRequestId={missingByRequestId}
               onFulfill={onFulfill}
               onFulfillKit={onFulfillKit}
+              onFulfillGroup={onFulfillGroup}
               onReject={onReject}
               onEscalate={onEscalate}
             />

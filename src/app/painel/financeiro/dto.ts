@@ -54,6 +54,7 @@ export type ReportLineDto = {
   readonly unitPrice: number;
   readonly amount: number;
   readonly licenseCycle: number | null;
+  readonly informational?: boolean;
   /** Contestação mais recente da linha; `null` quando nunca foi contestada. */
   readonly dispute: DisputeDto | null;
 };

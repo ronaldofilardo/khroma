@@ -62,3 +62,15 @@ export async function queryTeamMembers(tx: TenantTransaction, organizationId: st
     select: ACTIVE_USER_SELECT,
   });
 }
+
+export async function queryBlockedIntegratorIds(
+  tx: TenantTransaction,
+  integratorIds: readonly string[],
+): Promise<Set<string>> {
+  if (integratorIds.length === 0) return new Set();
+  const blocks = await tx.accessBlock.findMany({
+    where: { organizationId: { in: [...integratorIds] }, scope: 'INTEGRADOR', endedAt: null },
+    select: { organizationId: true },
+  });
+  return new Set(blocks.map((block) => block.organizationId));
+}

@@ -26,10 +26,15 @@ const mocks = vi.hoisted(() => ({
 }));
 const asTx = () => mocks.tx as unknown as TenantTransaction;
 
+const linksByKind: Record<string, { serviceId: string }[]> = {
+  OBRIGATORIO: [],
+  ALL: [{ serviceId: SRV_X }, { serviceId: SRV_Y }],
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.tx.productServiceLink.findMany.mockImplementation((args: { where?: { kind?: string } }) =>
-    Promise.resolve(args.where?.kind === 'OBRIGATORIO' ? [] : [{ serviceId: SRV_X }, { serviceId: SRV_Y }]),
+    Promise.resolve(linksByKind[args.where?.kind ?? 'ALL'] ?? []),
   );
   mocks.tx.contractItem.create.mockImplementation((args: { data: { parentItemId: string } }) =>
     Promise.resolve({ id: `child-${args.data.parentItemId}` }),

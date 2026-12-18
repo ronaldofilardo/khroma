@@ -11,7 +11,7 @@ const resolveDisputeInputSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 
-/** O gestor resolve contestações da carteira; o SUPORTE resolve quando o integrador está sem gestor. */
+/** O gestor resolve contestações da carteira; o SUPORTE resolve custódia ou intervém por atraso com justificativa. */
 export async function resolveClosingDispute(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'closing:dispute:resolve');
 
@@ -24,17 +24,24 @@ export async function resolveClosingDispute(session: Session, rawInput: unknown)
   return executeTenantTransaction(session, 'closing:dispute:resolve', async (tx) => {
     const dispute = await tx.closingReportDispute.findFirst({
       where: { id: input.disputeId },
-      select: { id: true, status: true, managerId: true },
+      select: { id: true, status: true, managerId: true, organizationId: true },
     });
     if (dispute === null) throw new NotFoundError('Contestação não encontrada.');
 
-    const canResolveAsSupport = session.role === 'SUPORTE' && dispute.managerId === null;
+    const canResolveAsSupport = session.role === 'SUPORTE';
     const canResolveAsGestor =
       session.role === 'GESTOR' && dispute.managerId === session.organizationId;
     if (!canResolveAsSupport && !canResolveAsGestor) {
       throw new ForbiddenError('Esta contestação pertence a outro gestor.');
     }
     if (dispute.status !== 'ABERTA') throw new ConflictError('Contestação já resolvida.');
+
+    const isSupportIntervention = session.role === 'SUPORTE' && dispute.managerId !== null;
+    if (isSupportIntervention && (!input.note || input.note.trim().length === 0)) {
+      throw new ValidationError('Informe a justificativa da intervenção do SUPORTE.', {
+        note: ['Justificativa obrigatória para intervenção.'],
+      });
+    }
 
     const updated = await tx.closingReportDispute.update({
       where: { id: dispute.id },
@@ -46,12 +53,15 @@ export async function resolveClosingDispute(session: Session, rawInput: unknown)
       },
     });
 
-    await recordAudit(tx, session.userId, session.organizationId, {
+    await recordAudit(tx, session.userId, dispute.organizationId, {
       action: 'RESOLVE_CLOSING_DISPUTE',
       entityType: 'ClosingReportDispute',
       entityId: dispute.id,
       before: { status: 'ABERTA' },
-      after: { status: input.decision },
+      after: {
+        status: input.decision,
+        ...(isSupportIntervention ? { intervenedForManagerId: dispute.managerId } : {}),
+      },
     });
 
     return updated;

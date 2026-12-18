@@ -93,7 +93,7 @@ export function RequestTableRow({
           attendDisabled={requestRecord.isKit === true && !onFulfillKit}
           missingQuantity={missingQuantity}
           onAttend={(requestRecord.isKit ? onFulfillKit : onFulfill) ? handleAttend : undefined}
-          onReject={handleReject}
+          onReject={onReject || onSelect ? handleReject : undefined}
           onEscalate={onEscalate && missingQuantity ? () => onEscalate(requestRecord, missingQuantity) : undefined}
         />
       </td>

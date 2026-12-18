@@ -1,13 +1,12 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, ValidationError } from '@/server/errors';
+import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { sumAmounts } from '@/modules/billing/domain/billing-rules';
 import { generateClosingReportInputSchema } from '@/modules/billing/types';
-import { computeCutoffDate, getRegenerationError } from '@/modules/billing/domain/closing-cycle-rules';
-import { findCurrentDeadlineConfig } from '@/modules/billing/domain/closing-deadline-rules';
+import { loadClosingGenerationContext } from './closing-report-generation-context';
 import { buildLicenseLines } from './closing-report-lines-service';
 import { buildFeeLines } from './closing-report-fee-lines-service';
 import { buildFirstLicenseInfoLines } from './closing-report-first-license-lines';
@@ -26,75 +25,45 @@ export async function generateClosingReport(session: Session, rawInput: unknown)
 
   return executeTenantTransaction(session, 'closing:generate', async (tx) => {
     const now = new Date();
-    const latest = await tx.closingReport.findFirst({
-      where: { organizationId: integratorId, period: input.period },
-      orderBy: { version: 'desc' },
-      select: { id: true, version: true, status: true, cutoffDate: true },
-    });
-    const openDisputes =
-      latest === null
-        ? 0
-        : await tx.closingReportDispute.count({ where: { reportId: latest.id, status: 'ABERTA' } });
-    const regenerationError = getRegenerationError({ latest, openDisputes, now });
-    if (regenerationError !== null) throw new ConflictError(regenerationError);
+    const ctx = await loadClosingGenerationContext(tx, integratorId, input.period, now);
 
-    const deadlines = await tx.supportDeadlineConfig.findMany({
-      select: {
-        id: true,
-        version: true,
-        contestationDays: true,
-        minDaysBeforeDue: true,
-        validFrom: true,
-        validTo: true,
-      },
-    });
-    const deadline = findCurrentDeadlineConfig(deadlines, now);
-    if (deadline === null) {
-      throw new ValidationError('Prazos de fechamento ainda não configurados pelo SUPORTE.');
-    }
-
-    const organization = await tx.organization.findUnique({
-      where: { id: integratorId },
-      select: { managerId: true },
-    });
     const firstLicenseLines = await buildFirstLicenseInfoLines(tx, integratorId, input.period);
     const licenseLines = await buildLicenseLines(tx, integratorId, now, input.period);
-    const feeLines = await buildFeeLines(tx, integratorId, input.period);
+    const feeLines = await buildFeeLines(tx, integratorId, input.period, ctx.latestId ?? undefined);
     const lines = [...firstLicenseLines, ...licenseLines, ...feeLines];
     const billableLines = lines.filter((line) => line.informational !== true);
     const total = sumAmounts(billableLines.map((line) => line.amount));
-    const version = (latest?.version ?? 0) + 1;
 
     const report = await tx.closingReport.create({
       data: {
         organizationId: integratorId,
-        managerId: organization?.managerId ?? null,
+        managerId: ctx.managerId,
         period: input.period,
         totalAmount: total,
         status: 'GERADO',
-        version,
+        version: ctx.version,
         generatedAt: now,
-        cutoffDate: computeCutoffDate(now, deadline.contestationDays),
+        cutoffDate: ctx.cutoffDate,
         lines: { create: lines },
       },
       include: { lines: true },
     });
 
-    if (latest !== null) {
+    if (ctx.latestId !== null) {
       await tx.closingReport.update({
-        where: { id: latest.id },
+        where: { id: ctx.latestId },
         data: { status: 'SUBSTITUIDO', supersededById: report.id },
       });
     }
 
-    await recordAudit(tx, session.userId, session.organizationId, {
+    await recordAudit(tx, session.userId, integratorId, {
       action: 'GENERATE_CLOSING_REPORT',
       entityType: 'ClosingReport',
       entityId: report.id,
       after: {
         integratorOrganizationId: integratorId,
         period: input.period,
-        version,
+        version: ctx.version,
         total,
         licenseLines: licenseLines.length,
         firstLicenseInfoLines: firstLicenseLines.length,

@@ -4,6 +4,7 @@ import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm';
 import { CategorizedServicesSelector } from '../CategorizedServicesSelector';
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
+import { collectAllMemberServiceIds } from './kit-unit-services';
 
 const MAX_SHARED_SERVICES = 12;
 
@@ -22,7 +23,7 @@ function resolveEligibleSharedServices(
       const hardware = products.find((product) => product.id === member.productId);
       for (const service of hardware?.baseServices ?? []) memberServiceIds.add(service.id);
     }
-    for (const serviceId of member.serviceIds ?? []) memberServiceIds.add(serviceId);
+    for (const serviceId of collectAllMemberServiceIds(member)) memberServiceIds.add(serviceId);
   }
 
   const serviceOptions = products.filter(

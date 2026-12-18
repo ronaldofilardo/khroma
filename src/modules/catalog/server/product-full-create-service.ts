@@ -10,7 +10,7 @@ import {
   attachActorParticipations,
   attachInitialParticipation,
 } from './product-initial-participation-service';
-import { syncProductHardwareServices } from './product-hardware-service-sync';
+import { syncProductHardwareLinksForMutation } from './product-hardware-service-sync';
 
 /**
  * Criação completa do produto (Sprint B, §6.1): produto + preço + vínculo +
@@ -51,17 +51,13 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
     await attachInitialParticipation(tx, product.id, input);
     await attachActorParticipations(tx, product.id, input);
 
-    if (
-      input.isHardware &&
-      ((input.baseServiceIds?.length ?? 0) > 0 || (input.associatedServiceIds?.length ?? 0) > 0)
-    ) {
-      await syncProductHardwareServices(
-        tx,
-        product.id,
-        input.baseServiceIds,
-        input.associatedServiceIds,
-      );
-    }
+    const syncedServices = await syncProductHardwareLinksForMutation(tx, {
+      mode: 'create',
+      isHardware: product.isHardware,
+      productId: product.id,
+      baseServiceIds: input.baseServiceIds,
+      associatedServiceIds: input.associatedServiceIds,
+    });
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'CREATE_FULL_PRODUCT',
@@ -73,6 +69,7 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
         isHardware: product.isHardware,
         hasComodato: product.hasComodato,
         comodatoMonths: product.comodatoMonths,
+        ...syncedServices.after,
       },
     });
 

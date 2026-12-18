@@ -5,12 +5,12 @@ export async function loadSuportePendingRequest(tx: Prisma.TransactionClient, re
     where: { id: requestId },
     select: {
       id: true, requestCode: true, destination: true, status: true, productId: true, quantity: true,
-      requesterOrgId: true, isKit: true, originRequestId: true, responseNotes: true,
+      requesterOrgId: true, isKit: true, originRequestId: true, responseNotes: true, deletedAt: true,
       requesterOrg: { select: { id: true, isDistributor: true, deletedAt: true } },
       _count: { select: { fulfillments: true } },
     },
   });
-  if (!request) throw new Error('Solicitação de remessa não encontrada.');
+  if (!request || request.deletedAt) throw new Error('Solicitação de remessa não encontrada.');
   if (request.destination !== 'SUPORTE_CENTRAL') throw new Error('Solicitação não endereçada ao Suporte Central.');
   if (request.status !== 'PENDENTE') throw new Error('Apenas solicitações pendentes podem ser atendidas.');
   if (request.isKit) throw new Error('Montagem de kit não é suportada no estoque central.');

@@ -8,7 +8,7 @@ import { assertHardwareComodatoPricing } from '@/modules/catalog/product-commerc
 import type { ParticipationActor } from '@/modules/catalog/catalog-field-schemas';
 import { syncFullProductCompanyLink } from './product-company-link-sync-service';
 import { syncFullProductActorParticipation } from './product-participation-sync-service';
-import { syncProductHardwareServices } from './product-hardware-service-sync';
+import { syncProductHardwareLinksForMutation } from './product-hardware-service-sync';
 
 /**
  * Edição completa do produto (Sprint B, §6.1): atualiza os campos e
@@ -74,19 +74,25 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
       }
     }
 
-    if (input.associatedServiceIds !== undefined || input.baseServiceIds !== undefined) {
-      await syncProductHardwareServices(
-        tx,
-        updated.id,
-        input.baseServiceIds,
-        input.associatedServiceIds,
-      );
-    }
+    const syncedServices = await syncProductHardwareLinksForMutation(tx, {
+      mode: 'update',
+      isHardware: updated.isHardware,
+      productId: updated.id,
+      baseServiceIds: input.baseServiceIds,
+      associatedServiceIds: input.associatedServiceIds,
+    });
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'UPDATE_FULL_PRODUCT',
       entityType: 'Product',
       entityId: updated.id,
+      before: {
+        name: existing.name,
+        isHardware: existing.isHardware,
+        hasComodato: existing.hasComodato,
+        active: existing.active,
+        ...syncedServices.before,
+      },
       after: {
         name: updated.name,
         isHardware: updated.isHardware,
@@ -94,6 +100,7 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
         active: updated.active,
         companyId: input.companyId,
         repassAmount: input.repassAmount,
+        ...syncedServices.after,
       },
     });
 

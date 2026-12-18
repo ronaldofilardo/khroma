@@ -5,11 +5,14 @@ import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { Modal } from '@/design-system/primitives/modal';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import type { KitConfirmationSummary } from './kit-confirmation-summary';
+import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import { KitConfirmationItems } from './KitConfirmationItems';
+import { KitLogisticsNotice } from './KitLogisticsNotice';
 
 type Props = {
   readonly isOpen: boolean;
   readonly summary: KitConfirmationSummary;
+  readonly members: readonly KitEquipmentDraft[];
   readonly submitLabel: string;
   readonly pending: boolean;
   readonly errorMessage: string;
@@ -19,7 +22,7 @@ type Props = {
 
 /** Modal de revisão antes de gravar o kit: equipamentos × serviços e Suporte vs Cliente Final. */
 export function KitConfirmationModal({
-  isOpen, summary, submitLabel, pending, errorMessage, onClose, onConfirm,
+  isOpen, summary, members, submitLabel, pending, errorMessage, onClose, onConfirm,
 }: Props) {
   return (
     <Modal
@@ -32,6 +35,7 @@ export function KitConfirmationModal({
     >
       <div className="flex flex-col gap-4 text-xs">
         <KitConfirmationItems summary={summary} />
+        <KitLogisticsNotice members={members} />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 space-y-1">

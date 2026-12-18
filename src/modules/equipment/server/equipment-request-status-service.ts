@@ -23,11 +23,11 @@ export async function updateEquipmentRequestStatus(
       where: { id: input.requestId },
       select: {
         id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
-        status: true, originRequestId: true,
+        status: true, originRequestId: true, deletedAt: true,
         _count: { select: { fulfillments: true } },
       },
     });
-    if (!existing) throw new Error('Solicitação de equipamento não encontrada.');
+    if (!existing || existing.deletedAt) throw new Error('Solicitação de equipamento não encontrada.');
 
     if (!canResolveEquipmentRequest(existing, session, input.status)) {
       throw new Error('Você não tem permissão para alterar o status desta solicitação.');

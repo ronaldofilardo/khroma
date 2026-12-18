@@ -66,6 +66,7 @@ describe('equipment-request-escalation-guards', () => {
     const createMock = vi.fn().mockResolvedValue({ id: 'req-sup', destination: 'SUPORTE_CENTRAL' });
     currentMockTx = {
       organization: { findUnique: vi.fn().mockResolvedValue({ id: 'org-int', isDistributor: false, managerId: null, manager: null }) },
+      product: { findFirst: vi.fn().mockResolvedValue({ id: 'p1' }) },
       equipmentRequest: { create: createMock },
     };
 

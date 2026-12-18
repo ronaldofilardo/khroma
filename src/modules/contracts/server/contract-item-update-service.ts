@@ -9,6 +9,7 @@ import { updateContractItemInputSchema } from '@/modules/contracts/contract-item
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { swapAssetSerialInventory } from './contract-item-serial-swap';
 import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
+import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
 
 type EditableAsset = {
   readonly id: string;
@@ -26,23 +27,27 @@ async function syncUpdatedSerial(
   tx: TenantTransaction,
   asset: EditableAsset,
   trimmedSn: string | null,
-  organizationId: string,
+  session: Session,
 ): Promise<string | null> {
   if (asset.isThirdPartyHardware) {
     if (!trimmedSn && asset.status === 'LIGADO') {
-      throw new ValidationError(
-        'O Número de Série (S/N) é obrigatório para equipamentos próprios ativos.',
-        { serialNumber: ['Informe o Número de Série (S/N) do equipamento.'] },
-      );
+      throw new ValidationError('O Número de Série (S/N) é obrigatório para equipamentos próprios ativos.', {
+        serialNumber: ['Informe o Número de Série (S/N) do equipamento.'],
+      });
     }
     return trimmedSn;
   }
-
   if (!asset.product?.isHardware) return null;
   if (trimmedSn !== asset.serialNumber) {
-    await swapAssetSerialInventory(tx, { ...asset, product: asset.product }, trimmedSn, organizationId);
+    if (asset.serialNumber === null && trimmedSn !== null) {
+      await reconcileOpenRequestsOnAssetRemoval(tx, {
+        contractItemId: asset.id, organizationId: session.organizationId, userId: session.userId,
+        now: new Date(), cancelReason: 'Cancelado automaticamente após vínculo manual de S/N na edição.', actionLabel: 'vincular S/N a',
+      });
+    }
+    await swapAssetSerialInventory(tx, { ...asset, product: asset.product }, trimmedSn, session.organizationId);
     if (trimmedSn && asset.activationStatus === 'ATIVO') {
-      await syncInventoryActivationStatus(tx, organizationId, trimmedSn, 'ATIVO');
+      await syncInventoryActivationStatus(tx, session.organizationId, trimmedSn, 'ATIVO');
     }
   }
   return trimmedSn;
@@ -74,7 +79,7 @@ export async function updateContractItem(session: Session, rawInput: unknown) {
       throw new ConflictError('Um equipamento já substituído não pode ser editado.');
     }
 
-    const nextSerial = await syncUpdatedSerial(tx, asset, input.serialNumber?.trim() || null, session.organizationId);
+    const nextSerial = await syncUpdatedSerial(tx, asset, input.serialNumber?.trim() || null, session);
     const updated = await tx.contractItem.update({
       where: { id: asset.id },
       data: { description: input.description, serialNumber: nextSerial },

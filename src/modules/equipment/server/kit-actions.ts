@@ -34,6 +34,7 @@ export async function assembleKitAction(
 
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
+    revalidatePath('/painel/consumidores');
     return {
       ok: true,
       message: `Kit ${result.parentSerial} montado com ${result.componentCount} peças e despachado com sucesso!`,
@@ -60,6 +61,7 @@ export async function verifyKitAction(
 
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
+    revalidatePath('/painel/consumidores');
     return {
       ok: true,
       message: `Kit ${result.parentSerial} conferido com sucesso (${result.verifiedCount} itens consignados)!`,

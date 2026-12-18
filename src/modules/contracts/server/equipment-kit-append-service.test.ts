@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => {
     lockConsumerAccount: vi.fn(),
     reconcileCrm: vi.fn(),
     createEntry: vi.fn(),
-    createRequests: vi.fn(),
     createSharedServices: vi.fn(),
   };
 });
@@ -24,10 +23,7 @@ vi.mock('./consumer-crm-service', () => ({
   reconcileConsumerAccountCrmService: mocks.reconcileCrm,
 }));
 vi.mock('./equipment-kit-item-service', () => ({ createKitEquipmentEntry: mocks.createEntry }));
-vi.mock('./kit-equipment-request-service', () => ({
-  expandKitMembers: vi.fn((entries: unknown[]) => entries),
-  createEquipmentRequestsForKitAssets: mocks.createRequests,
-}));
+vi.mock('./kit-equipment-request-service', () => ({ expandKitMembers: vi.fn((entries: unknown[]) => entries) }));
 vi.mock('./equipment-kit-shared-services', () => ({ createKitSharedServices: mocks.createSharedServices }));
 
 const ACC = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -45,16 +41,15 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.tx.equipmentKit.findFirst.mockResolvedValue({ id: KIT, name: 'Kit portaria' });
   mocks.tx.contractItem.findMany.mockResolvedValue([
-    { productId: HW, product: { isHardware: true } },
-    { productId: SVC_OLD, product: { isHardware: false } },
+    { productId: HW, isThirdPartyHardware: false, product: { isHardware: true } },
+    { productId: SVC_OLD, isThirdPartyHardware: false, product: { isHardware: false } },
   ]);
   mocks.createEntry.mockResolvedValue({ id: 'asset-new', productId: HW, productCode: 'TOT', status: 'DESLIGADO' });
-  mocks.createRequests.mockResolvedValue(1);
   mocks.createSharedServices.mockResolvedValue([{ id: 'svc-item', productId: SVC_NEW, productCode: 'SRV', status: 'DESLIGADO' }]);
 });
 
 describe('appendToEquipmentKit', () => {
-  it('adiciona novo equipamento com remessa e novo serviço compatível ao kit existente', async () => {
+  it('adiciona equipamento e serviço ao kit existente sem disparar pedido automático', async () => {
     const result = await appendToEquipmentKit(session, {
       consumerAccountId: ACC,
       kitId: KIT,
@@ -63,8 +58,7 @@ describe('appendToEquipmentKit', () => {
     });
 
     expect(result.kit.id).toBe(KIT);
-    expect(result.requestedCount).toBe(1);
-    expect(mocks.createRequests).toHaveBeenCalledWith(expect.anything(), session, ACC, 'Kit portaria', [{ assetId: 'asset-new', productId: HW }]);
+    expect(result.members).toHaveLength(1);
     expect(mocks.createSharedServices).toHaveBeenCalledWith(expect.anything(), session, expect.objectContaining({
       kitId: KIT, hardwareProductIds: [HW], serviceIds: [SVC_NEW],
     }));
@@ -82,22 +76,27 @@ describe('appendToEquipmentKit', () => {
     }));
   });
 
-  it('recusa serviço que já pertence ao kit sem duplicar', async () => {
+  it('bloqueia quando soma de hardwares existentes e novos ultrapassa 20 unidades', async () => {
+    const nineteenExisting = Array.from({ length: 19 }, () => ({ productId: null, isThirdPartyHardware: true, product: null }));
+    mocks.tx.contractItem.findMany.mockResolvedValueOnce(nineteenExisting);
+
     await expect(
-      appendToEquipmentKit(session, { consumerAccountId: ACC, kitId: KIT, items: [], serviceIds: [SVC_OLD] }),
+      appendToEquipmentKit(session, {
+        consumerAccountId: ACC,
+        kitId: KIT,
+        items: [
+          { kind: 'catalogRequest', productId: HW, description: 'Cam 1', quantity: 1 },
+          { kind: 'catalogRequest', productId: HW, description: 'Cam 2', quantity: 1 },
+        ],
+        serviceIds: [],
+      }),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
-  it('recusa chamada vazia sem equipamentos nem serviços', async () => {
-    await expect(
-      appendToEquipmentKit(session, { consumerAccountId: ACC, kitId: KIT, items: [], serviceIds: [] }),
-    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
-  });
-
-  it('retorna 404 quando kit não existe ou pertence a outro integrador', async () => {
+  it('recusa serviço duplicado, chamada vazia ou kit de outro integrador', async () => {
+    await expect(appendToEquipmentKit(session, { consumerAccountId: ACC, kitId: KIT, items: [], serviceIds: [SVC_OLD] })).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    await expect(appendToEquipmentKit(session, { consumerAccountId: ACC, kitId: KIT, items: [], serviceIds: [] })).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
     mocks.tx.equipmentKit.findFirst.mockResolvedValue(null);
-    await expect(
-      appendToEquipmentKit(session, { consumerAccountId: ACC, kitId: KIT, items: [], serviceIds: [SVC_NEW] }),
-    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(appendToEquipmentKit(session, { consumerAccountId: ACC, kitId: KIT, items: [], serviceIds: [SVC_NEW] })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });

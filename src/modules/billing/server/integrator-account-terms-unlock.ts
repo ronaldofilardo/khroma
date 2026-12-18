@@ -2,13 +2,14 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { CRM_APP_SERVICE_CODE, CRM_BASE_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { hasAccountCommercialCommitment } from './commercial-terms-commitment';
 
 function hasTermsDelegates(tx: TenantTransaction): boolean {
   const candidate = tx as { integratorAccountMarginDefault?: { deleteMany?: unknown } };
   return typeof candidate.integratorAccountMarginDefault?.deleteMany === 'function';
 }
 
-/** Destrava vencimento e margem caso todos os ativos não-CRM tenham sido removidos sem cobranças. */
+/** Destrava vencimento e margem caso todos os ativos não-CRM tenham sido removidos sem compromissos. */
 export async function unlockCommercialTermsIfAccountEmpty(
   tx: TenantTransaction,
   session: Session,
@@ -16,7 +17,7 @@ export async function unlockCommercialTermsIfAccountEmpty(
 ): Promise<void> {
   if (!hasTermsDelegates(tx)) return;
 
-  const [remainingNonCrm, activeCharges] = await Promise.all([
+  const [remainingNonCrm, activeCharges, hasCommitment] = await Promise.all([
     tx.contractItem.count({
       where: {
         consumerAccountId,
@@ -32,13 +33,20 @@ export async function unlockCommercialTermsIfAccountEmpty(
           where: { consumerAccountId, deletedAt: null, status: { not: 'CANCELADA' } },
         })
       : Promise.resolve(0),
+    hasAccountCommercialCommitment(tx, consumerAccountId),
   ]);
 
-  if (remainingNonCrm > 0 || activeCharges > 0) return;
+  if (remainingNonCrm > 0 || activeCharges > 0 || hasCommitment) return;
 
   await tx.integratorAccountMarginDefault.deleteMany({
     where: { consumerAccountId, organizationId: session.organizationId },
   });
+  if (tx.consumerAccount?.update) {
+    await tx.consumerAccount.update({
+      where: { id: consumerAccountId },
+      data: { contractTermMonths: 24, dueDayLockedAt: null, updatedBy: session.userId },
+    });
+  }
   if (tx.integratorMarginConfig) {
     await tx.integratorMarginConfig.updateMany({
       where: { organizationId: session.organizationId, consumerAccountId, status: 'ATIVO', deletedAt: null },

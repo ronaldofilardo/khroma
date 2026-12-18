@@ -44,6 +44,33 @@ describe('assignHardwareSerialToItem', () => {
     });
   });
 
+  it('cancela pedido PENDENTE aberto ao associar S/N manualmente do estoque', async () => {
+    harness.tx.contractItem.findFirst
+      .mockResolvedValueOnce({
+        id: data.ASSET_ID, organizationId: 'org-1', consumerAccountId: data.ACCOUNT_ID,
+        serialNumber: null, replacedByItemId: null,
+        product: { id: data.PRODUCT_ID, code: 'HW-9', name: 'Roteador X', isHardware: true },
+        consumerAccount: { id: data.ACCOUNT_ID, name: 'Conta Alpha' },
+      })
+      .mockResolvedValueOnce(null);
+    harness.tx.equipmentRequest.findMany.mockResolvedValueOnce([
+      { id: 'req-open', requestCode: 'PED-10', status: 'PENDENTE', _count: { fulfillments: 0 } },
+    ]);
+    harness.tx.equipmentInventory.findUnique.mockResolvedValue({
+      assignedOrgId: 'org-1', status: 'CONSIGNADO_INTEGRADOR', currentConsumerAccountId: null,
+      parentInventoryId: null, productId: data.PRODUCT_ID,
+    });
+    harness.tx.equipmentInventory.updateMany.mockResolvedValue({ count: 1 });
+    harness.tx.contractItem.updateMany.mockResolvedValue({ count: 1 });
+
+    await assignHardwareSerialToItem(data.buildSession(), { itemId: data.ASSET_ID, serialNumber: 'SN-OWN' });
+
+    expect(harness.tx.equipmentRequest.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['req-open'] }, status: 'PENDENTE' },
+      data: expect.objectContaining({ status: 'CANCELADO' }),
+    });
+  });
+
   it('recusa ativo que já possui número de série', async () => {
     harness.tx.contractItem.findFirst.mockResolvedValue({
       id: data.ASSET_ID,

@@ -8,6 +8,7 @@ import {
   reopenEscalatedOriginsOnReceipt,
   type ReopenedRequestSummary,
 } from './equipment-receipt-reopen-service';
+import { recordEquipmentAudit } from './equipment-audit';
 
 export async function confirmHardwareReceipt(
   session: Session,
@@ -91,6 +92,12 @@ export async function confirmHardwareReceipt(
       }
     }
 
+    await recordEquipmentAudit(tx, session, {
+      action: 'CONFIRM_EQUIPMENT_RECEIPT',
+      entityType: 'EquipmentInventory',
+      entityId: validIds[0] ?? session.organizationId,
+      after: { stage, count: updated.count, serialNumbers: validRecords.map((record) => record.serialNumber) },
+    });
     return { ...updated, reopenedRequests };
   });
 }

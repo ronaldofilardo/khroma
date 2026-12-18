@@ -71,6 +71,7 @@ export function toPanelDto(
       mappedAccount,
       raw.activeMargins ?? [],
       raw.marginDefault ?? null,
+      rawAccount?.dueDayLockedAt ?? null,
     );
   });
 

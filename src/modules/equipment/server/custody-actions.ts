@@ -36,7 +36,8 @@ export async function dispatchToIntegratorAction(
     });
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    return { ok: true, message: `${dispatchResult.count} totem(s) despachado(s) em trânsito.` };
+    revalidatePath('/painel/consumidores');
+    return { ok: true, message: `${dispatchResult.count} equipamento(s) despachado(s) em trânsito.` };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Erro ao despachar.') };
   }
@@ -54,11 +55,20 @@ export async function confirmReceiptAction(
     const receiptResult = await confirmHardwareReceipt(session, serialNumbers, stage);
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
-    const links = stage === 'INTEGRADOR' ? await detectReceiptLinks(session, serialNumbers) : [];
+    revalidatePath('/painel/consumidores');
+    let links: Awaited<ReturnType<typeof detectReceiptLinks>> = [];
+    let linkWarning = '';
+    if (stage === 'INTEGRADOR') {
+      try {
+        links = await detectReceiptLinks(session, serialNumbers);
+      } catch {
+        linkWarning = ' Vincule os seriais manualmente na conta do cliente.';
+      }
+    }
     const reopenedRequests = stage === 'GESTOR' ? (receiptResult.reopenedRequests ?? []) : [];
     return {
       ok: true,
-      message: `Recebimento de ${receiptResult.count} equipamento(s) confirmado.`,
+      message: `Recebimento de ${receiptResult.count} equipamento(s) confirmado.${linkWarning}`,
       ...(links.length > 0 ? { links } : {}),
       ...(reopenedRequests.length > 0 ? { reopenedRequests } : {}),
     };

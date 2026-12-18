@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import { resolveActivationChargePlan } from '@/modules/billing/domain/activation-toggle-rules';
+import { lockAccountCommercialTermsOnCommitment } from './commercial-terms-commitment';
 import { emitConsumerCharge } from './consumer-charge-emission-service';
 import {
   collectBilledSets,
@@ -72,6 +73,7 @@ async function emitActivationChargeInTx(
   account: Awaited<ReturnType<typeof loadServiceOnlyAccount>> & object,
   now: Date,
 ): Promise<string> {
+  await lockAccountCommercialTermsOnCommitment(tx, session, account.id, 'ACTIVATION');
   const period = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
   const created = await emitConsumerCharge(tx, {
     session,

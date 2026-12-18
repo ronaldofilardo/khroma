@@ -36,7 +36,7 @@ describe('generateClosingReport (ciclos da licença do integrador)', () => {
   it('omite a 1ª, cobra 2ª pro-rata e 3ª cheia no fechamento', async () => {
     harness.tx.closingReport.findFirst.mockResolvedValue(null);
     harness.tx.supportDeadlineConfig.findMany.mockResolvedValue(deadlines);
-    harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'manager-1' });
+    harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'manager-1', settlementDay: 10 });
     harness.tx.consumerAccount.findMany.mockResolvedValue([
       {
         id: ACCOUNT_ID,

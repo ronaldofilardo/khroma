@@ -45,14 +45,9 @@ export async function createEquipmentKitAction(
     );
 
     revalidatePath('/painel', 'layout');
-    revalidatePath('/painel/equipamentos');
-    revalidatePath('/painel/distribuicao');
-    const requestSuffix =
-      result.requestedCount > 0
-        ? ` e ${result.requestedCount} solicitação(ões) de remessa gerada(s)`
-        : '';
+    revalidatePath('/painel/consumidores');
     return successFormState(
-      `Kit "${result.kit.name}" criado com ${result.members.length} equipamento(s) e ${result.services.length} serviço(s)${requestSuffix}.`,
+      `Kit "${result.kit.name}" salvo com ${result.members.length} equipamento(s) e ${result.services.length} serviço(s). Revise e solicite os equipamentos ao Gestor quando estiver pronto.`,
     );
   } catch (error) {
     return failureFormState(error, formData);

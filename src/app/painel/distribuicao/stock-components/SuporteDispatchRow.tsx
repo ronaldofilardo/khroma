@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import type { EquipmentRequestGroup } from '@/modules/equipment/domain/request-grouping-rules';
-import { resolveDispatchShipmentStatus, type DispatchShipmentStatus } from '@/modules/equipment/domain/suporte-dispatch-status-rules';
+import { type DispatchShipmentStatus } from '@/modules/equipment/domain/suporte-dispatch-status-rules';
+import {
+  hasGroupMissingInvoice,
+  resolveGroupShipmentStatus,
+} from '@/modules/equipment/domain/suporte-dispatch-group-status';
 import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { SuporteDispatchRowDetails } from './SuporteDispatchRowDetails';
@@ -37,9 +41,9 @@ export function SuporteDispatchRow({
   const primary = group.requests[0];
   if (!primary) return null;
 
-  const shipmentStatus = resolveDispatchShipmentStatus(primary);
+  const shipmentStatus = resolveGroupShipmentStatus(group.requests);
   const invoices = [...new Set(group.requests.flatMap((req) => req.dispatchInvoiceNumbers ?? []))];
-  const isMissingInvoice = primary.status === 'ATENDIDO' && invoices.length === 0;
+  const isMissingInvoice = hasGroupMissingInvoice(group.requests);
   const hasGroupPending = group.requests.length > 1 && group.requests.some((req) => req.status === 'PENDENTE');
   const canActInline = primary.status === 'PENDENTE' && group.requests.length === 1;
 

@@ -22,7 +22,7 @@ export function isAwaitingHardwareSerial(asset: AssetDto, canManage: boolean): b
   return (
     canManage &&
     asset.isHardware &&
-    asset.hasComodato &&
+    !asset.isThirdPartyHardware &&
     asset.productActive &&
     !asset.serialNumber &&
     asset.replacedByItemId === null

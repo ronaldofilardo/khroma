@@ -5,6 +5,7 @@ import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
 import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inventory-sync';
 import { createLinkedServices } from './contract-item-linked-services-service';
+import { resolveOrPersistAccountTermMonths } from './account-term-persist';
 
 type InitialConsumerProduct = {
   readonly id: string;
@@ -82,6 +83,7 @@ export async function createInitialConsumerAsset(
       disabledAt: now,
     },
   });
+  const contractTermMonths = await resolveOrPersistAccountTermMonths(tx, accountId);
   await createLinkedServices(
     tx,
     session,
@@ -91,6 +93,7 @@ export async function createInitialConsumerAsset(
     trimmedSn,
     [],
     now,
+    contractTermMonths,
   );
   return asset;
 }

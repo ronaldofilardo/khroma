@@ -27,7 +27,13 @@ export type EquipmentRequestDto = {
     readonly requestCode: string;
     readonly requesterOrg?: { readonly id: string; readonly name: string } | null;
   } | null;
-  readonly escalatedRequests?: readonly { readonly id: string; readonly requestCode: string; readonly status: string }[];
+  readonly escalatedRequests?: readonly {
+    readonly id: string;
+    readonly requestCode: string;
+    readonly status: string;
+    readonly quantity?: number;
+    readonly _count?: { readonly fulfillments: number };
+  }[];
   readonly product: { readonly id: string; readonly code: string; readonly name: string };
   readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
   readonly contractItem?: {

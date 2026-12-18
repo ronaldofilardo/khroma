@@ -1,5 +1,4 @@
 import { Decimal } from '@prisma/client/runtime/library';
-import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { lockConsumerAccount } from '@/modules/contracts/server/consumer-crm-service';
@@ -24,8 +23,9 @@ function hasTermsDelegates(tx: TenantTransaction): boolean {
 }
 
 /**
- * Na 1ª inserção trava `dueDay` e termos de margem na conta; nas demais inserções
- * ignora os valores do cliente e retorna exatamente os termos já travados.
+ * Persiste termos de margem em rascunho (`lockedAt: null`) enquanto a conta não possui
+ * compromisso (solicitação de equipamento ou ativação). Se já estiver travada (`lockedAt !== null`),
+ * ignora os valores do cliente e devolve os termos travados.
  */
 export async function lockOrReadCommercialTerms(
   tx: TenantTransaction,
@@ -43,10 +43,10 @@ export async function lockOrReadCommercialTerms(
   await lockConsumerAccount(tx, input.consumerAccountId);
   const existing = await tx.integratorAccountMarginDefault.findUnique({
     where: { consumerAccountId: input.consumerAccountId },
-    select: { marginPercent: true, includeProductsInMargin: true },
+    select: { id: true, marginPercent: true, includeProductsInMargin: true, lockedAt: true },
   });
 
-  if (existing !== null) {
+  if (existing !== null && existing.lockedAt !== null) {
     return {
       marginPercent: Number(existing.marginPercent.toString()),
       includeProducts: existing.includeProductsInMargin,
@@ -54,29 +54,39 @@ export async function lockOrReadCommercialTerms(
     };
   }
 
-  const now = new Date();
-  const marginPercent = input.requestedMarginPercent ?? 0;
+  if (existing !== null) {
+    if (input.requestedMarginPercent === undefined) {
+      return {
+        marginPercent: Number(existing.marginPercent.toString()),
+        includeProducts: existing.includeProductsInMargin,
+        wasAlreadyLocked: false,
+      };
+    }
+    await tx.integratorAccountMarginDefault.update({
+      where: { id: existing.id },
+      data: {
+        marginPercent: new Decimal(input.requestedMarginPercent.toFixed(2)),
+        includeProductsInMargin: input.requestedIncludeProducts,
+        updatedBy: session.userId,
+      },
+    });
+    return {
+      marginPercent: input.requestedMarginPercent,
+      includeProducts: input.requestedIncludeProducts,
+      wasAlreadyLocked: false,
+    };
+  }
 
-  const created = await tx.integratorAccountMarginDefault.create({
+  const marginPercent = input.requestedMarginPercent ?? 0;
+  await tx.integratorAccountMarginDefault.create({
     data: {
       organizationId: session.organizationId,
       consumerAccountId: input.consumerAccountId,
       marginPercent: new Decimal(marginPercent.toFixed(2)),
       includeProductsInMargin: input.requestedIncludeProducts,
-      lockedAt: now,
+      lockedAt: null,
       createdBy: session.userId,
       updatedBy: session.userId,
-    },
-  });
-
-  await recordAudit(tx, session.userId, session.organizationId, {
-    action: 'LOCK_ACCOUNT_COMMERCIAL_TERMS',
-    entityType: 'IntegratorAccountMarginDefault',
-    entityId: created.id,
-    after: {
-      consumerAccountId: input.consumerAccountId,
-      marginPercent: marginPercent.toFixed(2),
-      includeProductsInMargin: input.requestedIncludeProducts,
     },
   });
 

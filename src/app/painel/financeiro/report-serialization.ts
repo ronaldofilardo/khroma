@@ -38,6 +38,7 @@ export function toReportDtos(reports: readonly RawReport[], now: Date = new Date
       unitPrice: line.unitPrice === undefined ? 0 : Number(String(line.unitPrice)),
       amount: Number(String(line.amount)),
       licenseCycle: line.licenseCycle ?? null,
+      informational: line.informational === true,
       dispute: toDisputeDto(line.disputes?.[0]),
     })),
     complementCharges: (report.complementCharges ?? []).map((entry) => ({

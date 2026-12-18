@@ -87,14 +87,16 @@ describe('Propagação de bundleComponents e limpeza de pedidos no soft-delete',
       replacedByItemId: null,
     });
 
+    harness.tx.equipmentRequest.findMany.mockResolvedValueOnce([
+      { id: 'req-open-1', requestCode: 'REQ-001', status: 'PENDENTE', _count: { fulfillments: 0 } },
+    ]);
+
     await deleteContractItem(data.buildSession(), { itemId: data.ASSET_ID });
 
     expect(harness.tx.equipmentRequest.updateMany).toHaveBeenCalledWith({
       where: {
-        contractItemId: data.ASSET_ID,
-        requesterOrgId: 'org-1',
+        id: { in: ['req-open-1'] },
         status: 'PENDENTE',
-        fulfillments: { none: {} },
       },
       data: expect.objectContaining({ status: 'CANCELADO', updatedBy: 'actor-1' }),
     });

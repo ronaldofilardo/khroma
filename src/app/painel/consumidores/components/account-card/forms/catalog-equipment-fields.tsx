@@ -35,7 +35,7 @@ export function CatalogEquipmentFields({
     selectedProduct === undefined
       ? 'Somente equipamentos homologados podem ser vinculados.'
       : value.kind === 'catalogRequest'
-        ? `📦 Sem estoque local (${value.quantity} un.) — Preço: ${formatMonthlyPrice(selectedProduct.currentPrice)}/un · remessa será solicitada; ativação após recebimento.`
+        ? `Sem estoque local (${value.quantity} un.) — Preço: ${formatMonthlyPrice(selectedProduct.currentPrice)}/un · remessa será solicitada; ativação após recebimento.`
         : `Preço: ${formatMonthlyPrice(selectedProduct.currentPrice)} — a licença é liberada após a confirmação do pagamento.`;
 
   return (
@@ -79,7 +79,7 @@ export function CatalogEquipmentFields({
             onClick={onExpandUnits}
             className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] disabled:opacity-50"
           >
-            Expandir em {value.quantity} unidades individuais
+            Separar locais individuais
           </button>
         )}
       </div>

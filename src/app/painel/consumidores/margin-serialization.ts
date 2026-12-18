@@ -38,30 +38,35 @@ function isContractedMarginAsset(asset: AssetDto, replacedIds: Set<string>): boo
 function buildCommercialTerms(
   rawDefault: RawMarginDefault | null | undefined,
   contractTermMonths: AccountDto['contractTermMonths'],
+  dueDayLockedAt?: Date | null,
 ): AccountCommercialTermsDto {
+  const effectiveLockedAt = rawDefault?.lockedAt ?? dueDayLockedAt ?? null;
   if (!rawDefault) {
     return {
-      isLocked: false,
+      isLocked: Boolean(dueDayLockedAt),
       marginPercent: 0,
       includeProductsInMargin: true,
       contractTermMonths: contractTermMonths ?? 24,
-      lockedAt: null,
+      lockedAt: dueDayLockedAt ? dueDayLockedAt.toISOString() : null,
+      hasSavedTerms: false,
     };
   }
   return {
-    isLocked: true,
+    isLocked: Boolean(effectiveLockedAt),
     marginPercent: Number(rawDefault.marginPercent.toString()),
     includeProductsInMargin: rawDefault.includeProductsInMargin,
     contractTermMonths: contractTermMonths ?? 24,
-    lockedAt: rawDefault.lockedAt.toISOString(),
+    lockedAt: effectiveLockedAt ? effectiveLockedAt.toISOString() : null,
+    hasSavedTerms: true,
   };
 }
 
-/** Anexa margem ativa por produto, panorama do cliente e termos travados. */
+/** Anexa margem ativa por produto, panorama do cliente e termos comerciais. */
 export function applyAccountMargins(
   account: AccountDto,
   rawMargins: readonly RawActiveMargin[],
   rawMarginDefault?: RawMarginDefault | null,
+  dueDayLockedAt?: Date | null,
 ): AccountDto {
   const marginMap = toMarginMap(rawMargins);
   const items = account.items.map((asset) => ({
@@ -92,6 +97,6 @@ export function applyAccountMargins(
     ...account,
     items,
     marginOverview,
-    commercialTerms: buildCommercialTerms(rawMarginDefault, account.contractTermMonths),
+    commercialTerms: buildCommercialTerms(rawMarginDefault, account.contractTermMonths, dueDayLockedAt),
   };
 }

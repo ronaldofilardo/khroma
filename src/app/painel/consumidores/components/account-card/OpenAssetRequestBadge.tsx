@@ -15,7 +15,7 @@ export function OpenAssetRequestBadge({
   const display = getOpenRequestDisplay(openRequest.status);
   const label = (
     <>
-      📦 Remessa <span className="font-mono font-bold">{openRequest.requestCode}</span> · {display.label}
+      Remessa <span className="font-mono font-bold">{openRequest.requestCode}</span> · {display.label}
     </>
   );
 
@@ -34,7 +34,7 @@ export function OpenAssetRequestBadge({
           {label}
         </span>
       )}
-      {openRequest.status === 'PENDENTE' && <CancelRequestButton requestId={openRequest.id} />}
+      {canManage && openRequest.status === 'PENDENTE' && <CancelRequestButton requestId={openRequest.id} />}
     </>
   );
 }

@@ -7,8 +7,8 @@ import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consu
 import { createKitEquipmentEntry } from './equipment-kit-item-service';
 import { replaceKitEquipmentInputSchema } from '../kit-types';
 import { assertRmaSerialsDistinct, syncRmaEquipmentInventory } from './equipment-rma-sync';
-import { migrateRmaChildServices } from './equipment-rma-services-migration';
-import { createKitEquipmentServices } from './equipment-kit-member-services';
+import { syncRmaEquipmentServices } from './equipment-rma-service-sync';
+import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
 
 export async function replaceKitEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -47,6 +47,10 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
     assertRmaSerialsDistinct(oldAsset.serialNumber, newSerial);
 
     const now = new Date();
+    await reconcileOpenRequestsOnAssetRemoval(tx, {
+      contractItemId: oldAsset.id, organizationId: session.organizationId, userId: session.userId,
+      now, cancelReason: 'Cancelado automaticamente após substituição do ativo no kit.', actionLabel: 'substituir',
+    });
     await tx.contractItem.update({
       where: { id: oldAsset.id },
       data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
@@ -59,19 +63,11 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
     const replacement = await createKitEquipmentEntry(
       tx, session, input.consumerAccountId, oldAsset.equipmentKitId, input.replacement, now,
     );
-    const migratedServices = await migrateRmaChildServices(tx, session, {
+    const { migratedServices, requiredServices } = await syncRmaEquipmentServices(tx, session, {
       oldItemId: oldAsset.id,
-      newItemId: replacement.id,
-      newProductId: replacement.productId,
+      replacement,
       consumerAccountId: input.consumerAccountId,
       kitId: oldAsset.equipmentKitId,
-      now,
-    });
-    const requiredServices = await createKitEquipmentServices(tx, session, {
-      consumerAccountId: input.consumerAccountId,
-      kitId: oldAsset.equipmentKitId,
-      equipment: replacement,
-      serviceIds: [],
       now,
     });
     await syncRmaEquipmentInventory(tx, {

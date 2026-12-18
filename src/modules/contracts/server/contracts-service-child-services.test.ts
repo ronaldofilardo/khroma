@@ -17,9 +17,8 @@ it('cria serviços vinculados como filhos do ativo', async () => {
     };
     harness.tx.consumerAccount.findFirst.mockResolvedValue(data.accountRecord);
     harness.tx.contractItem.findFirst.mockResolvedValueOnce({ id: 'existing-eq-1' });
-    harness.tx.product.findFirst
-      .mockResolvedValueOnce(data.serviceProduct)
-      .mockResolvedValueOnce(linkedService);
+    harness.tx.product.findFirst.mockResolvedValueOnce(data.serviceProduct);
+    harness.tx.product.findMany.mockResolvedValueOnce([linkedService]);
     harness.tx.contractItem.create
       .mockResolvedValueOnce(data.assetRecord)
       .mockResolvedValueOnce({ id: 'child-1', status: 'DESLIGADO' });

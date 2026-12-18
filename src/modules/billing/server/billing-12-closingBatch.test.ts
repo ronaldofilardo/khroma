@@ -37,6 +37,23 @@ describe('generateAllClosingReports', () => {
     ]);
   });
 
+  it('filtra por settlementDay quando informado', async () => {
+    harness.tx.organization.findMany.mockResolvedValue([{ id: 'org-10', name: 'Dia 10' }]);
+    batchMocks.generateClosingReport.mockResolvedValueOnce({ id: 'rep-10' });
+
+    const result = await generateAllClosingReports(buildSession('SUPORTE'), {
+      period: '2026-11',
+      settlementDay: 10,
+    });
+
+    expect(harness.tx.organization.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ settlementDay: 10 }),
+      }),
+    );
+    expect(result.generated).toEqual(['org-10']);
+  });
+
   it('recusa chamada de papel diferente de SUPORTE', async () => {
     await expect(
       generateAllClosingReports(buildSession('INTEGRADOR'), { period: '2026-11' }),

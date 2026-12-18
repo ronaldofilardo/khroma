@@ -93,4 +93,14 @@ describe('applyAccountMargins', () => {
       clientMonthlyTotal: 180,
     });
   });
+
+  it('mantém isLocked=false com termos em rascunho (lockedAt=null) e trava com dueDayLockedAt', () => {
+    const draft = applyAccountMargins(makeAccount([]), [], {
+      marginPercent: '25.00', includeProductsInMargin: false, lockedAt: null,
+    }, null);
+    expect(draft.commercialTerms).toMatchObject({ isLocked: false, marginPercent: 25, includeProductsInMargin: false, hasSavedTerms: true });
+
+    const lockedByDueDay = applyAccountMargins(makeAccount([]), [], null, new Date('2026-12-10T00:00:00Z'));
+    expect(lockedByDueDay.commercialTerms?.isLocked).toBe(true);
+  });
 });

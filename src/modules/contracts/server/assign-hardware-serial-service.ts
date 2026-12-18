@@ -6,6 +6,7 @@ import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { assertHardwareSerialAvailable } from './contract-item-serial-service';
 import { isKhromaTrackedHardware, markInventoryInstalled } from './contract-inventory-sync';
+import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
 
 /**
  * Associa um S/N do estoque consignado a um ativo que aguarda remessa.
@@ -44,13 +45,22 @@ export async function assignHardwareSerialToItem(
       throw new ConflictError('Este ativo já possui número de série vinculado.');
     }
 
+    const now = new Date();
+    await reconcileOpenRequestsOnAssetRemoval(tx, {
+      contractItemId: asset.id,
+      organizationId: session.organizationId,
+      userId: session.userId,
+      now,
+      cancelReason: 'Cancelado automaticamente após vínculo manual de S/N do estoque.',
+      actionLabel: 'vincular S/N a',
+    });
     await assertHardwareSerialAvailable(tx, asset.product, trimmed, session.organizationId, asset.id);
     await markInventoryInstalled(tx, {
       serialNumber: trimmed,
       organizationId: session.organizationId,
       consumerAccountId: asset.consumerAccountId,
       tracked: isKhromaTrackedHardware(asset.product),
-      now: new Date(),
+      now,
     });
 
     const updated = await tx.contractItem.updateMany({

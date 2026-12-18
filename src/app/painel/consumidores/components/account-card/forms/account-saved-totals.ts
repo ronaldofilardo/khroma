@@ -3,11 +3,8 @@ import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/thir
 import type { AccountDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import type { ComposerPreviewData } from './composer-preview';
-import {
-  buildSavedNamesSummary,
-  formatMergedDetail,
-  type SavedNamesSummary,
-} from './succinct-summary-list';
+import { buildSavedNamesSummary, formatMergedDetail, type SavedNamesSummary } from './succinct-summary-list';
+import { buildTermPriceMap, resolveSavedAssetPrice } from './term-price-lookup';
 
 export type AccountSavedTotals = {
   readonly hasSavedBillable: boolean;
@@ -18,29 +15,25 @@ export type AccountSavedTotals = {
   readonly crmAmount: number | null;
 };
 
-/** Soma todos os itens persistidos da conta (mesmo DESLIGADO / sem S/N). */
-export function computeAccountSavedTotals(
-  account: AccountDto,
-  products: readonly ProductOptionDto[],
-): AccountSavedTotals {
+/** Soma todos os itens persistidos da conta usando o catálogo projetado para o prazo ativo. */
+export function computeAccountSavedTotals(account: AccountDto, products: readonly ProductOptionDto[]): AccountSavedTotals {
+  const priceMap = buildTermPriceMap(products);
   const catalogCrmPrice = products.find((prod) => prod.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
   const replacedIds = new Set(account.items.filter((asset) => asset.replacedByItemId !== null).map((asset) => asset.id));
   const active = account.items.filter(
     (asset) =>
-      asset.replacedByItemId === null &&
-      asset.productActive &&
-      !asset.isThirdPartyHardware &&
-      !isNonBillableThirdPartyHardware(asset) &&
-      (!asset.parentItemId || !replacedIds.has(asset.parentItemId)),
+      asset.replacedByItemId === null && asset.productActive && !asset.isThirdPartyHardware &&
+      !isNonBillableThirdPartyHardware(asset) && (!asset.parentItemId || !replacedIds.has(asset.parentItemId)),
   );
-  const equipments = active.filter((asset) => asset.isHardware && asset.currentPrice !== null);
+  const equipments = active.filter((asset) => asset.isHardware && resolveSavedAssetPrice(asset, priceMap) !== null);
   const services = active.filter(
-    (asset) => !asset.isHardware && !asset.isSystemManaged && !isCrmManagedServiceCode(asset.productCode) && asset.currentPrice !== null,
+    (asset) => !asset.isHardware && !asset.isSystemManaged && !isCrmManagedServiceCode(asset.productCode) && resolveSavedAssetPrice(asset, priceMap) !== null,
   );
   const persistedCrm = active.find((asset) => asset.isSystemManaged || isCrmManagedServiceCode(asset.productCode));
-  const equipmentAmount = Number(equipments.reduce((sum, asset) => sum + (asset.currentPrice ?? 0), 0).toFixed(2));
-  const serviceAmount = Number(services.reduce((sum, asset) => sum + (asset.currentPrice ?? 0), 0).toFixed(2));
+  const equipmentAmount = Number(equipments.reduce((sum, asset) => sum + (resolveSavedAssetPrice(asset, priceMap) ?? 0), 0).toFixed(2));
+  const serviceAmount = Number(services.reduce((sum, asset) => sum + (resolveSavedAssetPrice(asset, priceMap) ?? 0), 0).toFixed(2));
   const hasSavedBillable = equipments.length + services.length > 0;
+  const persistedCrmPrice = persistedCrm ? resolveSavedAssetPrice(persistedCrm, priceMap) : null;
 
   return {
     hasSavedBillable,
@@ -48,7 +41,7 @@ export function computeAccountSavedTotals(
     equipmentAmount,
     serviceCount: services.length,
     serviceAmount,
-    crmAmount: hasSavedBillable ? (persistedCrm?.currentPrice ?? catalogCrmPrice) : 0,
+    crmAmount: hasSavedBillable ? (persistedCrmPrice ?? catalogCrmPrice) : 0,
   };
 }
 
@@ -60,7 +53,6 @@ export function mergeAccountWithDraftPreview(
   names?: SavedNamesSummary,
 ): ComposerPreviewData {
   if (!saved.hasSavedBillable) return draft;
-
   const hasDraft = draft.equipmentAmount > 0 || draft.servicesAmount > 0;
   const totalEquipment = Number((saved.equipmentAmount + draft.equipmentAmount).toFixed(2));
   const totalServices = Number((saved.serviceAmount + draft.servicesAmount).toFixed(2));

@@ -1,3 +1,5 @@
+import { resolveUnitServiceLists } from './kit-unit-services';
+
 export type KitEquipmentDraft =
   | {
       readonly kind: 'catalog';
@@ -12,6 +14,7 @@ export type KitEquipmentDraft =
       readonly description: string;
       readonly quantity: number;
       readonly serviceIds?: readonly string[];
+      readonly unitServiceIds?: readonly (readonly string[])[];
     }
   | {
       readonly kind: 'thirdParty';
@@ -40,10 +43,12 @@ export function expandDraftUnits(
 ): KitEquipmentDraft[] {
   const count = Math.max(1, Math.min(member.quantity, remainingSlots));
   const base = (member.description.trim() || 'Equipamento').slice(0, 194);
+  const unitLists = resolveUnitServiceLists(member);
   return Array.from({ length: count }, (_, idx) => ({
-    ...member,
+    kind: 'catalogRequest',
+    productId: member.productId,
     quantity: 1,
     description: `${base} #${idx + 1}`.slice(0, 200),
-    serviceIds: [...(member.serviceIds ?? [])],
+    serviceIds: [...(unitLists[idx] ?? [])],
   }));
 }

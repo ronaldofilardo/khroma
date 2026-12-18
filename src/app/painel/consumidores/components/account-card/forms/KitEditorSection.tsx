@@ -39,7 +39,7 @@ export function KitEditorSection({
   return (
     <>
       <KitTargetSelector existingKits={existingKits} targetKitId={targetKitId} disabled={pending} onChange={onTargetChange} />
-      <p className="text-[11px] text-[var(--text-secondary)]">
+      <p className="text-xs text-[var(--text-secondary)]">
         Os serviços básicos homologados já são incluídos em cada equipamento; você pode adicionar serviços opcionais. A Licença CRM (KMC-0101) é compartilhada 1× por conta.
       </p>
       <KitConfiguration

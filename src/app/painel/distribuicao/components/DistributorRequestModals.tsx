@@ -1,8 +1,10 @@
 'use client';
 
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import type { EquipmentRequestGroup } from '@/modules/equipment/domain/request-grouping-rules';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
 import { FulfillRequestModal } from './FulfillRequestModal';
+import { FulfillKitGroupModal } from './FulfillKitGroupModal';
 import { ResolveRequestModal, type ResolveModalTarget } from './ResolveRequestModal';
 import { AssembleKitModal } from './AssembleKitModal';
 
@@ -10,6 +12,7 @@ type ModalsProps = {
   readonly fulfillTarget: EquipmentRequestDto | null;
   readonly kitTarget: EquipmentRequestDto | null;
   readonly rejectTarget: ResolveModalTarget | null;
+  readonly groupFulfillTarget?: EquipmentRequestGroup<EquipmentRequestDto> | null;
   readonly readyStock: readonly EquipmentItemDto[];
   readonly integrators: readonly IntegratorOptionDto[];
   readonly isRejectPending: boolean;
@@ -20,13 +23,14 @@ type ModalsProps = {
   readonly onCloseFulfill: () => void;
   readonly onCloseKit: () => void;
   readonly onCloseReject: () => void;
+  readonly onCloseGroupFulfill?: () => void;
   readonly onOperationSuccess?: () => void;
 };
 
 export function DistributorRequestModals({
-  fulfillTarget, kitTarget, rejectTarget, readyStock, integrators, isRejectPending,
+  fulfillTarget, kitTarget, rejectTarget, groupFulfillTarget, readyStock, integrators, isRejectPending,
   rejectFormAction, rejectError, onOpenReject, onOpenRequestSuporte,
-  onCloseFulfill, onCloseKit, onCloseReject, onOperationSuccess,
+  onCloseFulfill, onCloseKit, onCloseReject, onCloseGroupFulfill, onOperationSuccess,
 }: ModalsProps) {
   return (
     <>
@@ -61,6 +65,14 @@ export function DistributorRequestModals({
           initialConsumerAccountId={kitTarget.consumerAccountId ?? undefined}
           initialConsumerName={kitTarget.consumerAccount?.name ?? undefined}
           requiredCamerasCount={kitTarget.kitCamerasCount ?? undefined}
+        />
+      )}
+      {groupFulfillTarget && onCloseGroupFulfill && (
+        <FulfillKitGroupModal
+          group={groupFulfillTarget}
+          availableStock={readyStock}
+          onClose={onCloseGroupFulfill}
+          onSuccess={onOperationSuccess}
         />
       )}
     </>

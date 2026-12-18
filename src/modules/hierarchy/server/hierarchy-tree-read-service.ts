@@ -2,17 +2,20 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import {
+  queryBlockedIntegratorIds,
   queryGestorHierarchyData,
   querySuporteHierarchyData,
   queryTeamMembers,
 } from './hierarchy-tree-repository';
 
-function serializeOrgCommission<T extends { commissionPercent: unknown }>(
+function serializeIntegrator<T extends { id: string; commissionPercent: unknown }>(
   organizationRecord: T,
-): T & { commissionPercent: number } {
+  blockedIds: ReadonlySet<string>,
+): T & { commissionPercent: number; isBlocked: boolean } {
   return {
     ...organizationRecord,
     commissionPercent: Number(organizationRecord.commissionPercent ?? 0),
+    isBlocked: blockedIds.has(organizationRecord.id),
   };
 }
 
@@ -22,21 +25,33 @@ export async function listHierarchy(session: Session) {
   return executeTenantTransaction(session, 'organization:read', async (tx) => {
     if (session.role === 'SUPORTE') {
       const { managers, unassignedIntegrators, routes } = await querySuporteHierarchyData(tx);
+      const allIds = [
+        ...managers.flatMap((mgr) => mgr.integrators.map((integ) => integ.id)),
+        ...unassignedIntegrators.map((integ) => integ.id),
+      ];
+      const blockedIds = await queryBlockedIntegratorIds(tx, allIds);
       const managersWithRoutes = managers.map((manager) => ({
-        ...serializeOrgCommission(manager),
-        integrators: manager.integrators.map((integrator) => serializeOrgCommission(integrator)),
+        ...manager,
+        commissionPercent: Number(manager.commissionPercent ?? 0),
+        integrators: manager.integrators.map((integ) => serializeIntegrator(integ, blockedIds)),
         routes: routes.filter((route) => route.responsibleOrgId === manager.id),
       }));
-      const serializedUnassigned = unassignedIntegrators.map((integrator) =>
-        serializeOrgCommission(integrator),
-      );
-      return { managers: managersWithRoutes, unassignedIntegrators: serializedUnassigned };
+      return {
+        managers: managersWithRoutes,
+        unassignedIntegrators: unassignedIntegrators.map((integ) =>
+          serializeIntegrator(integ, blockedIds),
+        ),
+      };
     }
 
     if (session.role === 'GESTOR') {
       const { integrators, team } = await queryGestorHierarchyData(tx, session.organizationId);
+      const blockedIds = await queryBlockedIntegratorIds(
+        tx,
+        integrators.map((integ) => integ.id),
+      );
       return {
-        integrators: integrators.map((integrator) => serializeOrgCommission(integrator)),
+        integrators: integrators.map((integ) => serializeIntegrator(integ, blockedIds)),
         team,
       };
     }

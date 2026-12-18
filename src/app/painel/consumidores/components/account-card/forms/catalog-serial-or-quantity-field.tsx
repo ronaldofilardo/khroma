@@ -2,6 +2,7 @@
 
 import { Label } from '@/design-system/typography/label';
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
+import { resizeUnitServiceIds } from './kit-unit-services';
 import type { AvailableStockOption } from './kit-stock-availability';
 import { INPUT_CLASS } from '../constants';
 
@@ -50,17 +51,12 @@ export function CatalogSerialOrQuantityField({
         id={`${id}-qty`}
         type="number"
         min={1}
-        max={100}
+        max={20}
         required
         disabled={disabled}
         value={value.quantity}
         className={`${INPUT_CLASS} font-mono`}
-        onChange={(event) =>
-          onChange({
-            ...value,
-            quantity: Math.max(1, Math.min(100, Number(event.target.value) || 1)),
-          })
-        }
+        onChange={(event) => onChange(resizeUnitServiceIds(value, Number(event.target.value) || 1))}
       />
     </div>
   );

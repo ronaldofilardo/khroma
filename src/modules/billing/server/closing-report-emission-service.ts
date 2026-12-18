@@ -93,7 +93,7 @@ export async function emitClosingReport(session: Session, rawInput: unknown) {
       },
     });
 
-    await recordAudit(tx, session.userId, session.organizationId, {
+    await recordAudit(tx, session.userId, report.organizationId, {
       action: 'EMIT_CLOSING_REPORT',
       entityType: 'ClosingReport',
       entityId: report.id,

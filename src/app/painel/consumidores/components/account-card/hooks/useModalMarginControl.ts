@@ -15,43 +15,62 @@ export type ModalMarginControl = {
   readonly includeProducts: boolean;
   readonly contractTermMonths: ContractTermMonths;
   readonly dueDay: number;
+  readonly isDirty?: boolean;
   readonly onMarginPercentChange: (percent: number) => void;
   readonly onIncludeProductsChange: (include: boolean) => void;
   readonly onContractTermChange: (months: ContractTermMonths) => void;
+  readonly onDueDayChange?: (day: number) => void;
+  readonly onResetChanges?: () => void;
 };
 
-/** Estado compartilhado da margem (%) dentro do composer da conta (vencimento somente leitura). */
+/** Estado compartilhado das condições comerciais (prazo, vencimento, margem e base) no composer. */
 export function useModalMarginControl(
   accountDueDay: number,
   commercialTerms?: AccountCommercialTermsDto,
 ): ModalMarginControl {
   const isLocked = Boolean(commercialTerms?.isLocked);
-  const initialTerm = resolveContractTermMonths(commercialTerms?.contractTermMonths);
-  const [marginPercent, setMarginPercent] = useState(commercialTerms?.marginPercent ?? 0);
-  const [includeProducts, setIncludeProducts] = useState(commercialTerms?.includeProductsInMargin ?? true);
-  const [contractTermMonths, setContractTermMonths] = useState<ContractTermMonths>(initialTerm);
+  const savedTerm = resolveContractTermMonths(commercialTerms?.contractTermMonths);
+  const savedMargin = commercialTerms?.marginPercent ?? 0;
+  const savedInclude = commercialTerms?.includeProductsInMargin ?? true;
+
+  const [marginPercent, setMarginPercent] = useState(savedMargin);
+  const [includeProducts, setIncludeProducts] = useState(savedInclude);
+  const [contractTermMonths, setContractTermMonths] = useState<ContractTermMonths>(savedTerm);
+  const [dueDay, setDueDay] = useState(accountDueDay);
 
   useEffect(() => {
-    if (commercialTerms?.isLocked) {
-      setMarginPercent(commercialTerms.marginPercent);
-      setIncludeProducts(commercialTerms.includeProductsInMargin);
-      setContractTermMonths(resolveContractTermMonths(commercialTerms.contractTermMonths));
-    } else if (commercialTerms && !commercialTerms.isLocked) {
-      setMarginPercent(0);
-      setIncludeProducts(true);
-      setContractTermMonths(resolveContractTermMonths(commercialTerms.contractTermMonths));
-    }
-  }, [commercialTerms]);
+    setMarginPercent(savedMargin);
+    setIncludeProducts(savedInclude);
+    setContractTermMonths(savedTerm);
+    setDueDay(accountDueDay);
+  }, [savedMargin, savedInclude, savedTerm, accountDueDay]);
+
+  const isDirty =
+    !isLocked &&
+    (dueDay !== accountDueDay ||
+      marginPercent !== savedMargin ||
+      includeProducts !== savedInclude ||
+      contractTermMonths !== savedTerm);
+
+  const onResetChanges = () => {
+    setMarginPercent(savedMargin);
+    setIncludeProducts(savedInclude);
+    setContractTermMonths(savedTerm);
+    setDueDay(accountDueDay);
+  };
 
   return {
     isLocked,
-    marginPercent: isLocked ? (commercialTerms?.marginPercent ?? marginPercent) : marginPercent,
-    includeProducts: isLocked ? (commercialTerms?.includeProductsInMargin ?? includeProducts) : includeProducts,
-    contractTermMonths: isLocked ? initialTerm : contractTermMonths,
-    dueDay: accountDueDay,
+    marginPercent: isLocked ? savedMargin : marginPercent,
+    includeProducts: isLocked ? savedInclude : includeProducts,
+    contractTermMonths: isLocked ? savedTerm : contractTermMonths,
+    dueDay: isLocked ? accountDueDay : dueDay,
+    isDirty,
     onMarginPercentChange: setMarginPercent,
     onIncludeProductsChange: setIncludeProducts,
     onContractTermChange: setContractTermMonths,
+    onDueDayChange: setDueDay,
+    onResetChanges,
   };
 }
 

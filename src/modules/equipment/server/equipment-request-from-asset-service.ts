@@ -2,7 +2,9 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
+import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { resolveEquipmentRequestDestination } from '../domain/request-rules';
+import { recordEquipmentAudit } from './equipment-audit';
 
 const OPEN_STATUSES = ['PENDENTE', 'ENCAMINHADO_SUPORTE'] as const;
 
@@ -48,7 +50,7 @@ export async function requestEquipmentForAsset(
     }
 
     const existing = await tx.equipmentRequest.findFirst({
-      where: { requesterOrgId: session.organizationId, status: { in: [...OPEN_STATUSES] }, contractItemId: asset.id },
+      where: { requesterOrgId: session.organizationId, status: { in: [...OPEN_STATUSES] }, contractItemId: asset.id, deletedAt: null },
       select: { id: true },
     });
     if (existing !== null) {
@@ -82,6 +84,13 @@ export async function requestEquipmentForAsset(
         product: { select: { id: true, code: true, name: true } },
         consumerAccount: { select: { id: true, name: true } },
       },
+    });
+    await lockAccountCommercialTermsOnCommitment(tx, session, asset.consumerAccountId, 'EQUIPMENT_REQUEST');
+    await recordEquipmentAudit(tx, session, {
+      action: 'CREATE_ASSET_EQUIPMENT_REQUEST',
+      entityType: 'EquipmentRequest',
+      entityId: created.id,
+      after: { requestCode: created.requestCode, contractItemId: asset.id, consumerAccountId: asset.consumerAccountId },
     });
     return created;
   });

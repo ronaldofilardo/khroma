@@ -22,10 +22,39 @@ type ModalProps = {
   readonly onOpenRequestSuporte?: (req: EquipmentRequestDto, missingQuantity?: number) => void;
 };
 
+function renderEmptyStockBranch(
+  target: EquipmentRequestDto,
+  remaining: number,
+  isWaitingSync: boolean,
+  onClose: () => void,
+  onOpenReject?: (req: EquipmentRequestDto) => void,
+  onOpenRequestSuporte?: (req: EquipmentRequestDto, missingQuantity?: number) => void,
+) {
+  if (isWaitingSync) {
+    return (
+      <div className="flex flex-col gap-3 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-4 text-xs text-[var(--status-info-text)]">
+        <p className="font-semibold">Sincronizando estoque recém-recebido… Aguarde um instante ou feche e reabra o despacho.</p>
+        <div className="flex justify-end">
+          <button type="button" onClick={onClose} className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1.5 font-semibold text-[var(--color-text-secondary)]">Fechar</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <FulfillZeroStockAlert
+      productName={target.product.name}
+      onClose={onClose}
+      onOpenReject={onOpenReject ? () => { onClose(); onOpenReject(target); } : undefined}
+      onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target, remaining); } : undefined}
+    />
+  );
+}
+
 export function FulfillRequestModal({
   target, availableStock, initialSelectedSerials, onClose, onSuccess, onOpenReject, onOpenRequestSuporte,
 }: ModalProps) {
-  const [selectedSerials, setSelectedSerials] = useState<readonly string[]>(() => initialSelectedSerials ?? []);
+  const remaining = target ? Math.max(0, target.quantity - (target._count?.fulfillments ?? 0)) : 0;
+  const [selectedSerials, setSelectedSerials] = useState<readonly string[]>(() => (initialSelectedSerials ?? []).slice(0, remaining));
   const [state, formAction, isPending] = useActionState(dispatchToIntegratorAction, initialCustodyActionState);
 
   useEffect(() => {
@@ -36,41 +65,22 @@ export function FulfillRequestModal({
 
   if (!target) return null;
 
-  const matching = availableStock.filter(
-    (equipment) => equipment.status === 'ESTOQUE_GESTOR' && equipment.product.id === target.product.id,
+  const matching = availableStock.filter((eq) => eq.status === 'ESTOQUE_GESTOR' && eq.product.id === target.product.id);
+  const isWaitingSync = matching.length === 0 && Boolean(initialSelectedSerials?.length);
+  const toggleSerial = (serial: string) => setSelectedSerials((prev) =>
+    prev.includes(serial) ? prev.filter((entrySerial) => entrySerial !== serial) : prev.length >= remaining ? prev : [...prev, serial],
   );
-  const remaining = Math.max(0, target.quantity - (target._count?.fulfillments ?? 0));
-
-  const toggleSerial = (serial: string) => {
-    setSelectedSerials((prev) =>
-      prev.includes(serial) ? prev.filter((entrySerial) => entrySerial !== serial) : prev.length >= remaining ? prev : [...prev, serial],
-    );
-  };
 
   return (
-    <Modal
-      isOpen={Boolean(target)}
-      onClose={onClose}
-      confirmOnDismiss={false}
-      size="lg"
-      title="Atender Pedido de Remessa"
-      description="Despacho físico do estoque local diretamente vinculado a esta solicitação."
-    >
+    <Modal isOpen={Boolean(target)} onClose={onClose} confirmOnDismiss={false} size="lg" title="Atender Pedido de Remessa" description="Despacho físico do estoque local diretamente vinculado a esta solicitação.">
       <FulfillRequestSummary target={target} remaining={remaining} />
-
       {state.message && (
         <div className={`mb-4 rounded p-3 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}
         </div>
       )}
-
       {matching.length === 0 ? (
-        <FulfillZeroStockAlert
-          productName={target.product.name}
-          onClose={onClose}
-          onOpenReject={onOpenReject ? () => { onClose(); onOpenReject(target); } : undefined}
-          onRequestSuporte={onOpenRequestSuporte ? () => { onClose(); onOpenRequestSuporte(target, remaining); } : undefined}
-        />
+        renderEmptyStockBranch(target, remaining, isWaitingSync, onClose, onOpenReject, onOpenRequestSuporte)
       ) : (
         <form action={formAction} className="flex flex-col gap-4">
           <FulfillPartialStockAlert
@@ -82,18 +92,8 @@ export function FulfillRequestModal({
           <input type="hidden" name="requestId" value={target.id} />
           <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
           <TransportInvoiceField id={`fulfillTransportInvoice-${target.id}`} />
-          <FulfillStockSelection
-            equipment={matching}
-            selectedSerials={selectedSerials}
-            onToggleSerial={toggleSerial}
-            maxSelectable={remaining}
-          />
-          <FulfillRequestFooter
-            isPending={isPending}
-            selectedCount={selectedSerials.length}
-            remaining={remaining}
-            onClose={onClose}
-          />
+          <FulfillStockSelection equipment={matching} selectedSerials={selectedSerials} onToggleSerial={toggleSerial} maxSelectable={remaining} />
+          <FulfillRequestFooter isPending={isPending} selectedCount={selectedSerials.length} remaining={remaining} onClose={onClose} />
         </form>
       )}
     </Modal>

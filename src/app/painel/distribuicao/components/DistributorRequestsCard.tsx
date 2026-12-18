@@ -1,19 +1,18 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
-import { resolveEquipmentRequestAction } from '@/modules/equipment/server/equipment-request-actions';
+import { useState } from 'react';
 import { partitionEquipmentRequests } from '@/modules/equipment/domain/request-partition-rules';
 import { calculateMissingEscalations } from '@/modules/equipment/domain/distributor-shortage-rules';
 import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/request-search-rules';
 import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
-import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
-import type { ResolveModalTarget } from './ResolveRequestModal';
 import { DistributorPendingRequestsTable } from './DistributorPendingRequestsTable';
 import { EscalateMissingBanner } from './EscalateMissingBanner';
 import { DistributorRequestModals } from './DistributorRequestModals';
 import { DistributorRequestStatusPills, type RequestStatusTab } from './DistributorRequestStatusPills';
 import { RequestHistorySection } from './RequestHistorySection';
+import { useDistributorRequestModals } from './useDistributorRequestModals';
 
 type CardProps = {
   readonly requests: readonly EquipmentRequestDto[]; readonly readyStock: readonly EquipmentItemDto[];
@@ -27,10 +26,7 @@ export function DistributorRequestsCard({
   requests, readyStock, inTransitStock = [], integrators = [],
   canEscalate = true, canFulfill = true, onOpenRequestSuporte, onOperationSuccess,
 }: CardProps) {
-  const [rejectState, rejectFormAction, isRejectPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
-  const [fulfillTarget, setFulfillTarget] = useState<EquipmentRequestDto | null>(null);
-  const [kitTarget, setKitTarget] = useState<EquipmentRequestDto | null>(null);
-  const [rejectTarget, setRejectTarget] = useState<ResolveModalTarget | null>(null);
+  const modals = useDistributorRequestModals(onOperationSuccess);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusTab, setStatusTab] = useState<RequestStatusTab>('pending');
   const { pending: pendingRequests, escalated: escalatedRequests, history: resolvedRequests } = partitionEquipmentRequests(requests);
@@ -39,31 +35,17 @@ export function DistributorRequestsCard({
   const filteredResolved = resolvedRequests.filter((req) => matchesEquipmentRequestSearch(req, searchQuery));
   const shortage = calculateMissingEscalations(pendingRequests, [...readyStock, ...inTransitStock]);
   const escalateCallback = canEscalate ? onOpenRequestSuporte : undefined;
-
-  const lastHandledRejectRef = useRef(rejectState);
-
-  useEffect(() => {
-    if (!rejectState.ok || lastHandledRejectRef.current === rejectState) return;
-    lastHandledRejectRef.current = rejectState;
-    setRejectTarget(null);
-    onOperationSuccess?.();
-  }, [rejectState, onOperationSuccess]);
-
-  const openReject = (req: EquipmentRequestDto) => setRejectTarget({
-    id: req.id, status: 'RECUSADO', requesterName: req.requesterOrg?.name ?? 'Integrador',
-    productName: req.product.name, quantity: req.quantity,
-  });
+  const fulfillProps = canFulfill ? {
+    onFulfill: modals.setFulfillTarget, onFulfillKit: modals.setKitTarget,
+    onFulfillGroup: modals.setGroupFulfillTarget, onReject: modals.openReject,
+  } : {};
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
-            Solicitações de Remessa & Kits dos seus Integradores
-          </h2>
-          <p className="text-xs text-[var(--color-text-secondary)]">
-            Pedidos de hardware e kits enviados por integradores da sua carteira regional.
-          </p>
+          <h2 className="text-base font-bold text-[var(--color-text-primary)]">Solicitações de Remessa & Kits dos seus Integradores</h2>
+          <p className="text-xs text-[var(--color-text-secondary)]">Pedidos de hardware e kits enviados por integradores da sua carteira regional.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <TableSearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Buscar ID do Pedido, integrador ou produto..." label="Buscar solicitações de integradores por ID do Pedido" />
@@ -72,36 +54,28 @@ export function DistributorRequestsCard({
           </span>
         </div>
       </div>
-
-      {rejectState.message && (
-        <div className={`mb-4 rounded p-3 text-xs font-semibold ${rejectState.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>{rejectState.message}</div>
+      {modals.rejectState.message && (
+        <div className={`mb-4 rounded p-3 text-xs font-semibold ${modals.rejectState.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>{modals.rejectState.message}</div>
       )}
       <DistributorRequestStatusPills
         activeTab={statusTab} pendingCount={filteredPending.length}
         escalatedCount={filteredEscalated.length} historyCount={filteredResolved.length} onSelect={setStatusTab}
       />
-
       {statusTab === 'pending' && (
         <>
           {canEscalate && <EscalateMissingBanner missingOrders={shortage.missingOrders} totalMissingUnits={shortage.totalMissingUnits} />}
-          <DistributorPendingRequestsTable
-            pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId}
-            onFulfill={canFulfill ? setFulfillTarget : undefined} onFulfillKit={canFulfill ? setKitTarget : undefined}
-            onReject={openReject} onEscalate={escalateCallback}
-          />
+          <DistributorPendingRequestsTable pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId} onEscalate={escalateCallback} {...fulfillProps} />
         </>
       )}
-      {statusTab === 'escalated' && (
-        <RequestHistorySection requests={filteredEscalated} title="Aguardando Suporte Central" emptyMessage="Nenhum pedido aguardando o Suporte Central." />
-      )}
+      {statusTab === 'escalated' && <RequestHistorySection requests={filteredEscalated} title="Aguardando Suporte Central" emptyMessage="Nenhum pedido aguardando o Suporte Central." />}
       {statusTab === 'history' && <RequestHistorySection requests={filteredResolved} />}
-
       <DistributorRequestModals
-        fulfillTarget={fulfillTarget} kitTarget={kitTarget} rejectTarget={rejectTarget}
-        readyStock={readyStock} integrators={integrators} isRejectPending={isRejectPending}
-        rejectFormAction={rejectFormAction} rejectError={!rejectState.ok ? rejectState.message : null}
-        onOpenReject={openReject} onOpenRequestSuporte={escalateCallback} onOperationSuccess={onOperationSuccess}
-        onCloseFulfill={() => setFulfillTarget(null)} onCloseKit={() => setKitTarget(null)} onCloseReject={() => setRejectTarget(null)}
+        fulfillTarget={modals.fulfillTarget} kitTarget={modals.kitTarget} rejectTarget={modals.rejectTarget} groupFulfillTarget={modals.groupFulfillTarget}
+        readyStock={readyStock} integrators={integrators} isRejectPending={modals.isRejectPending}
+        rejectFormAction={modals.rejectFormAction} rejectError={!modals.rejectState.ok ? modals.rejectState.message : null}
+        onOpenReject={modals.openReject} onOpenRequestSuporte={escalateCallback} onOperationSuccess={onOperationSuccess}
+        onCloseFulfill={() => modals.setFulfillTarget(null)} onCloseKit={() => modals.setKitTarget(null)}
+        onCloseReject={() => modals.setRejectTarget(null)} onCloseGroupFulfill={() => modals.setGroupFulfillTarget(null)}
       />
     </section>
   );

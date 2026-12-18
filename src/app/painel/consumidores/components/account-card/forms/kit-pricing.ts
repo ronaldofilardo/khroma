@@ -2,6 +2,7 @@ import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { ContractTermMonths } from '@/modules/catalog/domain/contract-term-rules';
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
+import { resolveUnitServiceLists } from './kit-unit-services';
 
 export interface KitPriceBreakdown {
   readonly equipmentAmount: number;
@@ -51,20 +52,16 @@ export function calculateKitPriceBreakdown(
     return Array.from({ length: qty }, () => ({ price, name: product.name }));
   });
   const memberServiceEntries = members.flatMap((member) => {
-    const qty = member.kind === 'catalogRequest' ? Math.max(1, member.quantity) : 1;
     const hardware = member.kind === 'thirdParty' ? undefined : productsById.get(member.productId);
-    const serviceIds = new Set([
-      ...(hardware?.baseServices ?? []).map((service) => service.id),
-      ...(member.serviceIds ?? []),
-    ]);
-    return [...serviceIds].flatMap((serviceId) => {
-      const product = productsById.get(serviceId);
-      if (!product || product.isHardware || isCrmManagedServiceCode(product.code)) {
-        return [];
-      }
-      const price = resolveProductPrice(product, termMonths);
-      if (price === null) return [];
-      return Array.from({ length: qty }, () => ({ price, name: product.name }));
+    const baseIds = (hardware?.baseServices ?? []).map((service) => service.id);
+    return resolveUnitServiceLists(member).flatMap((unitOptionalIds) => {
+      const combined = new Set([...baseIds, ...unitOptionalIds]);
+      return [...combined].flatMap((serviceId) => {
+        const product = productsById.get(serviceId);
+        if (!product || product.isHardware || isCrmManagedServiceCode(product.code)) return [];
+        const price = resolveProductPrice(product, termMonths);
+        return price === null ? [] : [{ price, name: product.name }];
+      });
     });
   });
   const sharedServiceEntries = [...new Set(serviceIds)].flatMap((serviceId) => {

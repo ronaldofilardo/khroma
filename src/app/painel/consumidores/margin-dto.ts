@@ -10,7 +10,7 @@ export type RawActiveMargin = {
 export type RawMarginDefault = {
   readonly marginPercent: { toString(): string };
   readonly includeProductsInMargin: boolean;
-  readonly lockedAt: Date;
+  readonly lockedAt: Date | null;
 };
 
 export type AssetMarginDto = {
@@ -31,4 +31,5 @@ export type AccountCommercialTermsDto = {
   readonly includeProductsInMargin: boolean;
   readonly contractTermMonths?: ContractTermMonths;
   readonly lockedAt: string | null;
+  readonly hasSavedTerms?: boolean;
 };

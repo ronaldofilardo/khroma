@@ -34,6 +34,8 @@ export interface AccountAssetsListProps {
   readonly onAssignSerial: (asset: AccountDto['items'][number]) => void;
   readonly onRequestShipment: (asset: AccountDto['items'][number]) => void;
   readonly onAddToKit?: (kitId: string) => void;
+  readonly onRenameKit?: (kit: { readonly id: string; readonly name: string }) => void;
+  readonly onRequestKitShipment?: (kitName: string, assets: readonly AccountDto['items'][number][]) => void;
   readonly onAddServiceForHardware?: (hardwareId: string) => void;
 }
 

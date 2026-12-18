@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
-import { canRemoveAsset, canShowAssetToggle, formatAssetPriceLabel } from './asset-action-state';
+import {
+  canRemoveAsset,
+  canShowAssetToggle,
+  formatAssetPriceLabel,
+  isAwaitingHardwareSerial,
+} from './asset-action-state';
 
 function makeAsset(overrides: Partial<AssetDto>): AssetDto {
   return {
@@ -37,5 +42,15 @@ describe('canShowAssetToggle e canRemoveAsset', () => {
     const activeSvc = makeAsset({ isHardware: false, hasComodato: false, status: 'LIGADO', activationStatus: 'ATIVO' });
     expect(canShowAssetToggle(activeSvc)).toBe(true);
     expect(canRemoveAsset(activeSvc)).toBe(false);
+  });
+});
+
+describe('isAwaitingHardwareSerial', () => {
+  it('inclui hardware homologado mesmo sem comodato e exclui terceiro', () => {
+    const noComodato = makeAsset({ isHardware: true, hasComodato: false, isThirdPartyHardware: false, serialNumber: null });
+    const thirdParty = makeAsset({ isHardware: true, hasComodato: false, isThirdPartyHardware: true, serialNumber: null });
+
+    expect(isAwaitingHardwareSerial(noComodato, true)).toBe(true);
+    expect(isAwaitingHardwareSerial(thirdParty, true)).toBe(false);
   });
 });

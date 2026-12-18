@@ -13,9 +13,13 @@ export async function generateClosingReportAction(
 ): Promise<FormState> {
   try {
     const session = await authenticateRequest();
+    const rawDay = String(formData.get('settlementDay') ?? '').trim();
+    const rawOrgId = String(formData.get('integratorOrganizationId') ?? '').trim();
 
     const result = await generateAllClosingReports(session, {
       period: String(formData.get('period') ?? ''),
+      ...(rawDay.length > 0 ? { settlementDay: Number(rawDay) } : {}),
+      ...(rawOrgId.length > 0 ? { integratorOrganizationId: rawOrgId } : {}),
     });
 
     revalidatePath('/painel', 'layout');

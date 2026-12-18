@@ -7,7 +7,7 @@ import {
 
 /**
  * Persiste `contractTermMonths` na `ConsumerAccount` enquanto os termos comerciais
- * ainda não estiverem travados (`IntegratorAccountMarginDefault`).
+ * ainda não estiverem travados (`lockedAt` / `dueDayLockedAt`).
  * Retorna o prazo efetivo da conta (travado ou recém-gravado).
  */
 export async function resolveOrPersistAccountTermMonths(
@@ -20,20 +20,20 @@ export async function resolveOrPersistAccountTermMonths(
   }
   const account = await tx.consumerAccount.findUnique({
     where: { id: consumerAccountId },
-    select: { contractTermMonths: true },
+    select: { contractTermMonths: true, dueDayLockedAt: true },
   });
   const currentTerm = resolveContractTermMonths(account?.contractTermMonths);
   if (!isValidContractTermMonths(requestedTerm) || requestedTerm === currentTerm) {
     return currentTerm;
   }
 
-  const locked = tx.integratorAccountMarginDefault
+  const lockedDefault = tx.integratorAccountMarginDefault
     ? await tx.integratorAccountMarginDefault.findUnique({
         where: { consumerAccountId },
-        select: { id: true },
+        select: { lockedAt: true },
       })
     : null;
-  if (locked !== null) {
+  if (account?.dueDayLockedAt || lockedDefault?.lockedAt) {
     return currentTerm;
   }
 
