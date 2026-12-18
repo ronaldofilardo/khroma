@@ -3,6 +3,7 @@
 import { formatMoney } from '@/lib/format';
 import type { DistributionRunDto } from '@/app/painel/apuracao/dto';
 import { RunActions } from './distribution-run-actions';
+import { DistributionLineActions } from './distribution-line-actions';
 
 const STATUS_LABEL: Readonly<Record<string, string>> = {
   PREVISTO: 'Previsto',
@@ -63,7 +64,8 @@ export function RunCard({ run }: { readonly run: DistributionRunDto }) {
             <th className="py-1 pr-2 font-medium">Ator</th>
             <th className="py-1 pr-2 font-medium">Parcela da base</th>
             <th className="py-1 pr-2 text-right font-medium">%</th>
-            <th className="py-1 text-right font-medium">Valor</th>
+            <th className="py-1 pr-2 text-right font-medium">Valor</th>
+            <th className="py-1 text-right font-medium">NF / Repasse</th>
           </tr>
         </thead>
         <tbody>
@@ -74,7 +76,10 @@ export function RunCard({ run }: { readonly run: DistributionRunDto }) {
               </td>
               <td className="py-1 pr-2 text-[var(--color-text-secondary)]">{line.description}</td>
               <td className="py-1 pr-2 text-right">{line.sharePercent.toFixed(2)}%</td>
-              <td className="py-1 text-right font-semibold">{formatMoney(line.amount)}</td>
+              <td className="py-1 pr-2 text-right font-semibold">{formatMoney(line.amount)}</td>
+              <td className="py-1 text-right">
+                <DistributionLineActions line={line} />
+              </td>
             </tr>
           ))}
         </tbody>

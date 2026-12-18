@@ -1,0 +1,53 @@
+import { z } from 'zod';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
+import { recordAudit } from '@/server/audit';
+import type { Session } from '@/server/session';
+import {
+  getWithdrawalTransitionError,
+  type WithdrawalStatus,
+} from '@/modules/billing/domain/comodato-withdrawal-rules';
+
+const returnWithdrawalSchema = z.object({
+  withdrawalId: z.string().uuid('Retirada inválida.'),
+});
+
+/** Registra devolução física do hardware retirado (inclusive após multa aplicada). */
+export async function resolveWithdrawalAsReturned(session: Session, rawInput: unknown) {
+  const permission = session.scope === 'INTEGRADOR' ? 'billing:manage' : 'equipment:return';
+  assertAuthorized(session, permission);
+  const parsed = returnWithdrawalSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Dados inválidos para devolução.', parsed.error.flatten().fieldErrors);
+  }
+
+  return executeTenantTransaction(session, permission, async (tx) => {
+    const withdrawal = await tx.comodatoWithdrawal.findUnique({
+      where: { id: parsed.data.withdrawalId },
+      select: { id: true, organizationId: true, status: true },
+    });
+    if (withdrawal === null) throw new NotFoundError('Retirada não encontrada.');
+    if (session.scope === 'INTEGRADOR' && withdrawal.organizationId !== session.organizationId) {
+      throw new ForbiddenError('Retirada não pertence a este integrador.');
+    }
+
+    const error = getWithdrawalTransitionError(withdrawal.status as WithdrawalStatus, 'RETURN');
+    if (error !== null) throw new ConflictError(error);
+
+    const now = new Date();
+    const updated = await tx.comodatoWithdrawal.update({
+      where: { id: withdrawal.id },
+      data: { status: 'DEVOLVIDO', resolvedAt: now, updatedBy: session.userId },
+    });
+
+    await recordAudit(tx, session.userId, withdrawal.organizationId, {
+      action: 'RESOLVE_WITHDRAWAL_RETURNED',
+      entityType: 'ComodatoWithdrawal',
+      entityId: withdrawal.id,
+      before: { status: withdrawal.status },
+      after: { status: 'DEVOLVIDO', resolvedAt: now },
+    });
+    return updated;
+  });
+}

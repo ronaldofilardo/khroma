@@ -702,6 +702,7 @@ model ComodatoCharge {
   activationCharge Charge?                   @relation(fields: [activationChargeId], references: [id], onDelete: SetNull)
   installments     ComodatoInstallment[]
   inventoryLinks   ComodatoChargeInventory[]
+  withdrawals      ComodatoWithdrawal[]
 
   @@index([organizationId, status])
   @@index([managerId])
@@ -1257,6 +1258,7 @@ model EquipmentInventory {
   fulfillments           EquipmentRequestFulfillment[]
   movements              EquipmentMovement[]
   comodatoLinks          ComodatoChargeInventory[]
+  withdrawals            ComodatoWithdrawal[]
 
   @@index([assignedOrgId, status])
   @@index([distributorOrgId, status])
@@ -1586,4 +1588,45 @@ model ClosingReportDispute {
   @@index([organizationId])
   @@index([managerId, status])
   @@map("closing_report_disputes")
+}
+
+enum ComodatoWithdrawalStatus {
+  AGUARDANDO_DESTINO
+  DEVOLVIDO
+  REINSTALADO
+  MULTA_APLICADA
+
+  @@map("comodato_withdrawal_status")
+}
+
+// Janela de 30 dias entre retirada do hardware (pausa de comodato) e devolução/reinstalação ou multa de 20%.
+model ComodatoWithdrawal {
+  id                          String                   @id @default(uuid()) @db.Uuid
+  organizationId              String                   @map("organization_id") @db.Uuid
+  managerId                   String?                  @map("manager_id") @db.Uuid
+  inventoryId                 String                   @map("inventory_id") @db.Uuid
+  comodatoChargeId            String                   @map("comodato_charge_id") @db.Uuid
+  consumerAccountId           String?                  @map("consumer_account_id") @db.Uuid
+  status                      ComodatoWithdrawalStatus @default(AGUARDANDO_DESTINO) @map("status")
+  remainingInstallments       Int                      @map("remaining_installments")
+  installmentAmount           Decimal                  @map("installment_amount") @db.Decimal(12, 2)
+  withdrawnAt                 DateTime                 @default(now()) @map("withdrawn_at") @db.Timestamptz(3)
+  returnDeadlineAt            DateTime                 @map("return_deadline_at") @db.Timestamptz(3)
+  resolvedAt                  DateTime?                @map("resolved_at") @db.Timestamptz(3)
+  reinstalledComodatoChargeId String?                  @map("reinstalled_comodato_charge_id") @db.Uuid
+  penaltyAmount               Decimal?                 @map("penalty_amount") @db.Decimal(12, 2)
+  penaltyAppliedAt            DateTime?                @map("penalty_applied_at") @db.Timestamptz(3)
+  penaltyReason               String?                  @map("penalty_reason") @db.VarChar(300)
+  createdAt                   DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                   DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                   String?                  @map("created_by") @db.Uuid
+  updatedBy                   String?                  @map("updated_by") @db.Uuid
+
+  inventory      EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  comodatoCharge ComodatoCharge     @relation(fields: [comodatoChargeId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@index([inventoryId, status])
+  @@index([returnDeadlineAt])
+  @@map("comodato_withdrawals")
 }

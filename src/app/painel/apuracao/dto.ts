@@ -15,6 +15,10 @@ export type DistributionLineDto = {
   readonly baseAmount: number;
   readonly amount: number;
   readonly status: string;
+  readonly invoiceNumber: string | null;
+  readonly invoiceStatus: string;
+  readonly invoiceValidatedAt: string | null;
+  readonly paidAt: string | null;
   readonly description: string;
 };
 
@@ -43,6 +47,10 @@ type RawLine = {
   readonly baseAmount: DecimalLike;
   readonly amount: DecimalLike;
   readonly status: string;
+  readonly invoiceNumber?: string | null;
+  readonly invoiceStatus?: string;
+  readonly invoiceValidatedAt?: Date | null;
+  readonly paidAt?: Date | null;
   readonly description: string;
 };
 
@@ -89,6 +97,10 @@ export function toDistributionDto(raw: readonly RawRun[]): DistributionRunDto[] 
       baseAmount: toNumber(line.baseAmount),
       amount: toNumber(line.amount),
       status: line.status,
+      invoiceNumber: line.invoiceNumber ?? null,
+      invoiceStatus: line.invoiceStatus ?? 'AGUARDANDO_NF',
+      invoiceValidatedAt: line.invoiceValidatedAt ? line.invoiceValidatedAt.toISOString() : null,
+      paidAt: line.paidAt ? line.paidAt.toISOString() : null,
       description: line.description,
     })),
   }));

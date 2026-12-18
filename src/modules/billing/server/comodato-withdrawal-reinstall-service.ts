@@ -1,0 +1,86 @@
+import { z } from 'zod';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
+import { recordAudit } from '@/server/audit';
+import type { Session } from '@/server/session';
+import { emitComodatoChargeInTx } from './comodato-charge-service';
+import {
+  getWithdrawalTransitionError,
+  isWithdrawalOverdue,
+  type WithdrawalStatus,
+} from '@/modules/billing/domain/comodato-withdrawal-rules';
+
+const reinstallWithdrawalSchema = z.object({
+  withdrawalId: z.string().uuid('Retirada inválida.'),
+  consumerAccountId: z.string().uuid('Conta consumidora inválida.'),
+  contractItemId: z.string().uuid('Item de contrato inválido.'),
+});
+
+/** Reinstala em novo cliente reiniciando o comodato em 1/N (fornecedora segue recebendo). */
+export async function resolveWithdrawalAsReinstalled(session: Session, rawInput: unknown) {
+  const permission = session.scope === 'INTEGRADOR' ? 'billing:manage' : 'equipment:return';
+  assertAuthorized(session, permission);
+  const parsed = reinstallWithdrawalSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Dados inválidos para reinstalação.', parsed.error.flatten().fieldErrors);
+  }
+
+  return executeTenantTransaction(session, permission, async (tx) => {
+    const withdrawal = await tx.comodatoWithdrawal.findUnique({
+      where: { id: parsed.data.withdrawalId },
+      select: {
+        id: true,
+        organizationId: true,
+        managerId: true,
+        inventoryId: true,
+        status: true,
+        returnDeadlineAt: true,
+        inventory: { select: { productId: true } },
+      },
+    });
+    if (withdrawal === null) throw new NotFoundError('Retirada não encontrada.');
+    if (session.scope === 'INTEGRADOR' && withdrawal.organizationId !== session.organizationId) {
+      throw new ForbiddenError('Retirada não pertence a este integrador.');
+    }
+
+    const error = getWithdrawalTransitionError(withdrawal.status as WithdrawalStatus, 'REINSTALL');
+    if (error !== null) throw new ConflictError(error);
+
+    const now = new Date();
+    if (isWithdrawalOverdue(withdrawal.returnDeadlineAt, now)) {
+      throw new ConflictError('Prazo de 30 dias encerrado para reinstalação.');
+    }
+
+    const newChargeId = await emitComodatoChargeInTx(tx, {
+      payerOrgId: withdrawal.organizationId,
+      managerId: withdrawal.managerId,
+      consumerAccountId: parsed.data.consumerAccountId,
+      contractItemId: parsed.data.contractItemId,
+      inventoryId: withdrawal.inventoryId,
+      productId: withdrawal.inventory.productId,
+      quantity: 1,
+      actorId: session.userId,
+      now,
+    });
+
+    await tx.equipmentInventory.update({
+      where: { id: withdrawal.inventoryId },
+      data: { status: 'INSTALADO', currentConsumerAccountId: parsed.data.consumerAccountId, installedAt: now, updatedBy: session.userId },
+    });
+
+    const updated = await tx.comodatoWithdrawal.update({
+      where: { id: withdrawal.id },
+      data: { status: 'REINSTALADO', reinstalledComodatoChargeId: newChargeId, resolvedAt: now, updatedBy: session.userId },
+    });
+
+    await recordAudit(tx, session.userId, withdrawal.organizationId, {
+      action: 'RESOLVE_WITHDRAWAL_REINSTALLED',
+      entityType: 'ComodatoWithdrawal',
+      entityId: withdrawal.id,
+      before: { status: withdrawal.status },
+      after: { status: 'REINSTALADO', reinstalledComodatoChargeId: newChargeId, consumerAccountId: parsed.data.consumerAccountId },
+    });
+    return updated;
+  });
+}
