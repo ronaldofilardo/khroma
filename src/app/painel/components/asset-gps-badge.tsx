@@ -24,7 +24,7 @@ export function AssetGpsBadge({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 font-medium text-[var(--status-info-text)] hover:text-[var(--status-info-text)] hover:underline"
         >
-          📍 {latitude.toFixed(5)}, {longitude.toFixed(5)}
+          {latitude.toFixed(5)}, {longitude.toFixed(5)}
           {accuracyMeters && (
             <span className="text-[10px] text-[var(--color-text-muted)]">
               (±{Math.round(accuracyMeters)}m)

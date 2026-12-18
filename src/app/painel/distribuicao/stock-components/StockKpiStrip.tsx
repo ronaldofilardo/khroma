@@ -38,7 +38,7 @@ export function StockKpiStrip({ kpis, activeBucket, scope = 'GLOBAL', onSelectBu
             onClick={() => onSelectBucket(isSelected && card.bucket !== 'ALL' ? 'ALL' : card.bucket)}
             className={`flex flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors ${borderClass}`}
           >
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
+            <span className="text-[11px] font-medium text-[var(--text-secondary)]">
               {card.label}
             </span>
             <span className={`mt-0.5 text-lg font-bold tabular-nums ${getValueClass(card)}`}>

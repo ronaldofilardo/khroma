@@ -52,7 +52,7 @@ export function CompanyCard({
 
       {activeProducts.length > 0 && (
         <div className="border-t border-[var(--border-subtle)] pt-2.5 flex flex-col gap-1.5 text-xs">
-          <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+          <span className="text-xs font-semibold text-[var(--text-secondary)]">
             Produtos / Equipamentos Operados:
           </span>
           <div className="flex flex-wrap gap-2">

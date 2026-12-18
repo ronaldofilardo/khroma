@@ -1,6 +1,7 @@
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { GestorKpiGrid } from '@/app/painel/components/gestor-kpi-grid';
+import { QuickActionsGrid } from '@/app/painel/components/quick-actions-grid';
 import {
   IntegratorsTable,
   type IntegratorItem,
@@ -40,6 +41,8 @@ export function GestorOverview({
         ownPaymentCount={ownPaymentCount}
         teamCount={team.length}
       />
+
+      <QuickActionsGrid role="GESTOR" />
 
       <IntegratorsTable integrators={integrators} />
     </div>

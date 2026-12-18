@@ -27,8 +27,8 @@ export function ConsumerResponsibleFields({
   return (
     <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3.5 flex flex-col gap-3">
       <div className="flex items-center justify-between border-b border-[var(--status-info-border)] pb-1.5">
-        <span className="text-xs font-bold text-[var(--status-info-text)] uppercase tracking-wider">
-          🏢 Dados do Responsável pela Empresa (Pessoa Jurídica)
+        <span className="text-xs font-semibold text-[var(--status-info-text)]">
+          Dados do Responsável pela Empresa (Pessoa Jurídica)
         </span>
       </div>
 

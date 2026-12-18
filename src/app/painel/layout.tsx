@@ -53,7 +53,6 @@ export default async function PainelLayout({
       <NavDrawerProvider>
         <div className="flex min-h-dvh bg-[var(--surface-canvas)]">
           <Sidebar
-            userEmail={session.email}
             userRole={session.role}
             organizationName={organization?.name}
             isDistributor={organization?.isDistributor}
@@ -65,7 +64,9 @@ export default async function PainelLayout({
               organizationName={organization?.name}
               isDistributor={organization?.isDistributor}
             />
-            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">{children}</main>
+            <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+              <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+            </main>
           </PainelShellContent>
         </div>
       </NavDrawerProvider>

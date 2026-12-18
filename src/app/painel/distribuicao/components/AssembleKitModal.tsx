@@ -44,13 +44,13 @@ export function AssembleKitModal({
       onClose={onClose}
       confirmOnDismiss={false}
       size="lg"
-      title="📦 Montar & Despachar Kit"
+      title="Montar & Despachar Kit"
       description="Cruze os seriais do equipamento e das câmeras para envio montado."
     >
       <div className="flex flex-col gap-4 text-xs">
         {initialConsumerName && (
           <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3 text-[var(--status-info-text)]">
-            <span className="font-bold block">🎯 Atendimento ao Cliente:</span>
+            <span className="font-bold block">Atendimento ao Cliente:</span>
             <span className="text-sm font-semibold text-[var(--text-primary)]">{initialConsumerName}</span>
             {requiredCamerasCount && <span className="block text-[11px] mt-0.5 text-[var(--status-info-text)]">Demanda solicitada: <strong>{requiredCamerasCount} câmera(s)</strong></span>}
           </div>

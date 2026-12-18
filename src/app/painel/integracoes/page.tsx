@@ -32,22 +32,21 @@ export default async function IntegracoesPage() {
       </div>
 
       {/* Card Informativo de Pendência */}
-      <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-6 text-[var(--status-info-text)] shadow-sm">
-        <div className="flex items-center gap-2 font-bold text-base">
-          <span>ℹ️</span>
+      <div className="rounded-lg border border-[var(--border-default)] border-l-2 border-l-[var(--status-info-text)] bg-[var(--surface-card)] p-6 text-[var(--text-primary)]">
+        <div className="flex items-center gap-2 text-base font-bold text-[var(--status-info-text)]">
           <span>Status da Fila: Pendência Registrada</span>
         </div>
-        <p className="mt-2 text-sm text-[var(--status-info-text)] leading-relaxed">
+        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
           As integrações com os sistemas externos <strong>CRM Omni, Martes, MKT e Lux</strong> estão
           arquiteturalmente preparadas através da tabela transacional <code>outbox_events</code>.
           Conforme diretriz de escopo, os despachantes HTTP permanecem em espera até que os contratos de
           API, endpoints e credenciais de cada sistema sejam formalmente definidos pelo SUPORTE.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-          <span className="rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">CRM Omni: Pendente</span>
-          <span className="rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">Martes: Pendente</span>
-          <span className="rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">MKT: Pendente</span>
-          <span className="rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">Lux: Pendente</span>
+          <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">CRM Omni: Pendente</span>
+          <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">Martes: Pendente</span>
+          <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">MKT: Pendente</span>
+          <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">Lux: Pendente</span>
         </div>
       </div>
 

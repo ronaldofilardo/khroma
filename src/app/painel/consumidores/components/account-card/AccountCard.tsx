@@ -60,8 +60,12 @@ export const AccountCard: FC<AccountCardProps> = ({
     </div>
   );
 
+  const containerClass = showAccountName
+    ? 'rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4'
+    : 'flex flex-col gap-2';
+
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
+    <div className={containerClass}>
       <AccountCardHeader account={account} canManage={canManage} showAccountName={showAccountName} />
       {canManage ? (
         <AccountAssetComposer

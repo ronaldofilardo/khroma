@@ -42,7 +42,7 @@ export function ConsumerAssetGroup({
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-bold text-sm text-[var(--color-text-primary)]">
-            🏢 {group.consumerAccountName}
+            {group.consumerAccountName}
           </span>
           <span className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-text-secondary)]">
             {group.consumerAccountKind}
@@ -64,7 +64,7 @@ export function ConsumerAssetGroup({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--surface-card)] text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--text-muted)]">
                 <th className="p-3">Equipamento (Hardware)</th>
                 <th className="p-3">Localização (GPS)</th>
                 <th className="p-3 text-right">Status / Vigência</th>

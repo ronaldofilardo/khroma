@@ -28,7 +28,7 @@ export function InTransitBatchCard({
           onClick={() => onSelectBatch(batchCode, batchEquipments)}
           className="rounded-lg bg-[var(--accent-brand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors shadow-sm self-start sm:self-auto"
         >
-          📦 Conferir e Aceitar Lote Todo ({batchEquipments.length})
+          Conferir e Aceitar Lote Todo ({batchEquipments.length})
         </button>
       </div>
 

@@ -37,7 +37,7 @@ export function StockSerialKitSection({ kitInfo, onSelectSerial }: Props) {
 
   return (
     <section className="space-y-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+      <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
         {kitInfo.kitRole === 'KIT_PARENT'
           ? `Composição do Kit (${kitInfo.components.length} componentes)`
           : 'Vínculo de Kit (Pai & Irmãos)'}

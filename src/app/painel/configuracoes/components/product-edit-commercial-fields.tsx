@@ -23,7 +23,7 @@ export function ProductEditCommercialFields({
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3.5 text-xs">
-      <span className="font-bold text-[var(--text-primary)] uppercase tracking-wider text-[11px] border-b border-[var(--border-subtle)] pb-2">
+      <span className="border-b border-[var(--border-subtle)] pb-2 text-xs font-semibold text-[var(--text-primary)]">
         2. Preço de Licença & Concessionária (SPE)
       </span>
 

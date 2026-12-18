@@ -20,6 +20,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: clip;
 }
 
 body {
@@ -33,7 +34,7 @@ body {
 
 /* Foco visível nunca é removido sem substituto (R-13). */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--accent-brand-text);
   outline-offset: 2px;
 }
 

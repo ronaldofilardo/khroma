@@ -17,7 +17,7 @@ export function ProductEditRepassesFields({
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5 text-xs">
-      <span className="font-bold text-[var(--color-text-primary)] uppercase tracking-wider text-[11px] border-b pb-2">
+      <span className="border-b border-[var(--border-subtle)] pb-2 text-xs font-semibold text-[var(--color-text-primary)]">
         3. Divisão de Repasses da Licença (R$ Fixos)
       </span>
 

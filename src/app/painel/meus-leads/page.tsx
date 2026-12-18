@@ -32,12 +32,12 @@ export default async function MeusLeadsPage() {
   } catch (error) {
     if (error instanceof ForbiddenError) {
       return (
-        <div className="rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-6 text-sm">
-          <Heading as="h1" variant="h3">Sem acesso a Meus Leads</Heading>
+        <div className="rounded-lg border border-[var(--border-default)] border-l-2 border-l-[var(--status-pending-text)] bg-[var(--surface-card)] p-6 text-sm">
+          <Heading as="h1" variant="h3" className="text-[var(--status-pending-text)]">Sem acesso a Meus Leads</Heading>
           <Text tone="secondary" className="mt-1">
             Seu perfil atual ({session.role}) não possui permissão para visualizar leads.
           </Text>
-          <Link href="/painel" className="mt-3 inline-block text-xs font-semibold text-[var(--status-info-text)] underline">
+          <Link href="/painel" className="mt-3 inline-block text-xs font-semibold text-[var(--accent-brand-text)] underline">
             Voltar ao painel
           </Link>
         </div>
@@ -49,8 +49,8 @@ export default async function MeusLeadsPage() {
       errorName: error instanceof Error ? error.name : 'UnknownError',
     });
     return (
-      <div className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-6 text-sm">
-        <Heading as="h1" variant="h3">Erro ao carregar Meus Leads</Heading>
+      <div className="rounded-lg border border-[var(--border-default)] border-l-2 border-l-[var(--status-danger-text)] bg-[var(--surface-card)] p-6 text-sm">
+        <Heading as="h1" variant="h3" className="text-[var(--status-danger-text)]">Erro ao carregar Meus Leads</Heading>
         <Text tone="secondary" className="mt-1">
           Não foi possível consultar seus leads no momento. Tente novamente em instantes.
         </Text>

@@ -39,7 +39,7 @@ export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, parent
       onClose={onClose}
       confirmOnDismiss={false}
       size="lg"
-      title="🔍 Conferência de Kit Plug & Play"
+      title="Conferência de Kit Plug & Play"
       description="Confira fisicamente os seriais das câmeras antes de aceitar o kit."
     >
       {parentEquipment && (
@@ -55,12 +55,12 @@ export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, parent
             <input type="hidden" name="scannedSerialsJson" value={JSON.stringify(confirmedSerials)} />
 
             <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3">
-              <span className="text-[10px] font-bold text-[var(--status-info-text)] uppercase tracking-wider block">Equipamento Principal Identificado</span>
+              <span className="block text-[11px] font-semibold text-[var(--status-info-text)]">Equipamento Principal Identificado</span>
               <span className="text-sm font-mono font-bold text-[var(--color-text-primary)]">{parentEquipment.serialNumber}</span>
               <span className="text-xs text-[var(--color-text-secondary)] block">— {parentEquipment.product.name}</span>
               {parentEquipment.currentConsumerAccount && (
                 <span className="mt-1 block text-xs font-semibold text-[var(--status-info-text)]">
-                  👤 Cliente Atendido: {parentEquipment.currentConsumerAccount.name}
+                  Cliente Atendido: {parentEquipment.currentConsumerAccount.name}
                 </span>
               )}
             </div>
@@ -79,7 +79,7 @@ export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, parent
                         <span className="font-mono font-bold text-xs">{comp.serialNumber}</span>
                       </div>
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${isChecked ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>
-                        {isChecked ? '✓ Conferido' : 'Pendente'}
+                        {isChecked ? 'Conferido' : 'Pendente'}
                       </span>
                     </label>
                   );

@@ -34,15 +34,15 @@ export function ProductAssetGroupRow({
         <span className="font-semibold text-[var(--text-primary)]">▾ {group.label}</span>
         <span className="flex flex-wrap items-center gap-2 text-[11px]">
           {hasOpenRequests && (
-            <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-pending-text)]">
-              📦 {group.openRequestAssetCount} remessa(s)
+            <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
+              {group.openRequestAssetCount} remessa(s)
             </span>
           )}
-          <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 font-mono font-bold text-[var(--status-info-text)]">
+          <span className="rounded border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono font-semibold text-[var(--text-primary)]">
             {group.totalCount} un.
           </span>
           <span className="text-[var(--text-secondary)]">
-            {group.withSerialCount} c/ S/N · {group.withoutSerialCount} s/ S/N
+            {group.withSerialCount} c/ S/N, {group.withoutSerialCount} s/ S/N
           </span>
         </span>
       </summary>

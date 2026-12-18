@@ -75,7 +75,7 @@ export function ConsumerChargesTable({
                   )}
                   {charge.canConfirmPayment && (
                     <Button variant="solid" onClick={() => onConfirmActivation(charge.id)}>
-                      Ativar Licença ★
+                      Ativar Licença
                     </Button>
                   )}
                 </td>

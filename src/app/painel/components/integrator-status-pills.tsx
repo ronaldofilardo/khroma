@@ -45,8 +45,8 @@ export function IntegratorStatusPills({
             aria-pressed={selected}
             className={
               selected
-                ? 'rounded-full border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1 text-xs font-semibold text-white'
-                : 'rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)]'
+                ? 'rounded-full border border-[var(--accent-brand)] bg-[var(--accent-brand)] px-3 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)]'
+                : 'rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
             }
           >
             {pill.label} ({count})

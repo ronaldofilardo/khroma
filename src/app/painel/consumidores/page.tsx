@@ -42,12 +42,14 @@ export default async function ConsumidoresPage() {
             O que está ligado entra no faturamento; desligado não é cobrado.
           </Text>
         </div>
-        <Link
-          href="/painel/equipamentos"
-          className="self-start sm:self-auto rounded bg-[var(--accent-brand)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors whitespace-nowrap shadow-sm"
-        >
-          📦 Solicitar Equipamentos
-        </Link>
+        {canManage && (
+          <Link
+            href="/painel/equipamentos"
+            className="self-start sm:self-auto rounded-[var(--radius-md)] bg-[var(--accent-brand)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors whitespace-nowrap"
+          >
+            Solicitar Equipamentos
+          </Link>
+        )}
       </div>
 
       <AccountsSection accounts={panel.accounts} canManage={canManage} />

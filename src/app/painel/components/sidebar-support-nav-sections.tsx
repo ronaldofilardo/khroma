@@ -1,51 +1,40 @@
 import type { NavSection } from '@/app/painel/components/sidebar-nav-sections';
 
-/** Seções de navegação do papel SUPORTE (visão global do painel). */
+/** Seções de navegação do papel SUPORTE consolidadas em 4 grupos sem badges decorativos. */
 export function getSupportNavSections(): readonly NavSection[] {
   return [
     {
-      sectionTitle: 'VISÃO GERAL',
-      items: [{ label: 'Indicadores & KPIs', href: '/painel' }],
-    },
-    {
-      sectionTitle: 'LEADS & ROTAS REGIONAIS',
+      sectionTitle: 'Operação',
       items: [
+        { label: 'Indicadores & KPIs', href: '/painel' },
         { label: 'Leads Recebidos', href: '/painel/leads' },
         { label: 'Roteamento por DDD', href: '/painel/rotas-ddd' },
       ],
     },
     {
-      sectionTitle: 'HIERARQUIA COMERCIAL',
+      sectionTitle: 'Rede comercial',
       items: [
         { label: 'Gestores (Masters)', href: '/painel/gestores' },
-        { label: 'Carteiras em Custódia', href: '/painel/custodia', badge: 'Alerta' },
+        { label: 'Carteiras em Custódia', href: '/painel/custodia' },
       ],
     },
     {
-      sectionTitle: 'FINANCEIRO & REGRAS',
+      sectionTitle: 'Financeiro',
       items: [
         { label: 'Faturamento', href: '/painel/faturamento' },
         { label: 'Apuração & Distribuição', href: '/painel/apuracao' },
       ],
     },
     {
-      sectionTitle: 'CATÁLOGO & ESTOQUE',
+      sectionTitle: 'Plataforma',
       items: [
         { label: 'Configurações do SUPORTE', href: '/painel/configuracoes' },
-        { label: 'Gestão de Estoque', href: '/painel/distribuicao', badge: 'Lotes' },
-      ],
-    },
-    {
-      sectionTitle: 'COMPLIANCE & INTEGRAÇÕES',
-      items: [
+        { label: 'Gestão de Estoque', href: '/painel/distribuicao' },
         { label: 'Compliance & Termos', href: '/painel/compliance' },
-        { label: 'Integrações Externas', href: '/painel/integracoes', badge: 'Pendência' },
+        { label: 'Integrações Externas', href: '/painel/integracoes' },
         { label: 'Simulador de Sinal', href: '/painel/simulador' },
+        { label: 'Trilha de Auditoria', href: '/painel/auditoria' },
       ],
-    },
-    {
-      sectionTitle: 'GOVERNANÇA',
-      items: [{ label: 'Trilha de Auditoria', href: '/painel/auditoria' }],
     },
   ];
 }

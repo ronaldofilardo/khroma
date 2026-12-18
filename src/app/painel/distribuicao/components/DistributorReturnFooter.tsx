@@ -28,7 +28,7 @@ export function DistributorReturnFooter({ detail, canReturn, onSelectSerial, onR
 
   return (
     <section className="space-y-2 rounded-lg border border-[var(--status-danger-border)] bg-[var(--color-surface-subtle)] p-3">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--status-danger-text)]">
+      <h3 className="text-xs font-semibold text-[var(--status-danger-text)]">
         Logística Reversa (Devolução ao Distribuidor)
       </h3>
       {state.message && (

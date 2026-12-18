@@ -18,7 +18,7 @@ export function FulfillPartialStockAlert({
     <div className="mb-3 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs text-[var(--status-pending-text)] flex flex-col gap-2">
       <div className="flex items-start justify-between gap-2">
         <span>
-          <strong className="font-bold text-[var(--status-pending-text)]">⚠ Estoque Parcial:</strong> Você possui{' '}
+          <strong className="font-bold text-[var(--status-pending-text)]">Estoque Parcial:</strong> Você possui{' '}
           <strong>{availableCount}</strong> de <strong>{requestedCount}</strong> unidade(s) solicitadas. O despacho parcial manterá o restante (<strong>{missingCount} un</strong>) pendente.
         </span>
       </div>

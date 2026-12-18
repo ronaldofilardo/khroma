@@ -37,7 +37,7 @@ export function ProductAssociatedServices({
   return (
     <div className="flex flex-col gap-3 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3.5">
       <div className="flex flex-col gap-0.5 border-b border-[var(--status-info-border)] pb-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-[var(--status-info-text)]">
+        <span className="text-xs font-semibold text-[var(--status-info-text)]">
           3. Serviços Obrigatórios (BÁSICA) e Opcionais (PLUS) para Kits
         </span>
         <span className="text-[11px] text-[var(--color-text-secondary)]">
@@ -47,7 +47,7 @@ export function ProductAssociatedServices({
 
       <div className="flex flex-col gap-1 border-b border-[var(--status-info-border)] pb-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--status-info-text)]">
+          <span className="text-xs font-semibold text-[var(--status-info-text)]">
             BÁSICA — Serviços obrigatórios no kit
           </span>
           <span className="rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)]">
@@ -64,7 +64,7 @@ export function ProductAssociatedServices({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--status-info-text)]">
+          <span className="text-xs font-semibold text-[var(--status-info-text)]">
             PLUS — Add-ons homologados (Opcionais)
           </span>
           <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-info-text)]">

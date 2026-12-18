@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import type { NavSection } from '@/app/painel/components/sidebar-nav-sections';
-import { Badge } from '@/design-system/primitives/badge';
 
-/** Lista de navegação do sidebar com destaque do item ativo. */
+/** Lista de navegação do sidebar: camada 30% estrutura com indicador 10% contido no item ativo. */
 export function SidebarNavList({
   sections,
   currentPathname,
@@ -12,10 +11,10 @@ export function SidebarNavList({
   readonly currentPathname: string;
 }) {
   return (
-    <nav className="flex flex-1 flex-col gap-6">
+    <nav className="flex flex-1 flex-col gap-5">
       {sections.map((section) => (
         <div key={section.sectionTitle}>
-          <div className="mb-2 text-xs font-bold tracking-wider text-[var(--color-text-muted)] uppercase">
+          <div className="mb-1.5 px-3 text-xs font-medium text-[var(--text-muted)]">
             {section.sectionTitle}
           </div>
           <ul className="flex flex-col gap-1">
@@ -29,19 +28,15 @@ export function SidebarNavList({
                 <li key={navItem.href}>
                   <Link
                     href={navItem.href}
+                    aria-current={isActive ? 'page' : undefined}
                     className={clsx(
-                      'flex items-center justify-between rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors',
+                      'flex items-center rounded-[var(--radius-md)] px-3 py-2 text-sm transition-colors',
                       isActive
-                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
-                        : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]',
+                        ? 'border-l-2 border-[var(--accent-brand-text)] bg-[var(--accent-brand-subtle)] font-semibold text-[var(--text-primary)]'
+                        : 'border-l-2 border-transparent font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]',
                     )}
                   >
                     <span>{navItem.label}</span>
-                    {navItem.badge && !isActive && (
-                      <Badge tone="warning" size="xs">
-                        {navItem.badge}
-                      </Badge>
-                    )}
                   </Link>
                 </li>
               );

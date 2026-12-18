@@ -32,7 +32,7 @@ function renderEmptyStockBranch(
 ) {
   if (isWaitingSync) {
     return (
-      <div className="flex flex-col gap-3 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-4 text-xs text-[var(--status-info-text)]">
+      <div className="flex flex-col gap-3 rounded border border-[var(--border-default)] border-l-2 border-l-[var(--status-info-text)] bg-[var(--surface-card)] p-4 text-xs text-[var(--text-primary)]">
         <p className="font-semibold">Sincronizando estoque recém-recebido… Aguarde um instante ou feche e reabra o despacho.</p>
         <div className="flex justify-end">
           <button type="button" onClick={onClose} className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1.5 font-semibold text-[var(--color-text-secondary)]">Fechar</button>

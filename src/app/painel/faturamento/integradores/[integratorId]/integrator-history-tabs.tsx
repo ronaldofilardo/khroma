@@ -33,8 +33,8 @@ export function IntegratorHistoryTabs({
             href={`${basePath}?historyTab=${tab.key}`}
             className={
               activeTab === tab.key
-                ? 'rounded bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white'
-                : 'rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)]'
+                ? 'rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)]'
+                : 'rounded border border-[var(--border-default)] px-3 py-1.5 text-xs text-[var(--text-secondary)]'
             }
           >
             {tab.label} ({tab.count})

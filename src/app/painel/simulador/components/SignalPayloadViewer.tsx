@@ -27,7 +27,7 @@ export function SignalPayloadViewer({ result }: Props) {
           <div className="flex items-center gap-2 mt-1">
             <span className={clsx('h-3 w-3 rounded-full', isAllowed ? 'bg-[var(--status-active-text)] animate-pulse' : 'bg-[var(--status-danger-text)]')} />
             <span className={clsx('text-base font-bold', isAllowed ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]')}>
-              {isAllowed ? '✅ STREAMING LIBERADO — FEED ATIVO' : '🛑 STREAMING CORTADO — FEED BLOQUEADO'}
+              {isAllowed ? 'Streaming liberado — feed ativo' : 'Streaming cortado — feed bloqueado'}
             </span>
           </div>
         </div>

@@ -26,7 +26,7 @@ export function SettlementDayField({
         placeholder="Ex: 10"
         className={INPUT_CLASS}
       />
-      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-1 text-xs text-[var(--status-danger-text)]">{error}</p> : null}
     </div>
   );
 }

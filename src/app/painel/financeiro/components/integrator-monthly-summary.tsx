@@ -36,7 +36,7 @@ export function IntegratorMonthlySummary({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3 text-xs text-[var(--status-active-text)]">
-        <div className="font-bold uppercase tracking-wide">
+        <div className="font-semibold">
           Prestação de Contas — 1ªs licenças cheias pagas ({paidActivations.length})
         </div>
         <div className="mt-1 text-base font-bold">{formatMoney(paidActivationTotal)}</div>
@@ -46,7 +46,7 @@ export function IntegratorMonthlySummary({
       </div>
 
       <div className="rounded border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-3 text-xs">
-        <div className="font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+        <div className="font-semibold text-[var(--text-secondary)]">
           Em cobrança {report ? `(${report.period} v${report.version})` : ''}
         </div>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[var(--color-text-primary)]">

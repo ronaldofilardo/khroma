@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
 import { assertAuthorized } from '@/server/authorize';
 import { listOpenBatchesForScanner } from '@/modules/equipment/server/equipment-batch-read';
+import { KhromaIconCircle } from '@/design-system/primitives/khroma-icon-circle';
 import { ScannerView } from './components/ScannerView';
 import type { OpenBatchCardData } from './types';
 
@@ -32,13 +33,20 @@ export default async function ScannerPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="border-b border-[var(--color-border-subtle)] pb-3">
-        <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
-          📲 Leitor de Estoque (Scanner QR Code)
-        </h1>
-        <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
-          Conferência mobile contínua de remessas e equipamentos recebidos.
-        </p>
+      <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] pb-3">
+        <KhromaIconCircle size="md">
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m8-16h2a2 2 0 012 2v2m-4 12h2a2 2 0 002-2v-2M7 12h10" />
+          </svg>
+        </KhromaIconCircle>
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            Leitor de Estoque (Scanner QR Code)
+          </h1>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Conferência mobile contínua de remessas e equipamentos recebidos.
+          </p>
+        </div>
       </div>
 
       <ScannerView initialBatches={formattedBatches} />

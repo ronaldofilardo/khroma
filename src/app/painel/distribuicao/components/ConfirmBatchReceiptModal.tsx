@@ -51,11 +51,11 @@ export function ConfirmBatchReceiptModal({
       onClose={onClose}
       confirmOnDismiss={false}
       size="lg"
-      title="📦 Conferência Física & Recebimento de Lote"
+      title="Conferência Física & Recebimento de Lote"
     >
       <div className="mb-4 rounded-md border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs text-[var(--status-pending-text)]">
         <div className="font-bold flex items-center gap-1.5 mb-1">
-          <span>⚠️</span> CONFERÊNCIA OBRIGATÓRIA DE SÉRIES E PRODUTOS:
+          CONFERÊNCIA OBRIGATÓRIA DE SÉRIES E PRODUTOS:
         </div>
         <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
           Confira presencialmente as etiquetas e números de série de cada produto antes de confirmar. Ao dar entrada, estes equipamentos passam formalmente para a sua custódia física.

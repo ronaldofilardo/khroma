@@ -71,7 +71,7 @@ export function AssetWithServices({
         <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2">
           {childServices.length > 0 ? (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
                 Serviços neste equipamento ({childServices.length})
               </span>
               {childServices.map((child) => (

@@ -38,8 +38,8 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Text tone="muted" className="text-xs font-semibold uppercase tracking-wider">
-          Ativos vinculados — {equipmentCount} equipamento(s) · {serviceCount} serviço(s)
+        <Text tone="muted" className="text-xs font-medium">
+          Ativos vinculados — {equipmentCount} equipamento(s), {serviceCount} serviço(s)
         </Text>
       </div>
       <AccountOpenRequestsBanner assets={items} canManage={canManage} />
@@ -54,7 +54,7 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
         const requestableAssets = members.filter((asset) => isAwaitingHardwareSerial(asset, canManage) && !asset.openRequest);
 
         return (
-          <section key={kitId} className="flex flex-col gap-2 rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3">
+          <section key={kitId} className="flex flex-col gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
             <KitSectionHeader
               kitId={kitId}
               kitName={kitName}
@@ -68,8 +68,8 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
               <ProductAssetGroupRow key={group.groupKey} group={group} allAssets={items} handlers={handlers} />
             ))}
             {services.length > 0 && (
-              <div className="flex flex-col gap-1.5 border-t border-[var(--status-info-border)] pt-2">
-                <h4 className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+              <div className="flex flex-col gap-1.5 border-t border-[var(--border-subtle)] pt-2">
+                <h4 className="text-xs font-medium text-[var(--text-secondary)]">
                   Serviços compartilhados do kit ({services.length})
                 </h4>
                 {services.map((service) => (

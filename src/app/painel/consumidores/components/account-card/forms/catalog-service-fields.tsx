@@ -62,7 +62,7 @@ export function CatalogServiceFields({
         <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 text-xs flex flex-col gap-2.5">
           <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
             <span className="font-semibold text-[var(--text-primary)]">
-              ⚡ Cardápio de Serviços Adicionais Homologados (Opcional):
+              Cardápio de Serviços Adicionais Homologados (Opcional):
             </span>
             <span className="text-[10px] text-[var(--text-muted)] font-medium">
               {selectedServiceIds.length} selecionado(s)

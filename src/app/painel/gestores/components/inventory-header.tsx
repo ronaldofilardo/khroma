@@ -50,7 +50,7 @@ export function InventoryHeader({
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
         <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--surface-card)] p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+          <div className="text-xs font-medium text-[var(--text-muted)]">
             Total Hardware
           </div>
           <div className="mt-1 text-lg font-bold text-[var(--color-text-primary)]">
@@ -59,7 +59,7 @@ export function InventoryHeader({
         </div>
 
         <div className="rounded-lg border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--status-active-text)]">
+          <div className="text-xs font-medium text-[var(--status-active-text)]">
             Equipamentos Ativos
           </div>
           <div className="mt-1 text-lg font-bold text-[var(--status-active-text)]">
@@ -68,7 +68,7 @@ export function InventoryHeader({
         </div>
 
         <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--surface-card)] p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+          <div className="text-xs font-medium text-[var(--text-muted)]">
             Total Serviços
           </div>
           <div className="mt-1 text-lg font-bold text-[var(--color-text-primary)]">
@@ -77,7 +77,7 @@ export function InventoryHeader({
         </div>
 
         <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--status-info-text)]">
+          <div className="text-xs font-medium text-[var(--status-info-text)]">
             Serviços Ativos
           </div>
           <div className="mt-1 text-lg font-bold text-[var(--status-info-text)]">

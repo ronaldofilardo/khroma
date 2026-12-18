@@ -44,7 +44,7 @@ export function ToggleAssetConfirmDialog({
       isOpen
       onClose={() => !pending && onClose()}
       title={
-        enabling ? 'Solicitar 1º Boleto (Licença + Comodato)' : '⚠️ Confirmar Cancelamento Imediato de Serviço'
+        enabling ? 'Solicitar 1º Boleto (Licença + Comodato)' : 'Confirmar Cancelamento Imediato de Serviço'
       }
       description={
         enabling

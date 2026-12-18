@@ -15,7 +15,7 @@ export function StockSerialTimelineSection({
 }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+      <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
         Linha do Tempo & Documentos de Envio ({movements.length})
       </h3>
       {movements.length === 0 ? (

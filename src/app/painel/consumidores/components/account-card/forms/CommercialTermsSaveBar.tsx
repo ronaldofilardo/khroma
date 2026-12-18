@@ -20,7 +20,7 @@ export function CommercialTermsSaveBar({ accountId, hasSavedAssets, marginContro
   if (!showBar) return null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3.5 py-2.5 text-xs">
+    <div className="flex flex-col gap-2 rounded-xl border border-[var(--border-default)] border-l-2 border-l-[var(--status-pending-text)] bg-[var(--surface-card)] px-3.5 py-2.5 text-xs">
       {marginControl.isDirty && (
         <form action={formAction} className="flex flex-wrap items-center justify-between gap-2">
           <input type="hidden" name="consumerAccountId" value={accountId} />
@@ -30,7 +30,7 @@ export function CommercialTermsSaveBar({ accountId, hasSavedAssets, marginContro
           <input type="hidden" name="includeProductsInMargin" value={String(marginControl.includeProducts)} />
 
           <span className="font-medium text-[var(--status-pending-text)]">
-            Alterações nas condições comerciais ainda não salvas ({marginControl.contractTermMonths}x · Dia {marginControl.dueDay} · {marginControl.marginPercent.toFixed(2)}%).
+            Alterações nas condições comerciais ainda não salvas ({marginControl.contractTermMonths}x, Dia {marginControl.dueDay}, {marginControl.marginPercent.toFixed(2)}%).
           </span>
           <div className="flex items-center gap-2">
             {marginControl.onResetChanges && (

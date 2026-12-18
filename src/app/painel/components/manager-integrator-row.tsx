@@ -45,7 +45,7 @@ export function ManagerIntegratorRow({
           href={`/painel/gestores/integrador/${integrator.id}`}
           className="inline-flex items-center gap-1 rounded-md border border-[var(--status-info-border)] px-2.5 py-1 text-xs text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
         >
-          🔍 Ver Equipamentos
+          Ver Equipamentos
         </Link>
         <Button
           size="sm"

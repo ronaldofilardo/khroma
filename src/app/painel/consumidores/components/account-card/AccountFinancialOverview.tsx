@@ -8,21 +8,21 @@ type AccountFinancialOverviewProps = {
   readonly canManage: boolean;
 };
 
-/** Panorama de custos Khroma, faturamento ativo e margem do Integrador na conta. */
+/** Panorama compacto de custos Khroma, faturamento ativo e margem em 60/30/10. */
 export function AccountFinancialOverview({ account, canManage }: AccountFinancialOverviewProps) {
   const overview = account.marginOverview;
   const showMargin = canManage && Boolean(overview?.hasActiveMargin);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs">
+      <div className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs">
         <span className="text-[var(--text-secondary)]">Custo Khroma mensal:</span>
-        <strong className="font-bold tabular-nums text-[var(--text-primary)]">
+        <strong className="font-semibold tabular-nums text-[var(--text-primary)]">
           {formatMoney(account.contractedTotal)}/mês
         </strong>
       </div>
 
-      <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)]">
+      <div className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)]">
         <span>Faturamento ativo (ligadas):</span>
         <strong
           className={
@@ -37,16 +37,16 @@ export function AccountFinancialOverview({ account, canManage }: AccountFinancia
 
       {showMargin && overview && (
         <>
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2.5 py-1 text-xs">
-            <span className="text-[var(--status-active-text)]">Margem Integrador:</span>
+          <div className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs">
+            <span className="text-[var(--text-secondary)]">Margem Integrador:</span>
             <strong className="font-semibold tabular-nums text-[var(--status-active-text)]">
               + {formatMoney(overview.totalMarginAmount)}/mês
             </strong>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2.5 py-1 text-xs">
-            <span className="font-medium text-[var(--status-active-text)]">Valor Final Cliente:</span>
-            <strong className="text-sm font-bold tabular-nums text-[var(--status-active-text)]">
+          <div className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs">
+            <span className="text-[var(--text-secondary)]">Valor Final Cliente:</span>
+            <strong className="text-sm font-bold tabular-nums text-[var(--accent-trust)]">
               {formatMoney(overview.clientMonthlyTotal)}/mês
             </strong>
           </div>

@@ -10,7 +10,7 @@ const VARIANT_CLASS = {
   solid:
     'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] hover:bg-[var(--color-primary-hover)]',
   outline:
-    'border border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-subtle)]',
+    'border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-subtle)]',
   ghost: 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]',
 } as const;
 

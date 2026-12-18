@@ -32,7 +32,7 @@ const ConfirmDeleteModalContent: FC<ConfirmDeleteModalProps> = ({
     <ModalBase
       isOpen={isOpen}
       onClose={() => !pending && onClose()}
-      title="🗑️ Confirmar Remoção do Ativo"
+      title="Confirmar Remoção do Ativo"
       description="Esta ação remove definitivamente o item e seus serviços associados deste consumidor."
       size="md"
     >
@@ -51,7 +51,7 @@ const ConfirmDeleteModalContent: FC<ConfirmDeleteModalProps> = ({
               </p>
               {childCount > 0 && (
                 <div className="mt-2.5 rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-2 text-xs font-medium text-[var(--status-danger-text)]">
-                  ⚠️ <strong>Atenção:</strong> Este equipamento possui{' '}
+                  <strong>Atenção:</strong> Este equipamento possui{' '}
                   <strong>{childCount} serviço(s) acoplado(s)</strong> que também serão
                   desvinculados/removidos em conjunto.
                 </div>

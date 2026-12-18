@@ -27,7 +27,7 @@ function RequestRequesterCell({ requestRecord }: { readonly requestRecord: Equip
       {requestRecord.requesterOrg?.name ?? 'Integrador'}
       {requestRecord.isKit && requestRecord.consumerAccount && (
         <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
-          👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
+          Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
         </span>
       )}
     </td>

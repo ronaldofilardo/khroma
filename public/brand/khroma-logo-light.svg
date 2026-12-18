@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" fill="none" role="img" aria-label="KHROMA">
+  <g transform="translate(2 2) scale(0.333)" stroke="#09080D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="60" cy="60" r="9.5" />
+    <circle cx="60" cy="60" r="12.5" />
+    <path d="M 75 60 A 28 28 0 0 0 97.7 86.4 A 24 24 0 0 1 60 106 A 28 28 0 0 1 68.6 72.3 A 15 15 0 0 0 75 60 Z" />
+    <path d="M 75 60 A 28 28 0 0 0 97.7 86.4 A 24 24 0 0 1 60 106 A 28 28 0 0 1 68.6 72.3 A 15 15 0 0 0 75 60 Z" transform="rotate(60 60 60)" />
+    <path d="M 75 60 A 28 28 0 0 0 97.7 86.4 A 24 24 0 0 1 60 106 A 28 28 0 0 1 68.6 72.3 A 15 15 0 0 0 75 60 Z" transform="rotate(120 60 60)" />
+    <path d="M 75 60 A 28 28 0 0 0 97.7 86.4 A 24 24 0 0 1 60 106 A 28 28 0 0 1 68.6 72.3 A 15 15 0 0 0 75 60 Z" transform="rotate(180 60 60)" />
+    <path d="M 75 60 A 28 28 0 0 0 97.7 86.4 A 24 24 0 0 1 60 106 A 28 28 0 0 1 68.6 72.3 A 15 15 0 0 0 75 60 Z" transform="rotate(240 60 60)" />
+    <path d="M 75 60 A 28 28 0 0 0 97.7 86.4 A 24 24 0 0 1 60 106 A 28 28 0 0 1 68.6 72.3 A 15 15 0 0 0 75 60 Z" transform="rotate(300 60 60)" />
+  </g>
+  <text x="52" y="29" fill="#09080D" font-family="Axiforma, 'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="1.6">KHROMA</text>
+</svg>

@@ -16,7 +16,7 @@ export function AccountsSummaryCards({ accounts }: { readonly accounts: readonly
   return (
     <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div className="rounded-lg border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3 flex flex-col justify-center">
-        <span className="text-xs font-medium text-[var(--status-active-text)] uppercase tracking-wider">
+        <span className="text-xs font-medium text-[var(--status-active-text)]">
           Total Mensal Contratado da Carteira
         </span>
         <span className="text-xl font-bold text-[var(--status-active-text)] mt-0.5">
@@ -28,7 +28,7 @@ export function AccountsSummaryCards({ accounts }: { readonly accounts: readonly
       </div>
 
       <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-subtle)] p-3 flex flex-col justify-center">
-        <span className="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-wider">
+        <span className="text-xs font-medium text-[var(--text-secondary)]">
           Faturamento Ativo no Ciclo
         </span>
         <span className="text-xl font-bold text-[var(--text-primary)] mt-0.5">

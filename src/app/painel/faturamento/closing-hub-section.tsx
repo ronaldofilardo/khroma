@@ -43,8 +43,8 @@ export function ClosingHubSection({
               href={`/painel/faturamento?tab=fechamento&subtab=${tab.key}&period=${encodeURIComponent(period)}`}
               className={
                 active
-                  ? 'rounded border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1 text-xs font-semibold text-white'
-                  : 'rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]'
+                  ? 'rounded border border-[var(--accent-brand)] bg-[var(--accent-brand)] px-3 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)]'
+                  : 'rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]'
               }
             >
               {tab.label}

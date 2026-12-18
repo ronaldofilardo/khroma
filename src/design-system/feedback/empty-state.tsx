@@ -1,15 +1,17 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Button } from '@/design-system/primitives/button';
+import { KhromaIconCircle } from '@/design-system/primitives/khroma-icon-circle';
 
 export function EmptyState({
-  icon = '📋',
+  icon,
   title,
   description,
   action,
 }: {
-  readonly icon?: string;
+  readonly icon?: ReactNode;
   readonly title: string;
   readonly description?: string;
   readonly action?: {
@@ -19,13 +21,17 @@ export function EmptyState({
   };
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--color-border-subtle)] bg-[var(--surface-card)]/50 p-8 text-center sm:p-12">
-      <div className="text-3xl mb-3 select-none">{icon}</div>
-      <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
-        {title}
-      </h3>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-default)] bg-[var(--surface-card)] p-8 text-center sm:p-12">
+      <KhromaIconCircle size="lg" className="mb-3">
+        {icon ?? (
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        )}
+      </KhromaIconCircle>
+      <h3 className="text-sm font-bold text-[var(--text-primary)]">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--color-text-secondary)]">
+        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--text-secondary)]">
           {description}
         </p>
       )}
@@ -35,7 +41,7 @@ export function EmptyState({
           {action.href ? (
             <Link
               href={action.href}
-              className="inline-flex items-center rounded-md bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-primary-contrast)] shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
+              className="inline-flex items-center rounded-[var(--radius-md)] bg-[var(--accent-brand)] px-4 py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors"
             >
               {action.label}
             </Link>

@@ -30,7 +30,7 @@ export function CreateBatchModal({
       onClose={onClose}
       confirmOnDismiss={false}
       size="2xl"
-      title="📦 Entrada de Lote Multi-Produto"
+      title="Entrada de Lote Multi-Produto"
     >
       {modal.activeMessage && (
         <div className={`mb-4 rounded border p-3 text-xs font-semibold ${

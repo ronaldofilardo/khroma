@@ -41,7 +41,7 @@ export function SuporteDispatchSummaryBar({
               : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] hover:border-[var(--status-info-border)]'
           }`}
         >
-          <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
+          <div className="text-[11px] font-medium text-[var(--text-secondary)]">
             {pill.label}
           </div>
           <div className={`mt-1 text-lg font-bold ${pill.tone}`}>{pill.count}</div>

@@ -30,7 +30,7 @@ export function ProductCreateDistributionFields({
   return (
     <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3.5 flex flex-col gap-3 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-1.5">
-        <span className="font-bold text-[var(--color-text-primary)] uppercase tracking-wider text-[11px]">
+        <span className="text-xs font-semibold text-[var(--color-text-primary)]">
           2. Repasses Absolutos por Fornecedor / Empresa (R$)
         </span>
         <span className="text-[10px] text-[var(--color-text-secondary)] font-medium">
@@ -66,7 +66,7 @@ export function ProductCreateDistributionFields({
 
       <div className="flex items-center justify-between rounded bg-[var(--color-surface)] border border-[var(--color-border-strong)] px-3 py-2 text-[var(--color-text-primary)] shadow-xs">
         <div className="flex flex-col">
-          <span className="font-bold text-xs uppercase tracking-wide text-[var(--color-text-primary)]">
+          <span className="text-xs font-semibold text-[var(--color-text-primary)]">
             Total de Repasses Absolutos
           </span>
           <span className="text-[10px] text-[var(--color-text-secondary)]">

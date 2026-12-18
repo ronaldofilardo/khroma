@@ -37,11 +37,11 @@ export default async function LeadsPage() {
       </div>
 
       {unroutedCount > 0 && (
-        <div className="rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-4 text-[var(--status-pending-text)]">
-          <div className="font-semibold">
+        <div className="rounded-lg border border-[var(--border-default)] border-l-2 border-l-[var(--status-pending-text)] bg-[var(--surface-card)] p-4">
+          <div className="font-semibold text-[var(--status-pending-text)]">
             Atenção: {unroutedCount} lead(s) pendente(s) de roteamento (DDD sem parceiro configurado).
           </div>
-          <div className="text-sm text-[var(--status-pending-text)]">
+          <div className="mt-1 text-sm text-[var(--text-secondary)]">
             Você pode atribuir manualmente o parceiro na tabela abaixo ou configurar o DDD em &quot;Roteamento por DDD&quot;.
           </div>
         </div>

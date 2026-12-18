@@ -20,7 +20,7 @@ export function ManagerIntegratorsList({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+      <div className="text-xs font-medium text-[var(--color-text-muted)]">
         Integradores na Carteira ({integrators.length})
       </div>
       {integrators.map((integrator) => (

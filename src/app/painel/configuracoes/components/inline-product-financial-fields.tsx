@@ -25,7 +25,7 @@ export function InlineProductFinancialFields({
 }) {
   return (
     <div className="border-t border-[var(--border-subtle)] pt-2 space-y-3">
-      <span className="font-bold text-[var(--text-primary)] text-[11px] block uppercase tracking-wider">
+      <span className="block text-xs font-semibold text-[var(--text-primary)]">
         Preço da Licença & Custos da Concessionária (SPE)
       </span>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

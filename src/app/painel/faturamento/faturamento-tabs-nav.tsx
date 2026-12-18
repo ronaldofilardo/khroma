@@ -34,8 +34,8 @@ export function FaturamentoTabsNav({
             aria-current={selected ? 'page' : undefined}
             className={
               selected
-                ? 'rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white'
-                : 'rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)]'
+                ? 'rounded-md bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)]'
+                : 'rounded-md border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
             }
           >
             {tab.label}

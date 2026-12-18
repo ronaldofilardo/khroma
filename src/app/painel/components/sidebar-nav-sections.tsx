@@ -12,10 +12,8 @@ export type NavSection = {
 export function getEstoquistaNavSections(): readonly NavSection[] {
   return [
     {
-      sectionTitle: 'ESTOQUE CENTRAL',
-      items: [
-        { label: 'Entrada via Scanner', href: '/painel/distribuicao/scanner', badge: 'QR Code' },
-      ],
+      sectionTitle: 'Estoque central',
+      items: [{ label: 'Entrada via Scanner', href: '/painel/distribuicao/scanner' }],
     },
   ];
 }
@@ -23,7 +21,7 @@ export function getEstoquistaNavSections(): readonly NavSection[] {
 export function getGestorNavSections(isDistributor?: boolean): readonly NavSection[] {
   const sections: NavSection[] = [
     {
-      sectionTitle: 'MINHA CARTEIRA',
+      sectionTitle: 'Minha carteira',
       items: [
         { label: 'Resumo da Carteira', href: '/painel' },
         { label: 'Leads da Região', href: '/painel/meus-leads' },
@@ -31,7 +29,7 @@ export function getGestorNavSections(isDistributor?: boolean): readonly NavSecti
       ],
     },
     {
-      sectionTitle: 'INTEGRADORES',
+      sectionTitle: 'Integradores',
       items: [
         { label: 'Meus Integradores', href: '/painel/integradores' },
         { label: 'Contestações', href: '/painel/contestacoes' },
@@ -41,13 +39,13 @@ export function getGestorNavSections(isDistributor?: boolean): readonly NavSecti
 
   if (isDistributor) {
     sections.push({
-      sectionTitle: 'DISTRIBUIÇÃO DE HARDWARE',
-      items: [{ label: 'Estoque de Distribuição', href: '/painel/distribuicao', badge: 'Hardware' }],
+      sectionTitle: 'Distribuição de hardware',
+      items: [{ label: 'Estoque de Distribuição', href: '/painel/distribuicao' }],
     });
   }
 
   sections.push({
-    sectionTitle: 'EQUIPE INTERNA',
+    sectionTitle: 'Equipe interna',
     items: [{ label: 'Coordenadores', href: '/painel/equipe' }],
   });
 
@@ -57,17 +55,17 @@ export function getGestorNavSections(isDistributor?: boolean): readonly NavSecti
 export function getIntegratorNavSections(): readonly NavSection[] {
   return [
     {
-      sectionTitle: 'MINHA OPERAÇÃO',
+      sectionTitle: 'Minha operação',
       items: [
         { label: 'Resumo', href: '/painel' },
         { label: 'Meus Leads', href: '/painel/meus-leads' },
-        { label: 'Meus Equipamentos & Pedidos', href: '/painel/equipamentos', badge: 'Hardware' },
+        { label: 'Meus Equipamentos & Pedidos', href: '/painel/equipamentos' },
         { label: 'Clientes', href: '/painel/consumidores' },
         { label: 'Financeiro', href: '/painel/financeiro' },
       ],
     },
     {
-      sectionTitle: 'EQUIPE TÉCNICA',
+      sectionTitle: 'Equipe técnica',
       items: [{ label: 'Funcionários', href: '/painel/equipe' }],
     },
   ];

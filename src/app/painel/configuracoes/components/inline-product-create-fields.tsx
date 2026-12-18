@@ -27,7 +27,7 @@ export function InlineProductCreateFields({
     <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3.5 flex flex-col gap-3.5 text-xs">
       <input type="hidden" name="createNewProduct" value="true" />
       <div className="border-b border-[var(--border-subtle)] pb-2">
-        <span className="font-bold text-[var(--text-primary)] uppercase tracking-wider text-[11px] block">
+        <span className="block text-xs font-semibold text-[var(--text-primary)]">
           Adiantar & Cadastrar Novo Produto/Serviço no Catálogo
         </span>
         <span className="text-[11px] text-[var(--text-secondary)]">

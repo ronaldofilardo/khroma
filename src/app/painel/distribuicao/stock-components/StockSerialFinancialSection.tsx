@@ -18,7 +18,7 @@ export function StockSerialFinancialSection({
   return (
     <div className="space-y-5">
       <section className="space-y-2">
-        <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+        <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
           Parcelas de Comodato ({comodatoInstallments.length})
         </h3>
         {comodatoInstallments.length === 0 ? (
@@ -52,7 +52,7 @@ export function StockSerialFinancialSection({
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+        <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
           Cobranças de Licença & Recorrência ({licenseCharges.length})
         </h3>
         {licenseCharges.length === 0 ? (

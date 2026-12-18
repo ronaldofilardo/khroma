@@ -1,70 +1,82 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · brand: KHROMA (spec 2026-12-18) · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R5 V4 · weakest: H, tightened 60/30/10 so accent stays <=10% */
+
 /*
- * TOKENS DE DESIGN SYSTEM KHROMA — Etapa 1 (estrutura 60/30/10)
+ * TOKENS DE DESIGN SYSTEM KHROMA — Identidade Visual Oficial + 60/30/10
  *
  * Proporção de cor por papel:
- *   60% superfícies  -> surface-canvas, surface-card, surface-overlay
- *   30% estrutura    -> surface-subtle, surface-inset, text-*, border-*
- *   10% destaque     -> accent-brand-* (ação primária, estado ativo, foco)
- *                       status-* (somente quando sinalizam estado real)
+ *   60% superfícies  -> --surface-canvas, --surface-card, --surface-overlay
+ *   30% estrutura    -> --surface-subtle, --surface-inset, --text-*, --border-*
+ *   10% destaque     -> --accent-brand-* (Violeta #7564CF / Lilás #EA84F2 · Inovação)
+ *                       --accent-trust-* (Bronze #89553A / Dourado #E8C8A2 · Confiança)
+ *                       --status-* (somente badges compactos, bordas finas e texto semântico)
  *
- * Identidade visual: o acento de marca é provisório (neutro). Para trocar a
- * identidade, altere apenas os valores de --accent-brand-* nos blocos de
- * modo claro e escuro. Nenhum componente referencia cores de marca diretamente.
- *
- * Modo escuro: ativado pelo atributo [data-theme='dark'] no <html>, que é
- * sempre resolvido (claro ou escuro) antes da primeira pintura. Não há
- * fallback por prefers-color-scheme em CSS, para manter uma única fonte de verdade.
+ * Regras do Manual KHROMA:
+ *   - Sem sombras, brilhos ou efeitos 3D (--shadow-* = none).
+ *   - Moldura uniforme (1px).
+ *   - Gradientes restritos a capa/login (--brand-gradient-*).
  */
 
 :root {
   color-scheme: light;
 
   /* ---------- 60% · Superfícies ---------- */
-  --surface-canvas: oklch(0.985 0.004 250);       /* Fundo geral da aplicação */
-  --surface-card: oklch(0.995 0.002 250);         /* Cartões e módulos operacionais */
+  --surface-canvas: oklch(0.992 0.003 283);       /* Fundo geral da aplicação */
+  --surface-card: oklch(1.000 0.000 0);           /* Cartões e módulos operacionais */
   --surface-overlay: oklch(1.000 0.000 0);        /* Modais, drawers e popovers */
+  --surface-scrim: oklch(0.080 0.010 283 / 0.55); /* Véu semântico de modal/drawer */
 
   /* ---------- 30% · Estrutura ---------- */
-  --surface-subtle: oklch(0.965 0.006 250);       /* Sidebar, header, áreas secundárias */
-  --surface-inset: oklch(0.952 0.008 250);        /* Inputs rebaixados e zebra tables */
+  --surface-subtle: oklch(0.968 0.006 283);       /* Sidebar, header, áreas secundárias */
+  --surface-inset: oklch(0.948 0.008 283);        /* Inputs rebaixados e zebra tables */
 
-  --border-subtle: oklch(0.920 0.008 250);
-  --border-default: oklch(0.870 0.012 250);
-  --border-strong: oklch(0.720 0.016 250);
+  --border-subtle: oklch(0.905 0.008 283);
+  --border-default: oklch(0.865 0.012 283);
+  --border-strong: oklch(0.720 0.018 283);
 
-  --text-primary: oklch(0.180 0.020 250);
-  --text-secondary: oklch(0.420 0.018 250);
-  --text-muted: oklch(0.580 0.014 250);
-  --text-inverse: oklch(0.985 0.004 250);
+  --text-primary: oklch(0.140 0.012 283);
+  --text-secondary: oklch(0.420 0.014 283);
+  --text-muted: oklch(0.560 0.012 283);
+  --text-inverse: oklch(0.992 0.003 283);
 
-  /* ---------- 10% · Destaque ---------- */
-  /* Acento de marca: PROVISÓRIO (neutro). Ponto único de troca da identidade. */
-  --accent-brand: oklch(0.200 0.025 250);
-  --accent-brand-hover: oklch(0.280 0.030 250);
-  --accent-brand-contrast: oklch(0.985 0.004 250);
-  --accent-brand-subtle: oklch(0.920 0.015 250);
+  /* ---------- 10% · Destaque — Inovação (Violeta #7564CF / Lilás #EA84F2) ---------- */
+  --accent-brand: oklch(0.556 0.165 282.8);
+  --accent-brand-hover: oklch(0.490 0.170 282.8);
+  --accent-brand-contrast: oklch(0.995 0.002 283);
+  --accent-brand-subtle: oklch(0.955 0.025 282.8);
+  --accent-brand-text: oklch(0.470 0.165 282.8);
+  --accent-lilas: oklch(0.752 0.197 325.6);
+
+  /* ---------- 10% · Destaque — Confiança (Bronze #89553A / Dourado #E8C8A2) ---------- */
+  --accent-trust: oklch(0.493 0.082 47.4);
+  --accent-trust-subtle: oklch(0.955 0.024 72.1);
+  --accent-trust-border: oklch(0.842 0.062 72.1);
+
+  /* Gradientes oficiais (exclusivos de capa/login) */
+  --brand-gradient-purple: linear-gradient(135deg, oklch(0.752 0.197 325.6), oklch(0.556 0.165 282.8));
+  --brand-gradient-gold: linear-gradient(135deg, oklch(0.842 0.062 72.1), oklch(0.493 0.082 47.4));
 
   /* Semântica de estado (destaque só quando sinaliza estado) */
-  --status-active-surface: oklch(0.940 0.040 145);
-  --status-active-text: oklch(0.320 0.080 145);
-  --status-active-border: oklch(0.850 0.060 145);
+  --status-active-surface: oklch(0.945 0.036 145);
+  --status-active-text: oklch(0.320 0.085 145);
+  --status-active-border: oklch(0.840 0.055 145);
 
-  --status-pending-surface: oklch(0.950 0.040 85);
-  --status-pending-text: oklch(0.380 0.080 85);
-  --status-pending-border: oklch(0.880 0.060 85);
+  --status-pending-surface: oklch(0.955 0.036 82);
+  --status-pending-text: oklch(0.380 0.080 82);
+  --status-pending-border: oklch(0.870 0.055 82);
 
-  --status-danger-surface: oklch(0.940 0.040 25);
-  --status-danger-text: oklch(0.380 0.120 25);
-  --status-danger-border: oklch(0.860 0.070 25);
+  --status-danger-surface: oklch(0.945 0.036 25);
+  --status-danger-text: oklch(0.390 0.120 25);
+  --status-danger-border: oklch(0.855 0.065 25);
 
-  --status-info-surface: oklch(0.940 0.030 250);
-  --status-info-text: oklch(0.350 0.070 250);
-  --status-info-border: oklch(0.860 0.050 250);
+  --status-info-surface: oklch(0.950 0.024 282.8);
+  --status-info-text: oklch(0.430 0.125 282.8);
+  --status-info-border: oklch(0.860 0.055 282.8);
 
-  /* Sombras físicas */
-  --shadow-sm: 0 1px 2px oklch(0.20 0.02 250 / 0.05);
-  --shadow-md: 0 3px 6px oklch(0.20 0.02 250 / 0.07), 0 1px 2px oklch(0.20 0.02 250 / 0.04);
-  --shadow-lg: 0 8px 16px oklch(0.20 0.02 250 / 0.09), 0 2px 4px oklch(0.20 0.02 250 / 0.05);
+  /* Sombras desativadas por diretriz do Manual KHROMA (elevação por degrau e moldura 1px) */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
   /* ---------- Aliases de compatibilidade (nomes antigos) ---------- */
   --accent-surface: var(--accent-brand);
@@ -95,8 +107,8 @@
   --color-feedback-info: var(--status-info-text);
 
   /* ---------- Tipografia ---------- */
-  --font-sans: 'Cabinet Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Axiforma', var(--font-khroma-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-khroma-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --line-height-body: 1.45;
   --line-height-heading: 1.20;
@@ -142,48 +154,55 @@
   color-scheme: dark;
 
   /* 60% · Superfícies */
-  --surface-canvas: oklch(0.140 0.012 250);
-  --surface-card: oklch(0.200 0.016 250);
-  --surface-overlay: oklch(0.230 0.018 250);
+  --surface-canvas: oklch(0.115 0.008 283);
+  --surface-card: oklch(0.155 0.010 283);
+  --surface-overlay: oklch(0.185 0.012 283);
+  --surface-scrim: oklch(0.050 0.008 283 / 0.72);
 
   /* 30% · Estrutura */
-  --surface-subtle: oklch(0.170 0.014 250);
-  --surface-inset: oklch(0.120 0.010 250);
+  --surface-subtle: oklch(0.135 0.009 283);
+  --surface-inset: oklch(0.095 0.007 283);
 
-  --border-subtle: oklch(0.240 0.014 250);
-  --border-default: oklch(0.280 0.018 250);
-  --border-strong: oklch(0.380 0.022 250);
+  --border-subtle: oklch(0.225 0.012 283);
+  --border-default: oklch(0.265 0.014 283);
+  --border-strong: oklch(0.365 0.018 283);
 
-  --text-primary: oklch(0.930 0.008 250);
-  --text-secondary: oklch(0.720 0.012 250);
-  --text-muted: oklch(0.500 0.010 250);
-  --text-inverse: oklch(0.140 0.012 250);
+  --text-primary: oklch(0.960 0.005 283);
+  --text-secondary: oklch(0.730 0.010 283);
+  --text-muted: oklch(0.540 0.010 283);
+  --text-inverse: oklch(0.115 0.008 283);
 
-  /* 10% · Destaque (provisório, neutro) */
-  --accent-brand: oklch(0.920 0.008 250);
-  --accent-brand-hover: oklch(0.980 0.004 250);
-  --accent-brand-contrast: oklch(0.140 0.012 250);
-  --accent-brand-subtle: oklch(0.260 0.020 250);
+  /* 10% · Destaque — Inovação (Violeta #7564CF / Lilás acessível) */
+  --accent-brand: oklch(0.556 0.165 282.8);
+  --accent-brand-hover: oklch(0.620 0.170 282.8);
+  --accent-brand-contrast: oklch(0.995 0.002 283);
+  --accent-brand-subtle: oklch(0.210 0.045 282.8);
+  --accent-brand-text: oklch(0.800 0.145 305);
 
-  --status-active-surface: oklch(0.220 0.040 145);
-  --status-active-text: oklch(0.820 0.070 145);
+  /* 10% · Destaque — Confiança (Dourado #E8C8A2 sobre preto) */
+  --accent-trust: oklch(0.842 0.062 72.1);
+  --accent-trust-subtle: oklch(0.215 0.028 60);
+  --accent-trust-border: oklch(0.360 0.048 60);
+
+  --status-active-surface: oklch(0.215 0.036 145);
+  --status-active-text: oklch(0.830 0.075 145);
   --status-active-border: oklch(0.320 0.050 145);
 
-  --status-pending-surface: oklch(0.230 0.040 85);
-  --status-pending-text: oklch(0.820 0.080 85);
-  --status-pending-border: oklch(0.340 0.050 85);
+  --status-pending-surface: oklch(0.225 0.036 82);
+  --status-pending-text: oklch(0.835 0.080 82);
+  --status-pending-border: oklch(0.340 0.050 82);
 
-  --status-danger-surface: oklch(0.230 0.050 25);
-  --status-danger-text: oklch(0.840 0.090 25);
+  --status-danger-surface: oklch(0.225 0.045 25);
+  --status-danger-text: oklch(0.845 0.090 25);
   --status-danger-border: oklch(0.360 0.060 25);
 
-  --status-info-surface: oklch(0.220 0.030 250);
-  --status-info-text: oklch(0.820 0.060 250);
-  --status-info-border: oklch(0.320 0.040 250);
+  --status-info-surface: oklch(0.210 0.040 282.8);
+  --status-info-text: oklch(0.820 0.105 282.8);
+  --status-info-border: oklch(0.330 0.060 282.8);
 
-  --shadow-sm: 0 1px 2px oklch(0.08 0.01 250 / 0.40);
-  --shadow-md: 0 3px 6px oklch(0.08 0.01 250 / 0.50), 0 1px 2px oklch(0.08 0.01 250 / 0.30);
-  --shadow-lg: 0 12px 24px oklch(0.05 0.01 250 / 0.60), 0 2px 6px oklch(0.08 0.01 250 / 0.40);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
   --line-height-body: 1.52;
 }

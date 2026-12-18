@@ -26,14 +26,14 @@ export function ContractTermSelector({
   onDueDayChange,
 }: Props) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--surface-inset)] px-3.5 py-2.5 text-xs">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs">
       <div>
         <span className="font-semibold text-[var(--text-primary)]">
           Plano de Comodato &amp; Vencimento
         </span>
         <p className="text-[11px] text-[var(--text-muted)]">
           {isLocked
-            ? `Condições travadas após solicitação de equipamento ou ativação (${contractTermMonths}x · venc. dia ${dueDay}).`
+            ? `Condições travadas após solicitação de equipamento ou ativação (${contractTermMonths}x, venc. dia ${dueDay}).`
             : 'Editável até solicitar equipamentos ao Gestor/Suporte ou ativar a 1ª licença.'}
         </p>
       </div>

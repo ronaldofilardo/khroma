@@ -27,15 +27,14 @@ export function IntegratorsTable({
         </Heading>
         <Link
           href="/painel/integradores"
-          className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
+          className="text-xs font-semibold text-[var(--accent-brand-text)] hover:underline"
         >
-          + Cadastrar Novo Integrador →
+          + Cadastrar Novo Integrador
         </Link>
       </div>
 
       {integrators.length === 0 ? (
         <EmptyState
-          icon="🏢"
           title="Nenhum integrador credenciado"
           description="Sua carteira regional ainda não possui empresas parceiras cadastradas. Inicie o credenciamento para expandir a operação."
           action={{
@@ -44,9 +43,9 @@ export function IntegratorsTable({
           }}
         />
       ) : (
-        <div className="overflow-x-auto rounded border">
+        <div className="overflow-x-auto rounded border border-[var(--border-default)]">
           <table className="w-full text-left text-sm">
-            <thead className="border-b bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text-primary)] uppercase">
+            <thead className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--text-muted)]">
               <tr>
                 <th className="p-3">Empresa Integrador</th>
                 <th className="p-3">Titular / Contato</th>

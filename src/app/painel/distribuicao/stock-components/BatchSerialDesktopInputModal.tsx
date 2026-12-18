@@ -38,7 +38,7 @@ export function BatchSerialDesktopInputModal({
       onClose={onClose}
       confirmOnDismiss={false}
       size="lg"
-      title={`🏷️ Inserir Seriais — Lote ${batch?.code ?? ''}`}
+      title={`Inserir Seriais — Lote ${batch?.code ?? ''}`}
       description={batch ? `${batch.supplier.name} • ${batch.product?.name ?? 'Hardware'} (${currentCount} de ${batch.expectedQuantity} conferidos)` : undefined}
     >
       {batch && (

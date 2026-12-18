@@ -48,19 +48,29 @@ export function ScannerCameraFeed({
         <button
           type="button"
           onClick={onToggleTorch}
-          className={`absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md transition-all shadow-md ${
+          className={`absolute top-3 right-3 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md transition-colors ${
             torchActive
-              ? 'bg-[var(--status-pending-surface)] text-black ring-2 ring-[var(--status-pending-text)]'
-              : 'bg-black/60 text-[var(--text-inverse)] hover:bg-black/80'
+              ? 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)] ring-2 ring-[var(--status-pending-text)]'
+              : 'bg-[var(--surface-scrim)] text-[var(--text-inverse)] hover:opacity-90'
           }`}
         >
-          {torchActive ? '🔦 Lanterna Ligada' : '💡 Ligar Lanterna'}
+          {torchActive ? 'Lanterna Ligada' : 'Ligar Lanterna'}
         </button>
       )}
 
       {cameraError && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-4 bg-black/90 text-center">
-          <span className="text-2xl mb-1">📷</span>
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-4 bg-[var(--surface-scrim)] text-center">
+          <svg
+            className="mb-2 h-7 w-7 text-[var(--status-danger-text)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 7h3l2-3h8l2 3h3v13H3V7z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
           <p className="text-xs font-bold text-[var(--status-danger-text)] mb-1">Acesso à câmera bloqueado</p>
           <p className="text-[11px] text-[var(--color-text-muted)] max-w-xs">{cameraError}</p>
         </div>

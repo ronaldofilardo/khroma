@@ -23,7 +23,7 @@ export function BatchSelectorCard({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wide">
+      <span className="text-xs font-semibold text-[var(--text-secondary)]">
         Selecione o Lote Aberto para Conferência:
       </span>
       <div className="grid grid-cols-1 gap-2.5">
@@ -37,15 +37,15 @@ export function BatchSelectorCard({
               key={batch.id}
               type="button"
               onClick={() => onSelectBatch(batch.id)}
-              className={`rounded-lg border p-3.5 text-left transition-all ${
+              className={`rounded-lg border p-3.5 text-left transition-colors ${
                 isSelected
-                  ? 'border-[var(--status-info-border)] bg-[var(--status-info-surface)] shadow-sm'
+                  ? 'border-[var(--status-info-border)] bg-[var(--status-info-surface)]'
                   : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-bold text-sm text-[var(--color-text-primary)]">
-                  📦 {batch.code}
+                <span className="font-bold text-sm text-[var(--text-primary)]">
+                  {batch.code}
                 </span>
                 <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
                   {currentCount} / {batch.expectedQuantity} un ({percent}%)

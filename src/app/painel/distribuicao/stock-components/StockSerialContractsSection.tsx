@@ -11,7 +11,7 @@ export function StockSerialContractsSection({
 }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+      <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
         Instalação, Cliente & Serviços Vinculados ({contractHistory.length})
       </h3>
       {contractHistory.length === 0 ? (

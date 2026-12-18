@@ -8,24 +8,36 @@ function collectHrefs(role: string, isDistributor?: boolean): string[] {
 }
 
 describe('getNavSections', () => {
-  it('inclui equipamentos e clientes para INTEGRADOR', () => {
+  it('inclui equipamentos, clientes e equipe para INTEGRADOR', () => {
     const hrefs = collectHrefs('INTEGRADOR');
     expect(hrefs).toContain('/painel/equipamentos');
     expect(hrefs).toContain('/painel/consumidores');
     expect(hrefs).toContain('/painel/meus-leads');
+    expect(hrefs).toContain('/painel/equipe');
   });
 
-  it('filtra meus-leads e equipamentos para FUNCIONARIO', () => {
+  it('limita FUNCIONARIO às rotas de leitura operacional sem equipe, leads ou equipamentos', () => {
     const hrefs = collectHrefs('FUNCIONARIO');
     expect(hrefs).toContain('/painel/consumidores');
+    expect(hrefs).toContain('/painel/financeiro');
+    expect(hrefs).not.toContain('/painel/equipe');
     expect(hrefs).not.toContain('/painel/meus-leads');
     expect(hrefs).not.toContain('/painel/equipamentos');
+  });
+
+  it('limita COORDENADOR às rotas de leads sem contestações, extrato, integradores ou equipe', () => {
+    const hrefs = collectHrefs('COORDENADOR');
+    expect(hrefs).toContain('/painel/meus-leads');
+    expect(hrefs).not.toContain('/painel/contestacoes');
+    expect(hrefs).not.toContain('/painel/extrato');
+    expect(hrefs).not.toContain('/painel/integradores');
+    expect(hrefs).not.toContain('/painel/equipe');
+    expect(hrefs).not.toContain('/painel/distribuicao');
   });
 
   it('inclui distribuição apenas quando GESTOR é distribuidor', () => {
     expect(collectHrefs('GESTOR', true)).toContain('/painel/distribuicao');
     expect(collectHrefs('GESTOR', false)).not.toContain('/painel/distribuicao');
-    expect(collectHrefs('COORDENADOR')).not.toContain('/painel/distribuicao');
   });
 
   it('retorna navegação dedicada para SUPORTE e ESTOQUISTA', () => {

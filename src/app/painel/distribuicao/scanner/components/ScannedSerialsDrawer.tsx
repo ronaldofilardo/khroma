@@ -25,7 +25,7 @@ export function ScannedSerialsDrawer({
       >
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-[var(--color-text-primary)]">
-            📋 Seriais Bipados ({serials.length})
+            Seriais Bipados ({serials.length})
           </span>
           <span className="text-[10px] rounded bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[var(--color-text-secondary)] font-semibold">
             {isOpen ? 'Ocultar' : 'Ver lista'}

@@ -78,7 +78,7 @@ export function CatalogAssetFields({
               </select>
             ) : (
               <div className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-2 text-xs text-[var(--status-pending-text)] font-semibold">
-                ⚠️ Nenhum totem deste modelo em estoque consignado. Solicite ao Distribuidor.
+                Nenhum totem deste modelo em estoque consignado. Solicite ao Distribuidor.
               </div>
             )
           ) : (

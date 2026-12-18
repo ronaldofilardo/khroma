@@ -9,13 +9,21 @@ import { SidebarBrand } from '@/app/painel/components/sidebar-brand';
 import { useIsDesktopNav, useNavDrawer } from '@/app/painel/components/nav-drawer-context';
 
 type SidebarProps = {
-  readonly userEmail: string;
   readonly userRole: string;
   readonly organizationName?: string;
   readonly isDistributor?: boolean;
 };
 
-export function Sidebar({ userEmail, userRole, organizationName, isDistributor }: SidebarProps) {
+const ROLE_LABELS: Readonly<Record<string, string>> = {
+  SUPORTE: 'Suporte Global',
+  ESTOQUISTA: 'Estoquista',
+  GESTOR: 'Gestor Regional',
+  COORDENADOR: 'Coordenador',
+  INTEGRADOR: 'Integrador',
+  FUNCIONARIO: 'Funcionário',
+};
+
+export function Sidebar({ userRole, organizationName, isDistributor }: SidebarProps) {
   const currentPathname = usePathname();
   const sections = getNavSections(userRole, isDistributor);
   const { isOpen, close } = useNavDrawer();
@@ -28,14 +36,7 @@ export function Sidebar({ userEmail, userRole, organizationName, isDistributor }
     }
   }, [isOpen, isDesktop]);
 
-  const roleBadgeLabel =
-    userRole === 'SUPORTE'
-      ? 'SUPORTE GLOBAL'
-      : userRole === 'ESTOQUISTA'
-        ? 'ESTOQUISTA'
-        : userRole === 'GESTOR'
-          ? 'GESTOR REGIONAL'
-          : userRole;
+  const roleBadgeLabel = ROLE_LABELS[userRole] ?? userRole;
 
   return (
     <>
@@ -44,7 +45,7 @@ export function Sidebar({ userEmail, userRole, organizationName, isDistributor }
         aria-hidden="true"
         onClick={close}
         className={clsx(
-          'fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 pointer-fine:lg:hidden',
+          'fixed inset-0 z-40 bg-[var(--surface-scrim)] transition-opacity duration-200 pointer-fine:lg:hidden',
           isOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
@@ -56,7 +57,7 @@ export function Sidebar({ userEmail, userRole, organizationName, isDistributor }
         aria-label="Navegação principal"
         inert={!isOpen && !isDesktop}
         className={clsx(
-          'flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-5 transition-transform duration-200 focus:outline-none',
+          'flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-5 transition-transform duration-200 focus:outline-none',
           'fixed inset-y-0 left-0 z-50 h-dvh pb-[env(safe-area-inset-bottom)]',
           isOpen ? 'translate-x-0' : '-translate-x-full',
           'pointer-fine:lg:static pointer-fine:lg:z-auto pointer-fine:lg:h-auto pointer-fine:lg:min-h-dvh pointer-fine:lg:w-64 pointer-fine:lg:max-w-none pointer-fine:lg:translate-x-0 pointer-fine:lg:pb-5 pointer-fine:lg:transition-none',
@@ -64,7 +65,6 @@ export function Sidebar({ userEmail, userRole, organizationName, isDistributor }
       >
         <SidebarBrand
           roleBadgeLabel={roleBadgeLabel}
-          userEmail={userEmail}
           organizationName={organizationName}
           isDistributor={isDistributor}
           onClose={close}

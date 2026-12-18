@@ -47,7 +47,7 @@ export function RequestRowAction({
           title={attendDisabled ? 'Montagem de kit disponível apenas no Gestor Distribuidor' : undefined}
           className={`rounded px-2.5 py-1 text-[11px] font-semibold text-[var(--text-inverse)] disabled:opacity-40 disabled:cursor-not-allowed ${btnTone}`}
         >
-          {requestRecord.isKit ? '🛠️ Montar Kit' : 'Atender'}
+          {requestRecord.isKit ? 'Montar Kit' : 'Atender'}
         </button>
       )}
       {onReject && (

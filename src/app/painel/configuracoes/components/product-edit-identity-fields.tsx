@@ -22,7 +22,7 @@ export function ProductEditIdentityFields({
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3.5 text-xs">
       <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-2">
-        <span className="font-bold text-[var(--color-text-primary)] uppercase tracking-wider text-[11px]">
+        <span className="text-xs font-semibold text-[var(--color-text-primary)]">
           1. Identificação & Classificação
         </span>
         <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 font-mono font-bold text-[var(--status-info-text)] text-xs">

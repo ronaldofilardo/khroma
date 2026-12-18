@@ -23,7 +23,7 @@ export function ScannerLiveProgress({
     <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-sm flex flex-col gap-2.5">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="text-[11px] font-bold text-[var(--status-info-text)] uppercase tracking-wider">
+          <span className="text-xs font-semibold text-[var(--status-info-text)]">
             Lote em Conferência
           </span>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">
@@ -46,7 +46,7 @@ export function ScannerLiveProgress({
 
       <div className="w-full h-2 rounded-full bg-[var(--color-surface-subtle)] overflow-hidden border border-[var(--color-border-subtle)]">
         <div
-          className={`h-full transition-all duration-300 rounded-full ${
+          className={`h-full transition-[width] duration-300 rounded-full ${
             isCompleted ? 'bg-[var(--status-active-surface)]' : 'bg-[var(--accent-brand)]'
           }`}
           style={{ width: `${percent}%` }}
@@ -55,7 +55,7 @@ export function ScannerLiveProgress({
 
       {isCompleted ? (
         <div className="rounded-lg bg-[var(--status-active-surface)] border border-[var(--status-active-border)] p-2 text-center text-xs font-bold text-[var(--status-active-text)] flex items-center justify-center gap-1.5">
-          <span>🎉</span> Lote completo! Todas as {expectedQuantity} unidades foram conferidas.
+          Lote completo! Todas as {expectedQuantity} unidades foram conferidas.
         </div>
       ) : (
         <div className="flex items-center justify-between text-[11px] text-[var(--color-text-muted)] font-medium">

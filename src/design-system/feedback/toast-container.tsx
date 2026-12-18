@@ -36,7 +36,7 @@ export function ToastContainer() {
       {toasts.map((toastRecord) => (
         <div
           key={toastRecord.id}
-          className={`pointer-events-auto flex items-start justify-between gap-3 rounded-lg border p-3.5 shadow-lg text-xs transition-all animate-in fade-in slide-in-from-bottom-2 ${getToastStyles(
+          className={`pointer-events-auto flex items-start justify-between gap-3 rounded-lg border p-3.5 text-xs transition-opacity animate-in fade-in slide-in-from-bottom-2 ${getToastStyles(
             toastRecord.type,
           )}`}
         >

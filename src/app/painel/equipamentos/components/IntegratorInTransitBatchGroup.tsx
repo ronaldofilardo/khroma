@@ -49,7 +49,7 @@ export function IntegratorInTransitBatchGroup({
             onClick={() => onSelectBatch(batchCode, standaloneRecords)}
             className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors self-start sm:self-auto"
           >
-            📦 Conferir e Receber Lote ({standaloneRecords.length})
+            Conferir e Receber Lote ({standaloneRecords.length})
           </button>
         )}
       </div>

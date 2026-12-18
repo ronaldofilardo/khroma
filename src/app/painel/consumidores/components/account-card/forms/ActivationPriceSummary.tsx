@@ -34,12 +34,12 @@ export const ActivationPriceSummary: FC<ActivationPriceSummaryProps> = ({
   >
     <div className="flex min-w-0 flex-col gap-3.5">
       <header className="flex flex-col gap-1">
-        <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+        <span className="text-xs font-medium text-[var(--text-muted)]">
           Resumo de valores — Custo Khroma
         </span>
         <span className="text-sm text-[var(--text-secondary)]">{dueLabel}</span>
         <div className="flex items-baseline gap-1.5">
-          <strong className="text-4xl font-extrabold leading-tight tracking-tight tabular-nums text-[var(--status-pending-text)]">
+          <strong className="text-4xl font-extrabold leading-tight tracking-tight tabular-nums text-[var(--text-primary)]">
             {formatAmount(dueNow)}
           </strong>
           {dueNow !== null && <span className="text-sm font-medium text-[var(--text-secondary)]">/mês</span>}

@@ -41,7 +41,7 @@ export function OnboardingExpandedHeader({
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-inset)]">
         <div
-          className="h-full bg-[var(--accent-brand)] transition-all duration-300"
+          className="h-full bg-[var(--accent-brand)] transition-[width] duration-300"
           style={{ width: `${progressPercent}%` }}
         />
       </div>

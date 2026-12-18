@@ -16,7 +16,7 @@ export function RequestModelClientCell({ requestRecord }: { readonly requestReco
       </div>
       {requestRecord.consumerAccount ? (
         <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
-          👤 Atendimento: <strong>{requestRecord.consumerAccount.name}</strong>
+          Atendimento: <strong>{requestRecord.consumerAccount.name}</strong>
         </span>
       ) : (
         <span className="block text-[11px] font-normal text-[var(--color-text-muted)]">Estoque próprio</span>

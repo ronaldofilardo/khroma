@@ -13,7 +13,7 @@ export function CompanyProductReplacementWarning({
 }) {
   return (
     <div className="rounded-lg border-2 border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3.5 text-xs text-[var(--text-primary)] flex flex-col gap-2.5 shadow-xs">
-      <div className="font-bold flex items-center gap-2 text-[var(--status-pending-text)] text-xs uppercase tracking-wide">
+      <div className="flex items-center gap-2 text-xs font-semibold text-[var(--status-pending-text)]">
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--status-pending-surface)] text-[var(--status-pending-text)] font-black text-[11px]">!</span>
         <span>Trava de Segurança: Troca de Concessionária / Vigência</span>
       </div>

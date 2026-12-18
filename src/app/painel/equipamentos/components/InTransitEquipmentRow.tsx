@@ -29,7 +29,7 @@ export function InTransitEquipmentRow({ equipment, onOpenKitModal, formAction, i
         )}
         {isKit && (
           <span className="rounded bg-[var(--status-info-surface)] text-[var(--status-info-text)] text-[10px] font-bold px-1.5 py-0.5">
-            📦 Kit ({equipment.bundleComponents?.length} câmeras)
+            Kit ({equipment.bundleComponents?.length} câmeras)
           </span>
         )}
       </div>
@@ -40,7 +40,7 @@ export function InTransitEquipmentRow({ equipment, onOpenKitModal, formAction, i
           onClick={() => onOpenKitModal(equipment)}
           className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors"
         >
-          🔍 Conferir Kit
+          Conferir Kit
         </button>
       ) : (
         <form action={formAction}>

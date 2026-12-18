@@ -35,7 +35,7 @@ export function ProductDetailsServicesBox({ product }: { readonly product: Produ
         {/* Serviços básicos obrigatórios */}
         <div className="rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] p-2">
           <div className="flex items-center justify-between gap-1 mb-1">
-            <span className="font-bold text-[var(--status-active-text)] uppercase tracking-wider text-xs">
+            <span className="text-xs font-semibold text-[var(--status-active-text)]">
               BÁSICA · Obrigatórios no Kit
             </span>
             <span className="text-xs bg-[var(--status-active-surface)] text-[var(--status-active-text)] px-1.5 py-0.5 rounded font-semibold">

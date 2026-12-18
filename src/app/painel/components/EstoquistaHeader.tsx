@@ -1,34 +1,30 @@
 'use client';
 
 import { Badge } from '@/design-system/primitives/badge';
-import { ThemeToggle } from '@/design-system/theme/theme-toggle';
+import { KhromaBrandMark } from '@/design-system/primitives/khroma-brand-mark';
+import { PainelAccountMenu } from '@/app/painel/components/painel-account-menu';
 
 type EstoquistaHeaderProps = {
   readonly organizationName?: string;
   readonly userEmail: string;
 };
 
+/** Cabeçalho mobile-first do Estoquista com ação neutra de saída fora da zona de polegar. */
 export function EstoquistaHeader({ organizationName, userEmail }: EstoquistaHeaderProps) {
   return (
-    <header className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-4 py-3">
+    <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-bold tracking-tight text-[var(--color-text-primary)]">
-            KHROMA CRM
-          </span>
-          <Badge tone="brand">ESTOQUISTA</Badge>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <KhromaBrandMark size="sm" />
+          <Badge tone="neutral">Estoquista</Badge>
+          {organizationName && (
+            <span className="hidden truncate text-xs text-[var(--text-secondary)] sm:inline">
+              {organizationName}
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right text-xs text-[var(--color-text-secondary)]">
-            {organizationName && (
-              <div className="font-semibold text-[var(--color-text-primary)]">{organizationName}</div>
-            )}
-            <div className="truncate max-w-[200px] sm:max-w-none">
-              Operador: <strong>{userEmail}</strong>
-            </div>
-          </div>
-          <ThemeToggle />
-        </div>
+
+        <PainelAccountMenu userEmail={userEmail} />
       </div>
     </header>
   );

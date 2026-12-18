@@ -25,7 +25,7 @@ export function ExistingProductLinkFields({
   return (
     <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3.5 flex flex-col gap-3 text-xs">
       <div className="border-b border-[var(--border-subtle)] pb-1.5">
-        <span className="font-bold text-[var(--text-primary)] uppercase tracking-wider text-[11px] block">
+        <span className="block text-xs font-semibold text-[var(--text-primary)]">
           Vincular Produto Já Existente no Catálogo
         </span>
         <span className="text-[11px] text-[var(--text-secondary)]">

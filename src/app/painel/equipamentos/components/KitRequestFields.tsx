@@ -23,7 +23,7 @@ export function KitRequestFields({ consumerAccounts, cameraProducts }: KitReques
           onChange={(event) => setIsKit(event.target.checked)}
           className="h-4 w-4 rounded border-[var(--border-default)] text-[var(--status-info-text)] focus:ring-[var(--status-info-text)]"
         />
-        <span>🛠️ Solicitar Montado como Kit (Equipamento + Câmeras)</span>
+        <span>Solicitar Montado como Kit (Equipamento + Câmeras)</span>
       </label>
       <input type="hidden" name="isKit" value={isKit ? 'true' : 'false'} />
 
@@ -31,7 +31,7 @@ export function KitRequestFields({ consumerAccounts, cameraProducts }: KitReques
         <div className="mt-3 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-3">
           <div>
             <label htmlFor="kit-consumer" className="block font-semibold mb-1 text-[var(--text-primary)]">
-              👤 Cliente Destinatário:
+              Cliente Destinatário:
             </label>
             <select id="kit-consumer" name="consumerAccountId" required={isKit} className={INPUT_CLASS}>
               <option value="">Selecione o cliente atendido...</option>
@@ -44,7 +44,7 @@ export function KitRequestFields({ consumerAccounts, cameraProducts }: KitReques
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="kit-cam-prod" className="block font-semibold mb-1 text-[var(--text-primary)]">
-                📷 Modelo das Câmeras:
+                Modelo das Câmeras:
               </label>
               <select id="kit-cam-prod" name="kitCameraProductId" required={isKit} className={INPUT_CLASS}>
                 <option value="">Selecione a câmera...</option>

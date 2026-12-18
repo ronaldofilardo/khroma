@@ -18,7 +18,7 @@ export function RequestHistorySection({
   return (
     <div className="mt-6 border-t border-[var(--color-border-subtle)] pt-5">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
+        <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
           {title}
         </h3>
         <span className="text-[11px] text-[var(--color-text-muted)]">{requests.length} registro(s)</span>
@@ -58,7 +58,7 @@ export function RequestHistorySection({
                     {requestRecord.requesterOrg?.name ?? 'Integrador'}
                     {requestRecord.isKit && requestRecord.consumerAccount && (
                       <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
-                        👤 Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
+                        Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
                       </span>
                     )}
                   </td>
