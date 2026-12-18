@@ -8,6 +8,7 @@ import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope
 import { getContestationError } from '@/modules/billing/domain/closing-cycle-rules';
 import {
   DISPUTE_REASON_CODES,
+  isLineContestable,
   validateDisputeReason,
 } from '@/modules/billing/domain/closing-dispute-reason-rules';
 
@@ -35,11 +36,14 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
   return executeTenantTransaction(session, 'closing:dispute', async (tx) => {
     const line = await tx.closingReportLine.findFirst({
       where: { id: input.lineId, organizationId: session.organizationId },
-      select: { id: true, reportId: true, informational: true },
+      select: { id: true, reportId: true, type: true, informational: true, licenseCycle: true },
     });
     if (line === null) throw new NotFoundError('Linha não encontrada.');
     if (line.informational === true) {
       throw new ConflictError('Linhas informativas da 1ª licença não podem ser contestadas.');
+    }
+    if (!isLineContestable(line)) {
+      throw new ConflictError('Apenas linhas de licença (2ª ou 3ª+ parcela) podem ser contestadas.');
     }
 
     const report = await tx.closingReport.findFirst({

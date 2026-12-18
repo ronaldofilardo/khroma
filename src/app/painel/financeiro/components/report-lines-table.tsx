@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReportLineDto } from '@/app/painel/financeiro/dto';
+import { isLineContestable } from '@/modules/billing/domain/closing-dispute-reason-rules';
 import { LineDisputeCell } from '@/app/painel/financeiro/components/line-dispute-cell';
 
 function formatMoney(amount: number): string {
@@ -44,7 +45,7 @@ export function ReportLinesTable({
                 {formatMoney(line.amount)}
               </td>
               <td className="py-0.5 pl-2 text-right">
-                <LineDisputeCell line={line} canContest={canContest && line.informational !== true} />
+                <LineDisputeCell line={line} canContest={canContest && isLineContestable(line)} />
               </td>
             </tr>
           ))}

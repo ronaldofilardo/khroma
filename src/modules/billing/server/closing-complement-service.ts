@@ -14,7 +14,7 @@ const complementInputSchema = z.object({
   reportId: z.string().uuid('ID do relatório inválido.'),
 });
 
-const CHARGED_STATUSES = ['AGUARDANDO_PAGAMENTO', 'VENCIDO', 'QUITADO'];
+const CHARGED_STATUSES = ['AGUARDANDO_PAGAMENTO', 'AGUARDANDO_RESOLUCAO', 'VENCIDO', 'QUITADO'];
 
 /** Cobra as contestações confirmadas que ainda não entraram em cobrança. */
 export async function emitComplementCharge(session: Session, rawInput: unknown) {

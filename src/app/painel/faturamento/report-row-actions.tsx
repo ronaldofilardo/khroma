@@ -11,7 +11,12 @@ import { settleClosingReportAction } from '@/app/painel/faturamento/closing-sett
 import { ComplementSettleButton } from '@/app/painel/faturamento/complement-settle-button';
 import { initialFormState } from '@/lib/form-state';
 
-const COMPLEMENT_ELIGIBLE = new Set(['AGUARDANDO_PAGAMENTO', 'VENCIDO', 'QUITADO']);
+const COMPLEMENT_ELIGIBLE = new Set([
+  'AGUARDANDO_PAGAMENTO',
+  'AGUARDANDO_RESOLUCAO',
+  'VENCIDO',
+  'QUITADO',
+]);
 const SETTLABLE_STATUSES = new Set(['AGUARDANDO_PAGAMENTO', 'VENCIDO']);
 
 function ActionButtonForm({
@@ -42,22 +47,26 @@ function ActionButtonForm({
 export function ReportRowActions({
   reportId,
   status,
+  cutoffDate = null,
   hasPendingConfirmedDisputes,
   openComplements = [],
 }: {
   readonly reportId: string;
   readonly status: string;
+  readonly cutoffDate?: string | null;
   readonly hasPendingConfirmedDisputes: boolean;
   readonly openComplements?: readonly { readonly id: string; readonly amount: number }[];
 }) {
+  const cutoffReached = cutoffDate === null || new Date(cutoffDate).getTime() <= Date.now();
+  const showEmit = status === 'GERADO' && cutoffReached;
   const showSettle = SETTLABLE_STATUSES.has(status);
   const showComplementEmit = COMPLEMENT_ELIGIBLE.has(status) && hasPendingConfirmedDisputes;
-  const hasAny = status === 'GERADO' || showSettle || showComplementEmit || openComplements.length > 0;
+  const hasAny = showEmit || showSettle || showComplementEmit || openComplements.length > 0;
   if (!hasAny) return <span className="text-xs text-[var(--text-muted)]">—</span>;
 
   return (
     <div className="flex flex-col items-end gap-1.5">
-      {status === 'GERADO' && (
+      {showEmit && (
         <ActionButtonForm
           action={emitClosingReportAction}
           reportId={reportId}

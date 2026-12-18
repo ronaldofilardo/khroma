@@ -42,7 +42,7 @@ export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult>
         if (!verification.confirmed) {
           outcome = 'VERIFICATION_FAILED';
         } else {
-          outcome = await applyPayment(tx, input.payment.charge);
+          outcome = await applyPayment(tx, input.payment.charge, verification.value);
         }
       } else {
         outcome = await applyPaymentDeletion(tx, input.payment.charge);

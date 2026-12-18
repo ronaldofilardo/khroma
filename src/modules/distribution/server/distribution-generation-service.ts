@@ -1,7 +1,7 @@
 import type { Session } from '@/server/session';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ValidationError } from '@/server/errors';
+import { ConflictError, ValidationError } from '@/server/errors';
 import { generateDistributionInputSchema } from '@/modules/distribution/types';
 import { assertSupportScope } from './distribution-scope-guard';
 import {
@@ -34,6 +34,14 @@ export async function generateDistributionRun(session: Session, rawInput: unknow
   return executeTenantTransaction(session, 'distribution:manage', async (tx) => {
     await assertNoRunForPeriod(tx, period);
     const reports = await loadQuitadoReports(tx, period);
+    const hasOpenDispute = reports.some((rep) =>
+      (rep.disputes ?? []).some((dispute) => dispute.status === 'ABERTA'),
+    );
+    if (hasOpenDispute) {
+      throw new ConflictError(
+        `Existem contestações em aberto em fechamentos quitados do período ${period}. Resolva-as antes de apurar a distribuição.`,
+      );
+    }
     const periodAt = new Date(periodBounds(period).end.getTime() - 1);
     const reportSeeds = await collectSeeds(tx, reports, periodAt);
     const seeds = reportSeeds.seeds;
@@ -44,7 +52,7 @@ export async function generateDistributionRun(session: Session, rawInput: unknow
       reportSeeds.feeExcludedAmount,
     );
     await collectPaidComodatoSeeds(tx, period, seeds);
-    await collectPaidComplementSeeds(tx, period, seeds);
+    await collectPaidComplementSeeds(tx, period, seeds, periodAt);
     if (seeds.size === 0) {
       const message = `Nenhum relatório de fechamento quitado ou 1ª licença paga no período ${period}.`;
       throw new ValidationError(message, { period: [message] });

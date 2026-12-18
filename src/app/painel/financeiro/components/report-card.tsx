@@ -1,20 +1,14 @@
 'use client';
 
 import type { ReportDto } from '@/app/painel/financeiro/dto';
+import { STATUS_LABEL } from '@/app/painel/faturamento/status-label';
 import { ReportLinesTable } from '@/app/painel/financeiro/components/report-lines-table';
 import { ReportComplementList } from '@/app/painel/financeiro/components/report-complement-list';
-
-const STATUS_LABEL: Readonly<Record<string, string>> = {
-  GERADO: 'Gerado (em janela de contestação)',
-  AGUARDANDO_PAGAMENTO: 'Aguardando pagamento',
-  QUITADO: 'Quitado',
-  VENCIDO: 'Vencido',
-  CANCELADO: 'Cancelado',
-  SUBSTITUIDO: 'Substituído',
-};
+import { ReportFinalizeBar } from '@/app/painel/financeiro/components/report-finalize-bar';
 
 const STATUS_BADGE_CLASS: Readonly<Record<string, string>> = {
   GERADO: 'bg-[var(--surface-subtle)] text-[var(--color-text-primary)]',
+  AGUARDANDO_RESOLUCAO: 'bg-[var(--status-warning-surface)] text-[var(--status-warning-text)]',
   AGUARDANDO_PAGAMENTO: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]',
   QUITADO: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]',
   VENCIDO: 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]',
@@ -46,7 +40,11 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
             Fechamento {report.period} · v{report.version}
           </span>
           <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[report.status] ?? 'bg-[var(--surface-inset)] text-[var(--color-text-primary)]'}`}>
-            {STATUS_LABEL[report.status] ?? report.status}
+            {report.status === 'GERADO'
+              ? report.canContest
+                ? 'Em janela de contestação'
+                : 'Aguardando emissão'
+              : (STATUS_LABEL[report.status] ?? report.status)}
           </span>
           <span className="text-xs text-[var(--color-text-secondary)]">
             {licenseLines.length} licença(s) · {feeLines.length} taxa(s)
@@ -65,6 +63,7 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
       </div>
 
       <ReportLinesTable lines={report.lines} canContest={canContest} />
+      {canContest && <ReportFinalizeBar report={report} />}
 
       <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
         <span>

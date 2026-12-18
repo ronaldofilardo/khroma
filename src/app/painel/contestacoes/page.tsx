@@ -1,9 +1,10 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
-import { listOpenDisputesForManager } from '@/modules/billing/server/closing-dispute-read-service';
+import { listOpenDisputesForManager, type OpenDisputeRow } from '@/modules/billing/server/closing-dispute-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { ResolveDisputeForm } from '@/app/painel/components/resolve-dispute-form';
+import { DisputeIntegratorGroup } from '@/app/painel/contestacoes/components/dispute-integrator-group';
 
 export const metadata = { title: 'Contestações de fechamento — KHROMA CRM' };
 
@@ -11,7 +12,21 @@ function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-export default async function ContestacoesPage() {
+function groupByIntegrator(disputes: readonly OpenDisputeRow[]): [string, OpenDisputeRow[]][] {
+  const groups = new Map<string, OpenDisputeRow[]>();
+  for (const dispute of disputes) {
+    const bucket = groups.get(dispute.integratorId) ?? [];
+    bucket.push(dispute);
+    groups.set(dispute.integratorId, bucket);
+  }
+  return [...groups.entries()];
+}
+
+export default async function ContestacoesPage({
+  searchParams,
+}: {
+  readonly searchParams?: Promise<{ readonly aba?: string }>;
+}) {
   let session;
   try {
     session = await getCachedSession();
@@ -20,51 +35,67 @@ export default async function ContestacoesPage() {
   }
   if (session.role !== 'GESTOR' && session.role !== 'SUPORTE') redirect('/painel');
 
-  const disputes = await listOpenDisputesForManager(session);
+  const params = searchParams ? await searchParams : undefined;
+  const activeTab = params?.aba === 'resolvidas' ? 'RESOLVIDAS' : 'ABERTA';
+  const disputes = await listOpenDisputesForManager(session, activeTab);
+  const grouped = groupByIntegrator(disputes);
+  const totalHeld = disputes.reduce((sum, entry) => sum + entry.lineAmount, 0);
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <Heading as="h1" variant="h2">Contestações de fechamento</Heading>
-        <Text tone="secondary" className="mt-1">
-          Linhas contestadas pelos integradores. Confirme a linha na cobrança ou cancele-a.
-        </Text>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Heading as="h1" variant="h2">Contestações de fechamento</Heading>
+          <Text tone="secondary" className="mt-1">
+            {activeTab === 'ABERTA'
+              ? `${disputes.length} contestação(ões) aberta(s) · Total congelado/retido: ${formatMoney(totalHeld)}`
+              : `${disputes.length} contestação(ões) resolvida(s) no histórico`}
+          </Text>
+        </div>
+        <div className="flex gap-2 text-xs font-medium">
+          <Link
+            href="/painel/contestacoes?aba=abertas"
+            className={`rounded border px-3 py-1.5 ${activeTab === 'ABERTA' ? 'border-[var(--color-primary)] bg-[var(--surface-card)]' : 'border-[var(--border-default)] text-[var(--text-secondary)]'}`}
+          >
+            Abertas
+          </Link>
+          <Link
+            href="/painel/contestacoes?aba=resolvidas"
+            className={`rounded border px-3 py-1.5 ${activeTab === 'RESOLVIDAS' ? 'border-[var(--color-primary)] bg-[var(--surface-card)]' : 'border-[var(--border-default)] text-[var(--text-secondary)]'}`}
+          >
+            Resolvidas
+          </Link>
+        </div>
       </div>
 
       {disputes.length === 0 ? (
-        <Text tone="muted">Nenhuma contestação aberta.</Text>
+        <Text tone="muted">
+          {activeTab === 'ABERTA' ? 'Nenhuma contestação aberta.' : 'Nenhuma contestação resolvida registrada.'}
+        </Text>
+      ) : activeTab === 'ABERTA' ? (
+        grouped.map(([integratorId, rows]) => (
+          <DisputeIntegratorGroup
+            key={integratorId}
+            integratorName={rows[0]?.integratorName ?? 'Integrador'}
+            disputes={rows}
+            isSuporte={session.role === 'SUPORTE'}
+          />
+        ))
       ) : (
-        disputes.map((dispute) => {
-          const isIntervention = session.role === 'SUPORTE' && dispute.managerId !== null;
-          return (
-            <article
-              key={dispute.id}
-              className="rounded border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-4 text-sm"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-semibold">
-                  {dispute.integratorName} · fechamento {dispute.period}
-                </div>
-                <span
-                  className={
-                    isIntervention
-                      ? 'rounded bg-[var(--status-warning-surface)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning-text)]'
-                      : 'rounded bg-[var(--surface-inset)] px-2 py-0.5 text-xs font-medium text-[var(--color-text-secondary)]'
-                  }
-                >
-                  {dispute.managerId === null
-                    ? 'Sob Custódia (SUPORTE)'
-                    : `Gestor: ${dispute.managerName ?? 'Gestor'} · aberta há ${dispute.daysOpen} dia(s)`}
-                </span>
+        <div className="flex flex-col gap-2">
+          {disputes.map((entry) => (
+            <article key={entry.id} className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] p-3 text-xs">
+              <div className="flex flex-wrap justify-between gap-2 font-semibold">
+                <span>{entry.integratorName} · fechamento {entry.period} · {entry.lineDescription}</span>
+                <span>{entry.status === 'CONFIRMADA' ? 'Linha confirmada' : 'Linha cancelada'} · {formatMoney(entry.lineAmount)}</span>
               </div>
-              <div className="mt-1">
-                {dispute.lineDescription} — {formatMoney(dispute.lineAmount)}
-              </div>
-              <p className="mt-2 whitespace-pre-wrap">Motivo: {dispute.reason}</p>
-              <ResolveDisputeForm disputeId={dispute.id} requireNote={isIntervention} />
+              <p className="mt-1 text-[var(--text-secondary)]">
+                Motivo: {entry.reason}
+                {entry.resolutionNote && <> · Resolução: {entry.resolutionNote}</>}
+              </p>
             </article>
-          );
-        })
+          ))}
+        </div>
       )}
     </div>
   );

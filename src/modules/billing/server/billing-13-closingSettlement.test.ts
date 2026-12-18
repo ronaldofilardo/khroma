@@ -48,6 +48,7 @@ describe('quitação manual do fechamento e complementar', () => {
       id: COMPLEMENT_ID,
       status: 'QUITADO',
     });
+    harness.tx.accessBlock.findMany.mockResolvedValue([]);
 
     const updated = await settleComplementCharge(buildSession('SUPORTE'), { id: COMPLEMENT_ID });
     expect(updated.status).toBe('QUITADO');
@@ -76,11 +77,12 @@ describe('quitação manual do fechamento e complementar', () => {
     const resolved = await resolveClosingDispute(buildSession('SUPORTE'), {
       disputeId: DISPUTE_ID,
       decision: 'CANCELADA',
+      note: 'Cancelado após análise do SUPORTE.',
     });
     expect(resolved.status).toBe('CANCELADA');
   });
 
-  it('recusa emissão quando saldo líquido após contestações é zero', async () => {
+  it('encerra como QUITADO quando todas as linhas foram canceladas (saldo líquido zero)', async () => {
     harness.tx.closingReport.findFirst.mockResolvedValue({
       id: REPORT_ID,
       organizationId: 'int-1',
@@ -89,10 +91,16 @@ describe('quitação manual do fechamento e complementar', () => {
       totalAmount: 100,
       cutoffDate: new Date('2026-11-21T12:00:00.000Z'),
     });
-    harness.tx.closingReportDispute.findMany.mockResolvedValue([{ line: { amount: 100 } }]);
+    harness.tx.closingReportDispute.findMany.mockResolvedValue([
+      { status: 'CANCELADA', line: { amount: 100 } },
+    ]);
+    harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, status: 'QUITADO' });
 
-    await expect(
-      emitClosingReport(buildSession('SUPORTE'), { reportId: REPORT_ID }),
-    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    const updated = await emitClosingReport(buildSession('SUPORTE'), { reportId: REPORT_ID });
+    expect(updated.status).toBe('QUITADO');
+    expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
+      where: { id: REPORT_ID },
+      data: { status: 'QUITADO', heldAmount: 100, asaasChargeId: null, paidAt: FROZEN_NOW },
+    });
   });
 });

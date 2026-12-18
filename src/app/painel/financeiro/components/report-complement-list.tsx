@@ -1,6 +1,7 @@
 'use client';
 
 import type { ComplementChargeDto } from '@/app/painel/financeiro/dto';
+import { STATUS_LABEL } from '@/app/painel/faturamento/status-label';
 
 function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -26,7 +27,7 @@ export function ReportComplementList({
         {complements.map((entry) => (
           <div key={entry.id} className="flex flex-wrap justify-between gap-2">
             <span>
-              {formatMoney(entry.amount)} · {entry.status}
+              {formatMoney(entry.amount)} · {STATUS_LABEL[entry.status] ?? entry.status}
             </span>
             <span className="text-[var(--color-text-secondary)]">
               venc. {formatDate(entry.dueDate)}

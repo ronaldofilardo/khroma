@@ -24,7 +24,7 @@ export function ReportSection({
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-[var(--space-5)]">
       <Heading as="h2" variant="h3" className="mb-1">
-        Fechamento Mensal para o SUPORTE
+        Fechamento Mensal
       </Heading>
       <Text tone="secondary" className="mb-4">
         Cobrança das 2ªs licenças proporcionais, recorrências cheias (3ª+) e taxas Asaas de

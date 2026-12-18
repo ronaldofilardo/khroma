@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
-import { periodBounds, toNumber, type ProductSeed } from './distribution-apuration-types';
+import { periodBounds, toNumber, type ProductSeed, type ReportSnapshot } from './distribution-apuration-types';
 import { loadManagerProfiles } from './distribution-activation-seeds';
+import { loadProrataContext, resolveEffectiveUnits } from './distribution-prorata-units';
 import { appendProductContribution, resolveManagerMeta } from './distribution-seed-accumulator';
 
 /**
@@ -11,6 +12,7 @@ export async function collectPaidComplementSeeds(
   tx: TenantTransaction,
   period: string,
   seeds: Map<string, ProductSeed>,
+  at: Date = new Date(),
 ): Promise<void> {
   if (typeof tx.closingComplementCharge?.findMany !== 'function') return;
 
@@ -20,21 +22,38 @@ export async function collectPaidComplementSeeds(
     select: {
       id: true,
       organizationId: true,
-      report: { select: { managerId: true } },
+      report: { select: { id: true, managerId: true } },
       disputes: {
         where: { status: 'CONFIRMADA' },
         select: {
-          line: { select: { productId: true, quantity: true, amount: true, informational: true } },
+          line: {
+            select: {
+              productId: true,
+              consumerAccountId: true,
+              licenseCycle: true,
+              quantity: true,
+              amount: true,
+              informational: true,
+            },
+          },
         },
       },
     },
   });
   if (!Array.isArray(complements) || complements.length === 0) return;
 
-  const managerProfiles = await loadManagerProfiles(
-    tx,
-    complements.map((charge) => charge.report?.managerId ?? null),
-  );
+  const snapshots: ReportSnapshot[] = complements.map((charge) => ({
+    id: charge.report?.id ?? charge.id,
+    organizationId: charge.organizationId,
+    managerId: charge.report?.managerId ?? null,
+    lines: charge.disputes.flatMap((dispute) =>
+      dispute.line ? [{ ...dispute.line, type: 'LICENSE' as const }] : [],
+    ),
+  }));
+  const [managerProfiles, prorataContext] = await Promise.all([
+    loadManagerProfiles(tx, complements.map((charge) => charge.report?.managerId ?? null)),
+    loadProrataContext(tx, snapshots),
+  ]);
 
   for (const charge of complements) {
     const managerId = charge.report?.managerId ?? null;
@@ -43,6 +62,7 @@ export async function collectPaidComplementSeeds(
     for (const dispute of charge.disputes) {
       const line = dispute.line;
       if (!line?.productId || line.informational === true) continue;
+      const amount = toNumber(line.amount);
       appendProductContribution(seeds, {
         productId: line.productId,
         reportId: `complement:${charge.id}`,
@@ -51,8 +71,8 @@ export async function collectPaidComplementSeeds(
         managerName,
         managerCommissionPercent,
         quantity: line.quantity,
-        effectiveUnits: line.quantity,
-        amount: toNumber(line.amount),
+        effectiveUnits: resolveEffectiveUnits({ ...line, type: 'LICENSE' }, amount, prorataContext, at),
+        amount,
       });
     }
   }

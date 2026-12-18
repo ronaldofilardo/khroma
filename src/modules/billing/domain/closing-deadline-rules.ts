@@ -51,3 +51,16 @@ export function getDueDateAheadError(input: {
   }
   return null;
 }
+
+/** Valida na geração se a janela de contestação + antecedência mínima cabe antes do vencimento (G4). */
+export function getGenerationDeadlineError(input: {
+  readonly cutoffDate: Date;
+  readonly dueDate: Date;
+  readonly minDaysBeforeDue: number;
+}): string | null {
+  const earliestEmissionDue = input.cutoffDate.getTime() + input.minDaysBeforeDue * DAY_MS;
+  if (earliestEmissionDue > input.dueDate.getTime()) {
+    return `Janela incompatível: corte + ${input.minDaysBeforeDue} dias ultrapassa o vencimento (${input.dueDate.toISOString().slice(0, 10)}). Ajuste o dia de acerto ou os prazos.`;
+  }
+  return null;
+}

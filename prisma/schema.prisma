@@ -783,6 +783,7 @@ model ChargeItemContractItem {
 
 enum ClosingReportStatus {
   GERADO
+  AGUARDANDO_RESOLUCAO
   AGUARDANDO_PAGAMENTO
   QUITADO
   VENCIDO
@@ -823,6 +824,8 @@ model ClosingReport {
   cutoffDate     DateTime? @map("cutoff_date") @db.Timestamptz(3)
   supersededById String?   @map("superseded_by_id") @db.Uuid
   heldAmount     Decimal   @default(0) @map("held_amount") @db.Decimal(12, 2)
+  acceptedAt     DateTime? @map("accepted_at") @db.Timestamptz(3)
+  acceptedBy     String?   @map("accepted_by") @db.Uuid
 
   lines             ClosingReportLine[]
   disputes          ClosingReportDispute[]

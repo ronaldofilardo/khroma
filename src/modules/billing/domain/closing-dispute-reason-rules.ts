@@ -9,7 +9,7 @@ export const DISPUTE_REASON_CODES = [
 
 export type DisputeReasonCode = (typeof DISPUTE_REASON_CODES)[number];
 
-const REASON_LABELS: Record<DisputeReasonCode, string> = {
+export const DISPUTE_REASON_LABELS: Readonly<Record<DisputeReasonCode, string>> = {
   LICENCA_INATIVA: 'Licença inativa antes do período',
   EQUIPAMENTO_DEVOLVIDO: 'Equipamento devolvido ou recolhido',
   VALOR_DIVERGENTE: 'Valor divergente da tabela contratada',
@@ -17,6 +17,16 @@ const REASON_LABELS: Record<DisputeReasonCode, string> = {
   CLIENTE_CANCELADO: 'Cliente final cancelado antes do corte',
   OUTRA: 'Outra justificativa',
 };
+
+/** Apenas linhas de licença da 2ª ou 3ª+ parcela (não informativas) são contestáveis. */
+export function isLineContestable(line: {
+  readonly type: string;
+  readonly informational?: boolean;
+  readonly licenseCycle?: number | null;
+}): boolean {
+  if (line.type !== 'LICENSE' || line.informational === true) return false;
+  return line.licenseCycle === null || line.licenseCycle === undefined || line.licenseCycle >= 2;
+}
 
 /** Valida motivo estruturado da contestação: OUTRA exige justificativa aberta (>= 5 chars). */
 export function validateDisputeReason(
@@ -30,7 +40,7 @@ export function validateDisputeReason(
     }
     return { ok: true, reason: trimmed.slice(0, 500) };
   }
-  const label = REASON_LABELS[reasonCode];
+  const label = DISPUTE_REASON_LABELS[reasonCode];
   const combined = trimmed.length > 0 ? `${label}: ${trimmed}` : label;
   return { ok: true, reason: combined.slice(0, 500) };
 }

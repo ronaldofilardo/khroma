@@ -1,7 +1,11 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ConflictError, ValidationError } from '@/server/errors';
 import { computeCutoffDate, getRegenerationError } from '@/modules/billing/domain/closing-cycle-rules';
-import { findCurrentDeadlineConfig } from '@/modules/billing/domain/closing-deadline-rules';
+import {
+  findCurrentDeadlineConfig,
+  getGenerationDeadlineError,
+  resolveSettlementDueDate,
+} from '@/modules/billing/domain/closing-deadline-rules';
 
 export interface ClosingGenerationContext {
   readonly latestId: string | null;
@@ -54,10 +58,21 @@ export async function loadClosingGenerationContext(
     );
   }
 
+  const cutoffDate = latest?.cutoffDate ?? computeCutoffDate(now, deadline.contestationDays);
+  const dueDate = resolveSettlementDueDate(period, organization.settlementDay);
+  const windowError = getGenerationDeadlineError({
+    cutoffDate,
+    dueDate,
+    minDaysBeforeDue: deadline.minDaysBeforeDue,
+  });
+  if (windowError !== null) {
+    throw new ValidationError(windowError, { settlementDay: [windowError] });
+  }
+
   return {
     latestId: latest?.id ?? null,
     version: (latest?.version ?? 0) + 1,
-    cutoffDate: latest?.cutoffDate ?? computeCutoffDate(now, deadline.contestationDays),
+    cutoffDate,
     managerId: organization.managerId ?? null,
   };
 }

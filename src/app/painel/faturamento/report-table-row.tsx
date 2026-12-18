@@ -75,6 +75,7 @@ export function ReportTableRow({
           <ReportRowActions
             reportId={report.id}
             status={report.status}
+            cutoffDate={report.cutoffDate ? report.cutoffDate.toISOString() : null}
             hasPendingConfirmedDisputes={hasConfirmedUnchargedDisputes(report.disputes)}
             openComplements={openComplements}
           />

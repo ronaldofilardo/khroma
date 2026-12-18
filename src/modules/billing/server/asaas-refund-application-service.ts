@@ -4,6 +4,7 @@ import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
 import { revokeServicesForRefundedCharge } from '@/modules/billing/server/service-revocation-service';
 import { applyComodatoInstallmentRefund } from '@/modules/billing/server/asaas-comodato-webhook';
+import { applyComplementChargeRefund } from '@/modules/billing/server/asaas-complement-refund';
 import { refundComodatoForActivationChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
 
 /**
@@ -77,6 +78,9 @@ export async function applyPaymentDeletion(
     });
     return 'PROCESSED';
   }
+
+  const complementStatus = await applyComplementChargeRefund(tx, asaasChargeId);
+  if (complementStatus !== 'NOT_FOUND') return complementStatus;
 
   return applyComodatoInstallmentRefund(tx, asaasChargeId);
 }

@@ -28,7 +28,7 @@ export function ResolveDisputeForm({
         placeholder={
           requireNote
             ? 'Justificativa obrigatória para intervenção do SUPORTE'
-            : 'Observação (opcional)'
+            : 'Observação (obrigatória ao cancelar, mín. 5 caracteres)'
         }
         className="w-full rounded border px-2 py-1 text-xs"
       />

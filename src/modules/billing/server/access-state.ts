@@ -3,6 +3,7 @@ import { recordAudit } from '@/server/audit';
 import { findCurrentPolicy } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { evaluateAccess } from '@/modules/billing/domain/billing-rules';
 import { openBlock } from '@/modules/billing/server/access-block-service';
+import { syncOverdueComplements } from '@/modules/billing/server/complement-access-sync';
 
 /**
  * Estado de acesso: avaliação preguiça de vencidos e bloqueio auditado (D-21).
@@ -70,7 +71,9 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
       });
     }
 
-    if (evaluation.integradorBlock) {
+    const hasOverdueComplement = await syncOverdueComplements(tx, organizationId, today);
+
+    if (evaluation.integradorBlock || hasOverdueComplement) {
       await openBlock(tx, organizationId, {
         scope: 'INTEGRADOR',
         consumerAccountId: null,

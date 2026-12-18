@@ -23,7 +23,13 @@ afterEach(() => {
 
 describe('openClosingDispute', () => {
   it('abre contestação antes do corte e registra auditoria', async () => {
-    harness.tx.closingReportLine.findFirst.mockResolvedValue({ id: LINE_ID, reportId: REPORT_ID });
+    harness.tx.closingReportLine.findFirst.mockResolvedValue({
+      id: LINE_ID,
+      reportId: REPORT_ID,
+      type: 'LICENSE',
+      informational: false,
+      licenseCycle: 3,
+    });
     harness.tx.closingReport.findFirst.mockResolvedValue({
       id: REPORT_ID,
       status: 'GERADO',
@@ -45,7 +51,13 @@ describe('openClosingDispute', () => {
   });
 
   it('recusa duplicidade na mesma linha ou fora da janela de corte', async () => {
-    harness.tx.closingReportLine.findFirst.mockResolvedValue({ id: LINE_ID, reportId: REPORT_ID });
+    harness.tx.closingReportLine.findFirst.mockResolvedValue({
+      id: LINE_ID,
+      reportId: REPORT_ID,
+      type: 'LICENSE',
+      informational: false,
+      licenseCycle: 3,
+    });
     harness.tx.closingReport.findFirst.mockResolvedValue({
       id: REPORT_ID,
       status: 'GERADO',

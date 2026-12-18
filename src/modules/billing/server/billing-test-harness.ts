@@ -4,7 +4,7 @@ type ModelMock = {
   findMany: ReturnType<typeof vi.fn>; findUnique: ReturnType<typeof vi.fn>;
   findFirst: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn>;
   createMany: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn>;
-  updateMany: ReturnType<typeof vi.fn>; deleteMany: ReturnType<typeof vi.fn>;
+  updateMany: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn>; deleteMany: ReturnType<typeof vi.fn>;
   aggregate: ReturnType<typeof vi.fn>; count: ReturnType<typeof vi.fn>;
   groupBy: ReturnType<typeof vi.fn>;
 };
@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => {
     createMany: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(),
+    delete: vi.fn(),
     deleteMany: vi.fn(),
     aggregate: vi.fn(),
     count: vi.fn(),

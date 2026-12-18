@@ -5,7 +5,7 @@ import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
-import { releaseBlocks } from '@/modules/billing/server/access-block-service';
+import { releaseIntegratorBlocksIfCurrent } from '@/modules/billing/server/integrator-block-release';
 
 const settleInputSchema = z.object({
   id: z.string().uuid('Identificador inválido.'),
@@ -38,11 +38,11 @@ export async function settleClosingReport(session: Session, rawInput: unknown) {
       where: { id: report.id, organizationId: report.organizationId },
       data: { status: 'QUITADO', paidAt: now },
     });
-    const released = await releaseBlocks(tx, report.organizationId, {
-      scope: 'INTEGRADOR',
-      consumerAccountId: null,
-      reason: 'Quitação manual do fechamento pelo SUPORTE.',
-    });
+    const released = await releaseIntegratorBlocksIfCurrent(
+      tx,
+      report.organizationId,
+      'Quitação manual do fechamento pelo SUPORTE.',
+    );
 
     await recordAudit(tx, session.userId, report.organizationId, {
       action: 'QUIT_CLOSING_REPORT_MANUAL',
@@ -81,13 +81,18 @@ export async function settleComplementCharge(session: Session, rawInput: unknown
       where: { id: charge.id },
       data: { status: 'QUITADO', paidAt: now },
     });
+    const released = await releaseIntegratorBlocksIfCurrent(
+      tx,
+      charge.organizationId,
+      'Quitação manual da cobrança complementar pelo SUPORTE.',
+    );
 
     await recordAudit(tx, session.userId, charge.organizationId, {
       action: 'QUIT_CLOSING_COMPLEMENT_MANUAL',
       entityType: 'ClosingComplementCharge',
       entityId: charge.id,
       before: { status: charge.status },
-      after: { status: 'QUITADO', paidAt: now },
+      after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
     });
 
     return updated;

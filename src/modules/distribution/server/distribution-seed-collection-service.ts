@@ -78,7 +78,16 @@ export async function loadQuitadoReports(
       organizationId: true,
       managerId: true,
       lines: true,
-      disputes: { where: { status: { in: ['ABERTA', 'CANCELADA'] } }, select: { lineId: true } },
+      disputes: {
+        where: {
+          OR: [
+            { status: { in: ['ABERTA', 'CANCELADA'] } },
+            { status: 'CONFIRMADA', chargedAt: null },
+            { status: 'CONFIRMADA', complementChargeId: { not: null } },
+          ],
+        },
+        select: { lineId: true, status: true },
+      },
     },
   });
 }

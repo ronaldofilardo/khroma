@@ -43,7 +43,7 @@ export type ReportSnapshot = {
   readonly id: string;
   readonly organizationId: string;
   readonly managerId: string | null;
-  readonly disputes?: readonly { readonly lineId: string }[];
+  readonly disputes?: readonly { readonly lineId: string; readonly status?: string }[];
   readonly lines: readonly {
     readonly id?: string;
     readonly type: 'LICENSE' | 'FEE';

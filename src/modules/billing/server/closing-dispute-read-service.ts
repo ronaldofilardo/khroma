@@ -1,76 +1,84 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { toNumber } from '@/modules/billing/server/amount';
+import { findCurrentDeadlineConfig } from '@/modules/billing/domain/closing-deadline-rules';
+import {
+  mapDisputeRows,
+  type OpenDisputeRow,
+  type RawDisputeRecord,
+} from './closing-dispute-row-mapper';
 
-const DAY_MS = 86_400_000;
+export type { OpenDisputeRow };
 
-export interface OpenDisputeRow {
-  readonly id: string;
-  readonly integratorId: string;
-  readonly integratorName: string;
-  readonly managerId: string | null;
-  readonly managerName: string | null;
-  readonly period: string;
-  readonly lineDescription: string;
-  readonly lineAmount: number;
-  readonly reason: string;
-  readonly openedAt: string;
-  readonly daysOpen: number;
-}
+const DEFAULT_MIN_DAYS_BEFORE_DUE = 5;
 
-/** Contestações abertas para o gestor titular; SUPORTE vê todas (custódia + carteiras de gestores). */
-export async function listOpenDisputesForManager(session: Session): Promise<OpenDisputeRow[]> {
+/** Contestações do fechamento (abertas ou resolvidas) para gestor da carteira ou SUPORTE. */
+export async function listOpenDisputesForManager(
+  session: Session,
+  statusFilter: 'ABERTA' | 'RESOLVIDAS' = 'ABERTA',
+): Promise<OpenDisputeRow[]> {
   assertAuthorized(session, 'closing:dispute:resolve');
 
   return executeTenantTransaction(session, 'closing:dispute:resolve', async (tx) => {
+    const managedOrgs =
+      session.role === 'GESTOR'
+        ? await tx.organization.findMany({
+            where: { managerId: session.organizationId },
+            select: { id: true },
+          })
+        : null;
+    const managedIds = Array.isArray(managedOrgs) ? managedOrgs.map((org) => org.id) : [];
+    const statusWhere =
+      statusFilter === 'RESOLVIDAS'
+        ? { in: ['CONFIRMADA' as const, 'CANCELADA' as const] }
+        : ('ABERTA' as const);
     const whereClause =
       session.role === 'SUPORTE'
-        ? { status: 'ABERTA' as const }
-        : { managerId: session.organizationId, status: 'ABERTA' as const };
+        ? { status: statusWhere }
+        : { organizationId: { in: managedIds }, status: statusWhere };
 
-    const disputes = await tx.closingReportDispute.findMany({
+    const disputes = (await tx.closingReportDispute.findMany({
       where: whereClause,
-      orderBy: { openedAt: 'asc' },
+      orderBy: statusFilter === 'RESOLVIDAS' ? { resolvedAt: 'desc' } : { openedAt: 'asc' },
       select: {
         id: true,
+        status: true,
         organizationId: true,
         managerId: true,
+        reasonCode: true,
         reason: true,
+        resolutionNote: true,
         openedAt: true,
-        report: { select: { period: true } },
+        resolvedAt: true,
+        report: { select: { period: true, status: true, cutoffDate: true, dueDate: true } },
         line: { select: { description: true, amount: true } },
       },
-    });
+    })) as unknown as readonly RawDisputeRecord[];
 
     const orgIds = [
       ...new Set(
         disputes
-          .flatMap((dispute) => [dispute.organizationId, dispute.managerId])
+          .flatMap((dispute) => [dispute.organizationId, dispute.managerId ?? null])
           .filter((id): id is string => id !== null),
       ),
     ];
-    const organizations = orgIds.length
-      ? await tx.organization.findMany({
-          where: { id: { in: orgIds } },
-          select: { id: true, name: true },
-        })
-      : [];
-    const names = new Map(organizations.map((organization) => [organization.id, organization.name]));
-    const nowMs = Date.now();
+    const [organizations, deadlineConfigs] = await Promise.all([
+      orgIds.length
+        ? tx.organization.findMany({ where: { id: { in: orgIds } }, select: { id: true, name: true } })
+        : Promise.resolve([]),
+      typeof tx.supportDeadlineConfig?.findMany === 'function'
+        ? tx.supportDeadlineConfig.findMany({
+            select: { id: true, version: true, contestationDays: true, minDaysBeforeDue: true, validFrom: true, validTo: true },
+          })
+        : Promise.resolve([]),
+    ]);
+    const names = new Map(organizations.map((org) => [org.id, org.name]));
+    const now = new Date();
+    const minDaysBeforeDue =
+      (Array.isArray(deadlineConfigs)
+        ? findCurrentDeadlineConfig(deadlineConfigs, now)?.minDaysBeforeDue
+        : null) ?? DEFAULT_MIN_DAYS_BEFORE_DUE;
 
-    return disputes.map((dispute) => ({
-      id: dispute.id,
-      integratorId: dispute.organizationId,
-      integratorName: names.get(dispute.organizationId) ?? 'Integrador',
-      managerId: dispute.managerId,
-      managerName: dispute.managerId ? (names.get(dispute.managerId) ?? 'Gestor') : null,
-      period: dispute.report.period,
-      lineDescription: dispute.line.description,
-      lineAmount: toNumber(dispute.line.amount),
-      reason: dispute.reason,
-      openedAt: dispute.openedAt.toISOString(),
-      daysOpen: Math.max(0, Math.floor((nowMs - dispute.openedAt.getTime()) / DAY_MS)),
-    }));
+    return mapDisputeRows(disputes, names, minDaysBeforeDue, now);
   });
 }
