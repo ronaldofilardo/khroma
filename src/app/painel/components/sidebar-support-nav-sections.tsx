@@ -30,7 +30,6 @@ export function getSupportNavSections(): readonly NavSection[] {
       items: [
         { label: 'Configurações do SUPORTE', href: '/painel/configuracoes' },
         { label: 'Gestão de Estoque', href: '/painel/distribuicao' },
-        { label: 'Compliance & Termos', href: '/painel/compliance' },
         { label: 'Integrações Externas', href: '/painel/integracoes' },
         { label: 'Simulador de Sinal', href: '/painel/simulador' },
         { label: 'Trilha de Auditoria', href: '/painel/auditoria' },

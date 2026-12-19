@@ -47,5 +47,5 @@ export async function loginAction(_prevState: FormState, formData: FormData): Pr
     maxAge: login.maxAgeSeconds,
   });
 
-  redirect('/');
+  redirect('/painel');
 }

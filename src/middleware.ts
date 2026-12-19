@@ -10,26 +10,18 @@ import { THEME_INIT_SCRIPT_SHA256 } from '@/design-system/theme/theme-init-scrip
  */
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const STATIC_PUBLIC_PATHS = new Set(['/termos', '/privacidade']);
 
 /**
- * CSP por rota (R-42, SB-46):
- * - Rotas estáticas somente-leitura (/termos, /privacidade — sem formulário,
- *   sem sessão): usam 'unsafe-inline' apenas porque o Next.js 15 emite scripts
- *   inline `self.__next_f.push(...)` sem nonce no HTML estático.
- * - Demais rotas (/entrar, /painel/*, /academy/*, /, /api/*): CSP estrita com
- *   nonce por requisição + hash SHA-256 de THEME_INIT_SCRIPT (zero unsafe-inline).
+ * CSP estrita com nonce por requisição + hash SHA-256 de THEME_INIT_SCRIPT (R-42, SB-46).
+ * `/termos` e `/privacidade` agora são rotas privadas dinâmicas com sessão obrigatória.
  */
-function buildContentSecurityPolicy(nonce: string | null): string {
-  const scriptDirectives = nonce
-    ? [
-        "script-src 'self'",
-        `'nonce-${nonce}'`,
-        `'sha256-${THEME_INIT_SCRIPT_SHA256}'`,
-        // O webpack do `next dev` avalia módulos com eval; em produção não.
-        ...(process.env.NODE_ENV !== 'production' ? ["'unsafe-eval'"] : []),
-      ]
-    : ["script-src 'self' 'unsafe-inline'"];
+function buildContentSecurityPolicy(nonce: string): string {
+  const scriptDirectives = [
+    "script-src 'self'",
+    `'nonce-${nonce}'`,
+    `'sha256-${THEME_INIT_SCRIPT_SHA256}'`,
+    ...(process.env.NODE_ENV !== 'production' ? ["'unsafe-eval'"] : []),
+  ];
 
   return [
     "default-src 'self'",
@@ -62,15 +54,12 @@ export function middleware(request: NextRequest): NextResponse {
     );
   }
 
-  const isStaticPublic = STATIC_PUBLIC_PATHS.has(request.nextUrl.pathname);
-  const nonce = isStaticPublic ? null : crypto.randomUUID();
+  const nonce = crypto.randomUUID();
   const contentSecurityPolicy = buildContentSecurityPolicy(nonce);
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('content-security-policy', contentSecurityPolicy);
-  if (nonce) {
-    requestHeaders.set('x-nonce', nonce);
-  }
+  requestHeaders.set('x-nonce', nonce);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', contentSecurityPolicy);

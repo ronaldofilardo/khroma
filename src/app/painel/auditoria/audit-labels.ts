@@ -3,11 +3,15 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   CREATE_EQUIPMENT_KIT: 'Criação de Kit',
   REPLACE_COMBO_EQUIPMENT: 'Substituição em Kit',
   REPLACE_KIT_EQUIPMENT: 'Substituição em Kit',
+  ACCEPT_LEGAL_DOCUMENTS: 'Aceite de Termos/Contratos',
+  READ_CONSUMER_SENSITIVE_DATA: 'Leitura de Dados Sensíveis',
 };
 
 const AUDIT_ENTITY_TYPE_LABELS: Record<string, string> = {
   EquipmentCombo: 'Kit de Equipamentos',
   EquipmentKit: 'Kit de Equipamentos',
+  LegalDocumentVersion: 'Documento Jurídico',
+  ConsumerAccount: 'Conta de Cliente',
 };
 
 /**
