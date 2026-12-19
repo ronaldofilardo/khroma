@@ -1,5 +1,5 @@
 import { assertAuthorized } from '@/server/authorize';
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
 import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { hashDocument, normalizeDocument } from '@/lib/encrypt';
@@ -48,24 +48,30 @@ function matchesCardStatus(card: IntegratorBillingCardDto, statusFilter?: string
   return card.operationalStatus === statusFilter;
 }
 
+export async function queryIntegratorBillingCardsTx(
+  tx: TenantTransaction,
+  filters: IntegratorCardFilters = {},
+) {
+  const period = filters.period && /^\d{4}-(0[1-9]|1[0-2])$/.test(filters.period) ? filters.period : new Date().toISOString().slice(0, 7);
+  const whereFilter = buildWhereFilter(filters);
+  const raw = await queryIntegratorCardsRaw(tx, period, whereFilter);
+  const blockedSet = new Set(raw.blocks.map((block) => block.organizationId));
+  const paidMap = new Map(raw.paidCounts.map((row) => [row.consumerAccountId, row._count._all]));
+  const reportByOrg = new Map<string, (typeof raw.reports)[number]>();
+  for (const report of raw.reports) {
+    if (!reportByOrg.has(report.organizationId)) reportByOrg.set(report.organizationId, report);
+  }
+  const cards = raw.integrators
+    .map((org) => buildIntegratorBillingCard(org, raw, blockedSet, paidMap, reportByOrg))
+    .filter((card) => matchesCardStatus(card, filters.cardStatus));
+  return { period, managers: raw.managers, cards };
+}
+
 export async function listIntegratorBillingCards(session: Session, filters: IntegratorCardFilters = {}) {
   assertAuthorized(session, 'billing:read');
   assertSupportScope(session);
 
-  const period = filters.period && /^\d{4}-(0[1-9]|1[0-2])$/.test(filters.period) ? filters.period : new Date().toISOString().slice(0, 7);
-  const whereFilter = buildWhereFilter(filters);
-
-  return executeTenantTransaction(session, 'billing:read', async (tx) => {
-    const raw = await queryIntegratorCardsRaw(tx, period, whereFilter);
-    const blockedSet = new Set(raw.blocks.map((block) => block.organizationId));
-    const paidMap = new Map(raw.paidCounts.map((row) => [row.consumerAccountId, row._count._all]));
-    const reportByOrg = new Map<string, (typeof raw.reports)[number]>();
-    for (const report of raw.reports) {
-      if (!reportByOrg.has(report.organizationId)) reportByOrg.set(report.organizationId, report);
-    }
-    const cards = raw.integrators
-      .map((org) => buildIntegratorBillingCard(org, raw, blockedSet, paidMap, reportByOrg))
-      .filter((card) => matchesCardStatus(card, filters.cardStatus));
-    return { period, managers: raw.managers, cards };
-  });
+  return executeTenantTransaction(session, 'billing:read', (tx) =>
+    queryIntegratorBillingCardsTx(tx, filters),
+  );
 }

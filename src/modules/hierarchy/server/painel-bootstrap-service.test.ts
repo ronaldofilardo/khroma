@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { scopeFromRole, type Session } from '@/server/session';
+
+const mocks = vi.hoisted(() => {
+  const tx = {
+    legalDocumentVersion: { findMany: vi.fn() },
+    acceptance: { findMany: vi.fn() },
+    organization: { findUnique: vi.fn() },
+  };
+  return {
+    tx,
+    executeTenantTransaction: vi.fn(
+      async (_session: Session, _permission: string, callback: (txArg: unknown) => Promise<unknown>) => callback(tx),
+    ),
+    assertAuthorized: vi.fn(),
+    markAcceptancesVerifiedInRequest: vi.fn(),
+  };
+});
+
+vi.mock('@/server/tenant-transaction', () => ({
+  executeTenantTransaction: mocks.executeTenantTransaction,
+}));
+vi.mock('@/server/authorize', () => ({ assertAuthorized: mocks.assertAuthorized }));
+vi.mock('@/server/request-acceptance-cache', () => ({
+  markAcceptancesVerifiedInRequest: mocks.markAcceptancesVerifiedInRequest,
+}));
+
+import { loadPainelBootstrap } from './painel-bootstrap-service';
+
+const VERSION_ID = 'aaaaaaaa-1111-4111-8111-111111111111';
+
+function buildSession(role: Session['role']): Session {
+  return {
+    sessionId: 'sess-1',
+    userId: 'user-1',
+    organizationId: 'org-1',
+    role,
+    scope: scopeFromRole(role),
+    email: 'user@khroma.test',
+    expiresAt: new Date('2027-01-01T00:00:00Z'),
+  };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('loadPainelBootstrap', () => {
+  it('retorna aceites pendentes e pula organization para INTEGRADOR pendente', async () => {
+    mocks.tx.legalDocumentVersion.findMany
+      .mockResolvedValueOnce([{ id: VERSION_ID }])
+      .mockResolvedValueOnce([
+        { id: VERSION_ID, version: '1.0', content: 'Termos', document: { type: 'TERMOS_DE_USO', title: 'Termos' } },
+      ]);
+    mocks.tx.acceptance.findMany.mockResolvedValueOnce([]);
+
+    const result = await loadPainelBootstrap(buildSession('INTEGRADOR'));
+
+    expect(result.organization).toBeNull();
+    expect(result.pendingAcceptances).toHaveLength(1);
+    expect(mocks.executeTenantTransaction).toHaveBeenCalledTimes(1);
+    expect(mocks.executeTenantTransaction).toHaveBeenCalledWith(
+      expect.any(Object),
+      'session:read-own',
+      expect.any(Function),
+    );
+    expect(mocks.tx.organization.findUnique).not.toHaveBeenCalled();
+    expect(mocks.markAcceptancesVerifiedInRequest).not.toHaveBeenCalled();
+  });
+
+  it('retorna organization e marca cache quando INTEGRADOR está em dia', async () => {
+    mocks.tx.legalDocumentVersion.findMany.mockResolvedValueOnce([{ id: VERSION_ID }]);
+    mocks.tx.acceptance.findMany.mockResolvedValueOnce([{ versionId: VERSION_ID }]);
+    mocks.tx.organization.findUnique.mockResolvedValueOnce({ name: 'Org Alfa', isDistributor: false });
+
+    const result = await loadPainelBootstrap(buildSession('INTEGRADOR'));
+
+    expect(result.pendingAcceptances).toEqual([]);
+    expect(result.organization).toEqual({ name: 'Org Alfa', isDistributor: false });
+    expect(mocks.executeTenantTransaction).toHaveBeenCalledTimes(1);
+    expect(mocks.markAcceptancesVerifiedInRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('pula checagem de aceites para SUPORTE e valida organization:read', async () => {
+    mocks.tx.organization.findUnique.mockResolvedValueOnce({ name: 'KHROMA', isDistributor: true });
+
+    const result = await loadPainelBootstrap(buildSession('SUPORTE'));
+
+    expect(result.pendingAcceptances).toEqual([]);
+    expect(result.organization).toEqual({ name: 'KHROMA', isDistributor: true });
+    expect(mocks.assertAuthorized).toHaveBeenCalledWith(expect.any(Object), 'organization:read');
+    expect(mocks.tx.legalDocumentVersion.findMany).not.toHaveBeenCalled();
+  });
+});

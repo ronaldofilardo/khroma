@@ -1,4 +1,4 @@
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { resolveEquipmentRequestDestination } from '../domain/request-rules';
@@ -24,19 +24,22 @@ const REQUEST_INCLUDE = {
   _count: { select: { fulfillments: true } },
 };
 
+export function queryIntegratorRequestsTx(tx: TenantTransaction, organizationId: string) {
+  return tx.equipmentRequest.findMany({
+    where: { requesterOrgId: organizationId, deletedAt: null },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      ...REQUEST_INCLUDE,
+      targetOrg: { select: { id: true, name: true } },
+    },
+  });
+}
+
 export async function listIntegratorRequests(session: Session) {
   assertAuthorized(session, 'equipment:request');
-
-  return executeTenantTransaction(session, 'equipment:request', async (tx) => {
-    return tx.equipmentRequest.findMany({
-      where: { requesterOrgId: session.organizationId, deletedAt: null },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        ...REQUEST_INCLUDE,
-        targetOrg: { select: { id: true, name: true } },
-      },
-    });
-  });
+  return executeTenantTransaction(session, 'equipment:request', (tx) =>
+    queryIntegratorRequestsTx(tx, session.organizationId),
+  );
 }
 
 export async function listDistributorSentRequests(session: Session) {
@@ -63,18 +66,21 @@ export async function listDistributorReceivedRequests(session: Session) {
   });
 }
 
+export async function queryIntegratorRoutingTx(tx: TenantTransaction, organizationId: string) {
+  const org = await tx.organization.findUnique({
+    where: { id: organizationId },
+    select: {
+      id: true,
+      managerId: true,
+      manager: { select: { id: true, name: true, isDistributor: true } },
+    },
+  });
+  return resolveEquipmentRequestDestination(org ?? { managerId: null, manager: null });
+}
+
 export async function getIntegratorRoutingInfo(session: Session) {
   assertAuthorized(session, 'equipment:request');
-
-  return executeTenantTransaction(session, 'equipment:request', async (tx) => {
-    const org = await tx.organization.findUnique({
-      where: { id: session.organizationId },
-      select: {
-        id: true,
-        managerId: true,
-        manager: { select: { id: true, name: true, isDistributor: true } },
-      },
-    });
-    return resolveEquipmentRequestDestination(org ?? { managerId: null, manager: null });
-  });
+  return executeTenantTransaction(session, 'equipment:request', (tx) =>
+    queryIntegratorRoutingTx(tx, session.organizationId),
+  );
 }

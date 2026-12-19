@@ -2,7 +2,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError } from '@/server/errors';
 import type { Permission } from '@/server/permissions';
 import type { Session } from '@/server/session';
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { stockTrackingQuerySchema, type StockTrackingQueryInput } from '../stock-tracking-schemas';
 import { indexChargesByContractId } from './stock-tracking-charge-index';
 import { hydrateTrackingPageRecords } from './stock-tracking-hydrate-repository';
@@ -20,36 +20,42 @@ type ExecutionConfig = {
   readonly includeSupplier: boolean;
 };
 
+export async function executeStockTrackingTx(
+  tx: TenantTransaction,
+  query: StockTrackingQueryInput,
+  config: Omit<ExecutionConfig, 'permission'>,
+): Promise<StockTrackingPageDto> {
+  const [{ ids, totalCount }, kpis] = await Promise.all([
+    queryStockTrackingPageIds(tx, query, config.scopeFilter),
+    queryStockTrackingKpis(tx, config.scopeFilter),
+  ]);
+  const hydrated = await hydrateTrackingPageRecords(tx, ids, { includeSupplier: config.includeSupplier });
+  const invById = new Map(hydrated.inventories.map((rec) => [rec.id, rec]));
+  const chargesByContract = indexChargesByContractId(hydrated.charges);
+  const referenceNow = new Date();
+  const rows = ids
+    .map((id) => invById.get(id))
+    .filter((rec): rec is NonNullable<typeof rec> => Boolean(rec))
+    .map((rec) => mapInventoryToTrackingRow(rec, hydrated.contracts, chargesByContract, referenceNow));
+  return {
+    rows,
+    totalCount,
+    page: query.page,
+    pageSize: query.pageSize,
+    totalPages: Math.max(1, Math.ceil(totalCount / query.pageSize)),
+    kpis,
+    fetchedAtIso: referenceNow.toISOString(),
+  };
+}
+
 async function runStockTrackingQuery(
   session: Session,
   query: StockTrackingQueryInput,
   config: ExecutionConfig,
 ): Promise<StockTrackingPageDto> {
-  return executeTenantTransaction(session, config.permission, async (tx) => {
-    const [{ ids, totalCount }, kpis] = await Promise.all([
-      queryStockTrackingPageIds(tx, query, config.scopeFilter),
-      queryStockTrackingKpis(tx, config.scopeFilter),
-    ]);
-    const hydrated = await hydrateTrackingPageRecords(tx, ids, { includeSupplier: config.includeSupplier });
-    const invById = new Map(hydrated.inventories.map((rec) => [rec.id, rec]));
-    const chargesByContract = indexChargesByContractId(hydrated.charges);
-    const referenceNow = new Date();
-
-    const rows = ids
-      .map((id) => invById.get(id))
-      .filter((rec): rec is NonNullable<typeof rec> => Boolean(rec))
-      .map((rec) => mapInventoryToTrackingRow(rec, hydrated.contracts, chargesByContract, referenceNow));
-
-    return {
-      rows,
-      totalCount,
-      page: query.page,
-      pageSize: query.pageSize,
-      totalPages: Math.max(1, Math.ceil(totalCount / query.pageSize)),
-      kpis,
-      fetchedAtIso: referenceNow.toISOString(),
-    };
-  });
+  return executeTenantTransaction(session, config.permission, (tx) =>
+    executeStockTrackingTx(tx, query, config),
+  );
 }
 
 export async function listStockTracking(

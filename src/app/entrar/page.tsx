@@ -4,6 +4,7 @@ import { KhromaBrandMark } from '@/design-system/primitives/khroma-brand-mark';
 import { LoginForm } from '@/app/entrar/login-form';
 
 export const metadata = { title: 'Entrar' };
+export const dynamic = 'force-dynamic';
 
 const SYMBOL_PETAL =
   'M 75 60 A 28 28 0 0 0 97.7 86.4 A 24 24 0 0 1 60 106 A 28 28 0 0 1 68.6 72.3 A 15 15 0 0 0 75 60 Z';

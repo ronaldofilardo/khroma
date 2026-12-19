@@ -52,7 +52,11 @@ describe('generateBatchConsumerCharges (Lote de cobranças)', () => {
       expect.objectContaining({
         include: expect.objectContaining({
           items: expect.objectContaining({
-            where: expect.objectContaining({ activationStatus: { not: 'AGUARDANDO_PAGAMENTO' } }),
+            where: expect.objectContaining({
+              OR: expect.arrayContaining([
+                expect.objectContaining({ activationStatus: { not: 'AGUARDANDO_PAGAMENTO' } }),
+              ]),
+            }),
           }),
         }),
       }),

@@ -5,6 +5,7 @@ import { GESTOR_FLOWCHART } from '../content/flowcharts/gestor';
 import { INTEGRADOR_FLOWCHART } from '../content/flowcharts/integrador';
 import { ArticleView } from '../components/article-view';
 
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export function generateStaticParams() {

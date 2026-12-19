@@ -28,6 +28,26 @@ async function applyContext(
   tx: TenantTransaction,
   context: { organizationId: string; actorId: string; scope: string },
 ): Promise<void> {
+  if (context.scope === 'INTEGRADOR' && context.organizationId !== '') {
+    await tx.$executeRaw`
+      WITH ctx AS MATERIALIZED (
+        SELECT
+          set_config('app.current_organization_id', ${context.organizationId}, true) AS org_id,
+          set_config('app.current_actor_id', ${context.actorId}, true),
+          set_config('app.current_scope', ${context.scope}, true)
+      )
+      SELECT set_config(
+        'app.current_manager_id',
+        COALESCE(
+          (SELECT manager_id::text FROM "organizations" WHERE id = NULLIF(ctx.org_id, '')::uuid),
+          ''
+        ),
+        true
+      )
+      FROM ctx
+    `;
+    return;
+  }
   await tx.$executeRaw`
     SELECT
       set_config('app.current_organization_id', ${context.organizationId}, true),
@@ -35,18 +55,6 @@ async function applyContext(
       set_config('app.current_scope', ${context.scope}, true),
       set_config('app.current_manager_id', '', true)
   `;
-  if (context.scope === 'INTEGRADOR' && context.organizationId !== '') {
-    await tx.$executeRaw`
-      SELECT set_config(
-        'app.current_manager_id',
-        COALESCE(
-          (SELECT manager_id::text FROM "organizations" WHERE id = NULLIF(current_setting('app.current_organization_id', true), '')::uuid),
-          ''
-        ),
-        true
-      )
-    `;
-  }
 }
 
 /**

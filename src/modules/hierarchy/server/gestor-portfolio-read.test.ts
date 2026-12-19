@@ -51,7 +51,7 @@ describe('Gestor Portfolio Consumers Read', () => {
             cep: '01310-100',
             addressNumber: '100',
             organizationId: 'integ-01',
-            items: [{ id: 'contr-01', serialNumber: 'TOT-01' }],
+            items: [{ id: 'contr-01', serialNumber: 'TOT-01', status: 'LIGADO', activationStatus: 'ATIVO' }],
             charges: [{ id: 'ch-01', status: 'PAGA' }],
           },
         ]),

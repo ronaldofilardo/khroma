@@ -7,6 +7,10 @@ import {
   findAcceptedVersionIds,
   listCurrentVersionIds,
 } from '@/modules/compliance/server/acceptance-queries';
+import {
+  hasVerifiedAcceptancesInRequest,
+  markAcceptancesVerifiedInRequest,
+} from '@/server/request-acceptance-cache';
 
 /** Sem aceite, o usuário ainda pode aceitar, ler a própria sessão e sair. */
 const EXEMPT_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
@@ -25,6 +29,7 @@ class AcceptanceRequiredError extends ForbiddenError {
 /**
  * Bloqueio no servidor (Fase 4). Roda dentro de toda transação de negócio:
  * gestor ou integrador com versão vigente não aceita não executa operação.
+ * Dentro de uma mesma requisição RSC, evita repetir as queries após aprovação.
  */
 export async function assertAcceptancesUpToDate(
   tx: TenantTransaction,
@@ -32,12 +37,17 @@ export async function assertAcceptancesUpToDate(
   permission: Permission,
 ): Promise<void> {
   if (EXEMPT_PERMISSIONS.has(permission) || !requiresAcceptance(session.role)) return;
+  if (hasVerifiedAcceptancesInRequest(session)) return;
 
   const currentIds = await listCurrentVersionIds(tx);
-  if (currentIds.length === 0) return;
+  if (currentIds.length === 0) {
+    markAcceptancesVerifiedInRequest(session);
+    return;
+  }
 
   const accepted = await findAcceptedVersionIds(tx, session.userId, currentIds);
   if (currentIds.some((id) => !accepted.has(id))) {
     throw new AcceptanceRequiredError();
   }
+  markAcceptancesVerifiedInRequest(session);
 }

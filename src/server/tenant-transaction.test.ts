@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 
 describe('executeTenantTransaction', () => {
-  it('consolida os set_config iniciais em 1 query e faz 2 queries para INTEGRADOR', async () => {
+  it('consolida todos os set_config em 1 query CTE para INTEGRADOR', async () => {
     const result = await executeTenantTransaction(
       buildSession('INTEGRADOR'),
       'conta:manage',
@@ -44,7 +44,7 @@ describe('executeTenantTransaction', () => {
     );
 
     expect(result).toBe('ok');
-    expect(mocks.tx.$executeRaw).toHaveBeenCalledTimes(2);
+    expect(mocks.tx.$executeRaw).toHaveBeenCalledTimes(1);
     expect(mocks.transaction).toHaveBeenCalledWith(expect.any(Function), {
       maxWait: 5_000,
       timeout: 10_000,

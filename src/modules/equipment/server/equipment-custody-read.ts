@@ -1,4 +1,4 @@
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { LATEST_DISPATCH_MOVEMENT_INCLUDE, LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
@@ -57,26 +57,30 @@ export async function listIntegratorAvailableStock(session: Session) {
   });
 }
 
+export function queryHardwareProductsTx(tx: TenantTransaction) {
+  return tx.product.findMany({
+    where: { isHardware: true, active: true, deletedAt: null },
+    select: { id: true, code: true, name: true, description: true },
+    orderBy: { code: 'asc' },
+  });
+}
+
 export async function listHardwareProducts(session: Session) {
   assertAuthorized(session, 'config:read');
+  return executeTenantTransaction(session, 'config:read', (tx) => queryHardwareProductsTx(tx));
+}
 
-  return executeTenantTransaction(session, 'config:read', async (tx) => {
-    return tx.product.findMany({
-      where: { isHardware: true, active: true, deletedAt: null },
-      select: { id: true, code: true, name: true, description: true },
-      orderBy: { code: 'asc' },
-    });
+export function queryIntegratorConsumersTx(tx: TenantTransaction, organizationId: string) {
+  return tx.consumerAccount.findMany({
+    where: { organizationId, deletedAt: null },
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' },
   });
 }
 
 export async function listIntegratorConsumers(session: Session) {
   assertAuthorized(session, 'conta:read');
-
-  return executeTenantTransaction(session, 'conta:read', async (tx) => {
-    return tx.consumerAccount.findMany({
-      where: { organizationId: session.organizationId, deletedAt: null },
-      select: { id: true, name: true },
-      orderBy: { name: 'asc' },
-    });
-  });
+  return executeTenantTransaction(session, 'conta:read', (tx) =>
+    queryIntegratorConsumersTx(tx, session.organizationId),
+  );
 }

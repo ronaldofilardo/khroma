@@ -1,11 +1,9 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
-import { listHardwareProducts, listIntegratorConsumers } from '@/modules/equipment/server/equipment-custody-read';
-import { listIntegratorInTransitEquipment } from '@/modules/equipment/server/equipment-integrator-custody-read';
-import { listIntegratorRequests, getIntegratorRoutingInfo } from '@/modules/equipment/server/equipment-request-read';
-import { listIntegratorStockTracking } from '@/modules/equipment/server/stock-tracking-read';
-import { IntegratorUnifiedStockView } from './components/IntegratorUnifiedStockView';
+import { EquipamentosContent } from './components/equipamentos-content';
+import { EquipamentosSkeleton } from './components/equipamentos-skeleton';
 
 export const metadata = {
   title: 'Meus Equipamentos — KHROMA CRM',
@@ -41,20 +39,6 @@ export default async function IntegratorEquipamentosPage({
   const initialBucket: StockKpiBucket = LEGACY_TAB_BUCKET[rawTab] ?? 'ALL';
   const initialRequestsOpen = rawTab === 'solicitacoes';
 
-  const [initialPage, inTransitItems, requests, hardwareProducts, routingInfo, consumerAccounts] = await Promise.all([
-    listIntegratorStockTracking(session, {
-      page: 1,
-      pageSize: 50,
-      bucket: initialBucket,
-      search: initialRequestCode ?? '',
-    }),
-    listIntegratorInTransitEquipment(session),
-    listIntegratorRequests(session),
-    listHardwareProducts(session),
-    getIntegratorRoutingInfo(session),
-    listIntegratorConsumers(session),
-  ]);
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-4">
@@ -71,17 +55,14 @@ export default async function IntegratorEquipamentosPage({
         </span>
       </div>
 
-      <IntegratorUnifiedStockView
-        initialPage={initialPage}
-        inTransitItems={inTransitItems}
-        requests={requests}
-        hardwareProducts={hardwareProducts}
-        routingInfo={routingInfo}
-        consumerAccounts={consumerAccounts}
-        initialBucket={initialBucket}
-        initialRequestCode={initialRequestCode}
-        initialRequestsOpen={initialRequestsOpen}
-      />
+      <Suspense fallback={<EquipamentosSkeleton />}>
+        <EquipamentosContent
+          session={session}
+          initialBucket={initialBucket}
+          initialRequestCode={initialRequestCode}
+          initialRequestsOpen={initialRequestsOpen}
+        />
+      </Suspense>
     </div>
   );
 }

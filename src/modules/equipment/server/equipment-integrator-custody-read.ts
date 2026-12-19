@@ -1,4 +1,4 @@
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { LATEST_DISPATCH_MOVEMENT_INCLUDE, LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
@@ -13,18 +13,22 @@ const CUSTODY_INCLUDE = {
   movements: LATEST_DISPATCH_MOVEMENT_INCLUDE,
 } as const;
 
+export function queryIntegratorInTransitTx(tx: TenantTransaction, organizationId: string) {
+  return tx.equipmentInventory.findMany({
+    where: {
+      assignedOrgId: organizationId,
+      parentInventoryId: null,
+      status: 'EM_TRANSITO_INTEGRADOR',
+    },
+    orderBy: { createdAt: 'desc' },
+    include: CUSTODY_INCLUDE,
+  });
+}
+
 export async function listIntegratorInTransitEquipment(session: Session) {
   assertAuthorized(session, 'equipment:receive');
 
-  return executeTenantTransaction(session, 'equipment:receive', async (tx) => {
-    return tx.equipmentInventory.findMany({
-      where: {
-        assignedOrgId: session.organizationId,
-        parentInventoryId: null,
-        status: 'EM_TRANSITO_INTEGRADOR',
-      },
-      orderBy: { createdAt: 'desc' },
-      include: CUSTODY_INCLUDE,
-    });
-  });
+  return executeTenantTransaction(session, 'equipment:receive', (tx) =>
+    queryIntegratorInTransitTx(tx, session.organizationId),
+  );
 }

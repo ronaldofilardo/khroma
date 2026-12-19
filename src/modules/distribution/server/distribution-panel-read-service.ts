@@ -5,6 +5,11 @@ import { ForbiddenError } from '@/server/errors';
 import { assertSupportScope } from './distribution-scope-guard';
 import { toNumber } from './distribution-apuration-types';
 
+const MAX_DISTRIBUTION_RUNS = 100;
+const MAX_CLOSING_REPORTS = 200;
+const MAX_ORGANIZATIONS = 500;
+const MAX_STATEMENT_LINES = 500;
+
 /** Visão do SUPORTE: lotes, linhas e fechamentos do período para conciliar. */
 export async function listDistributionPanel(session: Session) {
   assertAuthorized(session, 'distribution:read');
@@ -14,10 +19,12 @@ export async function listDistributionPanel(session: Session) {
     const [runs, reports, organizations] = await Promise.all([
       tx.distributionRun.findMany({
         orderBy: [{ period: 'desc' }, { generatedAt: 'desc' }],
+        take: MAX_DISTRIBUTION_RUNS,
         include: { lines: { orderBy: [{ actor: 'asc' }, { amount: 'desc' }] } },
       }),
       tx.closingReport.findMany({
         orderBy: [{ period: 'desc' }, { generatedAt: 'desc' }],
+        take: MAX_CLOSING_REPORTS,
         select: {
           id: true,
           organizationId: true,
@@ -41,7 +48,11 @@ export async function listDistributionPanel(session: Session) {
           },
         },
       }),
-      tx.organization.findMany({ select: { id: true, name: true } }),
+      tx.organization.findMany({
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
+        take: MAX_ORGANIZATIONS,
+      }),
     ]);
 
     const orgNames = Object.fromEntries(organizations.map((org) => [org.id, org.name]));
@@ -59,6 +70,7 @@ export async function listManagerStatement(session: Session) {
   return executeTenantTransaction(session, 'distribution:read', async (tx) => {
     const lines = await tx.distributionLine.findMany({
       where: { actorOrgId: session.organizationId },
+      take: MAX_STATEMENT_LINES,
       include: {
         run: {
           select: {

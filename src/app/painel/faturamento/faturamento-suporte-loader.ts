@@ -1,6 +1,7 @@
-import { listIntegratorBillingCards } from '@/modules/billing/server/faturamento-integrator-cards-service';
-import { previewClosingBatch } from '@/modules/billing/server/closing-batch-preview-service';
-import { listOpenDisputesForManager } from '@/modules/billing/server/closing-dispute-read-service';
+import type { TenantTransaction } from '@/server/tenant-transaction';
+import { queryIntegratorBillingCardsTx } from '@/modules/billing/server/faturamento-integrator-cards-service';
+import { queryClosingBatchPreviewTx } from '@/modules/billing/server/closing-batch-preview-service';
+import { queryOpenDisputesForManagerTx } from '@/modules/billing/server/closing-dispute-read-service';
 import type { Session } from '@/server/session';
 import type { SuporteHubData } from './faturamento-sections';
 import type { FaturamentoTab } from './faturamento-tabs-nav';
@@ -26,7 +27,8 @@ function pickStr(val: string | undefined): string | undefined {
   return typeof val === 'string' && val.length > 0 ? val : undefined;
 }
 
-export async function loadSuporteHub(
+export async function loadSuporteHubTx(
+  tx: TenantTransaction,
   session: Session,
   params: FaturamentoRawParams | undefined,
   activePeriod: string,
@@ -41,9 +43,9 @@ export async function loadSuporteHub(
   const cardStatus = pickStr(params?.cardStatus);
 
   const [cardsResult, preview, disputes] = await Promise.all([
-    listIntegratorBillingCards(session, { period: activePeriod, search, managerId, settlementDay, cardStatus }),
-    previewClosingBatch(session, { period: activePeriod }),
-    listOpenDisputesForManager(session),
+    queryIntegratorBillingCardsTx(tx, { period: activePeriod, search, managerId, settlementDay, cardStatus }),
+    queryClosingBatchPreviewTx(tx, { period: activePeriod }),
+    queryOpenDisputesForManagerTx(tx, session),
   ]);
 
   return {
