@@ -26,7 +26,7 @@ export async function loadIntegratorEquipmentPageData(
   }
 
   const parsed = stockTrackingQuerySchema.parse(rawQuery);
-  const trackingQuery = { ...parsed, distributorId: undefined, integratorId: undefined };
+  const trackingQuery = { ...parsed, distributorId: undefined, integratorId: undefined, locationPrecision: undefined };
 
   return executeTenantTransaction(session, 'equipment:receive', async (tx) => {
     const [
@@ -40,6 +40,7 @@ export async function loadIntegratorEquipmentPageData(
       executeStockTrackingTx(tx, trackingQuery, {
         scopeFilter: { assignedOrgId: session.organizationId },
         includeSupplier: false,
+        includeLocation: false,
       }),
       queryIntegratorInTransitTx(tx, session.organizationId),
       queryIntegratorRequestsTx(tx, session.organizationId),

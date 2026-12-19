@@ -1834,3 +1834,27 @@ model LocationCheckinItem {
   @@index([contractItemId])
   @@map("location_checkin_items")
 }
+
+enum CepGeocodeStatus {
+  FOUND
+  NO_COORDS
+  NOT_FOUND
+
+  @@map("cep_geocode_status")
+}
+
+// Exceção R-24: catálogo público global de coordenadas por CEP (sem dado pessoal, sem RLS).
+model CepCoordinate {
+  cep       String           @id @db.Char(8)
+  status    CepGeocodeStatus @map("status")
+  latitude  Decimal?         @map("latitude") @db.Decimal(10, 8)
+  longitude Decimal?         @map("longitude") @db.Decimal(11, 8)
+  city      String?          @map("city") @db.VarChar(120)
+  state     String?          @map("state") @db.Char(2)
+  provider  String           @map("provider") @db.VarChar(40)
+  fetchedAt DateTime         @default(now()) @map("fetched_at") @db.Timestamptz(3)
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("cep_coordinates")
+}

@@ -1,9 +1,12 @@
 import { z } from 'zod';
+import { EQUIPMENT_STATUSES } from './domain/equipment-status';
 import {
+  ACTIVATION_STATUSES,
   STOCK_COMODATO_STATES,
   STOCK_KIT_ROLES,
   STOCK_LICENSE_STATES,
   STOCK_LIFECYCLE_STAGES,
+  STOCK_LOCATION_PRECISIONS,
 } from './domain/stock-tracking-stage-types';
 
 const STOCK_KPI_BUCKETS = [
@@ -36,6 +39,9 @@ export const stockTrackingQuerySchema = z.object({
   distributorId: z.string().uuid().optional(),
   integratorId: z.string().uuid().optional(),
   batchCode: z.string().trim().max(100).optional(),
+  inventoryStatus: z.enum(EQUIPMENT_STATUSES).optional(),
+  activationStatus: z.enum(ACTIVATION_STATUSES).optional(),
+  locationPrecision: z.enum(STOCK_LOCATION_PRECISIONS).optional(),
 });
 
 export const stockSerialDetailInputSchema = z.string().trim().min(1).max(100);

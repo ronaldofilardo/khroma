@@ -27,7 +27,7 @@ function buildContentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     scriptDirectives.join(' '),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    "img-src 'self' data: https://tile.openstreetmap.org",
     "font-src 'self'",
     "connect-src 'self'",
     "frame-ancestors 'none'",

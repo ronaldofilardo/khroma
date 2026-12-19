@@ -69,6 +69,12 @@ function buildSearchClause(search: string): Prisma.Sql {
   return Prisma.sql`(serial_number ILIKE ${like} OR parent_serial_number ILIKE ${like} OR latest_request_code ILIKE ${like} OR batch_code ILIKE ${like} OR supplier_invoice_number ILIKE ${like} OR supplier_name ILIKE ${like} OR product_code ILIKE ${like} OR product_name ILIKE ${like} OR consumer_name ILIKE ${like} OR dist_name ILIKE ${like} OR int_name ILIKE ${like})`;
 }
 
+function appendSimulatorFilterClauses(clauses: Prisma.Sql[], query: StockTrackingQueryInput): void {
+  if (query.inventoryStatus) clauses.push(Prisma.sql`inventory_status::text = ${query.inventoryStatus}`);
+  if (query.activationStatus) clauses.push(Prisma.sql`effective_activation_status = ${query.activationStatus}`);
+  if (query.locationPrecision) clauses.push(Prisma.sql`location_precision = ${query.locationPrecision}`);
+}
+
 function buildFilterClauses(query: StockTrackingQueryInput, scopeFilter?: TrackingScopeFilter): Prisma.Sql {
   const clauses: Prisma.Sql[] = [buildScopeClause(scopeFilter), BUCKET_SQL[query.bucket]];
   if (query.stage) clauses.push(Prisma.sql`lifecycle_stage = ${query.stage}`);
@@ -80,6 +86,7 @@ function buildFilterClauses(query: StockTrackingQueryInput, scopeFilter?: Tracki
   if (query.integratorId) clauses.push(Prisma.sql`assigned_org_id = ${query.integratorId}::uuid`);
   if (query.batchCode) clauses.push(Prisma.sql`batch_code = ${query.batchCode}`);
   if (query.search) clauses.push(buildSearchClause(query.search));
+  appendSimulatorFilterClauses(clauses, query);
   return Prisma.join(clauses, ' AND ');
 }
 

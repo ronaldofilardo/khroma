@@ -16,12 +16,17 @@ export const STOCK_LICENSE_STATES = [
 export type StockLicenseState = (typeof STOCK_LICENSE_STATES)[number];
 
 export type StockSemanticTone = 'neutral' | 'info' | 'active' | 'pending' | 'danger';
-export type ActivationStateValue =
-  | 'AGUARDANDO_PAGAMENTO'
-  | 'AGUARDANDO_LOCALIZACAO'
-  | 'ATIVO'
-  | 'BLOQUEADO'
-  | 'DESATIVADO';
+export const ACTIVATION_STATUSES = [
+  'AGUARDANDO_PAGAMENTO',
+  'AGUARDANDO_LOCALIZACAO',
+  'ATIVO',
+  'BLOQUEADO',
+  'DESATIVADO',
+] as const;
+export type ActivationStateValue = (typeof ACTIVATION_STATUSES)[number];
+
+export const STOCK_LOCATION_PRECISIONS = ['GPS', 'CEP_ONLY', 'NONE'] as const;
+export type StockLocationPrecision = (typeof STOCK_LOCATION_PRECISIONS)[number];
 
 export type TrackingContractCandidate = {
   readonly id: string;

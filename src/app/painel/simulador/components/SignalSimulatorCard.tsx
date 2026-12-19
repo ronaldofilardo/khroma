@@ -18,9 +18,13 @@ const SCENARIOS = [
   { value: 'REAL', label: '9. Consulta Real no Banco (Inventário + AccessBlock)' },
 ];
 
-type Props = { readonly products: readonly SimulatorCatalogOption[] };
+type Props = {
+  readonly products: readonly SimulatorCatalogOption[];
+  readonly initialSerialNumber?: string;
+  readonly initialScenario?: string;
+};
 
-export function SignalSimulatorCard({ products }: Props) {
+export function SignalSimulatorCard({ products, initialSerialNumber, initialScenario }: Props) {
   const [state, formAction, isPending] = useActionState(simulateSignalAction, initialSimulatorState);
   const hardwares = products.filter((prod) => prod.isHardware);
   const services = products.filter((prod) => !prod.isHardware);
@@ -33,13 +37,13 @@ export function SignalSimulatorCard({ products }: Props) {
             <label htmlFor="serialNumber" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
               Identificador / S/N do Equipamento:
             </label>
-            <input id="serialNumber" name="serialNumber" type="text" defaultValue="TOT-2026-0042" required className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm font-mono text-[var(--color-text-primary)]" />
+            <input id="serialNumber" name="serialNumber" type="text" defaultValue={initialSerialNumber ?? 'TOT-2026-0042'} required className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm font-mono text-[var(--color-text-primary)]" />
           </div>
           <div>
             <label htmlFor="scenario" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
               Cenário Contratual & Financeiro:
             </label>
-            <select id="scenario" name="scenario" defaultValue="NORMAL" className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
+            <select id="scenario" name="scenario" defaultValue={initialScenario ?? 'NORMAL'} className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
               {SCENARIOS.map((sc) => <option key={sc.value} value={sc.value}>{sc.label}</option>)}
             </select>
           </div>

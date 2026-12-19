@@ -1,7 +1,13 @@
 import type { EquipmentStatus } from '../domain/equipment-status';
 import type { StockComodatoSummary } from '../domain/stock-comodato-rules';
 import type { StockLicenseSummary } from '../domain/stock-license-rules';
-import type { StockKitRole, StockLifecycleStage } from '../domain/stock-tracking-stage-types';
+import type { EquipmentGpsSnapshot } from '../domain/stock-location-rules';
+import type {
+  ActivationStateValue,
+  StockKitRole,
+  StockLifecycleStage,
+  StockLocationPrecision,
+} from '../domain/stock-tracking-stage-types';
 
 export type StockTrackingScope = 'GLOBAL' | 'DISTRIBUTOR' | 'INTEGRATOR';
 export type StockLocationKind = 'CENTRAL' | 'MANAGER' | 'INTEGRATOR' | 'CLIENT';
@@ -20,11 +26,15 @@ export type StockTrackingRowDto = {
   readonly supplierName: string | null;
   readonly inventoryStatus: EquipmentStatus;
   readonly lifecycleStage: StockLifecycleStage;
+  readonly effectiveActivationStatus: ActivationStateValue | null;
   readonly comodato: StockComodatoSummary;
   readonly license: StockLicenseSummary;
   readonly locationKind: StockLocationKind;
   readonly locationLabel: string;
   readonly locationAddress: string | null;
+  readonly consumerCep: string | null;
+  readonly locationPrecision: StockLocationPrecision;
+  readonly gps: EquipmentGpsSnapshot | null;
   readonly distributorName: string | null;
   readonly integratorName: string | null;
   readonly consumerName: string | null;

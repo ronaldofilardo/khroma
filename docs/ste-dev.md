@@ -315,5 +315,13 @@ Valor fixo e imutável: R$ 299,00 ou R$ 1.234,00, a taxa é R$ 2,00. Não é per
 
 ---
 
-**Última atualização:** 2026-11-16  
+**Última atualização:** 2026-12-19  
 **Próxima revisão:** ao concluir F1 (fundação)
+
+---
+
+## 12. Exceções e Integrações Registradas (R-24, R-26, R-42)
+
+- **Exceção R-24 (`cep_coordinates`)**: tabela global de cache de coordenadas por CEP (`cep` `CHAR(8)`), sem dado pessoal e sem RLS, populada sob demanda pelo módulo `equipment`.
+- **Geocodificação (`CepGeocodeProvider`)**: envia exclusivamente os 8 dígitos do CEP para `https://brasilapi.com.br/api/cep/v2/{cep}` (cache positivo 90 dias, negativo 7 dias, sem cache em erro transitório). Interface desacoplada para futura substituição por API paga.
+- **CSP (`src/middleware.ts`)**: `img-src` libera `https://tile.openstreetmap.org` exclusivamente para renderização de tiles do mapa Leaflet em `/painel/simulador`, mantendo `connect-src 'self'`. Tiles centralizados em `MAP_TILE_CONFIG` para futura migração para API paga.

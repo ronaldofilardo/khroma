@@ -1,0 +1,39 @@
+.leaflet-container img {
+  max-width: none !important;
+}
+
+.khroma-map-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.khroma-map-pin,
+.khroma-map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+}
+
+.khroma-map-pin {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.khroma-map-cluster {
+  width: 38px;
+  height: 38px;
+  font-size: 12px;
+}
+
+.khroma-map-pin--danger { background-color: #dc2626; }
+.khroma-map-pin--pending { background-color: #d97706; }
+.khroma-map-pin--active { background-color: #16a34a; }
+.khroma-map-pin--transit { background-color: #2563eb; }
+.khroma-map-pin--neutral { background-color: #475569; }

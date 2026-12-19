@@ -28,4 +28,13 @@ describe('middleware CSP e CORS', () => {
     const body = await response.json();
     expect(body.error.code).toBe('FORBIDDEN');
   });
+
+  it('libera tiles OpenStreetMap apenas em img-src mantendo connect-src restrito a self', () => {
+    const request = new NextRequest('http://localhost:3000/painel/simulador', { method: 'GET' });
+    const response = middleware(request);
+    const csp = response.headers.get('Content-Security-Policy') ?? '';
+
+    expect(csp).toContain("img-src 'self' data: https://tile.openstreetmap.org");
+    expect(csp).toContain("connect-src 'self'");
+  });
 });

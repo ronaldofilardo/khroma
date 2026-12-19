@@ -12,7 +12,7 @@ vi.mock('@/server/tenant-transaction', () => ({
   executeTenantTransaction: vi.fn((_session, _perm, fn: (tx: typeof txMock) => unknown) => fn(txMock)),
 }));
 
-import { listStockTracking } from './stock-tracking-read';
+import { listIntegratorStockTracking, listStockTracking } from './stock-tracking-read';
 
 const SUPORTE_SESSION: Session = {
   sessionId: 'sess-1', userId: 'usr-1', organizationId: 'org-sup',
@@ -21,8 +21,40 @@ const SUPORTE_SESSION: Session = {
 };
 
 const INTEGRADOR_SESSION: Session = {
-  ...SUPORTE_SESSION, role: 'INTEGRADOR', scope: 'INTEGRADOR',
+  ...SUPORTE_SESSION, organizationId: 'org-int', role: 'INTEGRADOR', scope: 'INTEGRADOR',
 };
+
+const KPI_ROW = {
+  total: 1, central_stock: 0, in_transit: 0, with_partner: 0, active_at_client: 0,
+  installed_awaiting_license: 1, comodato_attention: 0, license_overdue: 0,
+  alert_count: 0, rma_count: 0, written_off_count: 0,
+};
+
+function mockPageWithLocation() {
+  txMock.$queryRaw.mockResolvedValueOnce([{ id: 'inv-1', total_count: 1 }]).mockResolvedValueOnce([KPI_ROW]);
+  txMock.equipmentInventory.findMany.mockResolvedValueOnce([{
+    id: 'inv-1', serialNumber: 'SN-100', parentInventoryId: null, parentInventory: null,
+    _count: { bundleComponents: 0 }, status: 'INSTALADO', activationStatus: null,
+    updatedAt: new Date('2026-12-15T10:00:00Z'),
+    product: { id: 'p-1', code: 'CAM-01', name: 'Câmera' },
+    batch: { code: 'L-01', supplierInvoiceNumber: 'NF-9', supplier: { name: 'Fornecedor A' } },
+    distributorOrg: null, assignedOrg: { name: 'Integrador X' },
+    currentConsumerAccount: { name: 'Cliente Z', cep: '01310100' },
+    fulfillments: [], movements: [{ dispatchDocument: { documentNumber: 'REM-55' } }], comodatoLinks: [],
+  }]);
+  txMock.contractItem.findMany.mockResolvedValueOnce([{
+    id: 'ci-hw', serialNumber: 'SN-100', status: 'LIGADO', activationStatus: 'DESATIVADO',
+    deletedAt: null, replacedByItemId: null, installedAt: new Date('2026-12-10T00:00:00Z'),
+    createdAt: new Date('2026-12-10T00:00:00Z'), addressSnapshot: 'Rua A, 10',
+    latitude: -23.55052, longitude: -46.63331, accuracyMeters: 15,
+    childServices: [{ id: 'ci-svc', status: 'LIGADO', activationStatus: 'AGUARDANDO_PAGAMENTO' }],
+  }]);
+  txMock.charge.findMany.mockResolvedValueOnce([{
+    id: 'ch-1', status: 'EMITIDA', dueDate: new Date('2026-12-30T00:00:00Z'), period: '2026-12',
+    paidAt: null, boletoSentAt: new Date('2026-12-12T00:00:00Z'), integratorReportedPaidAt: null,
+    items: [{ contractItemId: null, contractItemLinks: [{ contractItemId: 'ci-svc' }] }],
+  }]);
+}
 
 afterEach(() => vi.clearAllMocks());
 
@@ -32,36 +64,8 @@ describe('listStockTracking', () => {
     expect(txMock.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it('executa contagem constante de queries (anti-N+1 R-50) e cruza childServices com Charge', async () => {
-    txMock.$queryRaw
-      .mockResolvedValueOnce([{ id: 'inv-1', total_count: 1 }])
-      .mockResolvedValueOnce([{
-        total: 1, central_stock: 0, in_transit: 0, with_partner: 0, active_at_client: 0,
-        installed_awaiting_license: 1, comodato_attention: 0, license_overdue: 0,
-        alert_count: 0, rma_count: 0, written_off_count: 0,
-      }]);
-    txMock.equipmentInventory.findMany.mockResolvedValueOnce([{
-      id: 'inv-1', serialNumber: 'SN-100', parentInventoryId: null, parentInventory: null,
-      _count: { bundleComponents: 0 }, status: 'INSTALADO', activationStatus: null,
-      updatedAt: new Date('2026-12-15T10:00:00Z'),
-      product: { id: 'p-1', code: 'CAM-01', name: 'Câmera' },
-      batch: { code: 'L-01', supplierInvoiceNumber: 'NF-9', supplier: { name: 'Fornecedor A' } },
-      distributorOrg: null, assignedOrg: { name: 'Integrador X' },
-      currentConsumerAccount: { name: 'Cliente Z' },
-      fulfillments: [], movements: [{ dispatchDocument: { documentNumber: 'REM-55' } }], comodatoLinks: [],
-    }]);
-    txMock.contractItem.findMany.mockResolvedValueOnce([{
-      id: 'ci-hw', serialNumber: 'SN-100', status: 'LIGADO', activationStatus: 'DESATIVADO',
-      deletedAt: null, replacedByItemId: null, installedAt: new Date('2026-12-10T00:00:00Z'),
-      createdAt: new Date('2026-12-10T00:00:00Z'), addressSnapshot: 'Rua A, 10',
-      childServices: [{ id: 'ci-svc', status: 'LIGADO', activationStatus: 'AGUARDANDO_PAGAMENTO' }],
-    }]);
-    txMock.charge.findMany.mockResolvedValueOnce([{
-      id: 'ch-1', status: 'EMITIDA', dueDate: new Date('2026-12-30T00:00:00Z'), period: '2026-12',
-      paidAt: null, boletoSentAt: new Date('2026-12-12T00:00:00Z'), integratorReportedPaidAt: null,
-      items: [{ contractItemId: null, contractItemLinks: [{ contractItemId: 'ci-svc' }] }],
-    }]);
-
+  it('executa contagem constante de queries (anti-N+1 R-50) e retorna licença e GPS para SUPORTE', async () => {
+    mockPageWithLocation();
     const page = await listStockTracking(SUPORTE_SESSION, { page: 1, pageSize: 50 });
 
     expect(txMock.$queryRaw).toHaveBeenCalledTimes(2);
@@ -71,8 +75,23 @@ describe('listStockTracking', () => {
     expect(page.rows[0]).toMatchObject({
       serialNumber: 'SN-100',
       lifecycleStage: 'INSTALLED_AWAITING_LICENSE',
+      effectiveActivationStatus: 'AGUARDANDO_PAGAMENTO',
+      locationPrecision: 'GPS',
+      consumerCep: '01310100',
+      gps: { latitude: -23.55052, longitude: -46.63331, accuracyMeters: 15 },
       license: { state: 'AWAITING_PAYMENT', latestPeriod: '2026-12' },
       lastDispatchDocNumber: 'REM-55',
+    });
+  });
+
+  it('não expõe CEP ou GPS na leitura de INTEGRADOR (minimização LGPD R-38)', async () => {
+    mockPageWithLocation();
+    const page = await listIntegratorStockTracking(INTEGRADOR_SESSION, { page: 1, pageSize: 50 });
+
+    expect(page.rows[0]).toMatchObject({
+      locationPrecision: 'NONE',
+      consumerCep: null,
+      gps: null,
     });
   });
 });
