@@ -8,7 +8,7 @@ import {
 } from './distribution-rules';
 
 const RULES: ParticipationRule[] = [
-  { actor: 'SPE', role: 'XEQMATE', sharePercent: 0, shareAmount: 10 },
+  { actor: 'FORNECEDOR', role: 'XEQMATE', sharePercent: 0, shareAmount: 10 },
 ];
 
 function contribution(partial: Partial<BaseContribution>): BaseContribution {
@@ -35,7 +35,7 @@ describe('computeDistribution edge cases', () => {
   it('recusa quando repasses absolutos e comissões ultrapassam a base', () => {
     const result = computeDistribution({
       period: '2026-12',
-      rules: [{ actor: 'SPE', role: 'SIERRA', sharePercent: 0, shareAmount: 95 }],
+      rules: [{ actor: 'FORNECEDOR', role: 'SIERRA', sharePercent: 0, shareAmount: 95 }],
       contributions: [
         contribution({ managerId: 'g1', managerName: 'Gestor Alfa', managerCommissionPercent: 10, amount: 100 }),
       ],

@@ -15,12 +15,12 @@ export function InlineProductCreateFields({
   readonly fieldErrors?: Readonly<Record<string, readonly string[]>>;
 }) {
   const [price, setPrice] = useState<number>(0);
-  const [speComodato, setSpeComodato] = useState<number>(0);
-  const [speRepass, setSpeRepass] = useState<number>(0);
+  const [supplierComodato, setSupplierComodato] = useState<number>(0);
+  const [supplierRepass, setSupplierRepass] = useState<number>(0);
   const [gestorRepass, setGestorRepass] = useState<number>(0);
   const [suporteRepass, setSuporteRepass] = useState<number>(0);
 
-  const totalDeducoes = speComodato + speRepass + gestorRepass + suporteRepass;
+  const totalDeducoes = supplierComodato + supplierRepass + gestorRepass + suporteRepass;
   const margemKhroma = price - totalDeducoes;
 
   return (
@@ -75,8 +75,8 @@ export function InlineProductCreateFields({
       <InlineProductFinancialFields
         price={price}
         setPrice={setPrice}
-        setSpeComodato={setSpeComodato}
-        setSpeRepass={setSpeRepass}
+        setSupplierComodato={setSupplierComodato}
+        setSupplierRepass={setSupplierRepass}
         setGestorRepass={setGestorRepass}
         setSuporteRepass={setSuporteRepass}
         margemKhroma={margemKhroma}

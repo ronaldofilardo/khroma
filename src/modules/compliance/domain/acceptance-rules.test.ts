@@ -3,19 +3,13 @@ import {
   buildAcceptanceReportRows,
   getPendingVersions,
   getUnconfirmedVersionIds,
-  requiresAcceptance,
 } from './acceptance-rules';
 
 const TERMS = { id: 'v-terms', type: 'TERMOS_DE_USO', title: 'Termos de uso', version: '2.0', content: 'Termos' };
 const PRIVACY = { id: 'v-privacy', type: 'POLITICA_PRIVACIDADE', title: 'Política', version: '1.0', content: 'Política' };
+const SUPPORT_POLICY = { id: 'v-sup', type: 'POLITICA_INTERNA_SUPORTE', title: 'Política SUPORTE', version: '1.0', content: 'Interna' };
 
 describe('acceptance-rules', () => {
-  it('exige aceite de gestor e integrador, e não do SUPORTE', () => {
-    expect(requiresAcceptance('GESTOR')).toBe(true);
-    expect(requiresAcceptance('INTEGRADOR')).toBe(true);
-    expect(requiresAcceptance('SUPORTE')).toBe(false);
-  });
-
   it('separa as versões ainda não aceitas', () => {
     expect(getPendingVersions([TERMS, PRIVACY], new Set(['v-terms']))).toEqual([PRIVACY]);
   });
@@ -25,10 +19,13 @@ describe('acceptance-rules', () => {
     expect(getUnconfirmedVersionIds([TERMS], ['v-terms'])).toEqual([]);
   });
 
-  it('monta o relatório com as pendências de cada usuário', () => {
+  it('monta o relatório filtrando documentos pelo perfil do usuário', () => {
     const rows = buildAcceptanceReportRows(
-      [{ id: 'u-1', fullName: 'Ana', email: 'ana@x.app', role: 'GESTOR', organizationName: 'Sul' }],
-      [TERMS, PRIVACY],
+      [
+        { id: 'u-1', fullName: 'Ana', email: 'ana@x.app', role: 'GESTOR', organizationName: 'Sul', hasManager: false },
+        { id: 'u-2', fullName: 'Beto', email: 'beto@x.app', role: 'SUPORTE', organizationName: 'KHROMA', hasManager: false },
+      ],
+      [TERMS, PRIVACY, SUPPORT_POLICY],
       [{ userId: 'u-1', versionId: 'v-terms' }],
     );
     expect(rows).toEqual([
@@ -39,6 +36,14 @@ describe('acceptance-rules', () => {
         role: 'GESTOR',
         organizationName: 'Sul',
         pendingTypes: ['POLITICA_PRIVACIDADE'],
+      },
+      {
+        userId: 'u-2',
+        fullName: 'Beto',
+        email: 'beto@x.app',
+        role: 'SUPORTE',
+        organizationName: 'KHROMA',
+        pendingTypes: ['POLITICA_INTERNA_SUPORTE'],
       },
     ]);
   });

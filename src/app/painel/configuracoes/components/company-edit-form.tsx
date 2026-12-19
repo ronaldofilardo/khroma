@@ -51,10 +51,10 @@ export function CompanyEditForm({
       <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3.5 flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 flex-wrap gap-2">
           <span className="text-xs font-semibold text-[var(--text-primary)]">
-            Produtos Atualmente sob Operação Desta SPE ({companyLinks.length})
+            Produtos Atualmente sob Operação Deste Fornecedor ({companyLinks.length})
           </span>
           <Button type="button" size="sm" variant={showAddProduct ? 'outline' : 'solid'} onClick={() => setShowAddProduct((prev) => !prev)} className="text-xs py-1 px-3">
-            {showAddProduct ? 'Ocultar Adição' : '+ Adicionar Produto à SPE'}
+            {showAddProduct ? 'Ocultar Adição' : '+ Adicionar Produto ao Fornecedor'}
           </Button>
         </div>
 
@@ -87,7 +87,7 @@ export function CompanyEditForm({
       <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-3">
         <Button type="button" variant="outline" size="sm" onClick={onClose}>Cancelar</Button>
         <Button type="submit" size="sm" disabled={pending}>
-          {pending ? 'Salvando…' : showAddProduct ? 'Salvar Alterações & Adicionar Produto' : 'Salvar Alterações da SPE'}
+          {pending ? 'Salvando…' : showAddProduct ? 'Salvar Alterações & Adicionar Produto' : 'Salvar Alterações do Fornecedor'}
         </Button>
       </div>
     </form>

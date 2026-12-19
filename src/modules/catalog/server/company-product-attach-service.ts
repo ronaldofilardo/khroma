@@ -5,7 +5,7 @@ import { replacePreviousCompanyLink } from './company-link-replacement-service';
 
 /**
  * Vincula um produto existente à empresa responsável, auditando o vínculo e,
- * quando informada, gravando a parcela SPE vigente do repasse.
+ * quando informada, gravando a parcelo Fornecedor vigente do repasse.
  */
 export async function attachCompanyProductLink(
   tx: TenantTransaction,
@@ -14,7 +14,7 @@ export async function attachCompanyProductLink(
   input: {
     productId?: string;
     repassAmount?: number;
-    speShareAmount?: number;
+    supplierShareAmount?: number;
     confirmReplacement?: boolean;
   },
 ) {
@@ -45,7 +45,7 @@ export async function attachCompanyProductLink(
     after: { productId: input.productId, companyId, repassAmount: input.repassAmount ?? 0 },
   });
 
-  if (input.speShareAmount !== undefined && input.speShareAmount > 0) {
+  if (input.supplierShareAmount !== undefined && input.supplierShareAmount > 0) {
     const currentPrice = await tx.licensePrice.findFirst({
       where: { productId: input.productId, termMonths: 24, validTo: null },
       orderBy: { validFrom: 'desc' },
@@ -53,19 +53,19 @@ export async function attachCompanyProductLink(
     const priceAmount = currentPrice ? Number(currentPrice.amount) : 0;
     const effectivePercent =
       priceAmount > 0
-        ? Math.min(100, Math.round((input.speShareAmount / priceAmount) * 10000) / 100)
+        ? Math.min(100, Math.round((input.supplierShareAmount / priceAmount) * 10000) / 100)
         : 0;
 
-    const openSpeRule = await tx.productParticipation.findFirst({
-      where: { productId: input.productId, actor: 'SPE', validTo: null },
+    const openSupplierRule = await tx.productParticipation.findFirst({
+      where: { productId: input.productId, actor: 'FORNECEDOR', validTo: null },
       orderBy: { validFrom: 'desc' },
     });
 
-    if (openSpeRule !== null) {
+    if (openSupplierRule !== null) {
       await tx.productParticipation.update({
-        where: { id: openSpeRule.id },
+        where: { id: openSupplierRule.id },
         data: {
-          shareAmount: input.speShareAmount,
+          shareAmount: input.supplierShareAmount,
           sharePercent: effectivePercent,
           status: 'APROVADA',
         },
@@ -74,9 +74,9 @@ export async function attachCompanyProductLink(
       await tx.productParticipation.create({
         data: {
           productId: input.productId,
-          actor: 'SPE',
-          role: 'SPE responsável',
-          shareAmount: input.speShareAmount,
+          actor: 'FORNECEDOR',
+          role: 'Fornecedor responsável',
+          shareAmount: input.supplierShareAmount,
           sharePercent: effectivePercent,
           status: 'APROVADA',
           validFrom: now,

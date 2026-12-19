@@ -19,7 +19,7 @@ describe('Open Batch Rules', () => {
       productEntries: [{ productId: 'prod-1', quantity: 5 }],
     });
     expect(result.valid).toBe(false);
-    expect(result.error).toContain('Fornecedor / SPE deve ser selecionado');
+    expect(result.error).toContain('Fornecedor / Fornecedor deve ser selecionado');
   });
 
   it('rejeita lote aberto com quantidade zero ou negativa', () => {

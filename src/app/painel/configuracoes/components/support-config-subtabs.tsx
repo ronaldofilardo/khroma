@@ -19,7 +19,7 @@ export function SupportConfigSubtabs({
 
   const options: readonly { readonly key: SupportConfigTabKey; readonly label: string; readonly count: number }[] = [
     { key: 'produtos', label: 'Produtos & Serviços', count: catalog.products.length },
-    { key: 'empresas', label: 'Empresas SPE', count: catalog.companies.length },
+    { key: 'empresas', label: 'Empresas Fornecedoras', count: catalog.companies.length },
     { key: 'inadimplencia', label: 'Inadimplência', count: catalog.policies.length },
     { key: 'prazos', label: 'Prazos do fechamento', count: deadlines.length },
   ];

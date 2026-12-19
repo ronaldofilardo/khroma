@@ -11,7 +11,7 @@ export type CompanyProductLinkInput = {
   readonly comodatoMonths?: number;
   readonly priceAmount?: number;
   readonly repassAmount?: number;
-  readonly speShareAmount?: number;
+  readonly supplierShareAmount?: number;
   readonly gestorRepassAmount?: number;
   readonly suporteRepassAmount?: number;
 };

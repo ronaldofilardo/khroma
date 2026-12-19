@@ -7,7 +7,7 @@ import { updateCompany } from '@/modules/catalog/server/company-update-service';
 import { parseOptionalFormString } from './form-fields';
 
 /**
- * Server actions de empresa responsável (SPE), com vínculo de produto (F6).
+ * Server actions de empresa responsável (Fornecedor), com vínculo de produto (F6).
  */
 
 type CompanyFormInput = {
@@ -26,7 +26,7 @@ type CompanyFormInput = {
   readonly comodatoMonths: number | undefined;
   readonly priceAmount: string | undefined;
   readonly repassAmount: string | undefined;
-  readonly speShareAmount: string | undefined;
+  readonly supplierShareAmount: string | undefined;
   readonly gestorRepassAmount: string | undefined;
   readonly suporteRepassAmount: string | undefined;
 };
@@ -55,7 +55,7 @@ function parseCompanyForm(formData: FormData): CompanyFormInput {
     comodatoMonths: comodatoMonths !== undefined ? Number(comodatoMonths) : undefined,
     priceAmount: parseOptionalFormString(formData, 'priceAmount'),
     repassAmount: parseOptionalFormString(formData, 'repassAmount'),
-    speShareAmount: parseOptionalFormString(formData, 'speShareAmount'),
+    supplierShareAmount: parseOptionalFormString(formData, 'supplierShareAmount'),
     gestorRepassAmount: parseOptionalFormString(formData, 'gestorRepassAmount'),
     suporteRepassAmount: parseOptionalFormString(formData, 'suporteRepassAmount'),
   };

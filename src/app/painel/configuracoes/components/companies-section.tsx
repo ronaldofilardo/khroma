@@ -29,14 +29,14 @@ export function CompaniesSection({
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <Heading as="h2" variant="h3" className="mb-1 text-[var(--text-primary)]">
-            Empresas Responsáveis (SPE)
+            Empresas Responsáveis (Fornecedor)
           </Heading>
           <Text tone="secondary">
             Sociedades e concessionárias do grupo que operam produtos, hardware e fornecimento.
           </Text>
         </div>
         <Button size="sm" onClick={() => setIsCreateModalOpen(true)}>
-          + Nova Empresa (SPE)
+          + Nova Empresa (Fornecedor)
         </Button>
       </div>
 
@@ -60,7 +60,7 @@ export function CompaniesSection({
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         size="2xl"
-        title="Nova Empresa Responsável (SPE)"
+        title="Nova Empresa Responsável (Fornecedor)"
         description="Cadastre a concessionária e vincule opcionalmente os produtos que ela opera com seus respectivos repasses."
       >
         <CompanyCreateForm

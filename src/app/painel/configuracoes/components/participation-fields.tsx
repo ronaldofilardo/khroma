@@ -7,7 +7,7 @@ import { INPUT_CLASS } from '@/design-system/tokens/input';
 
 export const ACTOR_LABEL: Readonly<Record<string, string>> = {
   SUPORTE: 'SUPORTE (KHROMA)',
-  SPE: 'SPE (empresa responsável)',
+  FORNECEDOR: 'Fornecedor (empresa responsável)',
   GESTOR: 'Gestor',
 };
 
@@ -27,10 +27,10 @@ export function ParticipationActorSelect({
           name="actor"
           required
           key={`actor:${values?.['actor'] ?? ''}`}
-          defaultValue={values?.['actor'] ?? 'SPE'}
+          defaultValue={values?.['actor'] ?? 'FORNECEDOR'}
           className={INPUT_CLASS}
         >
-          <option value="SPE">SPE (empresa responsável / fornecedor)</option>
+          <option value="FORNECEDOR">Fornecedor (empresa responsável / fornecedor)</option>
           <option value="SUPORTE">SUPORTE (Khroma)</option>
           <option value="GESTOR">Gestor</option>
         </select>

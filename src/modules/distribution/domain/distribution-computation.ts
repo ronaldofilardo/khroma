@@ -31,10 +31,10 @@ export function computeDistribution(input: {
     return { ok: false, reason: `Nenhuma licença quitada no período ${input.period}: nada a apurar.` };
   }
 
-  const speRules = validation.rules.filter((rule) => rule.actor === 'SPE');
+  const supplierRules = validation.rules.filter((rule) => rule.actor === 'FORNECEDOR');
   const supportRule = validation.rules.find((rule) => rule.actor === 'SUPORTE');
   const lines = [
-    ...buildFixedActorLines(speRules, baseAmount, effectiveUnits),
+    ...buildFixedActorLines(supplierRules, baseAmount, effectiveUnits),
     ...buildGestorLines(input.contributions),
   ];
 

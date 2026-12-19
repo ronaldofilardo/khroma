@@ -249,14 +249,14 @@ export const SUPORTE_PAGE: AcademyPage = {
         {
           type: 'paragraphs',
           items: [
-            'Acesso exclusivo do SUPORTE. Subabas: Produtos & Serviços · Empresas SPE · Inadimplência · Prazos do fechamento.',
+            'Acesso exclusivo do SUPORTE. Subabas: Produtos & Serviços · Empresas Fornecedoras · Inadimplência · Prazos do fechamento.',
           ],
         },
         {
           type: 'defgrid',
           items: [
             { term: 'Produtos & Serviços', definition: '+ Novo Produto/Serviço, editar itens, + Novo Preço de Licença e + Novo Repasse Fixo (com aprovação inline de vigência).' },
-            { term: 'Empresas SPE', definition: 'Criar/editar SPEs e adicionar produtos a cada SPE.' },
+            { term: 'Empresas Fornecedoras', definition: 'Criar/editar Fornecedores e adicionar produtos a cado Fornecedor.' },
             { term: 'Inadimplência', definition: 'Política de inadimplência aplicada aos fechamentos.' },
             { term: 'Prazos do fechamento', definition: 'Datas de corte e prazos — "Salvar nova vigência" cria a regra vigente.' },
           ],

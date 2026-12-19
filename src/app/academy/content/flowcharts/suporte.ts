@@ -6,7 +6,7 @@ export const SUPORTE_FLOWCHART: ProfileFlowchart = {
   viewBoxWidth: 920,
   viewBoxHeight: 640,
   nodes: [
-    { id: 'sup-cfg', x: 325, y: 22, width: 270, height: 62, kind: 'main', label: 'Configurações & Compliance', sublabel: 'Preços, SPEs, prazos e termos', actor: 'SUPORTE', summary: 'Configure catálogo, empresas SPE, inadimplência, prazos e publique termos vigentes.', sectionId: 'configuracoes', panelHref: '/painel/configuracoes' },
+    { id: 'sup-cfg', x: 325, y: 22, width: 270, height: 62, kind: 'main', label: 'Configurações & Compliance', sublabel: 'Preços, Fornecedores, prazos e termos', actor: 'SUPORTE', summary: 'Configure catálogo, empresas fornecedoras, inadimplência, prazos e publique termos vigentes.', sectionId: 'configuracoes', panelHref: '/painel/configuracoes' },
     { id: 'sup-estoq', x: 12, y: 132, width: 132, height: 54, kind: 'actor', label: 'Estoquista', sublabel: 'Scanner QR', actor: 'ESTOQUISTA', summary: 'Confere séries via QR code contra o lote aberto antes da expedição.' },
     { id: 'sup-est', x: 175, y: 128, width: 175, height: 62, kind: 'branch', label: 'Estoque & Expedição', sublabel: 'Lotes & comodato', actor: 'SUPORTE', summary: 'Abra lotes de entrada e despache equipamentos com ou sem boleto de comodato.', sectionId: 'distribuicao', panelHref: '/painel/distribuicao' },
     { id: 'sup-ddd', x: 373, y: 128, width: 175, height: 62, kind: 'branch', label: 'Rotas DDD & Leads', sublabel: 'Distribuição ativa', actor: 'SUPORTE', summary: 'Cadastre rotas ativas por DDD e atribua manualmente leads sem rota.', sectionId: 'leads', panelHref: '/painel/leads' },
@@ -19,7 +19,7 @@ export const SUPORTE_FLOWCHART: ProfileFlowchart = {
     { id: 'sup-dec', x: 355, y: 434, width: 210, height: 86, kind: 'decision', label: 'Base 100% Quitada?', actor: 'SUPORTE', summary: 'Taxa de R$ 2,00 é do SUPORTE; participações aprovadas devem somar 100% da base.', sectionId: 'apuracao', panelHref: '/painel/apuracao' },
     { id: 'sup-pend', x: 50, y: 450, width: 195, height: 54, kind: 'actor', label: 'Pendência / Disputa', sublabel: 'Aguarda quitação', actor: 'INTEGRADOR', summary: 'Fechamentos vencidos ou em contestação bloqueiam a entrada no lote.' },
     { id: 'sup-apu', x: 330, y: 556, width: 260, height: 62, kind: 'main', label: 'Apuração & Repasses', sublabel: 'Concilia lote mensal', actor: 'SUPORTE', summary: 'Gere o lote AAAA-MM, marque como pago e concilie contra os fechamentos.', sectionId: 'apuracao', panelHref: '/painel/apuracao' },
-    { id: 'sup-spe', x: 680, y: 560, width: 195, height: 54, kind: 'actor', label: 'Gestor / SPE', sublabel: 'Recebe repasses', actor: 'GESTOR / SPE', summary: 'Beneficiários da distribuição conciliada por período e produto.' },
+    { id: 'sup-spe', x: 680, y: 560, width: 195, height: 54, kind: 'actor', label: 'Gestor / Fornecedor', sublabel: 'Recebe repasses', actor: 'GESTOR / Fornecedor', summary: 'Beneficiários da distribuição conciliada por período e produto.' },
   ],
   edges: [
     { id: 'sup-e1', path: 'M 460 84 V 106 H 262 V 128', style: 'primary' },

@@ -10,8 +10,8 @@ describe('createParticipationAction', () => {
   it('cria regra como RASCUNHO com a mensagem de aprovação', async () => {
     const formData = fixtures.buildForm({
       productId: '11111111-1111-4111-8111-111111111111',
-      actor: 'SPE',
-      role: 'Fornecedor SPE',
+      actor: 'FORNECEDOR',
+      role: 'Fornecedor Fornecedor',
       sharePercent: '10',
       validFrom: '2026-12-01',
     });
@@ -20,8 +20,8 @@ describe('createParticipationAction', () => {
 
     expect(vi.mocked(createParticipation)).toHaveBeenCalledWith(fixtures.SESSION, {
       productId: '11111111-1111-4111-8111-111111111111',
-      actor: 'SPE',
-      role: 'Fornecedor SPE',
+      actor: 'FORNECEDOR',
+      role: 'Fornecedor Fornecedor',
       shareAmount: undefined,
       sharePercent: '10',
       validFrom: '2026-12-01',
@@ -36,8 +36,8 @@ describe('createParticipationAction', () => {
   it('omite parcela em R$ quando o campo está vazio', async () => {
     const formData = fixtures.buildForm({
       productId: '11111111-1111-4111-8111-111111111111',
-      actor: 'SPE',
-      role: 'Fornecedor SPE',
+      actor: 'FORNECEDOR',
+      role: 'Fornecedor Fornecedor',
       shareAmount: '',
       sharePercent: '10',
       validFrom: '2026-12-01',

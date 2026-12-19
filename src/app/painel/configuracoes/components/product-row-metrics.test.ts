@@ -40,7 +40,7 @@ describe('computeProductRowMetrics', () => {
       [basePrice('kms-0107', 139)],
       [],
       [
-        rule('r1', 'kms-0107', 'SPE', 'XEQMATE', 55),
+        rule('r1', 'kms-0107', 'FORNECEDOR', 'XEQMATE', 55),
         rule('r2', 'kms-0107', 'GESTOR', 'GESTOR', 13.9),
         rule('r3', 'kms-0107', 'SUPORTE', 'KHROMA', 56.2),
       ],
@@ -56,7 +56,7 @@ describe('computeProductRowMetrics', () => {
       [basePrice('kme-0202', 75)],
       [],
       [
-        rule('r4', 'kme-0202', 'SPE', 'SIERRA', 67.5),
+        rule('r4', 'kme-0202', 'FORNECEDOR', 'SIERRA', 67.5),
         rule('r5', 'kme-0202', 'GESTOR', 'GESTOR', 7.5),
       ],
     );

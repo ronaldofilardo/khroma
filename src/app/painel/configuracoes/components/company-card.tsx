@@ -42,7 +42,7 @@ export function CompanyCard({
           onClick={() => onEdit(company)}
           className="text-xs"
         >
-          Editar SPE
+          Editar Fornecedor
         </Button>
       </div>
 
@@ -57,8 +57,8 @@ export function CompanyCard({
           </span>
           <div className="flex flex-wrap gap-2">
             {activeProducts.map((link) => {
-              const spePart = participations.find(
-                (rule) => rule.productId === link.productId && rule.actor === 'SPE' && rule.usable,
+              const supplierPart = participations.find(
+                (rule) => rule.productId === link.productId && rule.actor === 'FORNECEDOR' && rule.usable,
               );
               return (
                 <span
@@ -67,9 +67,9 @@ export function CompanyCard({
                 >
                   <strong className="text-[var(--status-info-text)] font-mono font-bold">{link.productCode}</strong>
                   <span className="text-[var(--text-secondary)]">• Comodato: {formatMoney(link.repassAmount)}</span>
-                  {spePart && spePart.shareAmount > 0 && (
+                  {supplierPart && supplierPart.shareAmount > 0 && (
                     <span className="text-[var(--status-active-text)] font-semibold">
-                      | Licença: {formatMoney(spePart.shareAmount)}
+                      | Licença: {formatMoney(supplierPart.shareAmount)}
                     </span>
                   )}
                 </span>

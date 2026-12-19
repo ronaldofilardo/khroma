@@ -22,7 +22,7 @@ export function ProductCreateDistributionFields({
 
   const actors = [
     { key: 'xeqmate', name: 'xeqmateRepassAmount', label: 'XEQMATE', subtitle: 'Software / Tecnologia' },
-    { key: 'sierra', name: 'sierraRepassAmount', label: 'SIERRA', subtitle: 'Fabricante / SPE' },
+    { key: 'sierra', name: 'sierraRepassAmount', label: 'SIERRA', subtitle: 'Fabricante / Fornecedor' },
     { key: 'mkt', name: 'mktRepassAmount', label: 'MKT', subtitle: 'Módulo / Hardware' },
     { key: 'omni', name: 'omniRepassAmount', label: 'OMNI', subtitle: 'Serviço / Conexão' },
   ] as const;

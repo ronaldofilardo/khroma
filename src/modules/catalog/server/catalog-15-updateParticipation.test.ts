@@ -14,7 +14,7 @@ describe('updateParticipation (Participações)', () => {
     productId: PRODUCT_ID,
     sharePercent: 25,
     shareAmount: null,
-    role: 'Fornecedor SPE',
+    role: 'Fornecedor Fornecedor',
   };
 
   it('atualiza papel mantendo o percentual atual', async () => {

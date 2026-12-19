@@ -41,7 +41,7 @@ export async function createCompanyAction(
       comodatoMonths,
       priceAmount: parseOptionalFormString(formData, 'priceAmount'),
       repassAmount: parseOptionalFormString(formData, 'repassAmount'),
-      speShareAmount: parseOptionalFormString(formData, 'speShareAmount'),
+      supplierShareAmount: parseOptionalFormString(formData, 'supplierShareAmount'),
       gestorRepassAmount: parseOptionalFormString(formData, 'gestorRepassAmount'),
       suporteRepassAmount: parseOptionalFormString(formData, 'suporteRepassAmount'),
       confirmReplacement,

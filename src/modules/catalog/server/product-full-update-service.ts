@@ -81,10 +81,10 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
     const priceBase = open24Price ? Number(String(open24Price.amount)) : 0;
     assertRepassWithinBasePrice(input, priceBase);
     const actorEntries: Array<{ actor: ParticipationActor; role: string; amount?: number }> = [
-      { actor: 'SPE', role: 'XEQMATE', amount: input.xeqmateRepassAmount },
-      { actor: 'SPE', role: 'SIERRA', amount: input.sierraRepassAmount },
-      { actor: 'SPE', role: 'MKT', amount: input.mktRepassAmount },
-      { actor: 'SPE', role: 'OMNI', amount: input.omniRepassAmount },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: input.xeqmateRepassAmount },
+      { actor: 'FORNECEDOR', role: 'SIERRA', amount: input.sierraRepassAmount },
+      { actor: 'FORNECEDOR', role: 'MKT', amount: input.mktRepassAmount },
+      { actor: 'FORNECEDOR', role: 'OMNI', amount: input.omniRepassAmount },
     ];
     for (const actorItem of actorEntries) {
       if (actorItem.amount !== undefined) {

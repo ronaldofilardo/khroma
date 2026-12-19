@@ -135,7 +135,7 @@ export const GESTOR_PAGE: AcademyPage = {
           type: 'steps',
           items: [
             { title: 'Confirmar', description: 'Mantém a linha na cobrança do integrador.' },
-            { title: 'Cancelar', description: 'Remove do boleto e reduz a base de repasse de Gestor/SPE/SUPORTE. Exige observação com mín. 5 caracteres.' },
+            { title: 'Cancelar', description: 'Remove do boleto e reduz a base de repasse de Gestor/Fornecedor/SUPORTE. Exige observação com mín. 5 caracteres.' },
             { title: 'Lote (2+ contestações)', description: '"Confirmar todas na cobrança" ou "Cancelar todas" resolvem o grupo de uma vez.' },
           ],
         },

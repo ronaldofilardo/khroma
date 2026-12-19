@@ -43,7 +43,7 @@ export function ProductRow({
         <ProductSpeCell productLinks={metrics.productLinks} />
         <ProductRepassesCell
           totalRepasses={metrics.totalRepasses}
-          speComodato={metrics.speComodato}
+          supplierComodato={metrics.supplierComodato}
           saldoKhroma={metrics.saldoKhroma}
         />
         <td className="py-3 px-3">

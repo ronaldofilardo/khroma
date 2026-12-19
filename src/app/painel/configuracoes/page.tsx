@@ -10,7 +10,7 @@ import { SupportConfigSubtabs } from '@/app/painel/configuracoes/components/supp
 export const metadata = { title: 'Configurações — KHROMA CRM' };
 
 /**
- * Área do SUPORTE (Sprint B, §6.1): catálogo, SPE, preço de licença,
+ * Área do SUPORTE (Sprint B, §6.1): catálogo, Fornecedor, preço de licença,
  * participações e inadimplência — gerenciados em subabas organizadas.
  */
 export default async function ConfiguracoesPage() {
@@ -40,7 +40,7 @@ export default async function ConfiguracoesPage() {
           Configurações do SUPORTE
         </Heading>
         <Text tone="secondary" className="mt-1">
-          Catálogo oficial de produtos e serviços, empresas responsáveis (SPE), tabela de preços de
+          Catálogo oficial de produtos e serviços, empresas responsáveis (Fornecedor), tabela de preços de
           licença, regras de participação e parâmetros de inadimplência.
         </Text>
       </div>

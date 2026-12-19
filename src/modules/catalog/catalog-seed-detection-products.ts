@@ -11,7 +11,7 @@ export const DETECTION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 31.9,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 15.52 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 10.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 10.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 3.19 },
     ],
   },
@@ -23,7 +23,7 @@ export const DETECTION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 31.9,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 15.52 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 10.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 10.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 3.19 },
     ],
   },
@@ -35,7 +35,7 @@ export const DETECTION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 31.9,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 15.52 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 10.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 10.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 3.19 },
     ],
   },
@@ -48,7 +48,7 @@ export const DETECTION_PRODUCTS: readonly CatalogProductDefinition[] = [
     comodatoMonths: COMODATO_STANDARD_PERIODS,
     total: 300.0,
     participations: [
-      { actor: 'SPE', role: 'MKT', amount: 270.0 },
+      { actor: 'FORNECEDOR', role: 'MKT', amount: 270.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 30.0 },
     ],
   },

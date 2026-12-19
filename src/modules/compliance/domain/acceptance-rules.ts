@@ -1,11 +1,9 @@
 /**
- * Aceite de termos de uso e política de privacidade (Fase 4).
- * Gestores e integradores aceitam a versão VIGENTE para usar a plataforma.
+ * Cálculo de versões pendentes e relatório de aceites por perfil.
  * Funções puras, sem acesso a banco.
  */
 import type { UserRole } from '@/server/session';
-
-export const REQUIRED_ACCEPTANCE_TYPES = ['TERMOS_DE_USO', 'POLITICA_PRIVACIDADE'] as const;
+import { getRequiredDocumentTypesForUser } from './acceptance-policy-rules';
 
 export interface CurrentLegalVersion {
   readonly id: string;
@@ -19,17 +17,14 @@ export interface AcceptanceReportUser {
   readonly id: string;
   readonly fullName: string;
   readonly email: string;
-  readonly role: string;
+  readonly role: UserRole;
   readonly organizationName: string;
+  readonly hasManager?: boolean;
 }
 
-export interface AcceptanceReportRow extends Omit<AcceptanceReportUser, 'id'> {
+export interface AcceptanceReportRow extends Omit<AcceptanceReportUser, 'id' | 'hasManager'> {
   readonly userId: string;
   readonly pendingTypes: readonly string[];
-}
-
-export function requiresAcceptance(role: UserRole): boolean {
-  return role === 'GESTOR' || role === 'INTEGRADOR';
 }
 
 export function getPendingVersions(
@@ -53,12 +48,13 @@ export function buildAcceptanceReportRows(
   current: readonly CurrentLegalVersion[],
   acceptances: readonly { readonly userId: string | null; readonly versionId: string }[],
 ): AcceptanceReportRow[] {
-  return users.map(({ id, ...user }) => {
+  return users.map(({ id, hasManager = false, ...user }) => {
+    const required = new Set<string>(getRequiredDocumentTypesForUser(user.role, hasManager));
     const accepted = new Set(
-      acceptances.filter((acceptance) => acceptance.userId === id).map((acceptance) => acceptance.versionId),
+      acceptances.filter((entry) => entry.userId === id).map((entry) => entry.versionId),
     );
     const pendingTypes = current
-      .filter((version) => !accepted.has(version.id))
+      .filter((version) => required.has(version.type) && !accepted.has(version.id))
       .map((version) => version.type);
     return { ...user, userId: id, pendingTypes };
   });

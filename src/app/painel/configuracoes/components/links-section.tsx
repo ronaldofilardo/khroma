@@ -31,15 +31,15 @@ export function LinksSection({
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <Heading as="h2" variant="h3" className="mb-1">
-            Vínculos Produto × Empresas (SPE)
+            Vínculos Produto × Empresas (Fornecedor)
           </Heading>
           <Text tone="secondary">
-            Um produto pode ser operado por mais de uma SPE simultaneamente, permitindo múltiplos
+            Um produto pode ser operado por mais de umo Fornecedor simultaneamente, permitindo múltiplos
             fornecedores ou consórcios por licença.
           </Text>
         </div>
         <Button size="sm" onClick={() => handleOpenModal()}>
-          + Vincular Produto à SPE
+          + Vincular Produto ao Fornecedor
         </Button>
       </div>
 
@@ -61,7 +61,7 @@ export function LinksSection({
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Vincular Produto à Empresa (SPE)"
+        title="Vincular Produto à Empresa (Fornecedor)"
         description="Associe uma ou mais empresas responsáveis legais pelo fornecimento do produto."
       >
         <LinkCreateForm

@@ -8,7 +8,7 @@ beforeEach(() => {
   harness.permissions.length = 0;
 });
 
-describe('updateCompany (Empresas SPE)', () => {
+describe('updateCompany (Empresas Fornecedoras)', () => {
   it('atualiza dados e audita antes/depois', async () => {
     harness.tx.responsibleCompany.findFirst.mockResolvedValue(companyRecord);
     harness.tx.responsibleCompany.update.mockResolvedValue({

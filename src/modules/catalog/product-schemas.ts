@@ -57,7 +57,7 @@ export const updateFullProductInputSchema = z.object({
   mktRepassAmount: nonNegativeMoneySchema.optional(),
   omniRepassAmount: nonNegativeMoneySchema.optional(),
   gestorRepassAmount: nonNegativeMoneySchema.optional(),
-  speRepassAmount: moneySchema.optional(),
+  supplierRepassAmount: moneySchema.optional(),
   suporteRepassAmount: moneySchema.optional(),
   baseServiceIds: z.array(z.string().uuid('ID de serviço inválido.')).optional(),
   associatedServiceIds: z.array(z.string().uuid()).optional(),

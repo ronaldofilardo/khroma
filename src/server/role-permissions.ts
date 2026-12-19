@@ -21,7 +21,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'conta:read', 'billing:read', 'billing:activation:confirm', 'billing:activation:send-boleto',
     'billing:comodato:send-boleto', 'billing:comodato:confirm',
     'distribution:read', 'distribution:manage', 'route:manage',
-    'compliance:read', 'compliance:manage', 'outbox:read', 'equipment:stock-entry',
+    'compliance:read', 'compliance:manage', 'compliance:accept', 'outbox:read', 'equipment:stock-entry',
     'equipment:stock-read', 'equipment:request', 'equipment:request:manage',
     'equipment:dispatch', 'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
     'closing:generate', 'closing:emit', 'closing:dispute:resolve',
@@ -42,7 +42,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ],
   COORDENADOR: [
     'organization:read', 'session:read-own', 'session:revoke',
-    'lead:read', 'compliance:read', 'config:read',
+    'lead:read', 'compliance:read', 'compliance:accept', 'config:read',
   ],
   INTEGRADOR: [
     'organization:read', 'organization:create', 'organization:update',
@@ -56,7 +56,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ],
   FUNCIONARIO: [
     'organization:read', 'session:read-own', 'session:revoke',
-    'compliance:read', 'config:read', 'conta:read', 'billing:read',
+    'compliance:read', 'compliance:accept', 'config:read', 'conta:read', 'billing:read',
   ],
 };
 

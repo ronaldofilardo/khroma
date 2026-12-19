@@ -3,10 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
-import {
-  createGuardianLink,
-  createLegalDocumentVersion,
-} from '@/modules/compliance/server/compliance-service';
+import { createLegalDocumentVersion } from '@/modules/compliance/server/compliance-service';
+import { createGuardianLink } from '@/modules/compliance/server/guardian-link-service';
 
 export async function createDocumentVersionAction(
   _prevState: FormState,

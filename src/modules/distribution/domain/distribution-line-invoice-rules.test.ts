@@ -7,24 +7,24 @@ import {
 } from './distribution-line-invoice-rules';
 
 describe('distribution-line-invoice-rules', () => {
-  it('exige NF para SPE e GESTOR e dispensa SUPORTE', () => {
-    expect(requiresInvoice('SPE')).toBe(true);
+  it('exige NF paro Fornecedor e GESTOR e dispensa SUPORTE', () => {
+    expect(requiresInvoice('FORNECEDOR')).toBe(true);
     expect(requiresInvoice('GESTOR')).toBe(true);
     expect(requiresInvoice('SUPORTE')).toBe(false);
-    expect(initialInvoiceStatus('SPE')).toBe('AGUARDANDO_NF');
+    expect(initialInvoiceStatus('FORNECEDOR')).toBe('AGUARDANDO_NF');
     expect(initialInvoiceStatus('GESTOR')).toBe('AGUARDANDO_NF');
     expect(initialInvoiceStatus('SUPORTE')).toBe('DISPENSADA');
   });
 
-  it('bloqueia pagamento quando NF não foi validada para SPE ou GESTOR', () => {
+  it('bloqueia pagamento quando NF não foi validada paro Fornecedor ou GESTOR', () => {
     expect(
-      getLinePaymentBlockReason({ actor: 'SPE', status: 'PREVISTO', invoiceStatus: 'AGUARDANDO_NF' }),
+      getLinePaymentBlockReason({ actor: 'FORNECEDOR', status: 'PREVISTO', invoiceStatus: 'AGUARDANDO_NF' }),
     ).toContain('Nota Fiscal');
     expect(
       getLinePaymentBlockReason({ actor: 'GESTOR', status: 'PREVISTO', invoiceStatus: 'AGUARDANDO_NF' }),
     ).toContain('Nota Fiscal');
     expect(
-      getLinePaymentBlockReason({ actor: 'SPE', status: 'PREVISTO', invoiceStatus: 'NF_VALIDADA' }),
+      getLinePaymentBlockReason({ actor: 'FORNECEDOR', status: 'PREVISTO', invoiceStatus: 'NF_VALIDADA' }),
     ).toBeNull();
     expect(
       getLinePaymentBlockReason({ actor: 'SUPORTE', status: 'PREVISTO', invoiceStatus: 'DISPENSADA' }),
@@ -33,7 +33,7 @@ describe('distribution-line-invoice-rules', () => {
 
   it('bloqueia pagamento quando linha não está mais PREVISTO', () => {
     expect(
-      getLinePaymentBlockReason({ actor: 'SPE', status: 'PAGO', invoiceStatus: 'NF_VALIDADA' }),
+      getLinePaymentBlockReason({ actor: 'FORNECEDOR', status: 'PAGO', invoiceStatus: 'NF_VALIDADA' }),
     ).toContain('PAGO');
   });
 

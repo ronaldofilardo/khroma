@@ -2,23 +2,23 @@ import type { DistributionLineDraft, ParticipationRule } from './distribution-ty
 import { round2 } from './participation-rules';
 
 /**
- * Demais atores (fornecedores/empresas/SPEs) recebem o valor absoluto cadastrado
+ * Demais atores (fornecedores/empresas/Fornecedores) recebem o valor absoluto cadastrado
  * em R$ por licença efetiva (proporcionalizado em pro-rata); Khroma (SUPORTE) recebe o resíduo.
  */
 export function buildFixedActorLines(
-  speRules: readonly ParticipationRule[],
+  supplierRules: readonly ParticipationRule[],
   baseAmount: number,
   effectiveLicenseUnits: number,
 ): DistributionLineDraft[] {
   const lines: DistributionLineDraft[] = [];
-  for (const rule of speRules) {
+  for (const rule of supplierRules) {
     const fixedUnit = rule.shareAmount ?? 0;
     if (fixedUnit <= 0) continue;
     const amount = round2(fixedUnit * effectiveLicenseUnits);
     if (amount <= 0) continue;
     const effectivePercent = baseAmount > 0 ? round2((amount / baseAmount) * 100) : 0;
     lines.push({
-      actor: 'SPE',
+      actor: 'FORNECEDOR',
       role: rule.role,
       actorOrgId: null,
       actorCompanyId: rule.companyId ?? null,

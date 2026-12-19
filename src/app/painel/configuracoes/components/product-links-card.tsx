@@ -37,25 +37,25 @@ export function ProductLinksCard({
             }
           >
             {activeLinks.length === 0
-              ? 'Nenhuma SPE ativa'
-              : `${activeLinks.length} SPE${activeLinks.length > 1 ? 's' : ''} vinculada${activeLinks.length > 1 ? 's' : ''}`}
+              ? 'Nenhumo Fornecedor ativa'
+              : `${activeLinks.length} Fornecedor${activeLinks.length > 1 ? 's' : ''} vinculada${activeLinks.length > 1 ? 's' : ''}`}
           </span>
         </div>
         <Button size="sm" variant="outline" onClick={() => onAddLink(product.id)}>
-          + Vincular SPE
+          + Vincular Fornecedor
         </Button>
       </div>
 
       <div className="mt-3 overflow-x-auto">
         {productLinks.length === 0 ? (
           <Text tone="muted" className="text-xs">
-            Nenhuma empresa responsável (SPE) vinculada a este produto.
+            Nenhuma empresa responsável (Fornecedor) vinculada a este produto.
           </Text>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b text-[var(--color-text-secondary)]">
-                <th className="pb-2 font-medium">Empresa Responsável (SPE)</th>
+                <th className="pb-2 font-medium">Empresa Responsável (Fornecedor)</th>
                 <th className="pb-2 font-medium">Repasse Comodato</th>
                 <th className="pb-2 font-medium">Início Vigência</th>
                 <th className="pb-2 font-medium">Término Vigência</th>

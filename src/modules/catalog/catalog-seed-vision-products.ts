@@ -10,7 +10,7 @@ export const VISION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 159.0,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 52.2 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 75.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 75.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 15.9 },
     ],
   },
@@ -22,7 +22,7 @@ export const VISION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 139.0,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 56.2 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 55.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 55.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 13.9 },
     ],
   },
@@ -34,7 +34,7 @@ export const VISION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 269.0,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 75.2 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 140.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 140.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 26.9 },
     ],
   },
@@ -46,7 +46,7 @@ export const VISION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 239.0,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 71.2 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 120.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 120.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 23.9 },
     ],
   },
@@ -58,7 +58,7 @@ export const VISION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 31.9,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 15.52 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 10.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 10.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 3.19 },
     ],
   },
@@ -70,7 +70,7 @@ export const VISION_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 31.9,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 15.52 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 10.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 10.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 3.19 },
     ],
   },

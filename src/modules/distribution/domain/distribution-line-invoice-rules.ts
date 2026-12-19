@@ -3,9 +3,9 @@ import type { DistributionActor } from './distribution-types';
 export type LineInvoiceStatus = 'AGUARDANDO_NF' | 'NF_VALIDADA' | 'DISPENSADA';
 export type LineStatus = 'PREVISTO' | 'PAGO' | 'CONCILIADO';
 
-/** Empresas (SPE) e Gestores precisam apresentar NF para receber; Khroma (SUPORTE) é dispensada. */
+/** Empresas (Fornecedor) e Gestores precisam apresentar NF para receber; Khroma (SUPORTE) é dispensada. */
 export function requiresInvoice(actor: DistributionActor): boolean {
-  return actor === 'SPE' || actor === 'GESTOR';
+  return actor === 'FORNECEDOR' || actor === 'GESTOR';
 }
 
 export function initialInvoiceStatus(actor: DistributionActor): LineInvoiceStatus {

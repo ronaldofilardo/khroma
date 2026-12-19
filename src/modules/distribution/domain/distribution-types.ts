@@ -1,15 +1,15 @@
-export type DistributionActor = 'SUPORTE' | 'SPE' | 'GESTOR';
+export type DistributionActor = 'SUPORTE' | 'FORNECEDOR' | 'GESTOR';
 
 export type ParticipationRule = {
   readonly actor: DistributionActor;
   readonly role: string;
   /** Percentual legado de referência (0–100). */
   readonly sharePercent: number;
-  /** Valor absoluto em R$ por licença para atores fixos (SPE/fornecedores). */
+  /** Valor absoluto em R$ por licença para atores fixos (Fornecedores). */
   readonly shareAmount?: number;
-  /** SPE: empresa responsável vinculada ao produto. */
+  /** FORNECEDOR: empresa responsável vinculada ao produto. */
   readonly companyId?: string | null;
-  /** Rótulo de apresentação (nome da SPE, por exemplo). */
+  /** Rótulo de apresentação (nome do Fornecedor, por exemplo). */
   readonly label?: string;
 };
 

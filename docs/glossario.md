@@ -24,7 +24,7 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Organização | `organization` | Organização | Pessoa jurídica cadastrada no CRM. É a unidade de tenant. Naturezas: `OPERADORA` (SUPORTE), `PARCEIRA` (Gestor e Integrador), `CONSUMIDORA` (cliente final). |
 | Natureza da organização | `organizationKind` | Natureza | `OPERADORA`, `PARCEIRA`, `CONSUMIDORA`. |
 | Usuário de acesso | `user` | Usuário | Credencial de acesso vinculada a uma organização e a um papel. |
-| SUPORTE | `SUPORTE` | Suporte Global Khroma | Papel da operadora. Homologa produtos, cadastra fornecedores SPE, dá entrada em lotes, gerencia estoque central e parametriza o sistema. |
+| SUPORTE | `SUPORTE` | Suporte Global Khroma | Papel da operadora. Homologa produtos, cadastra empresas fornecedoras, dá entrada em lotes, gerencia estoque central e parametriza o sistema. |
 | Gestor / Master | `GESTOR` | Gestor | Papel que administra uma carteira comercial de Integradores. |
 | Gestor Distribuidor | `isDistributor: true` | Distribuidor Autorizado | Gestor regional credenciado com armazém físico de hardware, que recebe remessas da Khroma e abastece integradores da sua carteira. |
 | Coordenador | `COORDENADOR` | Coordenador | Papel de equipe do Gestor ou do Integrador, com permissões delegadas. |
@@ -64,7 +64,7 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 
 | Conceito | Identificador | Rótulo na UI | Definição |
 |---|---|---|---|
-| Lote de Entrada | `equipment_batch` | Lote de Fabricação / Entrada | Remessa física de fabricação fornecida por uma SPE/Fornecedor, identificada por código/NF. |
+| Lote de Entrada | `equipment_batch` | Lote de Fabricação / Entrada | Remessa física de fabricação fornecida por um Fornecedor, identificada por código/NF. |
 | Inventário de Hardware | `equipment_inventory` | Custódia de Equipamento | Registro físico unitário rastreado por Número de Série (`serial_number`). |
 | Central Khroma | `status: EM_ESTOQUE` | Em Estoque Central | Hardware sob guarda física da operadora Khroma. |
 | Carga em Trânsito Gestor | `status: EM_TRANSITO_GESTOR` | Em Trânsito (p/ Distribuidor) | Despachado pelo Suporte aguardando conferência física e aceite presencial do Distribuidor. |

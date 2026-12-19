@@ -1,6 +1,7 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { hasRolePermission } from '@/server/role-permissions';
+import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
@@ -58,6 +59,18 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
     ]);
 
     if (account === null) return null;
+    const hasCpf = Boolean(
+      account.document || account.responsibleCpf || account.documentEncrypted || account.responsibleCpfEncrypted,
+    );
+    const hasGeolocation = account.items.some((entry) => entry.latitude !== null || entry.longitude !== null);
+    if (hasCpf || hasGeolocation) {
+      await recordAudit(tx, session.userId, session.organizationId, {
+        action: 'READ_CONSUMER_SENSITIVE_DATA',
+        entityType: 'ConsumerAccount',
+        entityId: account.id,
+        after: { role: session.role, hasCpf, hasGeolocation },
+      });
+    }
     const xeqmateSignals = await loadXeqmateSignalsByAccounts(tx, [{
       id: account.id,
       organizationId: account.organizationId,

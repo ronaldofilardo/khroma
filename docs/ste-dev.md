@@ -34,7 +34,7 @@ KHROMA é um CRM puro de licenciamento e gestão comercial para operação de se
 | Auditoria | `AuditLog` append-only, com `actorId`, `action`, `entityType`, `entityId`, `before`, `after`, `timestamp` UTC | R-44 |
 | Exclusão | Soft delete (`deletedAt` nullable) e verbo `archive`; exclusão física só por rotina de anonimização | R-33 |
 | Idioma de código | Inglês (models, funções, variáveis); UI e mensagens em pt-BR | Convenção |
-| Terminologia | `UserSeat` no model; **"Direito de Uso"** em toda superfície visível (label, tooltip, coluna, relatório). **"Kit"** substitui "Combo"/"Personalização" na UI e no código (`EquipmentKit`, `isKit`), mantendo `equipment_combos`/`is_combo` no banco via `@@map`/`@map` (decisão R-25, 2026-12-08) | Aditivo H + R-01 |
+| Terminologia | `UserSeat` no model; **"Direito de Uso"** em toda superfície visível (label, tooltip, coluna, relatório). **"Kit"** substitui "Combo"/"Personalização" na UI e no código (`EquipmentKit`, `isKit`), mantendo `equipment_combos`/`is_combo` no banco via `@@map`/`@map` (decisão R-25, 2026-12-08). **"Fornecedor"** (`FORNECEDOR`) substitui **"SPE"** na UI, código, docs e Prisma Client, mantendo `@map("SPE")` no enum `participation_actor` do PostgreSQL (decisão R-25, 2026-12-19) | Aditivo H + R-01 |
 | Decomposição dos services | Um arquivo = um papel, por sub-domínio funcional (nenhum service acima de ~410 linhas) | R-03; `legado.md` §3 (Strangler) |
 | Baseline de refatoração | Testes de caracterização por serviço antes da 1ª alteração; suíte inteira verde antes e depois de cada fatia | R-15; `legado.md` §1 |
 | Migração sem fachada | O consumidor migra na mesma fatia que move a função; nenhum barrel temporário | Decisão do Dev Solo (2026-11-22); evita código morto transitório (R-48) |

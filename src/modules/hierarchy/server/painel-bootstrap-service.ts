@@ -3,15 +3,16 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { markAcceptancesVerifiedInRequest } from '@/server/request-acceptance-cache';
 import type { Session } from '@/server/session';
+import { requiresAcceptance } from '@/modules/compliance/domain/acceptance-policy-rules';
 import {
   getPendingVersions,
-  requiresAcceptance,
   type CurrentLegalVersion,
 } from '@/modules/compliance/domain/acceptance-rules';
 import {
   findAcceptedVersionIds,
   listCurrentVersionIds,
   listCurrentVersions,
+  resolveRequiredTypesForSession,
 } from '@/modules/compliance/server/acceptance-queries';
 
 export type PainelOrganizationHeader = {
@@ -25,8 +26,8 @@ export type PainelBootstrapResult = {
 };
 
 /**
- * Carrega em uma única transação tenant os aceites pendentes e o cabeçalho
- * da organização para o PainelLayout, preservando o AcceptanceGate e RBAC.
+ * Carrega em uma única transação tenant os aceites pendentes do perfil
+ * e o cabeçalho da organização para o PainelLayout, preservando RBAC.
  */
 export async function loadPainelBootstrap(session: Session): Promise<PainelBootstrapResult> {
   assertAuthorized(session, 'organization:read');
@@ -37,11 +38,12 @@ export async function loadPainelBootstrap(session: Session): Promise<PainelBoots
 
   return executeTenantTransaction(session, 'session:read-own', async (tx) => {
     if (needsAcceptanceCheck) {
-      const currentIds = await listCurrentVersionIds(tx);
+      const requiredTypes = await resolveRequiredTypesForSession(tx, session);
+      const currentIds = await listCurrentVersionIds(tx, requiredTypes);
       if (currentIds.length > 0) {
         const acceptedIds = await findAcceptedVersionIds(tx, session.userId, currentIds);
         if (currentIds.some((id) => !acceptedIds.has(id))) {
-          const currentVersions = await listCurrentVersions(tx);
+          const currentVersions = await listCurrentVersions(tx, requiredTypes);
           return {
             pendingAcceptances: getPendingVersions(currentVersions, acceptedIds),
             organization: null,

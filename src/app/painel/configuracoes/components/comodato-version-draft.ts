@@ -38,6 +38,6 @@ export function sumProductFixedRepasses(
   productId: string,
 ): number {
   return participations
-    .filter((rule) => rule.productId === productId && rule.usable && rule.actor === 'SPE')
+    .filter((rule) => rule.productId === productId && rule.usable && rule.actor === 'FORNECEDOR')
     .reduce((acc, rule) => acc + (rule.shareAmount > 0 ? rule.shareAmount : 0), 0);
 }

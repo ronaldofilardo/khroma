@@ -21,7 +21,7 @@ export function validateOpenBatchCreation(input: CreateOpenBatchValidationInput)
   const invoiceCheck = validateSupplierInvoiceNumber(input.supplierInvoiceNumber);
   if (!invoiceCheck.valid) return invoiceCheck;
   if (!input.supplierId) {
-    return { valid: false, error: 'Fornecedor / SPE deve ser selecionado.' };
+    return { valid: false, error: 'Fornecedor / Fornecedor deve ser selecionado.' };
   }
   if (!input.productEntries || input.productEntries.length === 0) {
     return { valid: false, error: 'Adicione ao menos um produto à remessa do lote.' };

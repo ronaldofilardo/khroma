@@ -64,12 +64,12 @@ describe('createParticipationInputSchema & updateParticipationInputSchema', () =
   it('aceita repasse fixo em R$ com vírgula para ator participante', () => {
     const parsed = createParticipationInputSchema.safeParse({
       productId: VALID_UUID_1,
-      actor: 'SPE',
+      actor: 'FORNECEDOR',
       role: 'Fornecedor Totem',
       shareAmount: '500,00',
       validFrom: '2026-06-01',
     });
-    expect(parsed).toMatchObject({ success: true, data: { shareAmount: 500, actor: 'SPE' } });
+    expect(parsed).toMatchObject({ success: true, data: { shareAmount: 500, actor: 'FORNECEDOR' } });
   });
 
   it('aceita atualização de repasse fixo em R$ no updateParticipationInputSchema', () => {

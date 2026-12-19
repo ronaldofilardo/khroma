@@ -42,7 +42,7 @@ export function CompanyCreateForm({
             id="comp-name"
             name="name"
             required
-            placeholder="Ex: KHROMA SPE Segurança Ltda."
+            placeholder="Ex: KHROMA Fornecedor Segurança Ltda."
             defaultValue={values?.['name']}
             className={INPUT_CLASS}
           />
@@ -78,7 +78,7 @@ export function CompanyCreateForm({
       <FormFeedback ok={state.ok} message={state.message} />
       <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-3">
         <Button type="submit" size="sm" disabled={pending}>
-          {pending ? 'Processando…' : productMode === 'new' ? 'Cadastrar SPE & Criar Produto' : productMode === 'existing' ? 'Cadastrar Empresa & Vincular' : 'Cadastrar Empresa'}
+          {pending ? 'Processando…' : productMode === 'new' ? 'Cadastrar Fornecedor & Criar Produto' : productMode === 'existing' ? 'Cadastrar Empresa & Vincular' : 'Cadastrar Empresa'}
         </Button>
       </div>
     </form>

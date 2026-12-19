@@ -5,20 +5,20 @@ import { GestorVariationCallout } from './gestor-variation-callout';
 
 export function ProductEditBalanceSummary({
   price,
-  speComodato,
+  supplierComodato,
   gestorRepass,
-  speRepass,
+  supplierRepass,
   suporteRepass,
 }: {
   readonly price: number;
-  readonly speComodato: number;
+  readonly supplierComodato: number;
   readonly gestorRepass: number;
-  readonly speRepass: number;
+  readonly supplierRepass: number;
   readonly suporteRepass: number;
 }) {
-  const totalDeducoes = speComodato + gestorRepass + speRepass + suporteRepass;
+  const totalDeducoes = supplierComodato + gestorRepass + supplierRepass + suporteRepass;
   const margemResidual = price - totalDeducoes;
-  const margemSemGestor = price - (speComodato + speRepass + suporteRepass);
+  const margemSemGestor = price - (supplierComodato + supplierRepass + suporteRepass);
   const isNegative = margemResidual < 0;
 
   const gestorPercent = price > 0 ? (gestorRepass / price) * 100 : 0;
@@ -36,16 +36,16 @@ export function ProductEditBalanceSummary({
           <span className="font-bold text-[var(--color-text-primary)]">{formatMoney(price)}</span>
         </div>
         <div className="flex justify-between text-[var(--color-text-secondary)]">
-          <span>(-) Custo Comodato SPE:</span>
-          <span>- {formatMoney(speComodato)}</span>
+          <span>(-) Custo Comodato FORNECEDOR:</span>
+          <span>- {formatMoney(supplierComodato)}</span>
         </div>
         <div className="flex justify-between text-[var(--color-text-secondary)]">
           <span>(-) Repasse Gestor da Carteira (Ref. {gestorPercentText}):</span>
           <span>- {formatMoney(gestorRepass)}*</span>
         </div>
         <div className="flex justify-between text-[var(--color-text-secondary)]">
-          <span>(-) Repasse Operação SPE:</span>
-          <span>- {formatMoney(speRepass)}</span>
+          <span>(-) Repasse Operação FORNECEDOR:</span>
+          <span>- {formatMoney(supplierRepass)}</span>
         </div>
         <div className="flex justify-between text-[var(--color-text-secondary)]">
           <span>(-) Custo Suporte Khroma:</span>

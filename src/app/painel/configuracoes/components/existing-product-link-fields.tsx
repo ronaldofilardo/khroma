@@ -34,7 +34,7 @@ export function ExistingProductLinkFields({
       </div>
 
       <div>
-        <Label htmlFor="comp-product">Produto / Serviço Operado por Esta SPE</Label>
+        <Label htmlFor="comp-product">Produto / Serviço Operado por Esto Fornecedor</Label>
         <select
           id="comp-product"
           name="productId"
@@ -69,14 +69,14 @@ export function ExistingProductLinkFields({
       {selectedProductId !== '' && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1 border-t border-[var(--border-subtle)]">
           <div>
-            <Label htmlFor="comp-repass">Custo Comodato SPE (Hardware R$)</Label>
+            <Label htmlFor="comp-repass">Custo Comodato Fornecedor (Hardware R$)</Label>
             <input id="comp-repass" name="repassAmount" inputMode="decimal" placeholder="0,00" className={`${INPUT_CLASS} mt-1 font-semibold`} />
             <FieldError message={fieldErrors?.['repassAmount']?.[0]} />
           </div>
           <div>
-            <Label htmlFor="comp-spe-share">Repasse Operação SPE (Licença R$)</Label>
-            <input id="comp-spe-share" name="speShareAmount" inputMode="decimal" placeholder="0,00" className={`${INPUT_CLASS} mt-1 font-semibold`} />
-            <FieldError message={fieldErrors?.['speShareAmount']?.[0]} />
+            <Label htmlFor="comp-spe-share">Repasse Operação Fornecedor (Licença R$)</Label>
+            <input id="comp-spe-share" name="supplierShareAmount" inputMode="decimal" placeholder="0,00" className={`${INPUT_CLASS} mt-1 font-semibold`} />
+            <FieldError message={fieldErrors?.['supplierShareAmount']?.[0]} />
           </div>
         </div>
       )}

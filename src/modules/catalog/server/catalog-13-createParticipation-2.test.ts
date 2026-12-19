@@ -17,8 +17,8 @@ describe('createParticipation (Participações) (parte 2)', () => {
 
     await createParticipation(buildSession(), {
       productId: PRODUCT_ID,
-      actor: 'SPE',
-      role: 'Fornecedor SPE',
+      actor: 'FORNECEDOR',
+      role: 'Fornecedor Fornecedor',
       shareAmount: '10,00',
       validFrom: FUTURE_VIGENCY,
     });
@@ -34,8 +34,8 @@ describe('createParticipation (Participações) (parte 2)', () => {
     await expect(
       createParticipation(buildSession(), {
         productId: PRODUCT_ID,
-        actor: 'SPE',
-        role: 'Fornecedor SPE',
+        actor: 'FORNECEDOR',
+        role: 'Fornecedor Fornecedor',
         sharePercent: '10',
         validFrom: FUTURE_VIGENCY,
       }),
@@ -46,8 +46,8 @@ describe('createParticipation (Participações) (parte 2)', () => {
     await expect(
       createParticipation(buildSession('GESTOR'), {
         productId: PRODUCT_ID,
-        actor: 'SPE',
-        role: 'Fornecedor SPE',
+        actor: 'FORNECEDOR',
+        role: 'Fornecedor Fornecedor',
         sharePercent: '10',
         validFrom: FUTURE_VIGENCY,
       }),

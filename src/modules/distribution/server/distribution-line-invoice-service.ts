@@ -8,7 +8,7 @@ import { requiresInvoice } from '@/modules/distribution/domain/distribution-line
 import type { DistributionActor } from '@/modules/distribution/domain/distribution-types';
 import { assertSupportScope } from './distribution-scope-guard';
 
-/** Registra e valida a NF apresentada por empresa (SPE) ou Gestor em uma linha de repasse. */
+/** Registra e valida a NF apresentada por empresa (Fornecedor) ou Gestor em uma linha de repasse. */
 export async function validateDistributionLineInvoice(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'distribution:manage');
   assertSupportScope(session);

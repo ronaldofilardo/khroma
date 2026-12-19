@@ -1,7 +1,7 @@
 import type { ParticipationRule } from '@/modules/distribution/domain/distribution-rules';
 import { toNumber, type CompanyLinkRow, type ParticipationRow } from './distribution-apuration-types';
 
-/** Vínculo produto x SPE vigente no último instante do período. */
+/** Vínculo produto x Fornecedor vigente no último instante do período. */
 export function resolveCurrentLink(
   links: readonly CompanyLinkRow[],
   productId: string,
@@ -19,11 +19,11 @@ export function buildRules(
   companyNames: ReadonlyMap<string, string>,
 ): ParticipationRule[] {
   return usable.map((rule): ParticipationRule => {
-    const isSpe = rule.actor === 'SPE';
+    const isSupplier = rule.actor === 'FORNECEDOR';
     const amount =
       rule.shareAmount !== null && rule.shareAmount !== undefined ? toNumber(rule.shareAmount) : undefined;
-    const resolvedCompanyId = isSpe ? (rule.companyId ?? currentLink?.companyId ?? null) : null;
-    const resolvedLabel = isSpe
+    const resolvedCompanyId = isSupplier ? (rule.companyId ?? currentLink?.companyId ?? null) : null;
+    const resolvedLabel = isSupplier
       ? (rule.company?.name ?? companyNames.get(resolvedCompanyId ?? '') ?? rule.role)
       : undefined;
     return {

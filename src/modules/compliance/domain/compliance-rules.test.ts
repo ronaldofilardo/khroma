@@ -7,8 +7,8 @@ describe('Regras de Compliance & Menores', () => {
       expect(canAcceptDocumentVersion('VIGENTE')).toBe(true);
     });
 
-    it('permite aceite sob aviso para versão PENDENTE_VALIDACAO_JURIDICA', () => {
-      expect(canAcceptDocumentVersion('PENDENTE_VALIDACAO_JURIDICA')).toBe(true);
+    it('rejeita aceite para versão PENDENTE_VALIDACAO_JURIDICA', () => {
+      expect(canAcceptDocumentVersion('PENDENTE_VALIDACAO_JURIDICA')).toBe(false);
     });
 
     it('rejeita aceite para versão em RASCUNHO', () => {

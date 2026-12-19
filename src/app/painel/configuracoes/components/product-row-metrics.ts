@@ -1,6 +1,6 @@
 import type { LinkDto, ParticipationDto, PriceDto } from '@/app/painel/configuracoes/dto';
 
-/** Calcula os valores vigentes de preço, comodato SPE, repasses e saldo Khroma. */
+/** Calcula os valores vigentes de preço, comodato Fornecedor, repasses e saldo Khroma. */
 export function computeProductRowMetrics(
   productId: string,
   prices: readonly PriceDto[],
@@ -17,7 +17,7 @@ export function computeProductRowMetrics(
 
   const priceAmount = currentPrice ? currentPrice.amount : 0;
   const currentLink = productLinks[0];
-  const speComodato = currentLink ? currentLink.repassAmount : 0;
+  const supplierComodato = currentLink ? currentLink.repassAmount : 0;
   const totalRepasses = activeRules
     .filter((rule) => rule.actor !== 'SUPORTE')
     .reduce((acc, rule) => acc + (rule.shareAmount > 0 ? rule.shareAmount : 0), 0);
@@ -25,14 +25,14 @@ export function computeProductRowMetrics(
     .filter((rule) => rule.actor === 'SUPORTE')
     .reduce((acc, rule) => acc + (rule.shareAmount > 0 ? rule.shareAmount : 0), 0);
   const saldoKhroma =
-    khromaExplicitShare > 0 ? khromaExplicitShare : priceAmount - (totalRepasses + speComodato);
+    khromaExplicitShare > 0 ? khromaExplicitShare : priceAmount - (totalRepasses + supplierComodato);
 
   return {
     productPrices,
     currentPrice,
     productLinks,
     productParticipations,
-    speComodato,
+    supplierComodato,
     totalRepasses,
     saldoKhroma,
   };

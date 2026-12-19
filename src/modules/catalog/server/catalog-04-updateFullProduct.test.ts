@@ -27,7 +27,7 @@ describe('updateFullProduct (Produtos compostos)', () => {
     expect(harness.tx.productParticipation.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         productId: PRODUCT_ID,
-        actor: 'SPE',
+        actor: 'FORNECEDOR',
         role: 'XEQMATE',
         shareAmount: 15,
       }),

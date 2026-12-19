@@ -54,7 +54,7 @@ export function DisputeIntegratorGroup({
       </div>
       <p className="mt-1 text-xs text-[var(--text-secondary)]">
         Efeito: <strong>Confirmar</strong> mantém a linha na cobrança (principal ou complementar);{' '}
-        <strong>Cancelar</strong> remove do boleto e reduz a base de repasse de Gestor/SPE/SUPORTE.
+        <strong>Cancelar</strong> remove do boleto e reduz a base de repasse de Gestor/Fornecedor/SUPORTE.
       </p>
 
       <div className="mt-3 flex flex-col gap-3">

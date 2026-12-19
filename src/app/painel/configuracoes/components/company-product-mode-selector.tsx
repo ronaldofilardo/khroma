@@ -27,7 +27,7 @@ export function CompanyProductModeSelector({
       </span>
       <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)]">
         <button type="button" onClick={onChooseNone} className={buttonClass(value === 'none')}>
-          Apenas SPE
+          Apenas Fornecedor
         </button>
         <button
           type="button"

@@ -17,8 +17,8 @@ describe('createParticipation (Participações) (parte 1)', () => {
 
     const result = await createParticipation(buildSession(), {
       productId: PRODUCT_ID,
-      actor: 'SPE',
-      role: 'Fornecedor SPE',
+      actor: 'FORNECEDOR',
+      role: 'Fornecedor Fornecedor',
       sharePercent: '10',
       validFrom: FUTURE_VIGENCY,
     });
@@ -36,8 +36,8 @@ describe('createParticipation (Participações) (parte 1)', () => {
     await expect(
       createParticipation(buildSession(), {
         productId: PRODUCT_ID,
-        actor: 'SPE',
-        role: 'Fornecedor SPE',
+        actor: 'FORNECEDOR',
+        role: 'Fornecedor Fornecedor',
         validFrom: FUTURE_VIGENCY,
       }),
     ).rejects.toMatchObject({
@@ -52,8 +52,8 @@ describe('createParticipation (Participações) (parte 1)', () => {
     await expect(
       createParticipation(buildSession(), {
         productId: PRODUCT_ID,
-        actor: 'SPE',
-        role: 'Fornecedor SPE',
+        actor: 'FORNECEDOR',
+        role: 'Fornecedor Fornecedor',
         sharePercent: '0',
         validFrom: FUTURE_VIGENCY,
       }),
@@ -68,8 +68,8 @@ describe('createParticipation (Participações) (parte 1)', () => {
     await expect(
       createParticipation(buildSession(), {
         productId: PRODUCT_ID,
-        actor: 'SPE',
-        role: 'Fornecedor SPE',
+        actor: 'FORNECEDOR',
+        role: 'Fornecedor Fornecedor',
         sharePercent: '101',
         validFrom: FUTURE_VIGENCY,
       }),
@@ -87,8 +87,8 @@ describe('createParticipation (Participações) (parte 1)', () => {
 
     await createParticipation(buildSession(), {
       productId: PRODUCT_ID,
-      actor: 'SPE',
-      role: 'Fornecedor SPE',
+      actor: 'FORNECEDOR',
+      role: 'Fornecedor Fornecedor',
       shareAmount: '10,00',
       validFrom: FUTURE_VIGENCY,
     });

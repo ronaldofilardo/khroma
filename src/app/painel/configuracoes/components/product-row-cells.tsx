@@ -34,20 +34,20 @@ export function ProductIdentityCell({ product }: { readonly product: ProductDto 
 
 export function ProductRepassesCell({
   totalRepasses,
-  speComodato,
+  supplierComodato,
   saldoKhroma,
 }: {
   readonly totalRepasses: number;
-  readonly speComodato: number;
+  readonly supplierComodato: number;
   readonly saldoKhroma: number;
 }) {
-  const totalDeducoes = totalRepasses + speComodato;
+  const totalDeducoes = totalRepasses + supplierComodato;
   return (
     <td className="py-3 px-3">
       <div className="flex flex-col gap-1 text-[11px]">
         <span className="text-[var(--color-text-secondary)]">
-          {speComodato > 0
-            ? `Deduções: ${formatMoney(totalDeducoes)} (Rep: ${formatMoney(totalRepasses)} + Com: ${formatMoney(speComodato)})`
+          {supplierComodato > 0
+            ? `Deduções: ${formatMoney(totalDeducoes)} (Rep: ${formatMoney(totalRepasses)} + Com: ${formatMoney(supplierComodato)})`
             : `Repasses: ${formatMoney(totalRepasses)}`}
         </span>
         <span
@@ -72,7 +72,7 @@ export function ProductSpeCell({
   return (
     <td className="py-3 px-3">
       {productLinks.length === 0 ? (
-        <span className="text-[var(--color-text-muted)] text-[11px]">Nenhuma SPE</span>
+        <span className="text-[var(--color-text-muted)] text-[11px]">Nenhumo Fornecedor</span>
       ) : (
         <div className="flex flex-col gap-0.5">
           {productLinks.map((link) => (

@@ -38,8 +38,8 @@ describe('createFullProduct (Produtos compostos)', () => {
       companyId: COMPANY_ID,
       repassAmount: '10,00',
       linkValidFrom: FUTURE_VIGENCY,
-      participationActor: 'SPE',
-      participationRole: 'Fornecedor SPE',
+      participationActor: 'FORNECEDOR',
+      participationRole: 'Fornecedor Fornecedor',
       shareAmount: '20,00',
       participationValidFrom: FUTURE_VIGENCY,
     });
@@ -54,7 +54,7 @@ describe('createFullProduct (Produtos compostos)', () => {
       },
     });
     expect(harness.tx.productParticipation.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ sharePercent: 20, status: 'APROVADA', role: 'Fornecedor SPE' }),
+      data: expect.objectContaining({ sharePercent: 20, status: 'APROVADA', role: 'Fornecedor Fornecedor' }),
     });
   });
 

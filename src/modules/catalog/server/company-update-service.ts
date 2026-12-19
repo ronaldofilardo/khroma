@@ -6,7 +6,7 @@ import type { Session } from '@/server/session';
 import { updateCompanyInputSchema } from '@/modules/catalog/company-schemas';
 import { linkCompanyProducts, unlinkCompanyProduct } from './company-link-service';
 
-/** Empresas responsáveis (SPE) — atualização e vínculos (Sprint B, §6.1). */
+/** Empresas responsáveis (Fornecedor) — atualização e vínculos (Sprint B, §6.1). */
 export async function updateCompany(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'config:company:manage');
 

@@ -4,7 +4,7 @@
  */
 
 export interface CatalogProductParticipationDefinition {
-  readonly actor: 'SUPORTE' | 'SPE' | 'GESTOR';
+  readonly actor: 'SUPORTE' | 'FORNECEDOR' | 'GESTOR';
   readonly role: 'KHROMA' | 'XEQMATE' | 'SIERRA' | 'MKT' | 'OMNI' | 'GESTOR';
   readonly amount: number;
 }

@@ -16,7 +16,7 @@ export const SERVICE_PRODUCTS: readonly CatalogProductDefinition[] = [
     comodatoMonths: COMODATO_STANDARD_PERIODS,
     total: 29.0,
     participations: [
-      { actor: 'SPE', role: 'OMNI', amount: 26.1 },
+      { actor: 'FORNECEDOR', role: 'OMNI', amount: 26.1 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 2.9 },
     ],
     serviceLinks: createLinks(ALL_CRM_SERVICES, []),
@@ -29,7 +29,7 @@ export const SERVICE_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 39.0,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 21.2 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 10.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 10.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 3.9 },
     ],
   },
@@ -41,7 +41,7 @@ export const SERVICE_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 239.0,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 66.2 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 125.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 125.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 23.9 },
     ],
   },
@@ -53,7 +53,7 @@ export const SERVICE_PRODUCTS: readonly CatalogProductDefinition[] = [
     total: 39.0,
     participations: [
       { actor: 'SUPORTE', role: 'KHROMA', amount: 13.2 },
-      { actor: 'SPE', role: 'XEQMATE', amount: 18.0 },
+      { actor: 'FORNECEDOR', role: 'XEQMATE', amount: 18.0 },
       { actor: 'GESTOR', role: 'GESTOR', amount: 3.9 },
     ],
   },

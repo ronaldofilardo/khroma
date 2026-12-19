@@ -28,7 +28,7 @@ export function ProductsTable({
             <th className="py-2.5 px-3 font-semibold">Código</th>
             <th className="py-2.5 px-3 font-semibold">Produto / Serviço</th>
             <th className="py-2.5 px-3 font-semibold">Preço Vigente</th>
-            <th className="py-2.5 px-3 font-semibold">Fornecedor(es) SPE</th>
+            <th className="py-2.5 px-3 font-semibold">Fornecedor(es) Fornecedor</th>
             <th className="py-2.5 px-3 font-semibold">Repasses & Margem Khroma</th>
             <th className="py-2.5 px-3 font-semibold">Situação</th>
             <th className="py-2.5 px-3 font-semibold text-right">Ações</th>

@@ -53,7 +53,7 @@ export function ProductFullModal({
       title={isEditing ? `Editar Produto: ${product.code} — ${product.name}` : 'Novo Produto ou Serviço'}
       description={
         isEditing
-          ? 'Painel unificado: configure dados cadastrais, comodato, preço de licença, concessionária SPE e divisão de repasses fixos.'
+          ? 'Painel unificado: configure dados cadastrais, comodato, preço de licença, concessionário Fornecedor e divisão de repasses fixos.'
           : 'Cadastre o produto ou serviço completo com seus parâmetros operacionais e comerciais.'
       }
     >

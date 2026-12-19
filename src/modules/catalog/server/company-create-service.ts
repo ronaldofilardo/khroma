@@ -11,7 +11,7 @@ import { linkCompanyProducts } from './company-link-service';
 const DUPLICATE_COMPANY_DOCUMENT_MESSAGE = 'CNPJ já cadastrado para outra empresa responsável.';
 
 /**
- * Empresas responsáveis (SPE) — criação (Sprint B, §6.1).
+ * Empresas responsáveis (Fornecedor) — criação (Sprint B, §6.1).
  * Documento protegido: criptografia em repouso e hash anti-duplicidade.
  */
 export async function createCompany(session: Session, rawInput: unknown) {

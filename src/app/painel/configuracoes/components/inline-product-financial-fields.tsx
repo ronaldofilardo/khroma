@@ -7,8 +7,8 @@ import { InlineProductMarginBox } from './inline-product-margin-box';
 export function InlineProductFinancialFields({
   price,
   setPrice,
-  setSpeComodato,
-  setSpeRepass,
+  setSupplierComodato,
+  setSupplierRepass,
   setGestorRepass,
   setSuporteRepass,
   margemKhroma,
@@ -16,8 +16,8 @@ export function InlineProductFinancialFields({
 }: {
   readonly price: number;
   readonly setPrice: (val: number) => void;
-  readonly setSpeComodato: (val: number) => void;
-  readonly setSpeRepass: (val: number) => void;
+  readonly setSupplierComodato: (val: number) => void;
+  readonly setSupplierRepass: (val: number) => void;
   readonly setGestorRepass: (val: number) => void;
   readonly setSuporteRepass: (val: number) => void;
   readonly margemKhroma: number;
@@ -26,7 +26,7 @@ export function InlineProductFinancialFields({
   return (
     <div className="border-t border-[var(--border-subtle)] pt-2 space-y-3">
       <span className="block text-xs font-semibold text-[var(--text-primary)]">
-        Preço da Licença & Custos da Concessionária (SPE)
+        Preço da Licença & Custos da Concessionária (Fornecedor)
       </span>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
@@ -42,28 +42,28 @@ export function InlineProductFinancialFields({
           <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Preço faturado ao cliente</span>
         </div>
         <div>
-          <Label htmlFor="inline-repass">Custo Comodato SPE (Hardware)</Label>
+          <Label htmlFor="inline-repass">Custo Comodato Fornecedor (Hardware)</Label>
           <input
             id="inline-repass"
             name="repassAmount"
             inputMode="decimal"
             placeholder="0,00"
-            onChange={(event) => setSpeComodato(Number(event.target.value.replace(',', '.')) || 0)}
+            onChange={(event) => setSupplierComodato(Number(event.target.value.replace(',', '.')) || 0)}
             className={`${INPUT_CLASS} font-semibold`}
           />
-          <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Pago à SPE pelo equipamento</span>
+          <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Pago ao Fornecedor pelo equipamento</span>
         </div>
         <div>
-          <Label htmlFor="inline-spe-share">Repasse Operação SPE (Licença)</Label>
+          <Label htmlFor="inline-spe-share">Repasse Operação Fornecedor (Licença)</Label>
           <input
             id="inline-spe-share"
-            name="speShareAmount"
+            name="supplierShareAmount"
             inputMode="decimal"
             placeholder="0,00"
-            onChange={(event) => setSpeRepass(Number(event.target.value.replace(',', '.')) || 0)}
+            onChange={(event) => setSupplierRepass(Number(event.target.value.replace(',', '.')) || 0)}
             className={`${INPUT_CLASS} font-semibold`}
           />
-          <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Fatia da SPE na licença</span>
+          <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Fatia do Fornecedor na licença</span>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1 border-t border-[var(--border-subtle)]">

@@ -7,21 +7,21 @@ import {
   type ParticipationRule,
 } from './distribution-rules';
 
-const SPE_XEQMATE: ParticipationRule = {
-  actor: 'SPE',
+const SUPPLIER_XEQMATE: ParticipationRule = {
+  actor: 'FORNECEDOR',
   role: 'XEQMATE',
   sharePercent: 0,
   shareAmount: 15,
 };
-const SPE_SIERRA: ParticipationRule = {
-  actor: 'SPE',
+const SUPPLIER_SIERRA: ParticipationRule = {
+  actor: 'FORNECEDOR',
   role: 'SIERRA',
   sharePercent: 0,
   shareAmount: 20,
   companyId: '11111111-1111-1111-1111-111111111111',
   label: 'SIERRA',
 };
-const FIXED_RULES = [SPE_XEQMATE, SPE_SIERRA];
+const FIXED_RULES = [SUPPLIER_XEQMATE, SUPPLIER_SIERRA];
 
 function contribution(partial: Partial<BaseContribution>): BaseContribution {
   return {
@@ -92,7 +92,7 @@ describe('computeDistribution — comissão % do Gestor + valores absolutos + Kh
   it('manda custódia (sem gestor) integralmente para o saldo residual da Khroma', () => {
     const result = computeDistribution({
       period: '2026-12',
-      rules: [SPE_XEQMATE],
+      rules: [SUPPLIER_XEQMATE],
       contributions: [
         contribution({ managerId: null, amount: 100, licenseCount: 1 }),
         contribution({ managerId: 'g1', managerName: 'Gestor Alfa', managerCommissionPercent: 10, amount: 100, licenseCount: 1 }),

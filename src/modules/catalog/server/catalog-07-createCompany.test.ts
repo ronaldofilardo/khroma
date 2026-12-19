@@ -41,7 +41,7 @@ describe('createCompany — produto inline', () => {
       productName: 'Hardware Novo',
       priceAmount: '100,00',
       repassAmount: '10,00',
-      speShareAmount: '20,00',
+      supplierShareAmount: '20,00',
       gestorRepassAmount: '30,00',
     });
 

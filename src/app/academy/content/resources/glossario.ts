@@ -36,7 +36,7 @@ export const GLOSSARIO_PAGE: AcademyPage = {
             { term: 'Fechamento', definition: 'Geração mensal de cobranças do período; tem status (GERADO, AGUARDANDO_PAGAMENTO, QUITADO, VENCIDO).' },
             { term: 'Contestação', definition: 'Disputa de um valor do fechamento — congela a linha até a resolução.' },
             { term: 'Apuração / Repasse', definition: 'Cálculo da distribuição de receitas gerado pelo SUPORTE por período (lote AAAA-MM).' },
-            { term: 'SPE', definition: 'Sociedade/personificação jurídica que recebe repasses por produto.' },
+            { term: 'Fornecedor', definition: 'Empresa fornecedora ou provedora de solução que recebe repasses por produto.' },
             { term: 'Inadimplência', definition: 'Cobranças vencidas; a política define prazos e efeitos sobre o fechamento.' },
           ],
         },

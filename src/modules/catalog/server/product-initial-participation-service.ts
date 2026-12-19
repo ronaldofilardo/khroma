@@ -39,7 +39,7 @@ export async function attachInitialParticipation(
   });
 }
 
-/** Grava os repasses por ator (SUPORTE/SPE/GESTOR) do produto recém-criado. */
+/** Grava os repasses por ator (SUPORTE/Fornecedor/GESTOR) do produto recém-criado. */
 export async function attachActorParticipations(
   tx: TenantTransaction,
   productId: string,
@@ -55,10 +55,10 @@ export async function attachActorParticipations(
   },
 ) {
   const actorMap: Array<{ actor: ParticipationActor; role: string; amount?: number }> = [
-    { actor: 'SPE', role: 'XEQMATE', amount: input.xeqmateRepassAmount },
-    { actor: 'SPE', role: 'SIERRA', amount: input.sierraRepassAmount },
-    { actor: 'SPE', role: 'MKT', amount: input.mktRepassAmount },
-    { actor: 'SPE', role: 'OMNI', amount: input.omniRepassAmount },
+    { actor: 'FORNECEDOR', role: 'XEQMATE', amount: input.xeqmateRepassAmount },
+    { actor: 'FORNECEDOR', role: 'SIERRA', amount: input.sierraRepassAmount },
+    { actor: 'FORNECEDOR', role: 'MKT', amount: input.mktRepassAmount },
+    { actor: 'FORNECEDOR', role: 'OMNI', amount: input.omniRepassAmount },
   ];
 
   const now = input.participationValidFrom ?? new Date();

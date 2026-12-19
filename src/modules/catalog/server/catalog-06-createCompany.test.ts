@@ -8,7 +8,7 @@ beforeEach(() => {
   harness.permissions.length = 0;
 });
 
-describe('createCompany (Empresas SPE)', () => {
+describe('createCompany (Empresas Fornecedoras)', () => {
   it('cria empresa com documento criptografado e hash de duplicidade', async () => {
     harness.tx.responsibleCompany.findUnique.mockResolvedValue(null);
     harness.tx.responsibleCompany.create.mockResolvedValue(companyRecord);

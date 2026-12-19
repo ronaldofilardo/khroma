@@ -46,7 +46,8 @@ beforeEach(() => {
 });
 
 describe('loadPainelBootstrap', () => {
-  it('retorna aceites pendentes e pula organization para INTEGRADOR pendente', async () => {
+  it('retorna aceites pendentes e pula cabeçalho de organization para INTEGRADOR pendente', async () => {
+    mocks.tx.organization.findUnique.mockResolvedValueOnce({ managerId: null });
     mocks.tx.legalDocumentVersion.findMany
       .mockResolvedValueOnce([{ id: VERSION_ID }])
       .mockResolvedValueOnce([
@@ -59,32 +60,43 @@ describe('loadPainelBootstrap', () => {
     expect(result.organization).toBeNull();
     expect(result.pendingAcceptances).toHaveLength(1);
     expect(mocks.executeTenantTransaction).toHaveBeenCalledTimes(1);
-    expect(mocks.executeTenantTransaction).toHaveBeenCalledWith(
-      expect.any(Object),
-      'session:read-own',
-      expect.any(Function),
-    );
-    expect(mocks.tx.organization.findUnique).not.toHaveBeenCalled();
+    expect(mocks.tx.organization.findUnique).toHaveBeenCalledWith({
+      where: { id: 'org-1' },
+      select: { managerId: true },
+    });
     expect(mocks.markAcceptancesVerifiedInRequest).not.toHaveBeenCalled();
   });
 
   it('retorna organization e marca cache quando INTEGRADOR está em dia', async () => {
+    mocks.tx.organization.findUnique
+      .mockResolvedValueOnce({ managerId: null })
+      .mockResolvedValueOnce({ name: 'Org Alfa', isDistributor: false });
     mocks.tx.legalDocumentVersion.findMany.mockResolvedValueOnce([{ id: VERSION_ID }]);
     mocks.tx.acceptance.findMany.mockResolvedValueOnce([{ versionId: VERSION_ID }]);
-    mocks.tx.organization.findUnique.mockResolvedValueOnce({ name: 'Org Alfa', isDistributor: false });
 
     const result = await loadPainelBootstrap(buildSession('INTEGRADOR'));
 
     expect(result.pendingAcceptances).toEqual([]);
     expect(result.organization).toEqual({ name: 'Org Alfa', isDistributor: false });
-    expect(mocks.executeTenantTransaction).toHaveBeenCalledTimes(1);
     expect(mocks.markAcceptancesVerifiedInRequest).toHaveBeenCalledTimes(1);
   });
 
-  it('pula checagem de aceites para SUPORTE e valida organization:read', async () => {
+  it('checa política interna do SUPORTE e retorna organization quando não há pendências', async () => {
+    mocks.tx.legalDocumentVersion.findMany.mockResolvedValueOnce([]);
     mocks.tx.organization.findUnique.mockResolvedValueOnce({ name: 'KHROMA', isDistributor: true });
 
     const result = await loadPainelBootstrap(buildSession('SUPORTE'));
+
+    expect(result.pendingAcceptances).toEqual([]);
+    expect(result.organization).toEqual({ name: 'KHROMA', isDistributor: true });
+    expect(mocks.assertAuthorized).toHaveBeenCalledWith(expect.any(Object), 'compliance:accept');
+    expect(mocks.markAcceptancesVerifiedInRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('pula checagem de aceites para ESTOQUISTA e valida organization:read', async () => {
+    mocks.tx.organization.findUnique.mockResolvedValueOnce({ name: 'KHROMA', isDistributor: true });
+
+    const result = await loadPainelBootstrap(buildSession('ESTOQUISTA'));
 
     expect(result.pendingAcceptances).toEqual([]);
     expect(result.organization).toEqual({ name: 'KHROMA', isDistributor: true });

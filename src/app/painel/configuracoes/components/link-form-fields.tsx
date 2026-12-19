@@ -41,7 +41,7 @@ export function LinkFormFields({
       </div>
 
       <div>
-        <Label htmlFor="link-company">Empresa (SPE)</Label>
+        <Label htmlFor="link-company">Empresa (Fornecedor)</Label>
         <select
           id="link-company"
           name="companyId"

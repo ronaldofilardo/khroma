@@ -14,7 +14,7 @@ type LegalVersionStatusType =
  * Versões em RASCUNHO ou SUBSTITUÍDAS não podem receber novos aceites.
  */
 export function canAcceptDocumentVersion(status: LegalVersionStatusType): boolean {
-  return status === 'VIGENTE' || status === 'PENDENTE_VALIDACAO_JURIDICA';
+  return status === 'VIGENTE';
 }
 
 /**

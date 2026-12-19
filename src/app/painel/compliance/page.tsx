@@ -1,9 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
-import {
-  listGuardianLinks,
-  listLegalDocuments,
-} from '@/modules/compliance/server/compliance-service';
+import { listLegalDocuments } from '@/modules/compliance/server/compliance-service';
+import { listGuardianLinks } from '@/modules/compliance/server/guardian-link-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { ComplianceManager } from '@/app/painel/compliance/compliance-manager';

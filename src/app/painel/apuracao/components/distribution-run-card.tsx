@@ -19,7 +19,7 @@ const STATUS_BADGE_CLASS: Readonly<Record<string, string>> = {
 
 const ACTOR_LABEL: Readonly<Record<string, string>> = {
   SUPORTE: 'SUPORTE',
-  SPE: 'SPE',
+  FORNECEDOR: 'Fornecedor',
   GESTOR: 'Gestor',
 };
 

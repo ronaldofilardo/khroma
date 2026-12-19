@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Mensagens em pt-BR; validação de vigência e regra aprovada no domínio.
  */
 
-export const participationActorSchema = z.enum(['SUPORTE', 'SPE', 'GESTOR']);
+export const participationActorSchema = z.enum(['SUPORTE', 'FORNECEDOR', 'GESTOR']);
 export type ParticipationActor = z.infer<typeof participationActorSchema>;
 
 /** Data de vigência em `input type="date"` (YYYY-MM-DD) → Date em UTC. */

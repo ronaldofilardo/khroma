@@ -47,8 +47,8 @@ export function CompanyLinkedProducts({
   return (
     <div className="flex flex-col gap-2">
       {companyLinks.map((link) => {
-        const spePart = participations.find(
-          (rule) => rule.productId === link.productId && rule.actor === 'SPE' && rule.usable,
+        const supplierPart = participations.find(
+          (rule) => rule.productId === link.productId && rule.actor === 'FORNECEDOR' && rule.usable,
         );
         return (
           <div
@@ -65,9 +65,9 @@ export function CompanyLinkedProducts({
               <span className="text-xs text-[var(--text-secondary)]">
                 Comodato: <strong className="text-[var(--text-primary)]">{formatMoney(link.repassAmount)}</strong>
               </span>
-              {spePart && (
+              {supplierPart && (
                 <span className="text-xs text-[var(--status-active-text)] font-medium">
-                  Licença: <strong>{formatMoney(spePart.shareAmount)}</strong>
+                  Licença: <strong>{formatMoney(supplierPart.shareAmount)}</strong>
                 </span>
               )}
               <button

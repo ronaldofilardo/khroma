@@ -31,9 +31,9 @@ export const createCompanyInputSchema = z.object({
   comodatoMonths: z.number().int().positive().optional(),
   priceAmount: nonNegativeMoneySchema.optional(),
 
-  // Repasses e custos vinculados à SPE
+  // Repasses e custos vinculados ao Fornecedor
   repassAmount: nonNegativeMoneySchema.optional(),
-  speShareAmount: nonNegativeMoneySchema.optional(),
+  supplierShareAmount: nonNegativeMoneySchema.optional(),
   gestorRepassAmount: nonNegativeMoneySchema.optional(),
   suporteRepassAmount: nonNegativeMoneySchema.optional(),
 });
@@ -46,7 +46,7 @@ export const updateCompanyInputSchema = z.object({
   // Modo 1: Vincular produto existente / desvincular
   productId: z.string().uuid('ID de produto inválido.').optional(),
   repassAmount: nonNegativeMoneySchema.optional(),
-  speShareAmount: nonNegativeMoneySchema.optional(),
+  supplierShareAmount: nonNegativeMoneySchema.optional(),
   confirmReplacement: z.boolean().optional(),
   unlinkProductId: z.string().uuid('ID de produto inválido.').optional(),
 

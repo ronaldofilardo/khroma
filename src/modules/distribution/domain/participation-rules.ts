@@ -5,7 +5,7 @@ export function round2(value: number): number {
 }
 
 /**
- * Valida regras de repasse por produto: suporta múltiplos atores SPE por `role`
+ * Valida regras de repasse por produto: suporta múltiplos atores Fornecedor por `role`
  * com valores absolutos em R$; Gestor vem da % na carteira e Khroma é residual.
  */
 export function validateParticipations(
@@ -19,7 +19,7 @@ export function validateParticipations(
     }
     seenKeys.add(key);
 
-    if (rule.actor === 'SPE') {
+    if (rule.actor === 'FORNECEDOR') {
       const value = rule.shareAmount ?? 0;
       if (value < 0 || (rule.shareAmount === undefined && !(rule.sharePercent > 0))) {
         return { ok: false, reason: `Repasse inválido para ${rule.role} (${rule.actor}).` };

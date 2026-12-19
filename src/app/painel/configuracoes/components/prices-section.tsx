@@ -36,7 +36,7 @@ export function PricesSection({
             Tabela de Preços & Repasses Fixos de Licença
           </Heading>
           <Text tone="secondary">
-            Configure o valor mensal de cada licença e os repasses fixos em R$ distribuídos aos atores (SPE, fornecedor, admin).
+            Configure o valor mensal de cada licença e os repasses fixos em R$ distribuídos aos atores (Fornecedor, fornecedor, admin).
           </Text>
         </div>
         <div className="flex items-center gap-2">

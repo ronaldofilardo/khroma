@@ -2,19 +2,25 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ForbiddenError } from '@/server/errors';
 import type { Permission } from '@/server/permissions';
 import type { Session } from '@/server/session';
-import { requiresAcceptance } from '@/modules/compliance/domain/acceptance-rules';
+import { requiresAcceptance } from '@/modules/compliance/domain/acceptance-policy-rules';
 import {
   findAcceptedVersionIds,
   listCurrentVersionIds,
+  resolveRequiredTypesForSession,
 } from '@/modules/compliance/server/acceptance-queries';
 import {
   hasVerifiedAcceptancesInRequest,
   markAcceptancesVerifiedInRequest,
 } from '@/server/request-acceptance-cache';
 
-/** Sem aceite, o usuário ainda pode aceitar, ler a própria sessão e sair. */
+/**
+ * Sem aceite, o usuário ainda pode aceitar, ler a própria sessão e sair.
+ * `compliance:manage` permanece liberado para evitar deadlock do SUPORTE
+ * na administração de documentos de compliance e setup de MFA.
+ */
 const EXEMPT_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
   'compliance:accept',
+  'compliance:manage',
   'session:read-own',
   'session:revoke',
 ]);
@@ -27,9 +33,8 @@ class AcceptanceRequiredError extends ForbiddenError {
 }
 
 /**
- * Bloqueio no servidor (Fase 4). Roda dentro de toda transação de negócio:
- * gestor ou integrador com versão vigente não aceita não executa operação.
- * Dentro de uma mesma requisição RSC, evita repetir as queries após aprovação.
+ * Bloqueio no servidor: todo perfil com aceite obrigatório (exceto ESTOQUISTA)
+ * e versão VIGENTE pendente é impedido de executar operações de negócio.
  */
 export async function assertAcceptancesUpToDate(
   tx: TenantTransaction,
@@ -39,7 +44,8 @@ export async function assertAcceptancesUpToDate(
   if (EXEMPT_PERMISSIONS.has(permission) || !requiresAcceptance(session.role)) return;
   if (hasVerifiedAcceptancesInRequest(session)) return;
 
-  const currentIds = await listCurrentVersionIds(tx);
+  const requiredTypes = await resolveRequiredTypesForSession(tx, session);
+  const currentIds = await listCurrentVersionIds(tx, requiredTypes);
   if (currentIds.length === 0) {
     markAcceptancesVerifiedInRequest(session);
     return;

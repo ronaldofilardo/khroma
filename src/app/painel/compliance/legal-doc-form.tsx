@@ -1,6 +1,7 @@
 'use client';
 
 import type { LegalDocFormProps } from './compliance-types';
+import { LEGAL_DOCUMENT_TYPE_OPTIONS } from './legal-doc-options';
 
 export function LegalDocForm({ docState, docAction, isDocPending }: LegalDocFormProps) {
   return (
@@ -22,12 +23,11 @@ export function LegalDocForm({ docState, docAction, isDocPending }: LegalDocForm
             Tipo de Documento
           </label>
           <select id="docType" name="type" className="mt-1 w-full rounded border border-[var(--border-default)] px-2 py-1.5 text-xs">
-            <option value="TERMOS_DE_USO">Termos de Uso da Plataforma</option>
-            <option value="POLITICA_PRIVACIDADE">Política de Privacidade (LGPD)</option>
-            <option value="CONTRATO_GESTOR">Contrato de Parceria com Gestor</option>
-            <option value="CONTRATO_INTEGRADOR">Contrato de Credenciamento de Integrador</option>
-            <option value="CONTRATO_CONSUMIDOR">Contrato Padrão do Consumidor</option>
-            <option value="AUTORIZACAO_RESPONSAVEL">Termo de Autorização de Responsável Legal</option>
+            {LEGAL_DOCUMENT_TYPE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </div>
 

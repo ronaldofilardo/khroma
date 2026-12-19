@@ -192,7 +192,7 @@ model AuditLog {
 }
 
 // ---------------------------------------------------------------------------
-// Cadastros do SUPORTE — catálogo, SPE, preço de licença, participações e
+// Cadastros do SUPORTE — catálogo, Fornecedor, preço de licença, participações e
 // política de inadimplência (Sprint B, §6.1 do escopo consolidado).
 // Escopo global (não por tenant): somente o SUPORTE escreve; parceiros leem
 // o catálogo de produtos (config:read). Histórico por vigência, sem overwrite.
@@ -358,7 +358,7 @@ model ComodatoPriceEntry {
 
 enum ParticipationActor {
   SUPORTE
-  SPE
+  FORNECEDOR @map("SPE")
   GESTOR
 
   @@map("participation_actor")
@@ -440,14 +440,18 @@ model ConsumerAccount {
   dueDayLockedAt     DateTime?           @map("due_day_locked_at") @db.Timestamptz(3)
   contractTermMonths Int                 @default(24) @map("contract_term_months")
   activationSplit    Boolean             @default(true) @map("activation_split")
-  personType         String?             @map("person_type") @db.VarChar(4)
-  document           String?             @map("document") @db.VarChar(18)
-  cep                String?             @map("cep") @db.VarChar(9)
-  addressNumber      String?             @map("address_number") @db.VarChar(20)
-  phone              String?             @map("phone") @db.VarChar(20)
-  email              String?             @map("email") @db.VarChar(160)
-  responsibleName    String?             @map("responsible_name") @db.VarChar(160)
-  responsibleCpf     String?             @map("responsible_cpf") @db.VarChar(14)
+  personType                String?             @map("person_type") @db.VarChar(4)
+  document                  String?             @map("document") @db.VarChar(18)
+  documentEncrypted         String?             @map("document_encrypted")
+  documentHash              String?             @map("document_hash")
+  cep                       String?             @map("cep") @db.VarChar(9)
+  addressNumber             String?             @map("address_number") @db.VarChar(20)
+  phone                     String?             @map("phone") @db.VarChar(20)
+  email                     String?             @map("email") @db.VarChar(160)
+  responsibleName           String?             @map("responsible_name") @db.VarChar(160)
+  responsibleCpf            String?             @map("responsible_cpf") @db.VarChar(14)
+  responsibleCpfEncrypted   String?             @map("responsible_cpf_encrypted")
+  responsibleCpfHash        String?             @map("responsible_cpf_hash")
   responsibleEmail   String?             @map("responsible_email") @db.VarChar(160)
   responsiblePhone   String?             @map("responsible_phone") @db.VarChar(20)
   responsibleRole    String?             @map("responsible_role") @db.VarChar(80)
@@ -973,7 +977,7 @@ model DistributionRun {
   @@map("distribution_runs")
 }
 
-// Linha do lote por ator (SUPORTE, SPE, Gestor). O integrador nunca é ator:
+// Linha do lote por ator (SUPORTE, FORNECEDOR, Gestor). O integrador nunca é ator:
 // o preço que ele cobra do consumidor é receita dele e não é apurado (§6.7).
 model DistributionLine {
   id                 String                 @id @default(uuid()) @db.Uuid
@@ -981,7 +985,7 @@ model DistributionLine {
   actor              ParticipationActor     @map("actor")
   role               String                 @map("role") @db.VarChar(80)
   actorOrgId         String?                @map("actor_org_id") @db.Uuid // GESTOR: organização do gestor
-  actorCompanyId     String?                @map("actor_company_id") @db.Uuid // SPE: empresa responsável
+  actorCompanyId     String?                @map("actor_company_id") @db.Uuid // FORNECEDOR: empresa responsável
   sharePercent       Decimal                @map("share_percent") @db.Decimal(5, 2)
   baseAmount         Decimal                @map("base_amount") @db.Decimal(12, 2)
   amount             Decimal                @map("amount") @db.Decimal(12, 2)
@@ -1089,9 +1093,19 @@ model LeadEvent {
 enum LegalDocumentType {
   TERMOS_DE_USO
   POLITICA_PRIVACIDADE
+  TERMOS_ANEXO_GESTOR
+  TERMOS_ANEXO_COORDENADOR
+  TERMOS_ANEXO_INTEGRADOR
+  TERMOS_ANEXO_FUNCIONARIO
+  POLITICA_INTERNA_SUPORTE
+  CONTRATO_FORNECEDOR
   CONTRATO_GESTOR
   CONTRATO_INTEGRADOR
+  CONTRATO_GESTOR_INTEGRADOR
   CONTRATO_CONSUMIDOR
+  CONTRATO_CONSUMIDOR_EMPRESARIAL
+  ANEXO_OPERADOR_DADOS
+  TERMO_DIREITO_USO
   AUTORIZACAO_RESPONSAVEL
 
   @@map("legal_document_type")
@@ -1148,8 +1162,10 @@ model Acceptance {
   ipSource      String?  @map("ip_source") @db.VarChar(32)
   userAgent     String?  @map("user_agent") @db.VarChar(512)
   sessionId     String?  @map("session_id") @db.Uuid
-  contentSha256 String?  @map("content_sha256") @db.VarChar(64)
-  proofHmac     String?  @map("proof_hmac") @db.VarChar(64)
+  contentSha256      String?  @map("content_sha256") @db.VarChar(64)
+  commercialSnapshot Json?    @map("commercial_snapshot")
+  snapshotSha256     String?  @map("snapshot_sha256") @db.VarChar(64)
+  proofHmac          String?  @map("proof_hmac") @db.VarChar(64)
   acceptedAt    DateTime @default(now()) @map("accepted_at") @db.Timestamptz(3)
   createdBy     String?  @map("created_by") @db.Uuid
   updatedBy     String?  @map("updated_by") @db.Uuid

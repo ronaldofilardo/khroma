@@ -9,35 +9,7 @@ import { reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { createConsumerAccountInputSchema } from '@/modules/contracts/consumer-account-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { createInitialConsumerAsset } from './consumer-account-initial-asset-service';
-
-const toOpt = (val?: string) => val || null;
-
-function buildConsumerAccountData(
-  organizationId: string,
-  input: ReturnType<typeof createConsumerAccountInputSchema.parse>,
-) {
-  const docDigits = (input.document ?? '').replace(/\D/g, '');
-  const personType = docDigits.length === 14 ? 'PJ' : docDigits.length === 11 ? 'PF' : null;
-  const pj = personType === 'PJ';
-
-  return {
-    organizationId,
-    name: input.name,
-    kind: input.kind,
-    dueDay: input.dueDay,
-    personType,
-    document: toOpt(input.document),
-    cep: toOpt(input.cep),
-    addressNumber: toOpt(input.addressNumber),
-    phone: toOpt(input.phone),
-    email: toOpt(input.email),
-    responsibleName: pj ? toOpt(input.responsibleName) : null,
-    responsibleCpf: pj ? toOpt(input.responsibleCpf) : null,
-    responsibleEmail: pj ? toOpt(input.responsibleEmail) : null,
-    responsiblePhone: pj ? toOpt(input.responsiblePhone) : null,
-    responsibleRole: pj ? toOpt(input.responsibleRole) : null,
-  };
-}
+import { buildConsumerAccountData } from './consumer-account-data-builder';
 
 export async function createConsumerAccount(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');

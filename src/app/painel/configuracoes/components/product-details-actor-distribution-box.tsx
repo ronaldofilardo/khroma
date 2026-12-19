@@ -43,7 +43,7 @@ export function ProductDetailsActorDistributionBox({
       <div>
         <div className="mb-1.5 flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-1">
           <span className="text-[11px] font-semibold text-[var(--color-text-primary)]">
-            Fornecedor SPE Vigente:
+            Fornecedor Fornecedor Vigente:
           </span>
           {closedCount > 0 && (
             <span className="text-[10px] text-[var(--color-text-muted)]">
@@ -52,7 +52,7 @@ export function ProductDetailsActorDistributionBox({
           )}
         </div>
         {vigentLinks.length === 0 ? (
-          <span className="text-[11px] text-[var(--color-text-muted)]">Nenhuma SPE vigente.</span>
+          <span className="text-[11px] text-[var(--color-text-muted)]">Nenhumo Fornecedor vigente.</span>
         ) : (
           <div className="flex flex-col gap-1 text-[11px]">
             {vigentLinks.map((link) => (

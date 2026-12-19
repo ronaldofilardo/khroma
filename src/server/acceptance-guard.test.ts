@@ -12,6 +12,7 @@ const tx = () => harness.tx as unknown as TenantTransaction;
 
 beforeEach(() => {
   harness.tx = harness.createTx();
+  harness.tx.organization.findUnique.mockResolvedValue({ managerId: null });
 });
 
 describe('assertAcceptancesUpToDate (bloqueio no servidor)', () => {
@@ -36,16 +37,28 @@ describe('assertAcceptancesUpToDate (bloqueio no servidor)', () => {
     );
   });
 
-  it('não bloqueia permissões isentas, como sair da sessão', async () => {
+  it('não bloqueia permissões isentas, incluindo compliance:manage do SUPORTE', async () => {
     await expect(
       assertAcceptancesUpToDate(tx(), buildSession('INTEGRADOR'), 'session:revoke'),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertAcceptancesUpToDate(tx(), buildSession('SUPORTE'), 'compliance:manage'),
     ).resolves.toBeUndefined();
     expect(harness.tx.legalDocumentVersion.findMany).not.toHaveBeenCalled();
   });
 
-  it('não bloqueia o SUPORTE', async () => {
+  it('bloqueia operação de negócio do SUPORTE sem aceite da política interna', async () => {
+    harness.tx.legalDocumentVersion.findMany.mockResolvedValue([{ id: VERSION_ID }]);
+    harness.tx.acceptance.findMany.mockResolvedValue([]);
+
     await expect(
-      assertAcceptancesUpToDate(tx(), buildSession('SUPORTE'), 'conta:manage'),
+      assertAcceptancesUpToDate(tx(), buildSession('SUPORTE'), 'conta:read'),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN', name: 'AcceptanceRequiredError' });
+  });
+
+  it('não bloqueia o ESTOQUISTA', async () => {
+    await expect(
+      assertAcceptancesUpToDate(tx(), buildSession('ESTOQUISTA'), 'equipment:stock-entry'),
     ).resolves.toBeUndefined();
     expect(harness.tx.legalDocumentVersion.findMany).not.toHaveBeenCalled();
   });

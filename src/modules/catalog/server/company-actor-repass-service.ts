@@ -2,7 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { ParticipationActor } from '@/modules/catalog/catalog-field-schemas';
 import type { CompanyProductLinkInput } from './company-product-link-input';
 
-/** Repasses por ator (SPE, Gestor, Suporte) no produto criado pela empresa. */
+/** Repasses por ator (Fornecedor, Gestor, Suporte) no produto criado pela empresa. */
 export async function createActorRepasses(
   tx: TenantTransaction,
   productId: string,
@@ -11,7 +11,7 @@ export async function createActorRepasses(
   input: CompanyProductLinkInput,
 ): Promise<void> {
   const repasses: readonly { actor: ParticipationActor; role: string; amount?: number }[] = [
-    { actor: 'SPE', role: 'SPE responsável', amount: input.speShareAmount },
+    { actor: 'FORNECEDOR', role: 'Fornecedor responsável', amount: input.supplierShareAmount },
     { actor: 'GESTOR', role: 'Gestor de carteira', amount: input.gestorRepassAmount },
     { actor: 'SUPORTE', role: 'Operadora Suporte', amount: input.suporteRepassAmount },
   ];

@@ -18,7 +18,7 @@ export function CreateProductCommercialFields({
   return (
     <div className="space-y-3 pt-2">
       <Heading as="h3" variant="h4" className="text-sm font-bold text-[var(--color-text-primary)] border-b pb-1">
-        2. Preço de Licença, Fornecedor SPE & Repasse Inicial (Opcional)
+        2. Preço de Licença, Fornecedor Fornecedor & Repasse Inicial (Opcional)
       </Heading>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
@@ -30,9 +30,9 @@ export function CreateProductCommercialFields({
           <input id="create-price-date" name="priceValidFrom" type="date" defaultValue={values?.['priceValidFrom'] ?? getTodayIsoDate()} className={INPUT_CLASS} />
         </div>
         <div>
-          <Label htmlFor="create-spe-company">Fornecedor / Fabricante (SPE)</Label>
+          <Label htmlFor="create-spe-company">Fornecedor / Fabricante (Fornecedor)</Label>
           <select id="create-spe-company" name="companyId" defaultValue={values?.['companyId'] ?? ''} className={INPUT_CLASS}>
-            <option value="">Nenhuma SPE inicial</option>
+            <option value="">Nenhumo Fornecedor inicial</option>
             {companies.map((company) => (
               <option key={company.id} value={company.id}>{company.name}{!company.active ? ' (Inativa)' : ''}</option>
             ))}
@@ -40,7 +40,7 @@ export function CreateProductCommercialFields({
         </div>
         {showComodato && (
           <div>
-            <Label htmlFor="create-repass-amount">Repasse Fixo Comodato SPE (R$)</Label>
+            <Label htmlFor="create-repass-amount">Repasse Fixo Comodato Fornecedor (R$)</Label>
             <input id="create-repass-amount" name="repassAmount" inputMode="decimal" placeholder="Ex: 50,00" defaultValue={values?.['repassAmount']} className={INPUT_CLASS} />
           </div>
         )}
@@ -48,7 +48,7 @@ export function CreateProductCommercialFields({
           <Label htmlFor="create-part-actor">Ator Participante Inicial</Label>
           <select id="create-part-actor" name="participationActor" defaultValue={values?.['participationActor'] ?? ''} className={INPUT_CLASS}>
             <option value="">Sem divisão inicial</option>
-            <option value="SPE">SPE (fornecedor / fabricante)</option>
+            <option value="FORNECEDOR">Fornecedor (fornecedor / fabricante)</option>
             <option value="SUPORTE">SUPORTE (Khroma)</option>
             <option value="GESTOR">Gestor</option>
           </select>

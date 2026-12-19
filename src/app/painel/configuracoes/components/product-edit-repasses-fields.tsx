@@ -3,15 +3,15 @@
 export function ProductEditRepassesFields({
   gestorValue,
   onGestorChange,
-  speValue,
-  onSpeChange,
+  supplierValue,
+  onSupplierChange,
   suporteValue,
   onSuporteChange,
 }: {
   readonly gestorValue: number;
   readonly onGestorChange: (val: number) => void;
-  readonly speValue: number;
-  readonly onSpeChange: (val: number) => void;
+  readonly supplierValue: number;
+  readonly onSupplierChange: (val: number) => void;
   readonly suporteValue: number;
   readonly onSuporteChange: (val: number) => void;
 }) {
@@ -42,16 +42,16 @@ export function ProductEditRepassesFields({
 
         <div className="flex items-center justify-between gap-2 p-2 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)]">
           <div>
-            <span className="font-bold text-[var(--color-text-primary)] block">SPE Concessionária</span>
+            <span className="font-bold text-[var(--color-text-primary)] block">Fornecedor Concessionária</span>
             <span className="text-[10px] text-[var(--color-text-secondary)]">Repasse operacional da licença à concessionária</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="font-bold text-[var(--color-text-secondary)] text-xs">R$</span>
             <input
-              name="speRepassAmount"
+              name="supplierRepassAmount"
               inputMode="decimal"
-              value={speValue > 0 ? speValue : ''}
-              onChange={(event) => onSpeChange(Number(event.target.value.replace(',', '.')) || 0)}
+              value={supplierValue > 0 ? supplierValue : ''}
+              onChange={(event) => onSupplierChange(Number(event.target.value.replace(',', '.')) || 0)}
               placeholder="0,00"
               className="w-20 rounded border px-2 py-1 text-right font-bold text-[var(--color-text-primary)] text-xs"
             />

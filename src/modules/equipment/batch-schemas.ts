@@ -23,7 +23,7 @@ function parseEntriesJson<T>(raw: FormDataEntryValue | null, schema: z.ZodType<T
 
 const batchHeaderSchema = z.object({
   code: z.string().trim().min(3, 'Código do lote deve ter ao menos 3 caracteres.'),
-  supplierId: z.string().trim().min(1, 'Fornecedor / SPE deve ser selecionado.'),
+  supplierId: z.string().trim().min(1, 'Fornecedor / Fornecedor deve ser selecionado.'),
   supplierInvoiceNumber: z.string().trim().max(100, 'NF do fornecedor deve ter no máximo 100 caracteres.').optional(),
   notes: z.string().optional(),
 });

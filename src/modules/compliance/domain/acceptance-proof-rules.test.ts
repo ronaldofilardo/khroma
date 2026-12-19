@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   computeAcceptanceProofHmac,
   computeContentSha256,
+  computeSnapshotSha256,
 } from './acceptance-proof-rules';
 
 const basePayload = {
@@ -26,25 +27,20 @@ describe('acceptance-proof-rules', () => {
     expect(hmacA).toBe(hmacB);
   });
 
-  it('altera o HMAC quando conteúdo, sessão, IP ou segredo mudam', () => {
-    const baseline = computeAcceptanceProofHmac(basePayload, 'secret-1');
-    const changedContent = computeAcceptanceProofHmac(
-      { ...basePayload, contentSha256: computeContentSha256('Outro texto') },
-      'secret-1',
-    );
-    const changedSession = computeAcceptanceProofHmac(
-      { ...basePayload, sessionId: 'session-2' },
-      'secret-1',
-    );
-    const changedIp = computeAcceptanceProofHmac(
-      { ...basePayload, ipAddress: '189.10.20.31' },
-      'secret-1',
-    );
-    const changedSecret = computeAcceptanceProofHmac(basePayload, 'secret-2');
+  it('gera snapshotSha256 determinístico independente da ordem das chaves', () => {
+    const hashA = computeSnapshotSha256({ commissionPercent: '10', usesAsaas: true });
+    const hashB = computeSnapshotSha256({ usesAsaas: true, commissionPercent: '10' });
+    expect(hashA).toHaveLength(64);
+    expect(hashA).toBe(hashB);
+  });
 
-    expect(changedContent).not.toBe(baseline);
-    expect(changedSession).not.toBe(baseline);
-    expect(changedIp).not.toBe(baseline);
-    expect(changedSecret).not.toBe(baseline);
+  it('altera o HMAC quando conteúdo, sessão, IP, snapshot ou segredo mudam', () => {
+    const baseline = computeAcceptanceProofHmac(basePayload, 'secret-1');
+    const snapshotHash = computeSnapshotSha256({ commissionPercent: '10' });
+    expect(computeAcceptanceProofHmac({ ...basePayload, contentSha256: computeContentSha256('Outro') }, 'secret-1')).not.toBe(baseline);
+    expect(computeAcceptanceProofHmac({ ...basePayload, sessionId: 'session-2' }, 'secret-1')).not.toBe(baseline);
+    expect(computeAcceptanceProofHmac({ ...basePayload, ipAddress: '189.10.20.31' }, 'secret-1')).not.toBe(baseline);
+    expect(computeAcceptanceProofHmac({ ...basePayload, snapshotSha256: snapshotHash }, 'secret-1')).not.toBe(baseline);
+    expect(computeAcceptanceProofHmac(basePayload, 'secret-2')).not.toBe(baseline);
   });
 });

@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { harness } from '@/modules/billing/server/billing-test-harness';
 import { buildSession } from '@/modules/billing/server/billing-test-data';
-import {
-  acceptLegalDocuments,
-  listPendingAcceptances,
-} from './acceptance-service';
+import { acceptLegalDocuments, listPendingAcceptances } from './acceptance-service';
 import { listAcceptanceReport } from './acceptance-report-service';
 
 const TERMS_ID = 'aaaaaaaa-1111-4111-8111-111111111111';
@@ -17,6 +14,7 @@ const currentVersions = [
 beforeEach(() => {
   harness.tx = harness.createTx();
   harness.permissions.length = 0;
+  harness.tx.organization.findUnique.mockResolvedValue({ managerId: null });
   vi.clearAllMocks();
 });
 
@@ -31,8 +29,8 @@ describe('listPendingAcceptances', () => {
     expect(harness.permissions).toEqual(['compliance:accept']);
   });
 
-  it('não pede aceite ao SUPORTE', async () => {
-    expect(await listPendingAcceptances(buildSession('SUPORTE'))).toEqual([]);
+  it('não pede aceite ao ESTOQUISTA', async () => {
+    expect(await listPendingAcceptances(buildSession('ESTOQUISTA'))).toEqual([]);
     expect(harness.tx.legalDocumentVersion.findMany).not.toHaveBeenCalled();
   });
 
@@ -83,7 +81,7 @@ describe('acceptLegalDocuments', () => {
 });
 
 describe('listAcceptanceReport', () => {
-  it('mostra as pendências de cada gestor e integrador ativo', async () => {
+  it('mostra as pendências de cada perfil ativo com aceite', async () => {
     harness.tx.legalDocumentVersion.findMany.mockResolvedValue(currentVersions);
     harness.tx.user.findMany.mockResolvedValue([
       {
@@ -91,7 +89,7 @@ describe('listAcceptanceReport', () => {
         fullName: 'Ana',
         email: 'ana@x.app',
         role: 'GESTOR',
-        organization: { name: 'Gestor Sul' },
+        organization: { name: 'Gestor Sul', managerId: null },
       },
     ]);
     harness.tx.acceptance.findMany.mockResolvedValue([{ userId: 'user-a', versionId: TERMS_ID }]);

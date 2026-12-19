@@ -32,7 +32,7 @@ export function ProductsSectionHeader({
           </span>
         </div>
         <Text tone="secondary">
-          Gestão centralizada de hardware, comodato versionado (24/36/48m), fornecedores SPE e repasses absolutos.
+          Gestão centralizada de hardware, comodato versionado (24/36/48m), fornecedores Fornecedor e repasses absolutos.
         </Text>
       </div>
       <div className="flex flex-wrap items-center gap-2">

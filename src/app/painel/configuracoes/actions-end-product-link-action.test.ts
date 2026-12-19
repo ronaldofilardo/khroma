@@ -19,7 +19,7 @@ describe('endProductLinkAction', () => {
       linkId: '33333333-3333-4333-8333-333333333333',
       validTo: '2026-12-01',
     });
-    expect(result).toEqual({ ok: true, message: 'Vínculo com a empresa (SPE) encerrado com sucesso.' });
+    expect(result).toEqual({ ok: true, message: 'Vínculo com a empresa (Fornecedor) encerrado com sucesso.' });
     expect(revalidatePath).toHaveBeenCalledWith('/painel', 'layout');
   });
 

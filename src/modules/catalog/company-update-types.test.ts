@@ -5,23 +5,23 @@ const VALID_UUID_1 = '11111111-1111-4111-8111-111111111111';
 const VALID_UUID_2 = '22222222-2222-4222-8222-222222222222';
 
 describe('updateCompanyInputSchema', () => {
-  it('valida atualização de razão social e status da SPE', () => {
+  it('valida atualização de razão social e status do Fornecedor', () => {
     const parsed = updateCompanyInputSchema.safeParse({
       companyId: VALID_UUID_2,
-      name: 'KHROMA SPE Atualizada Ltda.',
+      name: 'KHROMA Fornecedor Atualizada Ltda.',
       active: true,
     });
 
     expect(parsed).toMatchObject({
       success: true,
-      data: { name: 'KHROMA SPE Atualizada Ltda.', active: true },
+      data: { name: 'KHROMA Fornecedor Atualizada Ltda.', active: true },
     });
   });
 
   it('valida atualização com desvinculação de produto', () => {
     const parsed = updateCompanyInputSchema.safeParse({
       companyId: VALID_UUID_2,
-      name: 'KHROMA SPE Atualizada Ltda.',
+      name: 'KHROMA Fornecedor Atualizada Ltda.',
       unlinkProductId: VALID_UUID_1,
     });
 
@@ -34,12 +34,12 @@ describe('updateCompanyInputSchema', () => {
   it('valida atualização com vinculação de novo produto inline', () => {
     const parsed = updateCompanyInputSchema.safeParse({
       companyId: VALID_UUID_2,
-      name: 'KHROMA SPE Atualizada Ltda.',
+      name: 'KHROMA Fornecedor Atualizada Ltda.',
       createNewProduct: true,
       productCode: 'TOTEM-NOVO',
       productName: 'Totem Novo Gerado',
       repassAmount: '1200,00',
-      speShareAmount: '150,00',
+      supplierShareAmount: '150,00',
     });
 
     expect(parsed).toMatchObject({
@@ -48,7 +48,7 @@ describe('updateCompanyInputSchema', () => {
         createNewProduct: true,
         productCode: 'TOTEM-NOVO',
         repassAmount: 1200,
-        speShareAmount: 150,
+        supplierShareAmount: 150,
       },
     });
   });

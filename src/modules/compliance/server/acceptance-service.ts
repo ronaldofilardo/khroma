@@ -4,18 +4,20 @@ import { assertAuthorized } from '@/server/authorize';
 import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
+import { requiresAcceptance } from '@/modules/compliance/domain/acceptance-policy-rules';
 import {
   getPendingVersions,
   getUnconfirmedVersionIds,
-  requiresAcceptance,
   type CurrentLegalVersion,
 } from '@/modules/compliance/domain/acceptance-rules';
 import { buildAcceptanceProofRecords } from '@/modules/compliance/server/acceptance-proof-builder';
 import { resolveAcceptanceProofSecret } from '@/modules/compliance/server/acceptance-proof-secret';
+import { buildCommercialSnapshotForVersions } from '@/modules/compliance/server/commercial-snapshot-builder';
 import {
   findAcceptedVersionIds,
   listCurrentVersionIds,
   listCurrentVersions,
+  resolveRequiredTypesForSession,
 } from '@/modules/compliance/server/acceptance-queries';
 
 const acceptInputSchema = z.object({
@@ -25,22 +27,23 @@ const acceptInputSchema = z.object({
   userAgent: z.string().max(512).optional(),
 });
 
-/** Versões vigentes que o usuário ainda precisa aceitar. Só gestor e integrador. */
+/** Versões vigentes que o usuário ainda precisa aceitar, conforme seu perfil. */
 export async function listPendingAcceptances(session: Session): Promise<CurrentLegalVersion[]> {
   if (!requiresAcceptance(session.role)) return [];
   assertAuthorized(session, 'compliance:accept');
 
   return executeTenantTransaction(session, 'compliance:accept', async (tx) => {
-    const currentIds = await listCurrentVersionIds(tx);
+    const requiredTypes = await resolveRequiredTypesForSession(tx, session);
+    const currentIds = await listCurrentVersionIds(tx, requiredTypes);
     if (currentIds.length === 0) return [];
     const accepted = await findAcceptedVersionIds(tx, session.userId, currentIds);
     if (!currentIds.some((id) => !accepted.has(id))) return [];
-    const current = await listCurrentVersions(tx);
+    const current = await listCurrentVersions(tx, requiredTypes);
     return getPendingVersions(current, accepted);
   });
 }
 
-/** Registra o aceite das versões pendentes. Exige que o usuário tenha confirmado todas elas. */
+/** Registra o aceite das versões pendentes do perfil, com snapshot comercial quando aplicável. */
 export async function acceptLegalDocuments(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'compliance:accept');
   const parsed = acceptInputSchema.safeParse(rawInput);
@@ -50,7 +53,8 @@ export async function acceptLegalDocuments(session: Session, rawInput: unknown) 
   const input = parsed.data;
 
   return executeTenantTransaction(session, 'compliance:accept', async (tx) => {
-    const current = await listCurrentVersions(tx);
+    const requiredTypes = await resolveRequiredTypesForSession(tx, session);
+    const current = await listCurrentVersions(tx, requiredTypes);
     const accepted = await findAcceptedVersionIds(
       tx,
       session.userId,
@@ -62,6 +66,11 @@ export async function acceptLegalDocuments(session: Session, rawInput: unknown) 
     }
     if (pending.length === 0) return { accepted: 0 };
 
+    const snapshot = await buildCommercialSnapshotForVersions(
+      tx,
+      session.organizationId,
+      pending.map((version) => version.type),
+    );
     await tx.acceptance.createMany({
       data: buildAcceptanceProofRecords({
         versions: pending,
@@ -73,6 +82,7 @@ export async function acceptLegalDocuments(session: Session, rawInput: unknown) 
         userAgent: input.userAgent ?? null,
         acceptedAt: new Date(),
         secret: resolveAcceptanceProofSecret(),
+        snapshot,
       }),
     });
     await recordAudit(tx, session.userId, session.organizationId, {
@@ -83,6 +93,7 @@ export async function acceptLegalDocuments(session: Session, rawInput: unknown) 
         versionIds: pending.map((version) => version.id),
         ipSource: input.ipSource ?? null,
         proofCount: pending.length,
+        hasCommercialSnapshot: snapshot !== null,
       },
     });
     return { accepted: pending.length };

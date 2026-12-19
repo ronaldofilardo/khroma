@@ -14,7 +14,7 @@ export function DistributionSection({ runs }: { readonly runs: readonly Distribu
         Apuração e Distribuição de Receitas
       </Heading>
       <Text tone="secondary" className="mb-4">
-        Um lote por produto e período, com linha por ator (SUPORTE, SPE e Gestor da carteira
+        Um lote por produto e período, com linha por ator (SUPORTE, Fornecedor e Gestor da carteira
         regional). O integrador não é ator: a margem que ele cobra é receita dele. Pagamento é
         marcação manual do SUPORTE e a conciliação confere o lote contra os fechamentos.
       </Text>

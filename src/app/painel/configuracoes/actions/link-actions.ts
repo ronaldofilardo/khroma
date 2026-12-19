@@ -48,7 +48,7 @@ export async function endProductLinkAction(
     await endProductLink(session, { linkId, validTo });
 
     revalidatePath('/painel', 'layout');
-    return successFormState('Vínculo com a empresa (SPE) encerrado com sucesso.');
+    return successFormState('Vínculo com a empresa (Fornecedor) encerrado com sucesso.');
   } catch (error) {
     return failureFormState(error, formData);
   }

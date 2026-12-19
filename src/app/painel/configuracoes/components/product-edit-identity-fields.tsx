@@ -56,7 +56,7 @@ export function ProductEditIdentityFields({
         {isHardware && companies.length > 0 && (
           <div className="flex items-center gap-2">
             <Label htmlFor="edit-company" className="text-xs font-semibold text-[var(--color-text-muted)] whitespace-nowrap">
-              Fornecedor / Fabricante (SPE):
+              Fornecedor / Fabricante (Fornecedor):
             </Label>
             <select
               id="edit-company"

@@ -16,7 +16,7 @@ export function CreateBatchHeaderInputs({
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div>
         <label htmlFor="supplierId" className="block font-semibold mb-1 text-[var(--text-primary)]">
-          Fornecedor / SPE Fabricante:
+          Fornecedor / Fornecedor Fabricante:
         </label>
         <select
           id="supplierId"
