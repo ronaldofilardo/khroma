@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
+import { ThemeToggle } from '@/design-system/theme/theme-toggle';
 import { AcademyIcon } from './icons';
 import { ReturnToSystemLink } from './return-to-system-link';
 import { NAV_GROUPS, PUBLIC_NAV, SUPPORT_NAV_ITEM } from '../content/nav';
@@ -35,16 +36,17 @@ export function SidebarContent({
       </div>
 
       {/* Marca (visível só no desktop; no mobile ela fica na topbar) */}
-      <div className="hidden border-b border-[var(--academy-border)] px-5 py-5 lg:block">
-        <Link href="/academy" className="flex items-center gap-2.5" onClick={onNavigate}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-[var(--academy-radius-md)] bg-[var(--academy-accent-soft)]">
+      <div className="hidden border-b border-[var(--academy-border)] px-4 py-4 lg:flex lg:items-center lg:justify-between lg:gap-2">
+        <Link href="/academy" className="flex min-w-0 items-center gap-2" onClick={onNavigate}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--academy-radius-md)] bg-[var(--academy-accent-soft)]">
             <AcademyIcon name="graduation" className="h-5 w-5 text-[var(--academy-accent-text)]" />
           </span>
-          <span>
-            <span className="block text-sm font-bold tracking-tight">KHROMA Academy</span>
-            <span className="block text-xs text-[var(--academy-text-3)]">Central de ajuda do sistema</span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-bold tracking-tight">KHROMA Academy</span>
+            <span className="block truncate text-xs text-[var(--academy-text-3)]">Central de ajuda do sistema</span>
           </span>
         </Link>
+        <ThemeToggle />
       </div>
 
       <nav className="flex-1 px-3 py-4" aria-label="Manuais e recursos">

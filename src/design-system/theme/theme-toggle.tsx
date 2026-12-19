@@ -39,16 +39,24 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<ResolvedTheme>('light');
 
   useEffect(() => {
-    setTheme(readAppliedTheme());
+    const syncTheme = () => setTheme(readAppliedTheme());
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
   }, []);
 
   const nextTheme: ResolvedTheme = theme === 'dark' ? 'light' : 'dark';
   const label = nextTheme === 'dark' ? 'Ativar modo escuro' : 'Ativar modo claro';
 
   const handleClick = () => {
-    applyTheme(nextTheme);
-    setTheme(nextTheme);
-    void setThemePreferenceAction(nextTheme);
+    const targetTheme: ResolvedTheme = readAppliedTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(targetTheme);
+    setTheme(targetTheme);
+    void setThemePreferenceAction(targetTheme).catch(() => undefined);
   };
 
   return (
@@ -57,7 +65,7 @@ export function ThemeToggle() {
       onClick={handleClick}
       aria-label={label}
       title={label}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--surface-card)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--color-text-primary)]"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--surface-card)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--color-text-primary)]"
     >
       {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
     </button>

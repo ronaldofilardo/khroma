@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
+import { ThemeToggle } from '@/design-system/theme/theme-toggle';
 import { AcademyIcon } from './icons';
 import { SidebarContent } from './sidebar-content';
 
@@ -44,6 +45,9 @@ export function AcademyShell({
           <AcademyIcon name="graduation" className="h-5 w-5 text-[var(--academy-accent-text)]" />
           KHROMA Academy
         </Link>
+        <div className="ml-auto">
+          <ThemeToggle />
+        </div>
       </header>
 
       {/* Véu do drawer (mobile) */}

@@ -3,11 +3,57 @@
  *
  * Escopado em `.academy-theme` para não interferir no resto do app.
  * Paleta derivada dos tokens oficiais KHROMA (violeta #7564CF / lilás #EA84F2),
- * tema escuro por padrão (mesmo comportamento do Academy de referência).
+ * com modo claro padrão e modo escuro sincronizado com `[data-theme='dark']`
+ * (seguindo a preferência do SO ou escolha explícita no cookie `khroma-theme`).
  * Regras do Manual KHROMA preservadas: sem sombras, moldura 1px.
  */
 
 .academy-theme {
+  color-scheme: light;
+
+  /* ---------- Superfícies (60%) ---------- */
+  --academy-bg: oklch(0.992 0.003 283);
+  --academy-panel: oklch(1.000 0.000 0);
+  --academy-panel-2: oklch(0.968 0.006 283);
+  --academy-inset: oklch(0.948 0.008 283);
+  --academy-scrim: oklch(0.080 0.010 283 / 0.55);
+
+  /* ---------- Estrutura (30%) ---------- */
+  --academy-border: oklch(0.865 0.012 283);
+  --academy-border-strong: oklch(0.720 0.018 283);
+
+  --academy-text: oklch(0.140 0.012 283);
+  --academy-text-2: oklch(0.420 0.014 283);
+  --academy-text-3: oklch(0.470 0.014 283);
+
+  /* ---------- Destaque (10%) ---------- */
+  --academy-accent: oklch(0.556 0.165 282.8); /* violeta KHROMA */
+  --academy-accent-strong: oklch(0.490 0.170 282.8);
+  --academy-accent-soft: oklch(0.955 0.025 282.8);
+  --academy-accent-text: oklch(0.470 0.165 282.8);
+  --academy-lilas: oklch(0.540 0.190 325.6);
+  --academy-trust: oklch(0.493 0.082 47.4); /* bronze/dourado KHROMA */
+  --academy-trust-soft: oklch(0.955 0.024 72.1);
+
+  /* ---------- Status ---------- */
+  --academy-ok: oklch(0.320 0.085 145);
+  --academy-ok-soft: oklch(0.945 0.036 145);
+  --academy-warn: oklch(0.380 0.080 82);
+  --academy-warn-soft: oklch(0.955 0.036 82);
+  --academy-danger: oklch(0.390 0.120 25);
+  --academy-danger-soft: oklch(0.945 0.036 25);
+
+  /* ---------- Forma ---------- */
+  --academy-radius-sm: 0.3125rem;
+  --academy-radius-md: 0.5rem;
+  --academy-radius-lg: 0.75rem;
+
+  /* ---------- Movimento (com supressão acessível) ---------- */
+  --academy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --academy-dur: 320ms;
+}
+
+[data-theme='dark'] .academy-theme {
   color-scheme: dark;
 
   /* ---------- Superfícies (60%) ---------- */
@@ -41,15 +87,6 @@
   --academy-warn-soft: oklch(0.225 0.036 82);
   --academy-danger: oklch(0.845 0.090 25);
   --academy-danger-soft: oklch(0.225 0.045 25);
-
-  /* ---------- Forma ---------- */
-  --academy-radius-sm: 0.3125rem;
-  --academy-radius-md: 0.5rem;
-  --academy-radius-lg: 0.75rem;
-
-  /* ---------- Movimento (com supressão acessível) ---------- */
-  --academy-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --academy-dur: 320ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,19 +120,27 @@
 .academy-sidebar {
   background: var(--academy-panel);
   border-right: 1px solid var(--academy-border);
+  scrollbar-color: var(--academy-border-strong) transparent;
+  scrollbar-width: thin;
 }
 
-.academy-sidebar::-webkit-scrollbar {
-  width: 8px;
-}
+@supports not (scrollbar-color: auto) {
+  .academy-sidebar {
+    scrollbar-width: auto;
+  }
 
-.academy-sidebar::-webkit-scrollbar-thumb {
-  background: var(--academy-border-strong);
-  border-radius: 8px;
-}
+  .academy-sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
 
-.academy-sidebar::-webkit-scrollbar-track {
-  background: transparent;
+  .academy-sidebar::-webkit-scrollbar-thumb {
+    background: var(--academy-border-strong);
+    border-radius: 8px;
+  }
+
+  .academy-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 /* Item de navegação */

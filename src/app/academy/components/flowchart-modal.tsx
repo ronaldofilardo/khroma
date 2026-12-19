@@ -7,7 +7,7 @@ import { AcademyIcon } from './icons';
 import { FlowchartCanvas } from './flowchart-canvas';
 import { FlowchartDetailBar } from './flowchart-detail-bar';
 
-/** Botão + modal escuro com mapa visual interativo (SVG) do perfil. */
+/** Botão + modal com mapa visual interativo (SVG) do perfil. */
 export function FlowchartModal({ flowchart }: { readonly flowchart: ProfileFlowchart }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState(flowchart.nodes[0]?.id ?? '');
