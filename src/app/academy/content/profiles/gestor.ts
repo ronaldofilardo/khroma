@@ -208,7 +208,7 @@ export const GESTOR_PAGE: AcademyPage = {
           type: 'cards',
           items: [
             { title: 'Gestores (Masters)', description: 'Hierarquia da rede e integradores não vinculados.', href: '/painel/gestores', icon: 'users' },
-            { title: 'Sandbox XEQMATE', description: 'Simulação de cenários de sinal (visão do GESTOR).', href: '/painel/simulador', icon: 'calculator' },
+            { title: 'Simulador de Sinal KHROMA', description: 'Simulação de cenários de sinal (visão do GESTOR).', href: '/painel/simulador', icon: 'calculator' },
             { title: 'Equipe', description: 'Coordenadores da sua carteira.', href: '/painel/equipe', icon: 'briefcase' },
           ],
         },

@@ -86,8 +86,8 @@ export type AccountDto = {
   readonly marginOverview?: AccountMarginOverviewDto;
   /** Termos comerciais travados na 1ª inserção (ausente para FUNCIONARIO). */
   readonly commercialTerms?: AccountCommercialTermsDto;
-  /** Estado lógico do sinal XEQMATE para este cliente final. */
-  readonly xeqmateSignal?: XeqmateAccountSignalSummary;
+  /** Estado lógico do sinal KHROMA para este cliente final. */
+  readonly logicalSignal?: XeqmateAccountSignalSummary;
 };
 
 /** Conta montada pela serialização de itens, antes da etapa da 1ª licença. */

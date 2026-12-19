@@ -9,7 +9,7 @@ import { ReportPaymentButton } from '../report-payment-button';
 import { BulkEnableAssetsButton } from '../bulk-enable-assets-button';
 import { DueDaySelector } from './DueDaySelector';
 import { AccountFinancialOverview } from './AccountFinancialOverview';
-import { XeqmateSignalBadge } from '@/design-system/feedback/xeqmate-signal-badge';
+import { LogicalSignalBadge } from '@/design-system/feedback/logical-signal-badge';
 
 const STEP_BADGE: Readonly<Record<string, string>> = {
   SOLICITACAO: 'aguardando boleto',
@@ -64,10 +64,10 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
         <AccountFinancialOverview account={account} canManage={canManage} />
 
         <div className="flex flex-wrap items-center gap-2">
-          {account.xeqmateSignal && (
-            <XeqmateSignalBadge
-              status={account.xeqmateSignal.status}
-              lastPulseAt={account.xeqmateSignal.lastPulseAt}
+          {account.logicalSignal && (
+            <LogicalSignalBadge
+              status={account.logicalSignal.status}
+              lastPulseAt={account.logicalSignal.lastPulseAt}
             />
           )}
           {account.enabledWithoutPrice > 0 && (

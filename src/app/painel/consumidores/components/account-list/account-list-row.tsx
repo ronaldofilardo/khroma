@@ -3,7 +3,7 @@ import type { AccountDto } from '@/app/painel/consumidores/dto';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import { AccountAssetOverview, AccountStatusBadges } from './account-list-row-summary';
 import { summarizeAccountOperationalStatus } from './account-status-summary';
-import { XeqmateSignalBadge } from '@/design-system/feedback/xeqmate-signal-badge';
+import { LogicalSignalBadge } from '@/design-system/feedback/logical-signal-badge';
 
 export function AccountListRow({ account }: { readonly account: AccountDto }) {
   const summary = summarizeAccountOperationalStatus(account);
@@ -65,10 +65,10 @@ export function AccountListRow({ account }: { readonly account: AccountDto }) {
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2 empty:hidden">
-        {account.xeqmateSignal && (
-          <XeqmateSignalBadge
-            status={account.xeqmateSignal.status}
-            lastPulseAt={account.xeqmateSignal.lastPulseAt}
+        {account.logicalSignal && (
+          <LogicalSignalBadge
+            status={account.logicalSignal.status}
+            lastPulseAt={account.logicalSignal.lastPulseAt}
             hideWhenInactive
           />
         )}

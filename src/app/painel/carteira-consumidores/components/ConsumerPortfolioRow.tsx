@@ -1,5 +1,5 @@
 import type { PortfolioConsumerDto } from '@/modules/hierarchy/server/gestor-portfolio-read';
-import { XeqmateSignalBadge } from '@/design-system/feedback/xeqmate-signal-badge';
+import { LogicalSignalBadge } from '@/design-system/feedback/logical-signal-badge';
 import { PortfolioChargeStatusBadge } from './PortfolioChargeStatusBadge';
 
 const TRIGGER_REASON_LABEL: Readonly<Record<string, string>> = {
@@ -47,7 +47,7 @@ export function ConsumerPortfolioRow({ consumer }: { readonly consumer: Portfoli
       </td>
       <td className="px-4 py-3">
         <div className="flex flex-col items-start gap-0.5">
-          <XeqmateSignalBadge status={consumer.xeqmateSignal.status} lastPulseAt={consumer.xeqmateSignal.lastPulseAt} triggerLabel={triggerLabel} />
+          <LogicalSignalBadge status={consumer.xeqmateSignal.status} lastPulseAt={consumer.xeqmateSignal.lastPulseAt} triggerLabel={triggerLabel} />
           {triggerLabel && <span className="text-[10px] text-[var(--color-text-muted)]">{triggerLabel}</span>}
         </div>
       </td>
