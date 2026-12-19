@@ -1,10 +1,13 @@
 'use client';
 
+import Link from 'next/link';
+
 type OnboardingExpandedHeaderProps = {
   readonly optional: boolean;
   readonly progressPercent: number;
   readonly isPending: boolean;
   readonly onDismiss: () => void;
+  readonly academyHref?: string;
 };
 
 /** Cabeçalho do guia aberto: título, progresso e ação de ocultar. */
@@ -13,6 +16,7 @@ export function OnboardingExpandedHeader({
   progressPercent,
   isPending,
   onDismiss,
+  academyHref,
 }: OnboardingExpandedHeaderProps) {
   return (
     <>
@@ -29,6 +33,11 @@ export function OnboardingExpandedHeader({
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs font-bold text-[var(--color-text-primary)]">{progressPercent}% concluído</span>
+          {academyHref ? (
+            <Link href={academyHref} className="text-xs font-medium text-[var(--accent-brand-text)] hover:underline">
+              Manual do perfil →
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={onDismiss}

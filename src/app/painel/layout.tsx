@@ -12,6 +12,7 @@ import { ToastProvider } from '@/design-system/feedback/toast-context';
 import { ToastContainer } from '@/design-system/feedback/toast-container';
 import { listPendingAcceptances } from '@/modules/compliance/server/acceptance-service';
 import { AcceptanceGate } from '@/app/painel/components/acceptance-gate';
+import { AcademyWelcomeModal } from '@/app/painel/components/academy-welcome-modal';
 
 export default async function PainelLayout({
   children,
@@ -43,6 +44,7 @@ export default async function PainelLayout({
           <main className="mx-auto w-full max-w-4xl flex-1 p-4 md:p-6">{children}</main>
           <EstoquistaFooter />
         </div>
+        <AcademyWelcomeModal userId={session.userId} userRole={session.role} />
         <ToastContainer />
       </ToastProvider>
     );
@@ -70,6 +72,7 @@ export default async function PainelLayout({
           </PainelShellContent>
         </div>
       </NavDrawerProvider>
+      <AcademyWelcomeModal userId={session.userId} userRole={session.role} />
       <ToastContainer />
     </ToastProvider>
   );

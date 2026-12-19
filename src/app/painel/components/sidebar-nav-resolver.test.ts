@@ -44,4 +44,15 @@ describe('getNavSections', () => {
     expect(collectHrefs('SUPORTE')).toContain('/painel/distribuicao');
     expect(collectHrefs('ESTOQUISTA')).toContain('/painel/distribuicao/scanner');
   });
+
+  it.each([
+    ['SUPORTE', '/academy/suporte'],
+    ['GESTOR', '/academy/gestor'],
+    ['COORDENADOR', '/academy/coordenador'],
+    ['INTEGRADOR', '/academy/integrador'],
+    ['FUNCIONARIO', '/academy/funcionario'],
+    ['ESTOQUISTA', '/academy/estoquista'],
+  ])('inclui o manual do Academy correto para %s', (role, expectedHref) => {
+    expect(collectHrefs(role)).toContain(expectedHref);
+  });
 });

@@ -1,0 +1,37 @@
+import type { ProfileFlowchart } from '../flowchart-types';
+
+export const GESTOR_FLOWCHART: ProfileFlowchart = {
+  title: 'Fluxograma do Gestor Regional',
+  subtitle: 'Mapa visual da gestão regional: clique em qualquer bloco para ver detalhes e atalhos.',
+  viewBoxWidth: 920,
+  viewBoxHeight: 600,
+  nodes: [
+    { id: 'ges-sup-ddd', x: 30, y: 30, width: 195, height: 52, kind: 'actor', label: 'SUPORTE', sublabel: 'Custódia & rotas DDD', actor: 'SUPORTE', summary: 'Define rotas DDD automáticas e gerencia transferências de carteira.' },
+    { id: 'ges-rede', x: 340, y: 22, width: 240, height: 64, kind: 'main', label: 'Rede de Integradores', sublabel: 'Cadastro & status', actor: 'GESTOR', summary: 'Cadastre integradores da região, acompanhe status e coordene a equipe.', sectionId: 'integradores', panelHref: '/painel/integradores' },
+    { id: 'ges-coord', x: 695, y: 30, width: 190, height: 52, kind: 'actor', label: 'Coordenador [s]', sublabel: 'Triagem de leads', actor: 'COORDENADOR', summary: 'Equipe interna focada em atender e converter leads já atribuídos.' },
+    { id: 'ges-leads', x: 340, y: 128, width: 240, height: 64, kind: 'main', label: 'Leads da Região', sublabel: 'Vincular integrador', actor: 'GESTOR', summary: 'Distribua os contatos regionais para o integrador responsável da carteira.', sectionId: 'meus-leads', panelHref: '/painel/meus-leads' },
+    { id: 'ges-int', x: 24, y: 240, width: 180, height: 54, kind: 'actor', label: 'Integrador [Pedidos]', sublabel: 'Solicita remessa', actor: 'INTEGRADOR', summary: 'Solicita equipamentos e kits ao distribuidor da região.' },
+    { id: 'ges-dist', x: 250, y: 236, width: 185, height: 62, kind: 'branch', label: 'Estoque Distribuição', sublabel: 'Se distribuidor', actor: 'GESTOR', summary: 'Controle carga em trânsito, estoque em mãos e pedidos da região.', sectionId: 'distribuicao', panelHref: '/painel/distribuicao' },
+    { id: 'ges-sand', x: 485, y: 236, width: 185, height: 62, kind: 'branch', label: 'Sandbox XEQMATE', sublabel: 'Simulação de sinal', actor: 'GESTOR', summary: 'Simule cenários de licença, comodato e inadimplência.', sectionId: 'rotas-complementares', panelHref: '/painel/simulador' },
+    { id: 'ges-int-cont', x: 40, y: 363, width: 190, height: 54, kind: 'actor', label: 'Integrador', sublabel: 'Abre contestação', actor: 'INTEGRADOR', summary: 'Contesta valores do fechamento mensal, congelando a linha para análise.' },
+    { id: 'ges-dec', x: 355, y: 346, width: 210, height: 88, kind: 'decision', label: 'Contestação no SLA?', actor: 'GESTOR', summary: 'Confirme ou cancele dentro do SLA (cancelamento exige observação ≥ 5 chars).', sectionId: 'contestacoes', panelHref: '/painel/contestacoes' },
+    { id: 'ges-esc', x: 685, y: 363, width: 195, height: 54, kind: 'actor', label: 'Escalonado SUPORTE', sublabel: 'SLA estourado', actor: 'SUPORTE', summary: 'Quando o SLA estoura, o SUPORTE assume a decisão final.', sectionId: 'contestacoes', panelHref: '/painel/contestacoes' },
+    { id: 'ges-sup-ap', x: 40, y: 496, width: 195, height: 54, kind: 'actor', label: 'SUPORTE [Apuração]', sublabel: 'Gera lote mensal', actor: 'SUPORTE', summary: 'Apura e paga o lote mensal de repasses com base nos fechamentos quitados.' },
+    { id: 'ges-ext', x: 340, y: 490, width: 240, height: 66, kind: 'main', label: 'Extrato 360 & Repasses', sublabel: 'Carteira regional', actor: 'GESTOR', summary: 'Acompanhe faturamento, inadimplência regional e repasses da distribuição.', sectionId: 'extrato', panelHref: '/painel/extrato' },
+  ],
+  edges: [
+    { id: 'ges-e1', path: 'M 225 56 H 340', style: 'handoff', label: 'custódia', labelX: 282, labelY: 47, bidirectional: true },
+    { id: 'ges-e2', path: 'M 580 56 H 695', style: 'handoff', label: 'equipe', labelX: 638, labelY: 47, bidirectional: true },
+    { id: 'ges-e3', path: 'M 460 86 V 128', style: 'primary' },
+    { id: 'ges-e4', path: 'M 790 82 V 160 H 580', style: 'handoff', label: 'atende', labelX: 685, labelY: 151, bidirectional: true },
+    { id: 'ges-e5', path: 'M 460 192 V 214 H 342 V 236', style: 'primary' },
+    { id: 'ges-e6', path: 'M 460 192 V 214 H 577 V 236', style: 'primary' },
+    { id: 'ges-e7', path: 'M 204 267 H 250', style: 'handoff', bidirectional: true },
+    { id: 'ges-e8', path: 'M 342 298 V 322 H 460 V 346', style: 'primary' },
+    { id: 'ges-e9', path: 'M 577 298 V 322 H 460 V 346', style: 'primary' },
+    { id: 'ges-e10', path: 'M 230 390 H 355', style: 'handoff', label: 'contesta', labelX: 292, labelY: 381 },
+    { id: 'ges-e11', path: 'M 565 390 H 685', style: 'warn', label: 'Não', labelX: 625, labelY: 381 },
+    { id: 'ges-e12', path: 'M 460 434 V 490', style: 'ok', label: 'Sim / resolve', labelX: 506, labelY: 466 },
+    { id: 'ges-e13', path: 'M 235 523 H 340', style: 'handoff', label: 'paga', labelX: 288, labelY: 514 },
+  ],
+};

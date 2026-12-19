@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { Badge } from '@/design-system/primitives/badge';
 import { KhromaBrandMark } from '@/design-system/primitives/khroma-brand-mark';
 import { PainelAccountMenu } from '@/app/painel/components/painel-account-menu';
+import { getAcademyHrefForRole } from '@/app/painel/components/academy-links';
 
 type EstoquistaHeaderProps = {
   readonly organizationName?: string;
@@ -24,7 +26,16 @@ export function EstoquistaHeader({ organizationName, userEmail }: EstoquistaHead
           )}
         </div>
 
-        <PainelAccountMenu userEmail={userEmail} />
+        <div className="flex items-center gap-3">
+          <Link
+            href={getAcademyHrefForRole('ESTOQUISTA', '/painel/distribuicao/scanner')}
+            aria-label="Abrir manual do Estoquista no Academy"
+            className="text-xs font-medium text-[var(--accent-brand-text)] hover:underline"
+          >
+            Ajuda
+          </Link>
+          <PainelAccountMenu userEmail={userEmail} />
+        </div>
       </div>
     </header>
   );

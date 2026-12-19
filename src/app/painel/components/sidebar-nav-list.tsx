@@ -23,11 +23,15 @@ export function SidebarNavList({
                 navItem.href === '/painel'
                   ? currentPathname === '/painel'
                   : currentPathname.startsWith(navItem.href);
+              const linkHref =
+                navItem.href.startsWith('/academy') && currentPathname.startsWith('/painel')
+                  ? `${navItem.href}?from=${encodeURIComponent(currentPathname)}`
+                  : navItem.href;
 
               return (
                 <li key={navItem.href}>
                   <Link
-                    href={navItem.href}
+                    href={linkHref}
                     aria-current={isActive ? 'page' : undefined}
                     className={clsx(
                       'flex items-center rounded-[var(--radius-md)] px-3 py-2 text-sm transition-colors',

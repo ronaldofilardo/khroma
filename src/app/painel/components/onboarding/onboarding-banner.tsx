@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useToast } from '@/design-system/feedback/toast-context';
 import { dismissOnboardingAction, resetOnboardingAction } from '@/app/painel/actions/onboarding-actions';
+import { getAcademyHrefForRole } from '@/app/painel/components/academy-links';
 import { ROLE_CHECKLISTS, isOptionalOnboarding } from './role-checklists';
 import { OnboardingStepRow } from './onboarding-step-row';
 import { OnboardingCollapsedBar } from './onboarding-collapsed-bar';
@@ -76,6 +77,7 @@ export function OnboardingBanner({
         progressPercent={progressPercent}
         isPending={isPending}
         onDismiss={handleDismiss}
+        academyHref={getAcademyHrefForRole(userRole, '/painel')}
       />
       <div className="flex flex-col gap-2">
         {steps.map((step) => (
