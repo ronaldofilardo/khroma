@@ -52,6 +52,9 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
         const services = members.filter((member) => !member.isHardware);
         const kitName = members[0]?.equipmentKitName ?? 'Equipamentos';
         const requestableAssets = members.filter((asset) => isAwaitingHardwareSerial(asset, canManage) && !asset.openRequest);
+        const kitHardwares = members.filter((asset) => asset.isHardware && asset.replacedByItemId === null);
+        const kitHardwareIds = kitHardwares.map((asset) => asset.id);
+        const kitHasPendingLocation = kitHardwares.some((asset) => !asset.locationSummary?.locationName && asset.locationSummary?.latitude === null);
 
         return (
           <section key={kitId} className="flex flex-col gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
@@ -60,6 +63,8 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
               kitName={kitName}
               canManage={canManage}
               requestableAssets={requestableAssets}
+              hardwareAssetIds={kitHardwareIds}
+              hasPendingLocation={kitHasPendingLocation}
               onRequestKitShipment={onRequestKitShipment}
               onRenameKit={onRenameKit}
               onAddToKit={onAddToKit}

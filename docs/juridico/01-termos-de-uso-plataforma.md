@@ -114,3 +114,12 @@ Site com caráter informativo (não vinculante); conteúdo e marcas protegidos; 
 
 ## Nota — Perfil `ESTOQUISTA` (Excluído do Fluxo de Aceite)
 O perfil `ESTOQUISTA` não participa do `AcceptanceGate` por não acessar dados pessoais de consumidores finais. Suas regras de conduta, sigilo e inventário constam diretamente do vínculo mantido com seu empregador (KHROMA ou Distribuidor).
+
+
+---
+
+## Adendo — Geolocalização Sob Demanda (Perfil `FUNCIONARIO` e `INTEGRADOR`)
+- **Coleta exclusiva ao clique:** a leitura da posição do dispositivo ocorre somente quando o `INTEGRADOR` ou o `FUNCIONARIO` clica em *Registrar localização* ou *Validar localização* (janela máxima de 15 segundos), sem rastreamento contínuo nem coleta em segundo plano.
+- **Vedação trabalhista:** é expressamente proibido utilizar os registros de check-in ou de localização para controle de jornada, ponto, deslocamento ou fiscalização trabalhista do `FUNCIONARIO`.
+- **Leitura de QR Code local:** eventual uso da câmera do aparelho ocorre apenas no navegador do dispositivo para leitura do QR/código do equipamento, sem envio nem armazenamento de imagens na Plataforma.
+- **Minimização nas validações:** em validações posteriores dentro da tolerância do local, são registrados apenas data, autor, distância, precisão, método de prova e resultado — sem armazenar histórico de coordenadas do trajeto do colaborador.

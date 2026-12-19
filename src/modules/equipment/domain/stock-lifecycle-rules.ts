@@ -21,6 +21,7 @@ const NON_INSTALLED_STAGE_MAP: Record<Exclude<EquipmentStatus, 'INSTALADO'>, Sto
 const ACTIVATION_STAGE_MAP: Record<ActivationStateValue, StockLifecycleStage> = {
   ATIVO: 'ACTIVE_AT_CLIENT',
   AGUARDANDO_PAGAMENTO: 'INSTALLED_AWAITING_LICENSE',
+  AGUARDANDO_LOCALIZACAO: 'INSTALLED_AWAITING_LICENSE',
   BLOQUEADO: 'BLOCKED_DELINQUENCY',
   DESATIVADO: 'DEACTIVATED',
 };
@@ -46,7 +47,7 @@ function deriveInstalledStage(
   if (childServices.length > 0) {
     if (childServices.some((svc) => svc.activationStatus === 'BLOQUEADO')) return 'BLOCKED_DELINQUENCY';
     if (childServices.some((svc) => svc.activationStatus === 'ATIVO')) return 'ACTIVE_AT_CLIENT';
-    if (childServices.some((svc) => svc.activationStatus === 'AGUARDANDO_PAGAMENTO')) return 'INSTALLED_AWAITING_LICENSE';
+    if (childServices.some((svc) => svc.activationStatus === 'AGUARDANDO_PAGAMENTO' || svc.activationStatus === 'AGUARDANDO_LOCALIZACAO')) return 'INSTALLED_AWAITING_LICENSE';
     return 'DEACTIVATED';
   }
   const effective = inventoryActivation ?? currentContract.activationStatus;

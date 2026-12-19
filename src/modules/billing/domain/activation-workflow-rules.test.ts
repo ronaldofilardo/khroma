@@ -77,6 +77,17 @@ describe('activation-workflow-rules (fluxo manual da 1ª licença)', () => {
     expect(canConfirmPayment(posterior)).toBe(false);
   });
 
+  it('permite reconfirmar cobrança já paga quando restam itens aguardando localização', () => {
+    const comPendencia = view({
+      status: 'PAGA',
+      boletoSentAt: HOJE,
+      integratorReportedPaidAt: HOJE,
+      confirmedBy: 'SUPORTE_MANUAL',
+      pendingLocationItemsCount: 1,
+    });
+    expect(canConfirmPayment(comPendencia)).toBe(true);
+  });
+
   it('cobrança cancelada ou estornada sai do fluxo', () => {
     expect(resolveActivationStep(view({ status: 'CANCELADA' }))).toBeNull();
     expect(resolveActivationStep(view({ status: 'ESTORNADA' }))).toBeNull();

@@ -14,7 +14,7 @@ child_agg AS (
     COUNT(*)::int AS svc_count,
     BOOL_OR(cs.activation_status = 'BLOQUEADO') AS has_blocked,
     BOOL_OR(cs.activation_status = 'ATIVO') AS has_active,
-    BOOL_OR(cs.activation_status = 'AGUARDANDO_PAGAMENTO') AS has_pending
+    BOOL_OR(cs.activation_status IN ('AGUARDANDO_PAGAMENTO', 'AGUARDANDO_LOCALIZACAO')) AS has_pending
   FROM contract_items cs
   WHERE cs.parent_item_id IS NOT NULL AND cs.deleted_at IS NULL AND cs.replaced_by_item_id IS NULL
   GROUP BY cs.parent_item_id
@@ -99,7 +99,7 @@ projected AS (
       WHEN COALESCE(cg.svc_count, 0) > 0 AND cg.has_pending THEN 'INSTALLED_AWAITING_LICENSE'
       WHEN COALESCE(cg.svc_count, 0) > 0 THEN 'DEACTIVATED'
       WHEN COALESCE(ei.activation_status, hw.activation_status) = 'ATIVO' THEN 'ACTIVE_AT_CLIENT'
-      WHEN COALESCE(ei.activation_status, hw.activation_status) = 'AGUARDANDO_PAGAMENTO' THEN 'INSTALLED_AWAITING_LICENSE'
+      WHEN COALESCE(ei.activation_status, hw.activation_status) IN ('AGUARDANDO_PAGAMENTO', 'AGUARDANDO_LOCALIZACAO') THEN 'INSTALLED_AWAITING_LICENSE'
       WHEN COALESCE(ei.activation_status, hw.activation_status) = 'BLOQUEADO' THEN 'BLOCKED_DELINQUENCY'
       ELSE 'DEACTIVATED'
     END AS lifecycle_stage,

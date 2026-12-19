@@ -53,6 +53,10 @@ export const PERMISSIONS = [
   'margin:create',
   'margin:read',
   'margin:activate',
+  'location:read',
+  'location:checkin',
+  'location:create',
+  'location:manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

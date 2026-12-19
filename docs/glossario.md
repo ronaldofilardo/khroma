@@ -58,6 +58,13 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Serviço Básico Obrigatório | `ProductServiceLink (kind: OBRIGATORIO)` / `baseServices` | Serviços básicos obrigatórios / Incluídos automaticamente | Serviço faturável vinculado ao hardware no catálogo e criado automaticamente como filho (`parentItemId`) em todo fluxo de equipamento, kit ou RMA. |
 | Licença CRM da Conta | `CRM_ACCOUNT_SERVICE_CODE` (`KMC-0101`) | Licença de Uso CRM / App Khroma | Licença única compartilhada por conta de cliente, gerenciada automaticamente pelo servidor e distinta de `KMS-0101` (Personalização de APP). |
 | Unidade | `site` | Unidade | Endereço físico da organização consumidora onde há equipamentos. |
+| Local de Instalação | `InstallationLocation` | Local de Instalação | Âncora geográfica (GPS + raio + prazo opcional) do imóvel/área do Cliente. Única camada visível ao Gestor. |
+| Subdivisão | `LocationSubdivision` | Subdivisão | Agrupamento lógico opcional dentro do Local (`TORRE`, `BLOCO`, `ANDAR`, `SUBSOLO`, `SETOR`, `OUTRO`). Sem GPS; oculto ao Gestor. |
+| Ponto de Instalação | `InstallationPoint` | Ponto de Instalação | Ambiente físico lógico vinculado ao Local/Subdivisão onde o equipamento fica instalado. Oculto ao Gestor. |
+| Check-in de Localização | `LocationCheckin` | Check-in de Localização | Evento sob demanda (clique) de registro ou validação do equipamento no Local/Ponto. Não armazena coordenadas do trajeto do dispositivo. |
+| Prova Forte | `QR_CODE` / `SERIAL_MANUAL` | Prova Forte | Verificação presencial individual do equipamento por leitura local de QR Code (preferencial) ou digitação de S/N (prova mais fraca). |
+| Prova em Lote | `BATCH_LIST` | Prova em Lote | Confirmação por lista de equipamentos já cadastrados no Cliente; bloqueada em ponto interno com GPS fraco. |
+| Aguardando localização | `AGUARDANDO_LOCALIZACAO` | Aguardando localização | Estado de item com pagamento confirmado pelo SUPORTE, porém ainda sem check-in válido nem exceção justificada. Bloqueia sinal Xeqmate e fechamento. |
 | Sinal operacional | `OperationalSignal` | Sinal | Evento de estado do dispositivo. Sem imagem, sem vídeo. |
 
 ### 2.4 Cadeia de Custódia Física de Hardware & Lotes
@@ -208,6 +215,8 @@ Toda coluna que guarda dado entra aqui antes do código (CF-05, CF-06). Campo se
 | `second_installment_amount` + `second_installment_details` | integrator_margin_config | confidential | Correção pro-rata da 2ª parcela | 5 anos (fiscal) | RBAC `margin:*` + RLS caminho 3 |
 | `margin_percent` + `include_products_in_margin` + `locked_at` | integrator_account_margin_defaults | confidential | Regra comercial travada na 1ª inserção de ativos da conta (separada de `consumer_accounts` para preservar sigilo frente a `SUPORTE`/`GESTOR`; `due_day_locked_at` em `consumer_accounts` registra apenas o timestamp da trava de vencimento) | 5 anos (fiscal) | RBAC `margin:*` + `FORCE RLS` exclusivo para `INTEGRADOR` (zero acesso para `SUPORTE`, `GESTOR`, `COORDENADOR`, `ESTOQUISTA` e `FUNCIONARIO`) |
 | `notes` | integrator_margin_config | internal (pode conter PII) | Observações livres do Integrador | 5 anos | RBAC + RLS; sem criptografia (não é documento) nem hash (não é campo de busca) |
+| `latitude` / `longitude` / `accuracy_meters` | installation_locations | confidential | Ancorar o local físico do equipamento para suporte, validação e retirada | Enquanto o equipamento estiver instalado; limpo na retirada/arquivamento | RBAC `location:*` + `FORCE RLS` (Gestor lê apenas camada Local) + link externo Google Maps documentado na Política |
+| `accuracy_meters` / `distance_meters` / `reason` | location_checkins | confidential | Comprovar presença e auditoria do check-in sem formar histórico de trajeto do funcionário | 5 anos (auditoria) | Sem `latitude`/`longitude` (minimização LGPD) + `FORCE RLS` (zero acesso Gestor) |
 
 ---
 

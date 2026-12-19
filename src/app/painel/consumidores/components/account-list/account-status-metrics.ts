@@ -53,9 +53,12 @@ export function collectWorkflowBadges(
     const badge = makeWorkflowBadge(`workflow-${account.activationStep}`, account.activationStep);
     return { badges: badge ? [badge] : [], hasWorkflowPending: true };
   }
-  const awaitingPayment = validAssets.filter(
-    (asset) => asset.status === 'LIGADO' && asset.activationStatus === 'AGUARDANDO_PAGAMENTO',
-  ).length;
+  const awaitingLocation = validAssets.filter((asset) => asset.status === 'LIGADO' && asset.activationStatus === 'AGUARDANDO_LOCALIZACAO').length;
+  if (awaitingLocation > 0) {
+    const label = pluralCount(awaitingLocation, '1 licença aguardando localização', `${awaitingLocation} licenças aguardando localização`);
+    return { badges: [{ id: 'awaiting-location', label, tone: 'pending' }], hasWorkflowPending: true };
+  }
+  const awaitingPayment = validAssets.filter((asset) => asset.status === 'LIGADO' && asset.activationStatus === 'AGUARDANDO_PAGAMENTO').length;
   if (awaitingPayment > 0) {
     const label = pluralCount(awaitingPayment, '1 licença aguardando pagamento', `${awaitingPayment} licenças aguardando pagamento`);
     return { badges: [{ id: 'awaiting-payment', label, tone: 'pending' }], hasWorkflowPending: true };
@@ -77,6 +80,7 @@ export function collectHardwareMetrics(hardwareAssets: readonly AssetDto[]) {
     const waitingActivation =
       asset.linkedServiceState !== 'ATIVO' &&
       asset.linkedServiceState !== 'AGUARDANDO_PAGAMENTO' &&
+      asset.linkedServiceState !== 'AGUARDANDO_LOCALIZACAO' &&
       asset.activationStatus !== 'ATIVO';
     if (waitingActivation) readyToActivate += 1;
   }

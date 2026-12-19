@@ -33,8 +33,8 @@ export function ContractTermSelector({
         </span>
         <p className="text-[11px] text-[var(--text-muted)]">
           {isLocked
-            ? `Condições travadas após solicitação de equipamento ou ativação (${contractTermMonths}x, venc. dia ${dueDay}).`
-            : 'Editável até solicitar equipamentos ao Gestor/Suporte ou ativar a 1ª licença.'}
+            ? `Condições travadas após solicitação de equipamento ou boleto de ativação (${contractTermMonths}x, venc. dia ${dueDay}).`
+            : 'Editável até solicitar equipamentos ao Gestor/Suporte ou solicitar o boleto de ativação da 1ª licença.'}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">

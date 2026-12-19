@@ -31,7 +31,9 @@ function mockActivationPath(): void {
   harness.tx.charge.count.mockResolvedValue(0);
   harness.tx.charge.update.mockResolvedValue({});
   harness.tx.chargeItem.findMany.mockResolvedValue([{ contractItemId: 'item-1' }]);
-  harness.tx.contractItem.findMany.mockResolvedValue([{ id: 'item-1', serialNumber: null }]);
+  harness.tx.contractItem.findMany.mockResolvedValue([
+    { id: 'item-1', serialNumber: null, latitude: -23.55052, longitude: -46.63331 },
+  ]);
   harness.tx.contractItem.update.mockResolvedValue({});
   harness.tx.accessBlock.findMany.mockResolvedValue([]);
   harness.tx.auditLog.create.mockResolvedValue({});

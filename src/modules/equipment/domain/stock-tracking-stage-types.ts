@@ -16,7 +16,12 @@ export const STOCK_LICENSE_STATES = [
 export type StockLicenseState = (typeof STOCK_LICENSE_STATES)[number];
 
 export type StockSemanticTone = 'neutral' | 'info' | 'active' | 'pending' | 'danger';
-export type ActivationStateValue = 'AGUARDANDO_PAGAMENTO' | 'ATIVO' | 'BLOQUEADO' | 'DESATIVADO';
+export type ActivationStateValue =
+  | 'AGUARDANDO_PAGAMENTO'
+  | 'AGUARDANDO_LOCALIZACAO'
+  | 'ATIVO'
+  | 'BLOQUEADO'
+  | 'DESATIVADO';
 
 export type TrackingContractCandidate = {
   readonly id: string;

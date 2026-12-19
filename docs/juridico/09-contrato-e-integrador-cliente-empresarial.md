@@ -63,3 +63,13 @@
 - **Anexo III:** Termo curto `TERMO_DIREITO_USO`.
 - **Anexo IV:** Aviso de Privacidade detalhado.
 - **Anexo V:** Termo de Entrega, Instalação e Devolução em Comodato.
+
+
+---
+
+## Cláusula Adicional — Geolocalização Multi-Local, Confidencialidade e Imagens
+1. **Modelo de localização:** em condomínios, estacionamentos, empresas e plantas complexas, a localização do equipamento é registrada em duas camadas: (i) âncora geográfica do **Local de Instalação** (coordenadas e raio configurável); e (ii) camada lógica opcional (subdivisões como torre, bloco, andar, subsolo e ponto específico), vinculada à prova de presença do equipamento (QR Code local, número de série ou lista em lote quando aplicável).
+2. **Ativação condicionada ao check-in:** a ativação operacional depende da confirmação de pagamento pelo `SUPORTE` e do check-in de instalação válido (SLA operacional de referência de 48 horas, ressalvada exceção justificada registrada pelo `SUPORTE`). Equipamentos móveis não integram este modelo de posição fixa.
+3. **Confidencialidade da planta de câmeras:** a localização detalhada de andares, setores e pontos internos revela a cobertura e possíveis pontos cegos da segurança física do Cliente, sendo protegida como informação confidencial (acesso restrito à Integradora, técnicos autorizados e `SUPORTE`; o `GESTOR` visualiza somente a camada `Local`).
+4. **Responsabilidade sobre imagens:** a Plataforma CRM não processa, armazena nem transmite imagens, vídeos ou fluxos captados pelas câmeras. O Cliente (condomínio/empresa) responde pela licitude da captação e do tratamento de imagens de moradores, visitantes, funcionários e terceiros, em conjunto com a Integradora quando houver serviço de gravação/monitoramento contratado.
+5. **Retenção e mapas:** os dados de localização permanecem enquanto houver equipamento ativo no local e são limpos em retirada, troca de S/N ou RMA. O clique no link de mapa externo pela equipe autorizada envia as coordenadas do Local ao Google Maps.

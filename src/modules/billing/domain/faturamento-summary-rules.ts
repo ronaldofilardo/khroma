@@ -29,7 +29,10 @@ export function computeHealthSummary(input: {
   let deactivatedCount = 0;
 
   for (const service of input.contractServices) {
-    if (service.activationStatus === 'AGUARDANDO_PAGAMENTO') waitingActivationCount++;
+    if (
+      service.activationStatus === 'AGUARDANDO_PAGAMENTO' ||
+      service.activationStatus === 'AGUARDANDO_LOCALIZACAO'
+    ) waitingActivationCount++;
     else if (service.activationStatus === 'ATIVO') activatedCount++;
     else if (service.activationStatus === 'BLOQUEADO') blockedCount++;
     else if (service.activationStatus === 'DESATIVADO') deactivatedCount++;

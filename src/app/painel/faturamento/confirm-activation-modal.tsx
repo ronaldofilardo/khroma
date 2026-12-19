@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { Modal } from '@/design-system/primitives/modal';
 import { initialFormState } from '@/lib/form-state';
@@ -12,6 +12,7 @@ type Props = {
 };
 
 export function ConfirmActivationModal({ chargeId, onClose }: Props) {
+  const [bypassEnabled, setBypassEnabled] = useState(false);
   const [state, formAction, isPending] = useActionState(
     confirmActivationPaymentAction,
     initialFormState,
@@ -32,7 +33,7 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
       role="alertdialog"
       size="md"
       title="Ativar Licença"
-      description="O integrador informou o pagamento da 1ª licença. Confirme para quitar a cobrança e ativar os equipamentos e serviços vinculados à conta."
+      description="O integrador informou o pagamento da 1ª licença. Equipamentos sem check-in de geolocalização ficam retidos em AGUARDANDO_LOCALIZACAO até o check-in ou exceção justificada."
     >
       {chargeId && (
         <form action={formAction} className="flex flex-col gap-4">
@@ -52,6 +53,28 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
               className="mt-1 w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] p-2 text-sm text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
             />
           </div>
+
+          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <input type="checkbox" checked={bypassEnabled} onChange={(ev) => setBypassEnabled(ev.target.checked)} />
+            Liberar ativação sem check-in GPS (exceção justificada)
+          </label>
+
+          {bypassEnabled && (
+            <div>
+              <label htmlFor="locationBypassReason" className="block text-xs font-medium text-[var(--status-pending-text)]">
+                Justificativa da exceção de geolocalização (mín. 10 caracteres)
+              </label>
+              <textarea
+                id="locationBypassReason"
+                name="locationBypassReason"
+                rows={2}
+                required
+                minLength={10}
+                placeholder="Ex.: Local em subsolo sem sinal GPS; conferência realizada via QR..."
+                className="mt-1 w-full rounded border border-[var(--status-pending-border)] bg-[var(--surface-inset)] p-2 text-sm text-[var(--text-primary)] focus:outline-none"
+              />
+            </div>
+          )}
 
           {!state.ok && state.message !== '' && (
             <div className="rounded bg-[var(--status-danger-surface)] p-2 text-xs text-[var(--status-danger-text)]">{state.message}</div>

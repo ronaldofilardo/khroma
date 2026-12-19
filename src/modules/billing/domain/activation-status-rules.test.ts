@@ -47,8 +47,23 @@ describe('activation-status-rules', () => {
     );
   });
 
-  it('isActivationPending identifica corretamente AGUARDANDO_PAGAMENTO', () => {
+  it('permite transição de AGUARDANDO_PAGAMENTO para AGUARDANDO_LOCALIZACAO e depois ATIVO', () => {
+    expect(canTransitionActivationStatus('AGUARDANDO_PAGAMENTO', 'AGUARDANDO_LOCALIZACAO')).toBe(true);
+    expect(canTransitionActivationStatus('AGUARDANDO_LOCALIZACAO', 'ATIVO')).toBe(true);
+    expect(canTransitionActivationStatus('AGUARDANDO_LOCALIZACAO', 'DESATIVADO')).toBe(true);
+  });
+
+  it('proíbe transição direta de AGUARDANDO_LOCALIZACAO para BLOQUEADO', () => {
+    expect(canTransitionActivationStatus('AGUARDANDO_LOCALIZACAO', 'BLOQUEADO')).toBe(false);
+  });
+
+  it('assertCanActivate não lança erro quando AGUARDANDO_LOCALIZACAO', () => {
+    expect(() => assertCanActivate('AGUARDANDO_LOCALIZACAO')).not.toThrow();
+  });
+
+  it('isActivationPending identifica corretamente AGUARDANDO_PAGAMENTO e AGUARDANDO_LOCALIZACAO', () => {
     expect(isActivationPending('AGUARDANDO_PAGAMENTO')).toBe(true);
+    expect(isActivationPending('AGUARDANDO_LOCALIZACAO')).toBe(true);
     expect(isActivationPending('ATIVO')).toBe(false);
   });
 });

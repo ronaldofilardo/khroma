@@ -11,7 +11,7 @@ describe('Sincronia de activationStatus em EquipmentInventory (Bloco 3)', () => 
   it('activateServicesForCharge resolve serial via parentItem e filtra assignedOrgId', async () => {
     Object.assign(harness.tx, { chargeItem: { findMany: async () => [{ contractItemId: 'ci-srv' }] } });
     harness.tx.contractItem.findMany.mockResolvedValue([
-      { id: 'ci-srv', serialNumber: null, parentItem: { serialNumber: 'SN-KIT-1' } },
+      { id: 'ci-srv', serialNumber: null, parentItem: { serialNumber: 'SN-KIT-1', latitude: -23.55052, longitude: -46.63331 } },
     ]);
 
     await activateServicesForCharge(

@@ -24,7 +24,9 @@ export function buildFaturableItemsWhere(
   const billableWhere: Prisma.ContractItemWhereInput = {
     status: 'LIGADO',
     deletedAt: null,
-    ...(excludePendingActivation ? { activationStatus: { not: 'AGUARDANDO_PAGAMENTO' } } : {}),
+    ...(excludePendingActivation
+      ? { activationStatus: { notIn: ['AGUARDANDO_PAGAMENTO', 'AGUARDANDO_LOCALIZACAO'] } }
+      : {}),
     AND: [
       {
         OR: [

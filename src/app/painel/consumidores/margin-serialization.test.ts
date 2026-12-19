@@ -103,4 +103,12 @@ describe('applyAccountMargins', () => {
     const lockedByDueDay = applyAccountMargins(makeAccount([]), [], null, new Date('2026-12-10T00:00:00Z'));
     expect(lockedByDueDay.commercialTerms?.isLocked).toBe(true);
   });
+
+  it('trava isLocked=true quando já existe boleto de ativação mesmo sem lockedAt', () => {
+    const withBoleto = { ...makeAccount([]), activationChargeId: 'chg-1' };
+    const result = applyAccountMargins(withBoleto, [], {
+      marginPercent: '25.00', includeProductsInMargin: true, lockedAt: null,
+    }, null);
+    expect(result.commercialTerms?.isLocked).toBe(true);
+  });
 });

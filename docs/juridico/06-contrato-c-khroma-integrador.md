@@ -82,3 +82,13 @@
 - **Anexo VI:** Termos Gerais e Anexo C (`TERMOS_ANEXO_INTEGRADOR`).
 - **Anexo VII:** Minutas do Contrato (e) Consumidor e Empresarial + Aviso + Termo Direito de Uso.
 - **Anexo VIII:** Dados do Gestor da Carteira (quando houver `managerId`).
+
+
+---
+
+## Cláusula Adicional — Check-in de Geolocalização e Confidencialidade de Planta Interna
+1. **Obrigação de check-in pré-ativação:** a Integradora obriga-se a realizar (por si ou por seu `FUNCIONARIO` autorizado) o check-in sob demanda de geolocalização do **Local de Instalação** acompanhado de prova de presença do equipamento (QR Code local, número de série ou lista em lote quando permitido) entre a instalação física e a ativação da licença pelo `SUPORTE`.
+2. **Retenção até validação:** equipamentos com pagamento confirmado sem check-in válido permanecem retidos no estado `AGUARDANDO_LOCALIZACAO`, sem liberação operacional nem emissão de sinal de ativação, salvo exceção justificada e auditada concedida pelo `SUPORTE`.
+3. **Uso vedado:** é vedado à Integradora utilizar dados de check-in ou de localização da Plataforma para controle de jornada ou monitoramento contínuo de seus colaboradores.
+4. **Confidencialidade de pontos internos:** o detalhamento de subdivisões e pontos internos de instalação (torre, andar, setor, ambiente) constitui informação sensível de segurança física do Cliente e deve ser tratado sob estrito sigilo.
+5. **Troca, RMA e retirada:** toda reinstalação, troca de número de série, RMA ou retirada exige novo check-in de geolocalização; os dados do vínculo anterior são limpos automaticamente.

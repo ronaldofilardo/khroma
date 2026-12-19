@@ -92,3 +92,14 @@ A Plataforma não é dirigida a menores. O cadastro de menor com Direito de Uso 
 - **`ESTOQUISTA`:** Empregador (fora do `AcceptanceGate`, sem acesso a dados de consumidores).
 
 **Encarregado de Dados (DPO):** [● nome completo] · **E-mail:** [● dpo@...] · **Endereço:** [● endereço da KHROMA]
+
+
+---
+
+## 12. Geolocalização de Equipamentos (Coleta Sob Demanda e Minimização)
+- **Finalidade:** comprovar a instalação física do equipamento, apoiar suporte técnico, validação em visitas, retirada e recuperação de ativos em comodato.
+- **Modelo em duas camadas:** a Plataforma armazena uma âncora geográfica por **Local de Instalação** (coordenadas, precisão e raio configurável) e, na camada lógica (acessível apenas ao `INTEGRADOR`, `FUNCIONARIO` autorizado e `SUPORTE`), subdivisões e pontos internos.
+- **Minimização LGPD:** a leitura do GPS ocorre exclusivamente ao clique do usuário (sem rastreamento contínuo). Nos eventos de check-in (`LocationCheckin`), não são armazenadas coordenadas (`latitude`/`longitude`) do dispositivo do colaborador — apenas data, autor, distância, precisão, método de prova e resultado.
+- **Visibilidade por perfil:** o `GESTOR` da carteira visualiza **somente** a camada `Local` (sem acesso a subdivisões, pontos internos ou check-ins, preservando a segurança física do imóvel).
+- **Serviço externo de mapas (Google Maps):** ao clicar no link de visualização do mapa exibido no selo de localização (`AssetGpsBadge`), o navegador do usuário abre o Google Maps com as coordenadas do Local, o que envia aquele ponto geográfico ao Google sob os termos e a política de privacidade daquele fornecedor.
+- **Retenção:** as coordenadas do Local permanecem enquanto houver equipamento instalado no endereço e são limpas na retirada, troca de S/N, RMA ou arquivamento do ativo.

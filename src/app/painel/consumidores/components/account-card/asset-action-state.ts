@@ -13,8 +13,16 @@ export function canShowAssetToggle(asset: AssetDto): boolean {
 }
 
 export function canRemoveAsset(asset: AssetDto): boolean {
-  if (asset.activationStatus === 'AGUARDANDO_PAGAMENTO' || asset.activationStatus === 'ATIVO') return false;
-  if (asset.linkedServiceState === 'AGUARDANDO_PAGAMENTO' || asset.linkedServiceState === 'ATIVO') return false;
+  if (
+    asset.activationStatus === 'AGUARDANDO_PAGAMENTO' ||
+    asset.activationStatus === 'AGUARDANDO_LOCALIZACAO' ||
+    asset.activationStatus === 'ATIVO'
+  ) return false;
+  if (
+    asset.linkedServiceState === 'AGUARDANDO_PAGAMENTO' ||
+    asset.linkedServiceState === 'AGUARDANDO_LOCALIZACAO' ||
+    asset.linkedServiceState === 'ATIVO'
+  ) return false;
   return true;
 }
 

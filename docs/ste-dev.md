@@ -122,6 +122,8 @@ Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem is
 
 `users` é `SELECT`-only em `AUTH`: papel e organização nunca são gravados nesse escopo. Fora dele, o titular também só lê o próprio registro — `users_self_read` é `SELECT`-only, para que ninguém altere o próprio `role` ou `organizationId`.
 
+**Tabelas de geolocalização (F38).** `geolocation_policy_configs` (SUPORTE `ALL`; `SELECT` para `SUPORTE`, `GESTOR`, `INTEGRADOR`, `SYSTEM`), `installation_locations` (SUPORTE `ALL`, `SYSTEM` `SELECT`, `INTEGRADOR` — inclui `FUNCIONARIO` — `ALL` no tenant, `GESTOR` apenas `SELECT` via carteira em `organizations.manager_id`), e `location_subdivisions`, `installation_points`, `location_checkins`, `location_checkin_items` (SUPORTE `ALL`, `INTEGRADOR` `ALL` no tenant, **zero policies para `GESTOR`** por segurança física — negação silenciosa com `FORCE ROW LEVEL SECURITY`). `location_checkins` não armazena `latitude`/`longitude` (minimização LGPD).
+
 **Tabelas append-only.** `audit_logs` e `consent_records` têm apenas políticas de `INSERT` e `SELECT`, mais `REVOKE UPDATE, DELETE ... FROM PUBLIC` na migration. Em qualquer escopo, alteração afeta zero linhas.
 
 **Desvio documentado:** `// ste-exception R-24` — o padrão canônico da STE-DEV assume um único caminho de acesso por tabela; este sistema possui sete caminhos de negócio mais um caminho de autenticação, por design.

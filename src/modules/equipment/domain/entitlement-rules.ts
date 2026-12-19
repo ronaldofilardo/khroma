@@ -51,6 +51,9 @@ export function evaluateEntitlementSignal(input: EntitlementEvaluationInput): En
   if (input.activationStatus === 'AGUARDANDO_PAGAMENTO') {
     return createSignal(input.serialNumber, false, 'PAYMENT_PENDING', 'STREAMING_TERMINATED', 'Aguardando confirmação de pagamento da 1ª licença.', now);
   }
+  if (input.activationStatus === 'AGUARDANDO_LOCALIZACAO') {
+    return createSignal(input.serialNumber, false, 'LOCATION_PENDING', 'STREAMING_TERMINATED', 'Aguardando check-in de geolocalização da instalação.', now);
+  }
   if (input.activationStatus === 'BLOQUEADO') {
     return createSignal(input.serialNumber, false, 'SERVICE_REVOKED', 'STREAMING_TERMINATED', 'Licença ou serviço bloqueado/revogado no CRM.', now);
   }

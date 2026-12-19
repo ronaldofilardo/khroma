@@ -1,15 +1,15 @@
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError, ConflictError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
-import { recordAudit } from '@/server/audit';
-import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
 import { activateServicesForCharge } from '@/modules/billing/server/service-activation-service';
+import { countChargePendingLocationItems, recordConfirmActivationAudit } from '@/modules/billing/server/activation-confirm-audit';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { canConfirmPayment } from '@/modules/billing/domain/activation-workflow-rules';
 import { confirmActivationInputSchema } from '@/modules/billing/types';
 import { getConfirmBlockReason } from '@/modules/billing/server/activation-confirmation-block';
 import { recordActivationFeeIfAsaas } from '@/modules/billing/server/activation-fee-ledger';
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
+import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
 import { confirmComodatoInstallmentsForChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
 import type { Session } from '@/server/session';
 
@@ -48,13 +48,12 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
       throw new NotFoundError('Cobrança não encontrada.');
     }
 
-    const priorPaidChargesCount = await countPriorPaidCharges(
-      tx,
-      charge.consumerAccountId,
-      charge.id,
-    );
-    if (!canConfirmPayment({ ...charge, priorPaidChargesCount })) {
-      throw new ConflictError(getConfirmBlockReason(charge, priorPaidChargesCount));
+    const [priorPaidChargesCount, pendingLocationItemsCount] = await Promise.all([
+      countPriorPaidCharges(tx, charge.consumerAccountId, charge.id),
+      countChargePendingLocationItems(tx, charge.id, charge.consumerAccountId),
+    ]);
+    if (!canConfirmPayment({ ...charge, priorPaidChargesCount, pendingLocationItemsCount })) {
+      throw new ConflictError(getConfirmBlockReason(charge, priorPaidChargesCount, pendingLocationItemsCount));
     }
 
     const now = new Date();
@@ -73,7 +72,9 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
 
     await recordActivationFeeIfAsaas(tx, charge);
 
-    const activation = await activateServicesForCharge(tx, charge, 'SUPORTE_MANUAL', parsed.data.reason, session.userId);
+    const activation = await activateServicesForCharge(
+      tx, charge, 'SUPORTE_MANUAL', parsed.data.reason, session.userId, parsed.data.locationBypassReason,
+    );
     await confirmComodatoInstallmentsForChargeInTx(tx, { chargeId: charge.id, now, reason: parsed.data.reason, actorUserId: session.userId });
 
     const released = await releaseAccountBlockWhenFullyPaid(tx, {
@@ -83,23 +84,16 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
       reason: `Confirmação manual de ativação pelo SUPORTE: ${parsed.data.reason}`,
     });
 
-    await recordAudit(tx, session.userId, charge.organizationId, {
-      action: 'CONFIRM_ACTIVATION_PAYMENT_MANUAL',
-      entityType: 'Charge',
-      entityId: charge.id,
-      before: { status: charge.status },
-      after: {
-        status: 'PAGA',
-        confirmedBy: 'SUPORTE_MANUAL',
-        reason: parsed.data.reason,
-        releasedBlocks: released,
-        itemsActivated: activation.activatedIds,
-      },
+    await recordConfirmActivationAudit(tx, {
+      actorUserId: session.userId, organizationId: charge.organizationId, chargeId: charge.id,
+      previousStatus: charge.status, reason: parsed.data.reason, locationBypassReason: parsed.data.locationBypassReason,
+      releasedBlocks: released, activatedIds: activation.activatedIds, pendingLocationIds: activation.pendingLocationIds,
     });
 
     return {
       chargeId: charge.id,
       activatedCount: activation.activatedCount,
+      pendingLocationCount: activation.pendingLocationCount,
       releasedBlocks: released,
     };
   });

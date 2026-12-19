@@ -45,9 +45,12 @@ export function assertAssetStatusToggleable(
   if (asset.replacedByItemId !== null) {
     throw new ConflictError('Um equipamento já substituído não pode ser reativado.');
   }
-  if (desiredStatus === 'DESLIGADO' && asset.activationStatus === 'AGUARDANDO_PAGAMENTO') {
+  if (
+    desiredStatus === 'DESLIGADO' &&
+    (asset.activationStatus === 'AGUARDANDO_PAGAMENTO' || asset.activationStatus === 'AGUARDANDO_LOCALIZACAO')
+  ) {
     throw new ConflictError(
-      'Esta licença ainda aguarda pagamento/ativação e não pode ser desativada. Aguarde a ativação pelo SUPORTE ou cancele a cobrança em Financeiro.',
+      'Esta licença ainda aguarda pagamento/localização para ativação e não pode ser desativada. Aguarde a ativação pelo SUPORTE ou cancele a cobrança em Financeiro.',
     );
   }
 

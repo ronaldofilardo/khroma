@@ -10,6 +10,7 @@ import { assertIntegratorScope } from './integrator-scope-guard';
 import { swapAssetSerialInventory } from './contract-item-serial-swap';
 import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
 import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
+import { clearItemLocationOnSwap } from '@/modules/locations/server/location-reset-service';
 
 type EditableAsset = {
   readonly id: string;
@@ -46,6 +47,12 @@ async function syncUpdatedSerial(
       });
     }
     await swapAssetSerialInventory(tx, { ...asset, product: asset.product }, trimmedSn, session.organizationId);
+    if (asset.serialNumber !== null) {
+      await clearItemLocationOnSwap(tx, {
+        contractItemId: asset.id, organizationId: session.organizationId,
+        actorUserId: session.userId, reason: 'Troca de número de série (S/N) na edição.',
+      });
+    }
     if (trimmedSn && asset.activationStatus === 'ATIVO') {
       await syncInventoryActivationStatus(tx, session.organizationId, trimmedSn, 'ATIVO');
     }
@@ -86,15 +93,9 @@ export async function updateContractItem(session: Session, rawInput: unknown) {
     });
 
     await recordAudit(tx, session.userId, session.organizationId, {
-      action: 'UPDATE_CONTRACT_ASSET',
-      entityType: 'ContractItem',
-      entityId: asset.id,
+      action: 'UPDATE_CONTRACT_ASSET', entityType: 'ContractItem', entityId: asset.id,
       before: { description: asset.description, serialNumber: asset.serialNumber },
-      after: {
-        description: updated.description,
-        serialNumber: updated.serialNumber,
-        productCode: asset.product?.code ?? 'TERCEIRO',
-      },
+      after: { description: updated.description, serialNumber: updated.serialNumber, productCode: asset.product?.code ?? 'TERCEIRO' },
     });
 
     return updated;

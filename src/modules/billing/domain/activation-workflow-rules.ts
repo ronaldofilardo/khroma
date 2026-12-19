@@ -23,6 +23,7 @@ export type ActivationChargeView = {
   readonly confirmedBy: string | null;
   readonly priorPaidChargesCount: number;
   readonly split?: string;
+  readonly pendingLocationItemsCount?: number;
 };
 
 function isActivation(input: ActivationChargeView): boolean {
@@ -80,5 +81,5 @@ export function canConfirmPayment(input: ActivationChargeView): boolean {
   if (isOpenCharge(input.status)) {
     return input.boletoSentAt !== null && input.integratorReportedPaidAt !== null;
   }
-  return input.status === 'PAGA' && input.confirmedBy === null;
+  return input.status === 'PAGA' && (input.confirmedBy === null || (input.pendingLocationItemsCount ?? 0) > 0);
 }

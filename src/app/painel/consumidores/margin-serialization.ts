@@ -1,5 +1,6 @@
 import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
 import type { AccountDto, AssetDto } from './dto';
+import { hasAccountUiCommitment } from './margin-commitment-check';
 import type {
   AccountCommercialTermsDto,
   AccountMarginOverviewDto,
@@ -38,12 +39,13 @@ function isContractedMarginAsset(asset: AssetDto, replacedIds: Set<string>): boo
 function buildCommercialTerms(
   rawDefault: RawMarginDefault | null | undefined,
   contractTermMonths: AccountDto['contractTermMonths'],
-  dueDayLockedAt?: Date | null,
+  dueDayLockedAt: Date | null | undefined,
+  hasCommitment: boolean,
 ): AccountCommercialTermsDto {
   const effectiveLockedAt = rawDefault?.lockedAt ?? dueDayLockedAt ?? null;
   if (!rawDefault) {
     return {
-      isLocked: Boolean(dueDayLockedAt),
+      isLocked: Boolean(dueDayLockedAt) || hasCommitment,
       marginPercent: 0,
       includeProductsInMargin: true,
       contractTermMonths: contractTermMonths ?? 24,
@@ -52,7 +54,7 @@ function buildCommercialTerms(
     };
   }
   return {
-    isLocked: Boolean(effectiveLockedAt),
+    isLocked: Boolean(effectiveLockedAt) || hasCommitment,
     marginPercent: Number(rawDefault.marginPercent.toString()),
     includeProductsInMargin: rawDefault.includeProductsInMargin,
     contractTermMonths: contractTermMonths ?? 24,
@@ -93,10 +95,11 @@ export function applyAccountMargins(
     clientMonthlyTotal: Number((account.contractedTotal + roundedMargin).toFixed(2)),
   };
 
+  const hasCommitment = hasAccountUiCommitment(account);
   return {
     ...account,
     items,
     marginOverview,
-    commercialTerms: buildCommercialTerms(rawMarginDefault, account.contractTermMonths, dueDayLockedAt),
+    commercialTerms: buildCommercialTerms(rawMarginDefault, account.contractTermMonths, dueDayLockedAt, hasCommitment),
   };
 }

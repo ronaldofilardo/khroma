@@ -36,6 +36,11 @@ it('devolve equipamento ao estoque consignado do integrador ao remover ativo', a
         disabledAt: expect.any(Date),
         deletedAt: expect.any(Date),
         updatedBy: 'actor-1',
+        installationPointId: null,
+        latitude: null,
+        longitude: null,
+        accuracyMeters: null,
+        addressSnapshot: null,
       },
     });
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({

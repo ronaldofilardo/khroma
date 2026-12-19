@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { CatalogDto } from '@/app/painel/configuracoes/dto';
 import type { DeadlineConfigDto } from '@/modules/billing/server/closing-deadline-config-read';
+import type { GeolocationPolicyValues } from '@/modules/locations/domain/location-types';
 import {
   SupportConfigSubtabContent,
   type SupportConfigTabKey,
@@ -11,9 +12,11 @@ import {
 export function SupportConfigSubtabs({
   catalog,
   deadlines,
+  geolocationPolicy,
 }: {
   readonly catalog: CatalogDto;
   readonly deadlines: readonly DeadlineConfigDto[];
+  readonly geolocationPolicy: GeolocationPolicyValues;
 }) {
   const [activeTab, setActiveTab] = useState<SupportConfigTabKey>('produtos');
 
@@ -22,6 +25,7 @@ export function SupportConfigSubtabs({
     { key: 'empresas', label: 'Empresas Fornecedoras', count: catalog.companies.length },
     { key: 'inadimplencia', label: 'Inadimplência', count: catalog.policies.length },
     { key: 'prazos', label: 'Prazos do fechamento', count: deadlines.length },
+    { key: 'geolocalizacao', label: 'Geolocalização', count: 6 },
   ];
 
   return (
@@ -59,7 +63,12 @@ export function SupportConfigSubtabs({
         </nav>
       </div>
 
-      <SupportConfigSubtabContent activeTab={activeTab} catalog={catalog} deadlines={deadlines} />
+      <SupportConfigSubtabContent
+        activeTab={activeTab}
+        catalog={catalog}
+        deadlines={deadlines}
+        geolocationPolicy={geolocationPolicy}
+      />
     </div>
   );
 }

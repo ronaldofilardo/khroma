@@ -31,6 +31,12 @@ export const confirmActivationInputSchema = z.object({
     .trim()
     .min(10, 'O motivo deve ter pelo menos 10 caracteres.')
     .max(500, 'O motivo deve ter no máximo 500 caracteres.'),
+  locationBypassReason: z
+    .string()
+    .trim()
+    .min(10, 'O motivo da exceção deve ter pelo menos 10 caracteres.')
+    .max(500, 'O motivo da exceção deve ter no máximo 500 caracteres.')
+    .optional(),
 });
 
 export const generateClosingReportInputSchema = z.object({

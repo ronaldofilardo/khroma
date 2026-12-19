@@ -4,15 +4,13 @@
  */
 
 import type { RawActiveMargin, RawMarginDefault } from './margin-dto';
+import type { RawAssetLocationFields } from './location-dto';
 import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
 
 export type DecimalLike = { toString(): string };
 
 export type RawPrice = {
-  readonly termMonths?: number;
-  readonly validFrom: Date;
-  readonly validTo: Date | null;
-  readonly amount: DecimalLike;
+  readonly termMonths?: number; readonly validFrom: Date; readonly validTo: Date | null; readonly amount: DecimalLike;
 };
 
 export type RawAsset = {
@@ -41,7 +39,7 @@ export type RawAsset = {
   } | null;
   readonly equipmentKit: { readonly id: string; readonly name: string } | null;
   readonly replacedByItemId?: string | null;
-};
+} & RawAssetLocationFields;
 
 export type RawAccount = {
   readonly id: string;

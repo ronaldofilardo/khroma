@@ -36,7 +36,9 @@ export function computeHealthSummaryFromGroups(input: {
     totalBilled: Math.round(totalBilled * 100) / 100,
     totalReceived: Math.round(totalReceived * 100) / 100,
     totalOverdue: Math.round(totalOverdue * 100) / 100,
-    waitingActivationCount: serviceCounts.get('AGUARDANDO_PAGAMENTO') ?? 0,
+    waitingActivationCount:
+      (serviceCounts.get('AGUARDANDO_PAGAMENTO') ?? 0) +
+      (serviceCounts.get('AGUARDANDO_LOCALIZACAO') ?? 0),
     activatedCount: serviceCounts.get('ATIVO') ?? 0,
     blockedCount: serviceCounts.get('BLOQUEADO') ?? 0,
     deactivatedCount: serviceCounts.get('DESATIVADO') ?? 0,

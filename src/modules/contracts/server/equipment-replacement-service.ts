@@ -9,6 +9,7 @@ import { replaceKitEquipmentInputSchema } from '../kit-types';
 import { assertRmaSerialsDistinct, syncRmaEquipmentInventory } from './equipment-rma-sync';
 import { syncRmaEquipmentServices } from './equipment-rma-service-sync';
 import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
+import { clearItemLocationOnSwap } from '@/modules/locations/server/location-reset-service';
 
 export async function replaceKitEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -77,23 +78,16 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
       consumerAccountId: input.consumerAccountId,
       actorId: session.userId,
     });
-    await tx.contractItem.update({
-      where: { id: oldAsset.id },
-      data: { replacedByItemId: replacement.id },
+    await tx.contractItem.update({ where: { id: oldAsset.id }, data: { replacedByItemId: replacement.id } });
+    await clearItemLocationOnSwap(tx, {
+      contractItemId: oldAsset.id, organizationId: session.organizationId,
+      actorUserId: session.userId, reason: 'Substituição de equipamento (RMA) no kit.',
     });
     await reconcileConsumerAccountCrmService(tx, session, input.consumerAccountId, now);
     await recordAudit(tx, session.userId, session.organizationId, {
-      action: 'REPLACE_KIT_EQUIPMENT',
-      entityType: 'EquipmentKit',
-      entityId: oldAsset.equipmentKitId,
+      action: 'REPLACE_KIT_EQUIPMENT', entityType: 'EquipmentKit', entityId: oldAsset.equipmentKitId,
       before: { contractItemId: oldAsset.id, status: oldAsset.status },
-      after: {
-        replacedByItemId: replacement.id,
-        status: replacement.status,
-        migratedServicesCount: migratedServices.length,
-        requiredServicesCount: requiredServices.length,
-        reason: 'EQUIPMENT_REPLACEMENT',
-      },
+      after: { replacedByItemId: replacement.id, status: replacement.status, migratedServicesCount: migratedServices.length, requiredServicesCount: requiredServices.length, reason: 'EQUIPMENT_REPLACEMENT' },
     });
 
     return { ...replacement, migratedServices: [...migratedServices, ...requiredServices] };

@@ -466,9 +466,11 @@ model ConsumerAccount {
   charges              Charge[]
   equipmentInventories EquipmentInventory[]
   equipmentRequests    EquipmentRequest[]
-  marginConfigs        IntegratorMarginConfig[]
-  marginDefault        IntegratorAccountMarginDefault?
-  comodatoCharges      ComodatoCharge[]
+  marginConfigs         IntegratorMarginConfig[]
+  marginDefault         IntegratorAccountMarginDefault?
+  comodatoCharges       ComodatoCharge[]
+  installationLocations InstallationLocation[]
+  locationCheckins      LocationCheckin[]
 
   @@index([organizationId, deletedAt])
   @@map("consumer_accounts")
@@ -483,6 +485,7 @@ enum AssetLicenseStatus {
 
 enum ActivationStatus {
   AGUARDANDO_PAGAMENTO
+  AGUARDANDO_LOCALIZACAO
   ATIVO
   BLOQUEADO
   DESATIVADO
@@ -522,33 +525,42 @@ model ContractItem {
   disabledReason         String?                @map("disabled_reason") @db.VarChar(500)
   enabledAt              DateTime?              @map("enabled_at") @db.Timestamptz(3)
   disabledAt             DateTime?              @map("disabled_at") @db.Timestamptz(3)
-  latitude               Decimal?               @map("latitude") @db.Decimal(10, 8)
-  longitude              Decimal?               @map("longitude") @db.Decimal(11, 8)
-  accuracyMeters         Float?                 @map("accuracy_meters")
-  installedAt            DateTime?              @map("installed_at") @db.Timestamptz(3)
-  installedBy            String?                @map("installed_by") @db.Uuid
-  addressSnapshot        String?                @map("address_snapshot") @db.VarChar(300)
-  createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt              DateTime?              @map("deleted_at") @db.Timestamptz(3)
-  createdBy              String?                @map("created_by") @db.Uuid
-  updatedBy              String?                @map("updated_by") @db.Uuid
+  latitude                Decimal?               @map("latitude") @db.Decimal(10, 8)
+  longitude               Decimal?               @map("longitude") @db.Decimal(11, 8)
+  accuracyMeters          Float?                 @map("accuracy_meters")
+  installedAt             DateTime?              @map("installed_at") @db.Timestamptz(3)
+  installedBy             String?                @map("installed_by") @db.Uuid
+  addressSnapshot         String?                @map("address_snapshot") @db.VarChar(300)
+  installationPointId     String?                @map("installation_point_id") @db.Uuid
+  lastLocationValidatedAt DateTime?              @map("last_location_validated_at") @db.Timestamptz(3)
+  lastLocationValidatedBy String?                @map("last_location_validated_by") @db.Uuid
+  locationProofMethod     LocationProofMethod?   @map("location_proof_method")
+  locationBypassReason    String?                @map("location_bypass_reason") @db.VarChar(500)
+  requireStrongProof      Boolean                @default(false) @map("require_strong_proof")
+  createdAt               DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt               DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  createdBy               String?                @map("created_by") @db.Uuid
+  updatedBy               String?                @map("updated_by") @db.Uuid
 
-  consumerAccount   ConsumerAccount          @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
-  equipmentKit      EquipmentKit?            @relation(fields: [equipmentKitId], references: [id], onDelete: Restrict)
-  product           Product?                 @relation(fields: [productId], references: [id], onDelete: Restrict)
-  parentItem        ContractItem?            @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
-  childServices     ContractItem[]           @relation("ItemHierarchy")
-  replacedByItem    ContractItem?            @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
-  replacedFromItem  ContractItem?            @relation("ContractItemReplacement")
-  equipmentRequests EquipmentRequest[]
-  chargeItemLinks   ChargeItemContractItem[]
-  comodatoCharges   ComodatoCharge[]
+  consumerAccount      ConsumerAccount          @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  equipmentKit         EquipmentKit?            @relation(fields: [equipmentKitId], references: [id], onDelete: Restrict)
+  product              Product?                 @relation(fields: [productId], references: [id], onDelete: Restrict)
+  parentItem           ContractItem?            @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
+  childServices        ContractItem[]           @relation("ItemHierarchy")
+  replacedByItem       ContractItem?            @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
+  replacedFromItem     ContractItem?            @relation("ContractItemReplacement")
+  installationPoint    InstallationPoint?       @relation(fields: [installationPointId], references: [id], onDelete: SetNull)
+  equipmentRequests    EquipmentRequest[]
+  chargeItemLinks      ChargeItemContractItem[]
+  comodatoCharges      ComodatoCharge[]
+  locationCheckinItems LocationCheckinItem[]
 
   @@index([equipmentKitId])
   @@index([parentItemId])
   @@index([consumerAccountId])
   @@index([organizationId])
+  @@index([installationPointId])
   @@index([serialNumber, deletedAt])
   @@index([deletedAt])
   @@map("contract_items")
@@ -1648,4 +1660,177 @@ model ComodatoWithdrawal {
   @@index([inventoryId, status])
   @@index([returnDeadlineAt])
   @@map("comodato_withdrawals")
+}
+
+// ---------------------------------------------------------------------------
+// F38: Geolocalização de equipamentos em duas camadas (Local GPS + Lógica).
+// ---------------------------------------------------------------------------
+
+enum LocationProofMethod {
+  QR_CODE
+  SERIAL_MANUAL
+  BATCH_LIST
+
+  @@map("location_proof_method")
+}
+
+enum LocationCheckinKind {
+  REGISTER
+  VALIDATE
+
+  @@map("location_checkin_kind")
+}
+
+enum LocationCheckinOutcome {
+  VALID
+  INTERNAL_QR_ONLY
+  OUT_OF_RANGE_CONFIRMED
+  RELOCATED
+  NO_SIGNAL_EXCEPTION
+
+  @@map("location_checkin_outcome")
+}
+
+enum LocationSubdivisionKind {
+  TORRE
+  BLOCO
+  ANDAR
+  SUBSOLO
+  SETOR
+  OUTRO
+
+  @@map("location_subdivision_kind")
+}
+
+model GeolocationPolicyConfig {
+  id                        String   @id @default(uuid()) @db.Uuid
+  maxRegisterAccuracyMeters Int      @default(30) @map("max_register_accuracy_meters")
+  defaultPointRadiusMeters  Int      @default(50) @map("default_point_radius_meters")
+  maxPointRadiusMeters      Int      @default(500) @map("max_point_radius_meters")
+  largeRadiusWarningMeters  Int      @default(200) @map("large_radius_warning_meters")
+  pendingLocationSlaHours   Int      @default(48) @map("pending_location_sla_hours")
+  offlineQueueMaxHours      Int      @default(48) @map("offline_queue_max_hours")
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedBy                 String?  @map("updated_by") @db.Uuid
+
+  @@map("geolocation_policy_configs")
+}
+
+model InstallationLocation {
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  consumerAccountId String    @map("consumer_account_id") @db.Uuid
+  name              String    @map("name") @db.VarChar(160)
+  latitude          Decimal?  @map("latitude") @db.Decimal(10, 8)
+  longitude         Decimal?  @map("longitude") @db.Decimal(11, 8)
+  accuracyMeters    Float?    @map("accuracy_meters")
+  radiusMeters      Int       @default(50) @map("radius_meters")
+  addressSnapshot   String?   @map("address_snapshot") @db.VarChar(300)
+  expiresAt         DateTime? @map("expires_at") @db.Timestamptz(3)
+  anchoredAt        DateTime? @map("anchored_at") @db.Timestamptz(3)
+  anchoredBy        String?   @map("anchored_by") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy         String?   @map("created_by") @db.Uuid
+  updatedBy         String?   @map("updated_by") @db.Uuid
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  consumerAccount ConsumerAccount       @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  subdivisions    LocationSubdivision[]
+  points          InstallationPoint[]
+  checkins        LocationCheckin[]
+
+  @@index([organizationId, deletedAt])
+  @@index([consumerAccountId, deletedAt])
+  @@map("installation_locations")
+}
+
+model LocationSubdivision {
+  id             String                  @id @default(uuid()) @db.Uuid
+  organizationId String                  @map("organization_id") @db.Uuid
+  locationId     String                  @map("location_id") @db.Uuid
+  name           String                  @map("name") @db.VarChar(120)
+  kind           LocationSubdivisionKind @default(OUTRO) @map("kind")
+  sortOrder      Int                     @default(0) @map("sort_order")
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime?               @map("deleted_at") @db.Timestamptz(3)
+
+  location InstallationLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  points   InstallationPoint[]
+
+  @@index([organizationId])
+  @@index([locationId, deletedAt])
+  @@map("location_subdivisions")
+}
+
+model InstallationPoint {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  locationId     String    @map("location_id") @db.Uuid
+  subdivisionId  String?   @map("subdivision_id") @db.Uuid
+  name           String    @map("name") @db.VarChar(160)
+  isIndoor       Boolean   @default(false) @map("is_indoor")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  location      InstallationLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  subdivision   LocationSubdivision? @relation(fields: [subdivisionId], references: [id], onDelete: SetNull)
+  contractItems ContractItem[]
+  checkins      LocationCheckin[]
+
+  @@index([organizationId])
+  @@index([locationId, deletedAt])
+  @@index([subdivisionId])
+  @@map("installation_points")
+}
+
+// Minimização LGPD: não armazena latitude/longitude do dispositivo no check-in.
+model LocationCheckin {
+  id                String                 @id @default(uuid()) @db.Uuid
+  organizationId    String                 @map("organization_id") @db.Uuid
+  consumerAccountId String                 @map("consumer_account_id") @db.Uuid
+  locationId        String                 @map("location_id") @db.Uuid
+  pointId           String?                @map("point_id") @db.Uuid
+  kind              LocationCheckinKind    @map("kind")
+  outcome           LocationCheckinOutcome @map("outcome")
+  actorUserId       String                 @map("actor_user_id") @db.Uuid
+  accuracyMeters    Float?                 @map("accuracy_meters")
+  distanceMeters    Float?                 @map("distance_meters")
+  isIndoor          Boolean                @default(false) @map("is_indoor")
+  proofMethod       LocationProofMethod    @map("proof_method")
+  reason            String?                @map("reason") @db.VarChar(500)
+  capturedAt        DateTime               @map("captured_at") @db.Timestamptz(3)
+  syncedAt          DateTime               @default(now()) @map("synced_at") @db.Timestamptz(3)
+  wasOffline        Boolean                @default(false) @map("was_offline")
+
+  consumerAccount ConsumerAccount       @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+  location        InstallationLocation  @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  point           InstallationPoint?    @relation(fields: [pointId], references: [id], onDelete: SetNull)
+  checkinItems    LocationCheckinItem[]
+
+  @@index([organizationId, capturedAt])
+  @@index([consumerAccountId, capturedAt])
+  @@index([locationId])
+  @@map("location_checkins")
+}
+
+model LocationCheckinItem {
+  id               String              @id @default(uuid()) @db.Uuid
+  organizationId   String              @map("organization_id") @db.Uuid
+  checkinId        String              @map("checkin_id") @db.Uuid
+  contractItemId   String              @map("contract_item_id") @db.Uuid
+  proofMethod      LocationProofMethod @map("proof_method")
+  previousPointId  String?             @map("previous_point_id") @db.Uuid
+  relocationReason String?             @map("relocation_reason") @db.VarChar(500)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  checkin      LocationCheckin @relation(fields: [checkinId], references: [id], onDelete: Cascade)
+  contractItem ContractItem    @relation(fields: [contractItemId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([checkinId])
+  @@index([contractItemId])
+  @@map("location_checkin_items")
 }

@@ -21,7 +21,7 @@ import { toAssetDto } from './asset-serialization';
 function resolveHardwareServiceState(
   asset: ReturnType<typeof toAssetDto>,
   allAssets: readonly ReturnType<typeof toAssetDto>[],
-): 'ATIVO' | 'AGUARDANDO_PAGAMENTO' | 'NONE' | undefined {
+): 'ATIVO' | 'AGUARDANDO_PAGAMENTO' | 'AGUARDANDO_LOCALIZACAO' | 'NONE' | undefined {
   if (!asset.isHardware) return undefined;
   const related = allAssets.filter(
     (entry) =>
@@ -29,6 +29,9 @@ function resolveHardwareServiceState(
       (entry.parentItemId === asset.id || (asset.equipmentKitId !== null && entry.equipmentKitId === asset.equipmentKitId)),
   );
   if (related.some((entry) => entry.activationStatus === 'ATIVO')) return 'ATIVO';
+  if (related.some((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'AGUARDANDO_LOCALIZACAO')) {
+    return 'AGUARDANDO_LOCALIZACAO';
+  }
   if (related.some((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'AGUARDANDO_PAGAMENTO')) {
     return 'AGUARDANDO_PAGAMENTO';
   }

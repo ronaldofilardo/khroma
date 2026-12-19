@@ -14,15 +14,19 @@ export async function confirmActivationPaymentAction(
   try {
     const session = await authenticateRequest();
 
+    const locationBypassReason = String(formData.get('locationBypassReason') ?? '').trim();
     const result = await confirmActivationPayment(session, {
       chargeId: String(formData.get('chargeId') ?? ''),
       reason: String(formData.get('reason') ?? ''),
+      ...(locationBypassReason.length > 0 ? { locationBypassReason } : {}),
     });
 
     revalidatePath('/painel', 'layout');
-    return successFormState(
-      `Pagamento de ativação confirmado. ${result.activatedCount} item(ns) ativado(s).`,
-    );
+    const summary =
+      result.pendingLocationCount > 0
+        ? `Pagamento confirmado. ${result.activatedCount} item(ns) ativado(s) e ${result.pendingLocationCount} aguardando check-in de geolocalização.`
+        : `Pagamento de ativação confirmado. ${result.activatedCount} item(ns) ativado(s).`;
+    return successFormState(summary);
   } catch (error) {
     return failureFormState(error, formData);
   }

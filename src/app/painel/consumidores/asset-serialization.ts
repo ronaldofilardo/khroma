@@ -4,9 +4,10 @@ import { formatThirdPartyProductLabel } from '@/modules/contracts/domain/third-p
 import type { ActivationStatus } from '@prisma/client';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 import type { RawAsset } from '@/app/painel/consumidores/raw-panel-types';
+import { toAssetLocationSummary } from './asset-location-serialization';
 
 function toActivationStatus(value: string | null | undefined): ActivationStatus {
-  if (value === 'ATIVO' || value === 'BLOQUEADO' || value === 'DESATIVADO') return value;
+  if (value === 'ATIVO' || value === 'BLOQUEADO' || value === 'DESATIVADO' || value === 'AGUARDANDO_LOCALIZACAO') return value;
   return 'AGUARDANDO_PAGAMENTO';
 }
 
@@ -24,6 +25,7 @@ function buildBaseFields(raw: RawAsset) {
     activationStatus: toActivationStatus(raw.activationStatus),
     enabledAt: raw.enabledAt === null ? null : raw.enabledAt.toISOString(),
     disabledAt: raw.disabledAt === null ? null : raw.disabledAt.toISOString(),
+    locationSummary: toAssetLocationSummary(raw),
   };
 }
 

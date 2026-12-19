@@ -79,3 +79,13 @@
 - **Anexo III — Termo Curto da Pessoa com Direito de Uso (`TERMO_DIREITO_USO`):** uso pessoal/intransferível; Integradora controladora; suporte operado por KHROMA e suboperação técnica BE SMART LTDA (Omni Sistemas) + Gestor suboperador vinculado; direitos LGPD em **[● e-mail da Integradora]**; menor exige `AUTORIZACAO_RESPONSAVEL`.
 - **Anexo IV:** `AUTORIZACAO_RESPONSAVEL` (`GuardianLink`, se houver menor).
 - **Anexo V:** Termo de Entrega, Instalação e Devolução em Comodato.
+
+
+---
+
+## Cláusula Adicional — Geolocalização da Instalação, Prazo de Ativação e Imagens
+1. **Localização do equipamento:** o Cliente fica ciente de que, para comprovar a instalação e viabilizar suporte, manutenção e devolução de equipamento em comodato, a Integradora registra a posição geográfica aproximada (GPS e raio) do imóvel/local no momento da instalação e a confere em visitas técnicas sob demanda, sem rastreamento contínuo de pessoas.
+2. **Ativação condicionada à instalação validada (CDC):** a ativação operacional da licença depende da confirmação do pagamento pelo `SUPORTE` e do check-in de instalação realizado pela Integradora no local (prazo operacional de referência de até 48 horas após a confirmação do pagamento, ressalvada exceção justificada). Caso a indisponibilidade do serviço ultrapasse o prazo sem culpa do Cliente, aplica-se crédito proporcional ou estorno nos termos do Código de Defesa do Consumidor.
+3. **Visualização em mapa externo:** o acesso ao link de mapa pela equipe autorizada pode abrir serviço de terceiros (Google Maps), com transmissão das coordenadas do local ao respectivo provedor.
+4. **Zero processamento de imagens pela Plataforma:** o CRM gerencia exclusivamente licenciamento, cobrança e localização cadastral dos equipamentos, **não processando, armazenando nem transmitindo imagens ou vídeos** captados pelas câmeras. A responsabilidade por enquadramento, área pública/vizinhos e tratamento das imagens é exclusiva de quem opera o equipamento e do respectivo fornecedor de monitoramento.
+5. **Sigilo da planta interna:** eventuais subdivisões e pontos internos de instalação são confidenciais e restritos à Integradora, à equipe técnica autorizada e ao `SUPORTE`, não sendo exibidos ao Gestor comercial da carteira.

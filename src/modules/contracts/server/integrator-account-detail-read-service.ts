@@ -29,7 +29,17 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
           items: {
             orderBy: { createdAt: 'asc' },
             where: { deletedAt: null },
-            include: { equipmentKit: { select: { id: true, name: true } }, product: { select: ITEM_PRODUCT_SELECT } },
+            include: {
+              equipmentKit: { select: { id: true, name: true } },
+              product: { select: ITEM_PRODUCT_SELECT },
+              installationPoint: {
+                select: {
+                  id: true, name: true, isIndoor: true,
+                  subdivision: { select: { name: true } },
+                  location: { select: { id: true, name: true, latitude: true, longitude: true, accuracyMeters: true } },
+                },
+              },
+            },
           },
         },
       }),

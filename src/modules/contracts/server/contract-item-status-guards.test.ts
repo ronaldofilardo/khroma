@@ -24,7 +24,22 @@ describe('assertAssetStatusToggleable — bloqueio de desativacao antes da ativa
         },
         'DESLIGADO',
       ),
-    ).toThrow('aguarda pagamento/ativação');
+    ).toThrow('aguarda pagamento/localização');
+  });
+
+  it('bloqueia desligar licenca em AGUARDANDO_LOCALIZACAO', () => {
+    expect(() =>
+      assertAssetStatusToggleable(
+        {
+          isThirdPartyHardware: false,
+          replacedByItemId: null,
+          status: 'LIGADO',
+          activationStatus: 'AGUARDANDO_LOCALIZACAO',
+          product: ACTIVE_PRODUCT,
+        },
+        'DESLIGADO',
+      ),
+    ).toThrow('aguarda pagamento/localização');
   });
 
   it('permite desligar licenca quando ja esta ATIVO', () => {

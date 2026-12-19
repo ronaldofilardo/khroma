@@ -2,7 +2,8 @@ import type { ActivationStatus } from '@prisma/client';
 import { ConflictError } from '@/server/errors';
 
 const VALID_TRANSITIONS: Record<ActivationStatus, readonly ActivationStatus[]> = {
-  AGUARDANDO_PAGAMENTO: ['ATIVO', 'DESATIVADO'],
+  AGUARDANDO_PAGAMENTO: ['ATIVO', 'AGUARDANDO_LOCALIZACAO', 'DESATIVADO'],
+  AGUARDANDO_LOCALIZACAO: ['ATIVO', 'DESATIVADO'],
   // Religar a licença (P6): o item volta a aguardar a confirmação de pagamento.
   ATIVO: ['BLOQUEADO', 'DESATIVADO', 'AGUARDANDO_PAGAMENTO'],
   BLOQUEADO: ['ATIVO', 'DESATIVADO'],
@@ -17,9 +18,9 @@ export function canTransitionActivationStatus(
 }
 
 export function assertCanActivate(status: ActivationStatus): void {
-  if (status !== 'AGUARDANDO_PAGAMENTO') {
+  if (status !== 'AGUARDANDO_PAGAMENTO' && status !== 'AGUARDANDO_LOCALIZACAO') {
     throw new ConflictError(
-      `Não é possível ativar item com status atual '${status}'. Deve estar AGUARDANDO_PAGAMENTO.`,
+      `Não é possível ativar item com status atual '${status}'. Deve estar AGUARDANDO_PAGAMENTO ou AGUARDANDO_LOCALIZACAO.`,
     );
   }
 }
@@ -38,5 +39,5 @@ export function assertServiceIsActive(status: ActivationStatus): void {
 }
 
 export function isActivationPending(status: ActivationStatus): boolean {
-  return status === 'AGUARDANDO_PAGAMENTO';
+  return status === 'AGUARDANDO_PAGAMENTO' || status === 'AGUARDANDO_LOCALIZACAO';
 }

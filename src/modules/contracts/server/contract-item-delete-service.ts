@@ -14,6 +14,7 @@ import { assertIntegratorScope } from './integrator-scope-guard';
 import { releaseInventoryToConsigned } from './contract-inventory-sync';
 import { unlockCommercialTermsIfAccountEmpty } from '@/modules/billing/server/integrator-account-terms-service';
 import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
+import { assertAssetRemovable } from './contract-item-delete-guard';
 
 async function archiveEmptyKitIfNeeded(
   tx: TenantTransaction,
@@ -64,10 +65,7 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
     if (asset.replacedByItemId !== null || asset.replacedFromItem !== null) {
       throw new ConflictError('O equipamento possui histórico de substituição e não pode ser removido.');
     }
-    const isBlockedStatus = (val: string | null | undefined) => val === 'AGUARDANDO_PAGAMENTO' || val === 'ATIVO';
-    if (isBlockedStatus(asset.activationStatus) || asset.childServices.some((child) => isBlockedStatus(child.activationStatus))) {
-      throw new ConflictError('Não é possível remover um ativo com licença ativa ou aguardando pagamento.');
-    }
+    assertAssetRemovable(asset);
 
     const now = new Date();
     await reconcileOpenRequestsOnAssetRemoval(tx, {
@@ -82,7 +80,10 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
     }
     await tx.contractItem.update({
       where: { id: asset.id },
-      data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now, deletedAt: now, updatedBy: session.userId },
+      data: {
+        status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now, deletedAt: now, updatedBy: session.userId,
+        installationPointId: null, latitude: null, longitude: null, accuracyMeters: null, addressSnapshot: null,
+      },
     });
     if (asset.serialNumber) {
       await releaseInventoryToConsigned(tx, { serialNumber: asset.serialNumber, organizationId: session.organizationId, consumerAccountId: asset.consumerAccountId });

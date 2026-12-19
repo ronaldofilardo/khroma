@@ -10,7 +10,7 @@ interface StatusBadgeProps {
   readonly isHardware?: boolean;
   readonly hasSerial?: boolean;
   readonly hasComodato?: boolean;
-  readonly linkedServiceState?: 'ATIVO' | 'AGUARDANDO_PAGAMENTO' | 'NONE';
+  readonly linkedServiceState?: 'ATIVO' | 'AGUARDANDO_PAGAMENTO' | 'AGUARDANDO_LOCALIZACAO' | 'NONE';
 }
 
 const PENDING_HINT =
@@ -30,6 +30,9 @@ function HardwareStatusBadge({
   if (!hasSerial) return <span className={BADGE_CLASS.pending}>AGUARDANDO S/N</span>;
   if (linkedServiceState === 'ATIVO' || activationStatus === 'ATIVO') {
     return <span className={BADGE_CLASS.active}>{hasComodato ? 'ATIVO (Comodato)' : 'EQUIPAMENTO ATIVO'}</span>;
+  }
+  if (linkedServiceState === 'AGUARDANDO_LOCALIZACAO' || activationStatus === 'AGUARDANDO_LOCALIZACAO') {
+    return <span className={BADGE_CLASS.pending}>AGUARDANDO LOCALIZAÇÃO</span>;
   }
   if (linkedServiceState === 'AGUARDANDO_PAGAMENTO') {
     return <span title={PENDING_HINT} className={BADGE_CLASS.pending}>AGUARDANDO PAGAMENTO</span>;
@@ -55,5 +58,6 @@ export const StatusBadge: FC<StatusBadgeProps> = ({
   if (activationStatus === 'ATIVO') return <span className={BADGE_CLASS.active}>LICENÇA ATIVA</span>;
   if (activationStatus === 'BLOQUEADO') return <span className={BADGE_CLASS.danger}>LICENÇA BLOQUEADA</span>;
   if (activationStatus === 'DESATIVADO') return <span className={BADGE_CLASS.muted}>LICENÇA DESLIGADA</span>;
+  if (activationStatus === 'AGUARDANDO_LOCALIZACAO') return <span className={BADGE_CLASS.pending}>AGUARDANDO LOCALIZAÇÃO</span>;
   return <span title={PENDING_HINT} className={BADGE_CLASS.pending}>AGUARDANDO PAGAMENTO</span>;
 };

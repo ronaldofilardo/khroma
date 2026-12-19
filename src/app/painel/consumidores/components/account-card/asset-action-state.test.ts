@@ -38,6 +38,12 @@ describe('canShowAssetToggle e canRemoveAsset', () => {
     expect(canRemoveAsset(pendingSvc)).toBe(false);
   });
 
+  it('oculta Desativar Licenca e Remover enquanto o servico esta AGUARDANDO_LOCALIZACAO', () => {
+    const pendingLoc = makeAsset({ isHardware: false, hasComodato: false, status: 'LIGADO', activationStatus: 'AGUARDANDO_LOCALIZACAO' });
+    expect(canShowAssetToggle(pendingLoc)).toBe(false);
+    expect(canRemoveAsset(pendingLoc)).toBe(false);
+  });
+
   it('exibe Desativar Licenca apenas quando a licenca esta ATIVO', () => {
     const activeSvc = makeAsset({ isHardware: false, hasComodato: false, status: 'LIGADO', activationStatus: 'ATIVO' });
     expect(canShowAssetToggle(activeSvc)).toBe(true);

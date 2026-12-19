@@ -3,6 +3,7 @@
 import type { AssetRowProps } from '@/app/painel/consumidores/types/account-card-props';
 import { isNonBillableThirdPartyHardware } from '@/modules/contracts/domain/third-party-hardware';
 import { StatusBadge } from './StatusBadge';
+import { AssetLocationPill } from '../location/AssetLocationPill';
 
 export function AssetBadges({
   asset,
@@ -35,6 +36,9 @@ export function AssetBadges({
         <span className="rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 font-mono text-xs font-semibold tracking-wide text-[var(--status-info-text)]">
           S/N: {asset.serialNumber}
         </span>
+      )}
+      {asset.isHardware && !isChild && asset.replacedByItemId === null && (
+        <AssetLocationPill location={asset.locationSummary} assetId={asset.id} />
       )}
       {showProductTag && (
         <span className="text-xs text-[var(--text-secondary)]">{asset.productLabel}</span>

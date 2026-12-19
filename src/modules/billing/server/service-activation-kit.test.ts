@@ -12,7 +12,7 @@ describe('activateServicesForCharge — serviço compartilhado de kit', () => {
       contractItem: {
         findMany: vi
           .fn()
-          .mockResolvedValueOnce([{ id: 'svc-kit-1', serialNumber: null, equipmentKitId: 'kit-1', parentItem: null }])
+          .mockResolvedValueOnce([{ id: 'svc-kit-1', serialNumber: null, equipmentKitId: 'kit-1', parentItem: null, latitude: -23.55052, longitude: -46.63331 }])
           .mockResolvedValueOnce([{ serialNumber: 'SN-KIT-A' }, { serialNumber: 'SN-KIT-B' }]),
         update: vi.fn().mockResolvedValue({}),
       },
