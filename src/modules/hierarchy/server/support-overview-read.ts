@@ -11,6 +11,7 @@ import {
   mapSupportConsumerRow,
   type SupportConsumerRow,
 } from '@/modules/hierarchy/server/support-overview-mapper';
+import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import type { Session } from '@/server/session';
 
 interface SupportOverviewDto {
@@ -72,9 +73,17 @@ export async function getSupportOverview(
     });
 
     const orgMap = new Map(integrators.map((org) => [org.id, org]));
+    const signalMap = await loadXeqmateSignalsByAccounts(
+      tx,
+      accountRows.map((account) => ({
+        id: account.id,
+        organizationId: account.organizationId,
+        activeLicenseCount: account.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
+      })),
+    );
     return {
       regions,
-      consumers: accountRows.map((account) => mapSupportConsumerRow(account, orgMap)),
+      consumers: accountRows.map((account) => mapSupportConsumerRow(account, orgMap, signalMap.get(account.id))),
     };
   });
 }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { PortfolioConsumerDto } from '@/modules/hierarchy/server/gestor-portfolio-read';
-import { PortfolioChargeStatusBadge } from './PortfolioChargeStatusBadge';
+import { ConsumerPortfolioRow } from './ConsumerPortfolioRow';
 
 type TableProps = {
   readonly consumers: readonly PortfolioConsumerDto[];
@@ -12,12 +12,14 @@ type TableProps = {
 export function ConsumerPortfolioTable({ consumers, integrators }: TableProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedIntegratorId, setSelectedIntegratorId] = useState('');
+  const [signalFilter, setSignalFilter] = useState('');
 
   const filteredConsumers = consumers.filter((consumer) => {
     const matchesSearch = consumer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       consumer.documentMasked.includes(searchTerm);
     const matchesIntegrator = !selectedIntegratorId || consumer.integratorId === selectedIntegratorId;
-    return matchesSearch && matchesIntegrator;
+    const matchesSignal = !signalFilter || consumer.xeqmateSignal.status === signalFilter;
+    return matchesSearch && matchesIntegrator && matchesSignal;
   });
 
   return (
@@ -36,9 +38,17 @@ export function ConsumerPortfolioTable({ consumers, integrators }: TableProps) {
           className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--status-info-text)]"
         >
           <option value="">Todos os integradores ({integrators.length})</option>
-          {integrators.map((integ) => (
-            <option key={integ.id} value={integ.id}>{integ.name}</option>
-          ))}
+          {integrators.map((integ) => <option key={integ.id} value={integ.id}>{integ.name}</option>)}
+        </select>
+        <select
+          value={signalFilter}
+          onChange={(event) => setSignalFilter(event.target.value)}
+          className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--status-info-text)]"
+        >
+          <option value="">Todos os sinais</option>
+          <option value="ATIVO">Sinal Liberado</option>
+          <option value="AGUARDANDO_SINAL">Aguardando Liberação</option>
+          <option value="BLOQUEADO">Sinal Cortado</option>
         </select>
       </div>
 
@@ -48,49 +58,17 @@ export function ConsumerPortfolioTable({ consumers, integrators }: TableProps) {
             <tr>
               <th className="px-4 py-3 font-semibold">Cliente Final</th>
               <th className="px-4 py-3 font-semibold">Integrador</th>
-              <th className="px-4 py-3 font-semibold text-center">Contratos</th>
+              <th className="px-4 py-3 font-semibold text-center">Licenças Pagas</th>
               <th className="px-4 py-3 font-semibold">Equipamentos / Seriais</th>
-              <th className="px-4 py-3 font-semibold text-right">Situação</th>
+              <th className="px-4 py-3 font-semibold">Sinal Operacional</th>
+              <th className="px-4 py-3 font-semibold text-right">Pagamento</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-border-subtle)]">
             {filteredConsumers.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="p-8 text-center text-xs text-[var(--color-text-muted)]">
-                  Nenhum cliente final encontrado com os filtros aplicados.
-                </td>
-              </tr>
+              <tr><td colSpan={6} className="p-8 text-center text-xs text-[var(--color-text-muted)]">Nenhum cliente final encontrado com os filtros aplicados.</td></tr>
             ) : (
-              filteredConsumers.map((consumer) => (
-                <tr key={consumer.id} className="hover:bg-[var(--color-surface-subtle)]">
-                  <td className="px-4 py-3 font-medium text-[var(--color-text-primary)]">
-                    <div>{consumer.name}</div>
-                    <div className="text-[10px] text-[var(--color-text-muted)]">{consumer.documentMasked}</div>
-                  </td>
-                  <td className="px-4 py-3 text-[var(--color-text-secondary)]">{consumer.integratorName}</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className="rounded-full bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
-                      {consumer.activeContractsCount} ativo(s)
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-1 max-w-xs">
-                      {consumer.equipmentSerials.length === 0 ? (
-                        <span className="text-[10px] text-[var(--color-text-muted)]">Sem equipamento</span>
-                      ) : (
-                        consumer.equipmentSerials.map((serial) => (
-                          <span key={serial} className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-text-primary)]">
-                            {serial}
-                          </span>
-                        ))
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <PortfolioChargeStatusBadge status={consumer.latestChargeStatus} />
-                  </td>
-                </tr>
-              ))
+              filteredConsumers.map((consumer) => <ConsumerPortfolioRow key={consumer.id} consumer={consumer} />)
             )}
           </tbody>
         </table>

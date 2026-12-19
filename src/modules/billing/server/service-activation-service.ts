@@ -1,6 +1,7 @@
 import type { ActivationConfirmedBy } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
 
 async function collectSerialsToActivate(
@@ -102,6 +103,14 @@ export async function activateServicesForCharge(
 
     activatedIds.push(record.id);
   }
+
+  await emitXeqmateSignalsForItems(tx, {
+    contractItemIds: activatedIds,
+    trigger: 'LICENSE_ACTIVATED',
+    authorized: true,
+    status: 'ACTIVE',
+    reason: '1ª licença / ativação confirmada pelo SUPORTE.',
+  });
 
   return { activatedCount: activatedIds.length, activatedIds };
 }

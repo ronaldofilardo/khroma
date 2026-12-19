@@ -43,6 +43,7 @@ export default async function IntegracoesPage() {
           API, endpoints e credenciais de cada sistema sejam formalmente definidos pelo SUPORTE.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2.5 py-1 text-[var(--status-active-text)]">XEQMATE: Simulador Ativo</span>
           <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">CRM Omni: Pendente</span>
           <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">Martes: Pendente</span>
           <span className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[var(--status-info-text)]">MKT: Pendente</span>

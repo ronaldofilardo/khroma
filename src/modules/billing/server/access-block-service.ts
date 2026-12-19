@@ -1,5 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { emitXeqmateSignalsForScope } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import {
   syncContractItemsToActive,
   syncContractItemsToBlocked,
@@ -48,6 +49,14 @@ export async function openBlock(
     entityId: created.id,
     after: { scope: input.scope, consumerAccountId: input.consumerAccountId, reason: input.reason },
   });
+  await emitXeqmateSignalsForScope(tx, {
+    organizationId,
+    consumerAccountId: input.consumerAccountId,
+    trigger: 'ACCESS_BLOCKED',
+    authorized: false,
+    status: input.scope === 'INTEGRADOR' ? 'INTEGRATOR_DEFAULT' : 'CONSUMER_DEFAULT',
+    reason: input.reason,
+  });
 }
 
 /** Encerra os bloqueios em aberto do escopo e audita a liberação; devolve a contagem. */
@@ -81,6 +90,16 @@ export async function releaseBlocks(
 
   if (input.scope === 'CONTA' && input.consumerAccountId !== null) {
     await syncContractItemsToActive(tx, organizationId, input.consumerAccountId, input.reason);
+  }
+  if (open.length > 0) {
+    await emitXeqmateSignalsForScope(tx, {
+      organizationId,
+      consumerAccountId: input.consumerAccountId,
+      trigger: 'ACCESS_RELEASED',
+      authorized: true,
+      status: 'ACTIVE',
+      reason: input.reason,
+    });
   }
 
   return open.length;

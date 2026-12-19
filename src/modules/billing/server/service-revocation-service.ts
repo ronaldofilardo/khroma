@@ -1,5 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
 
 /**
@@ -55,6 +56,13 @@ export async function revokeServicesForRefundedCharge(
     entityId: charge.id,
     before: { activationStatus: 'ATIVO' },
     after: { activationStatus: 'BLOQUEADO', itemsRevoked: revokedIds, serials },
+  });
+  await emitXeqmateSignalsForItems(tx, {
+    contractItemIds: revokedIds,
+    trigger: 'SERVICE_REVOKED',
+    authorized: false,
+    status: 'SERVICE_REVOKED',
+    reason: 'Cobrança estornada; serviço revogado.',
   });
 
   return { revokedCount: revokedIds.length, revokedIds };

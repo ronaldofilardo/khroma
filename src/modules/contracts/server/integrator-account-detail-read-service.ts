@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { hasRolePermission } from '@/server/role-permissions';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
+import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import {
   CATALOG_PRODUCT_SELECT,
   CHARGE_SELECT,
@@ -57,6 +58,11 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
     ]);
 
     if (account === null) return null;
-    return { accounts: [account], products, charges, openRequests, activeMargins, marginDefault };
+    const xeqmateSignals = await loadXeqmateSignalsByAccounts(tx, [{
+      id: account.id,
+      organizationId: account.organizationId,
+      activeLicenseCount: account.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
+    }]);
+    return { accounts: [account], products, charges, openRequests, activeMargins, marginDefault, xeqmateSignals };
   });
 }

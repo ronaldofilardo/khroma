@@ -6,6 +6,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { releaseIntegratorBlocksIfCurrent } from '@/modules/billing/server/integrator-block-release';
+import { emitClosingSettlementXeqmateSignals, emitComplementSettlementXeqmateSignals } from '@/modules/billing/server/closing-xeqmate-sync';
 
 const settleInputSchema = z.object({
   id: z.string().uuid('Identificador inválido.'),
@@ -43,6 +44,7 @@ export async function settleClosingReport(session: Session, rawInput: unknown) {
       report.organizationId,
       'Quitação manual do fechamento pelo SUPORTE.',
     );
+    await emitClosingSettlementXeqmateSignals(tx, { reportId: report.id, organizationId: report.organizationId });
 
     await recordAudit(tx, session.userId, report.organizationId, {
       action: 'QUIT_CLOSING_REPORT_MANUAL',
@@ -86,6 +88,7 @@ export async function settleComplementCharge(session: Session, rawInput: unknown
       charge.organizationId,
       'Quitação manual da cobrança complementar pelo SUPORTE.',
     );
+    await emitComplementSettlementXeqmateSignals(tx, charge.organizationId);
 
     await recordAudit(tx, session.userId, charge.organizationId, {
       action: 'QUIT_CLOSING_COMPLEMENT_MANUAL',

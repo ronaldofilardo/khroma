@@ -3,6 +3,8 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { maskDocument } from '@/lib/mask';
+import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
+import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 
 export type PortfolioConsumerDto = {
   readonly id: string;
@@ -16,6 +18,7 @@ export type PortfolioConsumerDto = {
   readonly activeContractsCount: number;
   readonly equipmentSerials: readonly string[];
   readonly latestChargeStatus: string | null;
+  readonly xeqmateSignal: XeqmateAccountSignalSummary;
 };
 
 export async function listGestorPortfolioConsumers(
@@ -38,22 +41,19 @@ export async function listGestorPortfolioConsumers(
     if (allowedIds.length === 0) return { consumers: [], integrators: [] };
 
     const targetOrgIds = filters?.integratorId ? [filters.integratorId] : allowedIds;
-
     const integratorMap = new Map(integrators.map((integ) => [integ.id, integ.name]));
 
     const records = await tx.consumerAccount.findMany({
       where: {
         organizationId: { in: targetOrgIds },
         deletedAt: null,
-        ...(filters?.search
-          ? { name: { contains: filters.search.trim(), mode: 'insensitive' } }
-          : {}),
+        ...(filters?.search ? { name: { contains: filters.search.trim(), mode: 'insensitive' } } : {}),
       },
       orderBy: { name: 'asc' },
       include: {
         items: {
           where: { deletedAt: null },
-          select: { id: true, serialNumber: true },
+          select: { id: true, serialNumber: true, status: true, activationStatus: true },
         },
         charges: {
           where: { deletedAt: null },
@@ -64,19 +64,34 @@ export async function listGestorPortfolioConsumers(
       },
     });
 
-    const consumers: PortfolioConsumerDto[] = records.map((record) => ({
-      id: record.id,
-      name: record.name,
-      documentMasked: record.document ? maskDocument(record.document) : '—',
-      phone: record.phone,
-      cep: record.cep,
-      addressNumber: record.addressNumber,
-      integratorName: integratorMap.get(record.organizationId) ?? 'Integrador',
-      integratorId: record.organizationId,
-      activeContractsCount: record.items.length,
-      equipmentSerials: record.items.map((contract) => contract.serialNumber).filter(Boolean) as string[],
-      latestChargeStatus: record.charges[0]?.status ?? null,
-    }));
+    const signalMap = await loadXeqmateSignalsByAccounts(
+      tx,
+      records.map((rec) => ({
+        id: rec.id,
+        organizationId: rec.organizationId,
+        activeLicenseCount: rec.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
+      })),
+    );
+
+    const consumers: PortfolioConsumerDto[] = records.map((record) => {
+      const paidLicensesCount = record.items.filter(
+        (entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO',
+      ).length;
+      return {
+        id: record.id,
+        name: record.name,
+        documentMasked: record.document ? maskDocument(record.document) : '—',
+        phone: record.phone,
+        cep: record.cep,
+        addressNumber: record.addressNumber,
+        integratorName: integratorMap.get(record.organizationId) ?? 'Integrador',
+        integratorId: record.organizationId,
+        activeContractsCount: paidLicensesCount,
+        equipmentSerials: record.items.map((contract) => contract.serialNumber).filter(Boolean) as string[],
+        latestChargeStatus: record.charges[0]?.status ?? null,
+        xeqmateSignal: signalMap.get(record.id) ?? { status: 'INATIVO', lastPulseAt: null, lastTrigger: null },
+      };
+    });
 
     return { consumers, integrators };
   });

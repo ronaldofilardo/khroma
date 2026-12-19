@@ -14,6 +14,7 @@ import { assertAssetStatusToggleable } from './contract-item-status-guards';
 import { setAssetStatusInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
+import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 
 /**
  * Liga/desliga o licenciamento do ativo em um clique.
@@ -101,6 +102,10 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
         at: now,
       },
     });
+
+    if (input.status === 'DESLIGADO') {
+      await emitXeqmateSignalsForItems(tx, { contractItemIds: [asset.id], trigger: 'MANUALLY_DISABLED', authorized: false, status: 'MANUALLY_DISABLED', reason: 'Serviço desabilitado manualmente pelo integrador.' });
+    }
 
     return { ...updated, activationChargeId };
   });

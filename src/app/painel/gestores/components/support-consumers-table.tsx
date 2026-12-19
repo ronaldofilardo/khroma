@@ -60,6 +60,7 @@ export function SupportConsumersTable({
                 <th className="py-2 pr-3">DDD</th>
                 <th className="py-2 pr-3">Produtos / Equipamentos</th>
                 <th className="py-2 pr-3">Licenças</th>
+                <th className="py-2 pr-3">Sinal XEQMATE</th>
                 <th className="py-2 pr-3">Última Cobrança</th>
                 <th className="py-2 pr-3">Instalação GPS</th>
               </tr>

@@ -1,4 +1,5 @@
 import { extractPhoneDdd } from '@/modules/hierarchy/domain/ddd-region-rules';
+import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
 
 export interface SupportConsumerRow {
   readonly id: string;
@@ -17,6 +18,7 @@ export interface SupportConsumerRow {
   readonly accuracyMeters: number | null;
   readonly addressSnapshot: string | null;
   readonly installedAt: string | null;
+  readonly xeqmateSignal?: XeqmateAccountSignalSummary;
 }
 
 interface SupportIntegratorInfo {
@@ -71,6 +73,7 @@ export function summarizeAccountContracts(contracts: readonly RawContractSummary
 export function mapSupportConsumerRow(
   account: RawSupportAccount,
   orgMap: ReadonlyMap<string, SupportIntegratorInfo>,
+  xeqmateSignal?: XeqmateAccountSignalSummary,
 ): SupportConsumerRow {
   const org = orgMap.get(account.organizationId);
   const latestCharge = account.charges[0] ?? null;
@@ -85,5 +88,6 @@ export function mapSupportConsumerRow(
     latestChargeAmount: latestCharge ? Number(String(latestCharge.totalAmount)) : null,
     latestChargeStatus: latestCharge?.status ?? null,
     ...extractGpsSummary(account.items),
+    ...(xeqmateSignal ? { xeqmateSignal } : {}),
   };
 }

@@ -2,10 +2,15 @@ import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { SignalSimulatorCard } from './components/SignalSimulatorCard';
+import { listSimulatorCatalogOptions } from '@/modules/equipment/server/simulator-catalog-read';
+import { listSimulatorTargetAccounts } from '@/modules/equipment/server/xeqmate-simulator-accounts-read';
+import { listXeqmateOutboxSignals } from '@/modules/outbox/server/outbox-service';
+import type { XeqmateSignalEnvelope } from '@/modules/equipment/domain/xeqmate-envelope-types';
+import { SimulatorTabs } from './components/SimulatorTabs';
+import type { XeqmateFeedEntry } from './components/XeqmateSignalFeed';
 
 export const metadata = {
-  title: 'Simulador de Sinal de Licença (TOT01 + MON01) — KHROMA CRM',
+  title: 'Simulador & Conector Lógico XEQMATE — KHROMA CRM',
 };
 
 export default async function SimuladorPage() {
@@ -16,26 +21,38 @@ export default async function SimuladorPage() {
     redirect('/entrar');
   }
 
-  if (session.role !== 'SUPORTE' && session.role !== 'GESTOR') {
+  if (session.role !== 'SUPORTE') {
     redirect('/painel');
   }
+
+  const [products, rawSignals, targetAccounts] = await Promise.all([
+    listSimulatorCatalogOptions(session),
+    listXeqmateOutboxSignals(session),
+    listSimulatorTargetAccounts(session),
+  ]);
+
+  const signals: XeqmateFeedEntry[] = rawSignals.map((evt) => ({
+    id: evt.id,
+    eventType: evt.eventType,
+    status: evt.status,
+    createdAt: evt.createdAt.toISOString(),
+    envelope: (evt.payload as XeqmateSignalEnvelope | null) ?? null,
+  }));
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <Heading as="h1" variant="h2">
-          Simulador de Sinal de Licença (VMS / Vigilância)
+          Conector Lógico &amp; Simulador XEQMATE
         </Heading>
         <Text tone="secondary" className="mt-1">
-          Simulação do sinal de autorização para o produto <strong>TOT01</strong> (Totem com câmera sem IA, Comodato 24m) e serviço <strong>MON01</strong> (Monitoramento).
+          O parceiro XEQMATE processa e exibe as imagens apenas enquanto o CRM Khroma autorizar a licença e o comodato do cliente.
         </Text>
       </div>
-
       <div className="rounded-lg border border-[var(--border-default)] border-l-2 border-l-[var(--status-pending-text)] bg-[var(--surface-card)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
-        <strong className="text-[var(--status-pending-text)]">Regra de Ouro da Parceria:</strong> O sistema parceiro é responsável pelo armazenamento e processamento das imagens. O CRM Khroma apenas emite o sinal de habilitação. Se o integrador estiver inadimplente com o comodato/licença ou o consumidor bloqueado, o CRM comanda o corte imediato das imagens.
+        <strong className="text-[var(--status-pending-text)]">Arquitetura Híbrida (Push + Pull):</strong> Ao ativar licença, liberar pelo simulador, quitar fechamento (total ou parcial) ou bloquear conta/integrador, o CRM grava o sinal assinado no Outbox para a XEQMATE e disponibiliza o endpoint <code>GET /api/v1/entitlements/verify</code> com janela TTL.
       </div>
-
-      <SignalSimulatorCard />
+      <SimulatorTabs products={products} signals={signals} targetAccounts={targetAccounts} canViewFeed />
     </div>
   );
 }

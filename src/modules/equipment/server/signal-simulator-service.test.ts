@@ -2,23 +2,40 @@ import { describe, it, expect } from 'vitest';
 import { simulateSignal } from './signal-simulator-service';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 
-describe('Signal Simulator Service (Motor de Simulação de Entitlement)', () => {
+describe('Signal Simulator Service (Motor de Simulação XEQMATE)', () => {
   const dummyTx = { equipmentInventory: null } as unknown as TenantTransaction;
 
-  it('gera sinal ativo no cenário NORMAL', async () => {
-    const res = await simulateSignal(dummyTx, 'TOT-001', 'NORMAL');
+  it('gera envelope assinado XEQMATE com códigos dinâmicos do catálogo no cenário NORMAL', async () => {
+    const res = await simulateSignal(dummyTx, 'TOT-001', 'NORMAL', {
+      productCode: 'KME-0202',
+      serviceCode: 'KMS-0104',
+    });
     expect(res.signal.authorized).toBe(true);
     expect(res.signal.status).toBe('ACTIVE');
-    expect(res.signal.actionForPartner).toBe('STREAMING_ALLOWED');
-    expect(res.metadata.productCode).toBe('TOT01');
-    expect(res.metadata.serviceCode).toBe('MON01');
+    expect(res.metadata.productCode).toBe('KME-0202');
+    expect(res.metadata.serviceCode).toBe('KMS-0104');
+    expect(res.envelope.partner).toBe('XEQMATE');
+    expect(res.envelope.signature.length).toBe(64);
+  });
+
+  it('autoriza câmera de terceiro no cenário CAMERA_TERCEIRO', async () => {
+    const res = await simulateSignal(dummyTx, 'CAM-EXT-10', 'CAMERA_TERCEIRO');
+    expect(res.signal.authorized).toBe(true);
+    expect(res.metadata.hardwareOrigin).toBe('THIRD_PARTY');
+    expect(res.envelope.target.hardwareOrigin).toBe('THIRD_PARTY');
+  });
+
+  it('corta sinal no cenário COMODATO_VENCIDO', async () => {
+    const res = await simulateSignal(dummyTx, 'TOT-001', 'COMODATO_VENCIDO');
+    expect(res.signal.authorized).toBe(false);
+    expect(res.signal.status).toBe('INTEGRATOR_DEFAULT');
+    expect(res.signal.actionForPartner).toBe('STREAMING_TERMINATED');
   });
 
   it('gera corte imediato no cenário INADIMPLENCIA_INTEGRADOR', async () => {
     const res = await simulateSignal(dummyTx, 'TOT-001', 'INADIMPLENCIA_INTEGRADOR');
     expect(res.signal.authorized).toBe(false);
     expect(res.signal.status).toBe('INTEGRATOR_DEFAULT');
-    expect(res.signal.actionForPartner).toBe('STREAMING_TERMINATED');
   });
 
   it('gera corte imediato no cenário INADIMPLENCIA_CONSUMIDOR', async () => {

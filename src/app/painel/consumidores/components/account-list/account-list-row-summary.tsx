@@ -50,7 +50,7 @@ export function AccountStatusBadges({
   if (badges.length === 0) return null;
 
   return (
-    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2">
+    <>
       {badges.map((badge) => (
         <span
           key={badge.id}
@@ -59,6 +59,6 @@ export function AccountStatusBadges({
           {badge.label}
         </span>
       ))}
-    </div>
+    </>
   );
 }

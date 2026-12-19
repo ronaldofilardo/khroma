@@ -1,38 +1,59 @@
-import type { EntitlementEvaluationInput, EntitlementSignal } from './entitlement-types';
+import type {
+  EntitlementAction,
+  EntitlementEvaluationInput,
+  EntitlementSignal,
+  EntitlementSignalStatus,
+} from './entitlement-types';
 
-export function evaluateEntitlementSignal(
-  input: EntitlementEvaluationInput,
+const SIGNAL_TTL_MS = 60 * 60 * 1000;
+
+function createSignal(
+  serialNumber: string,
+  authorized: boolean,
+  status: EntitlementSignalStatus,
+  actionForPartner: EntitlementAction,
+  reason: string,
+  now: Date,
 ): EntitlementSignal {
-  const evaluatedAt = new Date().toISOString();
-  const buildSignal = (
-    authorized: boolean,
-    status: EntitlementSignal['status'],
-    action: EntitlementSignal['actionForPartner'],
-    reason: string,
-  ): EntitlementSignal => ({
-    serialNumber: input.serialNumber,
+  return {
+    serialNumber,
     authorized,
     status,
-    actionForPartner: action,
+    actionForPartner,
     reason,
-    evaluatedAt,
-  });
+    evaluatedAt: now.toISOString(),
+    validUntil: new Date(now.getTime() + SIGNAL_TTL_MS).toISOString(),
+  };
+}
 
-  if (!input.equipmentFound) {
-    return buildSignal(false, 'HARDWARE_NOT_FOUND', 'STREAMING_TERMINATED', 'Equipamento não cadastrado no inventário central Khroma.');
+export function evaluateEntitlementSignal(input: EntitlementEvaluationInput): EntitlementSignal {
+  const now = new Date();
+  const origin = input.hardwareOrigin ?? 'KHROMA';
+
+  if (origin === 'KHROMA') {
+    if (!input.equipmentFound) {
+      return createSignal(input.serialNumber, false, 'HARDWARE_NOT_FOUND', 'STREAMING_TERMINATED', 'Equipamento não cadastrado no inventário central Khroma.', now);
+    }
+    if (input.equipmentStatus !== 'INSTALADO') {
+      return createSignal(input.serialNumber, false, 'HARDWARE_INACTIVE', 'STREAMING_TERMINATED', 'Equipamento não está instalado em operação (RMA, estoque ou trânsito).', now);
+    }
   }
-  if (input.equipmentStatus !== 'INSTALADO') {
-    return buildSignal(false, 'HARDWARE_INACTIVE', 'STREAMING_TERMINATED', 'Equipamento não está instalado em operação (RMA, estoque ou trânsito).');
-  }
-  if (input.itemStatus === 'DESLIGADO') {
-    return buildSignal(false, 'MANUALLY_DISABLED', 'STREAMING_TERMINATED', 'Serviço desabilitado manualmente pelo integrador.');
-  }
-  if (input.hasIntegratorBlock) {
-    return buildSignal(false, 'INTEGRATOR_DEFAULT', 'STREAMING_TERMINATED', 'Integrador em inadimplência no fechamento mensal Khroma.');
+
+  if (input.hasIntegratorBlock || input.hasComodatoDefault) {
+    return createSignal(input.serialNumber, false, 'INTEGRATOR_DEFAULT', 'STREAMING_TERMINATED', 'Integrador em inadimplência no fechamento mensal ou comodato.', now);
   }
   if (input.hasConsumerBlock) {
-    return buildSignal(false, 'CONSUMER_DEFAULT', 'STREAMING_TERMINATED', 'Cliente com fatura em atraso além da tolerância.');
+    return createSignal(input.serialNumber, false, 'CONSUMER_DEFAULT', 'STREAMING_TERMINATED', 'Cliente com fatura em atraso além da tolerância.', now);
+  }
+  if (input.itemStatus === 'DESLIGADO') {
+    return createSignal(input.serialNumber, false, 'MANUALLY_DISABLED', 'STREAMING_TERMINATED', 'Serviço desabilitado manualmente pelo integrador.', now);
+  }
+  if (input.activationStatus === 'AGUARDANDO_PAGAMENTO') {
+    return createSignal(input.serialNumber, false, 'PAYMENT_PENDING', 'STREAMING_TERMINATED', 'Aguardando confirmação de pagamento da 1ª licença.', now);
+  }
+  if (input.activationStatus === 'BLOQUEADO') {
+    return createSignal(input.serialNumber, false, 'SERVICE_REVOKED', 'STREAMING_TERMINATED', 'Licença ou serviço bloqueado/revogado no CRM.', now);
   }
 
-  return buildSignal(true, 'ACTIVE', 'STREAMING_ALLOWED', 'Comodato regular e licença de monitoramento MON01 ativa.');
+  return createSignal(input.serialNumber, true, 'ACTIVE', 'STREAMING_ALLOWED', 'Comodato e licença regulares; processamento liberado para a XEQMATE.', now);
 }

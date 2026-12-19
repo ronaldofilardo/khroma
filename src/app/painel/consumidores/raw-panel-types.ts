@@ -4,6 +4,7 @@
  */
 
 import type { RawActiveMargin, RawMarginDefault } from './margin-dto';
+import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
 
 export type DecimalLike = { toString(): string };
 
@@ -79,6 +80,7 @@ export type RawPanel = {
   readonly openRequests?: readonly RawOpenRequest[];
   readonly activeMargins?: readonly RawActiveMargin[];
   readonly marginDefault?: RawMarginDefault | null;
+  readonly xeqmateSignals?: ReadonlyMap<string, XeqmateAccountSignalSummary>;
 };
 
 /** Pedido de remessa em aberto, usado para sinalizar o ativo que o originou. */

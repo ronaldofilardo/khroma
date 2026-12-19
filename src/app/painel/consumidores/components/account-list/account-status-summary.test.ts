@@ -102,7 +102,7 @@ describe('summarizeAccountOperationalStatus', () => {
       ['1 licença bloqueada', 'danger'],
       ['Licença + Comodato: Boleto enviado · informar pagamento', 'pending'],
       ['Serviços: Aguardando envio do boleto', 'pending'],
-      ['1 licença ativa', 'active'],
+      ['1 licença paga', 'active'],
       ['1 serviço desligado', 'muted'],
     ]);
   });

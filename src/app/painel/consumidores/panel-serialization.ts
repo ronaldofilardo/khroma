@@ -61,6 +61,7 @@ export function toPanelDto(
       ...activation,
       contractedTotal: Number((account.contractedTotal + projectedCrm).toFixed(2)),
       activationSplit: rawAccount?.activationSplit ?? true,
+      ...(raw.xeqmateSignals?.get(account.id) ? { xeqmateSignal: raw.xeqmateSignals.get(account.id) } : {}),
       items: account.items.map((asset) => ({
         ...asset,
         availableSerials: asset.productId ? (serialsByProduct.get(asset.productId) ?? []) : [],

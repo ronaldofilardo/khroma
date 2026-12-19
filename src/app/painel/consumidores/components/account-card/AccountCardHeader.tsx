@@ -9,6 +9,7 @@ import { ReportPaymentButton } from '../report-payment-button';
 import { BulkEnableAssetsButton } from '../bulk-enable-assets-button';
 import { DueDaySelector } from './DueDaySelector';
 import { AccountFinancialOverview } from './AccountFinancialOverview';
+import { XeqmateSignalBadge } from '@/design-system/feedback/xeqmate-signal-badge';
 
 const STEP_BADGE: Readonly<Record<string, string>> = {
   SOLICITACAO: 'aguardando boleto',
@@ -63,6 +64,12 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
         <AccountFinancialOverview account={account} canManage={canManage} />
 
         <div className="flex flex-wrap items-center gap-2">
+          {account.xeqmateSignal && (
+            <XeqmateSignalBadge
+              status={account.xeqmateSignal.status}
+              lastPulseAt={account.xeqmateSignal.lastPulseAt}
+            />
+          )}
           {account.enabledWithoutPrice > 0 && (
             <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 text-xs font-medium text-[var(--status-pending-text)]">
               {account.enabledWithoutPrice} item(ns) ligado(s) sem preço vigente

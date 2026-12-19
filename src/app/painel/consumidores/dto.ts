@@ -4,6 +4,7 @@ import type { ActivationStatus } from '@prisma/client';
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
 import type { EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
 import type { ActivationGroupDto } from './activation-dto';
+import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
 import type {
   AccountCommercialTermsDto,
   AccountMarginOverviewDto,
@@ -85,6 +86,8 @@ export type AccountDto = {
   readonly marginOverview?: AccountMarginOverviewDto;
   /** Termos comerciais travados na 1ª inserção (ausente para FUNCIONARIO). */
   readonly commercialTerms?: AccountCommercialTermsDto;
+  /** Estado lógico do sinal XEQMATE para este cliente final. */
+  readonly xeqmateSignal?: XeqmateAccountSignalSummary;
 };
 
 /** Conta montada pela serialização de itens, antes da etapa da 1ª licença. */

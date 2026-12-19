@@ -2,6 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
+import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import {
   CATALOG_PRODUCT_SELECT,
   CHARGE_SELECT,
@@ -68,7 +69,15 @@ export async function listIntegratorPanel(session: Session, options?: Integrator
       }),
     ]);
 
-    return { accounts, products, charges, openRequests };
+    const xeqmateSignals = await loadXeqmateSignalsByAccounts(
+      tx,
+      accounts.map((acc) => ({
+        id: acc.id,
+        organizationId: acc.organizationId,
+        activeLicenseCount: acc.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
+      })),
+    );
+    return { accounts, products, charges, openRequests, xeqmateSignals };
   });
 }
 

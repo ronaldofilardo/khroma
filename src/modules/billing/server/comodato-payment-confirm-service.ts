@@ -6,6 +6,7 @@ import { recordAudit } from '@/server/audit';
 import { canConfirmComodatoPayment } from '@/modules/billing/domain/comodato-manual-workflow-rules';
 import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
 import { syncComodatoElapsedOnInventory } from './comodato-inventory-sync';
+import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import type { Session } from '@/server/session';
 
 const confirmComodatoInputSchema = z.object({
@@ -66,6 +67,10 @@ export async function confirmComodatoPayment(session: Session, rawInput: unknown
       },
     });
     await syncComodatoElapsedOnInventory(tx, installment.comodatoChargeId);
+    const linkedItemId = installment.comodatoCharge.contractItemId;
+    if (linkedItemId) {
+      await emitXeqmateSignalsForItems(tx, { contractItemIds: [linkedItemId], trigger: 'COMODATO_PAID', authorized: true, status: 'ACTIVE', reason: 'Parcela de comodato confirmada pelo SUPORTE.' });
+    }
 
     await recordAudit(tx, session.userId, installment.organizationId, {
       action: 'CONFIRM_COMODATO_PAYMENT_MANUAL',

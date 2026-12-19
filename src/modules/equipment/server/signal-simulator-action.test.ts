@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { simulateSignalAction } from './signal-simulator-action';
 import { authenticateRequest } from '@/server/authenticate';
-import { executeSystemTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
 import type { Session, UserRole } from '@/server/session';
 
 vi.mock('@/server/authenticate', () => ({
@@ -9,7 +9,7 @@ vi.mock('@/server/authenticate', () => ({
 }));
 
 vi.mock('@/server/tenant-transaction', () => ({
-  executeSystemTransaction: vi.fn(),
+  executeTenantTransaction: vi.fn(),
 }));
 
 function buildSession(role: UserRole): Session {
@@ -24,13 +24,13 @@ function buildSession(role: UserRole): Session {
   };
 }
 
-describe('simulateSignalAction RBAC', () => {
+describe('simulateSignalAction RBAC & Tenant Isolation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it.each(['INTEGRADOR', 'ESTOQUISTA', 'COORDENADOR', 'FUNCIONARIO'] as const)(
-    'rejeita %s antes de abrir transacao de sistema',
+    'rejeita %s antes de abrir transação com RLS',
     async (role) => {
       vi.mocked(authenticateRequest).mockResolvedValue(buildSession(role));
       const formData = new FormData();
@@ -40,13 +40,13 @@ describe('simulateSignalAction RBAC', () => {
 
       expect(result.ok).toBe(false);
       expect(result.message).toContain('Ação não autorizada');
-      expect(executeSystemTransaction).not.toHaveBeenCalled();
+      expect(executeTenantTransaction).not.toHaveBeenCalled();
     },
   );
 
   it('traduz erro técnico inesperado para mensagem amigável', async () => {
     vi.mocked(authenticateRequest).mockResolvedValue(buildSession('SUPORTE'));
-    vi.mocked(executeSystemTransaction).mockRejectedValue(new Error('raw db timeout'));
+    vi.mocked(executeTenantTransaction).mockRejectedValue(new Error('raw db timeout'));
     const formData = new FormData();
     formData.set('serialNumber', 'TOT-001');
 

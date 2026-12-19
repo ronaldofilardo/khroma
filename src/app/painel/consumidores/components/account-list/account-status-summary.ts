@@ -69,7 +69,7 @@ export function summarizeAccountOperationalStatus(account: AccountDto): AccountO
   if (hw.awaitingShipment > 0) badges.push({ id: 'hw-shipment', label: `${hw.awaitingShipment} equip. aguardando remessa`, tone: 'pending' });
   if (hw.awaitingSerial > 0) badges.push({ id: 'hw-serial', label: `${hw.awaitingSerial} equip. aguardando S/N`, tone: 'pending' });
   appendReadinessBadges(badges, workflow.hasWorkflowPending, svc.readyForFirstBoleto, hw.readyToActivate);
-  if (svc.active > 0) badges.push({ id: 'active', label: pluralCount(svc.active, '1 licença ativa', `${svc.active} licenças ativas`), tone: 'active' });
+  if (svc.active > 0) badges.push({ id: 'active', label: pluralCount(svc.active, '1 licença paga', `${svc.active} licenças pagas`), tone: 'active' });
   if (svc.disabled > 0) badges.push({ id: 'disabled', label: pluralCount(svc.disabled, '1 serviço desligado', `${svc.disabled} serviços desligados`), tone: 'muted' });
   if (account.enabledWithoutPrice > 0) badges.push({ id: 'no-price', label: `${account.enabledWithoutPrice} sem preço`, tone: 'pending' });
   if (hardwareAssets.length === 0 && serviceAssets.length === 0 && badges.length === 0) {

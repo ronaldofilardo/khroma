@@ -1,6 +1,7 @@
 'use client';
 
 import { AssetGpsBadge } from '@/app/painel/components/asset-gps-badge';
+import { XeqmateSignalBadge } from '@/design-system/feedback/xeqmate-signal-badge';
 import type { SupportConsumerRow } from '@/modules/hierarchy/server/support-overview-mapper';
 
 function formatMoney(amount: number | null): string {
@@ -29,6 +30,13 @@ export function SupportConsumerTableRow({ row }: { readonly row: SupportConsumer
         <span className="text-[var(--status-active-text)]">{row.licensesOn} ligada(s)</span>
         {' · '}
         <span className="text-[var(--color-text-secondary)]">{row.licensesOff} desl.</span>
+      </td>
+      <td className="py-2 pr-3">
+        <XeqmateSignalBadge
+          status={row.xeqmateSignal?.status ?? 'INATIVO'}
+          lastPulseAt={row.xeqmateSignal?.lastPulseAt}
+          showPartnerName
+        />
       </td>
       <td className="py-2 pr-3">
         <div className="font-semibold">{formatMoney(row.latestChargeAmount)}</div>
