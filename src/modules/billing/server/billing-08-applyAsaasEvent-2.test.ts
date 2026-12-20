@@ -18,9 +18,9 @@ afterEach(() => {
 describe('applyAsaasEvent (Webhook) (parte 2)', () => {
   it('estorna pagamento com devolução da taxa apurada', async () => {
     const paymentDeleted = {
-      eventId: 'evt-200001',
-      type: 'PAYMENT_DELETED',
-      payment: { charge: 'asaas_sim_1' },
+      id: 'evt-200001',
+      event: 'PAYMENT_DELETED',
+      payment: { id: 'asaas_sim_1' },
     };
     harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-2' });
     harness.tx.charge.findUnique.mockResolvedValue({
@@ -51,9 +51,9 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
 
   it('ignora estorno de cobrança não quitada', async () => {
     const paymentDeleted = {
-      eventId: 'evt-200002',
-      type: 'PAYMENT_DELETED',
-      payment: { charge: 'asaas_sim_1' },
+      id: 'evt-200002',
+      event: 'PAYMENT_DELETED',
+      payment: { id: 'asaas_sim_1' },
     };
     harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-2' });
     harness.tx.charge.findUnique.mockResolvedValue({
@@ -83,15 +83,17 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
     harness.tx.charge.update.mockRejectedValue(new Error('banco indisponível'));
 
     await expect(applyAsaasEvent(paymentReceived)).rejects.toThrow('banco indisponível');
-    expect(harness.tx.asaasEvent.update).toHaveBeenCalledWith({
-      where: { id: 'event-1' },
-      data: expect.objectContaining({ outcome: 'ERROR' }),
-    });
+    expect(harness.tx.asaasEvent.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { eventId: 'evt-100001' },
+        update: expect.objectContaining({ outcome: 'ERROR' }),
+      }),
+    );
   });
 
   it('valida o payload do webhook', async () => {
     await expect(
-      applyAsaasEvent({ eventId: 'evt-1', type: 'OUTRO_TIPO', payment: { charge: 'x' } }),
+      applyAsaasEvent({ id: 'evt-1', event: 'OUTRO_TIPO', payment: { id: 'x' } }),
     ).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
       message: 'Payload de webhook inválido.',

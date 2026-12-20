@@ -8,13 +8,13 @@ function asAmountNumber(value: RawAmount): number {
   return value == null ? 0 : Number(String(value));
 }
 
-/** Confere se o valor pago no provedor diverge do esperado (tolerância de R$ 0,01). */
+/** Confere se o valor pago é menor que o esperado (permite juros/multa a maior; tolerância R$ 0,01). */
 export function isAmountMismatch(expected: number, paid?: number): boolean {
   if (paid === undefined) return false;
-  return Math.abs(expected - paid) > 0.01;
+  return paid + 0.01 < expected;
 }
 
-/** Registra auditoria quando o valor confirmado no Asaas diverge do saldo esperado no banco. */
+/** Registra auditoria quando o valor confirmado no Asaas é inferior ao saldo esperado no banco. */
 export async function checkPaidAmountMismatch(
   tx: TenantTransaction,
   params: {

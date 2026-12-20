@@ -10,6 +10,7 @@ import {
   planConsumerCharge,
   type ChargeChannelKind,
 } from '@/modules/billing/domain/billing-rules';
+import { canSimulateAsaasBoleto } from './asaas-charge-creator';
 import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-builder';
 
 type BatchChargeOutcome =
@@ -90,7 +91,7 @@ export async function generateChargeForAccount(
       totalAmount: total,
       channel,
       status: 'EMITIDA',
-      asaasChargeId: channel === 'ASAAS' ? `asaas_sim_${randomUUID()}` : null,
+      asaasChargeId: channel === 'ASAAS' && canSimulateAsaasBoleto() ? `asaas_sim_${randomUUID()}` : null,
       items: { create: toPrismaChargeItemCreates(lines) },
     },
   });

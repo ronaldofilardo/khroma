@@ -3,20 +3,13 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import {
-  resolveChargeChannel,
-  type FaturableAccount,
-} from '@/modules/billing/server/faturable';
-import {
-  getOperationalFee,
-  getPeriodDueDate,
-  planConsumerCharge,
-} from '@/modules/billing/domain/billing-rules';
+import { resolveChargeChannel, type FaturableAccount } from '@/modules/billing/server/faturable';
+import { getOperationalFee, getPeriodDueDate, planConsumerCharge } from '@/modules/billing/domain/billing-rules';
+import { canSimulateAsaasBoleto } from './asaas-charge-creator';
 import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-builder';
 import { syncActivationComodatoForChargeInTx } from './activation-comodato-emitter';
 import type { ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
-/** Origem da cobrança, para a auditoria distinguir o botão da solicitação. */
 type EmitChargeSource = 'PAINEL_FINANCEIRO' | 'SOLICITACAO_ATIVACAO';
 
 type EmitConsumerChargeInput = {
@@ -28,9 +21,16 @@ type EmitConsumerChargeInput = {
   readonly now: Date;
   readonly source: EmitChargeSource;
   readonly split?: ChargeSplitKind;
+  readonly precomputedAsaasChargeId?: string | null;
 };
 
-/** Emite a cobrança do consumidor com a regra dos 3 ciclos (D-33). */
+function resolveInlineAsaasChargeId(channel: string, precomputed: string | null | undefined): string | null {
+  if (channel !== 'ASAAS') return null;
+  if (precomputed) return precomputed;
+  return canSimulateAsaasBoleto() ? `asaas_sim_${randomUUID()}` : null;
+}
+
+/** Emite a cobrança do consumidor com a regra dos 3 ciclos (D-33), sem HTTP dentro de tx. */
 export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsumerChargeInput) {
   const split = input.split ?? 'UNICO';
   const plan = planConsumerCharge({
@@ -50,7 +50,6 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
   });
   const channel = resolveChargeChannel(organization?.paymentFlow ?? null);
   const fee = getOperationalFee(channel);
-
   const { lines, total } = buildChargeLines({
     organizationId: input.session.organizationId,
     items: input.account.items,
@@ -70,7 +69,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
       channel,
       split,
       status: 'EMITIDA',
-      asaasChargeId: channel === 'ASAAS' ? `asaas_sim_${randomUUID()}` : null,
+      asaasChargeId: resolveInlineAsaasChargeId(channel, input.precomputedAsaasChargeId),
       items: { create: toPrismaChargeItemCreates(lines) },
     },
     include: { items: true },
@@ -79,19 +78,14 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
   const comodatoSync =
     input.source === 'SOLICITACAO_ATIVACAO'
       ? await syncActivationComodatoForChargeInTx(tx, {
-          session: input.session,
-          chargeId: charge.id,
-          consumerAccountId: input.account.id,
-          serviceContractItemIds: input.account.items.map((asset) => asset.id),
-          now: input.now,
+          session: input.session, chargeId: charge.id, consumerAccountId: input.account.id,
+          serviceContractItemIds: input.account.items.map((asset) => asset.id), now: input.now,
         })
       : { changed: false, totalAmount: null };
   const finalTotal = comodatoSync.changed && comodatoSync.totalAmount !== null ? comodatoSync.totalAmount : total;
 
   await recordAudit(tx, input.session.userId, input.session.organizationId, {
-    action: 'GENERATE_CONSUMER_CHARGE',
-    entityType: 'Charge',
-    entityId: charge.id,
+    action: 'GENERATE_CONSUMER_CHARGE', entityType: 'Charge', entityId: charge.id,
     after: {
       consumerAccountId: input.account.id, period: input.period, channel, split,
       sequence: input.sequence, factor: plan.factor, total: finalTotal, dueDate: plan.dueDate,
@@ -99,5 +93,7 @@ export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsu
     },
   });
 
-  return comodatoSync.changed && comodatoSync.totalAmount !== null ? { ...charge, totalAmount: finalTotal as unknown as typeof charge.totalAmount } : charge;
+  return comodatoSync.changed && comodatoSync.totalAmount !== null
+    ? { ...charge, totalAmount: finalTotal as unknown as typeof charge.totalAmount }
+    : charge;
 }

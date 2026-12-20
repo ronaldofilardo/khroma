@@ -1,17 +1,19 @@
 import Link from 'next/link';
 
-export type AuditoriaTab = 'eventos' | 'aceites';
+export type AuditoriaTab = 'eventos' | 'aceites' | 'asaas';
 
 interface AuditoriaTabsProps {
   readonly activeTab: AuditoriaTab;
   readonly eventCount: number;
   readonly pendingAcceptanceCount: number;
+  readonly showAsaasTab: boolean;
 }
 
 export function AuditoriaTabs({
   activeTab,
   eventCount,
   pendingAcceptanceCount,
+  showAsaasTab,
 }: AuditoriaTabsProps) {
   const baseClass =
     'inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors';
@@ -41,6 +43,15 @@ export function AuditoriaTabs({
           </span>
         ) : null}
       </Link>
+      {showAsaasTab ? (
+        <Link
+          href="/painel/auditoria?aba=asaas"
+          className={`${baseClass} ${activeTab === 'asaas' ? activeClass : idleClass}`}
+          aria-current={activeTab === 'asaas' ? 'page' : undefined}
+        >
+          Eventos Asaas
+        </Link>
+      ) : null}
     </nav>
   );
 }

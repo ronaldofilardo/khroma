@@ -8,9 +8,9 @@ export const REPORT_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const ITEM_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
 export const paymentReceived = {
-  eventId: 'evt-100001',
-  type: 'PAYMENT_RECEIVED',
-  payment: { charge: 'asaas_sim_1', status: 'RECEIVED', value: 102 },
+  id: 'evt-100001',
+  event: 'PAYMENT_RECEIVED',
+  payment: { id: 'asaas_sim_1', status: 'RECEIVED', value: 102 },
 };
 
 export const itemRecord = {

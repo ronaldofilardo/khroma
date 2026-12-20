@@ -73,5 +73,5 @@ export async function applyPayment(
   const complementStatus = await applyComplementChargePayment(tx, asaasChargeId, paidValue);
   if (complementStatus !== 'NOT_FOUND') return complementStatus;
 
-  return applyComodatoInstallmentPayment(tx, asaasChargeId);
+  return applyComodatoInstallmentPayment(tx, asaasChargeId, paidValue);
 }

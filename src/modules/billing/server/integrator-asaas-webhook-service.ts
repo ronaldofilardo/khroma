@@ -3,18 +3,13 @@ import { z } from 'zod';
 import { executeSystemTransaction } from '@/server/tenant-transaction';
 import { decryptField } from '@/lib/encrypt';
 import { UnauthorizedError, ValidationError } from '@/server/errors';
+import { INTEGRATOR_ASAAS_WEBHOOK_EVENTS } from '@/modules/billing/domain/asaas-status-rules';
 import { getPayment } from './integrator-asaas-payment-client';
 import { applyIntegratorAsaasWebhookTransition } from './integrator-asaas-webhook-transitions';
 
 const webhookPayloadSchema = z.object({
   id: z.string().trim().min(1).max(80),
-  event: z.enum([
-    'PAYMENT_RECEIVED',
-    'PAYMENT_CONFIRMED',
-    'PAYMENT_REFUNDED',
-    'PAYMENT_CHARGEBACK_REQUESTED',
-    'PAYMENT_DELETED',
-  ]),
+  event: z.enum(INTEGRATOR_ASAAS_WEBHOOK_EVENTS),
   payment: z.object({
     id: z.string().trim().min(1).max(80),
     externalReference: z.string().optional(),

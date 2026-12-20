@@ -1,13 +1,14 @@
 import { executeSystemTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
+import {
+  isAsaasPaidStatus as domainIsAsaasPaidStatus,
+  isAsaasRefundStatus,
+} from '@/modules/billing/domain/asaas-status-rules';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
 
-const PAID_STATUSES = new Set(['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']);
-const REFUND_STATUSES = new Set(['REFUNDED', 'CHARGEBACK_REQUESTED', 'CHARGEBACK_DISPUTE']);
-
 export function isAsaasPaidStatus(status: string): boolean {
-  return PAID_STATUSES.has(status);
+  return domainIsAsaasPaidStatus(status);
 }
 
 type SyncChargeRow = {
@@ -46,7 +47,7 @@ async function applySyncPaid(tx: TenantTransaction, organizationId: string, char
 export async function applySyncedPaymentStatus(input: {
   readonly organizationId: string; readonly chargeId: string;
   readonly payment: AsaasPaymentRecord; readonly now: Date;
-}): Promise<'PAID' | 'REFUNDED' | 'CANCELED' | 'UNCHANGED'> {
+}): Promise<'PAID' | 'OVERDUE' | 'REFUNDED' | 'CANCELED' | 'UNCHANGED'> {
   return executeSystemTransaction(async (tx) => {
     const charge = await tx.charge.findFirst({
       where: { id: input.chargeId, organizationId: input.organizationId, channel: 'INTEGRADOR_ASAAS' },
@@ -54,11 +55,19 @@ export async function applySyncedPaymentStatus(input: {
     });
     if (!charge) return 'UNCHANGED';
     const isOpen = charge.status === 'EMITIDA' || charge.status === 'VENCIDA';
-    if (isOpen && isAsaasPaidStatus(input.payment.status)) {
+    if (isOpen && domainIsAsaasPaidStatus(input.payment.status)) {
       return applySyncPaid(tx, input.organizationId, charge, input.payment, input.now);
     }
+    if (charge.status === 'EMITIDA' && input.payment.status === 'OVERDUE') {
+      await tx.charge.update({ where: { id: charge.id, organizationId: input.organizationId }, data: { status: 'VENCIDA', lastSyncedAt: input.now } });
+      await recordAudit(tx, null, input.organizationId, {
+        action: 'MARK_INTEGRADOR_ASAAS_CHARGE_OVERDUE', entityType: 'Charge', entityId: charge.id,
+        before: { status: charge.status }, after: { status: 'VENCIDA', source: 'ASAAS_SYNC' },
+      });
+      return 'OVERDUE';
+    }
     const viaAsaas = charge.settlementSource === 'ASAAS_WEBHOOK' || charge.settlementSource === 'ASAAS_SYNC';
-    if (charge.status === 'PAGA' && viaAsaas && REFUND_STATUSES.has(input.payment.status)) {
+    if (charge.status === 'PAGA' && viaAsaas && isAsaasRefundStatus(input.payment.status)) {
       await tx.charge.update({ where: { id: charge.id, organizationId: input.organizationId }, data: { status: 'ESTORNADA', lastSyncedAt: input.now } });
       await recordAudit(tx, null, input.organizationId, {
         action: 'REFUND_INTEGRADOR_ASAAS_CHARGE', entityType: 'Charge', entityId: charge.id,

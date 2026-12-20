@@ -1,64 +1,105 @@
 import { createHash } from 'node:crypto';
-import { executeSystemTransaction } from '@/server/tenant-transaction';
-import { ValidationError } from '@/server/errors';
+import { executeSystemTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
-import { asaasEventInputSchema } from '@/modules/billing/types';
 import { verifyAsaasPayment } from '@/modules/billing/server/asaas-fetch-back';
+import { parseGlobalAsaasWebhookPayload } from './asaas-webhook-payload';
 import { applyPayment } from './asaas-payment-application-service';
 import { applyPaymentDeletion } from './asaas-refund-application-service';
-
-/**
- * Webhook Asaas (Sprint F): idempotência por `event_id`, quitação de cobrança
- * ou relatório, estorno com devolução de taxa e liberação de blocos.
- * Ator do sistema é `null`; toda escrita é auditada com before/after.
- */
+import { recordAudit } from '@/server/audit';
 
 type WebhookResult = { readonly outcome: string };
 
-export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult> {
-  const parsed = asaasEventInputSchema.safeParse(rawInput);
-  if (!parsed.success) {
-    throw new ValidationError('Payload de webhook inválido.', parsed.error.flatten().fieldErrors);
-  }
-  const input = parsed.data;
+const TERMINAL_OUTCOMES = new Set([
+  'PROCESSED',
+  'IGNORED',
+  'VERIFICATION_FAILED',
+  'AMOUNT_MISMATCH',
+  'NOT_FOUND',
+]);
 
-  return executeSystemTransaction(async (tx) => {
-    const payloadHash = createHash('sha256').update(JSON.stringify(input.payment)).digest('hex');
-
-    let event;
-    try {
-      event = await tx.asaasEvent.create({
-        data: { eventId: input.eventId, type: input.type, payloadHash },
-      });
-    } catch (error) {
-      if (isUniqueConstraintError(error)) return { outcome: 'DUPLICATE' };
-      throw error;
-    }
-
-    let outcome: string;
-    try {
-      if (input.type === 'PAYMENT_RECEIVED') {
-        const verification = await verifyAsaasPayment(input.payment.charge);
-        if (!verification.confirmed) {
-          outcome = 'VERIFICATION_FAILED';
-        } else {
-          outcome = await applyPayment(tx, input.payment.charge, verification.value);
-        }
-      } else {
-        outcome = await applyPaymentDeletion(tx, input.payment.charge);
-      }
-    } catch (error) {
-      await tx.asaasEvent.update({
-        where: { id: event.id },
-        data: { processedAt: new Date(), outcome: 'ERROR' },
-      });
-      throw error;
-    }
-
-    await tx.asaasEvent.update({
-      where: { id: event.id },
-      data: { processedAt: new Date(), outcome },
+async function applyGlobalOverdue(tx: TenantTransaction, asaasChargeId: string): Promise<string> {
+  const charge = await tx.charge.findUnique({ where: { asaasChargeId } });
+  if (charge && charge.channel !== 'INTEGRADOR_ASAAS' && charge.status === 'EMITIDA') {
+    await tx.charge.update({ where: { id: charge.id, organizationId: charge.organizationId }, data: { status: 'VENCIDA' } });
+    await recordAudit(tx, null, charge.organizationId, {
+      action: 'MARK_CHARGE_OVERDUE', entityType: 'Charge', entityId: charge.id,
+      before: { status: 'EMITIDA' }, after: { status: 'VENCIDA' },
     });
-    return { outcome };
-  });
+    return 'PROCESSED';
+  }
+  const report = await tx.closingReport.findUnique({ where: { asaasChargeId } });
+  if (report && report.status === 'AGUARDANDO_PAGAMENTO') {
+    await tx.closingReport.update({ where: { id: report.id, organizationId: report.organizationId }, data: { status: 'VENCIDO' } });
+    await recordAudit(tx, null, report.organizationId, {
+      action: 'MARK_REPORT_OVERDUE', entityType: 'ClosingReport', entityId: report.id,
+      before: { status: 'AGUARDANDO_PAGAMENTO' }, after: { status: 'VENCIDO' },
+    });
+    return 'PROCESSED';
+  }
+  return charge || report ? 'IGNORED' : 'NOT_FOUND';
+}
+
+async function persistWebhookError(eventId: string, eventType: string, payloadHash: string): Promise<void> {
+  try {
+    await executeSystemTransaction(async (tx) => {
+      if (typeof tx.asaasEvent.upsert === 'function') {
+        await tx.asaasEvent.upsert({
+          where: { eventId },
+          create: { eventId, type: eventType, payloadHash, processedAt: new Date(), outcome: 'ERROR' },
+          update: { processedAt: new Date(), outcome: 'ERROR' },
+        });
+        return;
+      }
+      const existing = await tx.asaasEvent.findUnique({ where: { eventId }, select: { id: true } });
+      if (existing) {
+        await tx.asaasEvent.update({ where: { id: existing.id }, data: { processedAt: new Date(), outcome: 'ERROR' } });
+      }
+    });
+  } catch {
+    // Falha secundária ao gravar outcome não mascara o erro original.
+  }
+}
+
+/**
+ * Webhook global Asaas v3 em 3 fases (R-30 / R-40):
+ * A) checagem rápida de duplicata; B) fetch-back fora da transação;
+ * C) escrita atômica com erro gravado em transação separada (sem perder no rollback).
+ */
+export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult> {
+  const input = parseGlobalAsaasWebhookPayload(rawInput);
+  const existing = await executeSystemTransaction((tx) =>
+    tx.asaasEvent.findUnique({ where: { eventId: input.eventId }, select: { outcome: true } }),
+  );
+  if (existing?.outcome && TERMINAL_OUTCOMES.has(existing.outcome)) return { outcome: 'DUPLICATE' };
+
+  const isPaidEvent = input.eventType === 'PAYMENT_RECEIVED' || input.eventType === 'PAYMENT_CONFIRMED';
+  const verification = isPaidEvent ? await verifyAsaasPayment(input.paymentId) : null;
+  const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex');
+
+  try {
+    return await executeSystemTransaction(async (tx) => {
+      let eventRow;
+      try {
+        eventRow = await tx.asaasEvent.create({ data: { eventId: input.eventId, type: input.eventType, payloadHash } });
+      } catch (error) {
+        if (isUniqueConstraintError(error)) return { outcome: 'DUPLICATE' };
+        throw error;
+      }
+
+      let outcome: string;
+      if (isPaidEvent) {
+        outcome = verification?.confirmed ? await applyPayment(tx, input.paymentId, verification.value ?? input.value) : 'VERIFICATION_FAILED';
+      } else if (input.eventType === 'PAYMENT_OVERDUE') {
+        outcome = await applyGlobalOverdue(tx, input.paymentId);
+      } else {
+        outcome = await applyPaymentDeletion(tx, input.paymentId);
+      }
+
+      await tx.asaasEvent.update({ where: { id: eventRow.id }, data: { processedAt: new Date(), outcome } });
+      return { outcome };
+    });
+  } catch (error) {
+    await persistWebhookError(input.eventId, input.eventType, payloadHash);
+    throw error;
+  }
 }

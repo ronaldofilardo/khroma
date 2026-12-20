@@ -1,13 +1,15 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
+import { checkPaidAmountMismatch } from './asaas-amount-guard';
 import { syncComodatoElapsedOnInventory } from './comodato-inventory-sync';
 
-type WebhookStatus = 'PROCESSED' | 'IGNORED' | 'NOT_FOUND';
+type WebhookStatus = 'PROCESSED' | 'IGNORED' | 'NOT_FOUND' | 'AMOUNT_MISMATCH';
 
 export async function applyComodatoInstallmentPayment(
   tx: TenantTransaction,
   asaasChargeId: string,
+  paidValue?: number,
 ): Promise<WebhookStatus> {
   if (typeof tx.comodatoInstallment?.findUnique !== 'function') return 'NOT_FOUND';
   const installment = await tx.comodatoInstallment.findUnique({
@@ -15,7 +17,16 @@ export async function applyComodatoInstallmentPayment(
     include: { comodatoCharge: { include: { installments: { select: { id: true, status: true } } } } },
   });
   if (!installment) return 'NOT_FOUND';
-  if (installment.status === 'PAGA' || installment.status === 'CANCELADA') return 'IGNORED';
+  if (installment.status !== 'EMITIDA' && installment.status !== 'VENCIDA') return 'IGNORED';
+
+  const mismatch = await checkPaidAmountMismatch(tx, {
+    organizationId: installment.organizationId,
+    entityType: 'ComodatoInstallment',
+    entityId: installment.id,
+    total: installment.amount,
+    paidValue,
+  });
+  if (mismatch) return 'AMOUNT_MISMATCH';
 
   const now = new Date();
   await tx.comodatoInstallment.update({

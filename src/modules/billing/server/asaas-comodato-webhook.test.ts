@@ -5,7 +5,7 @@ import {
   applyComodatoInstallmentRefund,
 } from './asaas-comodato-webhook';
 
-function makeWebhookTx(status: string, siblingStatus: string) {
+function makeWebhookTx(status: string, siblingStatus: string, amount = 200) {
   return {
     comodatoInstallment: {
       findUnique: vi.fn().mockResolvedValue({
@@ -13,6 +13,7 @@ function makeWebhookTx(status: string, siblingStatus: string) {
         comodatoChargeId: 'com-1',
         organizationId: 'org-int',
         status,
+        amount,
         comodatoCharge: {
           installments: [
             { id: 'inst-1', status },
@@ -30,10 +31,7 @@ function makeWebhookTx(status: string, siblingStatus: string) {
 describe('asaas-comodato-webhook', () => {
   it('quita a última parcela e promove cabeçalho ComodatoCharge para PAGA', async () => {
     const tx = makeWebhookTx('EMITIDA', 'PAGA');
-    const result = await applyComodatoInstallmentPayment(
-      tx as unknown as TenantTransaction,
-      'asaas_sim_1',
-    );
+    const result = await applyComodatoInstallmentPayment(tx as unknown as TenantTransaction, 'asaas_sim_1', 200);
 
     expect(result).toBe('PROCESSED');
     expect(tx.comodatoInstallment.update).toHaveBeenCalledWith(
@@ -44,12 +42,25 @@ describe('asaas-comodato-webhook', () => {
     );
   });
 
+  it('ignora re-quitação de parcela ESTORNADA', async () => {
+    const tx = makeWebhookTx('ESTORNADA', 'EMITIDA');
+    const result = await applyComodatoInstallmentPayment(tx as unknown as TenantTransaction, 'asaas_sim_1', 200);
+
+    expect(result).toBe('IGNORED');
+    expect(tx.comodatoInstallment.update).not.toHaveBeenCalled();
+  });
+
+  it('bloqueia pagamento a menor com AMOUNT_MISMATCH', async () => {
+    const tx = makeWebhookTx('EMITIDA', 'EMITIDA', 200);
+    const result = await applyComodatoInstallmentPayment(tx as unknown as TenantTransaction, 'asaas_sim_1', 150);
+
+    expect(result).toBe('AMOUNT_MISMATCH');
+    expect(tx.comodatoInstallment.update).not.toHaveBeenCalled();
+  });
+
   it('estorna parcela quitada e recalcula cabeçalho ComodatoCharge para ESTORNADA', async () => {
     const tx = makeWebhookTx('PAGA', 'EMITIDA');
-    const result = await applyComodatoInstallmentRefund(
-      tx as unknown as TenantTransaction,
-      'asaas_sim_1',
-    );
+    const result = await applyComodatoInstallmentRefund(tx as unknown as TenantTransaction, 'asaas_sim_1');
 
     expect(result).toBe('PROCESSED');
     expect(tx.comodatoInstallment.update).toHaveBeenCalledWith(

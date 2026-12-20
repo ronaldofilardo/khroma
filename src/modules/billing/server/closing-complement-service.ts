@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
@@ -9,6 +8,8 @@ import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { toNumber } from '@/modules/billing/server/amount';
 import { addDays, sumAmounts } from '@/modules/billing/domain/billing-rules';
 import { findCurrentDeadlineConfig } from '@/modules/billing/domain/closing-deadline-rules';
+import { createAsaasBoleto } from './asaas-charge-creator';
+import { ensureGlobalAsaasCustomerForOrg } from './asaas-global-customer-resolver';
 
 const complementInputSchema = z.object({
   reportId: z.string().uuid('ID do relatório inválido.'),
@@ -16,7 +17,7 @@ const complementInputSchema = z.object({
 
 const CHARGED_STATUSES = ['AGUARDANDO_PAGAMENTO', 'AGUARDANDO_RESOLUCAO', 'VENCIDO', 'QUITADO'];
 
-/** Cobra as contestações confirmadas que ainda não entraram em cobrança. */
+/** Cobra contestações confirmadas em 3 fases (R-40): lê -> Asaas fora da tx -> grava. */
 export async function emitComplementCharge(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'closing:emit');
   assertSupportScope(session);
@@ -26,8 +27,8 @@ export async function emitComplementCharge(session: Session, rawInput: unknown) 
     throw new ValidationError('Dados inválidos para cobrança complementar.', parsed.error.flatten().fieldErrors);
   }
 
-  return executeTenantTransaction(session, 'closing:emit', async (tx) => {
-    const now = new Date();
+  const now = new Date();
+  const phaseA = await executeTenantTransaction(session, 'closing:emit', async (tx) => {
     const report = await tx.closingReport.findFirst({
       where: { id: parsed.data.reportId },
       select: { id: true, organizationId: true, status: true },
@@ -47,43 +48,45 @@ export async function emitComplementCharge(session: Session, rawInput: unknown) 
     const amount = sumAmounts(pending.map((dispute) => toNumber(dispute.line.amount)));
 
     const deadlines = await tx.supportDeadlineConfig.findMany({
-      select: {
-        id: true,
-        version: true,
-        contestationDays: true,
-        minDaysBeforeDue: true,
-        validFrom: true,
-        validTo: true,
-      },
+      select: { id: true, version: true, contestationDays: true, minDaysBeforeDue: true, validFrom: true, validTo: true },
     });
     const deadline = findCurrentDeadlineConfig(deadlines, now);
     if (deadline === null) {
       throw new ValidationError('Prazos de fechamento ainda não configurados pelo SUPORTE.');
     }
+    return { report, pending, amount, dueDate: addDays(now, deadline.minDaysBeforeDue) };
+  });
 
+  const asaasCustomerId = await ensureGlobalAsaasCustomerForOrg(phaseA.report.organizationId);
+  const asaasChargeId = await createAsaasBoleto({
+    amount: phaseA.amount,
+    dueDate: phaseA.dueDate,
+    description: `Complemento de fechamento ${phaseA.report.id}`,
+    externalReference: phaseA.report.id,
+    asaasCustomerId,
+  });
+
+  return executeTenantTransaction(session, 'closing:emit', async (tx) => {
     const charge = await tx.closingComplementCharge.create({
       data: {
-        reportId: report.id,
-        organizationId: report.organizationId,
-        amount,
-        dueDate: addDays(now, deadline.minDaysBeforeDue),
-        asaasChargeId: `asaas_sim_${randomUUID()}`,
+        reportId: phaseA.report.id,
+        organizationId: phaseA.report.organizationId,
+        amount: phaseA.amount,
+        dueDate: phaseA.dueDate,
+        asaasChargeId,
         createdBy: session.userId,
       },
     });
-
     await tx.closingReportDispute.updateMany({
-      where: { id: { in: pending.map((dispute) => dispute.id) } },
+      where: { id: { in: phaseA.pending.map((dispute) => dispute.id) } },
       data: { complementChargeId: charge.id, chargedAt: now },
     });
-
-    await recordAudit(tx, session.userId, report.organizationId, {
+    await recordAudit(tx, session.userId, phaseA.report.organizationId, {
       action: 'EMIT_CLOSING_COMPLEMENT',
       entityType: 'ClosingComplementCharge',
       entityId: charge.id,
-      after: { reportId: report.id, amount, disputes: pending.length },
+      after: { reportId: phaseA.report.id, amount: phaseA.amount, disputes: phaseA.pending.length },
     });
-
     return charge;
   });
 }

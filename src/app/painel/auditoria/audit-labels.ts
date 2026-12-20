@@ -5,6 +5,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   REPLACE_KIT_EQUIPMENT: 'Substituição em Kit',
   ACCEPT_LEGAL_DOCUMENTS: 'Aceite de Termos/Contratos',
   READ_CONSUMER_SENSITIVE_DATA: 'Leitura de Dados Sensíveis',
+  MANUAL_SYNC_ACCESS_STATE: 'Verificação Manual de Vencimentos e Bloqueios',
 };
 
 const AUDIT_ENTITY_TYPE_LABELS: Record<string, string> = {
@@ -12,6 +13,7 @@ const AUDIT_ENTITY_TYPE_LABELS: Record<string, string> = {
   EquipmentKit: 'Kit de Equipamentos',
   LegalDocumentVersion: 'Documento Jurídico',
   ConsumerAccount: 'Conta de Cliente',
+  AccessState: 'Estado de Acesso',
 };
 
 /**

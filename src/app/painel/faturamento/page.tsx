@@ -7,6 +7,7 @@ import { Text } from '@/design-system/typography/text';
 import { type FaturamentoRawParams } from './faturamento-suporte-loader';
 import { FaturamentoContent } from './components/faturamento-content';
 import { FaturamentoSkeleton } from './components/faturamento-skeleton';
+import { AccessStateSyncButton } from './components/access-state-sync-button';
 
 export const metadata = { title: 'Central de Faturamento & Saúde — KHROMA CRM' };
 
@@ -33,13 +34,19 @@ export default async function FaturamentoPage({
   const integratorId = typeof params?.integratorId === 'string' ? params.integratorId : undefined;
   const consumerQuery = typeof params?.consumerQuery === 'string' ? params.consumerQuery : undefined;
 
+  const canSyncAccessState =
+    session.scope === 'SUPORTE' && hasRolePermission(session.role, 'closing:emit');
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <Heading as="h1" variant="h2">Central de Faturamento & Saúde Financeira</Heading>
-        <Text tone="secondary" className="mt-1">
-          Visão unificada de ativações (1ªs licenças), fechamentos diários, cobranças e repasses.
-        </Text>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Heading as="h1" variant="h2">Central de Faturamento & Saúde Financeira</Heading>
+          <Text tone="secondary" className="mt-1">
+            Visão unificada de ativações (1ªs licenças), fechamentos diários, cobranças e repasses.
+          </Text>
+        </div>
+        {canSyncAccessState ? <AccessStateSyncButton /> : null}
       </div>
       <Suspense fallback={<FaturamentoSkeleton />}>
         <FaturamentoContent

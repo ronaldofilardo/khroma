@@ -41,6 +41,7 @@ model Organization {
   usesAsaas              Boolean          @default(true) @map("uses_asaas")
   managerId              String?          @map("manager_id") @db.Uuid
   inCustody              Boolean          @default(false) @map("in_custody")
+  asaasCustomerId        String?          @unique @map("asaas_customer_id") @db.VarChar(80)
   cep                    String?          @map("cep") @db.VarChar(12)
   street                 String?          @map("street") @db.VarChar(255)
   addressNumber          String?          @map("address_number") @db.VarChar(40)
@@ -441,6 +442,7 @@ model ConsumerAccount {
   dueDayLockedAt     DateTime?           @map("due_day_locked_at") @db.Timestamptz(3)
   contractTermMonths Int                 @default(24) @map("contract_term_months")
   activationSplit    Boolean             @default(true) @map("activation_split")
+  asaasCustomerId    String?             @unique @map("asaas_customer_id") @db.VarChar(80)
   personType                String?             @map("person_type") @db.VarChar(4)
   document                  String?             @map("document") @db.VarChar(18)
   documentEncrypted         String?             @map("document_encrypted")

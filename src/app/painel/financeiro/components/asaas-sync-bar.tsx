@@ -5,7 +5,7 @@ import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { initialFormState } from '@/lib/form-state';
 import type { ChargeDto } from '@/app/painel/financeiro/dto';
-import { syncAllIntegratorAsaasAction } from '@/app/painel/financeiro/integrator-asaas-charge-actions';
+import { syncAllIntegratorAsaasAction } from '@/app/painel/financeiro/integrator-asaas-sync-actions';
 
 export function AsaasSyncBar({
   charges,

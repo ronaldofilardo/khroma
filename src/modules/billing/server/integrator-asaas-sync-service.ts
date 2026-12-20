@@ -4,29 +4,16 @@ import { decryptField } from '@/lib/encrypt';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
-import { getPayment, listPaymentsPage, type AsaasPaymentRecord } from './integrator-asaas-payment-client';
-import type { AsaasEnvironment } from './integrator-asaas-http';
+import { getPayment } from './integrator-asaas-payment-client';
 import { applySyncedPaymentStatus } from './integrator-asaas-sync-apply';
+import { fetchRemotePayments } from './integrator-asaas-sync-fetch';
 
-export type SyncSummary = { readonly checked: number; readonly updated: number; readonly syncedAt: string };
-const SYNC_STATUSES = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'REFUNDED', 'CHARGEBACK_REQUESTED'] as const;
-
-async function fetchRemotePayments(
-  environment: AsaasEnvironment, apiKey: string, startedAt: number, budgetMs: number,
-): Promise<AsaasPaymentRecord[]> {
-  const remoteRows: AsaasPaymentRecord[] = [];
-  for (const status of SYNC_STATUSES) {
-    let offset = 0;
-    while (Date.now() - startedAt < budgetMs) {
-      const page = await listPaymentsPage(environment, apiKey, { offset, limit: 100, status });
-      const rows = Array.isArray(page.data) ? page.data : [];
-      remoteRows.push(...rows);
-      if (!page.hasMore || rows.length < 100) break;
-      offset += 100;
-    }
-  }
-  return remoteRows;
-}
+export type SyncSummary = {
+  readonly checked: number;
+  readonly updated: number;
+  readonly partial: boolean;
+  readonly syncedAt: string;
+};
 
 export async function syncSingleIntegratorAsaasCharge(session: Session, chargeId: string): Promise<{ readonly outcome: string }> {
   assertAuthorized(session, 'billing:manage');
@@ -64,13 +51,18 @@ export async function syncIntegratorAsaasBatchForOrg(
   const now = new Date();
   const account = loaded.account;
   if (!account || account.status !== 'CONNECTED' || !account.apiKeyEncrypted || loaded.charges.length === 0) {
-    return { checked: 0, updated: 0, syncedAt: now.toISOString() };
+    return { checked: 0, updated: 0, partial: false, syncedAt: now.toISOString() };
   }
   const byRef = new Map<string, string>(loaded.charges.map((entry) => [entry.id, entry.id]));
   const byRemoteId = new Map<string, string>(
     loaded.charges.filter((entry) => entry.asaasChargeId).map((entry) => [entry.asaasChargeId!, entry.id]),
   );
-  const remoteRows = await fetchRemotePayments(account.environment, decryptField(account.apiKeyEncrypted), startedAt, options?.budgetMs ?? 4000);
+  const { rows: remoteRows, partial } = await fetchRemotePayments(
+    account.environment,
+    decryptField(account.apiKeyEncrypted),
+    startedAt,
+    options?.budgetMs ?? 4000,
+  );
   let updated = 0;
   for (const payment of remoteRows) {
     const chargeId = (payment.externalReference ? byRef.get(payment.externalReference) : undefined) ?? byRemoteId.get(payment.id);
@@ -78,8 +70,10 @@ export async function syncIntegratorAsaasBatchForOrg(
     const outcome = await applySyncedPaymentStatus({ organizationId, chargeId, payment, now });
     if (outcome !== 'UNCHANGED') updated += 1;
   }
-  await executeSystemTransaction((tx) => tx.integratorAsaasAccount.update({ where: { id: account.id }, data: { lastSyncAt: now } }));
-  return { checked: loaded.charges.length, updated, syncedAt: now.toISOString() };
+  if (!partial) {
+    await executeSystemTransaction((tx) => tx.integratorAsaasAccount.update({ where: { id: account.id }, data: { lastSyncAt: now } }));
+  }
+  return { checked: loaded.charges.length, updated, partial, syncedAt: now.toISOString() };
 }
 
 export async function syncIntegratorAsaasCharges(session: Session): Promise<SyncSummary> {

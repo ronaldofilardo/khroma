@@ -7,10 +7,7 @@ import {
   generateIntegratorAsaasChargeLink,
   regenerateIntegratorAsaasChargeLink,
 } from '@/modules/billing/server/integrator-asaas-charge-service';
-import {
-  syncIntegratorAsaasCharges,
-  syncSingleIntegratorAsaasCharge,
-} from '@/modules/billing/server/integrator-asaas-sync-service';
+import { syncSingleIntegratorAsaasCharge } from '@/modules/billing/server/integrator-asaas-sync-service';
 import { markIntegratorAsaasChargePaidManually } from '@/modules/billing/server/integrator-asaas-manual-pay-service';
 
 export type AsaasLinkActionState = FormState & { readonly invoiceUrl?: string | null; readonly whatsappMessage?: string | null };
@@ -61,21 +58,6 @@ export async function syncIntegratorAsaasChargeAction(
     const res = await syncSingleIntegratorAsaasCharge(session, String(formData.get('chargeId') ?? ''));
     revalidatePath('/painel/financeiro');
     return successFormState(res.outcome === 'UNCHANGED' ? 'Status já estava atualizado.' : 'Status atualizado pelo Asaas.');
-  } catch (error) {
-    return failureFormState(error);
-  }
-}
-
-export async function syncAllIntegratorAsaasAction(
-  _prevState: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  try {
-    void formData;
-    const session = await authenticateRequest();
-    const summary = await syncIntegratorAsaasCharges(session);
-    revalidatePath('/painel/financeiro');
-    return successFormState(`Revisão concluída: ${summary.checked} conferida(s), ${summary.updated} atualizada(s).`);
   } catch (error) {
     return failureFormState(error);
   }

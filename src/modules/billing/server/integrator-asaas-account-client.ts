@@ -1,3 +1,4 @@
+import { INTEGRATOR_ASAAS_WEBHOOK_EVENTS } from '@/modules/billing/domain/asaas-status-rules';
 import { asaasRequest, type AsaasEnvironment } from './integrator-asaas-http';
 
 export type AsaasMyAccount = {
@@ -37,13 +38,7 @@ type ListWebhooksResponse = {
   readonly totalCount?: number;
 };
 
-export const INTEGRATOR_ASAAS_WEBHOOK_EVENTS = [
-  'PAYMENT_RECEIVED',
-  'PAYMENT_CONFIRMED',
-  'PAYMENT_REFUNDED',
-  'PAYMENT_CHARGEBACK_REQUESTED',
-  'PAYMENT_DELETED',
-] as const;
+export { INTEGRATOR_ASAAS_WEBHOOK_EVENTS };
 
 export function getMyAccount(environment: AsaasEnvironment, apiKey: string): Promise<AsaasMyAccount> {
   return asaasRequest<AsaasMyAccount>({

@@ -4,21 +4,27 @@ type AsaasPaymentVerification = {
   readonly value?: number;
 };
 
+function canSimulateVerification(): boolean {
+  if (process.env.NODE_ENV === 'test') return true;
+  return process.env.NODE_ENV !== 'production' && process.env.ASAAS_ALLOW_SIMULATION === 'true';
+}
+
 /**
  * Consulta ativa ao provedor (fetch-back) para confirmar status do pagamento (R-30).
  * Executa GET /v3/payments/{id} com ASAAS_API_KEY antes de efetuar mutação de estado.
+ * Nunca opera fail-open em produção ou staging sem ASAAS_ALLOW_SIMULATION=true.
  */
 export async function verifyAsaasPayment(
   paymentId: string,
   apiKey: string | undefined = process.env.ASAAS_API_KEY,
 ): Promise<AsaasPaymentVerification> {
-  const isNonProd = process.env.NODE_ENV !== 'production';
+  const simulate = canSimulateVerification();
   if (!apiKey || apiKey.length === 0) {
-    return isNonProd
+    return simulate
       ? { confirmed: true, status: 'RECEIVED' }
       : { confirmed: false, status: 'MISSING_API_KEY' };
   }
-  if (isNonProd && paymentId.startsWith('asaas_sim_')) {
+  if (simulate && paymentId.startsWith('asaas_sim_')) {
     return { confirmed: true, status: 'RECEIVED' };
   }
 
@@ -28,10 +34,9 @@ export async function verifyAsaasPayment(
       ? 'https://api.asaas.com/v3'
       : 'https://sandbox.asaas.com/api/v3');
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-
     const response = await fetch(`${baseUrl}/payments/${encodeURIComponent(paymentId)}`, {
       method: 'GET',
       headers: {
@@ -40,7 +45,6 @@ export async function verifyAsaasPayment(
       },
       signal: controller.signal,
     });
-    clearTimeout(timeoutId);
 
     if (!response.ok) {
       return { confirmed: false, status: `HTTP_${response.status}` };
@@ -60,5 +64,7 @@ export async function verifyAsaasPayment(
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Network error';
     return { confirmed: false, status: `ERROR_${message}` };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

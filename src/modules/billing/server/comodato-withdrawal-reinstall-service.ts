@@ -5,6 +5,8 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { emitComodatoChargeInTx } from './comodato-charge-service';
+import { canSimulateAsaasBoleto } from './asaas-charge-creator';
+import { emitAsaasBoletosForComodato } from './comodato-asaas-emitter';
 import {
   getWithdrawalTransitionError,
   isWithdrawalOverdue,
@@ -26,7 +28,7 @@ export async function resolveWithdrawalAsReinstalled(session: Session, rawInput:
     throw new ValidationError('Dados inválidos para reinstalação.', parsed.error.flatten().fieldErrors);
   }
 
-  return executeTenantTransaction(session, permission, async (tx) => {
+  const updated = await executeTenantTransaction(session, permission, async (tx) => {
     const withdrawal = await tx.comodatoWithdrawal.findUnique({
       where: { id: parsed.data.withdrawalId },
       select: {
@@ -102,4 +104,8 @@ export async function resolveWithdrawalAsReinstalled(session: Session, rawInput:
     });
     return updated;
   });
+  if (!canSimulateAsaasBoleto() && updated.reinstalledComodatoChargeId) {
+    await emitAsaasBoletosForComodato(updated.reinstalledComodatoChargeId);
+  }
+  return updated;
 }

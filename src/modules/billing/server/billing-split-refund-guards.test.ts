@@ -87,9 +87,9 @@ describe('guardas de split na 1ª licença e revogação por estorno', () => {
 
   it('applyPaymentDeletion revoga ContractItem e EquipmentInventory para BLOQUEADO', async () => {
     const paymentDeleted = {
-      eventId: 'evt-refund-revoke',
-      type: 'PAYMENT_DELETED',
-      payment: { charge: 'asaas_sim_1' },
+      id: 'evt-refund-revoke',
+      event: 'PAYMENT_DELETED',
+      payment: { id: 'asaas_sim_1' },
     };
     harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-refund' });
     harness.tx.charge.findUnique.mockResolvedValue({

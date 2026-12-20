@@ -19,14 +19,20 @@ export function OnboardingStepRow({ step, isCompleted, totalSteps, quietSuccess 
   const [isPending, startTransition] = useTransition();
   const { showToast } = useToast();
 
-  function handleSoloDismiss() {
+  function handleMarkStep(kind: 'SOLO' | 'MANUAL') {
     startTransition(async () => {
       const response = await completeOnboardingStepAction(step.id, totalSteps);
       if (!response.ok) {
-        showToast(response.message || 'Não foi possível concluir a operação. Tente novamente.', 'error');
+        showToast(response.message || 'Não foi possível concluir a etapa. Tente novamente.', 'error');
         return;
       }
-      if (!quietSuccess) showToast('Operação individual registrada com sucesso.', 'success');
+      if (!quietSuccess) {
+        const message =
+          kind === 'SOLO'
+            ? `Etapa "${step.title}" dispensada (operação individual).`
+            : `Etapa "${step.title}" concluída.`;
+        showToast(message, 'success');
+      }
     });
   }
 
@@ -56,11 +62,21 @@ export function OnboardingStepRow({ step, isCompleted, totalSteps, quietSuccess 
             {step.isSoloDismissable && (
               <button
                 type="button"
-                onClick={handleSoloDismiss}
+                onClick={() => handleMarkStep('SOLO')}
                 disabled={isPending}
                 className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--surface-subtle)] disabled:opacity-50"
               >
                 {step.soloDismissLabel ?? 'Operação individual'}
+              </button>
+            )}
+            {step.completionMode === 'MANUAL' && (
+              <button
+                type="button"
+                onClick={() => handleMarkStep('MANUAL')}
+                disabled={isPending}
+                className="rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--surface-subtle)] disabled:opacity-50"
+              >
+                Marcar como concluído
               </button>
             )}
             <Link

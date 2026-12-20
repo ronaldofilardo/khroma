@@ -1,14 +1,21 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { isAsaasRefundStatus } from '@/modules/billing/domain/asaas-status-rules';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
 import type { WebhookAccountContext } from './integrator-asaas-webhook-transitions';
+import { applyIntegratorAsaasStatusEvent } from './integrator-asaas-webhook-status';
 
-const REFUND_STATUSES = new Set(['REFUNDED', 'CHARGEBACK_REQUESTED', 'CHARGEBACK_DISPUTE']);
+const REFUND_EVENTS = new Set([
+  'PAYMENT_REFUNDED',
+  'PAYMENT_CHARGEBACK_REQUESTED',
+  'PAYMENT_CHARGEBACK_DISPUTE',
+]);
 
 type ChargeRow = {
   readonly id: string;
   readonly status: string;
   readonly settlementSource: string | null;
+  readonly dueDate?: Date | null;
 };
 
 export async function applyIntegratorAsaasRefundOrDelete(
@@ -19,11 +26,11 @@ export async function applyIntegratorAsaasRefundOrDelete(
   payment: AsaasPaymentRecord,
   now: Date,
 ): Promise<string> {
-  if (eventType === 'PAYMENT_REFUNDED' || eventType === 'PAYMENT_CHARGEBACK_REQUESTED') {
+  if (REFUND_EVENTS.has(eventType)) {
     const eligible =
       charge.status === 'PAGA' &&
       (charge.settlementSource === 'ASAAS_WEBHOOK' || charge.settlementSource === 'ASAAS_SYNC');
-    if (!eligible || !REFUND_STATUSES.has(payment.status)) return 'IGNORED';
+    if (!eligible || !isAsaasRefundStatus(payment.status)) return 'IGNORED';
     await tx.charge.update({
       where: { id: charge.id, organizationId: account.organizationId },
       data: { status: 'ESTORNADA', lastSyncedAt: now },
@@ -56,5 +63,5 @@ export async function applyIntegratorAsaasRefundOrDelete(
     return 'PROCESSED';
   }
 
-  return 'IGNORED';
+  return applyIntegratorAsaasStatusEvent(tx, account, charge, eventType, payment, now);
 }

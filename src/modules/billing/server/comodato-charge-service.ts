@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { canSimulateAsaasBoleto } from './asaas-charge-creator';
 import { resolveComodatoChargePricing } from './comodato-charge-pricing';
 import { findExistingActiveComodato } from './comodato-charge-idempotency';
 import { buildComodatoInstallments, validateComodatoEmissionInput } from '@/modules/billing/domain/comodato-charge-rules';
@@ -52,7 +53,7 @@ function toComodatoCreateData(
       create: installments.map((inst) => ({
         organizationId: payerOrg.id, managerId, installmentNumber: inst.installmentNumber,
         totalInstallments: inst.totalInstallments, dueDate: inst.dueDate, amount: inst.amount,
-        status: 'EMITIDA' as const, asaasChargeId: `asaas_sim_${randomUUID()}`,
+        status: 'EMITIDA' as const, asaasChargeId: canSimulateAsaasBoleto() ? `asaas_sim_${randomUUID()}` : null,
       })),
     },
   };

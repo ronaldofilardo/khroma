@@ -1,0 +1,50 @@
+export const ASAAS_PAID_STATUSES: ReadonlySet<string> = new Set([
+  'RECEIVED',
+  'CONFIRMED',
+  'RECEIVED_IN_CASH',
+]);
+
+export const ASAAS_REFUND_STATUSES: ReadonlySet<string> = new Set([
+  'REFUNDED',
+  'CHARGEBACK_REQUESTED',
+  'CHARGEBACK_DISPUTE',
+]);
+
+export const ASAAS_SYNC_STATUSES = [
+  'RECEIVED',
+  'CONFIRMED',
+  'RECEIVED_IN_CASH',
+  'OVERDUE',
+  'REFUNDED',
+  'CHARGEBACK_REQUESTED',
+  'CHARGEBACK_DISPUTE',
+] as const;
+
+export const INTEGRATOR_ASAAS_WEBHOOK_EVENTS = [
+  'PAYMENT_RECEIVED',
+  'PAYMENT_CONFIRMED',
+  'PAYMENT_OVERDUE',
+  'PAYMENT_REFUNDED',
+  'PAYMENT_CHARGEBACK_REQUESTED',
+  'PAYMENT_CHARGEBACK_DISPUTE',
+  'PAYMENT_RECEIVED_IN_CASH_UNDONE',
+  'PAYMENT_RESTORED',
+  'PAYMENT_DELETED',
+] as const;
+
+export const GLOBAL_ASAAS_WEBHOOK_EVENTS = [
+  'PAYMENT_RECEIVED',
+  'PAYMENT_CONFIRMED',
+  'PAYMENT_OVERDUE',
+  'PAYMENT_REFUNDED',
+  'PAYMENT_RECEIVED_IN_CASH_UNDONE',
+  'PAYMENT_DELETED',
+] as const;
+
+export function isAsaasPaidStatus(status: string): boolean {
+  return ASAAS_PAID_STATUSES.has(status);
+}
+
+export function isAsaasRefundStatus(status: string): boolean {
+  return ASAAS_REFUND_STATUSES.has(status);
+}
