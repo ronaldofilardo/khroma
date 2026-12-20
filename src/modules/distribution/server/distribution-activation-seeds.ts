@@ -45,6 +45,7 @@ export async function collectPaidActivationSeeds(
     where: {
       period,
       status: 'PAGA',
+      channel: { not: 'INTEGRADOR_ASAAS' },
       deletedAt: null,
       OR: [{ confirmedBy: { not: null } }, { boletoSentAt: { not: null } }],
     },

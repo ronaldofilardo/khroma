@@ -18,7 +18,7 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
     const [charges, reports, policies] = await Promise.all([
       tx.charge.findMany({
         where: { organizationId, deletedAt: null, status: { in: ['EMITIDA', 'VENCIDA'] } },
-        select: { id: true, consumerAccountId: true, dueDate: true, status: true },
+        select: { id: true, consumerAccountId: true, dueDate: true, status: true, channel: true },
       }),
       tx.closingReport.findMany({
         where: { organizationId, status: { in: ['AGUARDANDO_PAGAMENTO', 'VENCIDO'] } },
@@ -30,7 +30,10 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
     const policy = findCurrentPolicy(policies, today);
     const evaluation = evaluateAccess({
       today,
-      charges,
+      charges: charges.map((charge) => ({
+        ...charge,
+        blockEligible: charge.channel !== 'INTEGRADOR_ASAAS',
+      })),
       reports,
       blockAfterDays: policy?.blockAfterDays ?? DEFAULT_BLOCK_AFTER_DAYS,
     });

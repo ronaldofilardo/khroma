@@ -10,6 +10,8 @@ import {
 } from '@/app/painel/financeiro/actions';
 import { initialFormState } from '@/lib/form-state';
 import type { ChargeDto } from '@/app/painel/financeiro/dto';
+import { AsaasChargeLinkButton } from './asaas-charge-link-button';
+import { AsaasManualPayModal } from './asaas-manual-pay-modal';
 
 export function CancelButton({ chargeId }: { readonly chargeId: string }) {
   const [state, formAction, pending] = useActionState(cancelChargeAction, initialFormState);
@@ -66,6 +68,14 @@ export function ChargeActions({
   readonly canManage: boolean;
 }) {
   const open = charge.status === 'EMITIDA' || charge.status === 'VENCIDA';
+  if (charge.channel === 'INTEGRADOR_ASAAS') {
+    return (
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <AsaasChargeLinkButton charge={charge} canManage={canManage} />
+        {canManage && open && <AsaasManualPayModal chargeId={charge.id} />}
+      </div>
+    );
+  }
   if (!canManage) return null;
 
   return (

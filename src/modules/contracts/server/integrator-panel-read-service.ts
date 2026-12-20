@@ -53,7 +53,11 @@ export async function listIntegratorPanel(session: Session, options?: Integrator
         take: 200,
       }),
       tx.charge.findMany({
-        where: { organizationId: session.organizationId, deletedAt: null },
+        where: {
+          organizationId: session.organizationId,
+          channel: { not: 'INTEGRADOR_ASAAS' },
+          deletedAt: null,
+        },
         orderBy: { createdAt: 'asc' },
         select: CHARGE_SELECT,
         take: options?.chargeLimit ?? 300,

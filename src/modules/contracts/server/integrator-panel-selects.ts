@@ -32,6 +32,7 @@ export const CATALOG_PRODUCT_SELECT = {
 export const CHARGE_SELECT = {
   id: true,
   consumerAccountId: true,
+  channel: true,
   status: true,
   split: true,
   dueDate: true,

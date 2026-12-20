@@ -1,5 +1,5 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
-import type { IntegratorHistoryTab } from './integrator-history-types';
+import { INTEGRATOR_ASAAS_EXCLUDED_AUDIT_ACTIONS, type IntegratorHistoryTab } from './integrator-history-types';
 
 const PAGE_SIZE = 25;
 
@@ -22,9 +22,13 @@ export async function findIntegratorHeaderRaw(tx: TenantTransaction, integratorI
   });
   if (!org) return null;
 
-  const auditWhere = { OR: [{ organizationId: integratorId }, { entityType: 'Organization', entityId: integratorId }] };
+  const auditWhere = {
+    action: { notIn: [...INTEGRATOR_ASAAS_EXCLUDED_AUDIT_ACTIONS] },
+    OR: [{ organizationId: integratorId }, { entityType: 'Organization', entityId: integratorId }],
+  };
   const activationWhere = {
     organizationId: integratorId,
+    channel: { not: 'INTEGRADOR_ASAAS' as const },
     deletedAt: null,
     OR: [{ confirmedBy: { not: null } }, { boletoSentAt: { not: null } }],
   };
@@ -35,7 +39,7 @@ export async function findIntegratorHeaderRaw(tx: TenantTransaction, integratorI
       tx.auditLog.count({ where: auditWhere }),
       tx.charge.count({ where: activationWhere }),
       tx.closingReport.count({ where: { organizationId: integratorId } }),
-      tx.charge.count({ where: { organizationId: integratorId, deletedAt: null } }),
+      tx.charge.count({ where: { organizationId: integratorId, channel: { not: 'INTEGRADOR_ASAAS' }, deletedAt: null } }),
       tx.accessBlock.count({ where: { organizationId: integratorId } }),
       tx.equipmentRequest.count({ where: { requesterOrgId: integratorId, deletedAt: null } }),
     ]);
@@ -64,7 +68,10 @@ export async function queryIntegratorHistoryTabRaw(
   const take = PAGE_SIZE;
 
   if (tab === 'auditoria') {
-    const where = { OR: [{ organizationId: integratorId }, { entityType: 'Organization', entityId: integratorId }] };
+    const where = {
+      action: { notIn: [...INTEGRATOR_ASAAS_EXCLUDED_AUDIT_ACTIONS] },
+      OR: [{ organizationId: integratorId }, { entityType: 'Organization', entityId: integratorId }],
+    };
     const [rows, total] = await Promise.all([
       tx.auditLog.findMany({ where, orderBy: { createdAt: 'desc' }, skip, take }),
       tx.auditLog.count({ where }),
@@ -75,8 +82,8 @@ export async function queryIntegratorHistoryTabRaw(
   if (tab === 'ativacoes' || tab === 'cobrancas') {
     const where =
       tab === 'ativacoes'
-        ? { organizationId: integratorId, deletedAt: null, OR: [{ confirmedBy: { not: null } }, { boletoSentAt: { not: null } }] }
-        : { organizationId: integratorId, deletedAt: null };
+        ? { organizationId: integratorId, channel: { not: 'INTEGRADOR_ASAAS' as const }, deletedAt: null, OR: [{ confirmedBy: { not: null } }, { boletoSentAt: { not: null } }] }
+        : { organizationId: integratorId, channel: { not: 'INTEGRADOR_ASAAS' as const }, deletedAt: null };
     const [charges, total, comodatos] = await Promise.all([
       tx.charge.findMany({
         where,

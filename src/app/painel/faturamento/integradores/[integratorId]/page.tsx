@@ -1,7 +1,9 @@
 import { notFound, redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
-import { NotFoundError, ValidationError } from '@/server/errors';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { getIntegratorHistory, type IntegratorHistoryTab } from '@/modules/billing/server/integrator-history-read-service';
+import { getIntegratorAsaasAccountSummary } from '@/modules/billing/server/integrator-asaas-account-service';
+import { IntegratorAsaasOnboardingPanel } from '@/app/painel/faturamento/components/integrator-asaas-onboarding-panel';
 import { IntegratorHistoryHeaderCard } from './integrator-history-header';
 import { IntegratorHistoryTabs } from './integrator-history-tabs';
 import { IntegratorHistoryContent } from './integrator-history-content';
@@ -28,20 +30,29 @@ export default async function IntegratorHistoryPage({ params, searchParams }: Pa
   const rawPage = typeof query?.page === 'string' ? Number(query.page) : 1;
 
   let data;
+  let asaasAccount;
   try {
-    data = await getIntegratorHistory(session, {
-      integratorId,
-      tab: historyTab,
-      page: Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1,
-    });
+    [data, asaasAccount] = await Promise.all([
+      getIntegratorHistory(session, {
+        integratorId,
+        tab: historyTab,
+        page: Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1,
+      }),
+      getIntegratorAsaasAccountSummary(session, integratorId),
+    ]);
   } catch (error) {
-    if (error instanceof NotFoundError || error instanceof ValidationError) notFound();
+    if (error instanceof ForbiddenError || error instanceof NotFoundError || error instanceof ValidationError) notFound();
     throw error;
   }
 
   return (
     <div className="flex flex-col gap-6">
       <IntegratorHistoryHeaderCard header={data.header} />
+      <IntegratorAsaasOnboardingPanel
+        integratorId={data.header.id}
+        account={asaasAccount}
+        canSelectSandbox={true}
+      />
       <IntegratorHistoryTabs
         integratorId={data.header.id}
         activeTab={data.tab}

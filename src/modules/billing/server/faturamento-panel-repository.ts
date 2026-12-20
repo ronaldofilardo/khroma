@@ -9,6 +9,7 @@ const MAX_FEE_ENTRIES = 100;
 function buildChargeWhere(allowedIds: readonly string[], filters: FaturamentoFilters) {
   return {
     organizationId: { in: [...allowedIds] },
+    channel: { not: 'INTEGRADOR_ASAAS' as const },
     deletedAt: null,
     ...(filters.period ? { period: filters.period } : {}),
     ...(filters.chargeStatus?.length ? { status: { in: [...filters.chargeStatus] } } : {}),
@@ -86,7 +87,12 @@ export async function queryFaturamentoPanelData(
       : [],
     tx.charge.groupBy({
       by: ['consumerAccountId'],
-      where: { organizationId: { in: [...allowedIds] }, status: 'PAGA', deletedAt: null },
+      where: {
+        organizationId: { in: [...allowedIds] },
+        channel: { not: 'INTEGRADOR_ASAAS' },
+        status: 'PAGA',
+        deletedAt: null,
+      },
       _count: { _all: true },
     }),
   ]);

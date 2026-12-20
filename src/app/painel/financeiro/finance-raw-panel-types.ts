@@ -14,6 +14,8 @@ export type RawLine = {
   readonly unitPrice?: DecimalLike;
   readonly licenseCycle?: number | null;
   readonly informational?: boolean;
+  readonly feeChargePaidAt?: Date | null;
+  readonly installmentLabel?: string | null;
   readonly disputes?: readonly RawDispute[];
 };
 
@@ -35,6 +37,13 @@ export type RawCharge = {
   readonly status: string;
   readonly split: string;
   readonly asaasChargeId: string | null;
+  readonly asaasInvoiceUrl?: string | null;
+  readonly installmentNumber?: number | null;
+  readonly totalInstallments?: number | null;
+  readonly installmentLabel?: string | null;
+  readonly settlementSource?: string | null;
+  readonly lastSyncedAt?: Date | null;
+  readonly isSandbox?: boolean;
   readonly paidAt: Date | null;
   readonly confirmedBy: string | null;
   readonly boletoSentAt: Date | null;

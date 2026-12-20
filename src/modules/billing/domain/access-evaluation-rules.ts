@@ -5,6 +5,7 @@ type ChargeSnapshot = {
   readonly consumerAccountId: string;
   readonly dueDate: Date;
   readonly status: string;
+  readonly blockEligible?: boolean;
 };
 
 type ReportSnapshot = {
@@ -43,7 +44,7 @@ export function evaluateAccess(input: {
     if (pastDue && charge.status === 'EMITIDA') {
       overdueChargeIds.push(charge.id);
     }
-    const unpaid = charge.status === 'EMITIDA' || charge.status === 'VENCIDA';
+    const unpaid = charge.blockEligible !== false && (charge.status === 'EMITIDA' || charge.status === 'VENCIDA');
     const graceEnd = addDays(charge.dueDate, input.blockAfterDays);
     if (unpaid && input.today.getTime() > graceEnd.getTime() && !blockedAccounts.has(charge.consumerAccountId)) {
       blockedAccounts.add(charge.consumerAccountId);

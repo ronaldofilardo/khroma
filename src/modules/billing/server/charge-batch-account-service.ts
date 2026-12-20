@@ -34,6 +34,7 @@ export async function generateChargeForAccount(
     where: {
       consumerAccountId: account.id,
       period,
+      channel: { not: 'INTEGRADOR_ASAAS' },
       status: { notIn: ['CANCELADA', 'ESTORNADA'] },
       deletedAt: null,
     },
@@ -52,7 +53,7 @@ export async function generateChargeForAccount(
   }
 
   const allCharges = await tx.charge.findMany({
-    where: { consumerAccountId: account.id, deletedAt: null },
+    where: { consumerAccountId: account.id, channel: { not: 'INTEGRADOR_ASAAS' }, deletedAt: null },
     orderBy: { createdAt: 'asc' },
     select: { id: true, period: true, paidAt: true, status: true },
   });

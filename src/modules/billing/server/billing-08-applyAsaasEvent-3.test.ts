@@ -37,6 +37,7 @@ describe('applyAsaasEvent (porta de ativação da 1ª licença)', () => {
       where: {
         consumerAccountId: ACCOUNT_ID,
         id: { not: CHARGE_ID },
+        channel: { not: 'INTEGRADOR_ASAAS' },
         status: { in: ['EMITIDA', 'VENCIDA'] },
         deletedAt: null,
       },

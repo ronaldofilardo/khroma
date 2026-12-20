@@ -1,6 +1,10 @@
 import { formatDate, formatMoney, toNumber } from '@/app/painel/faturamento/amount-format';
 import { STATUS_LABEL } from '@/app/painel/faturamento/status-label';
 import { ReportRowActions } from '@/app/painel/faturamento/report-row-actions';
+import {
+  ReportAsaasFeeSummary,
+  type AsaasFeeLineLike,
+} from '@/app/painel/financeiro/components/report-asaas-fee-summary';
 
 export type ReportDisputeSummary = {
   readonly id: string;
@@ -19,7 +23,7 @@ export type FaturamentoReportLike = {
   readonly totalAmount: { toString(): string };
   readonly heldAmount?: { toString(): string };
   readonly status: string;
-  readonly lines: readonly unknown[];
+  readonly lines: readonly AsaasFeeLineLike[];
   readonly disputes?: readonly ReportDisputeSummary[];
   readonly complementCharges?: readonly {
     readonly id: string;
@@ -52,6 +56,8 @@ export function ReportTableRow({
     .filter((entry) => entry.status === 'AGUARDANDO_PAGAMENTO' || entry.status === 'VENCIDO')
     .map((entry) => ({ id: entry.id, amount: toNumber(entry.amount) }));
 
+  const feeLines = report.lines.filter((line) => line.type === 'FEE');
+
   return (
     <tr className="border-b border-[var(--color-border-subtle)]">
       <td className="py-2 pr-3">{integratorName}</td>
@@ -59,7 +65,16 @@ export function ReportTableRow({
         {report.period} <span className="text-xs text-[var(--text-muted)]">v{report.version ?? 1}</span>
       </td>
       <td className="py-2 pr-3">{report.cutoffDate ? formatDate(report.cutoffDate) : '—'}</td>
-      <td className="py-2 pr-3">{report.lines.length}</td>
+      <td className="py-2 pr-3">
+        {feeLines.length > 0 ? (
+          <details>
+            <summary className="cursor-pointer underline">{report.lines.length} ({feeLines.length} taxa)</summary>
+            <ReportAsaasFeeSummary lines={feeLines} />
+          </details>
+        ) : (
+          report.lines.length
+        )}
+      </td>
       <td className="py-2 pr-3 font-semibold">
         {formatMoney(held > 0 ? Math.max(total - held, 0) : total)}
         {held > 0 && (

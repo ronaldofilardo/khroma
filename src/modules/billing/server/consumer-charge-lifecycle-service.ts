@@ -24,12 +24,19 @@ export async function cancelCharge(session: Session, rawInput: unknown) {
       select: {
         id: true,
         status: true,
+        channel: true,
         period: true,
         boletoSentAt: true,
         integratorReportedPaidAt: true,
       },
     });
     if (charge === null) throw new NotFoundError('Cobrança não encontrada.');
+    if (charge.channel === 'INTEGRADOR_ASAAS') {
+      throw new ValidationError(
+        'Parcela do Asaas próprio do integrador: use o fluxo de regeneração ou baixa manual integrado.',
+        { chargeId: ['Use o fluxo integrado do Asaas do integrador.'] },
+      );
+    }
     if (!canCancelCharge(charge.status)) {
       throw new ConflictError(
         charge.status === 'PAGA'

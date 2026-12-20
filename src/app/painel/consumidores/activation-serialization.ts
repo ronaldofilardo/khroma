@@ -42,7 +42,10 @@ export function buildAccountActivation(
   activationSplit: boolean,
 ): AccountActivation {
   const fromAccount = charges.filter(
-    (charge) => charge.consumerAccountId === consumerAccountId && charge.status !== 'CANCELADA',
+    (charge) =>
+      charge.consumerAccountId === consumerAccountId &&
+      charge.channel !== 'INTEGRADOR_ASAAS' &&
+      charge.status !== 'CANCELADA',
   );
   const totalPaidOnAccount = fromAccount.filter((charge) => charge.status === 'PAGA').length;
   const kinds: readonly ChargeSplitKind[] = activationSplit

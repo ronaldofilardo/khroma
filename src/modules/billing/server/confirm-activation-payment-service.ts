@@ -47,6 +47,9 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
     if (charge === null) {
       throw new NotFoundError('Cobrança não encontrada.');
     }
+    if (charge.channel === 'INTEGRADOR_ASAAS') {
+      throw new ValidationError('Parcela do Asaas próprio do integrador não segue a 1ª licença.');
+    }
 
     const [priorPaidChargesCount, pendingLocationItemsCount] = await Promise.all([
       countPriorPaidCharges(tx, charge.consumerAccountId, charge.id),

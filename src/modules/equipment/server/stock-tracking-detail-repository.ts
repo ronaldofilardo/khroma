@@ -17,6 +17,7 @@ async function fetchDetailCharges(tx: TenantTransaction, contractIds: readonly s
   return tx.charge.findMany({
     where: {
       deletedAt: null,
+      channel: { not: 'INTEGRADOR_ASAAS' },
       items: {
         some: {
           deletedAt: null,

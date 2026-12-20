@@ -49,7 +49,7 @@ export function ChargesTable({
                 <td className="py-2 pr-3">{orgNames[charge.organizationId] ?? '—'}</td>
                 <td className="py-2 pr-3">{charge.consumerAccount.name}</td>
                 <td className="py-2 pr-3">{charge.period}</td>
-                <td className="py-2 pr-3">{charge.channel === 'ASAAS' ? 'Asaas' : 'Próprio'}</td>
+                <td className="py-2 pr-3">{charge.channel === 'ASAAS' ? 'Asaas' : charge.channel === 'INTEGRADOR_ASAAS' ? 'Asaas (integrador)' : 'Próprio'}</td>
                 <td className="py-2 pr-3 font-semibold">
                   {formatMoney(toNumber(charge.totalAmount))}
                 </td>

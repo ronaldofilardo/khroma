@@ -1,13 +1,26 @@
 import { encryptField, hashDocument } from '@/lib/encrypt';
 import type { createConsumerAccountInputSchema } from '@/modules/contracts/consumer-account-schemas';
+import type { updateConsumerAccountInputSchema } from '@/modules/contracts/consumer-account-update-schema';
 
 const toOpt = (val?: string) => val || null;
 
-/** Monta os dados persistíveis de ConsumerAccount cifrando CPF/CNPJ e CPF do responsável. */
-export function buildConsumerAccountData(
-  organizationId: string,
-  input: ReturnType<typeof createConsumerAccountInputSchema.parse>,
-) {
+type ConsumerProfileInput = Pick<
+  ReturnType<typeof createConsumerAccountInputSchema.parse>,
+  | 'name'
+  | 'kind'
+  | 'document'
+  | 'cep'
+  | 'addressNumber'
+  | 'phone'
+  | 'email'
+  | 'responsibleName'
+  | 'responsibleCpf'
+  | 'responsibleEmail'
+  | 'responsiblePhone'
+  | 'responsibleRole'
+>;
+
+function buildConsumerProfileData(input: ConsumerProfileInput) {
   const docDigits = (input.document ?? '').replace(/\D/g, '');
   const personType = docDigits.length === 14 ? 'PJ' : docDigits.length === 11 ? 'PF' : null;
   const isPj = personType === 'PJ';
@@ -15,10 +28,8 @@ export function buildConsumerAccountData(
   const rawResponsibleCpf = isPj ? toOpt(input.responsibleCpf) : null;
 
   return {
-    organizationId,
     name: input.name,
     kind: input.kind,
-    dueDay: input.dueDay,
     personType,
     document: rawDocument,
     documentEncrypted: rawDocument ? encryptField(rawDocument) : null,
@@ -34,5 +45,28 @@ export function buildConsumerAccountData(
     responsibleEmail: isPj ? toOpt(input.responsibleEmail) : null,
     responsiblePhone: isPj ? toOpt(input.responsiblePhone) : null,
     responsibleRole: isPj ? toOpt(input.responsibleRole) : null,
+  };
+}
+
+/** Monta os dados persistíveis de ConsumerAccount na criação. */
+export function buildConsumerAccountData(
+  organizationId: string,
+  input: ReturnType<typeof createConsumerAccountInputSchema.parse>,
+) {
+  return {
+    organizationId,
+    dueDay: input.dueDay,
+    ...buildConsumerProfileData(input),
+  };
+}
+
+/** Monta os dados cadastrais para edição (preserva dueDay e contractTermMonths). */
+export function buildConsumerAccountUpdateData(
+  input: ReturnType<typeof updateConsumerAccountInputSchema.parse>,
+  updatedBy: string,
+) {
+  return {
+    ...buildConsumerProfileData(input),
+    updatedBy,
   };
 }

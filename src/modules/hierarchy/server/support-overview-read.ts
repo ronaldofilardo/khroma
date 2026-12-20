@@ -41,7 +41,11 @@ export async function getSupportOverview(
         where: { deletedAt: null },
         _count: { _all: true },
       }),
-      tx.charge.groupBy({ by: ['organizationId'], where: { deletedAt: null }, _sum: { totalAmount: true } }),
+      tx.charge.groupBy({
+        by: ['organizationId'],
+        where: { deletedAt: null, channel: { not: 'INTEGRADOR_ASAAS' } },
+        _sum: { totalAmount: true },
+      }),
     ]);
 
     const regions = aggregateSupportRegions(
@@ -64,7 +68,7 @@ export async function getSupportOverview(
       include: {
         items: { where: { deletedAt: null }, include: { product: { select: { name: true } } } },
         charges: {
-          where: { deletedAt: null },
+          where: { deletedAt: null, channel: { not: 'INTEGRADOR_ASAAS' } },
           orderBy: { dueDate: 'desc' },
           take: 1,
           select: { totalAmount: true, status: true },

@@ -46,7 +46,9 @@ describe('listSupportBilling (Visão do SUPORTE)', () => {
     await listSupportBilling(buildSession('SUPORTE'));
 
     expect(harness.tx.charge.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { deletedAt: null } }),
+      expect.objectContaining({
+        where: { deletedAt: null, channel: { not: 'INTEGRADOR_ASAAS' } },
+      }),
     );
   });
 

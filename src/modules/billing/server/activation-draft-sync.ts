@@ -69,7 +69,7 @@ export async function syncDraftActivationOnDisableInTx(
     return null;
   }
   const foundCharges = await tx.charge.findMany({
-    where: { consumerAccountId, deletedAt: null, status: { notIn: ['CANCELADA', 'ESTORNADA'] } },
+    where: { consumerAccountId, channel: { not: 'INTEGRADOR_ASAAS' }, deletedAt: null, status: { notIn: ['CANCELADA', 'ESTORNADA'] } },
     select: { id: true, status: true, boletoSentAt: true, split: true },
     orderBy: { createdAt: 'desc' },
   });

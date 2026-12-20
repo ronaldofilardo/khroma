@@ -37,12 +37,18 @@ export async function generateAllClosingReports(session: Session, rawInput: unkn
 
   const generated: string[] = [];
   const skipped: { integratorId: string; name: string; reason: string }[] = [];
+  const batchStartedAt = Date.now();
+  const globalSyncBudgetMs = 8000;
   for (const integrator of integrators) {
+    const remainingSyncMs = globalSyncBudgetMs - (Date.now() - batchStartedAt);
     try {
-      await generateClosingReport(session, {
-        period: parsed.data.period,
-        integratorOrganizationId: integrator.id,
-      });
+      await generateClosingReport(
+        session,
+        { period: parsed.data.period, integratorOrganizationId: integrator.id },
+        remainingSyncMs > 500
+          ? { syncBudgetMs: Math.min(2500, remainingSyncMs) }
+          : { skipAsaasSync: true },
+      );
       generated.push(integrator.id);
     } catch (error) {
       if (!(error instanceof ConflictError) && !(error instanceof ValidationError)) throw error;

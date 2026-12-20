@@ -17,7 +17,7 @@ const dueDaySchema = z
   .regex(/^\d{1,2}$/, 'Informe o dia do mês (1 a 31).')
   .transform((value) => Number(value));
 
-function validatePjResponsibleFields(
+export function validatePjResponsibleFields(
   data: {
     responsibleName?: string;
     responsibleCpf?: string;

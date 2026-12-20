@@ -63,6 +63,7 @@ model Organization {
   targetEquipmentRequests         EquipmentRequest[]               @relation("TargetEquipmentRequests")
   marginConfigs                   IntegratorMarginConfig[]
   accountMarginDefaults           IntegratorAccountMarginDefault[]
+  asaasAccount                    IntegratorAsaasAccount?
 
   @@unique([kind, name])
   @@index([kind])
@@ -471,6 +472,7 @@ model ConsumerAccount {
   comodatoCharges       ComodatoCharge[]
   installationLocations InstallationLocation[]
   locationCheckins      LocationCheckin[]
+  asaasCustomers        IntegratorAsaasCustomer[]
 
   @@index([organizationId, deletedAt])
   @@map("consumer_accounts")
@@ -594,8 +596,80 @@ model EquipmentKit {
 enum ChargeChannel {
   ASAAS // canal delegado ao Asaas: boleto com taxa de R$ 2,00 para o SUPORTE
   OWN // canal próprio: integrador cobra por seus meios, taxa zero no CRM
+  INTEGRADOR_ASAAS // conta Asaas própria do integrador (taxa R$ 2,00 no fechamento mensal)
 
   @@map("charge_channel")
+}
+
+enum ChargeSettlementSource {
+  ASAAS_WEBHOOK
+  ASAAS_SYNC
+  MANUAL
+
+  @@map("charge_settlement_source")
+}
+
+enum IntegratorAsaasEnvironment {
+  PRODUCTION
+  SANDBOX
+
+  @@map("integrator_asaas_environment")
+}
+
+enum IntegratorAsaasStatus {
+  CONNECTED
+  INVALID_KEY
+  ACCOUNT_PENDING
+  WEBHOOK_ERROR
+  DISCONNECTED
+
+  @@map("integrator_asaas_status")
+}
+
+model IntegratorAsaasAccount {
+  id                    String                     @id @default(uuid()) @db.Uuid
+  organizationId        String                     @unique @map("organization_id") @db.Uuid
+  environment           IntegratorAsaasEnvironment @default(PRODUCTION) @map("environment")
+  apiKeyEncrypted       String?                    @map("api_key_encrypted")
+  apiKeyLast4           String?                    @map("api_key_last4") @db.VarChar(4)
+  webhookSlug           String                     @unique @map("webhook_slug") @db.VarChar(64)
+  webhookId             String?                    @map("webhook_id") @db.VarChar(80)
+  webhookTokenEncrypted String?                    @map("webhook_token_encrypted")
+  status                IntegratorAsaasStatus      @default(DISCONNECTED) @map("status")
+  lastValidatedAt       DateTime?                  @map("last_validated_at") @db.Timestamptz(3)
+  lastTestChargeId      String?                    @map("last_test_charge_id") @db.VarChar(80)
+  lastTestConfirmedAt   DateTime?                  @map("last_test_confirmed_at") @db.Timestamptz(3)
+  lastSyncAt            DateTime?                  @map("last_sync_at") @db.Timestamptz(3)
+  lastError             String?                    @map("last_error") @db.VarChar(300)
+  createdAt             DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy             String?                    @map("created_by") @db.Uuid
+  updatedBy             String?                    @map("updated_by") @db.Uuid
+  deletedAt             DateTime?                  @map("deleted_at") @db.Timestamptz(3)
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  customers    IntegratorAsaasCustomer[]
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("integrator_asaas_accounts")
+}
+
+model IntegratorAsaasCustomer {
+  id                String   @id @default(uuid()) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  asaasAccountId    String   @map("asaas_account_id") @db.Uuid
+  consumerAccountId String   @map("consumer_account_id") @db.Uuid
+  asaasCustomerId   String   @map("asaas_customer_id") @db.VarChar(80)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  asaasAccount    IntegratorAsaasAccount @relation(fields: [asaasAccountId], references: [id], onDelete: Restrict)
+  consumerAccount ConsumerAccount        @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
+
+  @@unique([asaasAccountId, consumerAccountId])
+  @@index([organizationId])
+  @@map("integrator_asaas_customers")
 }
 
 enum ChargeStatus {
@@ -639,8 +713,16 @@ model Charge {
   split                    ChargeSplit            @default(UNICO) @map("split")
   confirmedBy              ActivationConfirmedBy? @map("confirmed_by")
   confirmationReason       String?                @map("confirmation_reason") @db.VarChar(500)
-  asaasChargeId            String?                @unique @map("asaas_charge_id") @db.VarChar(80)
-  paidAt                   DateTime?              @map("paid_at") @db.Timestamptz(3)
+  asaasChargeId            String?                 @unique @map("asaas_charge_id") @db.VarChar(80)
+  asaasInvoiceUrl          String?                 @map("asaas_invoice_url") @db.VarChar(500)
+  installmentNumber        Int?                    @map("installment_number")
+  totalInstallments        Int?                    @map("total_installments")
+  installmentLabel         String?                 @map("installment_label") @db.VarChar(200)
+  settlementSource         ChargeSettlementSource? @map("settlement_source")
+  manualPaymentMethod      String?                 @map("manual_payment_method") @db.VarChar(40)
+  lastSyncedAt             DateTime?               @map("last_synced_at") @db.Timestamptz(3)
+  isSandbox                Boolean                 @default(false) @map("is_sandbox")
+  paidAt                   DateTime?               @map("paid_at") @db.Timestamptz(3)
   // Fluxo manual da 1ª licença: solicitação → boleto → pagamento informado → ativo.
   boletoSentAt             DateTime?              @map("boleto_sent_at") @db.Timestamptz(3)
   boletoReference          String?                @map("boleto_reference") @db.VarChar(120)
@@ -660,6 +742,7 @@ model Charge {
   // para regeneração. A aplicação garante uma cobrança ATIVA por período.
   @@index([consumerAccountId, period])
   @@index([organizationId, status])
+  @@index([organizationId, channel, status])
   @@map("charges")
 }
 
@@ -867,6 +950,8 @@ model ClosingReportLine {
   amount            Decimal         @map("amount") @db.Decimal(12, 2)
   licenseCycle      Int?            @map("license_cycle") // 2 = pro-rata; 3+ = cheia
   informational     Boolean         @default(false) @map("informational")
+  feeChargePaidAt   DateTime?       @map("fee_charge_paid_at") @db.Timestamptz(3)
+  installmentLabel  String?         @map("installment_label") @db.VarChar(200)
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
 
   report   ClosingReport          @relation(fields: [reportId], references: [id], onDelete: Restrict)
@@ -883,9 +968,11 @@ model AsaasEvent {
   type        String    @map("type") @db.VarChar(80)
   payloadHash String    @map("payload_hash") @db.VarChar(128)
   receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
-  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
-  outcome     String?   @map("outcome") @db.VarChar(40)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  processedAt    DateTime? @map("processed_at") @db.Timestamptz(3)
+  outcome        String?   @map("outcome") @db.VarChar(40)
+  organizationId String?   @map("organization_id") @db.Uuid
+  environment    String?   @map("environment") @db.VarChar(20)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([receivedAt])
   @@map("asaas_events")

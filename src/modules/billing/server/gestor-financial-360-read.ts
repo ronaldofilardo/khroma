@@ -48,7 +48,7 @@ export async function getGestorPortfolioFinancialSummary(
 
     const groupedCharges = await tx.charge.groupBy({
       by: ['organizationId', 'status'],
-      where: { organizationId: { in: integratorIds }, deletedAt: null },
+      where: { organizationId: { in: integratorIds }, channel: { not: 'INTEGRADOR_ASAAS' }, deletedAt: null },
       _sum: { totalAmount: true },
       _count: { _all: true },
     });

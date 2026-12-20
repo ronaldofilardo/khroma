@@ -20,6 +20,7 @@ export async function releaseAccountBlockWhenFullyPaid(
       consumerAccountId: input.consumerAccountId,
       id: { not: input.excludeChargeId },
       deletedAt: null,
+      channel: { not: 'INTEGRADOR_ASAAS' },
       status: { in: ['EMITIDA', 'VENCIDA'] },
     },
   });

@@ -26,6 +26,7 @@ export const PERMISSIONS = [
   'conta:manage',
   'billing:read',
   'billing:manage',
+  'billing:asaas:manage',
   'billing:activation:confirm',
   'billing:activation:send-boleto',
   'billing:comodato:send-boleto',

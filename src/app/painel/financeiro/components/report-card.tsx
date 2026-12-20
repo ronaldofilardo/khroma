@@ -3,6 +3,7 @@
 import type { ReportDto } from '@/app/painel/financeiro/dto';
 import { STATUS_LABEL } from '@/app/painel/faturamento/status-label';
 import { ReportLinesTable } from '@/app/painel/financeiro/components/report-lines-table';
+import { ReportAsaasFeeSummary } from '@/app/painel/financeiro/components/report-asaas-fee-summary';
 import { ReportComplementList } from '@/app/painel/financeiro/components/report-complement-list';
 import { ReportFinalizeBar } from '@/app/painel/financeiro/components/report-finalize-bar';
 
@@ -63,6 +64,7 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
       </div>
 
       <ReportLinesTable lines={report.lines} canContest={canContest} />
+      <ReportAsaasFeeSummary lines={report.lines} />
       {canContest && <ReportFinalizeBar report={report} />}
 
       <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">

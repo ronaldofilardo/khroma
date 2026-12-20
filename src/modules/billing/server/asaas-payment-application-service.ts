@@ -24,6 +24,7 @@ export async function applyPayment(
     include: { items: { select: { type: true } } },
   });
   if (charge) {
+    if (charge.channel === 'INTEGRADOR_ASAAS') return 'IGNORED';
     if (getChargePaymentOutcome(charge.status) === 'IGNORED') return 'IGNORED';
     const mismatch = await checkPaidAmountMismatch(tx, {
       organizationId: charge.organizationId,

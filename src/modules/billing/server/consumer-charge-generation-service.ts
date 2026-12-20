@@ -29,7 +29,7 @@ export async function generateConsumerCharge(session: Session, rawInput: unknown
     );
 
     const allCharges = await tx.charge.findMany({
-      where: { consumerAccountId: account.id, deletedAt: null },
+      where: { consumerAccountId: account.id, channel: { not: 'INTEGRADOR_ASAAS' }, deletedAt: null },
       orderBy: { createdAt: 'asc' },
       select: { id: true, period: true, paidAt: true, status: true },
     });

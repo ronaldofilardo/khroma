@@ -33,13 +33,15 @@ export function StatusBadge({ status }: { readonly status: string }) {
   return <Badge tone={STATUS_TONE[status] ?? 'neutral'}>{STATUS_LABEL[status] ?? status}</Badge>;
 }
 
+const CHANNEL_BADGE: Readonly<Record<string, { readonly label: string; readonly tone: BadgeTone }>> = {
+  ASAAS: { label: 'Asaas (+R$ 2,00)', tone: 'notice' },
+  INTEGRADOR_ASAAS: { label: 'Asaas (sua conta)', tone: 'notice' },
+  OWN: { label: 'Canal próprio (taxa zero)', tone: 'neutral' },
+};
+
 export function ChannelBadge({ channel }: { readonly channel: string }) {
-  const isAsaas = channel === 'ASAAS';
-  return (
-    <Badge tone={isAsaas ? 'notice' : 'neutral'}>
-      {isAsaas ? 'Asaas (+R$ 2,00)' : 'Canal próprio (taxa zero)'}
-    </Badge>
-  );
+  const entry = CHANNEL_BADGE[channel] ?? { label: 'Canal próprio (taxa zero)', tone: 'neutral' as const };
+  return <Badge tone={entry.tone}>{entry.label}</Badge>;
 }
 
 export function ActivationStepBadge({ step }: { readonly step: ActivationWorkflowStep | null }) {

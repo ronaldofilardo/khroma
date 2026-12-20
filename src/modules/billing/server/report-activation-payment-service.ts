@@ -39,10 +39,14 @@ export async function reportActivationPayment(session: Session, rawInput: unknow
         boletoSentAt: true,
         integratorReportedPaidAt: true,
         confirmedBy: true,
+        channel: true,
         split: true,
       },
     });
     if (charge === null) throw new NotFoundError('Cobrança não encontrada.');
+    if (charge.channel === 'INTEGRADOR_ASAAS') {
+      throw new ValidationError('Parcela do Asaas próprio do integrador não segue a 1ª licença.');
+    }
 
     const priorPaidChargesCount = await countPriorPaidCharges(
       tx,

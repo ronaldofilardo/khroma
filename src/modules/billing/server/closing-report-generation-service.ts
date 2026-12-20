@@ -10,9 +10,20 @@ import { loadClosingGenerationContext } from './closing-report-generation-contex
 import { buildLicenseLines } from './closing-report-lines-service';
 import { buildFeeLines } from './closing-report-fee-lines-service';
 import { buildFirstLicenseInfoLines } from './closing-report-first-license-lines';
+import { syncIntegratorAsaasBatchForOrg } from './integrator-asaas-sync-service';
+import { logger } from '@/lib/logger';
+
+export type GenerateClosingOptions = {
+  readonly skipAsaasSync?: boolean;
+  readonly syncBudgetMs?: number;
+};
 
 /** Fechamento de um integrador, gerado pelo SUPORTE. Cada geração vira uma nova versão. */
-export async function generateClosingReport(session: Session, rawInput: unknown) {
+export async function generateClosingReport(
+  session: Session,
+  rawInput: unknown,
+  options?: GenerateClosingOptions,
+) {
   assertAuthorized(session, 'closing:generate');
   assertSupportScope(session);
 
@@ -22,6 +33,18 @@ export async function generateClosingReport(session: Session, rawInput: unknown)
   }
   const input = parsed.data;
   const integratorId = input.integratorOrganizationId;
+
+  if (!options?.skipAsaasSync) {
+    try {
+      await syncIntegratorAsaasBatchForOrg(integratorId, { budgetMs: options?.syncBudgetMs ?? 3000 });
+    } catch (error) {
+      logger.warn('closing_pre_sync_asaas_failed', {
+        integratorId,
+        period: input.period,
+        reason: error instanceof Error ? error.message : 'sync_error',
+      });
+    }
+  }
 
   return executeTenantTransaction(session, 'closing:generate', async (tx) => {
     const now = new Date();

@@ -62,9 +62,16 @@ export function ChargeCard({ charge, canManage }: { readonly charge: ChargeDto; 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{charge.accountName}</span>
-          <span className="text-xs text-[var(--color-text-secondary)]">período {charge.period}</span>
+          <span className="text-xs text-[var(--color-text-secondary)]">
+            {charge.installmentLabel ? charge.installmentLabel : `período ${charge.period}`}
+          </span>
           <StatusBadge status={charge.status} />
           <ChannelBadge channel={charge.channel} />
+          {charge.isSandbox && (
+            <span className="rounded bg-[var(--status-warning-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-warning-text)]">
+              SANDBOX
+            </span>
+          )}
           <ActivationStepBadge step={charge.activationStep} />
           {charge.hasComodato && (
             <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">

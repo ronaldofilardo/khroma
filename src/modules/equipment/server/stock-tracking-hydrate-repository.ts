@@ -57,6 +57,7 @@ async function queryRelatedCharges(tx: TenantTransaction, contractIds: readonly 
   return tx.charge.findMany({
     where: {
       deletedAt: null,
+      channel: { not: 'INTEGRADOR_ASAAS' },
       status: { notIn: ['CANCELADA', 'ESTORNADA'] },
       items: {
         some: {

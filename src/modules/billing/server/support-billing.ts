@@ -24,7 +24,7 @@ export async function listSupportBilling(session: Session) {
         include: { lines: { orderBy: [{ type: 'asc' }, { createdAt: 'asc' }] } },
       }),
       tx.charge.findMany({
-        where: { deletedAt: null },
+        where: { deletedAt: null, channel: { not: 'INTEGRADOR_ASAAS' } },
         orderBy: { createdAt: 'desc' },
         include: {
           items: { orderBy: { type: 'asc' } },

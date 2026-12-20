@@ -78,7 +78,7 @@ export async function requestServiceFirstBoleto(session: Session, rawInput: unkn
     if (!serviceAccount) throw new ConflictError('Nenhum serviço com preço vigente disponível para emitir boleto.');
 
     const activeCharges = (await tx.charge.findMany({
-      where: { consumerAccountId, deletedAt: null, status: { notIn: ['CANCELADA', 'ESTORNADA'] } },
+      where: { consumerAccountId, channel: { not: 'INTEGRADOR_ASAAS' }, deletedAt: null, status: { notIn: ['CANCELADA', 'ESTORNADA'] } },
       select: { id: true, status: true, boletoSentAt: true, split: true },
     })) as ActiveChargeSummary[];
     const { billedSet } = await collectBilledSets(tx, activeCharges, serviceAccount, undefined);

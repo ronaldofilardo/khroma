@@ -32,6 +32,9 @@ export function ResolveDisputeForm({
         }
         className="w-full rounded border px-2 py-1 text-xs"
       />
+      <div className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-2 py-1 text-[11px] text-[var(--text-secondary)]">
+        Atenção: deferir a contestação de uma linha de licença não remove nem estorna taxas operacionais Asaas associadas.
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" name="decision" value="CONFIRMADA" size="sm" disabled={pending}>
           Confirmar linha na cobrança

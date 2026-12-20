@@ -20,7 +20,7 @@ function toIso(date: Date | null): string | null {
 function countPaidByAccount(charges: readonly RawCharge[]): Map<string, number> {
   const totals = new Map<string, number>();
   for (const charge of charges) {
-    if (charge.status === 'PAGA') {
+    if (charge.channel !== 'INTEGRADOR_ASAAS' && charge.status === 'PAGA') {
       totals.set(charge.consumerAccountId, (totals.get(charge.consumerAccountId) ?? 0) + 1);
     }
   }
@@ -35,7 +35,9 @@ function countOtherPaidCharges(charge: RawCharge, totals: Map<string, number>): 
 
 function toChargeDto(charge: RawCharge, totals: Map<string, number>): ChargeDto {
   const priorPaidChargesCount = countOtherPaidCharges(charge, totals);
-  const isActivation = isActivationCharge({ priorPaidChargesCount, split: charge.split });
+  const isActivation =
+    charge.channel !== 'INTEGRADOR_ASAAS' &&
+    isActivationCharge({ priorPaidChargesCount, split: charge.split });
   const view = {
     status: charge.status,
     boletoSentAt: charge.boletoSentAt,
@@ -56,6 +58,13 @@ function toChargeDto(charge: RawCharge, totals: Map<string, number>): ChargeDto 
     status: charge.status,
     split: charge.split,
     asaasChargeId: charge.asaasChargeId,
+    asaasInvoiceUrl: charge.asaasInvoiceUrl ?? null,
+    installmentNumber: charge.installmentNumber ?? null,
+    totalInstallments: charge.totalInstallments ?? null,
+    installmentLabel: charge.installmentLabel ?? null,
+    settlementSource: charge.settlementSource ?? null,
+    lastSyncedAt: charge.lastSyncedAt ? charge.lastSyncedAt.toISOString() : null,
+    isSandbox: charge.isSandbox ?? false,
     paidAt: toIso(charge.paidAt),
     confirmedBy: charge.confirmedBy,
     activationStep: isActivation ? resolveActivationStep(view) : null,

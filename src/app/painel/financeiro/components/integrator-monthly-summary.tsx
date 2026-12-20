@@ -22,7 +22,7 @@ export function IntegratorMonthlySummary({
   readonly report: ReportDto | null;
 }) {
   const paidActivations = charges.filter(
-    (charge) => charge.isFirstLicense && charge.status === 'PAGA',
+    (charge) => charge.channel !== 'INTEGRADOR_ASAAS' && charge.isFirstLicense && charge.status === 'PAGA',
   );
   const paidActivationTotal = sumAmounts(paidActivations.map((charge) => charge.total));
 

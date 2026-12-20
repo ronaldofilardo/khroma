@@ -24,6 +24,13 @@ export type ChargeDto = {
   readonly status: string;
   readonly split: string;
   readonly asaasChargeId: string | null;
+  readonly asaasInvoiceUrl?: string | null;
+  readonly installmentNumber?: number | null;
+  readonly totalInstallments?: number | null;
+  readonly installmentLabel?: string | null;
+  readonly settlementSource?: string | null;
+  readonly lastSyncedAt?: string | null;
+  readonly isSandbox?: boolean;
   readonly paidAt: string | null;
   readonly confirmedBy: string | null;
   /** Etapa do fluxo manual da 1ª licença; `null` quando não é a 1ª licença. */
@@ -55,7 +62,8 @@ export type ReportLineDto = {
   readonly amount: number;
   readonly licenseCycle: number | null;
   readonly informational?: boolean;
-  /** Contestação mais recente da linha; `null` quando nunca foi contestada. */
+  readonly feeChargePaidAt?: string | null;
+  readonly installmentLabel?: string | null;
   readonly dispute: DisputeDto | null;
 };
 

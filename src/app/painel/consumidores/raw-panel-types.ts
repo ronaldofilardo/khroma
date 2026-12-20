@@ -97,6 +97,7 @@ export type RawOpenRequest = {
 export type RawCharge = {
   readonly id: string;
   readonly consumerAccountId: string;
+  readonly channel?: string;
   readonly status: string;
   readonly split: string;
   readonly confirmedBy: string | null;

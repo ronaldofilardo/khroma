@@ -1,5 +1,15 @@
 import type { IntegratorOperationalStatus } from '@/modules/hierarchy/domain/integrator-status-rules';
 
+export const INTEGRATOR_ASAAS_EXCLUDED_AUDIT_ACTIONS = [
+  'GENERATE_INTEGRADOR_ASAAS_CHARGE',
+  'REGENERATE_INTEGRADOR_ASAAS_CHARGE',
+  'MARK_INTEGRADOR_ASAAS_CHARGE_PAID',
+  'MANUAL_PAY_INTEGRADOR_ASAAS_CHARGE',
+  'REFUND_INTEGRADOR_ASAAS_CHARGE',
+  'SYNC_INTEGRADOR_ASAAS_CHARGE',
+  'AMOUNT_MISMATCH_INTEGRADOR_ASAAS_CHARGE',
+] as const;
+
 export type IntegratorHistoryTab =
   | 'auditoria'
   | 'ativacoes'

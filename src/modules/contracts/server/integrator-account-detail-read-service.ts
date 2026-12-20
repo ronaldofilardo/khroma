@@ -45,7 +45,12 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
       }),
       tx.product.findMany({ where: { deletedAt: null, active: true }, orderBy: { name: 'asc' }, select: CATALOG_PRODUCT_SELECT }),
       tx.charge.findMany({
-        where: { organizationId: session.organizationId, consumerAccountId: accountId, deletedAt: null },
+        where: {
+          organizationId: session.organizationId,
+          consumerAccountId: accountId,
+          channel: { not: 'INTEGRADOR_ASAAS' },
+          deletedAt: null,
+        },
         orderBy: { createdAt: 'asc' },
         select: CHARGE_SELECT,
       }),

@@ -6,8 +6,10 @@ import { listIntegratorAvailableStock } from '@/modules/equipment/server/equipme
 import { getIntegratorRoutingInfo } from '@/modules/equipment/server/equipment-request-read';
 import { getAccountLocationsPanel } from '@/modules/locations/server/location-panel-read';
 import { toPanelDto } from '@/app/painel/consumidores/panel-serialization';
+import { toConsumerEditDto } from '@/app/painel/consumidores/consumer-edit-dto';
 import { AccountCard } from '@/app/painel/consumidores/components/account-card';
 import { AccountPageBreadcrumb } from '@/app/painel/consumidores/components/account-page-breadcrumb';
+import { ConsumerEditButton } from '@/app/painel/consumidores/components/consumer-edit-button';
 import { AccountLocationBar } from '@/app/painel/consumidores/components/location/AccountLocationBar';
 import { AccountLocationProvider } from '@/app/painel/consumidores/components/location/AccountLocationProvider';
 
@@ -52,11 +54,17 @@ export default async function ConsumerAccountPage({
 
   const panel = toPanelDto(rawDetail, new Date(), availableStock);
   const account = panel.accounts[0];
-  if (account === undefined) redirect('/painel/consumidores');
+  const rawAccount = rawDetail.accounts[0];
+  if (account === undefined || rawAccount === undefined) redirect('/painel/consumidores');
+  const editDto = canManage ? toConsumerEditDto(rawAccount) : null;
 
   return (
     <div className="flex flex-col gap-6">
-      <AccountPageBreadcrumb accountName={account.name} kindLabel={account.kindLabel} />
+      <AccountPageBreadcrumb
+        accountName={account.name}
+        kindLabel={account.kindLabel}
+        editAction={editDto ? <ConsumerEditButton account={editDto} /> : undefined}
+      />
       <AccountLocationProvider
         consumerAccountId={account.id}
         items={account.items}

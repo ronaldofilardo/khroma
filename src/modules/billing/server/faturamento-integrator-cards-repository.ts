@@ -62,7 +62,12 @@ export async function queryIntegratorCardsRaw(
       select: { organizationId: true },
     }),
     tx.charge.findMany({
-      where: { organizationId: { in: integratorIds }, status: 'EMITIDA', deletedAt: null },
+      where: {
+        organizationId: { in: integratorIds },
+        channel: { not: 'INTEGRADOR_ASAAS' },
+        status: 'EMITIDA',
+        deletedAt: null,
+      },
       select: {
         id: true,
         organizationId: true,
@@ -76,7 +81,12 @@ export async function queryIntegratorCardsRaw(
     }),
     tx.charge.groupBy({
       by: ['consumerAccountId'],
-      where: { organizationId: { in: integratorIds }, status: 'PAGA', deletedAt: null },
+      where: {
+        organizationId: { in: integratorIds },
+        channel: { not: 'INTEGRADOR_ASAAS' },
+        status: 'PAGA',
+        deletedAt: null,
+      },
       _count: { _all: true },
     }),
     tx.closingReport.findMany({

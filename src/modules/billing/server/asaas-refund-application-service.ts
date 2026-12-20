@@ -20,6 +20,7 @@ export async function applyPaymentDeletion(
     include: { items: { select: { type: true } }, feeEntries: { select: { kind: true } } },
   });
   if (charge !== null) {
+    if (charge.channel === 'INTEGRADOR_ASAAS') return 'IGNORED';
     if (charge.status !== 'PAGA') return 'IGNORED';
     const updated = await tx.charge.update({
       where: { id: charge.id, organizationId: charge.organizationId },

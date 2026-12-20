@@ -1,5 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { INTEGRATOR_ASAAS_EXCLUDED_AUDIT_ACTIONS } from '@/modules/billing/server/integrator-history-types';
 import type { Session } from '@/server/session';
 
 export async function listAuditLogs(session: Session) {
@@ -7,6 +8,7 @@ export async function listAuditLogs(session: Session) {
 
   return executeTenantTransaction(session, 'audit:read', async (tx) => {
     return tx.auditLog.findMany({
+      where: { action: { notIn: [...INTEGRATOR_ASAAS_EXCLUDED_AUDIT_ACTIONS] } },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });

@@ -15,6 +15,7 @@ export async function countPriorPaidCharges(
       consumerAccountId,
       id: { not: excludeChargeId },
       status: 'PAGA',
+      channel: { not: 'INTEGRADOR_ASAAS' },
       deletedAt: null,
     },
   });
