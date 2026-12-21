@@ -1,5 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { ConflictError } from '@/server/errors';
+import { isRecordNotFoundError } from '@/server/persistence-errors';
 import { emitZeroBalanceClosingReport } from '@/modules/billing/server/closing-report-zero-settlement';
 import type { PreparedClosingEmission } from './closing-report-boleto-emitter';
 import { notifyClosingReportCommitted } from './billing-closing-notifications';
@@ -47,16 +49,24 @@ export async function commitClosingReportCore(tx: TenantTransaction, input: Comm
     where: { reportId: report.id, status: 'CONFIRMADA', chargedAt: null },
     data: { chargedAt: now },
   });
-  const updated = await tx.closingReport.update({
-    where: { id: report.id },
-    data: {
-      status: 'AGUARDANDO_PAGAMENTO',
-      dueDate: prepared.dueDate,
-      heldAmount: prepared.excludedAmount,
-      asaasChargeId: input.asaasChargeId,
-      ...acceptStamp,
-    },
-  });
+  let updated;
+  try {
+    updated = await tx.closingReport.update({
+      where: { id: report.id, status: 'GERADO' },
+      data: {
+        status: 'AGUARDANDO_PAGAMENTO',
+        dueDate: prepared.dueDate,
+        heldAmount: prepared.excludedAmount,
+        asaasChargeId: input.asaasChargeId,
+        ...acceptStamp,
+      },
+    });
+  } catch (error) {
+    if (isRecordNotFoundError(error)) {
+      throw new ConflictError('Fechamento já emitido ou substituído.');
+    }
+    throw error;
+  }
   await recordAudit(tx, input.actorUserId, report.organizationId, {
     action: 'EMIT_CLOSING_REPORT',
     entityType: 'ClosingReport',

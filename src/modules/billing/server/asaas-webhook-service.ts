@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { executeSystemTransaction, type TenantTransaction } from '@/server/tenant-transaction';
-import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { verifyAsaasPayment } from '@/modules/billing/server/asaas-fetch-back';
 import { parseGlobalAsaasWebhookPayload } from './asaas-webhook-payload';
 import { applyPayment } from './asaas-payment-application-service';
 import { applyPaymentDeletion } from './asaas-refund-application-service';
 import { recordAudit } from '@/server/audit';
 import { notifyAsaasEventAnomaly, notifyClosingReportOverdue } from './billing-asaas-notifications';
+import { claimAsaasEvent } from './asaas-event-claim';
 
 type WebhookResult = { readonly outcome: string };
 
@@ -72,7 +72,7 @@ async function persistWebhookError(eventId: string, eventType: string, payloadHa
 export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult> {
   const input = parseGlobalAsaasWebhookPayload(rawInput);
   const existing = await executeSystemTransaction((tx) =>
-    tx.asaasEvent.findUnique({ where: { eventId: input.eventId }, select: { outcome: true } }),
+    tx.asaasEvent.findUnique({ where: { eventId: input.eventId }, select: { id: true, outcome: true } }),
   );
   if (existing?.outcome && TERMINAL_OUTCOMES.has(existing.outcome)) return { outcome: 'DUPLICATE' };
 
@@ -82,13 +82,13 @@ export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult>
 
   try {
     return await executeSystemTransaction(async (tx) => {
-      let eventRow;
-      try {
-        eventRow = await tx.asaasEvent.create({ data: { eventId: input.eventId, type: input.eventType, payloadHash } });
-      } catch (error) {
-        if (isUniqueConstraintError(error)) return { outcome: 'DUPLICATE' };
-        throw error;
-      }
+      const eventRow = await claimAsaasEvent(tx, {
+        existingId: existing?.id,
+        eventId: input.eventId,
+        eventType: input.eventType,
+        payloadHash,
+      });
+      if (!eventRow) return { outcome: 'DUPLICATE' };
 
       let outcome: string;
       if (isPaidEvent) {

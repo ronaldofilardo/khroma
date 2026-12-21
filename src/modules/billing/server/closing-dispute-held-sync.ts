@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { sumAmounts } from '@/modules/billing/domain/billing-rules';
 import { toNumber } from '@/modules/billing/server/amount';
+import { trySettleResolvedClosingReport } from './closing-resolution-settle';
 
 const POST_EMISSION_STATUSES = new Set([
   'AGUARDANDO_PAGAMENTO',
@@ -36,4 +37,12 @@ export async function syncPostEmissionHeldAmount(
     where: { id: reportId },
     data: { heldAmount },
   });
+  if (reportStatus === 'AGUARDANDO_RESOLUCAO') {
+    await trySettleResolvedClosingReport(tx, {
+      reportId,
+      reportStatus,
+      now: new Date(),
+      actorId: null,
+    });
+  }
 }

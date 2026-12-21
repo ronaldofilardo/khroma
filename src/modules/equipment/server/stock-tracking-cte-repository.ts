@@ -35,6 +35,7 @@ projected AS (
       WHEN COALESCE(cg.svc_count, 0) > 0 AND cg.has_active THEN 'ACTIVE_AT_CLIENT'
       WHEN COALESCE(cg.svc_count, 0) > 0 AND cg.has_pending THEN 'INSTALLED_AWAITING_LICENSE'
       WHEN COALESCE(cg.svc_count, 0) > 0 THEN 'DEACTIVATED'
+      WHEN hw.status = 'DESLIGADO' AND COALESCE(ei.activation_status, hw.activation_status) = 'ATIVO' THEN 'DEACTIVATED'
       WHEN COALESCE(ei.activation_status, hw.activation_status) = 'ATIVO' THEN 'ACTIVE_AT_CLIENT'
       WHEN COALESCE(ei.activation_status, hw.activation_status) IN ('AGUARDANDO_PAGAMENTO', 'AGUARDANDO_LOCALIZACAO') THEN 'INSTALLED_AWAITING_LICENSE'
       WHEN COALESCE(ei.activation_status, hw.activation_status) = 'BLOQUEADO' THEN 'BLOCKED_DELINQUENCY'

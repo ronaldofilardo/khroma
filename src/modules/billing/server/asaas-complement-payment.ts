@@ -3,6 +3,7 @@ import { recordAudit } from '@/server/audit';
 import { getReportPaymentOutcome } from '@/modules/billing/domain/billing-rules';
 import { checkPaidAmountMismatch } from '@/modules/billing/server/asaas-amount-guard';
 import { releaseIntegratorBlocksIfCurrent } from '@/modules/billing/server/integrator-block-release';
+import { trySettleResolvedClosingReport } from './closing-resolution-settle';
 
 /** Quita cobrança complementar de fechamento após confirmação no Asaas. */
 export async function applyComplementChargePayment(
@@ -28,6 +29,11 @@ export async function applyComplementChargePayment(
   await tx.closingComplementCharge.update({
     where: { id: complement.id },
     data: { status: 'QUITADO', paidAt: now },
+  });
+  await trySettleResolvedClosingReport(tx, {
+    reportId: complement.reportId,
+    now,
+    actorId: null,
   });
   const released = await releaseIntegratorBlocksIfCurrent(
     tx,

@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { canResolveEquipmentRequest } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
+import { lockEquipmentRequest } from './equipment-request-lock';
 import { notifyEquipmentRequestClosed } from './equipment-request-notifications';
 
 export async function updateEquipmentRequestStatus(
@@ -20,6 +21,7 @@ export async function updateEquipmentRequestStatus(
   }
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
+    await lockEquipmentRequest(tx, input.requestId);
     const existing = await tx.equipmentRequest.findUnique({
       where: { id: input.requestId },
       select: {

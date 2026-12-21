@@ -68,7 +68,7 @@ export async function applySyncedPaymentStatus(input: {
     }
     const viaAsaas = charge.settlementSource === 'ASAAS_WEBHOOK' || charge.settlementSource === 'ASAAS_SYNC';
     if (charge.status === 'PAGA' && viaAsaas && isAsaasRefundStatus(input.payment.status)) {
-      await tx.charge.update({ where: { id: charge.id, organizationId: input.organizationId }, data: { status: 'ESTORNADA', lastSyncedAt: input.now } });
+      await tx.charge.update({ where: { id: charge.id, organizationId: input.organizationId }, data: { status: 'ESTORNADA', paidAt: null, lastSyncedAt: input.now } });
       await recordAudit(tx, null, input.organizationId, {
         action: 'REFUND_INTEGRADOR_ASAAS_CHARGE', entityType: 'Charge', entityId: charge.id,
         before: { status: charge.status }, after: { status: 'ESTORNADA', source: 'ASAAS_SYNC' },

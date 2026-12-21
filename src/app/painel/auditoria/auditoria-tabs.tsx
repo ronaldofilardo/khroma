@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export type AuditoriaTab = 'eventos' | 'aceites' | 'asaas';
+export type AuditoriaTab = 'eventos' | 'aceites' | 'asaas' | 'juridico';
 
 interface AuditoriaTabsProps {
   readonly activeTab: AuditoriaTab;
@@ -44,13 +44,22 @@ export function AuditoriaTabs({
         ) : null}
       </Link>
       {showAsaasTab ? (
-        <Link
-          href="/painel/auditoria?aba=asaas"
-          className={`${baseClass} ${activeTab === 'asaas' ? activeClass : idleClass}`}
-          aria-current={activeTab === 'asaas' ? 'page' : undefined}
-        >
-          Eventos Asaas
-        </Link>
+        <>
+          <Link
+            href="/painel/auditoria?aba=asaas"
+            className={`${baseClass} ${activeTab === 'asaas' ? activeClass : idleClass}`}
+            aria-current={activeTab === 'asaas' ? 'page' : undefined}
+          >
+            Eventos Asaas
+          </Link>
+          <Link
+            href="/painel/auditoria?aba=juridico"
+            className={`${baseClass} ${activeTab === 'juridico' ? activeClass : idleClass}`}
+            aria-current={activeTab === 'juridico' ? 'page' : undefined}
+          >
+            Jurídico e Menores
+          </Link>
+        </>
       ) : null}
     </nav>
   );

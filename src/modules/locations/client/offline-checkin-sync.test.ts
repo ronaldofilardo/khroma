@@ -69,4 +69,20 @@ describe('offline-checkin-sync', () => {
     expect(store.removed).toEqual([]);
     expect(store.errors).toEqual([['q-fail', 'Sem conexão']]);
   });
+
+  it('captura exceção de rede e segue processando o restante da fila', async () => {
+    const store = makeStore([
+      makeEntry('q-throw', '2026-12-19T11:00:00.000Z'),
+      makeEntry('q-ok', '2026-12-19T11:30:00.000Z'),
+    ]);
+    const submit = vi.fn()
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockResolvedValueOnce({ ok: true });
+
+    const result = await syncOfflineCheckins({ maxHours: 48, submit, store, now: NOW });
+
+    expect(result).toEqual({ syncedCount: 1, expiredCount: 0, failedCount: 1, remainingCount: 1 });
+    expect(store.removed).toEqual(['q-ok']);
+    expect(store.errors).toEqual([['q-throw', 'Network down']]);
+  });
 });

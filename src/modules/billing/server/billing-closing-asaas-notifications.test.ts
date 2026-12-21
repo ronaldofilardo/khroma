@@ -73,6 +73,7 @@ describe('closing, dispute, block & Asaas notification hooks', () => {
 
     expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(1, tx, expect.objectContaining({ targetOrganizationId: null, type: 'ASAAS_EVENT_ANOMALY' }));
     expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(2, tx, expect.objectContaining({ targetOrganizationId: 'org-int', type: 'INTEGRATOR_ASAAS_PAID' }));
+    expect(mocks.resolveNotificationsInTx).toHaveBeenCalledWith(tx, { targetOrganizationId: 'org-int', dedupeKey: 'integrator-asaas:pending-links:org-int', resolvedBy: null });
     expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(3, tx, expect.objectContaining({ targetOrganizationId: 'org-int', type: 'INTEGRATOR_ASAAS_ERROR' }));
     expect(mocks.resolveNotificationsInTx).toHaveBeenCalledWith(tx, { targetOrganizationId: 'org-int', dedupeKey: 'integrator-asaas:error:org-int', resolvedBy: null });
   });

@@ -41,7 +41,7 @@ export function AccountLocationBar(props: {
     });
     setSyncing(false);
     await refreshQueue();
-    if (result.syncedCount > 0 || result.expiredCount > 0) {
+    if (result.syncedCount > 0 || result.expiredCount > 0 || result.failedCount > 0) {
       setSyncNotice(`Sincronizados: ${result.syncedCount} · Expirados: ${result.expiredCount} · Pendentes: ${result.remainingCount}`);
     }
   }, [props.policy.offlineQueueMaxHours, refreshQueue]);

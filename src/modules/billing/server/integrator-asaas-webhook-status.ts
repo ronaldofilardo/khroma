@@ -62,7 +62,7 @@ export async function applyIntegratorAsaasStatusEvent(
     const nextStatus = charge.dueDate && charge.dueDate.getTime() < now.getTime() ? 'VENCIDA' : 'EMITIDA';
     await tx.charge.update({
       where: { id: charge.id, organizationId: account.organizationId },
-      data: { status: nextStatus, paidAt: null, lastSyncedAt: now },
+      data: { status: nextStatus, paidAt: null, settlementSource: null, lastSyncedAt: now },
     });
     await recordAudit(tx, null, account.organizationId, {
       action: 'UNDO_CASH_INTEGRADOR_ASAAS_CHARGE',

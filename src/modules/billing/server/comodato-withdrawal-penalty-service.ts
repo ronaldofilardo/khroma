@@ -3,6 +3,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
+import { isRecordNotFoundError } from '@/server/persistence-errors';
 import type { Session } from '@/server/session';
 import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { toNumber } from '@/modules/billing/server/amount';
@@ -49,16 +50,22 @@ export async function applyWithdrawalPenalty(session: Session, rawInput: unknown
     });
     const penaltyReason = parsed.data.reason ?? 'Prazo de 30 dias expirado sem devolução ou reinstalação.';
 
-    const updated = await tx.comodatoWithdrawal.update({
-      where: { id: withdrawal.id },
-      data: {
-        status: 'MULTA_APLICADA',
-        penaltyAmount: penalty.penaltyAmount,
-        penaltyAppliedAt: now,
-        penaltyReason,
-        updatedBy: session.userId,
-      },
-    });
+    let updated;
+    try {
+      updated = await tx.comodatoWithdrawal.update({
+        where: { id: withdrawal.id, status: 'AGUARDANDO_DESTINO' },
+        data: {
+          status: 'MULTA_APLICADA',
+          penaltyAmount: penalty.penaltyAmount,
+          penaltyAppliedAt: now,
+          penaltyReason,
+          updatedBy: session.userId,
+        },
+      });
+    } catch (err) {
+      if (isRecordNotFoundError(err)) throw new ConflictError('Retirada já foi alterada concorrentemente.');
+      throw err;
+    }
 
     await recordAudit(tx, session.userId, withdrawal.organizationId, {
       action: 'APPLY_COMODATO_RESCISSION_PENALTY', entityType: 'ComodatoWithdrawal', entityId: withdrawal.id,

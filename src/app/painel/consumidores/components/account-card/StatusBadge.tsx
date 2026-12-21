@@ -28,6 +28,7 @@ function HardwareStatusBadge({
   hasSerial, hasComodato, activationStatus, linkedServiceState,
 }: Pick<StatusBadgeProps, 'hasSerial' | 'hasComodato' | 'activationStatus' | 'linkedServiceState'>) {
   if (!hasSerial) return <span className={BADGE_CLASS.pending}>AGUARDANDO S/N</span>;
+  if (activationStatus === 'BLOQUEADO') return <span className={BADGE_CLASS.danger}>BLOQUEADO</span>;
   if (linkedServiceState === 'ATIVO' || activationStatus === 'ATIVO') {
     return <span className={BADGE_CLASS.active}>{hasComodato ? 'ATIVO (Comodato)' : 'EQUIPAMENTO ATIVO'}</span>;
   }

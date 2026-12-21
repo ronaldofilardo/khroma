@@ -7,6 +7,7 @@ import type { Session } from '@/server/session';
 import { toNumber } from '@/modules/billing/server/amount';
 import { computeReturnDeadline } from '@/modules/billing/domain/comodato-withdrawal-rules';
 import { loadWithdrawableComodato } from './comodato-withdrawal-loader';
+import { cancelWithdrawalOpenInstallments } from './comodato-withdrawal-effects';
 import { notifyComodatoWithdrawalStarted } from './billing-comodato-notifications';
 
 const startWithdrawalSchema = z.object({
@@ -26,25 +27,22 @@ export async function startComodatoWithdrawal(session: Session, rawInput: unknow
   return executeTenantTransaction(session, permission, async (tx) => {
     const { inventory, activeLink } = await loadWithdrawableComodato(tx, session, parsed.data.inventoryId);
     const charge = activeLink.comodatoCharge;
-    const openInstallments = charge.installments.filter((entry) => entry.status === 'EMITIDA');
-    const paidCount = charge.installments.filter((entry) => entry.status === 'PAGA').length;
+    const openInstallments = charge.installments.filter(
+      (entry) => entry.status === 'EMITIDA' || entry.status === 'VENCIDA',
+    );
     const now = new Date();
     const returnDeadlineAt = computeReturnDeadline(now);
 
-    await tx.comodatoInstallment.updateMany({
-      where: { comodatoChargeId: charge.id, status: 'EMITIDA' },
-      data: { status: 'CANCELADA' },
-    });
+    await cancelWithdrawalOpenInstallments(
+      tx,
+      charge.id,
+      charge.installments.map((entry) => entry.status),
+      session.userId,
+    );
     await tx.comodatoChargeInventory.update({
       where: { id: activeLink.id },
       data: { status: 'RELEASED', replacedAt: now },
     });
-    if (paidCount === 0) {
-      await tx.comodatoCharge.update({
-        where: { id: charge.id },
-        data: { status: 'CANCELADA', updatedBy: session.userId },
-      });
-    }
     await tx.equipmentInventory.update({
       where: { id: inventory.id },
       data: { status: 'CONSIGNADO_INTEGRADOR', currentConsumerAccountId: null, updatedBy: session.userId },

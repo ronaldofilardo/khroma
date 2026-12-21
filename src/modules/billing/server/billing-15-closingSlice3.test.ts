@@ -92,7 +92,7 @@ describe('Slice 3 — contestação 1-clique (2ª/3ª+), desfazer e finalizaçã
 
     expect(updated.status).toBe('AGUARDANDO_PAGAMENTO');
     expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
-      where: { id: REPORT_ID },
+      where: { id: REPORT_ID, status: 'GERADO' },
       data: expect.objectContaining({
         status: 'AGUARDANDO_PAGAMENTO',
         heldAmount: 50,

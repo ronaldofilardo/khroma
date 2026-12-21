@@ -6,6 +6,8 @@ import { validateReturnTransition } from '../domain/custody-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { recordEquipmentAudit } from './equipment-audit';
 import { cleanupReturnedContractItems } from './equipment-return-contract-cleanup';
+import { cleanupReturnedComodatoLinks } from './equipment-return-comodato-cleanup';
+import { resolveEquipmentRmaOpened } from './equipment-custody-notification-resolvers';
 import {
   buildReturnCustodyPayload,
   releaseReturnedComponents,
@@ -60,6 +62,14 @@ export async function returnHardwareToGestor(session: Session, serialNumber: str
     const { healthy, defective } = await releaseReturnedComponents(
       tx, existing.bundleComponents, healthyTarget, clearDistributor, session.userId,
     );
+    await cleanupReturnedComodatoLinks(
+      tx,
+      [existing.id, ...healthy.map((comp) => comp.id), ...defective.map((comp) => comp.id)],
+      new Date(),
+    );
+    if (existing.status === 'RMA_DEFEITO') {
+      await resolveEquipmentRmaOpened(tx, { serialNumber: existing.serialNumber, actorId: session.userId });
+    }
 
     if (typeof tx.equipmentRequestFulfillment?.deleteMany === 'function') {
       await tx.equipmentRequestFulfillment.deleteMany({

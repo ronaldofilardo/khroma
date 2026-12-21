@@ -7,8 +7,9 @@ import { applyWithdrawalPenalty } from './comodato-withdrawal-penalty-service';
 const state = vi.hoisted(() => ({
   tx: {
     equipmentInventory: { findUnique: vi.fn(), update: vi.fn() },
+    equipmentMovement: { createMany: vi.fn() },
     consumerAccount: { findFirst: vi.fn() },
-    contractItem: { updateMany: vi.fn() },
+    contractItem: { findFirst: vi.fn(), updateMany: vi.fn() },
     comodatoWithdrawal: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
     comodatoChargeInventory: { findFirst: vi.fn(), update: vi.fn() },
     comodatoInstallment: { updateMany: vi.fn() },
@@ -62,7 +63,12 @@ describe('comodato withdrawal lifecycle', () => {
     const created = await startComodatoWithdrawal(intSession, { inventoryId: INV_ID });
     expect(created.id).toBe(WDR_ID);
     expect(state.tx.comodatoInstallment.updateMany).toHaveBeenCalledWith({
-      where: { comodatoChargeId: 'com-1', status: 'EMITIDA' }, data: { status: 'CANCELADA' },
+      where: { comodatoChargeId: 'com-1', status: { in: ['EMITIDA', 'VENCIDA'] } },
+      data: { status: 'CANCELADA' },
+    });
+    expect(state.tx.comodatoCharge.update).toHaveBeenCalledWith({
+      where: { id: 'com-1' },
+      data: { status: 'PAGA', updatedBy: 'u-int' },
     });
     expect(state.tx.contractItem.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ OR: [{ id: 'hw-1' }, { parentItemId: 'hw-1' }] }),
@@ -90,6 +96,7 @@ describe('comodato withdrawal lifecycle', () => {
       inventory: { productId: 'prod-1' },
     });
     state.tx.consumerAccount.findFirst.mockResolvedValue({ id: ACC_ID, contractTermMonths: 48 });
+    state.tx.contractItem.findFirst.mockResolvedValue({ id: ITEM_ID });
     state.emitComodatoChargeInTx.mockResolvedValueOnce(null);
     await expect(resolveWithdrawalAsReinstalled(intSession, {
       withdrawalId: WDR_ID, consumerAccountId: ACC_ID, contractItemId: ITEM_ID,
@@ -104,6 +111,7 @@ describe('comodato withdrawal lifecycle', () => {
       where: { id: INV_ID },
       data: expect.objectContaining({ status: 'INSTALADO', comodatoMonthsElapsed: 0, comodatoMonthsTotal: 48 }),
     });
+    expect(state.tx.equipmentMovement.createMany).toHaveBeenCalledTimes(1);
     expect(updated.status).toBe('REINSTALADO');
   });
 });

@@ -32,6 +32,9 @@ export function decideLockout(state: LockoutState, now: Date): LockoutDecision {
 
 /** Próximo estado após uma falha. A quinta falha trava a conta por 15 minutos. */
 export function nextStateAfterFailure(state: LockoutState, now: Date): LockoutState {
+  if (state.lockedUntil !== null && state.lockedUntil.getTime() <= now.getTime()) {
+    return { failedLoginCount: 1, lockedUntil: null };
+  }
   const failedLoginCount = state.failedLoginCount + 1;
   if (failedLoginCount < MAX_FAILED_ATTEMPTS) {
     return { failedLoginCount, lockedUntil: null };

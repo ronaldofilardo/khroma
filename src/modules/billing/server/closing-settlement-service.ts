@@ -8,6 +8,7 @@ import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { releaseIntegratorBlocksIfCurrent } from '@/modules/billing/server/integrator-block-release';
 import { emitClosingSettlementXeqmateSignals, emitComplementSettlementXeqmateSignals } from '@/modules/billing/server/closing-xeqmate-sync';
 import { notifyClosingSettled } from './billing-closing-notifications';
+import { trySettleResolvedClosingReport } from './closing-resolution-settle';
 
 const settleInputSchema = z.object({
   id: z.string().uuid('Identificador inválido.'),
@@ -69,7 +70,7 @@ export async function settleComplementCharge(session: Session, rawInput: unknown
   return executeTenantTransaction(session, 'closing:emit', async (tx) => {
     const charge = await tx.closingComplementCharge.findFirst({
       where: { id: parsed.data.id },
-      select: { id: true, organizationId: true, status: true },
+      select: { id: true, reportId: true, organizationId: true, status: true },
     });
     if (charge === null) throw new NotFoundError('Cobrança complementar não encontrada.');
     if (!SETTLABLE_STATUSES.has(charge.status)) {
@@ -80,6 +81,11 @@ export async function settleComplementCharge(session: Session, rawInput: unknown
     const updated = await tx.closingComplementCharge.update({
       where: { id: charge.id },
       data: { status: 'QUITADO', paidAt: now },
+    });
+    await trySettleResolvedClosingReport(tx, {
+      reportId: charge.reportId,
+      now,
+      actorId: session.userId,
     });
     const released = await releaseIntegratorBlocksIfCurrent(
       tx,

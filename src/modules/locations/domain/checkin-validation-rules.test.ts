@@ -4,6 +4,7 @@ import {
   isLargeRadiusWarning,
   isOfflineCheckinExpired,
   isRadiusWithinLimit,
+  pickHigherPriorityOutcome,
 } from './checkin-validation-rules';
 import type { CheckinEvaluationInput, GeolocationPolicyValues } from './location-types';
 
@@ -96,5 +97,23 @@ describe('checkin-validation-rules', () => {
     expect(isRadiusWithinLimit(600, POLICY)).toBe(false);
     expect(isLargeRadiusWarning(250, POLICY)).toBe(true);
     expect(isLargeRadiusWarning(100, POLICY)).toBe(false);
+  });
+
+  it('limita accuracyMeters ao teto da política em VALIDATE', () => {
+    const result = evaluateCheckin(makeInput({ kind: 'VALIDATE', distanceMeters: 90, accuracyMeters: 20_000, radiusMeters: 50 }));
+    expect(result).toMatchObject({ allowed: false, rejectionCode: 'OUT_OF_RANGE', maxAllowedMeters: 80 });
+  });
+
+  it('trata local não ancorado (distanceMeters null) em VALIDATE e prioriza outcomes', () => {
+    expect(evaluateCheckin(makeInput({ kind: 'VALIDATE', distanceMeters: null, accuracyMeters: 50 }))).toMatchObject({
+      allowed: false,
+      rejectionCode: 'LOCATION_NOT_ANCHORED',
+    });
+    expect(evaluateCheckin(makeInput({ kind: 'VALIDATE', distanceMeters: null, accuracyMeters: 15 }))).toMatchObject({
+      allowed: true,
+      outcome: 'VALID',
+    });
+    expect(pickHigherPriorityOutcome('RELOCATED', 'VALID')).toBe('RELOCATED');
+    expect(pickHigherPriorityOutcome('VALID', 'OUT_OF_RANGE_CONFIRMED')).toBe('OUT_OF_RANGE_CONFIRMED');
   });
 });

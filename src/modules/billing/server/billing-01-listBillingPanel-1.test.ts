@@ -42,7 +42,7 @@ describe('listBillingPanel (Painel do Integrador) (parte 1)', () => {
     harness.tx.charge.findMany.mockResolvedValueOnce([overdueCharge]);
     harness.tx.closingReport.findMany.mockResolvedValueOnce([]);
     harness.tx.delinquencyPolicy.findMany.mockResolvedValue([]);
-    harness.tx.charge.update.mockResolvedValue({ ...overdueCharge, status: 'VENCIDA' });
+    harness.tx.charge.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.consumerAccount.findMany.mockResolvedValue([]);
     harness.tx.charge.findMany.mockResolvedValueOnce([]);
     harness.tx.closingReport.findMany.mockResolvedValueOnce([]);
@@ -50,8 +50,8 @@ describe('listBillingPanel (Painel do Integrador) (parte 1)', () => {
 
     await listBillingPanel(buildSession());
 
-    expect(harness.tx.charge.update).toHaveBeenCalledWith({
-      where: { id: CHARGE_ID, organizationId: 'org-1' },
+    expect(harness.tx.charge.updateMany).toHaveBeenCalledWith({
+      where: { id: CHARGE_ID, organizationId: 'org-1', status: 'EMITIDA' },
       data: { status: 'VENCIDA' },
     });
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
@@ -70,7 +70,7 @@ describe('listBillingPanel (Painel do Integrador) (parte 1)', () => {
     harness.tx.charge.findMany.mockResolvedValueOnce([longOverdue]);
     harness.tx.closingReport.findMany.mockResolvedValueOnce([]);
     harness.tx.delinquencyPolicy.findMany.mockResolvedValue([]);
-    harness.tx.charge.update.mockResolvedValue({ ...longOverdue, status: 'VENCIDA' });
+    harness.tx.charge.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.accessBlock.findFirst.mockResolvedValue(null);
     harness.tx.accessBlock.create.mockResolvedValue({ id: 'block-1' });
     harness.tx.consumerAccount.findMany.mockResolvedValue([]);
@@ -103,7 +103,7 @@ describe('listBillingPanel (Painel do Integrador) (parte 1)', () => {
     harness.tx.charge.findMany.mockResolvedValueOnce([longOverdue]);
     harness.tx.closingReport.findMany.mockResolvedValueOnce([]);
     harness.tx.delinquencyPolicy.findMany.mockResolvedValue([]);
-    harness.tx.charge.update.mockResolvedValue({ ...longOverdue, status: 'VENCIDA' });
+    harness.tx.charge.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.accessBlock.findFirst.mockResolvedValue({ id: 'block-open' });
     harness.tx.consumerAccount.findMany.mockResolvedValue([]);
     harness.tx.charge.findMany.mockResolvedValueOnce([]);

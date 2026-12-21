@@ -7,6 +7,7 @@ import { getTransferValidationError } from '@/modules/hierarchy/domain/hierarchy
 import { canTransferPortfolio } from '@/modules/hierarchy/domain/hierarchy-actor-rules';
 import { transferPortfolioInputSchema } from '@/modules/hierarchy/types';
 import { notifyAccountStatusChanged, notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
+import { departOriginManagerTeam } from './portfolio-transfer-departure';
 
 export async function transferPortfolio(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:update');
@@ -59,10 +60,7 @@ export async function transferPortfolio(session: Session, rawInput: unknown) {
       data: { managerId: input.toManagerOrgId, inCustody: false },
     });
 
-    await tx.user.updateMany({
-      where: { organizationId: input.fromManagerOrgId, role: 'GESTOR' },
-      data: { status: 'DEPARTED' },
-    });
+    await departOriginManagerTeam(tx, input.fromManagerOrgId);
 
     await tx.auditLog.create({
       data: {

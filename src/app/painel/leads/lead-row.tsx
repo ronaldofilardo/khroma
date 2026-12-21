@@ -5,20 +5,15 @@ import { LeadPartnerStatusForm, LeadSupportAssignForm } from './lead-action-form
 import { LeadGestorDelegateForm } from './lead-gestor-delegate-form';
 import { LeadAssignmentBadges } from './lead-assignment-badges';
 
-export function LeadRow(props: LeadRowProps) {
+const TERMINAL_STATUSES = new Set(['CONVERTED', 'DISCARDED', 'DUPLICATE']);
+
+function LeadActionsCell(props: LeadRowProps & { readonly isTerminal: boolean }) {
   const {
-    lead, partners, isSupport, isGestor, currentOrgId,
-    assignFormAction, isAssignPending,
-    delegateFormAction, isDelegatePending,
-    statusFormAction, isStatusPending,
-    onOpenConvertModal,
+    lead, partners, isSupport, isGestor, currentOrgId, isTerminal,
+    assignFormAction, isAssignPending, delegateFormAction, isDelegatePending,
+    statusFormAction, isStatusPending, onOpenConvertModal,
   } = props;
-
-  const isDirectlyWithGestor = isGestor && lead.assignedOrgId === currentOrgId;
-  const assignedPartner = partners.find((partner) => partner.id === lead.assignedOrgId);
-  const partnerName =
-    assignedPartner?.name ?? (isDirectlyWithGestor ? 'Sua Operação Direta' : lead.assignedOrgId ? 'Parceiro Vinculado' : 'Não atribuído');
-
+  if (isTerminal) return <span className="text-xs text-[var(--text-muted)]">Encerrado</span>;
   const statusForm = (
     <LeadPartnerStatusForm
       lead={lead}
@@ -27,6 +22,35 @@ export function LeadRow(props: LeadRowProps) {
       onOpenConvertModal={onOpenConvertModal}
     />
   );
+  if (isSupport) {
+    return (
+      <LeadSupportAssignForm
+        leadId={lead.id} currentOrgId={lead.assignedOrgId} partners={partners}
+        assignFormAction={assignFormAction} isAssignPending={isAssignPending}
+      />
+    );
+  }
+  if (isGestor) {
+    return (
+      <div className="flex flex-col gap-2">
+        <LeadGestorDelegateForm
+          leadId={lead.id} currentAssignedOrgId={lead.assignedOrgId} currentOrgId={currentOrgId}
+          partners={partners} delegateFormAction={delegateFormAction} isDelegatePending={isDelegatePending}
+        />
+        {lead.status === 'ASSIGNED' && statusForm}
+      </div>
+    );
+  }
+  return lead.status === 'ASSIGNED' ? statusForm : null;
+}
+
+export function LeadRow(props: LeadRowProps) {
+  const { lead, partners, isGestor, currentOrgId } = props;
+  const isTerminal = TERMINAL_STATUSES.has(lead.status);
+  const isDirectlyWithGestor = isGestor && lead.assignedOrgId === currentOrgId;
+  const assignedPartner = partners.find((partner) => partner.id === lead.assignedOrgId);
+  const partnerName =
+    assignedPartner?.name ?? (isDirectlyWithGestor ? 'Sua Operação Direta' : lead.assignedOrgId ? 'Parceiro Vinculado' : 'Não atribuído');
 
   return (
     <tr className="hover:bg-[var(--surface-card)]/50 transition">
@@ -55,29 +79,7 @@ export function LeadRow(props: LeadRowProps) {
         partnerName={partnerName}
       />
       <td className="p-3">
-        {isSupport && (
-          <LeadSupportAssignForm
-            leadId={lead.id}
-            currentOrgId={lead.assignedOrgId}
-            partners={partners}
-            assignFormAction={assignFormAction}
-            isAssignPending={isAssignPending}
-          />
-        )}
-        {isGestor && (
-          <div className="flex flex-col gap-2">
-            <LeadGestorDelegateForm
-              leadId={lead.id}
-              currentAssignedOrgId={lead.assignedOrgId}
-              currentOrgId={currentOrgId}
-              partners={partners}
-              delegateFormAction={delegateFormAction}
-              isDelegatePending={isDelegatePending}
-            />
-            {lead.status === 'ASSIGNED' && statusForm}
-          </div>
-        )}
-        {!isSupport && !isGestor && lead.status === 'ASSIGNED' && statusForm}
+        <LeadActionsCell {...props} isTerminal={isTerminal} />
       </td>
     </tr>
   );

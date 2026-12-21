@@ -31,11 +31,17 @@ export async function removeScannedSerialFromBatch(
   assertAuthorized(session, 'equipment:stock-entry');
 
   return executeTenantTransaction(session, 'equipment:stock-entry', async (tx) => {
+    if (typeof tx.$queryRaw === 'function') {
+      await tx.$queryRaw`SELECT id FROM "equipment_batches" WHERE id = ${input.batchId}::uuid FOR UPDATE`;
+    }
     const batch = typeof tx.equipmentBatch.findUnique === 'function'
       ? await tx.equipmentBatch.findUnique({ where: { id: input.batchId }, select: { id: true, status: true } })
       : null;
     if (batch?.status === 'CANCELADO') {
       throw new Error('Lote cancelado não permite alteração de seriais.');
+    }
+    if (batch?.status === 'CONCLUIDO') {
+      throw new Error('Lote concluído não permite alteração de seriais.');
     }
 
     await cleanupInitialScanMovement(tx, input.batchId, input.serialNumber);

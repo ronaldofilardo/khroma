@@ -60,7 +60,7 @@ export async function processIntegratorAsaasWebhook(input: {
     if (!account || account.deletedAt !== null || !account.webhookTokenEncrypted || !account.apiKeyEncrypted) {
       return null;
     }
-    const existing = await tx.asaasEvent.findUnique({ where: { eventId: payload.id }, select: { outcome: true } });
+    const existing = await tx.asaasEvent.findUnique({ where: { eventId: payload.id }, select: { id: true, outcome: true } });
     return { account, existing };
   });
 
@@ -76,6 +76,7 @@ export async function processIntegratorAsaasWebhook(input: {
   const payloadHash = createHash('sha256').update(input.rawBody).digest('hex');
   return applyIntegratorAsaasWebhookTransition({
     account: { id: auth.account.id, organizationId: auth.account.organizationId, environment: auth.account.environment },
+    existingEventId: auth.existing?.id,
     eventId: payload.id,
     eventType: payload.event,
     payloadHash,

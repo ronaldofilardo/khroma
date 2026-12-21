@@ -22,17 +22,19 @@ export async function syncOverdueComplements(
     if (complement.dueDate.getTime() >= today.getTime()) continue;
     hasOverdue = true;
     if (complement.status === 'AGUARDANDO_PAGAMENTO') {
-      const updated = await tx.closingComplementCharge.update({
-        where: { id: complement.id },
+      const updated = await tx.closingComplementCharge.updateMany({
+        where: { id: complement.id, status: 'AGUARDANDO_PAGAMENTO' },
         data: { status: 'VENCIDO' },
       });
-      await recordAudit(tx, null, organizationId, {
-        action: 'MARK_COMPLEMENT_OVERDUE',
-        entityType: 'ClosingComplementCharge',
-        entityId: complement.id,
-        before: { status: 'AGUARDANDO_PAGAMENTO' },
-        after: { status: updated.status },
-      });
+      if (updated.count === 1) {
+        await recordAudit(tx, null, organizationId, {
+          action: 'MARK_COMPLEMENT_OVERDUE',
+          entityType: 'ClosingComplementCharge',
+          entityId: complement.id,
+          before: { status: 'AGUARDANDO_PAGAMENTO' },
+          after: { status: 'VENCIDO' },
+        });
+      }
     }
   }
   return hasOverdue;

@@ -6,6 +6,7 @@ import {
 } from '@/modules/equipment/domain/rma-comodato-rules';
 import { recordEquipmentMovements } from '@/modules/equipment/server/equipment-movement-ledger';
 import { transferComodatoLinksOnRma } from '@/modules/billing/server/comodato-inventory-sync';
+import { uncoupleBundleComponentsOnRma } from './equipment-rma-bundle-uncouple';
 
 export function assertRmaSerialsDistinct(oldSerial: string | null, newSerial: string | null): void {
   if (!oldSerial || !newSerial) return;
@@ -69,16 +70,11 @@ export async function syncRmaEquipmentInventory(
         },
       ]);
     }
-    await tx.equipmentInventory.updateMany({
-      where: { parentInventoryId: oldInv.id, assignedOrgId: input.organizationId },
-      data: {
-        parentInventoryId: null,
-        status: 'CONSIGNADO_INTEGRADOR',
-        currentConsumerAccountId: null,
-        installedAt: null,
-        activationStatus: null,
-        updatedBy: input.actorId,
-      },
+    await uncoupleBundleComponentsOnRma(tx, {
+      parentInventoryId: oldInv.id,
+      organizationId: input.organizationId,
+      actorId: input.actorId,
+      oldSerial: input.oldSerial,
     });
 
     if (input.newSerial) {

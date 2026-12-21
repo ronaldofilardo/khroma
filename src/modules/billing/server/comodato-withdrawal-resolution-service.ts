@@ -3,8 +3,10 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
+import { isRecordNotFoundError } from '@/server/persistence-errors';
 import type { Session } from '@/server/session';
 import { getWithdrawalTransitionError, type WithdrawalStatus } from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { applyReturnedWithdrawalInventory } from './comodato-withdrawal-effects';
 import { notifyComodatoWithdrawalResolved } from './billing-comodato-notifications';
 
 const returnWithdrawalSchema = z.object({
@@ -23,7 +25,7 @@ export async function resolveWithdrawalAsReturned(session: Session, rawInput: un
   return executeTenantTransaction(session, permission, async (tx) => {
     const withdrawal = await tx.comodatoWithdrawal.findUnique({
       where: { id: parsed.data.withdrawalId },
-      select: { id: true, organizationId: true, managerId: true, status: true },
+      select: { id: true, organizationId: true, managerId: true, inventoryId: true, status: true },
     });
     if (withdrawal === null) throw new NotFoundError('Retirada não encontrada.');
     if (session.scope === 'INTEGRADOR' && withdrawal.organizationId !== session.organizationId) {
@@ -34,9 +36,19 @@ export async function resolveWithdrawalAsReturned(session: Session, rawInput: un
     if (error !== null) throw new ConflictError(error);
 
     const now = new Date();
-    const updated = await tx.comodatoWithdrawal.update({
-      where: { id: withdrawal.id },
-      data: { status: 'DEVOLVIDO', resolvedAt: now, updatedBy: session.userId },
+    let updated;
+    try {
+      updated = await tx.comodatoWithdrawal.update({
+        where: { id: withdrawal.id, status: { in: ['AGUARDANDO_DESTINO', 'MULTA_APLICADA'] } },
+        data: { status: 'DEVOLVIDO', resolvedAt: now, updatedBy: session.userId },
+      });
+    } catch (err) {
+      if (isRecordNotFoundError(err)) throw new ConflictError('Retirada já foi encerrada concorrentemente.');
+      throw err;
+    }
+    await applyReturnedWithdrawalInventory(tx, session, {
+      organizationId: withdrawal.organizationId,
+      inventoryId: withdrawal.inventoryId,
     });
 
     await recordAudit(tx, session.userId, withdrawal.organizationId, {

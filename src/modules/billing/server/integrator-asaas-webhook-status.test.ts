@@ -57,7 +57,7 @@ describe('applyIntegratorAsaasStatusEvent', () => {
     );
     expect(outcome).toBe('PROCESSED');
     expect(tx.charge.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { status: 'VENCIDA', paidAt: null, lastSyncedAt: now } }),
+      expect.objectContaining({ data: { status: 'VENCIDA', paidAt: null, settlementSource: null, lastSyncedAt: now } }),
     );
   });
 });

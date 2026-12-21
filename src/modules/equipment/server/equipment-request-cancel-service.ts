@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { ConflictError, NotFoundError } from '@/server/errors';
 import { unlockCommercialTermsIfNoCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { recordEquipmentAudit } from './equipment-audit';
+import { lockEquipmentRequest } from './equipment-request-lock';
 import { notifyEquipmentRequestClosed } from './equipment-request-notifications';
 
 /** Cancela uma solicitação de remessa pendente aberta pelo próprio integrador. */
@@ -14,6 +15,7 @@ export async function cancelOwnEquipmentRequest(
   assertAuthorized(session, 'equipment:request');
 
   return executeTenantTransaction(session, 'equipment:request', async (tx) => {
+    await lockEquipmentRequest(tx, input.requestId);
     const request = await tx.equipmentRequest.findFirst({
       where: { id: input.requestId, requesterOrgId: session.organizationId, deletedAt: null },
       select: {

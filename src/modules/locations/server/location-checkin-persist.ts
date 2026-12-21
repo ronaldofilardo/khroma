@@ -2,7 +2,7 @@ import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
-import { evaluateCheckin } from '../domain/checkin-validation-rules';
+import { evaluateCheckin, pickHigherPriorityOutcome } from '../domain/checkin-validation-rules';
 import type { GeolocationPolicyValues, LocationCheckinOutcome } from '../domain/location-types';
 import type { RecordLocationCheckinInput } from '../location-schemas';
 import { promotePendingLocationItemsOnCheckin } from './location-checkin-activation-hook';
@@ -41,7 +41,7 @@ export function evaluateAssetsForCheckin(params: {
       previousPointId: asset.installationPointId, targetPointId: params.targetPointId, relocationReason: reasonByAsset.get(asset.id),
     });
     if (!check.allowed || !check.outcome) throw new ValidationError(check.rejectionMessage ?? 'Check-in rejeitado.');
-    outcome = check.outcome;
+    outcome = pickHigherPriorityOutcome(outcome, check.outcome);
   }
   return { outcome, reasonByAsset };
 }

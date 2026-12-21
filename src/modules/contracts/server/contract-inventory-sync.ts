@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { recordContractInventoryMovement } from './contract-inventory-movement';
+import { resolveEquipmentAwaitingInstall } from '@/modules/equipment/server/equipment-custody-notification-resolvers';
 
 export function isKhromaTrackedHardware(product: {
   readonly isHardware: boolean;
@@ -69,6 +70,7 @@ export async function markInventoryInstalled(
       { status: 'INSTALADO', currentConsumerAccountId: input.consumerAccountId, installedAt: input.now },
     );
     await recordContractInventoryMovement(tx, ids, 'CONSIGNADO_INTEGRADOR', 'INSTALADO', input.organizationId, 'Instalação vinculada a contrato de consumidor');
+    await resolveEquipmentAwaitingInstall(tx, { organizationId: input.organizationId, actorId: null });
   }
 }
 

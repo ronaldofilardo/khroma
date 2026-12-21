@@ -1,9 +1,11 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { assignLeadInputSchema, updateLeadStatusInputSchema } from '@/modules/leads/types';
 import { notifyLeadAssigned, resolveLeadNotifications } from './lead-notification-hooks';
+
+const TERMINAL_LEAD_STATUSES = new Set(['CONVERTED', 'DISCARDED', 'DUPLICATE']);
 
 /**
  * Atribui ou reatribui manualmente um lead a uma organização parceira (exclusivo SUPORTE).
@@ -13,18 +15,20 @@ export async function assignLead(session: Session, rawInput: unknown) {
   const input = assignLeadInputSchema.parse(rawInput);
 
   return executeTenantTransaction(session, 'lead:assign', async (tx) => {
-    const lead = await tx.lead.findUnique({
-      where: { id: input.leadId },
-    });
-    if (!lead) {
-      throw new NotFoundError('Lead não encontrado.');
+    const lead = await tx.lead.findUnique({ where: { id: input.leadId } });
+    if (!lead) throw new NotFoundError('Lead não encontrado.');
+    if (TERMINAL_LEAD_STATUSES.has(lead.status)) {
+      throw new ConflictError('Leads encerrados ou duplicados não podem ser reatribuídos.');
     }
 
     const partner = await tx.organization.findUnique({
       where: { id: input.assignedOrgId },
-      select: { id: true, name: true, kind: true, users: { where: { role: 'GESTOR', deletedAt: null }, select: { id: true }, take: 1 } },
+      select: {
+        id: true, name: true, kind: true, deletedAt: true,
+        users: { where: { role: 'GESTOR', deletedAt: null }, select: { id: true }, take: 1 },
+      },
     });
-    if (!partner || partner.kind !== 'PARCEIRA') {
+    if (!partner || partner.deletedAt !== null || partner.kind !== 'PARCEIRA') {
       throw new ValidationError('Organização de destino inválida ou não é parceira.');
     }
 
@@ -63,14 +67,11 @@ export async function updateLeadStatus(session: Session, rawInput: unknown) {
   const input = updateLeadStatusInputSchema.parse(rawInput);
 
   return executeTenantTransaction(session, 'lead:convert', async (tx) => {
-    const lead = await tx.lead.findUnique({
-      where: { id: input.leadId },
-    });
-    if (!lead) {
-      throw new NotFoundError('Lead não encontrado.');
+    const lead = await tx.lead.findUnique({ where: { id: input.leadId } });
+    if (!lead) throw new NotFoundError('Lead não encontrado.');
+    if (TERMINAL_LEAD_STATUSES.has(lead.status)) {
+      throw new ConflictError('Este lead já está encerrado.');
     }
-
-    // Se não for SUPORTE, valida se o lead está atribuído à organização do usuário
     if (session.role !== 'SUPORTE' && lead.assignedOrgId !== session.organizationId) {
       throw new ValidationError('Acesso não autorizado a este lead.');
     }
@@ -89,9 +90,7 @@ export async function updateLeadStatus(session: Session, rawInput: unknown) {
       },
     });
 
-    if (input.status === 'CONVERTED' || input.status === 'DISCARDED') {
-      await resolveLeadNotifications(tx, { leadId: updated.id, assignedOrgId: lead.assignedOrgId, actorId: session.userId });
-    }
+    await resolveLeadNotifications(tx, { leadId: updated.id, assignedOrgId: lead.assignedOrgId, actorId: session.userId });
     return { leadId: updated.id, status: updated.status };
   });
 }

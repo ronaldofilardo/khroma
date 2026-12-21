@@ -32,7 +32,7 @@ license_agg AS (
     BOOL_OR(ch.status = 'EMITIDA' AND ch.boleto_sent_at IS NOT NULL) AS has_sent,
     BOOL_OR(ch.status = 'EMITIDA') AS has_open
   FROM contract_charge_links ccl
-  LEFT JOIN charges ch ON ch.id = ccl.charge_id AND ch.deleted_at IS NULL AND ch.status NOT IN ('CANCELADA', 'ESTORNADA')
+  LEFT JOIN charges ch ON ch.id = ccl.charge_id AND ch.deleted_at IS NULL AND ch.status NOT IN ('CANCELADA', 'ESTORNADA') AND ch.channel <> 'INTEGRADOR_ASAAS'
   GROUP BY ccl.serial_number
 ),
 latest_req AS (

@@ -28,7 +28,7 @@ describe('cancelCharge (Cancelamento)', () => {
 
     expect(result.status).toBe('CANCELADA');
     expect(harness.tx.charge.update).toHaveBeenCalledWith({
-      where: { id: CHARGE_ID, organizationId: 'org-1' },
+      where: { id: CHARGE_ID, organizationId: 'org-1', status: { in: ['EMITIDA', 'VENCIDA'] } },
       data: { status: 'CANCELADA' },
     });
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({

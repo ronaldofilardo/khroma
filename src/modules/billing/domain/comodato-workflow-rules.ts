@@ -5,6 +5,12 @@ export function resolveComodatoHeaderStatus(
   if (installmentStatuses.every((status) => status === 'PAGA')) return 'PAGA';
   if (installmentStatuses.every((status) => status === 'CANCELADA')) return 'CANCELADA';
   if (
+    installmentStatuses.every((status) => status === 'PAGA' || status === 'CANCELADA') &&
+    installmentStatuses.some((status) => status === 'PAGA')
+  ) {
+    return 'PAGA';
+  }
+  if (
     installmentStatuses.some((status) => status === 'ESTORNADA') &&
     !installmentStatuses.some((status) => status === 'PAGA')
   ) {

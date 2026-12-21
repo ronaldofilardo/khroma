@@ -73,6 +73,18 @@ export async function removeOfflineCheckin(queueId: string): Promise<void> {
   database.close();
 }
 
+export async function clearOfflineCheckins(): Promise<void> {
+  if (!hasIndexedDb()) return;
+  const database = await openQueueDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = database.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error ?? new Error('Falha ao limpar fila offline.'));
+  });
+  database.close();
+}
+
 export async function markOfflineCheckinError(queueId: string, message: string): Promise<void> {
   if (!hasIndexedDb()) return;
   const database = await openQueueDb();

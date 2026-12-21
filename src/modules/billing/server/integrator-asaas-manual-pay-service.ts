@@ -3,6 +3,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
+import { isRecordNotFoundError } from '@/server/persistence-errors';
 import { decryptField } from '@/lib/encrypt';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
@@ -80,18 +81,25 @@ export async function markIntegratorAsaasChargePaidManually(
   }
 
   await executeTenantTransaction(session, 'billing:manage', async (tx) => {
-    await tx.charge.update({
-      where: { id: loaded.charge!.id, organizationId: session.organizationId },
-      data: {
-        status: 'PAGA',
-        paidAt: now,
-        settlementSource: 'MANUAL',
-        manualPaymentMethod: parsed.data.method,
-        confirmationReason: parsed.data.reason,
-        confirmedBy: null,
-        lastSyncedAt: now,
-      },
-    });
+    try {
+      await tx.charge.update({
+        where: {
+          id: loaded.charge!.id,
+          organizationId: session.organizationId,
+          status: { in: ['EMITIDA', 'VENCIDA'] },
+        },
+        data: {
+          status: 'PAGA', paidAt: now, settlementSource: 'MANUAL',
+          manualPaymentMethod: parsed.data.method, confirmationReason: parsed.data.reason,
+          confirmedBy: null, lastSyncedAt: now,
+        },
+      });
+    } catch (error) {
+      if (isRecordNotFoundError(error)) {
+        throw new ConflictError('Parcela já foi quitada ou cancelada concorrentemente.');
+      }
+      throw error;
+    }
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'MANUAL_PAY_INTEGRADOR_ASAAS_CHARGE',
       entityType: 'Charge',

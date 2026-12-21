@@ -10,6 +10,7 @@ import { createConsumerAccountInputSchema } from '@/modules/contracts/consumer-a
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { createInitialConsumerAsset } from './consumer-account-initial-asset-service';
 import { buildConsumerAccountData } from './consumer-account-data-builder';
+import { convertLeadOnAccountCreation } from './consumer-account-lead-convert';
 
 export async function createConsumerAccount(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -38,23 +39,12 @@ export async function createConsumerAccount(session: Session, rawInput: unknown)
     await reconcileConsumerAccountCrmService(tx, session, account.id);
 
     if (input.leadId) {
-      await tx.lead.update({
-        where: { id: input.leadId },
-        data: {
-          status: 'CONVERTED',
-          events: {
-            create: {
-              action: 'CONVERTED_TO_CONSUMER_ACCOUNT',
-              actorId: session.userId,
-              details: {
-                consumerAccountId: account.id,
-                consumerAccountName: account.name,
-                document: input.document ? maskDocument(input.document) : null,
-                hasInitialProduct: initialItem !== null,
-              },
-            },
-          },
-        },
+      await convertLeadOnAccountCreation(tx, session, {
+        leadId: input.leadId,
+        consumerAccountId: account.id,
+        consumerAccountName: account.name,
+        maskedDocument: input.document ? maskDocument(input.document) : null,
+        hasInitialProduct: initialItem !== null,
       });
     }
 

@@ -78,7 +78,12 @@ export async function notifyAsaasEventAnomaly(tx: TenantTransaction, params: { r
 }
 
 export async function notifyIntegratorAsaasPaid(tx: TenantTransaction, params: { readonly chargeId: string; readonly organizationId: string }): Promise<void> {
-  await resolveNotificationsInTx(tx, { targetOrganizationId: params.organizationId, dedupeKey: `integrator-asaas:pending-link:${params.chargeId}`, resolvedBy: null });
+  const remaining = typeof tx.charge?.count === 'function'
+    ? await tx.charge.count({ where: { organizationId: params.organizationId, channel: 'INTEGRADOR_ASAAS', deletedAt: null, status: { in: ['EMITIDA', 'VENCIDA'] }, OR: [{ asaasInvoiceUrl: null }, { dueDate: { lt: new Date() } }] } })
+    : 0;
+  if (remaining === 0) {
+    await resolveNotificationsInTx(tx, { targetOrganizationId: params.organizationId, dedupeKey: `integrator-asaas:pending-links:${params.organizationId}`, resolvedBy: null });
+  }
   await emitNotificationInTx(tx, {
     targetOrganizationId: params.organizationId, type: 'INTEGRATOR_ASAAS_PAID', title: 'Pagamento recebido no Asaas próprio',
     body: 'Uma parcela de cliente foi confirmada no seu Asaas.', href: '/painel/financeiro',

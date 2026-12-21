@@ -1,29 +1,12 @@
-import type {
-  CheckinEvaluationInput,
-  CheckinEvaluationResult,
-  GeolocationPolicyValues,
-  LocationCheckinOutcome,
-} from './location-types';
+import type { CheckinEvaluationInput, CheckinEvaluationResult, LocationCheckinOutcome } from './location-types';
+export { isLargeRadiusWarning, isOfflineCheckinExpired, isRadiusWithinLimit, pickHigherPriorityOutcome } from './checkin-outcome-rules';
 
 const MIN_REASON_LENGTH = 5;
-const MIN_RADIUS_METERS = 5;
 const hasReason = (value?: string | null): boolean => (value?.trim().length ?? 0) >= MIN_REASON_LENGTH;
 const reject = (code: string, message: string, distanceMeters: number | null, maxAllowedMeters: number | null): CheckinEvaluationResult =>
   ({ allowed: false, distanceMeters, maxAllowedMeters, rejectionCode: code, rejectionMessage: message });
 const accept = (outcome: LocationCheckinOutcome, distanceMeters: number | null, maxAllowedMeters: number | null): CheckinEvaluationResult =>
   ({ allowed: true, outcome, distanceMeters, maxAllowedMeters });
-
-export function isOfflineCheckinExpired(capturedAt: Date, syncedAt: Date, maxHours: number): boolean {
-  return syncedAt.getTime() - capturedAt.getTime() > maxHours * 3600000;
-}
-
-export function isRadiusWithinLimit(radiusMeters: number, policy: GeolocationPolicyValues): boolean {
-  return radiusMeters >= MIN_RADIUS_METERS && radiusMeters <= policy.maxPointRadiusMeters;
-}
-
-export function isLargeRadiusWarning(radiusMeters: number, policy: GeolocationPolicyValues): boolean {
-  return radiusMeters >= policy.largeRadiusWarningMeters;
-}
 
 function evaluateRegister(input: CheckinEvaluationInput, relocated: boolean): CheckinEvaluationResult {
   const accuracy = input.accuracyMeters;
@@ -41,11 +24,16 @@ function evaluateRegister(input: CheckinEvaluationInput, relocated: boolean): Ch
 }
 
 function evaluateValidate(input: CheckinEvaluationInput, relocated: boolean): CheckinEvaluationResult {
-  const accuracy = input.accuracyMeters ?? 0;
-  const maxAllowed = input.radiusMeters + accuracy;
-  if (input.distanceMeters !== null && input.distanceMeters <= maxAllowed) {
-    return accept(relocated ? 'RELOCATED' : 'VALID', input.distanceMeters, maxAllowed);
+  if (input.distanceMeters === null) {
+    if (input.accuracyMeters !== null && input.accuracyMeters <= input.policy.maxRegisterAccuracyMeters) {
+      return accept(relocated ? 'RELOCATED' : 'VALID', null, input.policy.maxRegisterAccuracyMeters);
+    }
+    if (hasReason(input.reason)) return accept('OUT_OF_RANGE_CONFIRMED', null, input.policy.maxRegisterAccuracyMeters);
+    return reject('LOCATION_NOT_ANCHORED', 'Local ainda sem âncora GPS. Registre a localização primeiro ou informe justificativa.', null, input.policy.maxRegisterAccuracyMeters);
   }
+  const accuracy = Math.min(input.accuracyMeters ?? 0, input.policy.maxRegisterAccuracyMeters);
+  const maxAllowed = input.radiusMeters + accuracy;
+  if (input.distanceMeters <= maxAllowed) return accept(relocated ? 'RELOCATED' : 'VALID', input.distanceMeters, maxAllowed);
   if (hasReason(input.reason)) return accept('OUT_OF_RANGE_CONFIRMED', input.distanceMeters, maxAllowed);
   return reject('OUT_OF_RANGE', 'Leitura fora da tolerância do local. Informe justificativa.', input.distanceMeters, maxAllowed);
 }

@@ -4,7 +4,7 @@ import {
   COMODATO_SOON_DAYS,
   isWithinUpcomingWindow,
 } from '../domain/notification-deadline-rules';
-import { emitNotificationInTx } from './notification-emitter';
+import { emitNotificationInTx, resolveNotificationsInTx } from './notification-emitter';
 
 /** Atualiza pendências por prazo do Integrador (zero cron / zero HTTP Asaas). */
 export async function syncIntegratorDeadlinesInTx(
@@ -52,6 +52,12 @@ export async function syncIntegratorDeadlinesInTx(
       groupCount: pendingCharges.length, actorId: null,
     });
     syncedCount += 1;
+  } else {
+    await resolveNotificationsInTx(tx, {
+      targetOrganizationId: organizationId,
+      dedupeKey: `integrator-asaas:pending-links:${organizationId}`,
+      resolvedBy: null,
+    });
   }
 
   const withdrawals = await tx.comodatoWithdrawal.findMany({

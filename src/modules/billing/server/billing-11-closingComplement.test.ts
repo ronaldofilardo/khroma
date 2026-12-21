@@ -33,10 +33,13 @@ describe('emitComplementCharge', () => {
       organizationId: 'int-1',
       status: 'AGUARDANDO_PAGAMENTO',
     });
-    harness.tx.closingReportDispute.findMany.mockResolvedValue([
-      { id: 'disp-1', line: { amount: 50 } },
-      { id: 'disp-2', line: { amount: 25.5 } },
-    ]);
+    harness.tx.closingReportDispute.findMany
+      .mockResolvedValueOnce([
+        { id: 'disp-1', line: { amount: 50 } },
+        { id: 'disp-2', line: { amount: 25.5 } },
+      ])
+      .mockResolvedValueOnce([]);
+    harness.tx.closingReportDispute.updateMany.mockResolvedValue({ count: 2 });
     harness.tx.supportDeadlineConfig.findMany.mockResolvedValue(deadlines);
     harness.tx.closingComplementCharge.create.mockResolvedValue({ id: CHARGE_ID, amount: 75.5 });
 
@@ -47,8 +50,17 @@ describe('emitComplementCharge', () => {
       data: expect.objectContaining({ reportId: REPORT_ID, amount: 75.5 }),
     });
     expect(harness.tx.closingReportDispute.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ['disp-1', 'disp-2'] } },
+      where: {
+        id: { in: ['disp-1', 'disp-2'] },
+        status: 'CONFIRMADA',
+        chargedAt: null,
+        complementChargeId: null,
+      },
       data: { complementChargeId: CHARGE_ID, chargedAt: FROZEN_NOW },
+    });
+    expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
+      where: { id: REPORT_ID },
+      data: { heldAmount: 0 },
     });
   });
 

@@ -33,7 +33,7 @@ export async function applyIntegratorAsaasRefundOrDelete(
     if (!eligible || !isAsaasRefundStatus(payment.status)) return 'IGNORED';
     await tx.charge.update({
       where: { id: charge.id, organizationId: account.organizationId },
-      data: { status: 'ESTORNADA', lastSyncedAt: now },
+      data: { status: 'ESTORNADA', paidAt: null, lastSyncedAt: now },
     });
     await recordAudit(tx, null, account.organizationId, {
       action: 'REFUND_INTEGRADOR_ASAAS_CHARGE',

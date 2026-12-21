@@ -2,6 +2,7 @@
 
 import { logoutAction } from '@/app/painel/actions';
 import { ThemeToggle } from '@/design-system/theme/theme-toggle';
+import { clearOfflineCheckins } from '@/modules/locations/client/offline-checkin-queue';
 
 type PainelAccountMenuProps = {
   readonly userEmail: string;
@@ -17,7 +18,7 @@ export function PainelAccountMenu({ userEmail }: PainelAccountMenuProps) {
 
       <ThemeToggle />
 
-      <form action={logoutAction}>
+      <form action={logoutAction} onSubmit={() => void clearOfflineCheckins()}>
         <button
           type="submit"
           aria-label="Sair do sistema"

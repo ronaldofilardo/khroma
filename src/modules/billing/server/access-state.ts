@@ -39,31 +39,35 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
     });
 
     for (const chargeId of evaluation.overdueChargeIds) {
-      const updated = await tx.charge.update({
-        where: { id: chargeId, organizationId },
+      const updated = await tx.charge.updateMany({
+        where: { id: chargeId, organizationId, status: 'EMITIDA' },
         data: { status: 'VENCIDA' },
       });
-      await recordAudit(tx, null, organizationId, {
-        action: 'MARK_CHARGE_OVERDUE',
-        entityType: 'Charge',
-        entityId: chargeId,
-        before: { status: 'EMITIDA' },
-        after: { status: updated.status },
-      });
+      if (updated.count === 1) {
+        await recordAudit(tx, null, organizationId, {
+          action: 'MARK_CHARGE_OVERDUE',
+          entityType: 'Charge',
+          entityId: chargeId,
+          before: { status: 'EMITIDA' },
+          after: { status: 'VENCIDA' },
+        });
+      }
     }
 
     for (const reportId of evaluation.overdueReportIds) {
-      const updated = await tx.closingReport.update({
-        where: { id: reportId, organizationId },
+      const updated = await tx.closingReport.updateMany({
+        where: { id: reportId, organizationId, status: 'AGUARDANDO_PAGAMENTO' },
         data: { status: 'VENCIDO' },
       });
-      await recordAudit(tx, null, organizationId, {
-        action: 'MARK_REPORT_OVERDUE',
-        entityType: 'ClosingReport',
-        entityId: reportId,
-        before: { status: 'AGUARDANDO_PAGAMENTO' },
-        after: { status: updated.status },
-      });
+      if (updated.count === 1) {
+        await recordAudit(tx, null, organizationId, {
+          action: 'MARK_REPORT_OVERDUE',
+          entityType: 'ClosingReport',
+          entityId: reportId,
+          before: { status: 'AGUARDANDO_PAGAMENTO' },
+          after: { status: 'VENCIDO' },
+        });
+      }
     }
 
     for (const block of evaluation.contaBlocks) {

@@ -68,14 +68,14 @@ describe('Slice 2 — deadlocks, prazos, G9/G11 e transferência de gestor', () 
     harness.tx.closingComplementCharge.findMany.mockResolvedValue([
       { id: 'comp-1', dueDate: new Date('2026-11-20T12:00:00.000Z'), status: 'AGUARDANDO_PAGAMENTO' },
     ]);
-    harness.tx.closingComplementCharge.update.mockResolvedValue({ id: 'comp-1', status: 'VENCIDO' });
+    harness.tx.closingComplementCharge.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.accessBlock.findFirst.mockResolvedValue(null);
     harness.tx.accessBlock.create.mockResolvedValue({ id: 'blk-1' });
 
     await ensureAccessState(INTEGRATOR_ID);
 
-    expect(harness.tx.closingComplementCharge.update).toHaveBeenCalledWith({
-      where: { id: 'comp-1' },
+    expect(harness.tx.closingComplementCharge.updateMany).toHaveBeenCalledWith({
+      where: { id: 'comp-1', status: 'AGUARDANDO_PAGAMENTO' },
       data: { status: 'VENCIDO' },
     });
     expect(harness.tx.accessBlock.create).toHaveBeenCalledWith(

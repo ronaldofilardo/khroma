@@ -54,7 +54,7 @@ describe('emitClosingReport (cobrança principal depois do corte)', () => {
 
     expect(result.status).toBe('AGUARDANDO_PAGAMENTO');
     expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
-      where: { id: REPORT_ID },
+      where: { id: REPORT_ID, status: 'GERADO' },
       data: {
         status: 'AGUARDANDO_PAGAMENTO',
         dueDate: new Date('2026-12-02T12:00:00.000Z'),

@@ -28,7 +28,7 @@ describe('listBillingPanel (Painel do Integrador) (parte 2)', () => {
     harness.tx.delinquencyPolicy.findMany.mockResolvedValue([
       { blockAfterDays: 30, validFrom: new Date('2026-01-01T00:00:00.000Z'), validTo: null },
     ]);
-    harness.tx.charge.update.mockResolvedValue({ ...overdueCharge, status: 'VENCIDA' });
+    harness.tx.charge.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.consumerAccount.findMany.mockResolvedValue([]);
     harness.tx.charge.findMany.mockResolvedValueOnce([]);
     harness.tx.closingReport.findMany.mockResolvedValueOnce([]);
@@ -48,7 +48,7 @@ describe('listBillingPanel (Painel do Integrador) (parte 2)', () => {
     harness.tx.charge.findMany.mockResolvedValueOnce([]);
     harness.tx.closingReport.findMany.mockResolvedValueOnce([overdueReport]);
     harness.tx.delinquencyPolicy.findMany.mockResolvedValue([]);
-    harness.tx.closingReport.update.mockResolvedValue({ ...overdueReport, status: 'VENCIDO' });
+    harness.tx.closingReport.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.accessBlock.findFirst.mockResolvedValue(null);
     harness.tx.accessBlock.create.mockResolvedValue({ id: 'block-1' });
     harness.tx.consumerAccount.findMany.mockResolvedValue([]);
@@ -58,8 +58,8 @@ describe('listBillingPanel (Painel do Integrador) (parte 2)', () => {
 
     await listBillingPanel(buildSession());
 
-    expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
-      where: { id: REPORT_ID, organizationId: 'org-1' },
+    expect(harness.tx.closingReport.updateMany).toHaveBeenCalledWith({
+      where: { id: REPORT_ID, organizationId: 'org-1', status: 'AGUARDANDO_PAGAMENTO' },
       data: { status: 'VENCIDO' },
     });
     expect(harness.tx.accessBlock.create).toHaveBeenCalledWith({

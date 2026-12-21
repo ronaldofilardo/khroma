@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => {
   return {
     tx,
     emitNotificationInTx: vi.fn().mockResolvedValue('notif-1'),
+    resolveNotificationsInTx: vi.fn().mockResolvedValue(1),
     executeTenantTransaction: vi.fn(
       async (session: Session, permission: string, callback: (txArg: unknown) => Promise<unknown>) => {
         assertAuthorized(session, permission as Parameters<typeof assertAuthorized>[1]);
@@ -30,7 +31,10 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('@/server/tenant-transaction', () => ({ executeTenantTransaction: mocks.executeTenantTransaction }));
-vi.mock('./notification-emitter', () => ({ emitNotificationInTx: mocks.emitNotificationInTx }));
+vi.mock('./notification-emitter', () => ({
+  emitNotificationInTx: mocks.emitNotificationInTx,
+  resolveNotificationsInTx: mocks.resolveNotificationsInTx,
+}));
 
 import { syncDeadlineNotifications } from './notification-deadline-sync-service';
 
@@ -93,5 +97,17 @@ describe('notification deadline rules & sync', () => {
     const funcRes = await syncDeadlineNotifications(buildSession('FUNCIONARIO'), NOW);
     expect(funcRes.syncedCount).toBe(1);
     expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(mocks.tx, expect.objectContaining({ type: 'LOCATION_VALIDATION_DUE' }));
+  });
+
+  it('resolve INTEGRATOR_ASAAS_PENDING_LINK quando não há parcelas pendentes', async () => {
+    mocks.tx.closingReport.findMany.mockResolvedValueOnce([]);
+    mocks.tx.charge.findMany.mockResolvedValueOnce([]);
+    mocks.tx.comodatoWithdrawal.findMany.mockResolvedValueOnce([]);
+    await syncDeadlineNotifications(buildSession('INTEGRADOR'), NOW);
+    expect(mocks.resolveNotificationsInTx).toHaveBeenCalledWith(mocks.tx, {
+      targetOrganizationId: 'org-1',
+      dedupeKey: 'integrator-asaas:pending-links:org-1',
+      resolvedBy: null,
+    });
   });
 });

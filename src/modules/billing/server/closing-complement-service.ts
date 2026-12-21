@@ -10,6 +10,7 @@ import { addDays, sumAmounts } from '@/modules/billing/domain/billing-rules';
 import { findCurrentDeadlineConfig } from '@/modules/billing/domain/closing-deadline-rules';
 import { createAsaasBoleto } from './asaas-charge-creator';
 import { ensureGlobalAsaasCustomerForOrg } from './asaas-global-customer-resolver';
+import { syncPostEmissionHeldAmount } from './closing-dispute-held-sync';
 
 const complementInputSchema = z.object({
   reportId: z.string().uuid('ID do relatório inválido.'),
@@ -77,10 +78,24 @@ export async function emitComplementCharge(session: Session, rawInput: unknown) 
         createdBy: session.userId,
       },
     });
-    await tx.closingReportDispute.updateMany({
-      where: { id: { in: phaseA.pending.map((dispute) => dispute.id) } },
+    const pendingIds = phaseA.pending.map((dispute) => dispute.id);
+    const updatedDisputes = await tx.closingReportDispute.updateMany({
+      where: {
+        id: { in: pendingIds },
+        status: 'CONFIRMADA',
+        chargedAt: null,
+        complementChargeId: null,
+      },
       data: { complementChargeId: charge.id, chargedAt: now },
     });
+    if (
+      updatedDisputes &&
+      typeof updatedDisputes.count === 'number' &&
+      updatedDisputes.count !== pendingIds.length
+    ) {
+      throw new ConflictError('Contestações já foram cobradas concorrentemente.');
+    }
+    await syncPostEmissionHeldAmount(tx, phaseA.report.id, phaseA.report.status);
     await recordAudit(tx, session.userId, phaseA.report.organizationId, {
       action: 'EMIT_CLOSING_COMPLEMENT',
       entityType: 'ClosingComplementCharge',

@@ -1,9 +1,42 @@
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { delegateLeadInputSchema } from '@/modules/leads/types';
 import { notifyLeadDelegated } from './lead-notification-hooks';
+
+const TERMINAL_LEAD_STATUSES = new Set(['CONVERTED', 'DISCARDED', 'DUPLICATE']);
+
+async function assertGestorCanDelegateLead(
+  tx: TenantTransaction,
+  session: Session,
+  lead: { readonly status: string; readonly assignedOrgId: string | null; readonly ddd: string | null },
+  integratorManagerId: string | null,
+): Promise<void> {
+  if (TERMINAL_LEAD_STATUSES.has(lead.status)) {
+    throw new ConflictError('Leads encerrados ou duplicados não podem ser delegados.');
+  }
+  if (session.role === 'SUPORTE') return;
+  if (integratorManagerId !== session.organizationId) {
+    throw new ForbiddenError('O integrador selecionado não pertence à sua carteira.');
+  }
+  if (lead.assignedOrgId === session.organizationId) return;
+  if (lead.status === 'UNROUTED' && lead.ddd !== null) {
+    const route = await tx.dddRoute.findFirst({
+      where: { ddd: lead.ddd, responsibleOrgId: session.organizationId, active: true },
+      select: { id: true },
+    });
+    if (route !== null) return;
+  }
+  if (lead.assignedOrgId) {
+    const currentOrg = await tx.organization.findUnique({
+      where: { id: lead.assignedOrgId },
+      select: { managerId: true },
+    });
+    if (currentOrg?.managerId === session.organizationId) return;
+  }
+  throw new ForbiddenError('Acesso não autorizado para delegar este lead.');
+}
 
 /** Vincula / delega um lead para um integrador da carteira do gestor. */
 export async function delegateLeadToIntegrator(session: Session, rawInput: unknown) {
@@ -11,12 +44,8 @@ export async function delegateLeadToIntegrator(session: Session, rawInput: unkno
   const input = delegateLeadInputSchema.parse(rawInput);
 
   return executeTenantTransaction(session, 'lead:delegate', async (tx) => {
-    const lead = await tx.lead.findUnique({
-      where: { id: input.leadId },
-    });
-    if (!lead) {
-      throw new NotFoundError('Lead não encontrado.');
-    }
+    const lead = await tx.lead.findUnique({ where: { id: input.leadId } });
+    if (!lead) throw new NotFoundError('Lead não encontrado.');
 
     const integrator = await tx.organization.findUnique({
       where: { id: input.integratorOrgId },
@@ -26,27 +55,7 @@ export async function delegateLeadToIntegrator(session: Session, rawInput: unkno
       throw new ValidationError('Integrador de destino não encontrado, inativo ou inválido.');
     }
 
-    // Se não for SUPORTE, valida se o gestor é o responsável direto pelo integrador
-    // e se o lead está atribuído à carteira do gestor
-    if (session.role !== 'SUPORTE') {
-      if (integrator.managerId !== session.organizationId) {
-        throw new ForbiddenError('O integrador selecionado não pertence à sua carteira.');
-      }
-
-      const isDirectlyWithGestor = lead.assignedOrgId === session.organizationId;
-      let isWithSubordinate = false;
-      if (!isDirectlyWithGestor && lead.assignedOrgId) {
-        const currentOrg = await tx.organization.findUnique({
-          where: { id: lead.assignedOrgId },
-          select: { managerId: true },
-        });
-        isWithSubordinate = currentOrg?.managerId === session.organizationId;
-      }
-
-      if (!isDirectlyWithGestor && !isWithSubordinate) {
-        throw new ForbiddenError('Acesso não autorizado para delegar este lead.');
-      }
-    }
+    await assertGestorCanDelegateLead(tx, session, lead, integrator.managerId);
 
     const updated = await tx.lead.update({
       where: { id: input.leadId },
@@ -73,10 +82,6 @@ export async function delegateLeadToIntegrator(session: Session, rawInput: unkno
       leadId: updated.id, leadName: lead.name, previousOrgId: lead.assignedOrgId,
       integratorOrgId: integrator.id, actorId: session.userId,
     });
-    return {
-      leadId: updated.id,
-      assignedOrgId: updated.assignedOrgId,
-      integratorName: integrator.name,
-    };
+    return { leadId: updated.id, assignedOrgId: updated.assignedOrgId, integratorName: integrator.name };
   });
 }

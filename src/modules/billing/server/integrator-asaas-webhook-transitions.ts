@@ -1,12 +1,12 @@
 import { executeSystemTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
-import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
 import { isAsaasPaidStatus } from '@/modules/billing/domain/asaas-status-rules';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
 import type { AsaasEnvironment } from './integrator-asaas-http';
 import { applyIntegratorAsaasRefundOrDelete } from './integrator-asaas-webhook-refund';
 import { notifyIntegratorAsaasPaid } from './billing-asaas-notifications';
+import { claimAsaasEvent } from './asaas-event-claim';
 
 export type WebhookAccountContext = {
   readonly id: string;
@@ -53,22 +53,23 @@ async function applyChargePayment(
 
 export async function applyIntegratorAsaasWebhookTransition(input: {
   readonly account: WebhookAccountContext;
+  readonly existingEventId?: string | null;
   readonly eventId: string;
   readonly eventType: string;
   readonly payloadHash: string;
   readonly verifiedPayment: AsaasPaymentRecord;
 }): Promise<{ readonly outcome: string }> {
-  const { account, eventId, eventType, payloadHash, verifiedPayment } = input;
+  const { account, existingEventId, eventId, eventType, payloadHash, verifiedPayment } = input;
   return executeSystemTransaction(async (tx) => {
-    let event;
-    try {
-      event = await tx.asaasEvent.create({
-        data: { eventId, type: eventType, payloadHash, organizationId: account.organizationId, environment: account.environment },
-      });
-    } catch (error) {
-      if (isUniqueConstraintError(error)) return { outcome: 'DUPLICATE' };
-      throw error;
-    }
+    const event = await claimAsaasEvent(tx, {
+      existingId: existingEventId,
+      eventId,
+      eventType,
+      payloadHash,
+      organizationId: account.organizationId,
+      environment: account.environment,
+    });
+    if (!event) return { outcome: 'DUPLICATE' };
     const now = new Date();
     const isTestRef = verifiedPayment.externalReference === `khroma_test:${account.id}`;
     const isPaidEvent = eventType === 'PAYMENT_RECEIVED' || eventType === 'PAYMENT_CONFIRMED';

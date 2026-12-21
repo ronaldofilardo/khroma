@@ -81,8 +81,7 @@ describe('nextStateAfterFailure', () => {
       NOW,
     );
 
-    expect(next.failedLoginCount).toBeGreaterThanOrEqual(MAX_FAILED_ATTEMPTS);
-    expect(next.lockedUntil?.getTime()).toBe(NOW.getTime() + LOCKOUT_WINDOW_MS);
+    expect(next).toEqual({ failedLoginCount: 1, lockedUntil: null });
   });
 });
 

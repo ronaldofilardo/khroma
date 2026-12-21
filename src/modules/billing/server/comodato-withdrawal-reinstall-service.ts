@@ -3,11 +3,13 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
+import { isRecordNotFoundError } from '@/server/persistence-errors';
 import type { Session } from '@/server/session';
 import { emitComodatoChargeInTx } from './comodato-charge-service';
 import { canSimulateAsaasBoleto } from './asaas-charge-creator';
 import { emitAsaasBoletosForComodato } from './comodato-asaas-emitter';
 import { getWithdrawalTransitionError, isWithdrawalOverdue, type WithdrawalStatus } from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { validateAndSyncReinstalledHardware } from './comodato-withdrawal-effects';
 import { notifyComodatoWithdrawalResolved } from './billing-comodato-notifications';
 
 const reinstallWithdrawalSchema = z.object({
@@ -67,22 +69,25 @@ export async function resolveWithdrawalAsReinstalled(session: Session, rawInput:
     }
 
     const termMonths = destinationAccount.contractTermMonths ?? 24;
-    await tx.equipmentInventory.update({
-      where: { id: withdrawal.inventoryId },
-      data: {
-        status: 'INSTALADO',
-        currentConsumerAccountId: destinationAccount.id,
-        comodatoMonthsElapsed: 0,
-        comodatoMonthsTotal: termMonths,
-        installedAt: now,
-        updatedBy: session.userId,
-      },
+    await validateAndSyncReinstalledHardware(tx, session, {
+      withdrawalOrgId: withdrawal.organizationId,
+      destinationAccountId: destinationAccount.id,
+      contractItemId: parsed.data.contractItemId,
+      inventoryId: withdrawal.inventoryId,
+      termMonths,
+      now,
     });
 
-    const updated = await tx.comodatoWithdrawal.update({
-      where: { id: withdrawal.id },
-      data: { status: 'REINSTALADO', reinstalledComodatoChargeId: newChargeId, resolvedAt: now, updatedBy: session.userId },
-    });
+    let updated;
+    try {
+      updated = await tx.comodatoWithdrawal.update({
+        where: { id: withdrawal.id, status: 'AGUARDANDO_DESTINO' },
+        data: { status: 'REINSTALADO', reinstalledComodatoChargeId: newChargeId, resolvedAt: now, updatedBy: session.userId },
+      });
+    } catch (err) {
+      if (isRecordNotFoundError(err)) throw new ConflictError('Retirada já foi alterada concorrentemente.');
+      throw err;
+    }
 
     await recordAudit(tx, session.userId, withdrawal.organizationId, {
       action: 'RESOLVE_WITHDRAWAL_REINSTALLED', entityType: 'ComodatoWithdrawal', entityId: withdrawal.id,

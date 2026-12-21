@@ -4,6 +4,8 @@ import { listAuditLogs } from '@/modules/hierarchy/server/hierarchy-summary-read
 import { listAcceptanceReport } from '@/modules/compliance/server/acceptance-report-service';
 import { listAcceptanceAuditHistory } from '@/modules/compliance/server/acceptance-audit-service';
 import { listAsaasEvents, normalizeOutcomeFilter } from '@/modules/billing/server/asaas-events-read-service';
+import { listLegalDocumentVersions } from '@/modules/compliance/server/legal-version-read-service';
+import { listGuardianLinks } from '@/modules/compliance/server/guardian-link-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { AuditoriaTabs, type AuditoriaTab } from './auditoria-tabs';
@@ -11,11 +13,19 @@ import { AuditEventsTable } from './audit-events-table';
 import { AcceptanceReportSection } from './acceptance-report-section';
 import { AcceptanceAuditTable } from './acceptance-audit-table';
 import { AsaasEventsTable } from './asaas-events-table';
+import { LegalVersionsSection } from './legal-versions-section';
+import { GuardianLinksSection } from './guardian-links-section';
 
 export const metadata = { title: 'Trilha de Auditoria — KHROMA CRM' };
 
 interface AuditoriaPageProps {
   readonly searchParams: Promise<{ readonly aba?: string; readonly outcome?: string }>;
+}
+
+function resolveActiveTab(rawTab: string | undefined, isSupport: boolean): AuditoriaTab {
+  if (rawTab === 'juridico' && isSupport) return 'juridico';
+  if (rawTab === 'asaas' && isSupport) return 'asaas';
+  return rawTab === 'aceites' ? 'aceites' : 'eventos';
 }
 
 export default async function AuditoriaPage({ searchParams }: AuditoriaPageProps) {
@@ -28,15 +38,16 @@ export default async function AuditoriaPage({ searchParams }: AuditoriaPageProps
 
   const params = await searchParams;
   const isSupport = session.role === 'SUPORTE';
-  const activeTab: AuditoriaTab =
-    params.aba === 'asaas' && isSupport ? 'asaas' : params.aba === 'aceites' ? 'aceites' : 'eventos';
+  const activeTab = resolveActiveTab(params.aba, isSupport);
   const outcomeFilter = normalizeOutcomeFilter(params.outcome);
 
-  const [logs, acceptanceReport, acceptanceAudit, asaasEvents] = await Promise.all([
+  const [logs, acceptanceReport, acceptanceAudit, asaasEvents, legalDocs, guardianLinks] = await Promise.all([
     listAuditLogs(session),
     listAcceptanceReport(session),
     listAcceptanceAuditHistory(session),
     isSupport && activeTab === 'asaas' ? listAsaasEvents(session, outcomeFilter) : Promise.resolve([]),
+    isSupport && activeTab === 'juridico' ? listLegalDocumentVersions(session) : Promise.resolve([]),
+    isSupport && activeTab === 'juridico' ? listGuardianLinks(session) : Promise.resolve([]),
   ]);
   const pendingAcceptanceCount = acceptanceReport.filter((row) => row.pendingTypes.length > 0).length;
 
@@ -62,6 +73,11 @@ export default async function AuditoriaPage({ searchParams }: AuditoriaPageProps
         <AuditEventsTable logs={logs} />
       ) : activeTab === 'asaas' ? (
         <AsaasEventsTable events={asaasEvents} activeFilter={outcomeFilter} />
+      ) : activeTab === 'juridico' ? (
+        <div className="flex flex-col gap-6">
+          <LegalVersionsSection documents={legalDocs} />
+          <GuardianLinksSection links={guardianLinks} />
+        </div>
       ) : (
         <div className="flex flex-col gap-6">
           <AcceptanceReportSection rows={acceptanceReport} />

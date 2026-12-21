@@ -14,4 +14,8 @@ describe('comodato-workflow-rules', () => {
   it('retorna CANCELADA quando todas as parcelas foram canceladas', () => {
     expect(resolveComodatoHeaderStatus(['CANCELADA', 'CANCELADA'])).toBe('CANCELADA');
   });
+
+  it('retorna PAGA em mistura de parcelas PAGA e CANCELADA', () => {
+    expect(resolveComodatoHeaderStatus(['PAGA', 'PAGA', 'CANCELADA'])).toBe('PAGA');
+  });
 });
