@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatGeolocationError,
+  INSECURE_CONTEXT_ERROR,
   selectBetterReading,
+  shouldFallbackToCoarse,
   type GeolocationReading,
 } from './use-geolocation-capture';
 
@@ -39,5 +41,18 @@ describe('use-geolocation-capture helpers', () => {
     [99, 'Falha ao obter localização do dispositivo.'],
   ] as const)('traduz código de erro %i para mensagem pt-BR', (code, expected) => {
     expect(formatGeolocationError(code)).toBe(expected);
+  });
+
+  it.each([
+    [1, false],
+    [2, true],
+    [3, true],
+    [99, false],
+  ] as const)('decide fallback coarse para código %i → %s', (code, expected) => {
+    expect(shouldFallbackToCoarse(code)).toBe(expected);
+  });
+
+  it('expõe mensagem de contexto inseguro (HTTPS)', () => {
+    expect(INSECURE_CONTEXT_ERROR).toBe('Geolocalização requer conexão segura (HTTPS).');
   });
 });

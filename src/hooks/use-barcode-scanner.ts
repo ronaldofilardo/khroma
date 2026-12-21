@@ -19,12 +19,16 @@ export function useBarcodeScanner({ onDetected, isPaused = false }: ScannerOptio
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const cooldownRef = useRef(false);
+  const onDetectedRef = useRef(onDetected);
+
+  useEffect(() => { onDetectedRef.current = onDetected; }, [onDetected]);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) videoRef.current.srcObject = null;
     setCameraActive(false);
   }, []);
 
@@ -78,7 +82,7 @@ export function useBarcodeScanner({ onDetected, isPaused = false }: ScannerOptio
               const detectedList = await detector.detect(videoRef.current);
               if (detectedList.length > 0 && detectedList[0]?.rawValue) {
                 cooldownRef.current = true;
-                onDetected(detectedList[0].rawValue);
+                onDetectedRef.current(detectedList[0].rawValue);
                 setTimeout(() => { cooldownRef.current = false; }, 1400);
               }
             } catch {
@@ -87,6 +91,7 @@ export function useBarcodeScanner({ onDetected, isPaused = false }: ScannerOptio
           }, 250);
         }
       } catch (err) {
+        if (cancel) return;
         setCameraError(err instanceof Error ? err.message : 'Falha ao acessar câmera');
       }
     }
@@ -97,7 +102,7 @@ export function useBarcodeScanner({ onDetected, isPaused = false }: ScannerOptio
       if (timerId) clearInterval(timerId);
       stopCamera();
     };
-  }, [isPaused, onDetected, stopCamera]);
+  }, [isPaused, stopCamera]);
 
   return { videoRef, cameraActive, cameraError, hasTorch, torchActive, toggleTorch };
 }

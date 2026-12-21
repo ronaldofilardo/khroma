@@ -11,8 +11,9 @@ export function LocationCheckinQrScanner({
   readonly proofMode: 'QR_CODE' | 'SERIAL_MANUAL';
 }) {
   const [manualSerial, setManualSerial] = useState('');
+  const [cameraEnabled, setCameraEnabled] = useState(false);
   const scanner = useQrFallbackScanner({
-    isPaused: proofMode !== 'QR_CODE',
+    isPaused: proofMode !== 'QR_CODE' || !cameraEnabled,
     onDetected: (code) => onCodeDetected(code, 'QR_CODE'),
   });
 
@@ -43,10 +44,33 @@ export function LocationCheckinQrScanner({
     );
   }
 
+  if (!cameraEnabled) {
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-subtle)] p-3 text-xs">
+        <span className="text-[var(--text-secondary)]">Câmera QR pausada para não interferir na leitura de GPS.</span>
+        <button
+          type="button"
+          onClick={() => setCameraEnabled(true)}
+          className="shrink-0 rounded bg-[var(--action-primary)] px-3 py-1.5 font-semibold text-[var(--text-inverse)]"
+        >
+          Ativar câmera QR
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-inset)]">
         <video ref={scanner.videoRef} playsInline muted className="h-44 w-full object-cover" aria-label="Leitor local de QR Code" />
+        <button
+          type="button"
+          onClick={() => setCameraEnabled(false)}
+          aria-label="Desativar câmera QR"
+          className="absolute left-2 top-2 rounded bg-[var(--surface-card)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)]"
+        >
+          Desativar câmera
+        </button>
         {scanner.hasTorch && (
           <button
             type="button"

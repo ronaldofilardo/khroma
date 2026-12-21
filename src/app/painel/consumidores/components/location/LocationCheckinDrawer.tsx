@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGeolocationCapture } from '@/hooks/use-geolocation-capture';
 import { enqueueOfflineCheckin } from '@/modules/locations/client/offline-checkin-queue';
 import type { GeolocationPolicyValues } from '@/modules/locations/domain/location-types';
@@ -17,6 +17,7 @@ function getInitialLocationState(locations: readonly InstallationLocationDto[], 
     locationId: locations[0]?.id ?? '',
     pointId: locations[0]?.points[0]?.id ?? '',
     kind: kind ?? 'REGISTER',
+    proofMethod: ((ids?.length ?? 0) > 0 ? 'BATCH_LIST' : 'QR_CODE') as 'QR_CODE' | 'SERIAL_MANUAL' | 'BATCH_LIST',
     selectedIds: [...(ids ?? [])],
   };
 }
@@ -35,7 +36,7 @@ export function LocationCheckinDrawer(props: {
   const [pointId, setPointId] = useState(defaults.pointId);
   const [createMode, setCreateMode] = useState<'location' | 'subdivision' | 'point' | null>(null);
   const [kind, setKind] = useState<'REGISTER' | 'VALIDATE'>(defaults.kind);
-  const [proofMethod, setProofMethod] = useState<'QR_CODE' | 'SERIAL_MANUAL' | 'BATCH_LIST'>('QR_CODE');
+  const [proofMethod, setProofMethod] = useState<'QR_CODE' | 'SERIAL_MANUAL' | 'BATCH_LIST'>(defaults.proofMethod);
   const [noSignal, setNoSignal] = useState(false);
   const [reason, setReason] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>(defaults.selectedIds);
@@ -43,7 +44,13 @@ export function LocationCheckinDrawer(props: {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const geo = useGeolocationCapture({ timeoutMs: 15000, targetAccuracyMeters: Math.min(15, props.policy.maxRegisterAccuracyMeters) });
+  const captureGps = geo.capture;
   const batchBlocked = isBatchProofBlocked(locations, locationId, pointId, noSignal, geo.reading?.accuracyMeters, props.policy.maxRegisterAccuracyMeters);
+  const effectiveProofMethod = batchBlocked && proofMethod === 'BATCH_LIST' ? 'QR_CODE' : proofMethod;
+
+  useEffect(() => {
+    captureGps();
+  }, [captureGps]);
 
   function matchSerial(code: string, method: 'QR_CODE' | 'SERIAL_MANUAL') {
     const matched = props.hardwareAssets.find((asset) => asset.serialNumber?.trim().toLowerCase() === code.trim().toLowerCase());
@@ -56,7 +63,7 @@ export function LocationCheckinDrawer(props: {
   async function submitCheckin() {
     setFeedback(null);
     if (!locationId || selectedIds.length === 0) { setFeedback('Selecione um local e ao menos um equipamento.'); return; }
-    const payload = buildCheckinPayload({ consumerAccountId: props.consumerAccountId, locationId, pointId, kind, proofMethod, noSignal, reason, selectedIds, relocationReasons, reading: geo.reading });
+    const payload = buildCheckinPayload({ consumerAccountId: props.consumerAccountId, locationId, pointId, kind, proofMethod: effectiveProofMethod, noSignal, reason, selectedIds, relocationReasons, reading: geo.reading });
     setSubmitting(true);
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       await enqueueOfflineCheckin(payload, payload.capturedAt);
@@ -77,12 +84,12 @@ export function LocationCheckinDrawer(props: {
         <LocationHierarchySelects locations={locations} locationId={locationId} subdivisionId={subdivisionId} pointId={pointId} canCreateLocation={props.canCreateLocation} showCreateButtons={!createMode} onSelectLocation={(id) => { setLocationId(id); setSubdivisionId(''); setPointId(''); }} onSelectSubdivision={setSubdivisionId} onSelectPoint={setPointId} onStartCreate={setCreateMode} />
         {createMode && <LocationPointForm mode={createMode} consumerAccountId={props.consumerAccountId} locationId={locationId} subdivisionId={subdivisionId} defaultRadiusMeters={props.policy.defaultPointRadiusMeters} largeRadiusWarningMeters={props.policy.largeRadiusWarningMeters} onCancel={() => setCreateMode(null)} onCreatedLocation={(loc) => { setLocations((prev) => [...prev, loc]); setLocationId(loc.id); setCreateMode(null); }} onCreatedSubdivision={(sub) => { setLocations((prev) => prev.map((loc) => loc.id === locationId ? { ...loc, subdivisions: [...loc.subdivisions, sub] } : loc)); setSubdivisionId(sub.id); setCreateMode(null); }} onCreatedPoint={(pt) => { setLocations((prev) => prev.map((loc) => loc.id === locationId ? { ...loc, points: [...loc.points, pt] } : loc)); setPointId(pt.id); setCreateMode(null); }} />}
         <div className="flex flex-col gap-2 rounded border border-[var(--border-default)] bg-[var(--surface-subtle)] p-2.5 text-xs">
-          <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={noSignal || geo.capturing} onClick={geo.capture} className="rounded bg-[var(--action-primary)] px-3 py-1.5 font-semibold text-[var(--text-inverse)] disabled:opacity-50">{geo.capturing ? 'Buscando GPS (até 15s)...' : 'Capturar GPS do dispositivo'}</button>{geo.reading && <span className="font-mono text-[var(--text-secondary)]">{geo.reading.latitude.toFixed(5)}, {geo.reading.longitude.toFixed(5)} (±{Math.round(geo.reading.accuracyMeters)}m)</span>}</div>
+          <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={noSignal || geo.capturing} onClick={geo.capture} className="rounded bg-[var(--action-primary)] px-3 py-1.5 font-semibold text-[var(--text-inverse)] disabled:opacity-50">{geo.capturing ? 'Buscando GPS...' : 'Capturar GPS do dispositivo'}</button>{geo.reading && <span className="font-mono text-[var(--text-secondary)]">{geo.reading.latitude.toFixed(5)}, {geo.reading.longitude.toFixed(5)} (±{Math.round(geo.reading.accuracyMeters)}m)</span>}</div>
           <label className="flex items-center gap-2"><input type="checkbox" checked={noSignal} onChange={(ev) => { setNoSignal(ev.target.checked); if (ev.target.checked && proofMethod === 'BATCH_LIST') setProofMethod('QR_CODE'); }} />Sem sinal GPS (exige justificativa e QR/Série)</label>
           {geo.error && <p className="text-[var(--status-danger-text)]">{geo.error}</p>}
           <input value={reason} onChange={(ev) => setReason(ev.target.value)} placeholder="Justificativa (obrigatória sem sinal ou fora do raio)" className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5" />
         </div>
-        <LocationCheckinAssetPicker hardwareAssets={props.hardwareAssets} proofMethod={proofMethod} onChangeProofMethod={setProofMethod} batchBlocked={batchBlocked} selectedIds={selectedIds} onToggleAsset={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev.filter((cur) => cur !== id) : [...prev, id]))} onMatchSerial={matchSerial} targetPointId={pointId} relocationReasons={relocationReasons} onChangeRelocationReason={(id, val) => setRelocationReasons((prev) => ({ ...prev, [id]: val }))} />
+        <LocationCheckinAssetPicker hardwareAssets={props.hardwareAssets} proofMethod={effectiveProofMethod} onChangeProofMethod={setProofMethod} batchBlocked={batchBlocked} selectedIds={selectedIds} onToggleAsset={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev.filter((cur) => cur !== id) : [...prev, id]))} onMatchSerial={matchSerial} targetPointId={pointId} relocationReasons={relocationReasons} onChangeRelocationReason={(id, val) => setRelocationReasons((prev) => ({ ...prev, [id]: val }))} />
         {feedback && <p className="text-xs text-[var(--status-pending-text)]">{feedback}</p>}
         <button type="button" disabled={submitting} onClick={() => void submitCheckin()} className="rounded bg-[var(--action-primary)] py-2 text-xs font-semibold text-[var(--text-inverse)] disabled:opacity-50">{submitting ? 'Enviando...' : 'Confirmar check-in'}</button>
       </div>

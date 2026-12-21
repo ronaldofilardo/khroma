@@ -17,6 +17,9 @@ export function useQrFallbackScanner({ onDetected, isPaused = false }: QrFallbac
   const scanner = useBarcodeScanner({ onDetected, isPaused });
   const [usingJsFallback, setUsingJsFallback] = useState(false);
   const cooldownRef = useRef(false);
+  const onDetectedRef = useRef(onDetected);
+
+  useEffect(() => { onDetectedRef.current = onDetected; }, [onDetected]);
 
   useEffect(() => {
     const hasNative =
@@ -46,7 +49,7 @@ export function useQrFallbackScanner({ onDetected, isPaused = false }: QrFallbac
         const decoded = jsQR(frame.data, frame.width, frame.height, { inversionAttempts: 'dontInvert' });
         if (!decoded?.data) return;
         cooldownRef.current = true;
-        onDetected(decoded.data);
+        onDetectedRef.current(decoded.data);
         setTimeout(() => { cooldownRef.current = false; }, 1400);
       }, 350);
     }
@@ -56,7 +59,7 @@ export function useQrFallbackScanner({ onDetected, isPaused = false }: QrFallbac
       cancelled = true;
       if (intervalId !== null) clearInterval(intervalId);
     };
-  }, [isPaused, onDetected, scanner.cameraActive, scanner.videoRef]);
+  }, [isPaused, scanner.cameraActive, scanner.videoRef]);
 
   return { ...scanner, usingJsFallback };
 }
