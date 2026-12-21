@@ -16,6 +16,7 @@ type CaptureOptions = { readonly timeoutMs?: number; readonly targetAccuracyMete
  */
 export function useGeolocationCapture(options: CaptureOptions = {}) {
   const timeoutMs = options.timeoutMs ?? 15000;
+  const highAccuracyTimeoutMs = Math.min(timeoutMs, 6000);
   const targetAccuracyMeters = options.targetAccuracyMeters ?? 15;
   const watchIdRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,13 +56,13 @@ export function useGeolocationCapture(options: CaptureOptions = {}) {
         setCapturing(false);
         if (bestRef.current === null) setError(formatGeolocationError(geoError.code || fallbackCode));
       },
-      { enableHighAccuracy: false, maximumAge: 30000, timeout: 10000 },
+      { enableHighAccuracy: false, maximumAge: 300000, timeout: 15000 },
     );
   }, [clearActiveWatch]);
 
   const capture = useCallback(() => {
     stopWatch();
-    if (typeof window !== 'undefined' && !window.isSecureContext) { setError(INSECURE_CONTEXT_ERROR); return; }
+    if (process.env.NODE_ENV === 'production' && typeof window !== 'undefined' && !window.isSecureContext) { setError(INSECURE_CONTEXT_ERROR); return; }
     if (typeof navigator === 'undefined' || !navigator.geolocation) { setError('Geolocalização não suportada neste navegador.'); return; }
     captureSeqRef.current += 1;
     const seq = captureSeqRef.current;
@@ -72,7 +73,7 @@ export function useGeolocationCapture(options: CaptureOptions = {}) {
       if (captureSeqRef.current !== seq) return;
       if (bestRef.current !== null) { stopWatch(); return; }
       runCoarseFallback(seq, 3);
-    }, timeoutMs);
+    }, highAccuracyTimeoutMs);
     watchIdRef.current = navigator.geolocation.watchPosition(
       (position) => {
         if (captureSeqRef.current !== seq) return;
@@ -88,9 +89,9 @@ export function useGeolocationCapture(options: CaptureOptions = {}) {
         stopWatch();
         setError(formatGeolocationError(geoError.code));
       },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: timeoutMs },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: highAccuracyTimeoutMs },
     );
-  }, [runCoarseFallback, stopWatch, targetAccuracyMeters, timeoutMs]);
+  }, [highAccuracyTimeoutMs, runCoarseFallback, stopWatch, targetAccuracyMeters]);
 
   useEffect(() => stopWatch, [stopWatch]);
 

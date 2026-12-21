@@ -1,71 +1,83 @@
 'use client';
 
 import type { AssetDto } from '@/app/painel/consumidores/dto';
+import { hasAssetGps } from './location-checkin-defaults';
 import { LocationCheckinQrScanner } from './LocationCheckinQrScanner';
+
+const REGISTERED_BADGE = 'rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-active-text)]';
+const PENDING_BADGE = 'rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-pending-text)]';
 
 export function LocationCheckinAssetPicker({
   hardwareAssets,
   proofMethod,
   onChangeProofMethod,
-  batchBlocked,
-  selectedIds,
-  onToggleAsset,
+  selectedId,
+  savedByAsset,
+  onSelectAsset,
   onMatchSerial,
   targetPointId,
+  targetPointName,
   relocationReasons,
   onChangeRelocationReason,
 }: {
   readonly hardwareAssets: readonly AssetDto[];
-  readonly proofMethod: 'QR_CODE' | 'SERIAL_MANUAL' | 'BATCH_LIST';
-  readonly onChangeProofMethod: (method: 'QR_CODE' | 'SERIAL_MANUAL' | 'BATCH_LIST') => void;
-  readonly batchBlocked: boolean;
-  readonly selectedIds: readonly string[];
-  readonly onToggleAsset: (assetId: string) => void;
+  readonly proofMethod: 'QR_CODE' | 'SERIAL_MANUAL';
+  readonly onChangeProofMethod: (method: 'QR_CODE' | 'SERIAL_MANUAL') => void;
+  readonly selectedId: string;
+  readonly savedByAsset: Readonly<Record<string, boolean>>;
+  readonly onSelectAsset: (assetId: string) => void;
   readonly onMatchSerial: (code: string, method: 'QR_CODE' | 'SERIAL_MANUAL') => void;
-  readonly targetPointId: string;
+  readonly targetPointId: string | null;
+  readonly targetPointName: string;
   readonly relocationReasons: Readonly<Record<string, string>>;
   readonly onChangeRelocationReason: (assetId: string, reason: string) => void;
 }) {
+  const needsExplicitChoice = hardwareAssets.length > 1 && !selectedId;
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Método de prova do equipamento">
-        {(['QR_CODE', 'SERIAL_MANUAL', 'BATCH_LIST'] as const).map((method) => (
+      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Método de identificação do equipamento">
+        {(['QR_CODE', 'SERIAL_MANUAL'] as const).map((method) => (
           <button
             key={method}
             type="button"
             role="tab"
             aria-selected={proofMethod === method}
-            disabled={method === 'BATCH_LIST' && batchBlocked}
             onClick={() => onChangeProofMethod(method)}
             className={
               proofMethod === method
                 ? 'rounded border border-[var(--border-strong)] bg-[var(--surface-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]'
-                : 'rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1 text-xs text-[var(--text-secondary)] disabled:opacity-40'
+                : 'rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2.5 py-1 text-xs text-[var(--text-secondary)]'
             }
           >
-            {method === 'QR_CODE' ? 'QR Code' : method === 'SERIAL_MANUAL' ? 'Digitar S/N' : 'Em lote'}
+            {method === 'QR_CODE' ? 'QR Code' : 'Digitar S/N'}
           </button>
         ))}
       </div>
-      {batchBlocked && (
-        <p className="text-[11px] text-[var(--status-pending-text)]">
-          Modo em lote bloqueado (ponto interno com GPS fraco ou sem sinal). Use QR ou S/N.
+      <LocationCheckinQrScanner proofMode={proofMethod} onCodeDetected={onMatchSerial} />
+      {needsExplicitChoice && (
+        <p className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--status-pending-text)]">
+          Selecione qual equipamento você está registrando/validando (1 por vez).
         </p>
       )}
-      {proofMethod !== 'BATCH_LIST' && (
-        <LocationCheckinQrScanner proofMode={proofMethod} onCodeDetected={onMatchSerial} />
-      )}
-      <div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded border border-[var(--border-default)] p-2">
+      <div className="flex max-h-44 flex-col gap-1.5 overflow-y-auto rounded border border-[var(--border-default)] p-2">
         {hardwareAssets.map((asset) => {
-          const checked = selectedIds.includes(asset.id);
+          const checked = selectedId === asset.id;
+          const isLocated = hasAssetGps(asset, savedByAsset);
           const prevPointId = asset.locationSummary?.pointId ?? null;
-          const isRelocation = checked && prevPointId !== null && Boolean(targetPointId) && prevPointId !== targetPointId;
+          const prevPointName = asset.locationSummary?.pointName?.trim().toLowerCase() ?? '';
+          const nextPointName = targetPointName.trim().toLowerCase();
+          const isDifferentPoint = targetPointId ? prevPointId !== targetPointId : Boolean(nextPointName) && prevPointName !== nextPointName;
+          const isRelocation = checked && prevPointId !== null && isDifferentPoint;
           return (
             <div key={asset.id} className="flex flex-col gap-1 rounded bg-[var(--surface-subtle)] p-2 text-xs">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={checked} onChange={() => onToggleAsset(asset.id)} />
-                <span className="font-medium text-[var(--text-primary)]">{asset.description}</span>
-                {asset.serialNumber && <span className="font-mono text-[10px] text-[var(--text-muted)]">{asset.serialNumber}</span>}
+              <label className="flex flex-wrap items-center justify-between gap-2">
+                <span className="flex items-center gap-2">
+                  <input type="radio" name="checkin-target-asset" checked={checked} onChange={() => onSelectAsset(asset.id)} />
+                  <span className="font-medium text-[var(--text-primary)]">{asset.description}</span>
+                  {asset.serialNumber && <span className="font-mono text-[10px] text-[var(--text-muted)]">{asset.serialNumber}</span>}
+                </span>
+                <span className={isLocated ? REGISTERED_BADGE : PENDING_BADGE}>{isLocated ? 'GPS registrado' : 'Sem GPS'}</span>
               </label>
               {isRelocation && (
                 <input

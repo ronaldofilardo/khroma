@@ -67,6 +67,7 @@ export default async function ConsumerAccountPage({
       />
       <AccountLocationProvider
         consumerAccountId={account.id}
+        accountName={account.name}
         items={account.items}
         locations={locationPanel.locations}
         policy={locationPanel.policy}

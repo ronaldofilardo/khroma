@@ -7,9 +7,9 @@ const toNullableNumber = (value: { toString(): string } | number | null | undefi
 function resolveCoords(raw: RawAsset) {
   const loc = raw.installationPoint?.location;
   return {
-    latitude: toNullableNumber(loc?.latitude ?? raw.latitude),
-    longitude: toNullableNumber(loc?.longitude ?? raw.longitude),
-    accuracyMeters: loc?.accuracyMeters ?? raw.accuracyMeters ?? null,
+    latitude: toNullableNumber(raw.latitude ?? loc?.latitude),
+    longitude: toNullableNumber(raw.longitude ?? loc?.longitude),
+    accuracyMeters: raw.accuracyMeters ?? loc?.accuracyMeters ?? null,
   };
 }
 

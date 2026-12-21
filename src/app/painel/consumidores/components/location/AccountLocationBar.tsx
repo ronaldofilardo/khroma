@@ -21,7 +21,7 @@ export function AccountLocationBar(props: {
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const hardwareAssets = props.items.filter((entry) => entry.isHardware && entry.replacedByItemId === null);
-  const locatedCount = hardwareAssets.filter((entry) => Boolean(entry.locationSummary?.locationName || entry.locationSummary?.latitude !== null)).length;
+  const locatedCount = hardwareAssets.filter((entry) => Boolean(entry.locationSummary && (entry.locationSummary.locationName || entry.locationSummary.latitude !== null))).length;
   const pendingCount = hardwareAssets.length - locatedCount;
   const notice = syncNotice ?? locationCtx?.lastNotice ?? null;
 
@@ -63,7 +63,7 @@ export function AccountLocationBar(props: {
           <button
             type="button"
             onClick={() => locationCtx.openCheckin({ kind: pendingCount > 0 ? 'REGISTER' : 'VALIDATE' })}
-            className="rounded-[var(--radius-md)] bg-[var(--action-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--text-inverse)] hover:opacity-90"
+            className="rounded-[var(--radius-md)] bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:opacity-90"
           >
             {pendingCount > 0 ? 'Registrar localização' : 'Validar localização'}
           </button>

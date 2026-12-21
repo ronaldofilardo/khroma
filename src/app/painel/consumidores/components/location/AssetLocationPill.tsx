@@ -8,12 +8,18 @@ const INFO_CLASS =
 const PENDING_CLASS =
   'inline-flex items-center gap-1 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-pending-text)]';
 
+const formatPillCoords = (location: AssetLocationSummaryDto | null | undefined): string =>
+  location?.latitude != null && location?.longitude != null
+    ? `${location.latitude.toFixed(5)}, ${location.longitude.toFixed(5)}`
+    : '';
+
 function buildPillMeta(location?: AssetLocationSummaryDto | null) {
   const isLocated = Boolean(location && (location.locationName || location.latitude !== null));
   if (!isLocated) {
     return {
       isLocated: false,
       label: 'Aguardando localização',
+      coords: '',
       accuracy: '',
       className: PENDING_CLASS,
       title: 'Clique para registrar a localização deste equipamento',
@@ -22,14 +28,17 @@ function buildPillMeta(location?: AssetLocationSummaryDto | null) {
   const segments = [location?.locationName, location?.subdivisionName, location?.pointName].filter(
     (part): part is string => Boolean(part),
   );
+  const coords = formatPillCoords(location);
+  const baseTitle = location?.lastValidatedAt
+    ? `Validado em ${new Date(location.lastValidatedAt).toLocaleString('pt-BR')}`
+    : 'Localização registrada';
   return {
     isLocated: true,
     label: segments.length > 0 ? segments.join(' › ') : 'Local ancorado',
+    coords,
     accuracy: location?.accuracyMeters != null ? ` (±${Math.round(location.accuracyMeters)}m)` : '',
     className: INFO_CLASS,
-    title: location?.lastValidatedAt
-      ? `Validado em ${new Date(location.lastValidatedAt).toLocaleString('pt-BR')}`
-      : 'Localização registrada',
+    title: coords ? `${baseTitle} · GPS: ${coords}` : baseTitle,
   };
 }
 
@@ -45,6 +54,7 @@ export function AssetLocationPill({
   const content = (
     <>
       <span>{meta.label}</span>
+      {meta.coords && <span className="font-mono text-[var(--text-muted)] opacity-75 select-all">{meta.coords}</span>}
       {meta.accuracy && <span className="font-mono text-[var(--text-muted)]">{meta.accuracy}</span>}
     </>
   );

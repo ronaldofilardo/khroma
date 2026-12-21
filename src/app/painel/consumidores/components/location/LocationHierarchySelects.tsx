@@ -3,62 +3,84 @@
 import type { InstallationLocationDto } from '@/app/painel/consumidores/location-dto';
 
 export function LocationHierarchySelects({
-  locations,
-  locationId,
-  subdivisionId,
-  pointId,
-  canCreateLocation,
-  showCreateButtons,
-  onSelectLocation,
-  onSelectSubdivision,
-  onSelectPoint,
-  onStartCreate,
+  activeLocation,
+  suggestedLocationNames,
+  locationName,
+  subdivisionName,
+  pointName,
+  isNewPoint,
+  isIndoor,
+  onChangeLocationName,
+  onChangeSubdivisionName,
+  onChangePointName,
+  onChangeIsIndoor,
 }: {
-  readonly locations: readonly InstallationLocationDto[];
-  readonly locationId: string;
-  readonly subdivisionId: string;
-  readonly pointId: string;
-  readonly canCreateLocation: boolean;
-  readonly showCreateButtons: boolean;
-  readonly onSelectLocation: (id: string) => void;
-  readonly onSelectSubdivision: (id: string) => void;
-  readonly onSelectPoint: (id: string) => void;
-  readonly onStartCreate: (mode: 'location' | 'subdivision' | 'point') => void;
+  readonly activeLocation: InstallationLocationDto | null;
+  readonly suggestedLocationNames: readonly string[];
+  readonly locationName: string;
+  readonly subdivisionName: string;
+  readonly pointName: string;
+  readonly isNewPoint: boolean;
+  readonly isIndoor: boolean;
+  readonly onChangeLocationName: (value: string) => void;
+  readonly onChangeSubdivisionName: (value: string) => void;
+  readonly onChangePointName: (value: string) => void;
+  readonly onChangeIsIndoor: (value: boolean) => void;
 }) {
-  const activeLocation = locations.find((loc) => loc.id === locationId) ?? null;
-  const points = activeLocation?.points.filter((pt) => !subdivisionId || pt.subdivisionId === subdivisionId) ?? [];
+  const subdivisions = activeLocation?.subdivisions ?? [];
+  const points = activeLocation?.points ?? [];
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+    <div className="flex flex-col gap-2 text-xs">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <label className="flex flex-col gap-1">
           Local
-          <select value={locationId} onChange={(ev) => onSelectLocation(ev.target.value)} className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5">
-            <option value="">Selecione...</option>
-            {locations.map((loc) => <option key={loc.id} value={loc.id}>{loc.name}</option>)}
-          </select>
+          <input
+            type="text"
+            list="khroma-location-options"
+            value={locationName}
+            onChange={(ev) => onChangeLocationName(ev.target.value)}
+            placeholder="Ex.: Matriz, Hall, Portaria"
+            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5"
+          />
+          <datalist id="khroma-location-options">
+            {suggestedLocationNames.map((name) => <option key={name} value={name} />)}
+          </datalist>
         </label>
         <label className="flex flex-col gap-1">
           Subdivisão
-          <select value={subdivisionId} onChange={(ev) => onSelectSubdivision(ev.target.value)} className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5">
-            <option value="">Nenhuma</option>
-            {activeLocation?.subdivisions.map((sub) => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
-          </select>
+          <input
+            type="text"
+            list="khroma-subdivision-options"
+            value={subdivisionName}
+            onChange={(ev) => onChangeSubdivisionName(ev.target.value)}
+            placeholder="Opcional (Torre, Andar...)"
+            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5"
+          />
+          <datalist id="khroma-subdivision-options">
+            {subdivisions.map((sub) => <option key={sub.id} value={sub.name} />)}
+          </datalist>
         </label>
         <label className="flex flex-col gap-1">
           Ponto
-          <select value={pointId} onChange={(ev) => onSelectPoint(ev.target.value)} className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5">
-            <option value="">Nenhum</option>
-            {points.map((pt) => <option key={pt.id} value={pt.id}>{pt.name}{pt.isIndoor ? ' (interno)' : ''}</option>)}
-          </select>
+          <input
+            type="text"
+            list="khroma-point-options"
+            value={pointName}
+            onChange={(ev) => onChangePointName(ev.target.value)}
+            placeholder="Opcional (Corredor, Hall...)"
+            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5"
+          />
+          <datalist id="khroma-point-options">
+            {points.map((pt) => <option key={pt.id} value={pt.name} />)}
+          </datalist>
         </label>
       </div>
-      {canCreateLocation && showCreateButtons && (
-        <div className="flex flex-wrap gap-3 text-[11px]">
-          <button type="button" onClick={() => onStartCreate('location')} className="underline">+ Novo local</button>
-          {locationId && <button type="button" onClick={() => onStartCreate('subdivision')} className="underline">+ Nova subdivisão</button>}
-          {locationId && <button type="button" onClick={() => onStartCreate('point')} className="underline">+ Novo ponto</button>}
-        </div>
+      {isNewPoint && (
+        <label className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+          <input type="checkbox" checked={isIndoor} onChange={(ev) => onChangeIsIndoor(ev.target.checked)} />
+          Ambiente interno (subsolo/galpão — exige QR com GPS fraco)
+        </label>
       )}
     </div>
   );

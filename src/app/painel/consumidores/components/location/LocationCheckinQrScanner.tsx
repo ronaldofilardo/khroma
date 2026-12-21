@@ -36,7 +36,7 @@ export function LocationCheckinQrScanner({
             onCodeDetected(manualSerial.trim(), 'SERIAL_MANUAL');
             setManualSerial('');
           }}
-          className="rounded bg-[var(--action-primary)] px-3 py-2 text-xs font-semibold text-[var(--text-inverse)] disabled:opacity-50"
+          className="rounded bg-[var(--accent-brand)] px-3 py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] disabled:opacity-50"
         >
           Confirmar S/N
         </button>
@@ -51,7 +51,7 @@ export function LocationCheckinQrScanner({
         <button
           type="button"
           onClick={() => setCameraEnabled(true)}
-          className="shrink-0 rounded bg-[var(--action-primary)] px-3 py-1.5 font-semibold text-[var(--text-inverse)]"
+          className="shrink-0 rounded bg-[var(--accent-brand)] px-3 py-1.5 font-semibold text-[var(--accent-brand-contrast)]"
         >
           Ativar câmera QR
         </button>

@@ -43,8 +43,12 @@ export const checkinEntrySchema = z.object({
 
 export const recordLocationCheckinSchema = z.object({
   consumerAccountId: z.string().uuid('ID de cliente inválido.'),
-  locationId: z.string().uuid('ID de local inválido.'),
+  locationId: z.string().uuid('ID de local inválido.').optional().nullable(),
+  locationName: optionalText(160),
+  subdivisionName: optionalText(120),
   pointId: z.string().uuid('ID de ponto inválido.').optional().nullable(),
+  pointName: optionalText(160),
+  isIndoor: z.boolean().optional(),
   kind: z.enum(['REGISTER', 'VALIDATE']),
   proofMethod: z.enum(['QR_CODE', 'SERIAL_MANUAL', 'BATCH_LIST']),
   noSignal: z.boolean().default(false),
@@ -54,7 +58,10 @@ export const recordLocationCheckinSchema = z.object({
   reason: optionalText(500),
   capturedAt: z.string().datetime().optional(),
   wasOffline: z.boolean().default(false),
-  entries: z.array(checkinEntrySchema).min(1, 'Selecione ao menos um equipamento.'),
+  entries: z.array(checkinEntrySchema).length(1, 'Selecione exatamente um equipamento por check-in.'),
+}).refine((val) => Boolean(val.locationId || val.locationName?.trim()), {
+  message: 'Informe ou selecione o local de instalação.',
+  path: ['locationId'],
 });
 
 export type RecordLocationCheckinInput = z.infer<typeof recordLocationCheckinSchema>;

@@ -51,12 +51,12 @@ export async function persistCheckinAndSyncAssets(
     readonly assets: readonly CheckinAssetRow[]; readonly reasonByAsset: Map<string, string | null>;
     readonly outcome: LocationCheckinOutcome; readonly locationId: string; readonly addressSnapshot: string | null;
     readonly pointId: string | null; readonly isIndoor: boolean; readonly distanceMeters: number | null;
-    readonly anchorData: AnchorSnapshot; readonly now: Date; readonly capturedAt: Date;
+    readonly assetCoords: AnchorSnapshot; readonly now: Date; readonly capturedAt: Date;
   },
 ): Promise<{ readonly checkinId: string }> {
   const { session, payload, now } = params;
-  const latValue = params.anchorData.latitude !== null ? Number(params.anchorData.latitude) : null;
-  const lngValue = params.anchorData.longitude !== null ? Number(params.anchorData.longitude) : null;
+  const latValue = params.assetCoords.latitude !== null ? Number(params.assetCoords.latitude) : null;
+  const lngValue = params.assetCoords.longitude !== null ? Number(params.assetCoords.longitude) : null;
   const checkin = await tx.locationCheckin.create({
     data: {
       organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId,
@@ -79,7 +79,7 @@ export async function persistCheckinAndSyncAssets(
         installationPointId: params.pointId ?? asset.installationPointId, lastLocationValidatedAt: now,
         lastLocationValidatedBy: session.userId, locationProofMethod: payload.proofMethod,
         installedAt: asset.installedAt ?? now, installedBy: asset.installedBy ?? session.userId,
-        latitude: latValue, longitude: lngValue, accuracyMeters: params.anchorData.accuracyMeters,
+        latitude: latValue, longitude: lngValue, accuracyMeters: params.assetCoords.accuracyMeters,
         addressSnapshot: params.addressSnapshot,
       },
     });

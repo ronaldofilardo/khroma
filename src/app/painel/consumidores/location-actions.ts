@@ -69,6 +69,7 @@ export async function recordCheckinAction(rawInput: unknown) {
     const result = await recordLocationCheckin(session, rawInput);
     revalidatePath('/painel/consumidores');
     revalidatePath('/painel/gestores');
+    revalidatePath('/painel/simulador');
     return { ok: true as const, result };
   } catch (error) {
     return { ok: false as const, error: toMessage(error) };

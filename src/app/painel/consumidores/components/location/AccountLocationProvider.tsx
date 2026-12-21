@@ -17,6 +17,7 @@ const CLOSED_DRAWER: DrawerState = { open: false, assetIds: [], kind: 'REGISTER'
 
 export function AccountLocationProvider(props: {
   readonly consumerAccountId: string;
+  readonly accountName?: string;
   readonly items: readonly AssetDto[];
   readonly locations: readonly InstallationLocationDto[];
   readonly policy: GeolocationPolicyValues;
@@ -50,13 +51,16 @@ export function AccountLocationProvider(props: {
       {drawer.open && (
         <LocationCheckinDrawer
           consumerAccountId={props.consumerAccountId}
+          accountName={props.accountName}
           hardwareAssets={hardwareAssets}
           locations={props.locations}
           policy={props.policy}
           canCreateLocation={props.canCreateLocation}
           initialSelectedIds={drawer.assetIds}
+          scopedAssetIds={drawer.assetIds}
           initialKind={drawer.kind}
           onClose={() => setDrawer(CLOSED_DRAWER)}
+          onProgressNotice={setLastNotice}
           onSaved={(message) => {
             setDrawer(CLOSED_DRAWER);
             setLastNotice(message);

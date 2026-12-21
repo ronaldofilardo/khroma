@@ -1,51 +1,63 @@
-import type { InstallationLocationDto } from '@/app/painel/consumidores/location-dto';
+const trimOrNull = (value: string): string | null => value.trim() || null;
+
+function resolveReadingFields(
+  noSignal: boolean,
+  reading: { readonly latitude: number; readonly longitude: number; readonly accuracyMeters: number; readonly capturedAt: string } | null,
+) {
+  if (noSignal || !reading) {
+    return { latitude: null, longitude: null, accuracyMeters: null, capturedAt: new Date().toISOString() };
+  }
+  return {
+    latitude: reading.latitude,
+    longitude: reading.longitude,
+    accuracyMeters: reading.accuracyMeters,
+    capturedAt: reading.capturedAt,
+  };
+}
 
 export function isBatchProofBlocked(
-  locations: readonly InstallationLocationDto[],
-  locationId: string,
-  pointId: string,
+  isIndoor: boolean,
   noSignal: boolean,
   accuracyMeters: number | undefined,
   maxAccuracyMeters: number,
 ): boolean {
   if (noSignal) return true;
-  const point = locations.find((loc) => loc.id === locationId)?.points.find((pt) => pt.id === pointId);
-  return Boolean(point?.isIndoor && accuracyMeters !== undefined && accuracyMeters > maxAccuracyMeters);
+  return Boolean(isIndoor && accuracyMeters !== undefined && accuracyMeters > maxAccuracyMeters);
 }
 
 export function buildCheckinPayload(params: {
   readonly consumerAccountId: string;
-  readonly locationId: string;
-  readonly pointId: string;
+  readonly locationId: string | null;
+  readonly locationName: string;
+  readonly subdivisionName: string;
+  readonly pointId: string | null;
+  readonly pointName: string;
+  readonly isIndoor: boolean;
   readonly kind: 'REGISTER' | 'VALIDATE';
   readonly proofMethod: 'QR_CODE' | 'SERIAL_MANUAL' | 'BATCH_LIST';
   readonly noSignal: boolean;
   readonly reason: string;
   readonly selectedIds: readonly string[];
   readonly relocationReasons: Readonly<Record<string, string>>;
-  readonly reading: {
-    readonly latitude: number;
-    readonly longitude: number;
-    readonly accuracyMeters: number;
-    readonly capturedAt: string;
-  } | null;
+  readonly reading: { readonly latitude: number; readonly longitude: number; readonly accuracyMeters: number; readonly capturedAt: string } | null;
 }) {
   return {
     consumerAccountId: params.consumerAccountId,
     locationId: params.locationId,
-    pointId: params.pointId || null,
+    locationName: trimOrNull(params.locationName),
+    subdivisionName: trimOrNull(params.subdivisionName),
+    pointId: params.pointId,
+    pointName: trimOrNull(params.pointName),
+    isIndoor: params.isIndoor,
     kind: params.kind,
     proofMethod: params.proofMethod,
     noSignal: params.noSignal,
-    latitude: params.noSignal ? null : (params.reading?.latitude ?? null),
-    longitude: params.noSignal ? null : (params.reading?.longitude ?? null),
-    accuracyMeters: params.noSignal ? null : (params.reading?.accuracyMeters ?? null),
-    reason: params.reason.trim() || null,
-    capturedAt: params.reading?.capturedAt ?? new Date().toISOString(),
+    ...resolveReadingFields(params.noSignal, params.reading),
+    reason: trimOrNull(params.reason),
     wasOffline: false,
     entries: params.selectedIds.map((contractItemId) => ({
       contractItemId,
-      relocationReason: params.relocationReasons[contractItemId]?.trim() || null,
+      relocationReason: trimOrNull(params.relocationReasons[contractItemId] ?? ''),
     })),
   };
 }

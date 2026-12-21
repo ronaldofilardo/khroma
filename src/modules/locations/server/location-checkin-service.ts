@@ -7,50 +7,44 @@ import { calculateDistanceMeters, findCloserLocation } from '../domain/haversine
 import { recordLocationCheckinSchema } from '../location-schemas';
 import { getGeolocationPolicy } from './geolocation-policy-service';
 import { evaluateAssetsForCheckin, persistCheckinAndSyncAssets } from './location-checkin-persist';
-import { findAccountLocationById, findPointForLocation, listAccountAnchoredLocations } from './location-repository';
+import { resolveCheckinTargets } from './location-checkin-resolve';
+import { listAccountAnchoredLocations } from './location-repository';
 
-function toCoords(latitude: unknown, longitude: unknown) {
+type Coords = { readonly latitude: number; readonly longitude: number } | null;
+
+function toCoords(latitude: unknown, longitude: unknown): Coords {
   if (latitude === null || latitude === undefined || longitude === null || longitude === undefined) return null;
   return { latitude: Number(latitude), longitude: Number(longitude) };
 }
 
 async function computeProximity(
-  tx: Parameters<typeof findAccountLocationById>[0],
-  params: {
-    readonly organizationId: string; readonly consumerAccountId: string; readonly locationId: string;
-    readonly noSignal: boolean; readonly reading: ReturnType<typeof toCoords>; readonly anchor: ReturnType<typeof toCoords>;
-  },
+  tx: Parameters<typeof listAccountAnchoredLocations>[0],
+  params: { readonly organizationId: string; readonly consumerAccountId: string; readonly locationId: string; readonly noSignal: boolean; readonly reading: Coords; readonly anchor: Coords },
 ) {
-  if (params.noSignal || !params.reading || !params.anchor) {
-    return { distanceMeters: null as number | null, closerLocationWarning: null };
-  }
+  if (params.noSignal || !params.reading || !params.anchor) return { distanceMeters: null as number | null, closerLocationWarning: null };
   const distanceMeters = calculateDistanceMeters(params.reading, params.anchor);
   const rawAnchors = await listAccountAnchoredLocations(tx, params.organizationId, params.consumerAccountId);
-  const anchors = rawAnchors.map((loc) => ({
-    id: loc.id, name: loc.name, latitude: Number(loc.latitude), longitude: Number(loc.longitude), radiusMeters: loc.radiusMeters,
-  }));
-  const closerLocationWarning = findCloserLocation(params.reading, params.locationId, anchors);
-  return { distanceMeters, closerLocationWarning };
+  const anchors = rawAnchors.map((loc) => ({ id: loc.id, name: loc.name, latitude: Number(loc.latitude), longitude: Number(loc.longitude), radiusMeters: loc.radiusMeters }));
+  return { distanceMeters, closerLocationWarning: findCloserLocation(params.reading, params.locationId, anchors) };
 }
 
-async function loadCheckinScope(
-  tx: Parameters<typeof findAccountLocationById>[0],
-  session: Session,
-  consumerAccountId: string,
-  locationId: string,
-  pointId: string | null | undefined,
-  targetIds: readonly string[],
+function buildAssetCoords(
+  kind: 'REGISTER' | 'VALIDATE', noSignal: boolean, reading: Coords, accuracyMeters: number | null | undefined,
+  location: { readonly latitude: { toString(): string } | number | null; readonly longitude: { toString(): string } | number | null; readonly accuracyMeters: number | null },
 ) {
-  const location = await findAccountLocationById(tx, session.organizationId, consumerAccountId, locationId);
-  if (!location) throw new NotFoundError('Local de instalação não encontrado para este cliente.');
-  const point = pointId ? await findPointForLocation(tx, session.organizationId, location.id, pointId) : null;
-  if (pointId && !point) throw new NotFoundError('Ponto de instalação não pertence a este local.');
-  const assets = await tx.contractItem.findMany({
-    where: { id: { in: [...targetIds] }, organizationId: session.organizationId, consumerAccountId, deletedAt: null },
-    select: { id: true, installationPointId: true, requireStrongProof: true, installedAt: true, installedBy: true },
+  if (kind === 'REGISTER' && !noSignal && reading !== null) return { latitude: reading.latitude, longitude: reading.longitude, accuracyMeters: accuracyMeters ?? null };
+  return { latitude: location.latitude, longitude: location.longitude, accuracyMeters: location.accuracyMeters };
+}
+
+async function maybeAnchorLocation(
+  tx: Parameters<typeof listAccountAnchoredLocations>[0], session: Session, now: Date,
+  params: { readonly kind: 'REGISTER' | 'VALIDATE'; readonly noSignal: boolean; readonly reading: Coords; readonly anchor: Coords; readonly accuracyMeters?: number | null; readonly locationId: string },
+) {
+  if (params.kind !== 'REGISTER' || params.noSignal || params.reading === null || params.anchor !== null) return;
+  await tx.installationLocation.update({
+    where: { id: params.locationId },
+    data: { latitude: params.reading.latitude, longitude: params.reading.longitude, accuracyMeters: params.accuracyMeters ?? null, anchoredAt: now, anchoredBy: session.userId, updatedBy: session.userId },
   });
-  if (assets.length !== new Set(targetIds).size) throw new NotFoundError('Um ou mais equipamentos não pertencem a este cliente.');
-  return { location, point, assets };
 }
 
 export async function recordLocationCheckin(session: Session, rawInput: unknown) {
@@ -68,32 +62,20 @@ export async function recordLocationCheckin(session: Session, rawInput: unknown)
       throw new ValidationError(`Check-in offline expirado (prazo máximo de ${policy.offlineQueueMaxHours}h).`);
     }
     const targetIds = payload.entries.map((entry) => entry.contractItemId);
-    const { location, point, assets } = await loadCheckinScope(tx, session, payload.consumerAccountId, payload.locationId, payload.pointId, targetIds);
+    const { location, point } = await resolveCheckinTargets(tx, session, payload, policy);
+    const assets = await tx.contractItem.findMany({
+      where: { id: { in: [...targetIds] }, organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, deletedAt: null },
+      select: { id: true, installationPointId: true, requireStrongProof: true, installedAt: true, installedBy: true },
+    });
+    if (assets.length !== new Set(targetIds).size) throw new NotFoundError('Um ou mais equipamentos não pertencem a este cliente.');
     const reading = toCoords(payload.latitude, payload.longitude);
     const anchor = toCoords(location.latitude, location.longitude);
-    const { distanceMeters, closerLocationWarning } = await computeProximity(tx, {
-      organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId,
-      locationId: location.id, noSignal: payload.noSignal, reading, anchor,
-    });
-    const evaluation = evaluateAssetsForCheckin({
-      assets, payload, isIndoor: Boolean(point?.isIndoor), targetPointId: point?.id ?? null,
-      radiusMeters: location.radiusMeters, distanceMeters, policy,
-    });
-    const shouldAnchor = payload.kind === 'REGISTER' && !payload.noSignal && reading !== null && anchor === null;
-    const anchorData = shouldAnchor
-      ? { latitude: reading.latitude, longitude: reading.longitude, accuracyMeters: payload.accuracyMeters ?? null }
-      : { latitude: location.latitude, longitude: location.longitude, accuracyMeters: location.accuracyMeters };
-    if (shouldAnchor) {
-      await tx.installationLocation.update({
-        where: { id: location.id },
-        data: { ...anchorData, anchoredAt: now, anchoredBy: session.userId, updatedBy: session.userId },
-      });
-    }
-    const saved = await persistCheckinAndSyncAssets(tx, {
-      session, payload, assets, reasonByAsset: evaluation.reasonByAsset, outcome: evaluation.outcome,
-      locationId: location.id, addressSnapshot: location.addressSnapshot, pointId: point?.id ?? null,
-      isIndoor: Boolean(point?.isIndoor), distanceMeters, anchorData, now, capturedAt,
-    });
+    const { distanceMeters, closerLocationWarning } = await computeProximity(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, locationId: location.id, noSignal: payload.noSignal, reading, anchor });
+    const isIndoor = Boolean(point?.isIndoor);
+    const evaluation = evaluateAssetsForCheckin({ assets, payload, isIndoor, targetPointId: point?.id ?? null, radiusMeters: location.radiusMeters, distanceMeters, policy });
+    await maybeAnchorLocation(tx, session, now, { kind: payload.kind, noSignal: payload.noSignal, reading, anchor, accuracyMeters: payload.accuracyMeters, locationId: location.id });
+    const assetCoords = buildAssetCoords(payload.kind, payload.noSignal, reading, payload.accuracyMeters, location);
+    const saved = await persistCheckinAndSyncAssets(tx, { session, payload, assets, reasonByAsset: evaluation.reasonByAsset, outcome: evaluation.outcome, locationId: location.id, addressSnapshot: location.addressSnapshot, pointId: point?.id ?? null, isIndoor, distanceMeters, assetCoords, now, capturedAt });
     return { checkinId: saved.checkinId, outcome: evaluation.outcome, distanceMeters, closerLocationWarning, updatedItemIds: assets.map((asset) => asset.id) };
   });
 }

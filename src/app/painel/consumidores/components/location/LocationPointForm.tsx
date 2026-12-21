@@ -64,7 +64,7 @@ export function LocationPointForm(props: {
       {props.mode === 'point' && <label className="flex items-center gap-2"><input type="checkbox" checked={isIndoor} onChange={(ev) => setIsIndoor(ev.target.checked)} />Ambiente interno (subsolo/galpão — exige QR com GPS fraco)</label>}
       {error && <p className="text-[var(--status-danger-text)]">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" disabled={saving || name.trim().length < 2} onClick={() => void submit()} className="rounded bg-[var(--action-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--text-inverse)] disabled:opacity-50">{saving ? 'Salvando...' : 'Salvar'}</button>
+        <button type="button" disabled={saving || name.trim().length < 2} onClick={() => void submit()} className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] disabled:opacity-50">{saving ? 'Salvando...' : 'Salvar'}</button>
         <button type="button" onClick={props.onCancel} className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-3 py-1.5 text-xs">Cancelar</button>
       </div>
     </div>
