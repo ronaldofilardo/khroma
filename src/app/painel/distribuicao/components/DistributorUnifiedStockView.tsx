@@ -11,25 +11,23 @@ import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { useStockTrackingState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
 import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
-import { DistributorMyRequestsCard } from './DistributorMyRequestsCard';
-import { DistributorRequestsCard } from './DistributorRequestsCard';
 import type { InitialRequestData } from './DistributorRequestSuporteModal';
 import { DistributorStockActionBar } from './DistributorStockActionBar';
 import { DistributorStockOverlays, type QuickDispatchTarget } from './DistributorStockOverlays';
-import { DistributorStockTrackingTab } from './DistributorStockTrackingTab';
-import { DistributorWorkspaceTabs, type DistributorWorkspaceTab } from './DistributorWorkspaceTabs';
+import { DistributorTabPanel } from './DistributorTabPanel';
+import { DistributorWorkspaceTabs } from './DistributorWorkspaceTabs';
+import { useLazyDistributorTabs } from './useLazyDistributorTabs';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
 type ViewProps = {
-  readonly initialPage: StockTrackingPageDto; readonly operationalStock: readonly EquipmentItemDto[];
-  readonly integrators: readonly IntegratorOptionDto[]; readonly receivedRequests: readonly EquipmentRequestDto[];
-  readonly sentRequests: readonly EquipmentRequestDto[]; readonly hardwareProducts: readonly OptionProduct[];
-  readonly canEscalate: boolean; readonly canFulfill: boolean; readonly canReturn: boolean;
-  readonly initialBucket?: StockKpiBucket; readonly initialRequestCode?: string | null; readonly initialOrdersOpen?: boolean;
+  readonly initialPage: StockTrackingPageDto; readonly initialOperationalStock?: readonly EquipmentItemDto[] | null;
+  readonly initialReceivedRequests?: readonly EquipmentRequestDto[] | null; readonly integrators: readonly IntegratorOptionDto[];
+  readonly hardwareProducts: readonly OptionProduct[]; readonly canEscalate: boolean; readonly canFulfill: boolean;
+  readonly canReturn: boolean; readonly initialBucket?: StockKpiBucket; readonly initialRequestCode?: string | null; readonly initialOrdersOpen?: boolean;
 };
 
 export function DistributorUnifiedStockView({
-  initialPage, operationalStock, integrators, receivedRequests, sentRequests, hardwareProducts,
+  initialPage, initialOperationalStock = null, initialReceivedRequests = null, integrators, hardwareProducts,
   canEscalate, canFulfill, canReturn, initialBucket = 'ALL', initialRequestCode = null, initialOrdersOpen = false,
 }: ViewProps) {
   const router = useRouter();
@@ -37,21 +35,20 @@ export function DistributorUnifiedStockView({
   const [isSuporteModalOpen, setIsSuporteModalOpen] = useState(false);
   const [suporteInitialData, setSuporteInitialData] = useState<InitialRequestData | null>(null);
   const [quickDispatch, setQuickDispatch] = useState<QuickDispatchTarget | null>(null);
-  const pendingReceivedCount = receivedRequests.filter((req) => req.status === 'PENDENTE').length;
-  const openSentCount = sentRequests.filter((req) => req.status === 'PENDENTE').length;
-  const [activeTab, setActiveTab] = useState<DistributorWorkspaceTab>(
-    (initialOrdersOpen || pendingReceivedCount > 0) && !initialRequestCode ? 'received' : 'stock',
-  );
+  const tabs = useLazyDistributorTabs({
+    initialTab: initialOrdersOpen && !initialRequestCode ? 'received' : 'stock',
+    initialOperationalStock, initialReceived: initialReceivedRequests,
+  });
   const tracking = useStockTrackingState(initialPage, {
     listAction: listDistributorStockTrackingAction, detailAction: getDistributorStockSerialDetailAction,
     initialSearch: initialRequestCode ?? '', initialBucket,
   });
-
+  const operationalStock = useMemo(() => tabs.operationalStock ?? [], [tabs.operationalStock]);
   const inTransitStock = useMemo(() => operationalStock.filter((eq) => eq.status === 'EM_TRANSITO_GESTOR'), [operationalStock]);
   const readyStock = useMemo(() => operationalStock.filter((eq) => eq.status === 'ESTOQUE_GESTOR'), [operationalStock]);
-
   const { refreshNow } = tracking;
-  const refreshAll = useCallback(() => { refreshNow(); router.refresh(); }, [refreshNow, router]);
+  const { reloadActiveTab, ensureOperationalStock, selectTab } = tabs;
+  const refreshAll = useCallback(() => { refreshNow(); reloadActiveTab(); router.refresh(); }, [refreshNow, reloadActiveTab, router]);
   const openEscalate = (target: EquipmentRequestDto, missingQty?: number) => {
     setSuporteInitialData({
       originRequestId: target.id, productId: target.product.id, quantity: missingQty ?? target.quantity,
@@ -59,37 +56,33 @@ export function DistributorUnifiedStockView({
     });
     setIsSuporteModalOpen(true);
   };
-  const openNewSuporte = () => { setSuporteInitialData(null); setIsSuporteModalOpen(true); };
   const handleDispatchReopened = useCallback((summary: ReopenedRequestSummary) => {
-    const match = receivedRequests.find((req) => req.id === summary.id);
+    const match = (tabs.receivedRequests ?? []).find((req) => req.id === summary.id);
     setIsReceiptDrawerOpen(false);
     refreshAll();
     if (match) setQuickDispatch({ request: match, initialSerials: summary.receivedSerials });
-  }, [receivedRequests, refreshAll]);
-  const filterByRequestCode = (code: string) => { setActiveTab('stock'); tracking.setSearchDraft(code); tracking.updateQuery({ search: code, bucket: 'ALL' }); };
+  }, [tabs.receivedRequests, refreshAll]);
+  const filterByRequestCode = (code: string) => { selectTab('stock'); tracking.setSearchDraft(code); tracking.updateQuery({ search: code, bucket: 'ALL' }); };
 
   return (
     <div className="flex flex-col gap-4">
       <DistributorStockActionBar
-        inTransitCount={inTransitStock.length} canEscalate={canEscalate} isRefreshing={tracking.isLoading}
-        onOpenNewSuporteRequest={openNewSuporte} onOpenReceiptDrawer={() => setIsReceiptDrawerOpen(true)} onRefresh={refreshAll}
+        inTransitCount={tabs.operationalStock ? inTransitStock.length : undefined}
+        canEscalate={canEscalate} isRefreshing={tracking.isLoading || tabs.isLoadingTab}
+        onOpenNewSuporteRequest={() => { setSuporteInitialData(null); setIsSuporteModalOpen(true); }}
+        onOpenReceiptDrawer={() => { void ensureOperationalStock(); setIsReceiptDrawerOpen(true); }} onRefresh={refreshAll}
       />
-      <DistributorWorkspaceTabs
-        activeTab={activeTab} stockTotalCount={tracking.pageData.kpis.total}
-        pendingReceivedCount={pendingReceivedCount} receivedTotalCount={receivedRequests.length}
-        openSentCount={openSentCount} sentTotalCount={sentRequests.length} onSelectTab={setActiveTab}
-      />
-      <div id={`dist-panel-${activeTab}`} role="tabpanel" aria-labelledby={`dist-tab-${activeTab}`}>
-        {activeTab === 'stock' && (
-          <DistributorStockTrackingTab tracking={tracking} products={hardwareProducts} integrators={integrators} onSelectRequestCode={filterByRequestCode} />
-        )}
-        {activeTab === 'received' && (
-          <DistributorRequestsCard
-            requests={receivedRequests} readyStock={readyStock} inTransitStock={inTransitStock} integrators={integrators}
-            canEscalate={canEscalate} canFulfill={canFulfill} onOpenRequestSuporte={canEscalate ? openEscalate : undefined} onOperationSuccess={refreshAll}
-          />
-        )}
-        {activeTab === 'sent' && <DistributorMyRequestsCard myRequests={sentRequests} />}
+      <DistributorWorkspaceTabs activeTab={tabs.activeTab} onSelectTab={selectTab} />
+      {tabs.tabError && (
+        <div role="alert" className="rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 text-xs text-[var(--status-danger-text)]">{tabs.tabError}</div>
+      )}
+      <div id={`dist-panel-${tabs.activeTab}`} role="tabpanel" aria-labelledby={`dist-tab-${tabs.activeTab}`}>
+        <DistributorTabPanel
+          activeTab={tabs.activeTab} isLoadingTab={tabs.isLoadingTab} tracking={tracking} hardwareProducts={hardwareProducts}
+          integrators={integrators} receivedRequests={tabs.receivedRequests} sentRequests={tabs.sentRequests}
+          readyStock={readyStock} inTransitStock={inTransitStock} canEscalate={canEscalate} canFulfill={canFulfill}
+          onSelectRequestCode={filterByRequestCode} onOpenEscalate={canEscalate ? openEscalate : undefined} onRefreshAll={refreshAll}
+        />
       </div>
       <DistributorStockOverlays
         detailState={tracking.detailState} canReturn={canReturn} isReceiptDrawerOpen={isReceiptDrawerOpen} isSuporteModalOpen={isSuporteModalOpen}

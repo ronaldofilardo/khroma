@@ -6,9 +6,9 @@ import { executeTenantTransaction, type TenantTransaction } from '@/server/tenan
 import { stockTrackingQuerySchema, type StockTrackingQueryInput } from '../stock-tracking-schemas';
 import { indexChargesByContractId } from './stock-tracking-charge-index';
 import { hydrateTrackingPageRecords } from './stock-tracking-hydrate-repository';
-import { queryStockTrackingKpis, queryStockTrackingPageIds, type TrackingScopeFilter } from './stock-tracking-list-repository';
+import { queryStockTrackingPageIds } from './stock-tracking-list-repository';
 import { mapInventoryToTrackingRow } from './stock-tracking-row-mapper';
-import type { StockTrackingPageDto } from './stock-tracking-types';
+import type { StockTrackingPageDto, TrackingScopeFilter } from './stock-tracking-types';
 
 type ExecutionConfig = {
   readonly permission: Permission;
@@ -22,10 +22,7 @@ export async function executeStockTrackingTx(
   query: StockTrackingQueryInput,
   config: Omit<ExecutionConfig, 'permission'>,
 ): Promise<StockTrackingPageDto> {
-  const [{ ids, totalCount }, kpis] = await Promise.all([
-    queryStockTrackingPageIds(tx, query, config.scopeFilter),
-    queryStockTrackingKpis(tx, config.scopeFilter),
-  ]);
+  const { ids, totalCount } = await queryStockTrackingPageIds(tx, query, config.scopeFilter);
   const hydrated = await hydrateTrackingPageRecords(tx, ids, { includeSupplier: config.includeSupplier, includeLocation: config.includeLocation });
   const invById = new Map(hydrated.inventories.map((rec) => [rec.id, rec]));
   const chargesByContract = indexChargesByContractId(hydrated.charges);
@@ -37,7 +34,7 @@ export async function executeStockTrackingTx(
   return {
     rows, totalCount, page: query.page, pageSize: query.pageSize,
     totalPages: Math.max(1, Math.ceil(totalCount / query.pageSize)),
-    kpis, fetchedAtIso: referenceNow.toISOString(),
+    fetchedAtIso: referenceNow.toISOString(),
   };
 }
 

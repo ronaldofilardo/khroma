@@ -1,8 +1,11 @@
 import { Prisma } from '@prisma/client';
-import { TRACKING_SUB_CTES } from './stock-tracking-cte-fragments-repository';
+import { buildTrackingSubCtes } from './stock-tracking-cte-fragments-repository';
+import type { TrackingScopeFilter } from './stock-tracking-types';
 
-export const TRACKING_BASE_CTE = Prisma.sql`
-${TRACKING_SUB_CTES},
+export function buildTrackingBaseCte(scopeFilter?: TrackingScopeFilter): Prisma.Sql {
+  const subCtes = buildTrackingSubCtes(scopeFilter);
+  return Prisma.sql`
+${subCtes},
 projected AS (
   SELECT
     ei.id, ei.serial_number, ei.product_id, ei.distributor_org_id, ei.assigned_org_id, ei.created_at,
@@ -62,7 +65,7 @@ projected AS (
       WHEN la.has_open THEN 'BOLETO_GENERATED'
       ELSE 'UP_TO_DATE'
     END AS license_state
-  FROM equipment_inventories ei
+  FROM scoped_inventories ei
   JOIN products pr ON pr.id = ei.product_id
   LEFT JOIN equipment_inventories pei ON pei.id = ei.parent_inventory_id
   LEFT JOIN kit_child_count kcc ON kcc.parent_id = ei.id
@@ -77,3 +80,4 @@ projected AS (
   LEFT JOIN comodato_agg cm ON cm.inventory_id = ei.id
   LEFT JOIN license_agg la ON la.serial_number = ei.serial_number
 )`;
+}

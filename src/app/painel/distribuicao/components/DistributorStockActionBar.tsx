@@ -1,7 +1,7 @@
 'use client';
 
 type Props = {
-  readonly inTransitCount: number;
+  readonly inTransitCount?: number;
   readonly canEscalate: boolean;
   readonly isRefreshing: boolean;
   readonly onOpenNewSuporteRequest: () => void;
@@ -12,6 +12,7 @@ type Props = {
 export function DistributorStockActionBar({
   inTransitCount, canEscalate, isRefreshing, onOpenNewSuporteRequest, onOpenReceiptDrawer, onRefresh,
 }: Props) {
+  const showCount = typeof inTransitCount === 'number' && inTransitCount > 0;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -23,14 +24,12 @@ export function DistributorStockActionBar({
             + Solicitar ao Suporte
           </button>
         )}
-        {inTransitCount > 0 && (
-          <button
-            type="button" onClick={onOpenReceiptDrawer}
-            className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-1.5 text-xs font-bold text-[var(--status-pending-text)] hover:opacity-90 transition-opacity"
-          >
-            Confirmar Recebimentos ({inTransitCount})
-          </button>
-        )}
+        <button
+          type="button" onClick={onOpenReceiptDrawer}
+          className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-1.5 text-xs font-bold text-[var(--status-pending-text)] hover:opacity-90 transition-opacity"
+        >
+          {showCount ? `Confirmar Recebimentos (${inTransitCount})` : 'Confirmar Recebimentos'}
+        </button>
       </div>
       <button
         type="button" disabled={isRefreshing} onClick={onRefresh}

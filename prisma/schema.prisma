@@ -771,6 +771,7 @@ model ChargeItem {
   contractItemLinks   ChargeItemContractItem[]
 
   @@index([chargeId])
+  @@index([contractItemId])
   @@index([comodatoInstallmentId])
   @@index([deletedAt])
   @@map("charge_items")

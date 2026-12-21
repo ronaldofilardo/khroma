@@ -1,4 +1,4 @@
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 
@@ -29,39 +29,54 @@ const SUPORTE_DISPATCH_INCLUDE = {
   _count: { select: { fulfillments: true } },
 };
 
+export type DispatchPagination = {
+  readonly page?: number;
+  readonly pageSize?: number;
+};
+
+export async function querySuporteDispatchRequestsTx(
+  tx: TenantTransaction,
+  pagination?: DispatchPagination,
+) {
+  const pageSize = Math.min(Math.max(pagination?.pageSize ?? 50, 1), 100);
+  const page = Math.max(pagination?.page ?? 1, 1);
+  const requests = await tx.equipmentRequest.findMany({
+    where: { destination: 'SUPORTE_CENTRAL' },
+    orderBy: { createdAt: 'desc' },
+    skip: (page - 1) * pageSize,
+    take: pageSize,
+    include: SUPORTE_DISPATCH_INCLUDE,
+  });
+
+  const lookupIds = [...new Set(requests.flatMap((req) => (req.originRequestId ? [req.id, req.originRequestId] : [req.id])))];
+  const charges = lookupIds.length
+    ? await tx.comodatoCharge.findMany({
+        where: { equipmentRequestId: { in: lookupIds }, deletedAt: null },
+        select: { equipmentRequestId: true, status: true, totalAmount: true, installmentsCount: true },
+      })
+    : [];
+
+  const chargeMap = new Map(
+    charges
+      .filter((charge): charge is typeof charge & { equipmentRequestId: string } => Boolean(charge.equipmentRequestId))
+      .map((charge) => [
+        charge.equipmentRequestId,
+        { status: charge.status, totalAmount: Number(charge.totalAmount), installmentsCount: charge.installmentsCount },
+      ]),
+  );
+
+  return requests.map(({ movements, ...req }) => {
+    const dispatchInvoiceNumbers = [
+      ...new Set(movements.map((mv) => mv.dispatchDocument?.documentNumber).filter((num): num is string => Boolean(num))),
+    ];
+    const comodatoChargeSummary = chargeMap.get(req.id) ?? (req.originRequestId ? chargeMap.get(req.originRequestId) : undefined) ?? null;
+    return { ...req, dispatchInvoiceNumbers, comodatoChargeSummary };
+  });
+}
+
 export async function listSuporteDispatchRequests(session: Session) {
   assertAuthorized(session, 'equipment:stock-read');
-
-  return executeTenantTransaction(session, 'equipment:stock-read', async (tx) => {
-    const requests = await tx.equipmentRequest.findMany({
-      where: { destination: 'SUPORTE_CENTRAL' },
-      orderBy: { createdAt: 'desc' },
-      include: SUPORTE_DISPATCH_INCLUDE,
-    });
-
-    const lookupIds = [...new Set(requests.flatMap((req) => (req.originRequestId ? [req.id, req.originRequestId] : [req.id])))];
-    const charges = lookupIds.length
-      ? await tx.comodatoCharge.findMany({
-          where: { equipmentRequestId: { in: lookupIds }, deletedAt: null },
-          select: { equipmentRequestId: true, status: true, totalAmount: true, installmentsCount: true },
-        })
-      : [];
-
-    const chargeMap = new Map(
-      charges
-        .filter((charge): charge is typeof charge & { equipmentRequestId: string } => Boolean(charge.equipmentRequestId))
-        .map((charge) => [
-          charge.equipmentRequestId,
-          { status: charge.status, totalAmount: Number(charge.totalAmount), installmentsCount: charge.installmentsCount },
-        ]),
-    );
-
-    return requests.map(({ movements, ...req }) => {
-      const dispatchInvoiceNumbers = [
-        ...new Set(movements.map((mv) => mv.dispatchDocument?.documentNumber).filter((num): num is string => Boolean(num))),
-      ];
-      const comodatoChargeSummary = chargeMap.get(req.id) ?? (req.originRequestId ? chargeMap.get(req.originRequestId) : undefined) ?? null;
-      return { ...req, dispatchInvoiceNumbers, comodatoChargeSummary };
-    });
-  });
+  return executeTenantTransaction(session, 'equipment:stock-read', (tx) =>
+    querySuporteDispatchRequestsTx(tx),
+  );
 }

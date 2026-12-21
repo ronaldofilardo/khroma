@@ -1,15 +1,12 @@
 import type { Session } from '@/server/session';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { queryHardwareProductsTx } from '@/modules/equipment/server/equipment-custody-read';
 import {
-  listDistributorOperationalStock,
-  listGestorIntegrators,
-  listHardwareProducts,
-} from '@/modules/equipment/server/equipment-custody-read';
-import {
-  listDistributorReceivedRequests,
-  listDistributorSentRequests,
-} from '@/modules/equipment/server/equipment-request-read';
-import { listDistributorStockTracking } from '@/modules/equipment/server/stock-tracking-read';
+  queryDistributorReceivedTabTx,
+  queryGestorIntegratorsTx,
+} from '@/modules/equipment/server/distributor-distribution-tab-repository';
+import { executeStockTrackingTx } from '@/modules/equipment/server/stock-tracking-read';
 import { DistributorUnifiedStockView } from './components/DistributorUnifiedStockView';
 
 const LEGACY_TAB_BUCKET: Record<string, StockKpiBucket> = {
@@ -30,53 +27,37 @@ export async function GestorDistribuicaoSection({
   const initialRequestCode = requestCode?.trim() || null;
   const rawTab = tab?.trim() || '';
   const initialBucket: StockKpiBucket = LEGACY_TAB_BUCKET[rawTab] ?? 'ALL';
-  const initialOrdersOpen = rawTab === 'solicitacoes';
+  const initialOrdersOpen = rawTab === 'solicitacoes' && !initialRequestCode;
 
-  const [initialPage, operationalStock, integrators, receivedRequests, sentRequests, hardwareProducts] =
-    await Promise.all([
-      listDistributorStockTracking(session, {
-        page: 1,
-        pageSize: 50,
-        bucket: initialBucket,
-        search: initialRequestCode ?? '',
-      }),
-      listDistributorOperationalStock(session),
-      listGestorIntegrators(session),
-      listDistributorReceivedRequests(session),
-      listDistributorSentRequests(session),
-      listHardwareProducts(session),
+  const payload = await executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
+    const [initialPage, integrators, hardwareProducts] = await Promise.all([
+      executeStockTrackingTx(
+        tx,
+        { page: 1, pageSize: 50, bucket: initialBucket, search: initialRequestCode ?? '' },
+        { scopeFilter: { distributorOrgId: session.organizationId }, includeSupplier: false, includeLocation: false },
+      ),
+      queryGestorIntegratorsTx(tx, session.organizationId),
+      queryHardwareProductsTx(tx),
     ]);
+    const receivedTab = initialOrdersOpen
+      ? await queryDistributorReceivedTabTx(tx, session, { page: 1, pageSize: 50 })
+      : null;
+    return { initialPage, integrators, hardwareProducts, receivedTab };
+  });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
-            Estoque de Distribuição & Custódia de Hardware
-          </h1>
-          <p className="text-xs text-[var(--color-text-secondary)]">
-            Visão unificada por série: cargas do suporte, estoque local, pedidos de integradores, campo, comodato e licença.
-          </p>
-        </div>
-        <span className="inline-block rounded bg-[var(--status-info-surface)] px-2.5 py-1 text-xs font-bold text-[var(--status-info-text)]">
-          Distribuidor Autorizado
-        </span>
-      </div>
-
-      <DistributorUnifiedStockView
-        initialPage={initialPage}
-        operationalStock={operationalStock}
-        integrators={integrators}
-        receivedRequests={receivedRequests}
-        sentRequests={sentRequests}
-        hardwareProducts={hardwareProducts}
-        canEscalate={true}
-        canFulfill={true}
-        canReturn={true}
-        initialBucket={initialBucket}
-        initialRequestCode={initialRequestCode}
-        initialOrdersOpen={initialOrdersOpen}
-      />
-    </div>
+    <DistributorUnifiedStockView
+      initialPage={payload.initialPage}
+      initialOperationalStock={payload.receivedTab?.operationalStock ?? null}
+      initialReceivedRequests={payload.receivedTab?.receivedRequests ?? null}
+      integrators={payload.integrators}
+      hardwareProducts={payload.hardwareProducts}
+      canEscalate={true}
+      canFulfill={true}
+      canReturn={true}
+      initialBucket={initialBucket}
+      initialRequestCode={initialRequestCode}
+      initialOrdersOpen={initialOrdersOpen}
+    />
   );
 }

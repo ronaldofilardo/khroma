@@ -34,14 +34,8 @@ describe('listIntegratorStockTracking', () => {
     expect(txMock.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it('retorna componente de kit com S/N do pai, KPIs RMA/Baixados e omite supplier por RLS', async () => {
-    txMock.$queryRaw
-      .mockResolvedValueOnce([{ id: 'cam-1', total_count: 1 }])
-      .mockResolvedValueOnce([{
-        total: 3, central_stock: 0, in_transit: 1, with_partner: 1, active_at_client: 0,
-        installed_awaiting_license: 0, comodato_attention: 0, license_overdue: 0,
-        alert_count: 1, rma_count: 1, written_off_count: 0,
-      }]);
+  it('retorna componente de kit com S/N do pai e omite supplier por RLS', async () => {
+    txMock.$queryRaw.mockResolvedValueOnce([{ id: 'cam-1', total_count: 1 }]);
     txMock.equipmentInventory.findMany.mockResolvedValueOnce([{
       id: 'cam-1', serialNumber: 'CAM-001', parentInventoryId: 'nvr-1',
       parentInventory: { serialNumber: 'NVR-900' }, _count: { bundleComponents: 0 },
@@ -58,8 +52,8 @@ describe('listIntegratorStockTracking', () => {
     const findManyArg = txMock.equipmentInventory.findMany.mock.calls[0]?.[0];
 
     expect(findManyArg.select.batch.select).not.toHaveProperty('supplier');
-    expect(page.kpis.rmaCount).toBe(1);
-    expect(page.kpis.writtenOffCount).toBe(0);
+    expect(txMock.$queryRaw).toHaveBeenCalledTimes(1);
+    expect(page.totalCount).toBe(1);
     expect(page.rows[0]).toMatchObject({
       serialNumber: 'CAM-001',
       kitRole: 'KIT_COMPONENT',

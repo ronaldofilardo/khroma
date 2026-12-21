@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
 
 const POLL_INTERVAL_MS = 60_000;
 
@@ -10,10 +9,9 @@ type UnreadCountPayload = {
   readonly data?: { readonly totalCount?: number };
 };
 
-/** Consulta a contagem de notificações a cada 60s, ao navegar e ao retornar foco. */
+/** Consulta a contagem de notificações a cada 60s e ao retornar foco. */
 export function useNotificationCount(initialCount: number): number {
   const [totalCount, setTotalCount] = useState(initialCount);
-  const pathname = usePathname();
   const stoppedRef = useRef(false);
 
   useEffect(() => {
@@ -51,14 +49,13 @@ export function useNotificationCount(initialCount: number): number {
       if (!document.hidden) void loadCount();
     };
     document.addEventListener('visibilitychange', onVisibility);
-    void loadCount();
 
     return () => {
       active = false;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [pathname]);
+  }, []);
 
   return totalCount;
 }

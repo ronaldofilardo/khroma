@@ -10,8 +10,8 @@ export function BatchListRow({
   readonly batch: BatchItemDto;
   readonly onSelect: (batch: BatchItemDto) => void;
 }) {
-  const total = batch.inventories.length;
-  const central = batch.inventories.filter((entry) => entry.status === 'EM_ESTOQUE').length;
+  const total = batch.totalCount ?? batch.inventories.length;
+  const central = batch.centralCount ?? batch.inventories.filter((entry) => entry.status === 'EM_ESTOQUE').length;
   const distributed = total - central;
   const isCompleted = batch.status === 'CONCLUIDO' || total >= batch.expectedQuantity;
 

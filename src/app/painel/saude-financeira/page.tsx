@@ -1,9 +1,10 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
-import { getGestorPortfolioHealth } from '@/modules/billing/server/gestor-health-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { SaudeFinanceiraTabs } from './components/saude-financeira-tabs';
+import PainelLoading from '@/app/painel/loading';
+import { SaudeFinanceiraContent } from './components/saude-financeira-content';
 
 export const metadata = { title: 'Saúde Financeira — KHROMA CRM' };
 
@@ -31,7 +32,6 @@ export default async function SaudeFinanceiraPage({
 
   const params = searchParams ? await searchParams : undefined;
   const initialTab = params?.aba === 'clientes' ? 'clientes' : 'integradores';
-  const health = await getGestorPortfolioHealth(session);
 
   return (
     <div className="flex flex-col gap-6">
@@ -44,13 +44,15 @@ export default async function SaudeFinanceiraPage({
         </Text>
       </div>
 
-      <SaudeFinanceiraTabs
-        health={health}
-        initialTab={initialTab}
-        filtro={params?.filtro}
-        faixa={params?.faixa}
-        integradorId={params?.integrador}
-      />
+      <Suspense fallback={<PainelLoading />}>
+        <SaudeFinanceiraContent
+          session={session}
+          initialTab={initialTab}
+          filtro={params?.filtro}
+          faixa={params?.faixa}
+          integradorId={params?.integrador}
+        />
+      </Suspense>
     </div>
   );
 }

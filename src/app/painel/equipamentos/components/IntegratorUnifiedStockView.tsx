@@ -64,7 +64,7 @@ export function IntegratorUnifiedStockView({
       />
 
       <StockKpiStrip
-        kpis={tracking.pageData.kpis} activeBucket={tracking.query.bucket} scope="INTEGRATOR"
+        activeBucket={tracking.query.bucket} scope="INTEGRATOR"
         onSelectBucket={(bucket) => tracking.updateQuery({ bucket })}
       />
       <IntegratorOpenRequestsPanel

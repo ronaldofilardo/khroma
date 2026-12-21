@@ -1,96 +1,71 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import type { ScopedComodatoRowDto } from '@/modules/billing/server/comodato-admin-types';
-import { isBatchOpenForSerials } from '@/modules/equipment/domain/batch-list-query-rules';
-import { groupPendingDistributorRequests, isDirectIntegratorRequest } from '@/modules/equipment/domain/distributor-dispatch-rules';
+import { useMemo, useState } from 'react';
+import { isDirectIntegratorRequest } from '@/modules/equipment/domain/distributor-dispatch-rules';
 import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
-import type { BatchItemDto, OptionDto, StockInventoryItemDto } from '../stock-types';
-import { BatchesListCard } from './BatchesListCard';
+import type { BatchItemDto, OptionDto } from '../stock-types';
 import { CreateBatchModal } from './CreateBatchModal';
-import { DispatchToDistributorCard } from './DispatchToDistributorCard';
 import { StockSerialDrawer } from './StockSerialDrawer';
+import { StockTabPanel } from './StockTabPanel';
 import { StockTopActionBar } from './StockTopActionBar';
-import { StockTrackingTab } from './StockTrackingTab';
-import { StockWorkspaceTabs, type StockWorkspaceTab } from './StockWorkspaceTabs';
-import { SuporteRequestsCard } from './SuporteRequestsCard';
+import { StockWorkspaceTabs } from './StockWorkspaceTabs';
+import { useLazySuporteTabs, type SuporteDispatchPayload } from './useLazySuporteTabs';
 import { useStockTrackingState } from './useStockTrackingState';
 
 type Props = {
   readonly initialPage: StockTrackingPageDto;
-  readonly batches: readonly BatchItemDto[];
-  readonly availableStock: readonly StockInventoryItemDto[];
+  readonly batchCodes: readonly string[];
+  readonly initialBatches?: readonly BatchItemDto[] | null;
+  readonly initialDispatch?: SuporteDispatchPayload | null;
   readonly suppliers: readonly OptionDto[];
   readonly products: readonly OptionDto[];
   readonly distributors: readonly OptionDto[];
-  readonly requests: readonly EquipmentRequestDto[];
-  readonly comodatoBoletos?: readonly ScopedComodatoRowDto[];
   readonly initialTab?: string;
 };
 
-function resolveInitialStockTab(initialTab: string | undefined, hasPending: boolean): StockWorkspaceTab {
-  if (initialTab === 'dispatch' || initialTab === 'batches' || initialTab === 'stock') return initialTab;
-  return hasPending ? 'dispatch' : 'stock';
-}
-
 export function StockUnifiedView({
-  initialPage, batches, availableStock, suppliers, products, distributors, requests, comodatoBoletos = [], initialTab,
+  initialPage, batchCodes, initialBatches = null, initialDispatch = null,
+  suppliers, products, distributors, initialTab,
 }: Props) {
   const tracking = useStockTrackingState(initialPage);
   const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false);
+  const tabs = useLazySuporteTabs({ initialTab, initialBatches, initialDispatch });
 
-  const openBatchesCount = useMemo(() => batches.filter(isBatchOpenForSerials).length, [batches]);
-  const batchCodes = useMemo(() => batches.map((batch) => batch.code).sort(), [batches]);
-  const distributorPendingCount = useMemo(
-    () => groupPendingDistributorRequests(requests, availableStock).reduce((sum, grp) => sum + grp.orders.length, 0),
-    [requests, availableStock],
-  );
   const supportTabRequests = useMemo(
-    () => requests.filter((req) => isDirectIntegratorRequest(req) || req.status !== 'PENDENTE' || req.isKit),
-    [requests],
+    () => (tabs.dispatch?.requests ?? []).filter((req) => isDirectIntegratorRequest(req) || req.status !== 'PENDENTE' || req.isKit),
+    [tabs.dispatch],
   );
-  const pendingRequestsCount = useMemo(
-    () => supportTabRequests.filter((req) => req.status === 'PENDENTE').length,
-    [supportTabRequests],
-  );
-  const [activeTab, setActiveTab] = useState<StockWorkspaceTab>(
-    () => resolveInitialStockTab(initialTab, distributorPendingCount + pendingRequestsCount > 0),
-  );
-  useEffect(() => {
-    if (initialTab === 'dispatch' || initialTab === 'batches' || initialTab === 'stock') setActiveTab(initialTab);
-  }, [initialTab]);
+
+  const handleRefresh = () => {
+    tracking.refreshNow();
+    tabs.reloadActiveTab();
+  };
 
   return (
     <div className="flex flex-col gap-4">
       {isCreateBatchOpen && (
         <CreateBatchModal
           isOpen={true} suppliers={suppliers} products={products}
-          onClose={() => { setIsCreateBatchOpen(false); tracking.refreshNow(); }}
+          onClose={() => { setIsCreateBatchOpen(false); handleRefresh(); }}
         />
       )}
       <StockTopActionBar
-        isRefreshing={tracking.isLoading} fetchedAtIso={tracking.pageData.fetchedAtIso}
-        onOpenCreateBatch={() => setIsCreateBatchOpen(true)} onRefresh={tracking.refreshNow}
+        isRefreshing={tracking.isLoading || tabs.isLoadingTab} fetchedAtIso={tracking.pageData.fetchedAtIso}
+        onOpenCreateBatch={() => setIsCreateBatchOpen(true)} onRefresh={handleRefresh}
       />
-      <StockWorkspaceTabs
-        activeTab={activeTab} stockTotalCount={tracking.pageData.kpis.total}
-        openBatchesCount={openBatchesCount} pendingDispatchCount={distributorPendingCount + pendingRequestsCount}
-        onSelectTab={setActiveTab}
-      />
-      <div id={`stock-panel-${activeTab}`} role="tabpanel" aria-labelledby={`stock-tab-${activeTab}`}>
-        {activeTab === 'stock' && (
-          <StockTrackingTab tracking={tracking} products={products} distributors={distributors} batchCodes={batchCodes} />
-        )}
-        {activeTab === 'batches' && (
-          <BatchesListCard batches={batches} products={products} onOpenCreateModal={() => setIsCreateBatchOpen(true)} />
-        )}
-        {activeTab === 'dispatch' && (
-          <div className="flex flex-col gap-6">
-            <DispatchToDistributorCard inventory={availableStock} distributors={distributors} requests={requests} comodatoBoletos={comodatoBoletos} />
-            <SuporteRequestsCard requests={supportTabRequests} inventory={availableStock} />
-          </div>
-        )}
+      <StockWorkspaceTabs activeTab={tabs.activeTab} onSelectTab={tabs.selectTab} />
+      {tabs.tabError && (
+        <div role="alert" className="rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 text-xs text-[var(--status-danger-text)]">
+          {tabs.tabError}
+        </div>
+      )}
+      <div id={`stock-panel-${tabs.activeTab}`} role="tabpanel" aria-labelledby={`stock-tab-${tabs.activeTab}`}>
+        <StockTabPanel
+          activeTab={tabs.activeTab} isLoadingTab={tabs.isLoadingTab} tracking={tracking}
+          products={products} distributors={distributors} batchCodes={batchCodes}
+          batches={tabs.batches} dispatch={tabs.dispatch} supportTabRequests={supportTabRequests}
+          onOpenCreateModal={() => setIsCreateBatchOpen(true)}
+        />
       </div>
       <StockSerialDrawer
         state={tracking.detailState}

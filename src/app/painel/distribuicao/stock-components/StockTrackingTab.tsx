@@ -17,7 +17,6 @@ export function StockTrackingTab({ tracking, products, distributors, batchCodes 
   return (
     <div className="flex flex-col gap-4">
       <StockKpiStrip
-        kpis={tracking.pageData.kpis}
         activeBucket={tracking.query.bucket}
         onSelectBucket={(bucket) => tracking.updateQuery({ bucket })}
       />

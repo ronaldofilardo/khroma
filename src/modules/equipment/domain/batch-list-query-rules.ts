@@ -11,11 +11,17 @@ export type QueryableBatch = {
   readonly receivedAt: Date | string;
   readonly supplier: { readonly name: string };
   readonly product?: { readonly code: string; readonly name: string } | null;
+  readonly totalCount?: number;
+  readonly centralCount?: number;
   readonly inventories: readonly { readonly status: string; readonly serialNumber: string }[];
 };
 
+const batchTotal = (batch: QueryableBatch) => batch.totalCount ?? batch.inventories.length;
+const batchCentral = (batch: QueryableBatch) =>
+  batch.centralCount ?? batch.inventories.filter((inv) => inv.status === 'EM_ESTOQUE').length;
+
 export function isBatchOpenForSerials(batch: QueryableBatch): boolean {
-  return batch.status !== 'CONCLUIDO' && batch.status !== 'CANCELADO' && batch.inventories.length < batch.expectedQuantity;
+  return batch.status !== 'CONCLUIDO' && batch.status !== 'CANCELADO' && batchTotal(batch) < batch.expectedQuantity;
 }
 
 function matchesBatchStatus(batch: QueryableBatch, statusFilter: BatchStatusFilter): boolean {
@@ -28,15 +34,15 @@ function matchesBatchSearch(batch: QueryableBatch, query: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
   const fields = [batch.code, batch.supplierInvoiceNumber, batch.supplier.name, batch.product?.code, batch.product?.name];
-  if (fields.some((val) => Boolean(val && val.toLowerCase().includes(needle)))) return true;
-  return batch.inventories.some((inv) => inv.serialNumber.toLowerCase().includes(needle));
+  return fields.some((val) => Boolean(val && val.toLowerCase().includes(needle)))
+    || batch.inventories.some((inv) => inv.serialNumber.toLowerCase().includes(needle));
 }
 
 function resolveBatchSortKey(batch: QueryableBatch, column: BatchSortColumn): string | number {
-  const central = batch.inventories.filter((inv) => inv.status === 'EM_ESTOQUE').length;
+  const central = batchCentral(batch);
   const keyMap: Record<BatchSortColumn, string | number> = {
     code: batch.code, supplierInvoiceNumber: batch.supplierInvoiceNumber ?? '', status: batch.status,
-    supplier: batch.supplier.name, central, distributed: batch.inventories.length - central,
+    supplier: batch.supplier.name, central, distributed: batchTotal(batch) - central,
     receivedAt: new Date(batch.receivedAt).getTime(),
   };
   return keyMap[column];
@@ -44,19 +50,15 @@ function resolveBatchSortKey(batch: QueryableBatch, column: BatchSortColumn): st
 
 export function filterAndSortBatches<T extends QueryableBatch>(
   batches: readonly T[],
-  options: {
-    readonly searchQuery: string;
-    readonly statusFilter: BatchStatusFilter;
-    readonly sortColumn: BatchSortColumn;
-    readonly sortDirection: SortDirection;
-  },
+  options: { readonly searchQuery: string; readonly statusFilter: BatchStatusFilter; readonly sortColumn: BatchSortColumn; readonly sortDirection: SortDirection },
 ): T[] {
   const filtered = batches.filter((batch) => matchesBatchStatus(batch, options.statusFilter) && matchesBatchSearch(batch, options.searchQuery));
   const factor = options.sortDirection === 'asc' ? 1 : -1;
   return [...filtered].sort((left, right) => {
     const leftVal = resolveBatchSortKey(left, options.sortColumn);
     const rightVal = resolveBatchSortKey(right, options.sortColumn);
-    if (typeof leftVal === 'number' && typeof rightVal === 'number') return (leftVal - rightVal) * factor;
-    return String(leftVal).localeCompare(String(rightVal), 'pt-BR') * factor;
+    return typeof leftVal === 'number' && typeof rightVal === 'number'
+      ? (leftVal - rightVal) * factor
+      : String(leftVal).localeCompare(String(rightVal), 'pt-BR') * factor;
   });
 }

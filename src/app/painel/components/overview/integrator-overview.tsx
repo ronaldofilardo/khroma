@@ -3,22 +3,17 @@ import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { KhromaChevron } from '@/design-system/primitives/khroma-chevron';
 import { QuickActionsGrid } from '@/app/painel/components/quick-actions-grid';
-import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 
 export type IntegratorOverviewProps = {
   readonly accountsCount: number;
   readonly activeAssetsCount: number;
-  readonly contractedTotal: number;
-  readonly activeMonthlyTotal: number;
   readonly openLeadsCount: number;
 };
 
-/** Visão inicial dedicada ao Integrador: carteira de clientes, faturamento e leads. */
+/** Visão inicial dedicada ao Integrador: carteira de clientes, ativos e leads. */
 export function IntegratorOverview({
   accountsCount,
   activeAssetsCount,
-  contractedTotal,
-  activeMonthlyTotal,
   openLeadsCount,
 }: IntegratorOverviewProps) {
   return (
@@ -29,7 +24,7 @@ export function IntegratorOverview({
             Resumo da sua operação
           </Heading>
           <Text tone="secondary" className="mt-1">
-            Acompanhe seus clientes, ativos ligados, faturamento e leads atribuídos.
+            Acompanhe seus clientes, ativos ligados e leads atribuídos.
           </Text>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -50,7 +45,7 @@ export function IntegratorOverview({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-5">
           <div className="text-xs font-medium text-[var(--text-muted)]">Clientes ativos</div>
           <div className="mt-2 text-3xl font-extrabold tabular-nums text-[var(--text-primary)]">
@@ -68,19 +63,11 @@ export function IntegratorOverview({
         </div>
 
         <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-5">
-          <div className="text-xs font-medium text-[var(--text-muted)]">Custo Khroma mensal</div>
-          <div className="mt-2 text-3xl font-extrabold tabular-nums text-[var(--text-primary)]">
-            {formatMoney(contractedTotal)}
+          <div className="text-xs font-medium text-[var(--text-muted)]">Leads em aberto</div>
+          <div className="mt-2 text-3xl font-extrabold tabular-nums text-[var(--status-pending-text)]">
+            {openLeadsCount}
           </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">Previsão total contratada</div>
-        </div>
-
-        <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-5">
-          <div className="text-xs font-medium text-[var(--text-muted)]">Faturamento ativo</div>
-          <div className="mt-2 text-3xl font-extrabold tabular-nums text-[var(--accent-trust)]">
-            {formatMoney(activeMonthlyTotal)}
-          </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">Licenças ligadas em cobrança</div>
+          <div className="mt-1 text-xs text-[var(--text-secondary)]">Aguardando atendimento</div>
         </div>
       </div>
 

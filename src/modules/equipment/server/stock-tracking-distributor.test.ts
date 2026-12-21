@@ -34,15 +34,8 @@ describe('listDistributorStockTracking', () => {
     expect(txMock.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it('retorna KPIs regionais do distribuidor, inclui kit pai e omite supplier por RLS', async () => {
-    txMock.$queryRaw
-      .mockResolvedValueOnce([{ id: 'nvr-1', total_count: 1 }])
-      .mockResolvedValueOnce([{
-        total: 10, central_stock: 0, in_transit: 3, with_partner: 5,
-        in_transit_manager: 2, with_manager: 3, with_integrators: 3,
-        active_at_client: 1, installed_awaiting_license: 1, comodato_attention: 0,
-        license_overdue: 0, alert_count: 0, rma_count: 0, written_off_count: 0,
-      }]);
+  it('retorna paginação do distribuidor, inclui kit pai e omite supplier por RLS', async () => {
+    txMock.$queryRaw.mockResolvedValueOnce([{ id: 'nvr-1', total_count: 1 }]);
     txMock.equipmentInventory.findMany.mockResolvedValueOnce([{
       id: 'nvr-1', serialNumber: 'NVR-100', parentInventoryId: null, parentInventory: null,
       _count: { bundleComponents: 4 }, status: 'ESTOQUE_GESTOR', activationStatus: null,
@@ -61,9 +54,8 @@ describe('listDistributorStockTracking', () => {
     const findManyArg = txMock.equipmentInventory.findMany.mock.calls[0]?.[0];
 
     expect(findManyArg.select.batch.select).not.toHaveProperty('supplier');
-    expect(page.kpis.inTransitManager).toBe(2);
-    expect(page.kpis.withManager).toBe(3);
-    expect(page.kpis.withIntegrators).toBe(3);
+    expect(txMock.$queryRaw).toHaveBeenCalledTimes(1);
+    expect(page.totalCount).toBe(1);
     expect(page.rows[0]).toMatchObject({
       serialNumber: 'NVR-100',
       kitRole: 'KIT_PARENT',

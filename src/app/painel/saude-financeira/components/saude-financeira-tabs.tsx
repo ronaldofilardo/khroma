@@ -1,58 +1,49 @@
 'use client';
 
-import { useState } from 'react';
-import type { GestorPortfolioHealthDto } from '@/modules/billing/server/gestor-health-read-service';
+import { useCallback, useState } from 'react';
+import { listGestorHealthPageAction } from '@/modules/billing/server/gestor-health-paged-action';
+import type {
+  GestorHealthPageDto,
+  GestorHealthTab,
+} from '@/modules/billing/server/gestor-health-paged-repository';
 import { GestorHealthTable } from '@/app/painel/components/gestor-health-table';
 import { formatUpdatedAtPtBr } from '@/app/painel/components/gestor-health-semaphore-badge';
 import { SaudeClientesTable } from './saude-clientes-table';
-
-type ActiveTab = 'integradores' | 'clientes';
-
-function filterIntegrators(
-  rows: GestorPortfolioHealthDto['integrators'],
-  filtro: string | undefined,
-  integradorId: string | undefined,
-) {
-  const scoped = integradorId ? rows.filter((row) => row.integratorId === integradorId) : rows;
-  if (filtro === 'fechamento_atrasado') return scoped.filter((row) => row.closingStatus === 'ATRASADO');
-  if (filtro === 'asaas_atencao') {
-    return scoped.filter(
-      (row) => row.connectionState === 'HABILITADO_NAO_CONECTADO' || row.connectionState === 'ERRO_CONEXAO',
-    );
-  }
-  return scoped;
-}
-
-function filterConsumers(
-  rows: GestorPortfolioHealthDto['consumersInAttention'],
-  filtro: string | undefined,
-  faixa: string | undefined,
-  integradorId: string | undefined,
-) {
-  const scoped = integradorId ? rows.filter((row) => row.integratorId === integradorId) : rows;
-  const byFilter = filtro === 'atraso_30_mais' ? scoped.filter((row) => row.overdueBucket !== 'ATRASO_1_30') : scoped;
-  if (faixa === '1_30') return byFilter.filter((row) => row.overdueBucket === 'ATRASO_1_30');
-  if (faixa === '31_60') return byFilter.filter((row) => row.overdueBucket === 'ATRASO_31_60');
-  if (faixa === '60_mais') return byFilter.filter((row) => row.overdueBucket === 'ATRASO_60_MAIS');
-  return byFilter;
-}
+import { SaudeFinanceiraPagination } from './saude-financeira-pagination';
 
 export function SaudeFinanceiraTabs({
-  health,
-  initialTab,
+  initialPage,
   filtro,
   faixa,
   integradorId,
 }: {
-  readonly health: GestorPortfolioHealthDto;
-  readonly initialTab: ActiveTab;
+  readonly initialPage: GestorHealthPageDto;
   readonly filtro?: string;
   readonly faixa?: string;
   readonly integradorId?: string;
 }) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
-  const integrators = filterIntegrators(health.integrators, filtro, integradorId);
-  const consumers = filterConsumers(health.consumersInAttention, filtro, faixa, integradorId);
+  const [pageData, setPageData] = useState<GestorHealthPageDto>(initialPage);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const loadPage = useCallback(
+    async (tab: GestorHealthTab, page: number) => {
+      setIsLoading(true);
+      setErrorMessage(null);
+      const res = await listGestorHealthPageAction({
+        tab,
+        page,
+        pageSize: pageData.pageSize,
+        filtro,
+        faixa,
+        integradorId,
+      });
+      setIsLoading(false);
+      if (res.ok) setPageData(res.data);
+      else setErrorMessage(res.message);
+    },
+    [pageData.pageSize, filtro, faixa, integradorId],
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -61,40 +52,56 @@ export function SaudeFinanceiraTabs({
           Os dados dependem do webhook e da revisão feita pelo integrador (o gestor não dispara revisão).
         </span>
         <strong className="tabular-nums text-[var(--text-primary)]">
-          Atualizado em {formatUpdatedAtPtBr(health.updatedAtIso)}
+          Atualizado em {formatUpdatedAtPtBr(pageData.updatedAtIso)}
         </strong>
       </div>
 
       <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-2">
         <button
           type="button"
-          onClick={() => setActiveTab('integradores')}
+          onClick={() => void loadPage('integradores', 1)}
           className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${
-            activeTab === 'integradores'
+            pageData.tab === 'integradores'
               ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
               : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
           }`}
         >
-          Integradores ({integrators.length})
+          Integradores
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('clientes')}
+          onClick={() => void loadPage('clientes', 1)}
           className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${
-            activeTab === 'clientes'
+            pageData.tab === 'clientes'
               ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
               : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
           }`}
         >
-          Clientes em atenção ({consumers.length})
+          Clientes em atenção
         </button>
       </div>
 
-      {activeTab === 'integradores' ? (
-        <GestorHealthTable integrators={integrators} initialOnlyAttention={filtro === 'atencao'} />
-      ) : (
-        <SaudeClientesTable consumers={consumers} />
+      {errorMessage && (
+        <div role="alert" className="rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 text-xs text-[var(--status-danger-text)]">
+          {errorMessage}
+        </div>
       )}
+
+      <div className={isLoading ? 'opacity-60 transition-opacity' : ''}>
+        {pageData.tab === 'integradores' ? (
+          <GestorHealthTable integrators={pageData.integrators} initialOnlyAttention={filtro === 'atencao'} />
+        ) : (
+          <SaudeClientesTable consumers={pageData.consumers} />
+        )}
+      </div>
+
+      <SaudeFinanceiraPagination
+        page={pageData.page}
+        totalPages={pageData.totalPages}
+        totalCount={pageData.totalCount}
+        isLoading={isLoading}
+        onChangePage={(nextPage) => void loadPage(pageData.tab, nextPage)}
+      />
     </div>
   );
 }

@@ -1,3 +1,9 @@
+.leaflet-container {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+
 .leaflet-container img {
   max-width: none !important;
 }

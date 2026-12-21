@@ -24,14 +24,8 @@ const INTEGRADOR_SESSION: Session = {
   ...SUPORTE_SESSION, organizationId: 'org-int', role: 'INTEGRADOR', scope: 'INTEGRADOR',
 };
 
-const KPI_ROW = {
-  total: 1, central_stock: 0, in_transit: 0, with_partner: 0, active_at_client: 0,
-  installed_awaiting_license: 1, comodato_attention: 0, license_overdue: 0,
-  alert_count: 0, rma_count: 0, written_off_count: 0,
-};
-
 function mockPageWithLocation() {
-  txMock.$queryRaw.mockResolvedValueOnce([{ id: 'inv-1', total_count: 1 }]).mockResolvedValueOnce([KPI_ROW]);
+  txMock.$queryRaw.mockResolvedValueOnce([{ id: 'inv-1', total_count: 1 }]);
   txMock.equipmentInventory.findMany.mockResolvedValueOnce([{
     id: 'inv-1', serialNumber: 'SN-100', parentInventoryId: null, parentInventory: null,
     _count: { bundleComponents: 0 }, status: 'INSTALADO', activationStatus: null,
@@ -68,7 +62,7 @@ describe('listStockTracking', () => {
     mockPageWithLocation();
     const page = await listStockTracking(SUPORTE_SESSION, { page: 1, pageSize: 50 });
 
-    expect(txMock.$queryRaw).toHaveBeenCalledTimes(2);
+    expect(txMock.$queryRaw).toHaveBeenCalledTimes(1);
     expect(txMock.equipmentInventory.findMany).toHaveBeenCalledTimes(1);
     expect(txMock.contractItem.findMany).toHaveBeenCalledTimes(1);
     expect(txMock.charge.findMany).toHaveBeenCalledTimes(1);

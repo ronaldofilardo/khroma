@@ -28,6 +28,7 @@ export function BatchSerialDesktopInputModal({
     missingSerials,
     filledSerials,
     currentCount,
+    loadedSerials,
     handleUpdateSerial,
     handleSubmit,
   } = useBatchSerialModalState({ batch, products, onClose });
@@ -58,7 +59,7 @@ export function BatchSerialDesktopInputModal({
               <BatchProductFallbackSelect products={availableProducts} selectedProductId={selectedProductId} onSelectProduct={setSelectedProductId} />
             )}
 
-            <BatchSerialExistingList inventories={batch.inventories} totalExpected={batch.expectedQuantity} />
+            <BatchSerialExistingList inventories={loadedSerials} totalExpected={batch.expectedQuantity} />
             <BatchSerialMissingInputs serialValues={missingSerials} startIndex={currentCount} onChangeSerial={handleUpdateSerial} />
             <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
               <button type="button" onClick={onClose} className="rounded border border-[var(--border-default)] px-3 py-1.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors">

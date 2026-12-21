@@ -13,6 +13,8 @@ export type BatchItemDto = {
   readonly notes?: string | null;
   readonly supplier: { readonly id: string; readonly name: string };
   readonly product?: { readonly id: string; readonly code: string; readonly name: string } | null;
+  readonly totalCount?: number;
+  readonly centralCount?: number;
   readonly inventories: readonly {
     readonly id: string;
     readonly status: EquipmentStatus;
