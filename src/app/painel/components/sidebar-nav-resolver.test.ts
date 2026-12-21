@@ -35,9 +35,11 @@ describe('getNavSections', () => {
     expect(hrefs).not.toContain('/painel/distribuicao');
   });
 
-  it('inclui distribuição apenas quando GESTOR é distribuidor', () => {
+  it('inclui distribuição apenas quando GESTOR é distribuidor e inclui Saúde Financeira', () => {
     expect(collectHrefs('GESTOR', true)).toContain('/painel/distribuicao');
     expect(collectHrefs('GESTOR', false)).not.toContain('/painel/distribuicao');
+    expect(collectHrefs('GESTOR', false)).toContain('/painel/saude-financeira');
+    expect(collectHrefs('COORDENADOR')).not.toContain('/painel/saude-financeira');
   });
 
   it('retorna navegação dedicada para SUPORTE e ESTOQUISTA', () => {

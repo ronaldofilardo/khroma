@@ -30,6 +30,13 @@ export function IntegratorAsaasOnboardingPanel({
     connectIntegratorAsaasOnboardingAction,
     initialFormState,
   );
+  if (!account.usesAsaas) {
+    return (
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-4 text-xs text-[var(--text-secondary)]">
+        O uso do Asaas não está habilitado no cadastro deste integrador. Habilite em <strong>Meus Integradores</strong> para liberar a conexão.
+      </section>
+    );
+  }
   const badgeTone =
     account.status === 'CONNECTED' ? 'success' : account.status === 'DISCONNECTED' ? 'neutral' : 'danger';
 

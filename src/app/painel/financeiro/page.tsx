@@ -47,7 +47,7 @@ export default async function FinanceiroPage() {
       </div>
 
       <AccessBanner blocks={panel.blocks} />
-      {asaasAccount && <AsaasHealthBanner account={asaasAccount} />}
+      {asaasAccount?.usesAsaas && <AsaasHealthBanner account={asaasAccount} />}
 
       <FinanceiroTabs
         charges={panel.charges}

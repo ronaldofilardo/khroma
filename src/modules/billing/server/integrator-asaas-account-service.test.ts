@@ -45,7 +45,7 @@ describe('integrator-asaas-account-service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.APP_URL = 'https://app.khroma.test';
-    txMock.organization.findFirst.mockResolvedValue({ id: ORG_ID, name: 'Integrador Alpha' });
+    txMock.organization.findFirst.mockResolvedValue({ id: ORG_ID, name: 'Integrador Alpha', paymentFlow: 'DIRETO', usesAsaas: true });
     txMock.integratorAsaasAccount.findUnique.mockResolvedValue(null);
     accountClientMocks.getMyAccount.mockResolvedValue({ email: 'alpha@test.com', status: 'APPROVED' });
     accountClientMocks.listWebhooks.mockResolvedValue([]);

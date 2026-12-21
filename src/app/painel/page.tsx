@@ -20,11 +20,7 @@ function renderRoleOverview(overviewData: PainelOverviewPayload, role: string) {
   if (overviewData.kind === 'FUNCIONARIO') return <FuncionarioOverview {...overviewData.summary} />;
   if (overviewData.kind === 'COORDENADOR') return <CoordenadorOverview {...overviewData.summary} />;
   if (overviewData.kind === 'GESTOR') {
-    const { hierarchyData } = overviewData;
-    const integrators =
-      'integrators' in hierarchyData && Array.isArray(hierarchyData.integrators) ? hierarchyData.integrators : [];
-    const team = 'team' in hierarchyData && Array.isArray(hierarchyData.team) ? hierarchyData.team : [];
-    return <GestorOverview integrators={integrators} team={team} />;
+    return <GestorOverview health={overviewData.health} />;
   }
   return <SuporteOverview hierarchyData={overviewData.hierarchyData} role={role} />;
 }

@@ -3,36 +3,26 @@ import { recordAudit } from '@/server/audit';
 import { encryptField } from '@/lib/encrypt';
 import type { Session } from '@/server/session';
 import type { AsaasEnvironment } from './integrator-asaas-http';
+import { EMPTY_ASAAS_SUMMARY, type IntegratorAsaasAccountSummary } from './integrator-asaas-account-types';
 
-export type IntegratorAsaasAccountSummary = {
-  readonly status: 'CONNECTED' | 'INVALID_KEY' | 'ACCOUNT_PENDING' | 'WEBHOOK_ERROR' | 'DISCONNECTED';
-  readonly environment: AsaasEnvironment;
-  readonly apiKeyLast4: string | null;
-  readonly webhookConfigured: boolean;
-  readonly lastValidatedAt: string | null;
-  readonly lastTestConfirmedAt: string | null;
-  readonly lastSyncAt: string | null;
-  readonly lastError: string | null;
-};
+export { EMPTY_ASAAS_SUMMARY, type IntegratorAsaasAccountSummary };
 
-export const EMPTY_ASAAS_SUMMARY: IntegratorAsaasAccountSummary = {
-  status: 'DISCONNECTED', environment: 'PRODUCTION', apiKeyLast4: null, webhookConfigured: false,
-  lastValidatedAt: null, lastTestConfirmedAt: null, lastSyncAt: null, lastError: null,
-};
-
-export function toAsaasAccountSummary(record: {
-  readonly status: IntegratorAsaasAccountSummary['status'];
-  readonly environment: AsaasEnvironment;
-  readonly apiKeyLast4: string | null;
-  readonly webhookId: string | null;
-  readonly webhookTokenEncrypted: string | null;
-  readonly lastValidatedAt: Date | null;
-  readonly lastTestConfirmedAt: Date | null;
-  readonly lastSyncAt: Date | null;
-  readonly lastError: string | null;
-}): IntegratorAsaasAccountSummary {
+export function toAsaasAccountSummary(
+  record: {
+    readonly status: IntegratorAsaasAccountSummary['status'];
+    readonly environment: AsaasEnvironment;
+    readonly apiKeyLast4: string | null;
+    readonly webhookId: string | null;
+    readonly webhookTokenEncrypted: string | null;
+    readonly lastValidatedAt: Date | null;
+    readonly lastTestConfirmedAt: Date | null;
+    readonly lastSyncAt: Date | null;
+    readonly lastError: string | null;
+  },
+  usesAsaas: boolean,
+): IntegratorAsaasAccountSummary {
   return {
-    status: record.status, environment: record.environment, apiKeyLast4: record.apiKeyLast4,
+    usesAsaas, status: record.status, environment: record.environment, apiKeyLast4: record.apiKeyLast4,
     webhookConfigured: Boolean(record.webhookId && record.webhookTokenEncrypted),
     lastValidatedAt: record.lastValidatedAt?.toISOString() ?? null,
     lastTestConfirmedAt: record.lastTestConfirmedAt?.toISOString() ?? null,
@@ -90,6 +80,7 @@ export async function saveAsaasConnectSuccess(input: {
     return upserted;
   });
   return {
+    usesAsaas: true,
     status: saved.status, environment: saved.environment, apiKeyLast4: saved.apiKeyLast4, webhookConfigured: true,
     lastValidatedAt: saved.lastValidatedAt?.toISOString() ?? null,
     lastTestConfirmedAt: saved.lastTestConfirmedAt?.toISOString() ?? null,

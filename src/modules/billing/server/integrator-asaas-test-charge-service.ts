@@ -3,7 +3,7 @@ import { recordAudit } from '@/server/audit';
 import { decryptField, normalizeDocument } from '@/lib/encrypt';
 import { ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
-import { resolveIntegratorAsaasTarget } from './integrator-asaas-scope';
+import { assertAsaasEnabledForTarget, resolveIntegratorAsaasTarget } from './integrator-asaas-scope';
 import { getMyAccount } from './integrator-asaas-account-client';
 import { createCustomer, createPayment } from './integrator-asaas-payment-client';
 
@@ -22,6 +22,7 @@ export async function createIntegratorAsaasTestCharge(
   requestedOrgId?: string,
 ): Promise<TestChargeResult> {
   const target = await resolveIntegratorAsaasTarget(session, requestedOrgId);
+  assertAsaasEnabledForTarget(target);
 
   const loaded = await executeTenantTransaction(session, 'billing:asaas:manage', async (tx) => {
     const account = await tx.integratorAsaasAccount.findUnique({

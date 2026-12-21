@@ -3,18 +3,27 @@ import { getCachedSession } from '@/server/authenticate';
 import { listIntegratorAssets } from '@/modules/hierarchy/server/manager-assets-service';
 import { getIntegratorConsumersOverview } from '@/modules/hierarchy/server/gestor-integrator-overview-read';
 import { listIntegratorChanges } from '@/modules/hierarchy/server/integrator-changes-read';
-import { InventoryContainer } from '@/app/painel/gestores/components/inventory-container';
-import { IntegratorConsumersOverview } from '@/app/painel/gestores/components/integrator-consumers-overview';
-import { IntegratorChangesList } from '@/app/painel/components/integrator-changes-list';
+import { getGestorIntegratorHealthDetail } from '@/modules/billing/server/gestor-health-read-service';
+import { Heading } from '@/design-system/typography/heading';
+import { Text } from '@/design-system/typography/text';
+import { formatUpdatedAtPtBr } from '@/app/painel/components/gestor-health-semaphore-badge';
+import { IntegratorDetailTabs } from '@/app/painel/gestores/components/integrator-detail-tabs';
 
 export const metadata = {
-  title: 'Inventário de Equipamentos — KHROMA CRM',
+  title: 'Detalhe do Integrador — KHROMA CRM',
 };
+
+function resolveInitialTab(rawTab: string | undefined) {
+  if (rawTab === 'clientes' || rawTab === 'equipamentos' || rawTab === 'alteracoes') return rawTab;
+  return 'saude';
+}
 
 export default async function IntegratorInventoryPage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ readonly integratorId: string }>;
+  readonly searchParams?: Promise<{ readonly aba?: string }>;
 }) {
   let session;
   try {
@@ -22,27 +31,50 @@ export default async function IntegratorInventoryPage({
   } catch {
     redirect('/entrar');
   }
+  if (session.role !== 'GESTOR' && session.role !== 'SUPORTE') {
+    redirect('/painel');
+  }
 
   const { integratorId } = await params;
+  const query = searchParams ? await searchParams : undefined;
+  const fallbackHref = session.role === 'GESTOR' ? '/painel/saude-financeira' : '/painel/gestores';
 
-  let summary;
-  let overview;
-  let changes;
+  let loaded;
   try {
-    [summary, overview, changes] = await Promise.all([
+    const [summary, overview, changes, healthDetail] = await Promise.all([
       listIntegratorAssets(session, integratorId),
       getIntegratorConsumersOverview(session, integratorId),
       listIntegratorChanges(session, integratorId),
+      getGestorIntegratorHealthDetail(session, integratorId),
     ]);
+    loaded = { summary, overview, changes, healthDetail };
   } catch {
-    redirect('/painel/gestores');
+    redirect(fallbackHref);
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <InventoryContainer summary={summary} />
-      <IntegratorConsumersOverview consumers={overview} />
-      <IntegratorChangesList changes={changes} title="Alterações do Integrador" />
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <Heading as="h1" variant="h2">
+            {loaded.healthDetail.integrator.integratorName}
+          </Heading>
+          <Text tone="secondary" className="mt-1">
+            Saúde operacional, parcelas sem valores, equipamentos e histórico de alterações.
+          </Text>
+        </div>
+        <Text tone="muted" className="text-xs">
+          Atualizado em {formatUpdatedAtPtBr(loaded.healthDetail.updatedAtIso)}
+        </Text>
+      </div>
+      <IntegratorDetailTabs
+        integratorId={integratorId}
+        initialTab={resolveInitialTab(query?.aba)}
+        healthDetail={loaded.healthDetail}
+        consumers={loaded.overview}
+        summary={loaded.summary}
+        changes={loaded.changes}
+      />
     </div>
   );
 }

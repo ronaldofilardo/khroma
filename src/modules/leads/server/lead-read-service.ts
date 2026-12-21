@@ -25,27 +25,28 @@ export async function listLeads(session: Session) {
     }
 
     if (session.role === 'GESTOR') {
-      const integrators = await tx.organization.findMany({
-        where: {
-          managerId: session.organizationId,
-          deletedAt: null,
-        },
-        select: { id: true },
-      });
+      const [integrators, dddRoutes] = await Promise.all([
+        tx.organization.findMany({
+          where: { managerId: session.organizationId, deletedAt: null },
+          select: { id: true },
+        }),
+        tx.dddRoute.findMany({
+          where: { responsibleOrgId: session.organizationId, active: true },
+          select: { ddd: true },
+        }),
+      ]);
       const allowedOrgIds = [session.organizationId, ...integrators.map((integrator) => integrator.id)];
+      const activeDdds = dddRoutes.map((route) => route.ddd);
+      const whereClause =
+        activeDdds.length > 0
+          ? { OR: [{ assignedOrgId: { in: allowedOrgIds } }, { status: 'UNROUTED' as const, ddd: { in: activeDdds } }] }
+          : { assignedOrgId: { in: allowedOrgIds } };
 
       return tx.lead.findMany({
-        where: {
-          assignedOrgId: { in: allowedOrgIds },
-        },
+        where: whereClause,
         orderBy: { createdAt: 'desc' },
         take: 100,
-        include: {
-          events: {
-            orderBy: { createdAt: 'desc' },
-            take: 5,
-          },
-        },
+        include: { events: { orderBy: { createdAt: 'desc' }, take: 5 } },
       });
     }
 

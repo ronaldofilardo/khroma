@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
+import { isIntegratorAsaasEnabled } from '@/modules/billing/domain/gestor-asaas-status-rules';
 import { decryptField } from '@/lib/encrypt';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
@@ -62,13 +63,19 @@ export async function regenerateIntegratorAsaasChargeLink(session: Session, rawI
   const parsed = regenerateSchema.safeParse(rawInput);
   if (!parsed.success) throw new ValidationError('Dados inválidos para regenerar.', parsed.error.flatten().fieldErrors);
   const loaded = await executeTenantTransaction(session, 'billing:manage', async (tx) => {
-    const charge = await tx.charge.findFirst({
-      where: { id: parsed.data.chargeId, organizationId: session.organizationId, channel: 'INTEGRADOR_ASAAS', deletedAt: null },
-      select: { id: true, status: true, consumerAccountId: true, period: true, asaasChargeId: true, isSandbox: true },
-    });
-    const asaasAccount = await tx.integratorAsaasAccount.findUnique({ where: { organizationId: session.organizationId } });
-    return { charge, asaasAccount };
+    const [org, charge, asaasAccount] = await Promise.all([
+      tx.organization.findUnique({ where: { id: session.organizationId }, select: { paymentFlow: true, usesAsaas: true } }),
+      tx.charge.findFirst({
+        where: { id: parsed.data.chargeId, organizationId: session.organizationId, channel: 'INTEGRADOR_ASAAS', deletedAt: null },
+        select: { id: true, status: true, consumerAccountId: true, period: true, asaasChargeId: true, isSandbox: true },
+      }),
+      tx.integratorAsaasAccount.findUnique({ where: { organizationId: session.organizationId } }),
+    ]);
+    return { org, charge, asaasAccount };
   });
+  if (!isIntegratorAsaasEnabled(loaded.org?.paymentFlow, loaded.org?.usesAsaas)) {
+    throw new ForbiddenError('O uso do Asaas não está habilitado para este integrador.');
+  }
   if (!loaded.charge) throw new NotFoundError('Parcela não encontrada.');
   if (loaded.charge.status !== 'EMITIDA' && loaded.charge.status !== 'VENCIDA') throw new ConflictError('Apenas parcelas em aberto ou vencidas podem ser regeneradas.');
   if (loaded.charge.asaasChargeId && loaded.asaasAccount?.apiKeyEncrypted) {

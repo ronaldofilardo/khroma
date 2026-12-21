@@ -13,13 +13,35 @@ import { AsaasGenerateLinkForm } from './asaas-generate-link-form';
 
 type ActiveTab = 'khroma_b2b' | 'clientes_b2c';
 
+function ConsumerChargesTab({
+  consumerCharges, accounts, canManage, asaasAccount,
+}: {
+  readonly consumerCharges: readonly ChargeDto[];
+  readonly accounts: readonly AccountOptionDto[];
+  readonly canManage: boolean;
+  readonly asaasAccount?: IntegratorAsaasAccountSummary | null;
+}) {
+  const asaasEnabled = Boolean(asaasAccount?.usesAsaas);
+  const canGenerateLink = canManage && asaasEnabled && asaasAccount?.status === 'CONNECTED';
+  return (
+    <div className="flex flex-col gap-6">
+      {asaasAccount && !asaasEnabled && (
+        <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 text-xs text-[var(--text-secondary)]">
+          Sua conta está configurada para cobrança própria (fora do Asaas). Solicite ao seu Gestor caso deseje habilitar a emissão de links via Asaas.
+        </div>
+      )}
+      {canManage && asaasEnabled && asaasAccount && <AsaasAccountCard account={asaasAccount} />}
+      {asaasEnabled && asaasAccount && (
+        <AsaasSyncBar charges={consumerCharges} lastSyncAt={asaasAccount.lastSyncAt} canManage={canManage} />
+      )}
+      {canGenerateLink && <AsaasGenerateLinkForm accounts={accounts} />}
+      <ChargesSection charges={consumerCharges} accounts={accounts} canManage={canManage} />
+    </div>
+  );
+}
+
 export function FinanceiroTabs({
-  charges,
-  accounts,
-  reports,
-  comodatoCharges,
-  canManage,
-  asaasAccount,
+  charges, accounts, reports, comodatoCharges, canManage, asaasAccount,
 }: {
   readonly charges: readonly ChargeDto[];
   readonly accounts: readonly AccountOptionDto[];
@@ -58,7 +80,6 @@ export function FinanceiroTabs({
           Cobranças aos Meus Clientes
         </button>
       </div>
-
       {activeTab === 'khroma_b2b' ? (
         <div className="flex flex-col gap-6">
           <ComodatoChargesSection comodatoCharges={comodatoCharges} />
@@ -68,20 +89,7 @@ export function FinanceiroTabs({
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-6">
-          {canManage && asaasAccount && <AsaasAccountCard account={asaasAccount} />}
-          {asaasAccount && (
-            <AsaasSyncBar
-              charges={consumerCharges}
-              lastSyncAt={asaasAccount.lastSyncAt}
-              canManage={canManage}
-            />
-          )}
-          {canManage && asaasAccount?.status === 'CONNECTED' && (
-            <AsaasGenerateLinkForm accounts={accounts} />
-          )}
-          <ChargesSection charges={consumerCharges} accounts={accounts} canManage={canManage} />
-        </div>
+        <ConsumerChargesTab consumerCharges={consumerCharges} accounts={accounts} canManage={canManage} asaasAccount={asaasAccount} />
       )}
     </div>
   );

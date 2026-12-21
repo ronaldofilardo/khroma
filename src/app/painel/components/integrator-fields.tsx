@@ -60,7 +60,8 @@ export function PaymentFlowField({ selectedFlow }: { readonly selectedFlow: stri
         <label className="flex items-center gap-1.5">
           <input type="radio" name="paymentFlow" value="DIRETO" defaultChecked={selectedFlow === 'DIRETO'} />
           <span>
-            <strong>Via Asaas (Direto):</strong> CRM gera cobrança com taxa de R$ 2,00 para SUPORTE.
+            <strong>Via Asaas (conta própria do integrador):</strong> emite links na conta Asaas dele,
+            com taxa de R$ 2,00 por parcela paga no fechamento mensal.
           </span>
         </label>
         <label className="flex items-center gap-1.5">
@@ -71,8 +72,8 @@ export function PaymentFlowField({ selectedFlow }: { readonly selectedFlow: stri
             defaultChecked={selectedFlow === 'VIA_INTEGRADOR'}
           />
           <span>
-            <strong>Cobrança Própria:</strong> Integrador cobra o cliente diretamente (sem taxa da
-            plataforma).
+            <strong>Cobrança própria (por fora):</strong> integrador cobra o cliente fora do Asaas, sem
+            taxa operacional.
           </span>
         </label>
       </div>

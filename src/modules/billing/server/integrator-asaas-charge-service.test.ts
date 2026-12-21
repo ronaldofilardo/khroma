@@ -54,7 +54,7 @@ describe('integrator-asaas-charge-service', () => {
       id: 'aa_1', environment: 'PRODUCTION', status: 'CONNECTED', apiKeyEncrypted: 'enc:api', deletedAt: null,
     });
     txMock.integratorAsaasCustomer.findUnique.mockResolvedValue({ asaasCustomerId: 'cus_1' });
-    txMock.organization.findUnique.mockResolvedValue({ name: 'Alpha Segurança', managerId: null });
+    txMock.organization.findUnique.mockResolvedValue({ name: 'Alpha Segurança', managerId: null, paymentFlow: 'DIRETO', usesAsaas: true });
     txMock.consumerAccount.findFirst.mockResolvedValue({
       id: ACC_ID, name: 'Cliente A', dueDay: 10, contractTermMonths: 24, document: '12345678901',
       email: 'cli@test.com', phone: '11999999999', createdAt: new Date('2026-09-01T00:00:00Z'), items: [],

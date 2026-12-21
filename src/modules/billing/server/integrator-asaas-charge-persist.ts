@@ -1,6 +1,7 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
-import { ValidationError } from '@/server/errors';
+import { ForbiddenError, ValidationError } from '@/server/errors';
+import { isIntegratorAsaasEnabled } from '@/modules/billing/domain/gestor-asaas-status-rules';
 import type { Session } from '@/server/session';
 import {
   createOrReuseDraftCharge,
@@ -32,13 +33,16 @@ export async function prepareIntegratorAsaasCharge(
       throw new ValidationError('Conecte uma conta Asaas válida antes de gerar links de pagamento.');
     }
     const [org, consumer] = await Promise.all([
-      tx.organization.findUnique({ where: { id: session.organizationId }, select: { name: true, managerId: true } }),
+      tx.organization.findUnique({ where: { id: session.organizationId }, select: { name: true, managerId: true, paymentFlow: true, usesAsaas: true } }),
       tx.consumerAccount.findFirst({
         where: { id: input.consumerAccountId, organizationId: session.organizationId, deletedAt: null },
         include: { items: { where: { deletedAt: null }, select: { enabledAt: true } } },
       }),
     ]);
     if (!org || !consumer) throw new ValidationError('Cliente final não encontrado.');
+    if (!isIntegratorAsaasEnabled(org.paymentFlow, org.usesAsaas)) {
+      throw new ForbiddenError('O uso do Asaas não está habilitado para este integrador.');
+    }
 
     const existing = await tx.charge.findFirst({
       where: {

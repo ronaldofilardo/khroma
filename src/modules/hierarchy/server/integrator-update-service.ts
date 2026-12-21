@@ -1,13 +1,18 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { createCorrelationId } from '@/lib/logger';
 import type { Session } from '@/server/session';
+import { isIntegratorAsaasEnabled } from '@/modules/billing/domain/gestor-asaas-status-rules';
 import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-payment-rules';
 import { updateIntegratorInputSchema } from '@/modules/hierarchy/types';
+import { assertNoOpenIntegratorAsaasCharges } from './integrator-asaas-disable-guard';
 
 export async function updateIntegrator(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:update');
+  if (session.role !== 'GESTOR' && session.role !== 'SUPORTE') {
+    throw new ForbiddenError('Apenas Gestor ou Suporte pode alterar dados do integrador.');
+  }
 
   const parsed = updateIntegratorInputSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -33,6 +38,9 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
     }
 
     const { paymentFlow, usesAsaas } = resolvePaymentConfiguration(input.paymentFlow);
+    if (isIntegratorAsaasEnabled(org.paymentFlow, org.usesAsaas) && input.paymentFlow === 'VIA_INTEGRADOR') {
+      await assertNoOpenIntegratorAsaasCharges(tx, session, org.id);
+    }
     const resolvedManagerId =
       session.role === 'SUPORTE'
         ? (input.managerOrganizationId ?? null)

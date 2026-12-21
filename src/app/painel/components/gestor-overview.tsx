@@ -1,50 +1,33 @@
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
-import { GestorKpiGrid } from '@/app/painel/components/gestor-kpi-grid';
+import type { GestorPortfolioHealthDto } from '@/modules/billing/server/gestor-health-read-service';
 import { QuickActionsGrid } from '@/app/painel/components/quick-actions-grid';
-import {
-  IntegratorsTable,
-  type IntegratorItem,
-} from '@/app/painel/components/integrators-table';
+import { GestorAttentionBanner } from './gestor-attention-banner';
+import { GestorKpiGrid } from './gestor-kpi-grid';
+import { GestorHealthTable } from './gestor-health-table';
+import { formatUpdatedAtPtBr } from './gestor-health-semaphore-badge';
 
-type TeamMember = {
-  readonly id: string;
-  readonly fullName: string;
-  readonly email: string;
-  readonly role: string;
-};
-
-export function GestorOverview({
-  integrators,
-  team,
-}: {
-  readonly integrators: readonly IntegratorItem[];
-  readonly team: readonly TeamMember[];
-}) {
-  const asaasCount = integrators.filter((integ) => integ.paymentFlow === 'DIRETO').length;
-  const ownPaymentCount = integrators.length - asaasCount;
-
+export function GestorOverview({ health }: { readonly health: GestorPortfolioHealthDto }) {
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <Heading as="h1" variant="h2">
-          Minha Carteira Regional
-        </Heading>
-        <Text tone="secondary" className="mt-1">
-          Acompanhamento e gestão dos Integradores e equipe sob sua responsabilidade.
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <Heading as="h1" variant="h2">
+            Minha Carteira Regional
+          </Heading>
+          <Text tone="secondary" className="mt-1">
+            Saúde operacional e adimplência dos Integradores (quantidades, status e prazos).
+          </Text>
+        </div>
+        <Text tone="muted" className="text-xs">
+          Atualizado em {formatUpdatedAtPtBr(health.updatedAtIso)}
         </Text>
       </div>
 
-      <GestorKpiGrid
-        totalIntegrators={integrators.length}
-        asaasCount={asaasCount}
-        ownPaymentCount={ownPaymentCount}
-        teamCount={team.length}
-      />
-
+      <GestorAttentionBanner attention={health.attention} />
+      <GestorKpiGrid kpis={health.kpis} />
       <QuickActionsGrid role="GESTOR" />
-
-      <IntegratorsTable integrators={integrators} />
+      <GestorHealthTable integrators={health.integrators} />
     </div>
   );
 }

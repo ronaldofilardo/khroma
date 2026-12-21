@@ -1,5 +1,6 @@
 import type { Session } from '@/server/session';
 import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
+import { getGestorPortfolioHealth, type GestorPortfolioHealthDto } from '@/modules/billing/server/gestor-health-read-service';
 import { listLeads } from '@/modules/leads/server/lead-read-service';
 import { listIntegratorPanel } from '@/modules/contracts/server/integrator-panel-read-service';
 import { toPanelDto } from '@/app/painel/consumidores/panel-serialization';
@@ -10,7 +11,7 @@ import type { CoordenadorOverviewProps } from './coordenador-overview';
 const OPEN_LEAD_STATUSES = new Set(['NEW', 'UNROUTED', 'ASSIGNED']);
 
 export type PainelOverviewPayload =
-  | { readonly kind: 'GESTOR'; readonly hierarchyData: Awaited<ReturnType<typeof listHierarchy>> }
+  | { readonly kind: 'GESTOR'; readonly health: GestorPortfolioHealthDto }
   | { readonly kind: 'SUPORTE'; readonly hierarchyData: Awaited<ReturnType<typeof listHierarchy>> }
   | { readonly kind: 'COORDENADOR'; readonly summary: CoordenadorOverviewProps }
   | { readonly kind: 'INTEGRADOR'; readonly summary: IntegratorOverviewProps }
@@ -80,9 +81,10 @@ export async function loadPainelOverviewData(session: Session): Promise<PainelOv
   if (session.role === 'INTEGRADOR') return loadIntegratorOverview(session);
   if (session.role === 'FUNCIONARIO') return loadFuncionarioOverview(session);
   if (session.role === 'COORDENADOR') return loadCoordenadorOverview(session);
+  if (session.role === 'GESTOR') {
+    const health = await getGestorPortfolioHealth(session);
+    return { kind: 'GESTOR', health };
+  }
   const hierarchyData = await listHierarchy(session);
-  return {
-    kind: session.role === 'GESTOR' ? 'GESTOR' : 'SUPORTE',
-    hierarchyData,
-  };
+  return { kind: 'SUPORTE', hierarchyData };
 }

@@ -24,6 +24,7 @@ export function getGestorNavSections(isDistributor?: boolean): readonly NavSecti
       sectionTitle: 'Minha carteira',
       items: [
         { label: 'Resumo da Carteira', href: '/painel' },
+        { label: 'Saúde Financeira', href: '/painel/saude-financeira' },
         { label: 'Leads da Região', href: '/painel/meus-leads' },
         { label: 'Extrato de Repasse', href: '/painel/extrato' },
       ],
