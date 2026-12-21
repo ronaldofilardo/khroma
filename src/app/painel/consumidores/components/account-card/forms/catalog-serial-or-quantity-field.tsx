@@ -34,11 +34,16 @@ export function CatalogSerialOrQuantityField({
           onChange={(event) => onChange({ ...value, serialNumber: event.target.value })}
         >
           <option value="">Selecione o serial</option>
-          {stockOption?.remainingSerials.map((record) => (
-            <option key={record.serialNumber} value={record.serialNumber}>
-              {record.serialNumber}
-            </option>
-          ))}
+          {stockOption?.remainingSerials.map((record) => {
+            const kitLabel = record.bundleComponentSerials?.length
+              ? ` (Kit +${record.bundleComponentSerials.length} câm.: ${record.bundleComponentSerials.join(', ')})`
+              : '';
+            return (
+              <option key={record.serialNumber} value={record.serialNumber}>
+                {record.serialNumber}{kitLabel}
+              </option>
+            );
+          })}
         </select>
       </div>
     );

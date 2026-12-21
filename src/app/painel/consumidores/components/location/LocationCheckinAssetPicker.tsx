@@ -61,6 +61,9 @@ export function LocationCheckinAssetPicker({
         </p>
       )}
       <div className="flex max-h-44 flex-col gap-1.5 overflow-y-auto rounded border border-[var(--border-default)] p-2">
+        {hardwareAssets.length === 0 && (
+          <p className="p-2 text-xs text-[var(--text-secondary)]">Nenhum equipamento vinculado a esta conta ainda. Vincule o equipamento abaixo no card do cliente antes de registrar a localização.</p>
+        )}
         {hardwareAssets.map((asset) => {
           const checked = selectedId === asset.id;
           const isLocated = hasAssetGps(asset, savedByAsset);

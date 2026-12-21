@@ -25,6 +25,8 @@ export type EquipmentRequestDto = {
   readonly originRequest?: {
     readonly id: string;
     readonly requestCode: string;
+    readonly isKit?: boolean;
+    readonly consumerAccount?: { readonly name: string } | null;
     readonly requesterOrg?: { readonly id: string; readonly name: string } | null;
   } | null;
   readonly escalatedRequests?: readonly {

@@ -113,4 +113,5 @@ export type RawAvailableStock = {
   readonly serialNumber: string;
   readonly product: { readonly id: string };
   readonly batch?: { readonly code: string } | null;
+  readonly bundleComponents?: readonly { readonly serialNumber: string }[];
 };

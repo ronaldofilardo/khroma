@@ -22,11 +22,12 @@ export default async function DistribuicaoPage({
     redirect('/entrar');
   }
 
+  const resolvedParams = await searchParams;
   if (session.role === 'ESTOQUISTA') {
     redirect('/painel/distribuicao/scanner');
   }
   if (session.role === 'SUPORTE') {
-    return <SuporteDistribuicaoSection session={session} />;
+    return <SuporteDistribuicaoSection session={session} tab={resolvedParams.tab} />;
   }
   if (session.role !== 'GESTOR') {
     redirect('/painel');
@@ -37,7 +38,6 @@ export default async function DistribuicaoPage({
     redirect('/painel');
   }
 
-  const resolvedParams = await searchParams;
   return (
     <GestorDistribuicaoSection
       session={session}

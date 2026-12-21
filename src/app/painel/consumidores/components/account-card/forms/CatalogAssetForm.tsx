@@ -24,6 +24,9 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
   const pricing = computeCatalogPricing({ products, selectedProduct, selectedServiceIds, hasEligibleUse });
   const validation = computeValidation(selectedProduct, serialNumberInput, isHardware, pricing.hasHardwareStock);
   const handleSubmit = createCatalogSubmitHandler(accountId, onSubmit);
+  const canActivateImmediately = pricing.canActivateSelectedProduct && (
+    !isHardware || ((pricing.requiredServicesCount > 0 || selectedServiceIds.length > 0) && pricing.hasHardwareStock && serialNumberInput.trim().length > 0)
+  );
   const preview = buildCatalogPreview(
     isHardware, selectedProduct?.name ?? 'Nenhum produto selecionado.',
     selectedServiceIds.length, pricing, disabled || pending,
@@ -47,6 +50,7 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
         onProductChange={onProductChange}
         disabled={disabled}
         hasInstalledEquipments={hasInstalledEquipments}
+        isHardwareSelected={isHardware}
         availableHardwareProducts={availableHardwareProducts}
         generalServices={generalServices}
         fieldErrors={state.fieldErrors}
@@ -75,7 +79,7 @@ export const CatalogAssetForm: FC<CatalogAssetFormProps> = ({
       />
       <CatalogActivationFooter
         disabled={disabled} pending={pending} isHardware={isHardware}
-        hasHardwareStock={pricing.hasHardwareStock} state={state} onCancel={onCancel}
+        hasHardwareStock={pricing.hasHardwareStock} canActivateImmediately={canActivateImmediately} state={state} onCancel={onCancel}
       />
     </form>
   );

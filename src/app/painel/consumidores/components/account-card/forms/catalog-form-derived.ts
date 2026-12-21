@@ -61,6 +61,7 @@ export function createCatalogSubmitHandler(
       marginPercent,
       includeProductsInMargin: formData.get('includeProductsInMargin') === 'true',
       contractTermMonths,
+      activateImmediately: formData.get('activateImmediately') === 'true',
     });
   };
 }

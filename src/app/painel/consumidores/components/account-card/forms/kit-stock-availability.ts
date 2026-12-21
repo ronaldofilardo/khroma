@@ -4,6 +4,7 @@ import type { KitEquipmentDraft } from './KitEquipmentDraft';
 export type StockSerialRecord = {
   readonly serialNumber: string;
   readonly batchCode?: string | null;
+  readonly bundleComponentSerials?: readonly string[];
 };
 
 export type AvailableStockOption = {

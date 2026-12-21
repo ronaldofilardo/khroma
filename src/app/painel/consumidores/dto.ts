@@ -48,7 +48,7 @@ export type AssetDto = {
   readonly locationSummary?: AssetLocationSummaryDto | null;
   readonly enabledAt: string | null;
   readonly disabledAt: string | null;
-  readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null }[];
+  readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null; readonly bundleComponentSerials?: readonly string[] }[];
   readonly openRequest?: OpenAssetRequestDto | null;
   readonly activeMargin?: AssetMarginDto | null;
 };
@@ -115,7 +115,7 @@ export type ProductOptionDto = {
   readonly pricesByTerm?: TermPricesMap;
   readonly baseServices?: readonly AssociatedServiceOptionDto[];
   readonly associatedServices: readonly AssociatedServiceOptionDto[];
-  readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null }[];
+  readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null; readonly bundleComponentSerials?: readonly string[] }[];
 };
 
 export type PanelDto = {

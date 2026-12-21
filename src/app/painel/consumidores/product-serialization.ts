@@ -49,7 +49,14 @@ export function toProductDtos(
 
     const availableSerials = availableStock
       .filter((inv) => inv.product.id === product.id)
-      .map((inv) => ({ serialNumber: inv.serialNumber, batchCode: inv.batch?.code ?? null }));
+      .map((inv) => {
+        const compSerials = (inv.bundleComponents ?? []).map((comp) => comp.serialNumber);
+        return {
+          serialNumber: inv.serialNumber,
+          batchCode: inv.batch?.code ?? null,
+          ...(compSerials.length > 0 ? { bundleComponentSerials: compSerials } : {}),
+        };
+      });
 
     return {
       id: product.id,

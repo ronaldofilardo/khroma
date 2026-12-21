@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { ScopedComodatoRowDto } from '@/modules/billing/server/comodato-admin-types';
 import { isBatchOpenForSerials } from '@/modules/equipment/domain/batch-list-query-rules';
@@ -26,14 +26,19 @@ type Props = {
   readonly distributors: readonly OptionDto[];
   readonly requests: readonly EquipmentRequestDto[];
   readonly comodatoBoletos?: readonly ScopedComodatoRowDto[];
+  readonly initialTab?: string;
 };
 
+function resolveInitialStockTab(initialTab: string | undefined, hasPending: boolean): StockWorkspaceTab {
+  if (initialTab === 'dispatch' || initialTab === 'batches' || initialTab === 'stock') return initialTab;
+  return hasPending ? 'dispatch' : 'stock';
+}
+
 export function StockUnifiedView({
-  initialPage, batches, availableStock, suppliers, products, distributors, requests, comodatoBoletos = [],
+  initialPage, batches, availableStock, suppliers, products, distributors, requests, comodatoBoletos = [], initialTab,
 }: Props) {
   const tracking = useStockTrackingState(initialPage);
   const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<StockWorkspaceTab>('stock');
 
   const openBatchesCount = useMemo(() => batches.filter(isBatchOpenForSerials).length, [batches]);
   const batchCodes = useMemo(() => batches.map((batch) => batch.code).sort(), [batches]);
@@ -49,6 +54,12 @@ export function StockUnifiedView({
     () => supportTabRequests.filter((req) => req.status === 'PENDENTE').length,
     [supportTabRequests],
   );
+  const [activeTab, setActiveTab] = useState<StockWorkspaceTab>(
+    () => resolveInitialStockTab(initialTab, distributorPendingCount + pendingRequestsCount > 0),
+  );
+  useEffect(() => {
+    if (initialTab === 'dispatch' || initialTab === 'batches' || initialTab === 'stock') setActiveTab(initialTab);
+  }, [initialTab]);
 
   return (
     <div className="flex flex-col gap-4">

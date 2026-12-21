@@ -95,11 +95,7 @@ export function IntegratorUnifiedStockView({
         onCloseRequestModal={() => setIsRequestModalOpen(false)}
         onRefreshAll={refreshAll}
         renderSerialFooter={(detail) => (
-          <IntegratorSerialLinkFooter
-            detail={detail}
-            consumerAccounts={consumerAccounts}
-            onClose={tracking.closeSerialDetail}
-          />
+          <IntegratorSerialLinkFooter key={detail.serialNumber} detail={detail} requests={requests} consumerAccounts={consumerAccounts} onClose={tracking.closeSerialDetail} />
         )}
       />
     </div>

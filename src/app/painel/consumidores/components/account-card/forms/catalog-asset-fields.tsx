@@ -7,34 +7,20 @@ import { ValidationPanel } from '../ValidationPanel';
 import { INPUT_CLASS } from '../constants';
 import type { ValidationResult } from './catalog-form-validation';
 
-type SerialOption = {
-  readonly serialNumber: string;
-  readonly batchCode?: string | null;
-};
+type SerialOption = { readonly serialNumber: string; readonly batchCode?: string | null; readonly bundleComponentSerials?: readonly string[] };
+
+const formatSerialOptionLabel = (record: SerialOption): string =>
+  `${record.serialNumber}${record.batchCode ? ` (Lote: ${record.batchCode})` : ''}${record.bundleComponentSerials?.length ? ` · Kit +${record.bundleComponentSerials.length} câm.: ${record.bundleComponentSerials.join(', ')}` : ''}`;
 
 /** Identificação/local do ativo, número de série e painel de validação. */
 export function CatalogAssetFields({
-  accountId,
-  descriptionInput,
-  onDescriptionChange,
-  serialNumberInput,
-  onSerialNumberChange,
-  isHardware,
-  availableSerials,
-  disabled,
-  fieldErrors,
-  validation,
+  accountId, descriptionInput, onDescriptionChange, serialNumberInput, onSerialNumberChange,
+  isHardware, availableSerials, disabled, fieldErrors, validation,
 }: {
-  readonly accountId: string;
-  readonly descriptionInput: string;
-  readonly onDescriptionChange: (value: string) => void;
-  readonly serialNumberInput: string;
-  readonly onSerialNumberChange: (value: string) => void;
-  readonly isHardware: boolean;
-  readonly availableSerials: readonly SerialOption[];
-  readonly disabled: boolean;
-  readonly fieldErrors: FormState['fieldErrors'];
-  readonly validation: ValidationResult;
+  readonly accountId: string; readonly descriptionInput: string; readonly onDescriptionChange: (value: string) => void;
+  readonly serialNumberInput: string; readonly onSerialNumberChange: (value: string) => void; readonly isHardware: boolean;
+  readonly availableSerials: readonly SerialOption[]; readonly disabled: boolean;
+  readonly fieldErrors: FormState['fieldErrors']; readonly validation: ValidationResult;
 }) {
   return (
     <>
@@ -72,7 +58,7 @@ export function CatalogAssetFields({
                 <option value="">Selecione o S/N no seu estoque consignado...</option>
                 {availableSerials.map((record) => (
                   <option key={record.serialNumber} value={record.serialNumber}>
-                    {record.serialNumber} {record.batchCode ? `(Lote: ${record.batchCode})` : ''}
+                    {formatSerialOptionLabel(record)}
                   </option>
                 ))}
               </select>

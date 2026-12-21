@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createContractItem } from '@/modules/contracts/server/contract-item-create-service';
+import { activateCreatedAssetBundle } from '@/modules/contracts/server/contract-item-immediate-activation';
 import { setAssetStatus } from '@/modules/contracts/server/contract-item-status-service';
 import {
   parseOptionalMarginInput,
@@ -36,9 +37,10 @@ export async function createContractItemAction(
 
     const consumerAccountId = String(formData.get('consumerAccountId') ?? '');
     const productId = String(formData.get('productId') ?? '');
+    const activateImmediately = formData.get('activateImmediately') === 'true';
     const marginInput = parseOptionalMarginInput(formData);
 
-    await createContractItem(session, {
+    const created = await createContractItem(session, {
       consumerAccountId,
       productId,
       description: String(formData.get('description') ?? ''),
@@ -57,9 +59,15 @@ export async function createContractItemAction(
       });
     }
 
+    if (activateImmediately) {
+      await activateCreatedAssetBundle(session, { consumerAccountId, assetId: created.id });
+    }
+
     revalidatePath('/painel', 'layout');
     return successFormState(
-      'Ativo vinculado à conta (DESLIGADO — não cobrado). Use "Ativar Licença" na lista para solicitar a 1ª licença.',
+      activateImmediately
+        ? 'Ativo vinculado e 1ª licença solicitada! O SUPORTE envia o boleto e a ativação ocorre após a confirmação.'
+        : 'Ativo vinculado à conta (DESLIGADO — não cobrado). Use "Ativar Licença" na lista para solicitar a 1ª licença.',
     );
   } catch (error) {
     return failureFormState(error, formData);

@@ -10,17 +10,14 @@ import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-
 import { syncDraftActivationOnDisableInTx } from '@/modules/billing/server/activation-draft-sync';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
+import { assertHardwareHasActiveServiceOrCharge } from './contract-item-hardware-activation-guard';
 import { assertAssetStatusToggleable } from './contract-item-status-guards';
 import { setAssetStatusInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 
-/**
- * Liga/desliga o licenciamento do ativo em um clique.
- * LIGADO entra no faturamento e vira solicitação da 1ª licença;
- * DESLIGADO não é cobrado nem liberado e sai da ativação.
- */
+/** Liga/desliga o licenciamento do ativo e sincroniza a 1ª licença na mesma transação. */
 export async function setAssetStatus(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
   assertIntegratorScope(session);
@@ -35,17 +32,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     const asset = await tx.contractItem.findFirst({
       where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
       include: {
-        product: {
-          select: {
-            id: true,
-            code: true,
-            name: true,
-            isHardware: true,
-            hasComodato: true,
-            active: true,
-            licensePrices: true,
-          },
-        },
+        product: { select: { id: true, code: true, name: true, isHardware: true, hasComodato: true, active: true, licensePrices: true } },
         parentItem: { select: { serialNumber: true } },
         consumerAccount: { select: { contractTermMonths: true } },
       },
@@ -56,57 +43,42 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     await assertAssetCanBeEnabled(tx, asset, input.status);
 
     const now = new Date();
-    const nextActivationStatus: ActivationStatus =
-      input.status === 'LIGADO' ? 'AGUARDANDO_PAGAMENTO' : 'DESATIVADO';
+    const nextActivationStatus: ActivationStatus = input.status === 'LIGADO' ? 'AGUARDANDO_PAGAMENTO' : 'DESATIVADO';
     assertCanTransitionActivation(asset.activationStatus, nextActivationStatus);
 
     const updated = await tx.contractItem.update({
       where: { id: asset.id },
-      data:
-        input.status === 'LIGADO'
-          ? {
-              status: 'LIGADO',
-              enabledAt: now,
-              disabledAt: null,
-              activationStatus: nextActivationStatus,
-            }
-          : { status: 'DESLIGADO', disabledAt: now, activationStatus: nextActivationStatus },
+      data: input.status === 'LIGADO'
+        ? { status: 'LIGADO', enabledAt: now, disabledAt: null, activationStatus: nextActivationStatus }
+        : { status: 'DESLIGADO', disabledAt: now, activationStatus: nextActivationStatus },
     });
     if (!asset.parentItemId) {
-      await syncInventoryActivationStatus(
-        tx,
-        session.organizationId,
-        asset.serialNumber ?? null,
-        nextActivationStatus,
-      );
+      await syncInventoryActivationStatus(tx, session.organizationId, asset.serialNumber ?? null, nextActivationStatus);
     }
     if (input.status === 'LIGADO') {
       await lockAccountCommercialTermsOnCommitment(tx, session, asset.consumerAccountId, 'ACTIVATION');
     }
     await reconcileConsumerAccountCrmService(tx, session, asset.consumerAccountId, now);
-    const activationChargeId =
-      input.status === 'LIGADO'
-        ? await ensureActivationChargeInTx(tx, session, asset.consumerAccountId, now)
-        : await syncDraftActivationOnDisableInTx(tx, session, asset.consumerAccountId, now);
+    const activationChargeId = input.status === 'LIGADO'
+      ? await ensureActivationChargeInTx(tx, session, asset.consumerAccountId, now)
+      : await syncDraftActivationOnDisableInTx(tx, session, asset.consumerAccountId, now);
+
+    if (input.status === 'LIGADO' && asset.product.isHardware) {
+      await assertHardwareHasActiveServiceOrCharge(tx, {
+        organizationId: session.organizationId, consumerAccountId: asset.consumerAccountId,
+        assetId: asset.id, equipmentKitId: asset.equipmentKitId, activationChargeId,
+      });
+    }
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: input.status === 'LIGADO' ? 'ENABLE_CONTRACT_ASSET' : 'DISABLE_CONTRACT_ASSET',
-      entityType: 'ContractItem',
-      entityId: asset.id,
+      entityType: 'ContractItem', entityId: asset.id,
       before: { status: asset.status, activationStatus: asset.activationStatus },
-      after: {
-        status: updated.status,
-        activationStatus: updated.activationStatus,
-        productCode: asset.product.code,
-        activationChargeId,
-        at: now,
-      },
+      after: { status: updated.status, activationStatus: updated.activationStatus, productCode: asset.product.code, activationChargeId, at: now },
     });
-
     if (input.status === 'DESLIGADO') {
       await emitXeqmateSignalsForItems(tx, { contractItemIds: [asset.id], trigger: 'MANUALLY_DISABLED', authorized: false, status: 'MANUALLY_DISABLED', reason: 'Serviço desabilitado manualmente pelo integrador.' });
     }
-
     return { ...updated, activationChargeId };
   });
 }

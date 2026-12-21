@@ -71,7 +71,7 @@ export function DistributorRequestsCard({
       {statusTab === 'history' && <RequestHistorySection requests={filteredResolved} />}
       <DistributorRequestModals
         fulfillTarget={modals.fulfillTarget} kitTarget={modals.kitTarget} rejectTarget={modals.rejectTarget} groupFulfillTarget={modals.groupFulfillTarget}
-        readyStock={readyStock} integrators={integrators} isRejectPending={modals.isRejectPending}
+        readyStock={readyStock} inTransitStock={inTransitStock} integrators={integrators} isRejectPending={modals.isRejectPending}
         rejectFormAction={modals.rejectFormAction} rejectError={!modals.rejectState.ok ? modals.rejectState.message : null}
         onOpenReject={modals.openReject} onOpenRequestSuporte={escalateCallback} onOperationSuccess={onOperationSuccess}
         onCloseFulfill={() => modals.setFulfillTarget(null)} onCloseKit={() => modals.setKitTarget(null)}

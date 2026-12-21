@@ -66,7 +66,7 @@ export async function recordLocationCheckin(session: Session, rawInput: unknown)
     const { location, point } = await resolveCheckinTargets(tx, session, payload, policy);
     const assets = await tx.contractItem.findMany({
       where: { id: { in: [...targetIds] }, organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, deletedAt: null },
-      select: { id: true, installationPointId: true, requireStrongProof: true, installedAt: true, installedBy: true },
+      select: { id: true, equipmentKitId: true, installationPointId: true, requireStrongProof: true, installedAt: true, installedBy: true },
     });
     if (assets.length !== new Set(targetIds).size) throw new NotFoundError('Um ou mais equipamentos não pertencem a este cliente.');
     const reading = toCoords(payload.latitude, payload.longitude);

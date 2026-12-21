@@ -52,9 +52,10 @@ beforeEach(() => {
   mockTx.locationSubdivision.create.mockResolvedValue({ id: '77777777-7777-4777-8777-777777777777', name: 'Torre A', kind: 'OUTRO' });
   mockTx.installationPoint.findFirst.mockResolvedValue({ id: POINT_ID, locationId: LOC_ID, isIndoor: false });
   mockTx.installationPoint.create.mockResolvedValue({ id: POINT_ID, locationId: LOC_ID, name: 'Entrada', isIndoor: false });
-  mockTx.contractItem.findMany.mockResolvedValue([
-    { id: ASSET_ID, installationPointId: null, requireStrongProof: false, installedAt: null, installedBy: null },
-  ]);
+  mockTx.contractItem.findMany.mockReset();
+  mockTx.contractItem.findMany.mockResolvedValueOnce([
+    { id: ASSET_ID, equipmentKitId: null, installationPointId: null, requireStrongProof: false, installedAt: null, installedBy: null },
+  ]).mockResolvedValue([]);
   mockTx.locationCheckin.create.mockResolvedValue({ id: 'chk-1' });
   mockTx.contractItem.update.mockResolvedValue({});
   mockTx.auditLog.create.mockResolvedValue({});
@@ -78,6 +79,7 @@ describe('location-checkin-service', () => {
   });
 
   it('bloqueia anti-IDOR quando equipamento não pertence ao cliente', async () => {
+    mockTx.contractItem.findMany.mockReset();
     mockTx.contractItem.findMany.mockResolvedValue([]);
     await expect(recordLocationCheckin(fieldSession, basePayload)).rejects.toThrow('não pertencem a este cliente');
   });
@@ -90,9 +92,10 @@ describe('location-checkin-service', () => {
   });
 
   it('exige justificativa ao relocar equipamento para outro ponto', async () => {
-    mockTx.contractItem.findMany.mockResolvedValue([
-      { id: ASSET_ID, installationPointId: '99999999-9999-4999-8999-999999999999', requireStrongProof: false, installedAt: null, installedBy: null },
-    ]);
+    mockTx.contractItem.findMany.mockReset();
+    mockTx.contractItem.findMany.mockResolvedValueOnce([
+      { id: ASSET_ID, equipmentKitId: null, installationPointId: '99999999-9999-4999-8999-999999999999', requireStrongProof: false, installedAt: null, installedBy: null },
+    ]).mockResolvedValue([]);
     await expect(recordLocationCheckin(fieldSession, basePayload)).rejects.toThrow('relocação');
   });
 

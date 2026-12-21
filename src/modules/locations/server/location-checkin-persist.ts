@@ -5,9 +5,11 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { evaluateCheckin } from '../domain/checkin-validation-rules';
 import type { GeolocationPolicyValues, LocationCheckinOutcome } from '../domain/location-types';
 import type { RecordLocationCheckinInput } from '../location-schemas';
+import { promotePendingLocationItemsOnCheckin } from './location-checkin-activation-hook';
 
 export type CheckinAssetRow = {
   readonly id: string;
+  readonly equipmentKitId?: string | null;
   readonly installationPointId: string | null;
   readonly requireStrongProof: boolean;
   readonly installedAt: Date | null;
@@ -87,6 +89,11 @@ export async function persistCheckinAndSyncAssets(
   await recordAudit(tx, session.userId, session.organizationId, {
     action: 'RECORD_LOCATION_CHECKIN', entityType: 'LocationCheckin', entityId: checkin.id,
     after: { locationId: params.locationId, pointId: params.pointId, kind: payload.kind, outcome: params.outcome, proofMethod: payload.proofMethod, assetsCount: params.assets.length, wasOffline: payload.wasOffline },
+  });
+  await promotePendingLocationItemsOnCheckin(tx, {
+    session, consumerAccountId: payload.consumerAccountId,
+    checkedInAssets: params.assets.map((asset) => ({ id: asset.id, equipmentKitId: asset.equipmentKitId ?? null })),
+    hasValidCoords: latValue !== null && lngValue !== null, now,
   });
   return { checkinId: checkin.id };
 }

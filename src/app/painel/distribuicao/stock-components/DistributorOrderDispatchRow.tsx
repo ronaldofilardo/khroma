@@ -51,6 +51,11 @@ export function DistributorOrderDispatchRow({
           )}
           <div className="space-y-1">
             <RequestCodeBadge code={request.requestCode} originCode={request.originRequest?.requestCode} />
+            {request.originRequest?.isKit && (
+              <span className="ml-1.5 inline-block rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
+                Kit · {request.originRequest.requesterOrg?.name ?? 'Integrador'}{request.originRequest.consumerAccount ? ` (${request.originRequest.consumerAccount.name})` : ''}
+              </span>
+            )}
             <p className="text-xs font-bold text-[var(--color-text-primary)]">{request.product.code} — {request.product.name}</p>
             <p className="text-[11px] text-[var(--color-text-secondary)]">
               Solicitado em {new Date(request.createdAt).toLocaleDateString('pt-BR')}

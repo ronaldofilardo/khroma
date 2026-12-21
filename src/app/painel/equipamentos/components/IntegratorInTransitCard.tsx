@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useRef, useState } from 'react';
+import type { DetectedReceiptLink } from '@/modules/contracts/domain/receipt-link';
 import { confirmReceiptAction } from '@/modules/equipment/server/custody-actions';
 import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import { groupInTransitByBatch } from '../in-transit-grouping';
@@ -22,6 +23,7 @@ export function IntegratorInTransitCard({
   const [state, formAction, isPending] = useActionState(confirmReceiptAction, initialCustodyActionState);
   const [selectedBatch, setSelectedBatch] = useState<SelectedBatchState>(null);
   const [selectedKit, setSelectedKit] = useState<EquipmentItemDto | null>(null);
+  const [kitLinks, setKitLinks] = useState<readonly DetectedReceiptLink[]>([]);
   const lastHandledStateRef = useRef(state);
 
   useEffect(() => {
@@ -85,11 +87,15 @@ export function IntegratorInTransitCard({
           isOpen={Boolean(selectedKit)}
           onClose={() => setSelectedKit(null)}
           onSuccess={onReceiptConfirmed}
+          onLinksDetected={setKitLinks}
           parentEquipment={selectedKit}
         />
       )}
 
-      <ReceiptLinksConfirm links={state.links ?? []} onSuccess={onReceiptConfirmed} />
+      <ReceiptLinksConfirm
+        links={kitLinks.length > 0 ? kitLinks : (state.links ?? [])}
+        onSuccess={() => { setKitLinks([]); onReceiptConfirmed?.(); }}
+      />
     </section>
   );
 }

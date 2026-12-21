@@ -3,19 +3,24 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { resolvePreferredConsumerAccountId } from '@/modules/equipment/domain/serial-consumer-prefill-rules';
 import type { StockSerialDetailDto } from '@/modules/equipment/server/stock-tracking-detail-types';
+import type { EquipmentRequestDto } from '../types';
 
 type OptionConsumer = { readonly id: string; readonly name: string };
 
 type Props = {
   readonly detail: StockSerialDetailDto;
   readonly consumerAccounts: readonly OptionConsumer[];
+  readonly requests?: readonly EquipmentRequestDto[];
   readonly onClose: () => void;
 };
 
-export function IntegratorSerialLinkFooter({ detail, consumerAccounts, onClose }: Props) {
+export function IntegratorSerialLinkFooter({ detail, consumerAccounts, requests = [], onClose }: Props) {
   const router = useRouter();
-  const [selectedAccountId, setSelectedAccountId] = useState(consumerAccounts[0]?.id ?? '');
+  const [selectedAccountId, setSelectedAccountId] = useState(
+    () => resolvePreferredConsumerAccountId(detail.movements, requests, consumerAccounts),
+  );
 
   if (detail.inventoryStatus === 'CONSIGNADO_INTEGRADOR') {
     const handleNavigate = () => {

@@ -7,6 +7,7 @@ export const LATEST_FULFILLMENT_INCLUDE = {
       select: {
         id: true,
         requestCode: true,
+        consumerAccount: { select: { id: true, name: true } },
         originRequest: { select: { id: true, requestCode: true } },
       },
     },

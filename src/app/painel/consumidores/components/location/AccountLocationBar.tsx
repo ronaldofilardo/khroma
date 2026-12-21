@@ -56,16 +56,24 @@ export function AccountLocationBar(props: {
         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
           <span className="font-semibold text-[var(--text-primary)]">Geolocalização</span>
           <span>{props.locations.length} local(is)</span>
-          <span className="text-[var(--status-active-text)]">{locatedCount} localizado(s)</span>
-          {pendingCount > 0 && <span className="text-[var(--status-pending-text)]">{pendingCount} aguardando check-in</span>}
+          {hardwareAssets.length === 0 ? (
+            <span className="text-[var(--text-muted)]">Nenhum equipamento vinculado</span>
+          ) : (
+            <>
+              <span className="text-[var(--status-active-text)]">{locatedCount} localizado(s)</span>
+              {pendingCount > 0 && <span className="text-[var(--status-pending-text)]">{pendingCount} aguardando check-in</span>}
+            </>
+          )}
         </div>
         {props.canCheckin && locationCtx && (
           <button
             type="button"
+            disabled={hardwareAssets.length === 0}
+            title={hardwareAssets.length === 0 ? 'Vincule ao menos um equipamento à conta antes de registrar a localização' : undefined}
             onClick={() => locationCtx.openCheckin({ kind: pendingCount > 0 ? 'REGISTER' : 'VALIDATE' })}
-            className="rounded-[var(--radius-md)] bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:opacity-90"
+            className="rounded-[var(--radius-md)] bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {pendingCount > 0 ? 'Registrar localização' : 'Validar localização'}
+            {hardwareAssets.length === 0 || pendingCount > 0 ? 'Registrar localização' : 'Validar localização'}
           </button>
         )}
       </div>

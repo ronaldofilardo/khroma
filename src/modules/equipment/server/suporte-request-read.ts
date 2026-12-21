@@ -8,7 +8,7 @@ const SUPORTE_DISPATCH_INCLUDE = {
   contractItem: { select: { id: true, equipmentKitId: true, equipmentKit: { select: { name: true } } } },
   kitCameraProduct: { select: { id: true, code: true, name: true } },
   requesterOrg: { select: { id: true, name: true, isDistributor: true } },
-  originRequest: { select: { id: true, requestCode: true, requesterOrg: { select: { id: true, name: true } } } },
+  originRequest: { select: { id: true, requestCode: true, isKit: true, consumerAccount: { select: { name: true } }, requesterOrg: { select: { id: true, name: true } } } },
   escalatedRequests: { select: { id: true, requestCode: true, status: true }, orderBy: { createdAt: 'desc' as const } },
   fulfillments: {
     select: {

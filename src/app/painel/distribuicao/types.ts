@@ -37,6 +37,7 @@ export type EquipmentItemDto = {
     readonly request?: {
       readonly id: string;
       readonly requestCode: string;
+      readonly consumerAccount?: { readonly id: string; readonly name: string } | null;
       readonly originRequest?: { readonly id: string; readonly requestCode: string } | null;
     } | null;
   }[];

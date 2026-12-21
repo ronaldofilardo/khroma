@@ -37,6 +37,7 @@ export interface CatalogFormData {
   readonly marginPercent?: number;
   readonly includeProductsInMargin?: boolean;
   readonly contractTermMonths?: number;
+  readonly activateImmediately?: boolean;
 }
 
 export interface NonKhromaFormData {

@@ -13,6 +13,7 @@ export function CatalogProductSelect({
   onProductChange,
   disabled,
   hasInstalledEquipments,
+  isHardwareSelected = false,
   availableHardwareProducts,
   generalServices,
   fieldErrors,
@@ -22,6 +23,7 @@ export function CatalogProductSelect({
   readonly onProductChange: (productId: string) => void;
   readonly disabled: boolean;
   readonly hasInstalledEquipments: boolean;
+  readonly isHardwareSelected?: boolean;
   readonly availableHardwareProducts: readonly ProductOptionDto[];
   readonly generalServices: readonly ProductOptionDto[];
   readonly fieldErrors: FormState['fieldErrors'];
@@ -64,7 +66,7 @@ export function CatalogProductSelect({
           </optgroup>
         )}
       </select>
-      {!hasInstalledEquipments && (
+      {!hasInstalledEquipments && !isHardwareSelected && (
         <div className="mt-2 rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2.5 text-xs text-[var(--status-info-text)]">
           ℹ️ <strong>Equipamento Necessário:</strong> Este consumidor ainda não possui equipamentos instalados. Para vincular serviços e licenças Khroma, instale primeiro um equipamento físico homologado ou cadastre um equipamento Não-Khroma.
         </div>

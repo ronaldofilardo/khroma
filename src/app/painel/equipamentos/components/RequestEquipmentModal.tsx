@@ -30,8 +30,9 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
   }, [state, onSuccess, onClose]);
 
   const canRequestKit = routingInfo.destination !== 'SUPORTE_CENTRAL';
+  const normalizeText = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const cameraProducts = hardwareProducts.filter((prod) =>
-    prod.name.toLowerCase().includes('cam') || prod.code.toLowerCase().includes('cam'),
+    normalizeText(prod.name).includes('cam') || normalizeText(prod.code).includes('cam'),
   );
 
   return (

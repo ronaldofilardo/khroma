@@ -1,6 +1,7 @@
 import type { ActivationConfirmedBy } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { syncInventoriesActivationStatus } from '@/modules/contracts/server/contract-inventory-activation-sync';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
 import { evaluateRecordLocationGate } from './location-activation-guard';
@@ -39,13 +40,7 @@ async function applyItemActivation(
     },
   });
   const serialsToActivate = await collectSerialsToActivate(tx, record, charge.consumerAccountId);
-  if (serialsToActivate.length > 0) {
-    const serialFilter = serialsToActivate.length === 1 ? serialsToActivate[0] : { in: serialsToActivate };
-    await tx.equipmentInventory.updateMany({
-      where: { serialNumber: serialFilter, assignedOrgId: charge.organizationId },
-      data: { activationStatus: 'ATIVO' },
-    });
-  }
+  await syncInventoriesActivationStatus(tx, charge.organizationId, serialsToActivate, 'ATIVO');
   await recordAudit(tx, params.actorUserId ?? null, charge.organizationId, {
     action: 'ACTIVATE_SERVICE_BY_PAYMENT', entityType: 'ContractItem', entityId: record.id,
     before: { activationStatus: record.activationStatus ?? 'AGUARDANDO_PAGAMENTO' },

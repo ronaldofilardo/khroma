@@ -1,6 +1,7 @@
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { computeCrmLineDetail, computePriceNotice } from './catalog-form-notices';
+import { computeServicesBreakdown } from './catalog-services-pricing';
 
 type SerialOption = {
   readonly serialNumber: string;
@@ -12,6 +13,8 @@ export type CatalogPricingState = {
   readonly canActivateSelectedProduct: boolean;
   readonly productPrice: number;
   readonly servicesPrice: number;
+  readonly requiredServicesCount: number;
+  readonly optionalServicesCount: number;
   readonly hasNewEligibleUse: boolean;
   readonly crmLicensePrice: number | null;
   readonly crmLicenseAmount: number | null;
@@ -22,27 +25,6 @@ export type CatalogPricingState = {
   readonly availableSerials: readonly SerialOption[];
   readonly hasHardwareStock: boolean;
 };
-
-/** Serviços adicionais escolhidos, contados uma única vez na estimativa. */
-function computeServicesPrice(
-  products: readonly ProductOptionDto[],
-  selectedProduct: ProductOptionDto | undefined,
-  selectedServiceIds: string[],
-  isHardware: boolean,
-  canActivate: boolean,
-): number {
-  if (!isHardware || !canActivate) return 0;
-  const serviceById = new Map((selectedProduct?.baseServices ?? []).map((service) => [service.id, service]));
-  for (const serviceId of new Set(selectedServiceIds)) {
-    const service = products.find((product) => product.id === serviceId);
-    if (service && service.code !== CRM_APP_SERVICE_CODE && !serviceById.has(serviceId)) {
-      serviceById.set(serviceId, service);
-    }
-  }
-  const rawServices = [...serviceById.values()].reduce((sum, service) =>
-    service.code !== CRM_APP_SERVICE_CODE ? sum + (service.currentPrice ?? 0) : sum, 0);
-  return Number(rawServices.toFixed(2));
-}
 
 function computeCrmLicenseAmount(
   hasEligibleUse: boolean,
@@ -65,7 +47,7 @@ export function computeCatalogPricing(input: {
   const canActivateSelectedProduct =
     selectedProduct !== undefined && selectedProduct.currentPrice !== null;
   const productPrice = selectedProduct?.currentPrice ?? 0;
-  const servicesPrice = computeServicesPrice(
+  const { servicesPrice, requiredServicesCount, optionalServicesCount } = computeServicesBreakdown(
     products,
     selectedProduct,
     selectedServiceIds,
@@ -80,26 +62,13 @@ export function computeCatalogPricing(input: {
     crmLicenseAmount === null ? null : Number((productPrice + servicesPrice + crmLicenseAmount).toFixed(2));
   const dueAtActivation = canActivateSelectedProduct ? totalMonthlyEstimate : 0;
   const crmLineDetail = computeCrmLineDetail(hasEligibleUse, hasNewEligibleUse, crmLicenseAmount);
-  const priceNotice = computePriceNotice(
-    selectedProduct !== undefined,
-    canActivateSelectedProduct,
-    totalMonthlyEstimate,
-  );
+  const priceNotice = computePriceNotice(selectedProduct !== undefined, canActivateSelectedProduct, totalMonthlyEstimate);
   const availableSerials = selectedProduct?.availableSerials ?? [];
   const hasHardwareStock = !isHardware || availableSerials.length > 0;
 
   return {
-    canActivateSelectedProduct,
-    productPrice,
-    servicesPrice,
-    hasNewEligibleUse,
-    crmLicensePrice,
-    crmLicenseAmount,
-    totalMonthlyEstimate,
-    dueAtActivation,
-    crmLineDetail,
-    priceNotice,
-    availableSerials,
-    hasHardwareStock,
+    canActivateSelectedProduct, productPrice, servicesPrice, requiredServicesCount, optionalServicesCount,
+    hasNewEligibleUse, crmLicensePrice, crmLicenseAmount, totalMonthlyEstimate, dueAtActivation,
+    crmLineDetail, priceNotice, availableSerials, hasHardwareStock,
   };
 }

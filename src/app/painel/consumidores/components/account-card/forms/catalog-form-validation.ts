@@ -33,7 +33,7 @@ function getHardwareValidation(
     };
   }
   return {
-    message: `✅ Equipamento Validado com Sucesso! Tipo: Hardware Khroma | Modelo: ${productName} | S/N: ${serialNumber.trim()}. Pronto para ser habilitado imediatamente!`,
+    message: `✅ Equipamento Validado com Sucesso! Tipo: Hardware Khroma | Modelo: ${productName} | S/N: ${serialNumber.trim()}. Pronto para vincular à conta e solicitar a 1ª licença!`,
     tone: 'success',
     price: formatMoney(price),
   };

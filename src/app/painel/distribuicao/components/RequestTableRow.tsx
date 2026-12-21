@@ -43,6 +43,11 @@ function RequestProductCell({ requestRecord }: { readonly requestRecord: Equipme
           KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
         </span>
       )}
+      {requestRecord.isKit && requestRecord.kitCameraProduct && (
+        <span className="block text-[11px] text-[var(--color-text-secondary)]">
+          Câmera: {requestRecord.kitCameraProduct.code} — {requestRecord.kitCameraProduct.name}
+        </span>
+      )}
     </td>
   );
 }

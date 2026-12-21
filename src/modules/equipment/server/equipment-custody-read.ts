@@ -47,11 +47,13 @@ export async function listIntegratorAvailableStock(session: Session) {
         assignedOrgId: session.organizationId,
         status: 'CONSIGNADO_INTEGRADOR',
         currentConsumerAccountId: null,
+        parentInventoryId: null,
       },
       orderBy: { serialNumber: 'asc' },
       include: {
         product: { select: { id: true, code: true, name: true, description: true } },
         batch: { select: { id: true, code: true } },
+        bundleComponents: { select: { serialNumber: true }, orderBy: { serialNumber: 'asc' } },
       },
     });
   });

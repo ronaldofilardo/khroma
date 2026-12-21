@@ -2,9 +2,10 @@
 
 import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
-import type { EquipmentItemDto } from '../types';
+import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
 import { StockSerialDrawer } from '@/app/painel/distribuicao/stock-components/StockSerialDrawer';
 import type { SerialDetailAsyncState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
+import { AssembleKitModal } from './AssembleKitModal';
 import { DistributorReceiptDrawer } from './DistributorReceiptDrawer';
 import { DistributorRequestSuporteModal, type InitialRequestData } from './DistributorRequestSuporteModal';
 import { DistributorReturnFooter } from './DistributorReturnFooter';
@@ -24,6 +25,8 @@ type Props = {
   readonly inTransitStock: readonly EquipmentItemDto[];
   readonly readyStock: readonly EquipmentItemDto[];
   readonly hardwareProducts: readonly OptionProduct[];
+  readonly integrators: readonly IntegratorOptionDto[];
+  readonly canEscalate: boolean;
   readonly suporteInitialData: InitialRequestData | null;
   readonly quickDispatch: QuickDispatchTarget | null;
   readonly onCloseDetail: () => void;
@@ -37,7 +40,7 @@ type Props = {
 
 export function DistributorStockOverlays({
   detailState, canReturn, isReceiptDrawerOpen, isSuporteModalOpen,
-  inTransitStock, readyStock, hardwareProducts, suporteInitialData, quickDispatch,
+  inTransitStock, readyStock, hardwareProducts, integrators, canEscalate, suporteInitialData, quickDispatch,
   onCloseDetail, onSelectSerial, onCloseReceiptDrawer, onCloseSuporteModal,
   onDispatchReopened, onCloseQuickDispatch, onRefreshAll,
 }: Props) {
@@ -57,7 +60,19 @@ export function DistributorStockOverlays({
         onClose={onCloseReceiptDrawer} onReceiptConfirmed={onRefreshAll}
         onDispatchReopened={onDispatchReopened}
       />
-      {quickDispatch && (
+      {quickDispatch && quickDispatch.request.isKit && (
+        <AssembleKitModal
+          isOpen={true} key={quickDispatch.request.id} kitTarget={quickDispatch.request}
+          readyStock={readyStock} inTransitStock={inTransitStock} integrators={integrators} canEscalate={canEscalate}
+          initialSelectedSerials={quickDispatch.initialSerials}
+          initialIntegratorOrgId={quickDispatch.request.requesterOrg?.id} initialRequestId={quickDispatch.request.id}
+          initialConsumerAccountId={quickDispatch.request.consumerAccountId ?? undefined}
+          initialConsumerName={quickDispatch.request.consumerAccount?.name ?? undefined}
+          requiredCamerasCount={quickDispatch.request.kitCamerasCount ?? undefined}
+          onClose={onCloseQuickDispatch} onSuccess={onRefreshAll}
+        />
+      )}
+      {quickDispatch && !quickDispatch.request.isKit && (
         <FulfillRequestModal
           key={quickDispatch.request.id}
           target={quickDispatch.request}

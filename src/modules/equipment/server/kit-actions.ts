@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { detectReceiptLinks } from '@/modules/contracts/server/receipt-link-read';
 import {
   assembleAndDispatchKit,
 } from './equipment-kit-assembly-service';
@@ -62,9 +63,18 @@ export async function verifyKitAction(
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/consumidores');
+    let links: Awaited<ReturnType<typeof detectReceiptLinks>> = [];
+    let linkWarning = '';
+    try {
+      links = await detectReceiptLinks(session, result.allSerials);
+    } catch {
+      linkWarning = ' Vincule os seriais manualmente na conta do cliente.';
+    }
     return {
       ok: true,
-      message: `Kit ${result.parentSerial} conferido com sucesso (${result.verifiedCount} itens consignados)!`,
+      message: `Kit ${result.parentSerial} conferido com sucesso (${result.verifiedCount} itens consignados)!${linkWarning}`,
+      ...(links.length > 0 ? { links } : {}),
+      ...(result.nextConsumer ? { nextConsumer: result.nextConsumer } : {}),
     };
   } catch (error) {
     return { ok: false, message: formatEquipmentActionError(error, 'Falha na conferência do kit.') };

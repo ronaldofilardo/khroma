@@ -96,7 +96,7 @@ export function LocationCheckinDrawer(props: {
         <LocationCheckinGpsPanel capturing={geo.capturing} noSignal={noSignal} error={geo.error} reason={reason} displayedCoords={displayedCoords} maxRegisterAccuracyMeters={props.policy.maxRegisterAccuracyMeters} isRegisterMode={kind === 'REGISTER'} onCaptureGps={handleCaptureGps} onSimulateDevGps={() => setDevReading(buildSimulatedDevReading())} onToggleNoSignal={setNoSignal} onChangeReason={setReason} />
         <LocationCheckinAssetPicker hardwareAssets={visibleAssets} proofMethod={proofMethod} onChangeProofMethod={setProofMethod} selectedId={selectedId} savedByAsset={savedByAsset} onSelectAsset={handleSelectAsset} onMatchSerial={matchSerial} targetPointId={activePoint?.id ?? null} targetPointName={pointName} relocationReasons={relocationReasons} onChangeRelocationReason={(id, val) => setRelocationReasons((prev) => ({ ...prev, [id]: val }))} />
         {feedback && <p className="text-xs text-[var(--status-info-text)]">{feedback}</p>}
-        <button type="button" disabled={submitting} onClick={() => void submitCheckin()} className="rounded bg-[var(--accent-brand)] py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] disabled:opacity-50">{submitting ? 'Enviando...' : kind === 'REGISTER' ? 'Registrar GPS do equipamento' : 'Confirmar validação'}</button>
+        <button type="button" disabled={submitting || visibleAssets.length === 0} onClick={() => void submitCheckin()} className="rounded bg-[var(--accent-brand)] py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] disabled:opacity-50">{submitting ? 'Enviando...' : kind === 'REGISTER' ? 'Registrar GPS do equipamento' : 'Confirmar validação'}</button>
       </div>
     </div>
   );

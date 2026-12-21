@@ -5,14 +5,12 @@ import { THEME_INIT_SCRIPT } from '@/design-system/theme/theme-init-script';
 
 const khromaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '600', '700', '800'],
   variable: '--font-khroma-sans',
   display: 'swap',
 });
 
 const khromaMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
   variable: '--font-khroma-mono',
   display: 'swap',
 });

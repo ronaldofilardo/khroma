@@ -93,7 +93,7 @@ export function DistributorUnifiedStockView({
       </div>
       <DistributorStockOverlays
         detailState={tracking.detailState} canReturn={canReturn} isReceiptDrawerOpen={isReceiptDrawerOpen} isSuporteModalOpen={isSuporteModalOpen}
-        inTransitStock={inTransitStock} readyStock={readyStock} hardwareProducts={hardwareProducts}
+        inTransitStock={inTransitStock} readyStock={readyStock} hardwareProducts={hardwareProducts} integrators={integrators} canEscalate={canEscalate}
         suporteInitialData={suporteInitialData} quickDispatch={quickDispatch}
         onCloseDetail={tracking.closeSerialDetail} onSelectSerial={(sn) => { void tracking.openSerialDetail(sn); }}
         onCloseReceiptDrawer={() => setIsReceiptDrawerOpen(false)} onCloseSuporteModal={() => setIsSuporteModalOpen(false)}

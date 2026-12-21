@@ -56,7 +56,7 @@ export function KitRequestFields({ consumerAccounts, cameraProducts }: KitReques
 
             <div>
               <label htmlFor="kit-cams-count" className="block font-semibold mb-1 text-[var(--text-primary)]">
-                Qtd. Câmeras (1 a 8):
+                Qtd. Câmeras por kit (1 a 8):
               </label>
               <input
                 id="kit-cams-count"

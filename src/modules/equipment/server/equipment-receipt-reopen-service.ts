@@ -1,4 +1,9 @@
 import type { Prisma } from '@prisma/client';
+import {
+  collectKitReceivedSerials,
+  hasPendingKitEscalation,
+  type EscalatedKitStatusRow,
+} from '../domain/kit-reopen-serials-rules';
 
 export type ReopenedRequestSummary = {
   readonly id: string;
@@ -7,6 +12,46 @@ export type ReopenedRequestSummary = {
   readonly productName: string;
   readonly receivedSerials: readonly string[];
 };
+
+type SuporteOriginRow = {
+  readonly id: string;
+  readonly requestCode: string;
+  readonly originRequest: {
+    readonly id: string;
+    readonly requestCode: string;
+    readonly status: string;
+    readonly isKit?: boolean;
+    readonly requesterOrg: { readonly name: string } | null;
+    readonly product: { readonly name: string };
+    readonly escalatedRequests?: readonly EscalatedKitStatusRow[];
+  } | null;
+};
+
+type OriginMeta = { requestCode: string; integratorName: string; productName: string; suporteCode: string };
+
+function collectReopenCandidates(
+  suporteRequests: readonly SuporteOriginRow[],
+  serialsBySuporteRequestId: ReadonlyMap<string, readonly string[]>,
+) {
+  const serialsByOrigin = new Map<string, string[]>();
+  const originMeta = new Map<string, OriginMeta>();
+  for (const sup of suporteRequests) {
+    const origin = sup.originRequest;
+    const isReopenable = origin && (origin.status === 'ENCAMINHADO_SUPORTE' || origin.status === 'PENDENTE');
+    if (!isReopenable || (origin.isKit && hasPendingKitEscalation(origin.escalatedRequests))) continue;
+    const list = serialsByOrigin.get(origin.id) ?? [];
+    list.push(...(serialsBySuporteRequestId.get(sup.id) ?? []));
+    if (origin.isKit) list.push(...collectKitReceivedSerials(origin.escalatedRequests));
+    serialsByOrigin.set(origin.id, list);
+    originMeta.set(origin.id, {
+      requestCode: origin.requestCode,
+      integratorName: origin.requesterOrg?.name ?? 'Integrador',
+      productName: origin.product.name,
+      suporteCode: sup.requestCode,
+    });
+  }
+  return { serialsByOrigin, originMeta };
+}
 
 export async function reopenEscalatedOriginsOnReceipt(
   tx: Prisma.TransactionClient,
@@ -19,56 +64,30 @@ export async function reopenEscalatedOriginsOnReceipt(
   const suporteRequests = await tx.equipmentRequest.findMany({
     where: { id: { in: suporteRequestIds }, originRequestId: { not: null } },
     select: {
-      id: true,
-      requestCode: true,
+      id: true, requestCode: true,
       originRequest: {
         select: {
-          id: true,
-          requestCode: true,
-          status: true,
-          requesterOrg: { select: { name: true } },
-          product: { select: { name: true } },
+          id: true, requestCode: true, status: true, isKit: true,
+          requesterOrg: { select: { name: true } }, product: { select: { name: true } },
+          escalatedRequests: {
+            where: { deletedAt: null },
+            select: { id: true, status: true, fulfillments: { select: { inventory: { select: { serialNumber: true, status: true } } } } },
+          },
         },
       },
     },
   });
 
-  const serialsByOrigin = new Map<string, string[]>();
-  const originMeta = new Map<string, { requestCode: string; integratorName: string; productName: string; suporteCode: string }>();
-  for (const sup of suporteRequests) {
-    const origin = sup.originRequest;
-    if (!origin || (origin.status !== 'ENCAMINHADO_SUPORTE' && origin.status !== 'PENDENTE')) continue;
-    const list = serialsByOrigin.get(origin.id) ?? [];
-    list.push(...(serialsBySuporteRequestId.get(sup.id) ?? []));
-    serialsByOrigin.set(origin.id, list);
-    originMeta.set(origin.id, {
-      requestCode: origin.requestCode,
-      integratorName: origin.requesterOrg?.name ?? 'Integrador',
-      productName: origin.product.name,
-      suporteCode: sup.requestCode,
-    });
-  }
-
+  const { serialsByOrigin, originMeta } = collectReopenCandidates(suporteRequests, serialsBySuporteRequestId);
   const summaries: ReopenedRequestSummary[] = [];
   for (const [originId, serials] of serialsByOrigin.entries()) {
     const meta = originMeta.get(originId);
     if (!meta) continue;
     await tx.equipmentRequest.updateMany({
       where: { id: originId, status: 'ENCAMINHADO_SUPORTE' },
-      data: {
-        status: 'PENDENTE',
-        resolvedAt: null,
-        responseNotes: `Recebido pelo Gestor (${meta.suporteCode}) — pronto para despacho ao Integrador.`,
-        updatedBy: actorId,
-      },
+      data: { status: 'PENDENTE', resolvedAt: null, responseNotes: `Recebido pelo Gestor (${meta.suporteCode}) — pronto para despacho ao Integrador.`, updatedBy: actorId },
     });
-    summaries.push({
-      id: originId,
-      requestCode: meta.requestCode,
-      integratorName: meta.integratorName,
-      productName: meta.productName,
-      receivedSerials: [...new Set(serials)],
-    });
+    summaries.push({ id: originId, requestCode: meta.requestCode, integratorName: meta.integratorName, productName: meta.productName, receivedSerials: [...new Set(serials)] });
   }
   return summaries;
 }

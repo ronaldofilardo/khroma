@@ -9,7 +9,7 @@ import { listSuporteDispatchRequests } from '@/modules/equipment/server/suporte-
 import { listScopedComodatoCharges } from '@/modules/billing/server/comodato-admin-read';
 import { StockUnifiedView } from './stock-components/StockUnifiedView';
 
-export async function SuporteDistribuicaoSection({ session }: { readonly session: Session }) {
+export async function SuporteDistribuicaoSection({ session, tab }: { readonly session: Session; readonly tab?: string }) {
   const [initialPage, batches, availableStock, formData, requests, comodatoBoletos] =
     await Promise.all([
       listStockTracking(session, { page: 1, pageSize: 50 }),
@@ -53,6 +53,7 @@ export async function SuporteDistribuicaoSection({ session }: { readonly session
         distributors={formData.distributors}
         requests={requests}
         comodatoBoletos={comodatoBoletos}
+        initialTab={tab}
       />
     </div>
   );

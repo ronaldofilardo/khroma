@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState } from 'react';
 import { initialFormState } from '@/lib/form-state';
+import type { CatalogFormData } from '@/app/painel/consumidores/types/account-card';
 import { createContractItemAction } from '@/app/painel/consumidores/contract-item-link-actions';
 import {
   deleteContractItemAction,
@@ -12,18 +13,9 @@ import { buildFormData } from './form-data';
 export function useCreateContractItem() {
   const [state, formAction, pending] = useActionState(createContractItemAction, initialFormState);
 
-  const submit = (data: {
-    readonly consumerAccountId: string;
-    readonly productId: string;
-    readonly description: string;
-    readonly serialNumber: string;
-    readonly serviceIds: readonly string[];
-    readonly parentItemId?: string;
-    readonly marginPercent?: number;
-    readonly includeProductsInMargin?: boolean;
-  }) => {
+  const submit = (data: CatalogFormData) => {
     startTransition(() => {
-      formAction(buildFormData(data));
+      formAction(buildFormData({ ...data }));
     });
   };
 
@@ -47,7 +39,7 @@ export function useUpdateContractItem() {
     readonly serialNumber: string;
   }) => {
     startTransition(() => {
-      formAction(buildFormData(data));
+      formAction(buildFormData({ ...data }));
     });
   };
 

@@ -14,6 +14,7 @@ type ModalsProps = {
   readonly rejectTarget: ResolveModalTarget | null;
   readonly groupFulfillTarget?: EquipmentRequestGroup<EquipmentRequestDto> | null;
   readonly readyStock: readonly EquipmentItemDto[];
+  readonly inTransitStock?: readonly EquipmentItemDto[];
   readonly integrators: readonly IntegratorOptionDto[];
   readonly isRejectPending: boolean;
   readonly rejectFormAction: (formData: FormData) => void;
@@ -28,7 +29,7 @@ type ModalsProps = {
 };
 
 export function DistributorRequestModals({
-  fulfillTarget, kitTarget, rejectTarget, groupFulfillTarget, readyStock, integrators, isRejectPending,
+  fulfillTarget, kitTarget, rejectTarget, groupFulfillTarget, readyStock, inTransitStock = [], integrators, isRejectPending,
   rejectFormAction, rejectError, onOpenReject, onOpenRequestSuporte,
   onCloseFulfill, onCloseKit, onCloseReject, onCloseGroupFulfill, onOperationSuccess,
 }: ModalsProps) {
@@ -59,7 +60,10 @@ export function DistributorRequestModals({
           onClose={onCloseKit}
           onSuccess={onOperationSuccess}
           readyStock={readyStock}
+          inTransitStock={inTransitStock}
           integrators={integrators}
+          kitTarget={kitTarget}
+          canEscalate={Boolean(onOpenRequestSuporte)}
           initialIntegratorOrgId={kitTarget.requesterOrg?.id}
           initialRequestId={kitTarget.id}
           initialConsumerAccountId={kitTarget.consumerAccountId ?? undefined}
