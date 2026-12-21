@@ -6,6 +6,7 @@ import { isAsaasPaidStatus } from '@/modules/billing/domain/asaas-status-rules';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
 import type { AsaasEnvironment } from './integrator-asaas-http';
 import { applyIntegratorAsaasRefundOrDelete } from './integrator-asaas-webhook-refund';
+import { notifyIntegratorAsaasPaid } from './billing-asaas-notifications';
 
 export type WebhookAccountContext = {
   readonly id: string;
@@ -46,6 +47,7 @@ async function applyChargePayment(
     action: 'MARK_INTEGRADOR_ASAAS_CHARGE_PAID', entityType: 'Charge', entityId: charge.id, before: { status: charge.status },
     after: { status: 'PAGA', paidAt: now, settlementSource: 'ASAAS_WEBHOOK', feeRecorded, isSandbox: charge.isSandbox },
   });
+  await notifyIntegratorAsaasPaid(tx, { chargeId: charge.id, organizationId: account.organizationId });
   return 'PROCESSED';
 }
 

@@ -4,11 +4,9 @@ import type { Session } from '@/server/session';
 import { validateReceiptTransition } from '../domain/custody-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { findLatestDispatchOriginByInventory } from './equipment-movement-lookup';
-import {
-  reopenEscalatedOriginsOnReceipt,
-  type ReopenedRequestSummary,
-} from './equipment-receipt-reopen-service';
+import { reopenEscalatedOriginsOnReceipt, type ReopenedRequestSummary } from './equipment-receipt-reopen-service';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentReceiptConfirmed } from './equipment-custody-notifications';
 
 export async function confirmHardwareReceipt(
   session: Session,
@@ -92,12 +90,18 @@ export async function confirmHardwareReceipt(
       }
     }
 
-    await recordEquipmentAudit(tx, session, {
-      action: 'CONFIRM_EQUIPMENT_RECEIPT',
-      entityType: 'EquipmentInventory',
-      entityId: validIds[0] ?? session.organizationId,
-      after: { stage, count: updated.count, serialNumbers: validRecords.map((record) => record.serialNumber) },
-    });
+    await recordEquipmentAudit(tx, session, { action: 'CONFIRM_EQUIPMENT_RECEIPT', entityType: 'EquipmentInventory', entityId: validIds[0] ?? session.organizationId, after: { stage, count: updated.count, serialNumbers: validRecords.map((record) => record.serialNumber) } });
+    const firstRecord = validRecords[0];
+    const originOrgId = resolveFirstReceiptOrigin(originByInventory, firstRecord);
+    await notifyEquipmentReceiptConfirmed(tx, { stage, receiverOrgId: session.organizationId, originOrgId, count: updated.count, actorId: session.userId });
     return { ...updated, reopenedRequests };
   });
+}
+
+function resolveFirstReceiptOrigin(
+  originByInventory: ReadonlyMap<string, { readonly fromOrgId: string | null }>,
+  firstRecord: { readonly id: string; readonly distributorOrgId: string | null } | undefined,
+): string | null {
+  if (!firstRecord) return null;
+  return originByInventory.get(firstRecord.id)?.fromOrgId ?? firstRecord.distributorOrgId ?? null;
 }

@@ -118,6 +118,16 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Evento de cobrança | `ChargeStatusEvent` | Evento | Registro append-only de cada transição de situação. Nada é sobrescrito. |
 | Taxa operacional | `operationalFee` | Taxa operacional | R$ 2,00 fixos por pagamento do consumidor final liquidado pelo Asaas. Imutável após a emissão. |
 | Lançamento de taxa | `OperationalFeeEntry` | Lançamento de taxa | Registro append-only de acréscimo (`+R$ 2,00`) ou estorno (`−R$ 2,00`). |
+
+### 2.8 Central de Notificações
+
+| Conceito | Identificador | Rótulo na UI | Definição |
+|---|---|---|---|
+| Notificação | `Notification` | Notificação | Evento in-app agrupável (`groupCount`), vinculado a uma organização destinatária, com deep-link interno (`/painel/*`) e resolução compartilhada (`resolvedAt`). |
+| Destinatário | `NotificationRecipient` | Destinatário | Registro individual por usuário com estado de leitura (`readAt`). Isolado por `user_id` via RLS. |
+| Preferência de aviso | `NotificationPreference` | Preferências | Configuração individual de silenciamento por tipo de `AVISO`. Nunca se aplica a `PENDENCIA`. |
+| Pendência | `PENDENCIA` | Pendência | Notificação que exige ação no sistema. Só sai do contador quando resolvida, mesmo já lida. |
+| Aviso | `AVISO` | Aviso | Notificação informativa. Sai do contador ao ser lida; avisos lidos permanecem visíveis por 30 dias. |
 | Fluxo de pagamento | `paymentFlow` | Fluxo de pagamento | `DIRETO` (Asaas cobra o consumidor final) ou `VIA_INTEGRADOR` (o Integrador cobra por meios próprios). Decidido uma única vez, no cadastro do Integrador, e vale para toda a carteira dele. |
 | Repasse | `settlement` | Repasse | Valor devido a Gestor ou Integrador, calculado sobre a cobrança paga. |
 | Regra de repasse | `settlementRule` | Regra de repasse | Percentual ou valor fixo configurado pelo SUPORTE. |

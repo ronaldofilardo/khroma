@@ -5,6 +5,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { syncPostEmissionHeldAmount } from './closing-dispute-held-sync';
+import { notifyClosingDisputeResolved } from './billing-closing-notifications';
 
 const resolveDisputeInputSchema = z.object({
   disputeId: z.string().uuid('ID da contestação inválido.'),
@@ -90,6 +91,10 @@ export async function resolveClosingDispute(session: Session, rawInput: unknown)
         status: input.decision,
         ...(isSupportIntervention ? { intervenedForManagerId: effectiveManagerId } : {}),
       },
+    });
+    await notifyClosingDisputeResolved(tx, {
+      disputeId: dispute.id, organizationId: dispute.organizationId,
+      managerId: effectiveManagerId, decision: input.decision, actorId: session.userId,
     });
     return updated;
   });

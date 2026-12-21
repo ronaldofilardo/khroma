@@ -10,6 +10,7 @@ import { assertRmaSerialsDistinct, syncRmaEquipmentInventory } from './equipment
 import { syncRmaEquipmentServices } from './equipment-rma-service-sync';
 import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
 import { clearItemLocationOnSwap } from '@/modules/locations/server/location-reset-service';
+import { notifyEquipmentRmaOpened } from '@/modules/equipment/server/equipment-custody-notifications';
 
 export async function replaceKitEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -89,6 +90,9 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
       before: { contractItemId: oldAsset.id, status: oldAsset.status },
       after: { replacedByItemId: replacement.id, status: replacement.status, migratedServicesCount: migratedServices.length, requiredServicesCount: requiredServices.length, reason: 'EQUIPMENT_REPLACEMENT' },
     });
+    if (oldAsset.serialNumber) {
+      await notifyEquipmentRmaOpened(tx, { oldSerial: oldAsset.serialNumber, kitId: oldAsset.equipmentKitId, actorId: session.userId });
+    }
 
     return { ...replacement, migratedServices: [...migratedServices, ...requiredServices] };
   });

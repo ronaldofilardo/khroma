@@ -5,6 +5,7 @@ import type { Session } from '@/server/session';
 import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { resolveEquipmentRequestDestination } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentRequestCreated } from './equipment-request-notifications';
 
 const OPEN_STATUSES = ['PENDENTE', 'ENCAMINHADO_SUPORTE'] as const;
 
@@ -89,6 +90,11 @@ export async function requestEquipmentForAssetsBatch(
     await recordEquipmentAudit(tx, session, {
       action: 'CREATE_BATCH_ASSET_EQUIPMENT_REQUESTS', entityType: 'EquipmentRequest', entityId: created[0]!.id,
       after: { count: created.length, requestCodes: created.map((req) => req.requestCode), contractItemIds: uniqueIds },
+    });
+    await notifyEquipmentRequestCreated(tx, {
+      requestId: created[0]!.id, requestCode: created[0]!.requestCode,
+      destination: routing.destination, targetOrgId: routing.targetOrgId,
+      quantity: created.length, actorId: session.userId,
     });
     return { count: created.length, requests: created };
   });

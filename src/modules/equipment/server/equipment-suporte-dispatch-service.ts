@@ -9,6 +9,7 @@ import {
 } from './equipment-suporte-request-loader';
 import { lockEquipmentRequest } from './equipment-request-lock';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentDispatched } from './equipment-custody-notifications';
 
 function normalizeUniqueSerials(serialNumbers: readonly string[]): string[] {
   const unique = [...new Set(serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
@@ -90,19 +91,9 @@ export async function fulfillSuporteEquipmentRequest(
       },
     });
 
-    await annotateEscalatedOriginDispatched(
-      tx,
-      request.originRequestId,
-      session.userId,
-      matchedIds.length,
-      request.requestCode,
-    );
-    await recordEquipmentAudit(tx, session, {
-      action: 'DISPATCH_SUPORTE_EQUIPMENT',
-      entityType: 'EquipmentRequest',
-      entityId: request.id,
-      after: { count: matchedIds.length, toStatus, isPartial: outcome.isPartial },
-    });
+    await annotateEscalatedOriginDispatched(tx, request.originRequestId, session.userId, matchedIds.length, request.requestCode);
+    await recordEquipmentAudit(tx, session, { action: 'DISPATCH_SUPORTE_EQUIPMENT', entityType: 'EquipmentRequest', entityId: request.id, after: { count: matchedIds.length, toStatus, isPartial: outcome.isPartial } });
+    await notifyEquipmentDispatched(tx, { targetOrgId: request.requesterOrgId, toDistributor, count: matchedIds.length, requestId: request.id, requestCode: request.requestCode, isPartial: outcome.isPartial, resolvedTargetOrgId: null, actorId: session.userId });
 
     return { count: matchedIds.length, isPartial: outcome.isPartial, remainingQuantity: outcome.remainingQuantity, toStatus };
   });

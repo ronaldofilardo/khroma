@@ -7,6 +7,7 @@ import type { Session } from '@/server/session';
 import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { releaseIntegratorBlocksIfCurrent } from '@/modules/billing/server/integrator-block-release';
 import { emitClosingSettlementXeqmateSignals, emitComplementSettlementXeqmateSignals } from '@/modules/billing/server/closing-xeqmate-sync';
+import { notifyClosingSettled } from './billing-closing-notifications';
 
 const settleInputSchema = z.object({
   id: z.string().uuid('Identificador inválido.'),
@@ -47,13 +48,10 @@ export async function settleClosingReport(session: Session, rawInput: unknown) {
     await emitClosingSettlementXeqmateSignals(tx, { reportId: report.id, organizationId: report.organizationId });
 
     await recordAudit(tx, session.userId, report.organizationId, {
-      action: 'QUIT_CLOSING_REPORT_MANUAL',
-      entityType: 'ClosingReport',
-      entityId: report.id,
-      before: { status: report.status },
-      after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
+      action: 'QUIT_CLOSING_REPORT_MANUAL', entityType: 'ClosingReport', entityId: report.id,
+      before: { status: report.status }, after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
     });
-
+    await notifyClosingSettled(tx, { entityId: report.id, organizationId: report.organizationId, isComplement: false, actorId: session.userId });
     return updated;
   });
 }
@@ -91,13 +89,10 @@ export async function settleComplementCharge(session: Session, rawInput: unknown
     await emitComplementSettlementXeqmateSignals(tx, charge.organizationId);
 
     await recordAudit(tx, session.userId, charge.organizationId, {
-      action: 'QUIT_CLOSING_COMPLEMENT_MANUAL',
-      entityType: 'ClosingComplementCharge',
-      entityId: charge.id,
-      before: { status: charge.status },
-      after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
+      action: 'QUIT_CLOSING_COMPLEMENT_MANUAL', entityType: 'ClosingComplementCharge', entityId: charge.id,
+      before: { status: charge.status }, after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
     });
-
+    await notifyClosingSettled(tx, { entityId: charge.id, organizationId: charge.organizationId, isComplement: true, actorId: session.userId });
     return updated;
   });
 }

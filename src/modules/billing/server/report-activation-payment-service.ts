@@ -9,6 +9,7 @@ import { chargeIdInputSchema } from '@/modules/billing/types';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import { syncComodatoOnReportPaymentInTx } from '@/modules/billing/server/activation-comodato-sync';
+import { notifyFirstLicensePaymentReported } from './billing-activation-notifications';
 import type { Session } from '@/server/session';
 
 /**
@@ -71,6 +72,7 @@ export async function reportActivationPayment(session: Session, rawInput: unknow
       before: { status: charge.status, integratorReportedPaidAt: null },
       after: { integratorReportedPaidAt: now, status: updated.status },
     });
+    await notifyFirstLicensePaymentReported(tx, { chargeId: charge.id, organizationId: charge.organizationId, actorId: session.userId });
 
     return { chargeId: charge.id, reportedAt: now };
   });

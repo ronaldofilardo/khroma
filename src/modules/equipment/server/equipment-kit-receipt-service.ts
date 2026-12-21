@@ -5,6 +5,7 @@ import { validateKitReceiptVerification } from '../domain/kit-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { findLatestDispatchOriginByInventory } from './equipment-movement-lookup';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentReceiptConfirmed } from './equipment-custody-notifications';
 
 export async function verifyAndAcceptKit(
   session: Session,
@@ -78,6 +79,11 @@ export async function verifyAndAcceptKit(
       entityType: 'EquipmentInventory',
       entityId: parent.id,
       after: { parentSerial: parent.serialNumber, verifiedCount: parent.bundleComponents.length + 1 },
+    });
+    await notifyEquipmentReceiptConfirmed(tx, {
+      stage: 'INTEGRADOR', receiverOrgId: parent.assignedOrgId ?? session.organizationId,
+      originOrgId: dispatchOrigin?.fromOrgId ?? parent.distributorOrgId ?? null,
+      count: parent.bundleComponents.length + 1, actorId: session.userId,
     });
     return { parentSerial: parent.serialNumber, verifiedCount: parent.bundleComponents.length + 1 };
   });

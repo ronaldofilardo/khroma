@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { resolveEquipmentRequestDestination } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentRequestCreated } from './equipment-request-notifications';
 
 const OPEN_STATUSES = ['PENDENTE', 'ENCAMINHADO_SUPORTE'] as const;
 
@@ -91,6 +92,11 @@ export async function requestEquipmentForAsset(
       entityType: 'EquipmentRequest',
       entityId: created.id,
       after: { requestCode: created.requestCode, contractItemId: asset.id, consumerAccountId: asset.consumerAccountId },
+    });
+    await notifyEquipmentRequestCreated(tx, {
+      requestId: created.id, requestCode: created.requestCode,
+      destination: routing.destination, targetOrgId: routing.targetOrgId,
+      quantity: 1, actorId: session.userId,
     });
     return created;
   });

@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { validateEquipmentRequestInput } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
 import { lockEquipmentRequest } from './equipment-request-lock';
+import { notifyEquipmentRequestEscalated } from './equipment-request-notifications';
 import {
   assertGestorDistributorForEscalation,
   validateEscalationOrigin,
@@ -86,6 +87,11 @@ export async function escalateEquipmentRequestToSuporte(
       entityId: created.id,
       before: { originRequestId: valid.id, status: 'PENDENTE' },
       after: { escalatedId: created.id, quantity: input.quantity },
+    });
+    await notifyEquipmentRequestEscalated(tx, {
+      escalatedId: created.id, originRequestId: valid.id,
+      requesterOrgId: valid.requesterOrgId, gestorOrgId: session.organizationId,
+      quantity: input.quantity, actorId: session.userId,
     });
     return created;
   });

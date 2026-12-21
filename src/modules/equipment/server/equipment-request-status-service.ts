@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { canResolveEquipmentRequest } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentRequestClosed } from './equipment-request-notifications';
 
 export async function updateEquipmentRequestStatus(
   session: Session,
@@ -72,6 +73,12 @@ export async function updateEquipmentRequestStatus(
       entityId: existing.id,
       before: { status: existing.status },
       after: { status: input.status, originReopened: Boolean(existing.originRequestId) },
+    });
+    await notifyEquipmentRequestClosed(tx, {
+      requestId: existing.id, requestCode: existing.requestCode,
+      destination: existing.destination, targetOrgId: existing.targetOrgId,
+      requesterOrgId: existing.requesterOrgId, status: input.status,
+      actorId: session.userId, notifyRequester: existing.requesterOrgId !== session.organizationId,
     });
 
     return { id: existing.id, status: input.status, responseNotes, resolvedAt };

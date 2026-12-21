@@ -1,10 +1,8 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { emitXeqmateSignalsForScope } from '@/modules/equipment/server/xeqmate-signal-emitter';
-import {
-  syncContractItemsToActive,
-  syncContractItemsToBlocked,
-} from './access-block-activation-sync';
+import { syncContractItemsToActive, syncContractItemsToBlocked } from './access-block-activation-sync';
+import { notifyAccessBlockChanged } from './billing-asaas-notifications';
 
 /** Escopo e motivo de um bloqueio de acesso em aberto (D-21). */
 type AccessBlockInput = {
@@ -50,13 +48,10 @@ export async function openBlock(
     after: { scope: input.scope, consumerAccountId: input.consumerAccountId, reason: input.reason },
   });
   await emitXeqmateSignalsForScope(tx, {
-    organizationId,
-    consumerAccountId: input.consumerAccountId,
-    trigger: 'ACCESS_BLOCKED',
-    authorized: false,
-    status: input.scope === 'INTEGRADOR' ? 'INTEGRATOR_DEFAULT' : 'CONSUMER_DEFAULT',
-    reason: input.reason,
+    organizationId, consumerAccountId: input.consumerAccountId, trigger: 'ACCESS_BLOCKED',
+    authorized: false, status: input.scope === 'INTEGRADOR' ? 'INTEGRATOR_DEFAULT' : 'CONSUMER_DEFAULT', reason: input.reason,
   });
+  await notifyAccessBlockChanged(tx, { organizationId, scope: input.scope, consumerAccountId: input.consumerAccountId, blocked: true });
 }
 
 /** Encerra os bloqueios em aberto do escopo e audita a liberação; devolve a contagem. */
@@ -93,13 +88,10 @@ export async function releaseBlocks(
   }
   if (open.length > 0) {
     await emitXeqmateSignalsForScope(tx, {
-      organizationId,
-      consumerAccountId: input.consumerAccountId,
-      trigger: 'ACCESS_RELEASED',
-      authorized: true,
-      status: 'ACTIVE',
-      reason: input.reason,
+      organizationId, consumerAccountId: input.consumerAccountId, trigger: 'ACCESS_RELEASED',
+      authorized: true, status: 'ACTIVE', reason: input.reason,
     });
+    await notifyAccessBlockChanged(tx, { organizationId, scope: input.scope, consumerAccountId: input.consumerAccountId, blocked: false });
   }
 
   return open.length;

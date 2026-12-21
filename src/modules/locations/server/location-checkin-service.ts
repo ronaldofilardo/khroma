@@ -9,6 +9,7 @@ import { getGeolocationPolicy } from './geolocation-policy-service';
 import { evaluateAssetsForCheckin, persistCheckinAndSyncAssets } from './location-checkin-persist';
 import { resolveCheckinTargets } from './location-checkin-resolve';
 import { listAccountAnchoredLocations } from './location-repository';
+import { resolveLocationNotificationsOnCheckin } from './location-notification-hooks';
 
 type Coords = { readonly latitude: number; readonly longitude: number } | null;
 
@@ -76,6 +77,7 @@ export async function recordLocationCheckin(session: Session, rawInput: unknown)
     await maybeAnchorLocation(tx, session, now, { kind: payload.kind, noSignal: payload.noSignal, reading, anchor, accuracyMeters: payload.accuracyMeters, locationId: location.id });
     const assetCoords = buildAssetCoords(payload.kind, payload.noSignal, reading, payload.accuracyMeters, location);
     const saved = await persistCheckinAndSyncAssets(tx, { session, payload, assets, reasonByAsset: evaluation.reasonByAsset, outcome: evaluation.outcome, locationId: location.id, addressSnapshot: location.addressSnapshot, pointId: point?.id ?? null, isIndoor, distanceMeters, assetCoords, now, capturedAt });
+    await resolveLocationNotificationsOnCheckin(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, kind: payload.kind, actorId: session.userId });
     return { checkinId: saved.checkinId, outcome: evaluation.outcome, distanceMeters, closerLocationWarning, updatedItemIds: assets.map((asset) => asset.id) };
   });
 }

@@ -6,6 +6,7 @@ import type { Session } from '@/server/session';
 import { getTransferValidationError } from '@/modules/hierarchy/domain/hierarchy-manager-rules';
 import { canTransferPortfolio } from '@/modules/hierarchy/domain/hierarchy-actor-rules';
 import { transferPortfolioInputSchema } from '@/modules/hierarchy/types';
+import { notifyAccountStatusChanged, notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
 
 export async function transferPortfolio(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:update');
@@ -87,6 +88,19 @@ export async function transferPortfolio(session: Session, rawInput: unknown) {
       },
     });
 
+    await notifyPortfolioLinkChanged(tx, {
+      targetOrgId: input.toManagerOrgId, title: `Carteira transferida (${updatedCount.count})`,
+      body: `${updatedCount.count} integrador(es) foram transferidos para sua carteira.`,
+      entityId: input.toManagerOrgId, dedupeKey: `hierarchy:transfer:${input.fromManagerOrgId}:${input.toManagerOrgId}`,
+      groupCount: updatedCount.count, actorId: session.userId,
+    });
+    for (const transferred of integratorsToMove) {
+      await notifyAccountStatusChanged(tx, {
+        targetOrgId: transferred.id, title: 'Mudança de gestor responsável',
+        body: 'Sua carteira foi transferida para um novo gestor.', entityId: transferred.id,
+        dedupeKey: `hierarchy:moved:${transferred.id}:${input.toManagerOrgId}`, actorId: session.userId,
+      });
+    }
     return { transferredCount: updatedCount.count };
   });
 }

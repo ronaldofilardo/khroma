@@ -2,6 +2,7 @@
 
 import { useNavDrawer } from '@/app/painel/components/nav-drawer-context';
 import { PainelAccountMenu } from '@/app/painel/components/painel-account-menu';
+import { NotificationBell } from '@/app/painel/components/NotificationBell';
 import { Badge } from '@/design-system/primitives/badge';
 
 type PainelHeaderProps = {
@@ -9,6 +10,7 @@ type PainelHeaderProps = {
   readonly userRole: string;
   readonly organizationName?: string;
   readonly isDistributor?: boolean;
+  readonly initialNotificationCount?: number;
 };
 
 export function formatRoleBadge(role: string): string {
@@ -22,6 +24,7 @@ export function PainelHeader({
   userRole,
   organizationName,
   isDistributor,
+  initialNotificationCount = 0,
 }: PainelHeaderProps) {
   const roleLabel = formatRoleBadge(userRole);
   const { isOpen, toggle } = useNavDrawer();
@@ -60,7 +63,10 @@ export function PainelHeader({
         </span>
       </div>
 
-      <PainelAccountMenu userEmail={userEmail} />
+      <div className="flex shrink-0 items-center gap-2 md:gap-3">
+        <NotificationBell initialCount={initialNotificationCount} />
+        <PainelAccountMenu userEmail={userEmail} />
+      </div>
     </header>
   );
 }

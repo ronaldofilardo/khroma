@@ -58,6 +58,8 @@ export const PERMISSIONS = [
   'location:checkin',
   'location:create',
   'location:manage',
+  'notification:read',
+  'notification:manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

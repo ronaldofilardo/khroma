@@ -11,6 +11,7 @@ import { recordActivationFeeIfAsaas } from '@/modules/billing/server/activation-
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
 import { confirmComodatoInstallmentsForChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
+import { notifyActivationConfirmed } from './billing-activation-notifications';
 import type { Session } from '@/server/session';
 
 /** Etapa 4 do fluxo manual: quita a 1ª licença e libera a ativação. */
@@ -32,17 +33,7 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
     await lockChargeForUpdate(tx, parsed.data.chargeId);
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, deletedAt: null },
-      select: {
-        id: true,
-        status: true,
-        organizationId: true,
-        consumerAccountId: true,
-        boletoSentAt: true,
-        integratorReportedPaidAt: true,
-        confirmedBy: true,
-        channel: true,
-        split: true,
-      },
+      select: { id: true, status: true, organizationId: true, consumerAccountId: true, boletoSentAt: true, integratorReportedPaidAt: true, confirmedBy: true, channel: true, split: true },
     });
     if (charge === null) {
       throw new NotFoundError('Cobrança não encontrada.');
@@ -91,6 +82,10 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
       actorUserId: session.userId, organizationId: charge.organizationId, chargeId: charge.id,
       previousStatus: charge.status, reason: parsed.data.reason, locationBypassReason: parsed.data.locationBypassReason,
       releasedBlocks: released, activatedIds: activation.activatedIds, pendingLocationIds: activation.pendingLocationIds,
+    });
+    await notifyActivationConfirmed(tx, {
+      chargeId: charge.id, organizationId: charge.organizationId, consumerAccountId: charge.consumerAccountId,
+      activatedCount: activation.activatedCount, pendingLocationCount: activation.pendingLocationCount, actorId: session.userId,
     });
 
     return {

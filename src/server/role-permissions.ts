@@ -26,6 +26,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'equipment:dispatch', 'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
     'closing:generate', 'closing:emit', 'closing:dispute:resolve',
     'location:read', 'location:create', 'location:manage',
+    'notification:read', 'notification:manage',
   ],
   ESTOQUISTA: [
     'organization:read', 'session:read-own', 'session:revoke', 'config:read',
@@ -40,11 +41,12 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'equipment:request', 'equipment:request:manage', 'equipment:dispatch',
     'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
     'closing:dispute:resolve', 'compliance:accept',
-    'location:read',
+    'location:read', 'notification:read', 'notification:manage',
   ],
   COORDENADOR: [
     'organization:read', 'session:read-own', 'session:revoke',
     'lead:read', 'compliance:read', 'compliance:accept', 'config:read',
+    'notification:read', 'notification:manage',
   ],
   INTEGRADOR: [
     'organization:read', 'organization:create', 'organization:update',
@@ -56,11 +58,13 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'equipment:request', 'equipment:receive', 'closing:dispute', 'compliance:accept',
     'margin:create', 'margin:read', 'margin:activate',
     'location:read', 'location:checkin', 'location:create', 'location:manage',
+    'notification:read', 'notification:manage',
   ],
   FUNCIONARIO: [
     'organization:read', 'session:read-own', 'session:revoke',
     'compliance:read', 'compliance:accept', 'config:read', 'conta:read', 'billing:read',
     'location:read', 'location:checkin', 'location:create',
+    'notification:read', 'notification:manage',
   ],
 };
 

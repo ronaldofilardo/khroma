@@ -8,11 +8,8 @@ import {
   findOpenServiceDraft,
   type ActiveChargeSummary,
 } from './activation-draft-sync';
-import {
-  loadServiceOnlyAccount,
-  pickUnbilledAccount,
-  recomposeDraftActivationCharge,
-} from './activation-charge-recompose';
+import { loadServiceOnlyAccount, pickUnbilledAccount, recomposeDraftActivationCharge } from './activation-charge-recompose';
+import { notifyFirstLicenseBoletoRequested } from './billing-activation-notifications';
 
 /**
  * Garante a cobrança de ativação na mesma transação (`tx`) do toggle/lote:
@@ -75,15 +72,7 @@ async function emitActivationChargeInTx(
 ): Promise<string> {
   await lockAccountCommercialTermsOnCommitment(tx, session, account.id, 'ACTIVATION');
   const period = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
-  const created = await emitConsumerCharge(tx, {
-    session,
-    account,
-    period,
-    sequence: 1,
-    firstPaymentAt: null,
-    now,
-    source: 'SOLICITACAO_ATIVACAO',
-    split: 'SERVICO',
-  });
+  const created = await emitConsumerCharge(tx, { session, account, period, sequence: 1, firstPaymentAt: null, now, source: 'SOLICITACAO_ATIVACAO', split: 'SERVICO' });
+  await notifyFirstLicenseBoletoRequested(tx, { chargeId: created.id, consumerAccountId: account.id, actorId: session.userId });
   return created.id;
 }

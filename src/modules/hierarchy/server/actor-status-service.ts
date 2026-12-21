@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from '@/server/errors';
 import { createCorrelationId } from '@/lib/logger';
 import type { Session } from '@/server/session';
 import { toggleActorStatusInputSchema } from '@/modules/hierarchy/types';
+import { notifyAccountStatusChanged } from './hierarchy-notification-hooks';
 
 export async function toggleActorStatus(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:update');
@@ -50,6 +51,13 @@ export async function toggleActorStatus(session: Session, rawInput: unknown) {
       },
     });
 
+    if (newStatus === 'ACTIVE') {
+      await notifyAccountStatusChanged(tx, {
+        targetOrgId: org.id, title: 'Organização reativada',
+        body: 'O acesso da sua organização foi reativado.', entityId: org.id,
+        dedupeKey: `hierarchy:reactivated:${org.id}`, actorId: session.userId,
+      });
+    }
     return { id: org.id, status: newStatus };
   });
 }

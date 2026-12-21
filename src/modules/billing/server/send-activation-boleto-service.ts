@@ -8,6 +8,7 @@ import { canSendBoleto } from '@/modules/billing/domain/activation-workflow-rule
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import { syncComodatoOnSendBoletoInTx } from '@/modules/billing/server/activation-comodato-sync';
+import { notifyFirstLicenseBoletoSent } from './billing-activation-notifications';
 import type { Session } from '@/server/session';
 
 const dueDateSchema = z
@@ -49,33 +50,14 @@ export async function sendActivationBoleto(session: Session, rawInput: unknown) 
 
   return executeTenantTransaction(session, 'billing:activation:send-boleto', async (tx) => {
     const now = new Date();
-    const dueDate = new Date(
-      Date.UTC(
-        Number(parsed.data.dueDate.slice(0, 4)),
-        Number(parsed.data.dueDate.slice(5, 7)) - 1,
-        Number(parsed.data.dueDate.slice(8, 10)),
-      ),
-    );
+    const dueDate = new Date(Date.UTC(Number(parsed.data.dueDate.slice(0, 4)), Number(parsed.data.dueDate.slice(5, 7)) - 1, Number(parsed.data.dueDate.slice(8, 10))));
     if (startOfDay(dueDate).getTime() < startOfDay(now).getTime()) {
-      throw new ValidationError('Vencimento não pode ser anterior a hoje.', {
-        dueDate: ['Vencimento não pode ser anterior a hoje.'],
-      });
+      throw new ValidationError('Vencimento não pode ser anterior a hoje.', { dueDate: ['Vencimento não pode ser anterior a hoje.'] });
     }
-
     await lockChargeForUpdate(tx, parsed.data.chargeId);
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, deletedAt: null },
-      select: {
-        id: true,
-        status: true,
-        dueDate: true,
-        organizationId: true,
-        consumerAccountId: true,
-        boletoSentAt: true,
-        integratorReportedPaidAt: true,
-        confirmedBy: true,
-        split: true, channel: true,
-      },
+      select: { id: true, status: true, dueDate: true, organizationId: true, consumerAccountId: true, boletoSentAt: true, integratorReportedPaidAt: true, confirmedBy: true, split: true, channel: true },
     });
     if (charge === null) throw new NotFoundError('Cobrança não encontrada.');
     if (charge.channel === 'INTEGRADOR_ASAAS') throw new ValidationError('Parcela do Asaas próprio do integrador não segue a 1ª licença.');
@@ -102,13 +84,11 @@ export async function sendActivationBoleto(session: Session, rawInput: unknown) 
     await syncComodatoOnSendBoletoInTx(tx, { chargeId: charge.id, now, dueDate: vencimento, boletoReference });
 
     await recordAudit(tx, session.userId, charge.organizationId, {
-      action: 'SEND_ACTIVATION_BOLETO',
-      entityType: 'Charge',
-      entityId: charge.id,
+      action: 'SEND_ACTIVATION_BOLETO', entityType: 'Charge', entityId: charge.id,
       before: { status: charge.status, dueDate: charge.dueDate, boletoSentAt: null },
       after: { boletoSentAt: now, boletoReference, dueDate: vencimento },
     });
-
+    await notifyFirstLicenseBoletoSent(tx, { chargeId: charge.id, organizationId: charge.organizationId, actorId: session.userId });
     return { chargeId: updated.id, dueDate: vencimento, boletoReference };
   });
 }

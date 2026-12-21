@@ -7,11 +7,8 @@ import type { Session } from '@/server/session';
 import { emitComodatoChargeInTx } from './comodato-charge-service';
 import { canSimulateAsaasBoleto } from './asaas-charge-creator';
 import { emitAsaasBoletosForComodato } from './comodato-asaas-emitter';
-import {
-  getWithdrawalTransitionError,
-  isWithdrawalOverdue,
-  type WithdrawalStatus,
-} from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { getWithdrawalTransitionError, isWithdrawalOverdue, type WithdrawalStatus } from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { notifyComodatoWithdrawalResolved } from './billing-comodato-notifications';
 
 const reinstallWithdrawalSchema = z.object({
   withdrawalId: z.string().uuid('Retirada inválida.'),
@@ -31,15 +28,7 @@ export async function resolveWithdrawalAsReinstalled(session: Session, rawInput:
   const updated = await executeTenantTransaction(session, permission, async (tx) => {
     const withdrawal = await tx.comodatoWithdrawal.findUnique({
       where: { id: parsed.data.withdrawalId },
-      select: {
-        id: true,
-        organizationId: true,
-        managerId: true,
-        inventoryId: true,
-        status: true,
-        returnDeadlineAt: true,
-        inventory: { select: { productId: true } },
-      },
+      select: { id: true, organizationId: true, managerId: true, inventoryId: true, status: true, returnDeadlineAt: true, inventory: { select: { productId: true } } },
     });
     if (withdrawal === null) throw new NotFoundError('Retirada não encontrada.');
     if (session.scope === 'INTEGRADOR' && withdrawal.organizationId !== session.organizationId) {
@@ -96,12 +85,11 @@ export async function resolveWithdrawalAsReinstalled(session: Session, rawInput:
     });
 
     await recordAudit(tx, session.userId, withdrawal.organizationId, {
-      action: 'RESOLVE_WITHDRAWAL_REINSTALLED',
-      entityType: 'ComodatoWithdrawal',
-      entityId: withdrawal.id,
+      action: 'RESOLVE_WITHDRAWAL_REINSTALLED', entityType: 'ComodatoWithdrawal', entityId: withdrawal.id,
       before: { status: withdrawal.status },
       after: { status: 'REINSTALADO', reinstalledComodatoChargeId: newChargeId, consumerAccountId: parsed.data.consumerAccountId },
     });
+    await notifyComodatoWithdrawalResolved(tx, { withdrawalId: withdrawal.id, organizationId: withdrawal.organizationId, managerId: withdrawal.managerId, actorId: session.userId });
     return updated;
   });
   if (!canSimulateAsaasBoleto() && updated.reinstalledComodatoChargeId) {

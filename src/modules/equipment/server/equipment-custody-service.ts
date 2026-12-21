@@ -9,6 +9,7 @@ import {
 import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentDispatched } from './equipment-custody-notifications';
 
 export async function dispatchHardwareFromGestor(
   session: Session,
@@ -74,6 +75,10 @@ export async function dispatchHardwareFromGestor(
       entityType: 'EquipmentInventory',
       entityId: matchedIds[0] ?? input.integratorOrgId,
       after: { count: updateResult.count, integratorOrgId: input.integratorOrgId, requestId: pendingRequest?.id ?? null },
+    });
+    await notifyEquipmentDispatched(tx, {
+      targetOrgId: input.integratorOrgId, toDistributor: false, count: updateResult.count,
+      requestId: pendingRequest?.id ?? null, resolvedTargetOrgId: session.organizationId, actorId: session.userId,
     });
 
     return updateResult;

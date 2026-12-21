@@ -7,6 +7,7 @@ import type { Session } from '@/server/session';
 import { toNumber } from '@/modules/billing/server/amount';
 import { computeReturnDeadline } from '@/modules/billing/domain/comodato-withdrawal-rules';
 import { loadWithdrawableComodato } from './comodato-withdrawal-loader';
+import { notifyComodatoWithdrawalStarted } from './billing-comodato-notifications';
 
 const startWithdrawalSchema = z.object({
   inventoryId: z.string().uuid('Equipamento inválido.'),
@@ -88,6 +89,10 @@ export async function startComodatoWithdrawal(session: Session, rawInput: unknow
         returnDeadlineAt,
         reason: parsed.data.reason ?? null,
       },
+    });
+    await notifyComodatoWithdrawalStarted(tx, {
+      withdrawalId: withdrawal.id, organizationId: charge.organizationId, managerId: charge.managerId,
+      serialNumber: inventory.serialNumber, actorId: session.userId,
     });
     return withdrawal;
   });

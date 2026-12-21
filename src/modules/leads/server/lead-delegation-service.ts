@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { delegateLeadInputSchema } from '@/modules/leads/types';
+import { notifyLeadDelegated } from './lead-notification-hooks';
 
 /** Vincula / delega um lead para um integrador da carteira do gestor. */
 export async function delegateLeadToIntegrator(session: Session, rawInput: unknown) {
@@ -68,6 +69,10 @@ export async function delegateLeadToIntegrator(session: Session, rawInput: unkno
       },
     });
 
+    await notifyLeadDelegated(tx, {
+      leadId: updated.id, leadName: lead.name, previousOrgId: lead.assignedOrgId,
+      integratorOrgId: integrator.id, actorId: session.userId,
+    });
     return {
       leadId: updated.id,
       assignedOrgId: updated.assignedOrgId,

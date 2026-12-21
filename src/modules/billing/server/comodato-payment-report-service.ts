@@ -5,6 +5,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { canReportComodatoPayment } from '@/modules/billing/domain/comodato-manual-workflow-rules';
+import { notifyComodatoPaymentReported } from './billing-comodato-notifications';
 import type { Session } from '@/server/session';
 
 const reportComodatoInputSchema = z.object({
@@ -56,6 +57,7 @@ export async function reportComodatoPayment(session: Session, rawInput: unknown)
       before: { status: installment.status, integratorReportedPaidAt: null },
       after: { status: updated.status, integratorReportedPaidAt: now },
     });
+    await notifyComodatoPaymentReported(tx, { installmentId: installment.id, organizationId: session.organizationId, actorId: session.userId });
 
     return { installmentId: updated.id, integratorReportedPaidAt: now };
   });

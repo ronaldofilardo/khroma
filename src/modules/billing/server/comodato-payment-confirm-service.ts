@@ -7,6 +7,7 @@ import { canConfirmComodatoPayment } from '@/modules/billing/domain/comodato-man
 import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
 import { syncComodatoElapsedOnInventory } from './comodato-inventory-sync';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
+import { notifyComodatoPaymentConfirmed } from './billing-comodato-notifications';
 import type { Session } from '@/server/session';
 
 const confirmComodatoInputSchema = z.object({
@@ -73,23 +74,12 @@ export async function confirmComodatoPayment(session: Session, rawInput: unknown
     }
 
     await recordAudit(tx, session.userId, installment.organizationId, {
-      action: 'CONFIRM_COMODATO_PAYMENT_MANUAL',
-      entityType: 'ComodatoInstallment',
-      entityId: installment.id,
+      action: 'CONFIRM_COMODATO_PAYMENT_MANUAL', entityType: 'ComodatoInstallment', entityId: installment.id,
       before: { status: installment.status },
-      after: {
-        status: 'PAGA',
-        headerStatus: nextHeaderStatus,
-        confirmedBy: 'SUPORTE_MANUAL',
-        reason: parsed.data.reason,
-      },
+      after: { status: 'PAGA', headerStatus: nextHeaderStatus, confirmedBy: 'SUPORTE_MANUAL', reason: parsed.data.reason },
     });
-
-    return {
-      installmentId: installment.id,
-      comodatoChargeId: installment.comodatoChargeId,
-      headerStatus: nextHeaderStatus,
-    };
+    await notifyComodatoPaymentConfirmed(tx, { installmentId: installment.id, organizationId: installment.organizationId, actorId: session.userId });
+    return { installmentId: installment.id, comodatoChargeId: installment.comodatoChargeId, headerStatus: nextHeaderStatus };
   });
 }
 

@@ -5,6 +5,7 @@ import { createCorrelationId } from '@/lib/logger';
 import type { Session } from '@/server/session';
 import { getAssignmentValidationError } from '@/modules/hierarchy/domain/hierarchy-manager-rules';
 import { assignIntegratorInputSchema } from '@/modules/hierarchy/types';
+import { notifyAccountStatusChanged, notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
 
 /**
  * Atribui integrador em custódia direta a um Gestor titular (F9).
@@ -78,6 +79,16 @@ export async function assignIntegratorToManager(session: Session, rawInput: unkn
       },
     });
 
+    await notifyPortfolioLinkChanged(tx, {
+      targetOrgId: input.managerOrganizationId, title: 'Novo integrador vinculado à carteira',
+      body: 'Um integrador em custódia foi atribuído à sua carteira.', entityId: input.integratorOrganizationId,
+      dedupeKey: `hierarchy:assigned:${input.integratorOrganizationId}:${input.managerOrganizationId}`, actorId: session.userId,
+    });
+    await notifyAccountStatusChanged(tx, {
+      targetOrgId: input.integratorOrganizationId, title: 'Vínculo de gestão atualizado',
+      body: 'Sua organização foi vinculada a um novo gestor.', entityId: input.integratorOrganizationId,
+      dedupeKey: `hierarchy:manager-link:${input.integratorOrganizationId}:${input.managerOrganizationId}`, actorId: session.userId,
+    });
     return { integratorOrganizationId: input.integratorOrganizationId };
   });
 }

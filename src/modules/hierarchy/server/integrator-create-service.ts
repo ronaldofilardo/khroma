@@ -8,10 +8,8 @@ import type { Session } from '@/server/session';
 import { canCreateActor } from '@/modules/hierarchy/domain/hierarchy-actor-rules';
 import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-payment-rules';
 import { createIntegratorInputSchema } from '@/modules/hierarchy/types';
-import {
-  assertDocumentIsUnique,
-  createPartnerOrganization,
-} from './partner-organization-service';
+import { assertDocumentIsUnique, createPartnerOrganization } from './partner-organization-service';
+import { notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
 
 export async function createIntegrator(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:create');
@@ -44,19 +42,11 @@ export async function createIntegrator(session: Session, rawInput: unknown) {
     await assertDocumentIsUnique(tx, docHash);
 
     const organization = await createPartnerOrganization(tx, {
-      name: input.name,
-      kind: 'PARCEIRA',
-      managerId: resolvedManagerId,
-      paymentFlow: paymentConfig.paymentFlow,
-      usesAsaas: paymentConfig.usesAsaas,
-      inCustody: resolvedManagerId === null,
-      documentEncrypted: docEncrypted,
-      documentHash: docHash,
-      cep: input.cep,
-      street: input.street,
-      addressNumber: input.addressNumber,
-      phone: input.phone,
-      registrationStatus: input.registrationStatus,
+      name: input.name, kind: 'PARCEIRA', managerId: resolvedManagerId,
+      paymentFlow: paymentConfig.paymentFlow, usesAsaas: paymentConfig.usesAsaas,
+      inCustody: resolvedManagerId === null, documentEncrypted: docEncrypted, documentHash: docHash,
+      cep: input.cep, street: input.street, addressNumber: input.addressNumber,
+      phone: input.phone, registrationStatus: input.registrationStatus,
       registrationStatusDate: input.registrationStatusDate,
     });
 
@@ -81,24 +71,22 @@ export async function createIntegrator(session: Session, rawInput: unknown) {
 
     await tx.auditLog.create({
       data: {
-        actorId: session.userId,
-        action: 'CREATE_INTEGRATOR',
-        entityType: 'Organization',
-        entityId: organization.id,
-        organizationId: organization.id,
-        correlationId: createCorrelationId(),
+        actorId: session.userId, action: 'CREATE_INTEGRATOR', entityType: 'Organization',
+        entityId: organization.id, organizationId: organization.id, correlationId: createCorrelationId(),
         after: {
-          organizationName: organization.name,
-          integratorEmail: user.email,
-          paymentFlow: organization.paymentFlow,
-          usesAsaas: organization.usesAsaas,
-          managerId: organization.managerId,
-          inCustody: organization.inCustody,
-          settlementDay: input.settlementDay,
+          organizationName: organization.name, integratorEmail: user.email,
+          paymentFlow: organization.paymentFlow, usesAsaas: organization.usesAsaas,
+          managerId: organization.managerId, inCustody: organization.inCustody, settlementDay: input.settlementDay,
         },
       },
     });
-
+    if (organization.managerId) {
+      await notifyPortfolioLinkChanged(tx, {
+        targetOrgId: organization.managerId, title: `Novo integrador vinculado — ${organization.name}`,
+        body: 'Um novo integrador passou a integrar sua carteira.', entityId: organization.id,
+        dedupeKey: `hierarchy:integrator-created:${organization.id}`, actorId: session.userId,
+      });
+    }
     return { organization, user };
   });
 }

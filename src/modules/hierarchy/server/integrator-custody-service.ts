@@ -4,6 +4,7 @@ import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { createCorrelationId } from '@/lib/logger';
 import type { Session } from '@/server/session';
+import { notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
 
 const custodyInputSchema = z.object({
   integratorOrganizationId: z.string().uuid('ID do integrador inválido.'),
@@ -92,6 +93,14 @@ export async function placeIntegratorInCustody(session: Session, rawInput: unkno
       },
     });
 
+    if (locked.manager_id) {
+      await notifyPortfolioLinkChanged(tx, {
+        targetOrgId: locked.manager_id, title: 'Integrador movido para custódia',
+        body: 'Um integrador da sua carteira foi colocado em custódia pelo SUPORTE.',
+        entityId: input.integratorOrganizationId, dedupeKey: `hierarchy:custody:${input.integratorOrganizationId}`,
+        actorId: session.userId,
+      });
+    }
     return { integratorOrganizationId: input.integratorOrganizationId, inCustody: true };
   });
 }

@@ -4,10 +4,8 @@ import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import {
-  getWithdrawalTransitionError,
-  type WithdrawalStatus,
-} from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { getWithdrawalTransitionError, type WithdrawalStatus } from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { notifyComodatoWithdrawalResolved } from './billing-comodato-notifications';
 
 const returnWithdrawalSchema = z.object({
   withdrawalId: z.string().uuid('Retirada inválida.'),
@@ -25,7 +23,7 @@ export async function resolveWithdrawalAsReturned(session: Session, rawInput: un
   return executeTenantTransaction(session, permission, async (tx) => {
     const withdrawal = await tx.comodatoWithdrawal.findUnique({
       where: { id: parsed.data.withdrawalId },
-      select: { id: true, organizationId: true, status: true },
+      select: { id: true, organizationId: true, managerId: true, status: true },
     });
     if (withdrawal === null) throw new NotFoundError('Retirada não encontrada.');
     if (session.scope === 'INTEGRADOR' && withdrawal.organizationId !== session.organizationId) {
@@ -47,6 +45,10 @@ export async function resolveWithdrawalAsReturned(session: Session, rawInput: un
       entityId: withdrawal.id,
       before: { status: withdrawal.status },
       after: { status: 'DEVOLVIDO', resolvedAt: now },
+    });
+    await notifyComodatoWithdrawalResolved(tx, {
+      withdrawalId: withdrawal.id, organizationId: withdrawal.organizationId,
+      managerId: withdrawal.managerId, actorId: session.userId,
     });
     return updated;
   });

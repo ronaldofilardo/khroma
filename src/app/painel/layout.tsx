@@ -25,7 +25,8 @@ export default async function PainelLayout({
     redirect('/entrar');
   }
 
-  const { pendingAcceptances, organization } = await getCachedPainelBootstrap(session);
+  const { pendingAcceptances, organization, unreadNotificationCount } =
+    await getCachedPainelBootstrap(session);
   if (pendingAcceptances.length > 0) {
     return <AcceptanceGate documents={pendingAcceptances} />;
   }
@@ -62,6 +63,7 @@ export default async function PainelLayout({
               userRole={session.role}
               organizationName={organization?.name}
               isDistributor={organization?.isDistributor}
+              initialNotificationCount={unreadNotificationCount}
             />
             <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
               <div className="mx-auto w-full max-w-[1440px]">{children}</div>

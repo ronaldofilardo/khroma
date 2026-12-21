@@ -11,6 +11,7 @@ import { collectBilledSets, type ActiveChargeSummary } from './activation-draft-
 import { CRM_APP_SERVICE_CODE, lockConsumerAccount, reconcileConsumerAccountCrmService } from '@/modules/contracts/server/consumer-crm-service';
 import { assertCanTransitionActivation } from '@/modules/billing/domain/activation-status-rules';
 import { assertAssetCanBeEnabled } from '@/modules/contracts/server/contract-item-enable-validation';
+import { notifyFirstLicenseBoletoRequested } from './billing-activation-notifications';
 
 const requestServiceBoletoSchema = z.object({
   consumerAccountId: z.string().uuid('Conta de cliente inválida.').optional(),
@@ -97,6 +98,7 @@ export async function requestServiceFirstBoleto(session: Session, rawInput: unkn
       entityId: charge.id,
       after: { consumerAccountId, serviceCount: candidates.length, totalAmount: charge.totalAmount },
     });
+    await notifyFirstLicenseBoletoRequested(tx, { chargeId: charge.id, consumerAccountId, actorId: session.userId });
     return { chargeId: charge.id, serviceCount: candidates.length, totalAmount: charge.totalAmount };
   });
 }

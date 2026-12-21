@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { hasRolePermission } from '@/server/role-permissions';
 import { markAcceptancesVerifiedInRequest } from '@/server/request-acceptance-cache';
 import type { Session } from '@/server/session';
 import { requiresAcceptance } from '@/modules/compliance/domain/acceptance-policy-rules';
@@ -14,6 +15,7 @@ import {
   listCurrentVersions,
   resolveRequiredTypesForSession,
 } from '@/modules/compliance/server/acceptance-queries';
+import { countUnreadNotificationsInTx } from '@/modules/notifications/server/notification-repository';
 
 export type PainelOrganizationHeader = {
   readonly name: string;
@@ -23,11 +25,12 @@ export type PainelOrganizationHeader = {
 export type PainelBootstrapResult = {
   readonly pendingAcceptances: CurrentLegalVersion[];
   readonly organization: PainelOrganizationHeader | null;
+  readonly unreadNotificationCount: number;
 };
 
 /**
- * Carrega em uma única transação tenant os aceites pendentes do perfil
- * e o cabeçalho da organização para o PainelLayout, preservando RBAC.
+ * Carrega em uma única transação tenant os aceites pendentes do perfil,
+ * o cabeçalho da organização e a contagem de notificações (exceto ESTOQUISTA).
  */
 export async function loadPainelBootstrap(session: Session): Promise<PainelBootstrapResult> {
   assertAuthorized(session, 'organization:read');
@@ -47,20 +50,28 @@ export async function loadPainelBootstrap(session: Session): Promise<PainelBoots
           return {
             pendingAcceptances: getPendingVersions(currentVersions, acceptedIds),
             organization: null,
+            unreadNotificationCount: 0,
           };
         }
       }
       markAcceptancesVerifiedInRequest(session);
     }
 
-    const organization = await tx.organization.findUnique({
-      where: { id: session.organizationId },
-      select: { name: true, isDistributor: true },
-    });
+    const canReadNotifications = hasRolePermission(session.role, 'notification:read');
+    const [organization, counts] = await Promise.all([
+      tx.organization.findUnique({
+        where: { id: session.organizationId },
+        select: { name: true, isDistributor: true },
+      }),
+      canReadNotifications
+        ? countUnreadNotificationsInTx(tx, session.userId)
+        : Promise.resolve({ pendingCount: 0, unreadAvisoCount: 0, totalCount: 0 }),
+    ]);
 
     return {
       pendingAcceptances: [],
       organization,
+      unreadNotificationCount: counts.totalCount,
     };
   });
 }

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => {
     legalDocumentVersion: { findMany: vi.fn() },
     acceptance: { findMany: vi.fn() },
     organization: { findUnique: vi.fn() },
+    notificationRecipient: { count: vi.fn().mockResolvedValue(0) },
   };
   return {
     tx,

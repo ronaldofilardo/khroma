@@ -6,6 +6,7 @@ import { parseGlobalAsaasWebhookPayload } from './asaas-webhook-payload';
 import { applyPayment } from './asaas-payment-application-service';
 import { applyPaymentDeletion } from './asaas-refund-application-service';
 import { recordAudit } from '@/server/audit';
+import { notifyAsaasEventAnomaly, notifyClosingReportOverdue } from './billing-asaas-notifications';
 
 type WebhookResult = { readonly outcome: string };
 
@@ -34,6 +35,7 @@ async function applyGlobalOverdue(tx: TenantTransaction, asaasChargeId: string):
       action: 'MARK_REPORT_OVERDUE', entityType: 'ClosingReport', entityId: report.id,
       before: { status: 'AGUARDANDO_PAGAMENTO' }, after: { status: 'VENCIDO' },
     });
+    await notifyClosingReportOverdue(tx, { reportId: report.id, organizationId: report.organizationId });
     return 'PROCESSED';
   }
   return charge || report ? 'IGNORED' : 'NOT_FOUND';
@@ -48,12 +50,14 @@ async function persistWebhookError(eventId: string, eventType: string, payloadHa
           create: { eventId, type: eventType, payloadHash, processedAt: new Date(), outcome: 'ERROR' },
           update: { processedAt: new Date(), outcome: 'ERROR' },
         });
+        await notifyAsaasEventAnomaly(tx, { eventId, outcome: 'ERROR' });
         return;
       }
       const existing = await tx.asaasEvent.findUnique({ where: { eventId }, select: { id: true } });
       if (existing) {
         await tx.asaasEvent.update({ where: { id: existing.id }, data: { processedAt: new Date(), outcome: 'ERROR' } });
       }
+      await notifyAsaasEventAnomaly(tx, { eventId, outcome: 'ERROR' });
     });
   } catch {
     // Falha secundária ao gravar outcome não mascara o erro original.
@@ -95,6 +99,9 @@ export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult>
         outcome = await applyPaymentDeletion(tx, input.paymentId);
       }
 
+      if (outcome === 'AMOUNT_MISMATCH' || outcome === 'VERIFICATION_FAILED') {
+        await notifyAsaasEventAnomaly(tx, { eventId: input.eventId, outcome });
+      }
       await tx.asaasEvent.update({ where: { id: eventRow.id }, data: { processedAt: new Date(), outcome } });
       return { outcome };
     });

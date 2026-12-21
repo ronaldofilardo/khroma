@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { recordEquipmentAudit } from './equipment-audit';
 import { batchEscalateSchema } from './equipment-escalation-schemas';
 import { lockEquipmentRequest } from './equipment-request-lock';
+import { notifyEquipmentRequestEscalated } from './equipment-request-notifications';
 import {
   assertGestorDistributorForEscalation,
   validateEscalationOrigin,
@@ -77,6 +78,11 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
         entityId: created.id,
         before: { originRequestId: valid.id, status: 'PENDENTE' },
         after: { escalatedId: created.id, quantity: entry.quantity },
+      });
+      await notifyEquipmentRequestEscalated(tx, {
+        escalatedId: created.id, originRequestId: valid.id,
+        requesterOrgId: valid.requesterOrgId, gestorOrgId: session.organizationId,
+        quantity: entry.quantity, actorId: session.userId,
       });
       totalUnits += entry.quantity;
     }

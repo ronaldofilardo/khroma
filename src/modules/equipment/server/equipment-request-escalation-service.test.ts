@@ -23,9 +23,9 @@ vi.mock('@/server/tenant-transaction', () => ({
 describe('escalateEquipmentRequestToSuporte', () => {
   it('cria pedido ao Suporte com FOR UPDATE antes da leitura e resolvedAt nulo', async () => {
     const callOrder: string[] = [];
-    const queryRaw = vi.fn().mockImplementation(async () => {
-      callOrder.push('lock');
-      return [];
+    const queryRaw = vi.fn().mockImplementation(async (strings: TemplateStringsArray) => {
+      const sql = strings.join('');
+      return sql.includes('FOR UPDATE') ? callOrder.push('lock') && [] : [];
     });
     const findUnique = vi.fn().mockImplementation(async () => {
       callOrder.push('findUnique');

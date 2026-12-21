@@ -115,9 +115,11 @@ model User {
   updatedBy                String?    @map("updated_by") @db.Uuid
   deletedAt                DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
-  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  sessions      Session[]
-  loginAttempts LoginAttempt[]
+  organization            Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sessions                Session[]
+  loginAttempts           LoginAttempt[]
+  notificationRecipients  NotificationRecipient[]
+  notificationPreferences NotificationPreference[]
 
   @@index([organizationId])
   @@index([role])
@@ -1946,4 +1948,127 @@ model CepCoordinate {
 
   @@index([expiresAt])
   @@map("cep_coordinates")
+}
+
+// ---------------------------------------------------------------------------
+// Central de Notificações in-app (Pendências e Avisos).
+// ESTOQUISTA e consumidor final ficam fora da central.
+// ---------------------------------------------------------------------------
+
+enum NotificationKind {
+  PENDENCIA
+  AVISO
+
+  @@map("notification_kind")
+}
+
+enum NotificationCategory {
+  ESTOQUE
+  LICENCA
+  LEADS
+  FINANCEIRO
+  LOCALIZACAO
+  CONTA
+
+  @@map("notification_category")
+}
+
+enum NotificationType {
+  FIRST_LICENSE_BOLETO_REQUESTED
+  FIRST_LICENSE_PAYMENT_REPORTED
+  COMODATO_PAYMENT_REPORTED
+  EQUIPMENT_REQUEST_CENTRAL
+  EQUIPMENT_REQUEST_ESCALATED
+  CLOSING_DISPUTE_OPENED
+  LEAD_UNROUTED
+  CLOSING_OVERDUE_BLOCKED
+  ASAAS_EVENT_ANOMALY
+  EQUIPMENT_RMA_OPENED
+  LOCATION_SLA_EXPIRED
+  EQUIPMENT_REQUEST_DISTRIBUTOR
+  EQUIPMENT_DISPATCHED_GESTOR
+  EQUIPMENT_REQUEST_UPDATED
+  EQUIPMENT_RECEIPT_CONFIRMED
+  COMODATO_WITHDRAWAL_STARTED
+  LEAD_ASSIGNED_GESTOR
+  INTEGRATOR_OVERDUE_BRACKET
+  INTEGRATOR_ACCESS_CHANGED
+  CONSUMER_DELINQUENCY_ALERT
+  PORTFOLIO_LINK_CHANGED
+  EQUIPMENT_DISPATCHED_INTEGRATOR
+  LEAD_ASSIGNED_INTEGRATOR
+  FIRST_LICENSE_BOLETO_SENT
+  PAYMENT_CONFIRMED
+  EQUIPMENT_PENDING_LOCATION
+  LICENSE_STATUS_CHANGED
+  CLOSING_REPORT_EMITTED
+  CLOSING_DEADLINE_SOON
+  CLOSING_OVERDUE_OR_BLOCKED
+  CLOSING_DISPUTE_RESOLVED
+  INTEGRATOR_ASAAS_PAID
+  INTEGRATOR_ASAAS_PENDING_LINK
+  INTEGRATOR_ASAAS_ERROR
+  COMODATO_WITHDRAWAL_PENDING
+  EQUIPMENT_AWAITING_INSTALL
+  LOCATION_VALIDATION_DUE
+  LEGAL_ACCEPTANCE_PENDING
+  ACCOUNT_STATUS_CHANGED
+
+  @@map("notification_type")
+}
+
+model Notification {
+  id             String               @id @default(uuid()) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  kind           NotificationKind     @map("kind")
+  category       NotificationCategory @map("category")
+  type           NotificationType     @map("type")
+  title          String               @map("title") @db.VarChar(160)
+  body           String               @map("body") @db.VarChar(300)
+  href           String               @map("href") @db.VarChar(240)
+  entityType     String               @map("entity_type") @db.VarChar(60)
+  entityId       String?              @map("entity_id") @db.Uuid
+  dedupeKey      String               @map("dedupe_key") @db.VarChar(180)
+  groupCount     Int                  @default(1) @map("group_count")
+  actorId        String?              @map("actor_id") @db.Uuid
+  resolvedAt     DateTime?            @map("resolved_at") @db.Timestamptz(3)
+  resolvedBy     String?              @map("resolved_by") @db.Uuid
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  recipients NotificationRecipient[]
+
+  @@index([organizationId, kind, resolvedAt, createdAt])
+  @@index([entityType, entityId])
+  @@map("notifications")
+}
+
+model NotificationRecipient {
+  id             String    @id @default(uuid()) @db.Uuid
+  notificationId String    @map("notification_id") @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  readAt         DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, userId])
+  @@index([userId, readAt, createdAt])
+  @@map("notification_recipients")
+}
+
+model NotificationPreference {
+  id               String           @id @default(uuid()) @db.Uuid
+  organizationId   String           @map("organization_id") @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  notificationType NotificationType @map("notification_type")
+  muted            Boolean          @default(true) @map("muted")
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, notificationType])
+  @@map("notification_preferences")
 }

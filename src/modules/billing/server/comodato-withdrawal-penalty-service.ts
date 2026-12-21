@@ -7,11 +7,8 @@ import type { Session } from '@/server/session';
 import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { toNumber } from '@/modules/billing/server/amount';
 import { computeRescissionPenalty } from '@/modules/billing/domain/comodato-rescission-rules';
-import {
-  getWithdrawalTransitionError,
-  isWithdrawalOverdue,
-  type WithdrawalStatus,
-} from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { getWithdrawalTransitionError, isWithdrawalOverdue, type WithdrawalStatus } from '@/modules/billing/domain/comodato-withdrawal-rules';
+import { notifyComodatoWithdrawalResolved } from './billing-comodato-notifications';
 
 const penaltySchema = z.object({
   withdrawalId: z.string().uuid('Retirada inválida.'),
@@ -34,14 +31,7 @@ export async function applyWithdrawalPenalty(session: Session, rawInput: unknown
   return executeTenantTransaction(session, 'closing:emit', async (tx) => {
     const withdrawal = await tx.comodatoWithdrawal.findUnique({
       where: { id: parsed.data.withdrawalId },
-      select: {
-        id: true,
-        organizationId: true,
-        status: true,
-        returnDeadlineAt: true,
-        remainingInstallments: true,
-        installmentAmount: true,
-      },
+      select: { id: true, organizationId: true, managerId: true, status: true, returnDeadlineAt: true, remainingInstallments: true, installmentAmount: true },
     });
     if (withdrawal === null) throw new NotFoundError('Retirada não encontrada.');
 
@@ -71,17 +61,11 @@ export async function applyWithdrawalPenalty(session: Session, rawInput: unknown
     });
 
     await recordAudit(tx, session.userId, withdrawal.organizationId, {
-      action: 'APPLY_COMODATO_RESCISSION_PENALTY',
-      entityType: 'ComodatoWithdrawal',
-      entityId: withdrawal.id,
+      action: 'APPLY_COMODATO_RESCISSION_PENALTY', entityType: 'ComodatoWithdrawal', entityId: withdrawal.id,
       before: { status: withdrawal.status },
-      after: {
-        status: 'MULTA_APLICADA',
-        penaltyAmount: penalty.penaltyAmount,
-        remainingBalance: penalty.remainingBalance,
-        hardwareOwnershipRetained: penalty.hardwareOwnershipRetained,
-      },
+      after: { status: 'MULTA_APLICADA', penaltyAmount: penalty.penaltyAmount, remainingBalance: penalty.remainingBalance, hardwareOwnershipRetained: penalty.hardwareOwnershipRetained },
     });
+    await notifyComodatoWithdrawalResolved(tx, { withdrawalId: withdrawal.id, organizationId: withdrawal.organizationId, managerId: withdrawal.managerId, actorId: session.userId });
     return { ...updated, ...penalty };
   });
 }

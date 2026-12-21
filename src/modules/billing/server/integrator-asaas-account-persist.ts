@@ -4,6 +4,7 @@ import { encryptField } from '@/lib/encrypt';
 import type { Session } from '@/server/session';
 import type { AsaasEnvironment } from './integrator-asaas-http';
 import { EMPTY_ASAAS_SUMMARY, type IntegratorAsaasAccountSummary } from './integrator-asaas-account-types';
+import { notifyIntegratorAsaasStatus } from './billing-asaas-notifications';
 
 export { EMPTY_ASAAS_SUMMARY, type IntegratorAsaasAccountSummary };
 
@@ -51,6 +52,7 @@ export async function saveAsaasConnectFailure(input: {
       entityId: upserted?.id ?? input.targetOrgId,
       after: { status: input.status, environment: input.environment },
     });
+    await notifyIntegratorAsaasStatus(tx, { organizationId: input.targetOrgId, status: input.status });
   });
 }
 
@@ -77,6 +79,7 @@ export async function saveAsaasConnectSuccess(input: {
       action: 'CONNECT_INTEGRADOR_ASAAS_ACCOUNT', entityType: 'IntegratorAsaasAccount', entityId: upserted.id,
       after: { status: 'CONNECTED', environment: input.environment, apiKeyLast4: input.apiKeyLast4, webhookConfigured: true },
     });
+    await notifyIntegratorAsaasStatus(tx, { organizationId: input.targetOrgId, status: 'CONNECTED' });
     return upserted;
   });
   return {

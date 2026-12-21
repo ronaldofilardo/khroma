@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { validateCentralDispatch } from '../domain/batch-rules';
 import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
+import { notifyEquipmentDispatched } from './equipment-custody-notifications';
 
 /** Despacha estoque central para o distribuidor (EM_ESTOQUE → EM_TRANSITO_GESTOR). */
 export async function dispatchCentralStockToDistributor(
@@ -72,6 +73,10 @@ export async function dispatchCentralStockToDistributor(
         reason: 'Despacho avulso do Suporte Central para Distribuidor',
       })),
     );
+    await notifyEquipmentDispatched(tx, {
+      targetOrgId: input.distributorOrgId, toDistributor: true,
+      count: updated.count, actorId: session.userId,
+    });
 
     return updated;
   });

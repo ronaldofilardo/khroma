@@ -2,6 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import { resolveBilledContractItemIds } from './charge-contract-items-resolver';
+import { notifyLicenseRevoked } from './billing-activation-notifications';
 
 /**
  * Revoga o direito de uso dos itens faturados quando a cobrança é estornada,
@@ -64,6 +65,7 @@ export async function revokeServicesForRefundedCharge(
     status: 'SERVICE_REVOKED',
     reason: 'Cobrança estornada; serviço revogado.',
   });
+  await notifyLicenseRevoked(tx, { chargeId: charge.id, organizationId: charge.organizationId, revokedCount: revokedIds.length });
 
   return { revokedCount: revokedIds.length, revokedIds };
 }

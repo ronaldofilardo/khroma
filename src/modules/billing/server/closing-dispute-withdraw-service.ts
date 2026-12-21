@@ -6,6 +6,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { getContestationError } from '@/modules/billing/domain/closing-cycle-rules';
+import { resolveClosingDisputeWithdrawn } from './billing-closing-notifications';
 
 const withdrawInputSchema = z.object({
   disputeId: z.string().uuid('ID da contestação inválido.'),
@@ -27,6 +28,7 @@ export async function withdrawClosingDispute(session: Session, rawInput: unknown
       select: {
         id: true,
         status: true,
+        managerId: true,
         lineId: true,
         reportId: true,
         report: { select: { status: true, cutoffDate: true } },
@@ -51,6 +53,9 @@ export async function withdrawClosingDispute(session: Session, rawInput: unknown
       entityId: dispute.id,
       before: { status: 'ABERTA', lineId: dispute.lineId, reportId: dispute.reportId },
       after: { withdrawn: true },
+    });
+    await resolveClosingDisputeWithdrawn(tx, {
+      disputeId: dispute.id, managerId: dispute.managerId, actorId: session.userId,
     });
 
     return { id: dispute.id, withdrawn: true };

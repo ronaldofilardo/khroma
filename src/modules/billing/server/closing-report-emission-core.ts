@@ -2,6 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { emitZeroBalanceClosingReport } from '@/modules/billing/server/closing-report-zero-settlement';
 import type { PreparedClosingEmission } from './closing-report-boleto-emitter';
+import { notifyClosingReportCommitted } from './billing-closing-notifications';
 
 type EmissionReportSnapshot = {
   readonly id: string;
@@ -68,6 +69,10 @@ export async function commitClosingReportCore(tx: TenantTransaction, input: Comm
       excludedAmount: prepared.excludedAmount,
       chargedAmount: prepared.chargedAmount,
     },
+  });
+  await notifyClosingReportCommitted(tx, {
+    reportId: report.id, organizationId: report.organizationId, period: report.period,
+    acceptedByIntegrator: Boolean(input.acceptedAt), actorId: input.actorUserId,
   });
   return updated;
 }

@@ -13,12 +13,8 @@ import {
 import { buildAcceptanceProofRecords } from '@/modules/compliance/server/acceptance-proof-builder';
 import { resolveAcceptanceProofSecret } from '@/modules/compliance/server/acceptance-proof-secret';
 import { buildCommercialSnapshotForVersions } from '@/modules/compliance/server/commercial-snapshot-builder';
-import {
-  findAcceptedVersionIds,
-  listCurrentVersionIds,
-  listCurrentVersions,
-  resolveRequiredTypesForSession,
-} from '@/modules/compliance/server/acceptance-queries';
+import { findAcceptedVersionIds, listCurrentVersionIds, listCurrentVersions, resolveRequiredTypesForSession } from '@/modules/compliance/server/acceptance-queries';
+import { resolveLegalAcceptanceNotification } from '@/modules/hierarchy/server/hierarchy-notification-hooks';
 
 const acceptInputSchema = z.object({
   versionIds: z.array(z.string().uuid()).min(1),
@@ -96,6 +92,7 @@ export async function acceptLegalDocuments(session: Session, rawInput: unknown) 
         hasCommercialSnapshot: snapshot !== null,
       },
     });
+    await resolveLegalAcceptanceNotification(tx, { organizationId: session.organizationId, userId: session.userId });
     return { accepted: pending.length };
   });
 }

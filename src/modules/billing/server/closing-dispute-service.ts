@@ -6,11 +6,8 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { getContestationError } from '@/modules/billing/domain/closing-cycle-rules';
-import {
-  DISPUTE_REASON_CODES,
-  isLineContestable,
-  validateDisputeReason,
-} from '@/modules/billing/domain/closing-dispute-reason-rules';
+import { DISPUTE_REASON_CODES, isLineContestable, validateDisputeReason } from '@/modules/billing/domain/closing-dispute-reason-rules';
+import { notifyClosingDisputeOpened } from './billing-closing-notifications';
 
 const openDisputeInputSchema = z.object({
   lineId: z.string().uuid('ID da linha inválido.'),
@@ -78,6 +75,10 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
       entityType: 'ClosingReportDispute',
       entityId: dispute.id,
       after: { lineId: line.id, reportId: report.id },
+    });
+    await notifyClosingDisputeOpened(tx, {
+      disputeId: dispute.id, reportId: report.id, organizationId: session.organizationId,
+      managerId: report.managerId, actorId: session.userId,
     });
 
     return dispute;

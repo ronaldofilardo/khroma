@@ -4,6 +4,7 @@ import type { Session } from '@/server/session';
 import { ConflictError, NotFoundError } from '@/server/errors';
 import { unlockCommercialTermsIfNoCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentRequestClosed } from './equipment-request-notifications';
 
 /** Cancela uma solicitação de remessa pendente aberta pelo próprio integrador. */
 export async function cancelOwnEquipmentRequest(
@@ -18,6 +19,8 @@ export async function cancelOwnEquipmentRequest(
       select: {
         id: true,
         requestCode: true,
+        destination: true,
+        targetOrgId: true,
         status: true,
         consumerAccountId: true,
         originRequestId: true,
@@ -63,6 +66,11 @@ export async function cancelOwnEquipmentRequest(
       entityId: request.id,
       before: { status: 'PENDENTE' },
       after: { status: 'CANCELADO', originReopened: Boolean(request.originRequestId) },
+    });
+    await notifyEquipmentRequestClosed(tx, {
+      requestId: request.id, requestCode: request.requestCode,
+      destination: request.destination, targetOrgId: request.targetOrgId,
+      requesterOrgId: session.organizationId, status: 'CANCELADO', actorId: session.userId,
     });
 
     return { id: request.id, status: 'CANCELADO' as const, resolvedAt: now };

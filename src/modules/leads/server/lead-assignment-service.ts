@@ -2,10 +2,8 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { NotFoundError, ValidationError } from '@/server/errors';
-import {
-  assignLeadInputSchema,
-  updateLeadStatusInputSchema,
-} from '@/modules/leads/types';
+import { assignLeadInputSchema, updateLeadStatusInputSchema } from '@/modules/leads/types';
+import { notifyLeadAssigned, resolveLeadNotifications } from './lead-notification-hooks';
 
 /**
  * Atribui ou reatribui manualmente um lead a uma organização parceira (exclusivo SUPORTE).
@@ -24,7 +22,7 @@ export async function assignLead(session: Session, rawInput: unknown) {
 
     const partner = await tx.organization.findUnique({
       where: { id: input.assignedOrgId },
-      select: { id: true, name: true, kind: true },
+      select: { id: true, name: true, kind: true, users: { where: { role: 'GESTOR', deletedAt: null }, select: { id: true }, take: 1 } },
     });
     if (!partner || partner.kind !== 'PARCEIRA') {
       throw new ValidationError('Organização de destino inválida ou não é parceira.');
@@ -51,6 +49,10 @@ export async function assignLead(session: Session, rawInput: unknown) {
       },
     });
 
+    await notifyLeadAssigned(tx, {
+      leadId: updated.id, leadName: lead.name, previousOrgId: lead.assignedOrgId,
+      targetOrgId: partner.id, isGestorTarget: (partner.users?.length ?? 0) > 0, actorId: session.userId,
+    });
     return { leadId: updated.id, assignedOrgId: updated.assignedOrgId };
   });
 }
@@ -87,6 +89,9 @@ export async function updateLeadStatus(session: Session, rawInput: unknown) {
       },
     });
 
+    if (input.status === 'CONVERTED' || input.status === 'DISCARDED') {
+      await resolveLeadNotifications(tx, { leadId: updated.id, assignedOrgId: lead.assignedOrgId, actorId: session.userId });
+    }
     return { leadId: updated.id, status: updated.status };
   });
 }

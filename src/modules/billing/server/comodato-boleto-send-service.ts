@@ -4,10 +4,8 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { endOfDay, startOfDay } from '@/modules/billing/domain/billing-date-utils';
-import {
-  canActorSendComodatoBoleto,
-  canSendComodatoBoleto,
-} from '@/modules/billing/domain/comodato-manual-workflow-rules';
+import { canActorSendComodatoBoleto, canSendComodatoBoleto } from '@/modules/billing/domain/comodato-manual-workflow-rules';
+import { notifyComodatoBoletoSent } from './billing-comodato-notifications';
 import type { Session } from '@/server/session';
 
 const sendComodatoBoletoSchema = z.object({
@@ -85,6 +83,7 @@ export async function sendComodatoBoleto(session: Session, rawInput: unknown) {
       before: { status: installment.status, dueDate: installment.dueDate, boletoSentAt: null },
       after: { boletoSentAt: now, boletoReference, dueDate: vencimento },
     });
+    await notifyComodatoBoletoSent(tx, { installmentId: installment.id, organizationId: installment.organizationId, actorId: session.userId });
 
     return { installmentId: updated.id, dueDate: vencimento, boletoReference };
   });

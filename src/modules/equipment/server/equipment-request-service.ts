@@ -7,6 +7,7 @@ import { validateEquipmentRequestInput } from '../domain/request-rules';
 import { validateKitRequestInput } from '../domain/kit-request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
 import { validateEquipmentRequestCreation } from './equipment-request-validation';
+import { notifyEquipmentRequestCreated } from './equipment-request-notifications';
 
 type CreateEquipmentRequestInput = {
   readonly productId: string;
@@ -68,6 +69,11 @@ export async function createEquipmentRequest(
       entityType: 'EquipmentRequest',
       entityId: created.id,
       after: { requestCode: created.requestCode, productId: created.productId, quantity: created.quantity, destination: routing.destination },
+    });
+    await notifyEquipmentRequestCreated(tx, {
+      requestId: created.id, requestCode: created.requestCode,
+      destination: routing.destination, targetOrgId: routing.targetOrgId,
+      quantity: created.quantity, actorId: session.userId,
     });
     return created;
   });

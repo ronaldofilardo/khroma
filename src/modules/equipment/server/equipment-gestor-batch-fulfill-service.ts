@@ -10,6 +10,7 @@ import {
 } from './equipment-gestor-request-fulfill';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { recordEquipmentAudit } from './equipment-audit';
+import { notifyEquipmentDispatched } from './equipment-custody-notifications';
 
 export type KitGroupDispatchEntry = {
   readonly requestId: string;
@@ -88,12 +89,8 @@ export async function dispatchKitGroupFromGestor(
       totalUnits += updated.count;
     }
 
-    await recordEquipmentAudit(tx, session, {
-      action: 'DISPATCH_GESTOR_KIT_GROUP',
-      entityType: 'EquipmentRequest',
-      entityId: activeEntries[0]?.requestId ?? input.integratorOrgId,
-      after: { integratorOrgId: input.integratorOrgId, requestCount: activeEntries.length, totalUnits },
-    });
+    await recordEquipmentAudit(tx, session, { action: 'DISPATCH_GESTOR_KIT_GROUP', entityType: 'EquipmentRequest', entityId: activeEntries[0]?.requestId ?? input.integratorOrgId, after: { integratorOrgId: input.integratorOrgId, requestCount: activeEntries.length, totalUnits } });
+    await notifyEquipmentDispatched(tx, { targetOrgId: input.integratorOrgId, toDistributor: false, count: totalUnits, requestId: activeEntries[0]?.requestId ?? null, resolvedTargetOrgId: session.organizationId, actorId: session.userId });
     return { requestCount: activeEntries.length, totalUnits };
   });
 }

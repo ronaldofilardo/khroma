@@ -5,6 +5,7 @@ import { ConflictError, ForbiddenError, ValidationError } from '@/server/errors'
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { syncPostEmissionHeldAmount } from './closing-dispute-held-sync';
+import { notifyClosingDisputeResolved } from './billing-closing-notifications';
 
 const batchResolveSchema = z.object({
   disputeIds: z.array(z.string().uuid('ID inválido.')).min(1, 'Selecione ao menos uma contestação.').max(100),
@@ -78,6 +79,10 @@ export async function resolveClosingDisputesBatch(session: Session, rawInput: un
           batch: true,
           ...(isSupportIntervention ? { intervenedForManagerId: effectiveManagerId } : {}),
         },
+      });
+      await notifyClosingDisputeResolved(tx, {
+        disputeId: dispute.id, organizationId: dispute.organizationId,
+        managerId: effectiveManagerId, decision: input.decision, actorId: session.userId,
       });
     }
 

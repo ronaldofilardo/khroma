@@ -22,9 +22,9 @@ vi.mock('@/server/tenant-transaction', () => ({
 describe('escalateMissingRequestsToSuporte', () => {
   it('encaminha faltantes em lote aplicando FOR UPDATE em ordem determinística antes da leitura', async () => {
     const callOrder: string[] = [];
-    const queryRaw = vi.fn().mockImplementation(async (_strings: TemplateStringsArray, id: string) => {
-      callOrder.push(`lock:${id}`);
-      return [];
+    const queryRaw = vi.fn().mockImplementation(async (strings: TemplateStringsArray, id: string) => {
+      const sql = strings.join('');
+      return sql.includes('FOR UPDATE') ? callOrder.push(`lock:${id}`) && [] : [];
     });
     const findMany = vi.fn().mockImplementation(async () => {
       callOrder.push('findMany');
