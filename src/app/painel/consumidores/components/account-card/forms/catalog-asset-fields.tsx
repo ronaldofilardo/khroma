@@ -24,6 +24,11 @@ export function CatalogAssetFields({
 }) {
   return (
     <>
+      {isHardware && serialNumberInput.trim().length > 0 && (
+        <div className="rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-3 py-2 text-xs text-[var(--status-info-text)]">
+          Serial <strong className="font-mono">{serialNumberInput.trim()}</strong> pronto para vínculo. Confira a identificação abaixo e confirme — após vincular, o registro de localização será liberado.
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <Label htmlFor={`modal-asset-desc-${accountId}`}>Identificação / Local do Ativo</Label>

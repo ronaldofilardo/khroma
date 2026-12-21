@@ -5,6 +5,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
+import { queryInstalledBundleSerialsTx } from './installed-bundle-read';
 import {
   CATALOG_PRODUCT_SELECT,
   CHARGE_SELECT,
@@ -86,11 +87,17 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
         after: { role: session.role, hasCpf, hasGeolocation },
       });
     }
-    const xeqmateSignals = await loadXeqmateSignalsByAccounts(tx, [{
-      id: account.id,
-      organizationId: account.organizationId,
-      activeLicenseCount: account.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
-    }]);
-    return { accounts: [account], products, charges, openRequests, activeMargins, marginDefault, xeqmateSignals };
+    const installedSerials = account.items
+      .map((entry) => entry.serialNumber)
+      .filter((sn): sn is string => Boolean(sn));
+    const [xeqmateSignals, installedBundles] = await Promise.all([
+      loadXeqmateSignalsByAccounts(tx, [{
+        id: account.id,
+        organizationId: account.organizationId,
+        activeLicenseCount: account.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
+      }]),
+      queryInstalledBundleSerialsTx(tx, session.organizationId, installedSerials),
+    ]);
+    return { accounts: [account], products, charges, openRequests, activeMargins, marginDefault, xeqmateSignals, installedBundles };
   });
 }

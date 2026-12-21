@@ -38,6 +38,7 @@ export function toPanelDto(
   raw: RawPanel,
   now: Date,
   availableStock: readonly RawAvailableStock[] = [],
+  installedBundles?: ReadonlyMap<string, readonly string[]>,
 ): PanelDto {
   const products = toProductDtos(raw.products, now, availableStock);
   const crmCatalogPrice = products.find((prod) => prod.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
@@ -62,11 +63,15 @@ export function toPanelDto(
       contractedTotal: Number((account.contractedTotal + projectedCrm).toFixed(2)),
       activationSplit: rawAccount?.activationSplit ?? true,
       ...(raw.xeqmateSignals?.get(account.id) ? { logicalSignal: raw.xeqmateSignals.get(account.id) } : {}),
-      items: account.items.map((asset) => ({
-        ...asset,
-        availableSerials: asset.productId ? (serialsByProduct.get(asset.productId) ?? []) : [],
-        openRequest: openRequestByItem.get(asset.id) ?? null,
-      })),
+      items: account.items.map((asset) => {
+        const bundleSerials = asset.serialNumber ? installedBundles?.get(asset.serialNumber) : undefined;
+        return {
+          ...asset,
+          availableSerials: asset.productId ? (serialsByProduct.get(asset.productId) ?? []) : [],
+          ...(bundleSerials && bundleSerials.length > 0 ? { bundleComponentSerials: bundleSerials } : {}),
+          openRequest: openRequestByItem.get(asset.id) ?? null,
+        };
+      }),
     };
     return applyAccountMargins(
       mappedAccount,

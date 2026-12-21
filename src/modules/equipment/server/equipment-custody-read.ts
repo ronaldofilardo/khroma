@@ -54,6 +54,20 @@ export async function listIntegratorAvailableStock(session: Session) {
         product: { select: { id: true, code: true, name: true, description: true } },
         batch: { select: { id: true, code: true } },
         bundleComponents: { select: { serialNumber: true }, orderBy: { serialNumber: 'asc' } },
+        fulfillments: {
+          orderBy: { dispatchedAt: 'desc' },
+          take: 1,
+          select: {
+            request: {
+              select: {
+                requestCode: true,
+                consumerAccountId: true,
+                contractItemId: true,
+                originRequest: { select: { consumerAccountId: true, contractItemId: true } },
+              },
+            },
+          },
+        },
       },
     });
   });

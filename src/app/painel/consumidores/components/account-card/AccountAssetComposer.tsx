@@ -16,7 +16,8 @@ import { LinkAssetTabs } from './modals/link-asset-tabs';
 /** Faixa superior (Resumo | Margem) e área inline de composição de ativos/serviços. */
 export function AccountAssetComposer({
   account, products, preferredKitId = null, preferredParentId = null,
-  focusNonce = 0, focusTab = 'kit', initialPreset, marginControl: externalMarginControl, children,
+  focusNonce = 0, focusTab = 'kit', initialPreset, externalPreset = null, externalPresetNonce = 0,
+  marginControl: externalMarginControl, children,
 }: {
   readonly account: AccountDto;
   readonly products: readonly ProductOptionDto[];
@@ -25,6 +26,8 @@ export function AccountAssetComposer({
   readonly focusNonce?: number;
   readonly focusTab?: 'kit' | 'services' | 'catalog' | 'non-khroma';
   readonly initialPreset?: LinkAssetPreset;
+  readonly externalPreset?: LinkAssetPreset | null;
+  readonly externalPresetNonce?: number;
   readonly marginControl?: ModalMarginControl;
   readonly children?: ReactNode;
 }) {
@@ -35,14 +38,29 @@ export function AccountAssetComposer({
   const [preview, setPreview] = useState<ComposerPreviewData>(EMPTY_COMPOSER_PREVIEW);
   const [formVersion, setFormVersion] = useState(0);
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
-  const { reset, setActiveTab } = linkModal;
+  const { reset, setActiveTab, applyPreset } = linkModal;
+
+  const scrollToComposer = useCallback(() => {
+    window.requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, []);
+
+  useEffect(() => {
+    if (initialPreset?.serialNumberInput) scrollToComposer();
+  }, [initialPreset?.serialNumberInput, scrollToComposer]);
 
   useEffect(() => {
     if (focusNonce <= 0) return;
     setActiveTab(focusTab);
     setFormVersion((ver) => ver + 1);
-    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [focusNonce, focusTab, setActiveTab]);
+    scrollToComposer();
+  }, [focusNonce, focusTab, setActiveTab, scrollToComposer]);
+
+  useEffect(() => {
+    if (externalPresetNonce <= 0 || !externalPreset) return;
+    setLastFeedback(null);
+    applyPreset(externalPreset);
+    scrollToComposer();
+  }, [externalPresetNonce, externalPreset, applyPreset, scrollToComposer]);
 
   const handleSubmitted = useCallback((message: string) => {
     setLastFeedback(message); reset(); setPreview(EMPTY_COMPOSER_PREVIEW); setFormVersion((ver) => ver + 1);
@@ -53,7 +71,6 @@ export function AccountAssetComposer({
   }, [reset]);
 
   const termProducts = resolveProductsForContractTerm(products, marginControl.contractTermMonths);
-
   const hasSavedAssets = account.items.length > 0;
   const summaryStrip = (
     <ComposerSummaryStrip accountId={account.id} hasSavedAssets={hasSavedAssets} preview={resolveEffectiveComposerPreview(account, termProducts, preview)} marginControl={marginControl} />

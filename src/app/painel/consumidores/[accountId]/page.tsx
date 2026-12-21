@@ -7,6 +7,7 @@ import { getIntegratorRoutingInfo } from '@/modules/equipment/server/equipment-r
 import { getAccountLocationsPanel } from '@/modules/locations/server/location-panel-read';
 import { toPanelDto } from '@/app/painel/consumidores/panel-serialization';
 import { toConsumerEditDto } from '@/app/painel/consumidores/consumer-edit-dto';
+import { extractPendingReceivedForAccount } from '@/app/painel/consumidores/received-equipment-dto';
 import { AccountCard } from '@/app/painel/consumidores/components/account-card';
 import { AccountPageBreadcrumb } from '@/app/painel/consumidores/components/account-page-breadcrumb';
 import { ConsumerEditButton } from '@/app/painel/consumidores/components/consumer-edit-button';
@@ -15,13 +16,18 @@ import { AccountLocationProvider } from '@/app/painel/consumidores/components/lo
 
 export const metadata = { title: 'Cliente — KHROMA CRM' };
 
-function resolveComposerPreset(query: { readonly tab?: string; readonly productId?: string; readonly serial?: string }) {
+function resolveComposerPreset(
+  query: { readonly tab?: string; readonly productId?: string; readonly serial?: string },
+  products: readonly { readonly id: string; readonly name: string }[],
+) {
   const validTabs = new Set(['catalog', 'services', 'non-khroma', 'kit']);
   const tab = query.tab && validTabs.has(query.tab) ? (query.tab as 'catalog' | 'services' | 'non-khroma' | 'kit') : undefined;
   const selectedProductId = query.productId?.trim() || '';
   const serialNumberInput = query.serial?.trim() || '';
   if (!tab && !selectedProductId && !serialNumberInput) return undefined;
-  return { activeTab: tab ?? 'catalog', selectedProductId, serialNumberInput };
+  const productName = products.find((prod) => prod.id === selectedProductId)?.name;
+  const descriptionInput = productName && serialNumberInput ? `${productName} — ${serialNumberInput}` : undefined;
+  return { activeTab: tab ?? 'catalog', selectedProductId, serialNumberInput, descriptionInput };
 }
 
 export default async function ConsumerAccountPage({
@@ -40,7 +46,6 @@ export default async function ConsumerAccountPage({
   if (session.role !== 'INTEGRADOR' && session.role !== 'FUNCIONARIO') redirect('/painel');
 
   const [{ accountId }, query] = await Promise.all([params, searchParams]);
-  const initialComposerPreset = resolveComposerPreset(query);
   const canManage = session.role === 'INTEGRADOR';
   const canCheckin = hasRolePermission(session.role, 'location:checkin');
   const canCreateLocation = hasRolePermission(session.role, 'location:create');
@@ -52,10 +57,12 @@ export default async function ConsumerAccountPage({
   ]);
   if (rawDetail === null) redirect('/painel/consumidores');
 
-  const panel = toPanelDto(rawDetail, new Date(), availableStock);
+  const panel = toPanelDto(rawDetail, new Date(), availableStock, rawDetail.installedBundles);
   const account = panel.accounts[0];
   const rawAccount = rawDetail.accounts[0];
   if (account === undefined || rawAccount === undefined) redirect('/painel/consumidores');
+  const pendingReceivedEquipments = extractPendingReceivedForAccount(availableStock, account.id, account.items);
+  const initialComposerPreset = resolveComposerPreset(query, panel.products);
   const editDto = canManage ? toConsumerEditDto(rawAccount) : null;
 
   return (
@@ -80,6 +87,8 @@ export default async function ConsumerAccountPage({
           locations={locationPanel.locations}
           policy={locationPanel.policy}
           canCheckin={canCheckin}
+          pendingReceivedCount={pendingReceivedEquipments.length}
+          canManage={canManage}
         />
         <AccountCard
           account={account}
@@ -88,6 +97,7 @@ export default async function ConsumerAccountPage({
           showAccountName={false}
           requestRouting={routingInfo}
           initialComposerPreset={initialComposerPreset}
+          pendingReceivedEquipments={pendingReceivedEquipments}
         />
       </AccountLocationProvider>
     </div>

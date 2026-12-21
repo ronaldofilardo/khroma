@@ -37,6 +37,11 @@ export function AssetBadges({
           S/N: {asset.serialNumber}
         </span>
       )}
+      {asset.bundleComponentSerials && asset.bundleComponentSerials.length > 0 && (
+        <span className="rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--status-active-text)]">
+          +{asset.bundleComponentSerials.length} câmera(s): {asset.bundleComponentSerials.join(', ')}
+        </span>
+      )}
       {asset.isHardware && !isChild && asset.replacedByItemId === null && (
         <AssetLocationPill location={asset.locationSummary} assetId={asset.id} />
       )}

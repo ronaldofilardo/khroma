@@ -8,6 +8,7 @@ import type { AssetDto } from '@/app/painel/consumidores/dto';
 import { recordCheckinAction } from '@/app/painel/consumidores/location-actions';
 import type { InstallationLocationDto } from '@/app/painel/consumidores/location-dto';
 import { useAccountLocation } from './AccountLocationContext';
+import { LocationStatusText } from './LocationStatusText';
 
 export function AccountLocationBar(props: {
   readonly consumerAccountId: string;
@@ -15,6 +16,8 @@ export function AccountLocationBar(props: {
   readonly locations: readonly InstallationLocationDto[];
   readonly policy: GeolocationPolicyValues;
   readonly canCheckin: boolean;
+  readonly pendingReceivedCount?: number;
+  readonly canManage?: boolean;
 }) {
   const locationCtx = useAccountLocation();
   const [offlineCount, setOfflineCount] = useState(0);
@@ -56,14 +59,13 @@ export function AccountLocationBar(props: {
         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
           <span className="font-semibold text-[var(--text-primary)]">Geolocalização</span>
           <span>{props.locations.length} local(is)</span>
-          {hardwareAssets.length === 0 ? (
-            <span className="text-[var(--text-muted)]">Nenhum equipamento vinculado</span>
-          ) : (
-            <>
-              <span className="text-[var(--status-active-text)]">{locatedCount} localizado(s)</span>
-              {pendingCount > 0 && <span className="text-[var(--status-pending-text)]">{pendingCount} aguardando check-in</span>}
-            </>
-          )}
+          <LocationStatusText
+            hardwareCount={hardwareAssets.length}
+            locatedCount={locatedCount}
+            pendingCount={pendingCount}
+            pendingReceivedCount={props.pendingReceivedCount ?? 0}
+            canManage={Boolean(props.canManage)}
+          />
         </div>
         {props.canCheckin && locationCtx && (
           <button

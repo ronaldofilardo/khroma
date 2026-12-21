@@ -2,9 +2,9 @@ import type { ContractTermMonths, TermPricesMap } from '@/modules/catalog/domain
 import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
 import type { ActivationStatus } from '@prisma/client';
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
-import type { EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
 import type { ActivationGroupDto } from './activation-dto';
 import type { AssetLocationSummaryDto } from './location-dto';
+import type { OpenAssetRequestDto } from './received-equipment-dto';
 import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
 import type {
   AccountCommercialTermsDto,
@@ -12,7 +12,7 @@ import type {
   AssetMarginDto,
 } from './margin-dto';
 
-export type { ActivationGroupDto };
+export type { ActivationGroupDto, OpenAssetRequestDto };
 
 /**
  * DTOs serializáveis do painel do Integrador (Sprints C e D).
@@ -49,16 +49,9 @@ export type AssetDto = {
   readonly enabledAt: string | null;
   readonly disabledAt: string | null;
   readonly availableSerials?: readonly { readonly serialNumber: string; readonly batchCode?: string | null; readonly bundleComponentSerials?: readonly string[] }[];
+  readonly bundleComponentSerials?: readonly string[];
   readonly openRequest?: OpenAssetRequestDto | null;
   readonly activeMargin?: AssetMarginDto | null;
-};
-
-/** Resumo de um pedido de remessa em aberto associado ao ativo. */
-export type OpenAssetRequestDto = {
-  readonly id: string;
-  readonly requestCode: string;
-  readonly status: EquipmentRequestStatus;
-  readonly createdAt: string;
 };
 
 export type AccountDto = {
