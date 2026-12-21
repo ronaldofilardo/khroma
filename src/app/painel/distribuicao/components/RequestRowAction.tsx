@@ -7,6 +7,7 @@ export function RequestRowAction({
   requestRecord,
   attendDisabled,
   missingQuantity,
+  kitCanAssemble,
   onAttend,
   onReject,
   onEscalate,
@@ -14,6 +15,7 @@ export function RequestRowAction({
   readonly requestRecord: EquipmentRequestDto;
   readonly attendDisabled: boolean;
   readonly missingQuantity?: number;
+  readonly kitCanAssemble?: boolean;
   readonly onAttend?: () => void;
   readonly onReject?: () => void;
   readonly onEscalate?: () => void;
@@ -27,14 +29,23 @@ export function RequestRowAction({
       />
     );
   }
-  const btnTone = requestRecord.isKit ? 'bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)]' : 'bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)]';
+  const isKitBlocked = requestRecord.isKit === true && kitCanAssemble === false;
+  const attendLabel = requestRecord.isKit
+    ? isKitBlocked
+      ? 'Ver Falta / Escalonar'
+      : 'Montar Kit'
+    : 'Atender';
+  const btnTone = isKitBlocked
+    ? 'bg-[var(--status-pending-text)] hover:opacity-90'
+    : 'bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)]';
+
   return (
     <div className="flex flex-wrap justify-end gap-1.5">
       {typeof missingQuantity === 'number' && missingQuantity > 0 && onEscalate && (
         <button
           type="button"
           onClick={onEscalate}
-          className="rounded bg-[var(--status-pending-text)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-inverse)] hover:bg-[var(--status-pending-text)] transition-colors"
+          className="rounded bg-[var(--status-pending-text)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-inverse)] hover:opacity-90 transition-opacity"
         >
           Pedir ao Suporte ({missingQuantity})
         </button>
@@ -47,7 +58,7 @@ export function RequestRowAction({
           title={attendDisabled ? 'Montagem de kit disponível apenas no Gestor Distribuidor' : undefined}
           className={`rounded px-2.5 py-1 text-[11px] font-semibold text-[var(--text-inverse)] disabled:opacity-40 disabled:cursor-not-allowed ${btnTone}`}
         >
-          {requestRecord.isKit ? 'Montar Kit' : 'Atender'}
+          {attendLabel}
         </button>
       )}
       {onReject && (

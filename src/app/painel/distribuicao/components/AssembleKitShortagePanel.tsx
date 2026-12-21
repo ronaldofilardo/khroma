@@ -45,7 +45,11 @@ export function AssembleKitShortagePanel({ requestId, breakdown, canEscalate, co
       <div className="text-[var(--status-danger-text)]">
         <p className="font-bold text-xs">{compact ? 'Faltam equipamentos para os demais kits deste pedido' : 'Estoque insuficiente para montar este kit'}</p>
         <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-          {breakdown.hasShortage ? 'Confira as quantidades faltantes abaixo para encaminhar ao Suporte Central.' : 'Os itens necessários para este kit já estão em trânsito do Suporte Central.'}
+          {!breakdown.hasShortage
+            ? 'Os itens necessários para este kit já estão em trânsito do Suporte Central.'
+            : compact
+              ? 'Escalonar agora encaminha o pedido inteiro ao Suporte Central e pausa a montagem local até o retorno. Se preferir atender parcialmente agora, monte e despache primeiro o(s) kit(s) disponíveis acima.'
+              : 'Confira as quantidades faltantes abaixo para encaminhar ao Suporte Central.'}
         </p>
       </div>
       {state.message && (

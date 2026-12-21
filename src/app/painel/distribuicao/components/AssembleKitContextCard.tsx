@@ -18,7 +18,12 @@ function formatEquipmentSummary(kitTarget?: EquipmentRequestDto): string | null 
   if (!kitTarget) return null;
   const fulfilled = kitTarget._count ? kitTarget._count.fulfillments : 0;
   const remaining = Math.max(0, kitTarget.quantity - fulfilled);
-  return `${kitTarget.product.code} — ${kitTarget.product.name} (${remaining} un)`;
+  const label = `${kitTarget.product.code} — ${kitTarget.product.name}`;
+  if (kitTarget.quantity > 1) {
+    const currentIndex = Math.min(kitTarget.quantity, fulfilled + 1);
+    return `Kit ${currentIndex} de ${kitTarget.quantity} • Restam ${remaining} kit(s) — ${label}`;
+  }
+  return `1 kit — ${label}`;
 }
 
 function formatCameraSummary(camCount: number | null, camProduct?: { readonly code: string; readonly name: string } | null): string | null {

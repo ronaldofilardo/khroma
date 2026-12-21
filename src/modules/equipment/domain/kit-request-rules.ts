@@ -1,5 +1,6 @@
 type KitRequestValidationInput = {
   readonly isKit: boolean;
+  readonly productId?: string | null;
   readonly kitCamerasCount?: number | null;
   readonly consumerAccountId?: string | null;
   readonly kitCameraProductId?: string | null;
@@ -26,6 +27,10 @@ export function validateKitRequestInput(
 
   if (!input.kitCameraProductId || input.kitCameraProductId.trim().length === 0) {
     return { valid: false, error: 'Selecione o modelo da câmera que compõe o kit.' };
+  }
+
+  if (input.productId && input.kitCameraProductId === input.productId) {
+    return { valid: false, error: 'O modelo da câmera não pode ser igual ao equipamento principal do kit.' };
   }
 
   return { valid: true };

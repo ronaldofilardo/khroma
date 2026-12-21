@@ -10,17 +10,18 @@ import { KitRequestFields } from './KitRequestFields';
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
 type OptionConsumer = { readonly id: string; readonly name: string };
 type ModalProps = {
-  readonly isOpen: boolean;
-  readonly onClose: () => void;
-  readonly onSuccess?: () => void;
-  readonly hardwareProducts: readonly OptionProduct[];
-  readonly consumerAccounts?: readonly OptionConsumer[];
+  readonly isOpen: boolean; readonly onClose: () => void; readonly onSuccess?: () => void;
+  readonly hardwareProducts: readonly OptionProduct[]; readonly consumerAccounts?: readonly OptionConsumer[];
   readonly routingInfo: { readonly destination: string; readonly targetName: string };
 };
+
+const normalizeText = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProducts, consumerAccounts = [], routingInfo }: ModalProps) {
   const [state, formAction, isPending] = useActionState(createEquipmentRequestAction, initialRequestActionState);
   const [selectedProductId, setSelectedProductId] = useState('');
+  const [isKit, setIsKit] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const selectedProduct = hardwareProducts.find((prod) => prod.id === selectedProductId);
 
   useEffect(() => {
@@ -30,19 +31,13 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
   }, [state, onSuccess, onClose]);
 
   const canRequestKit = routingInfo.destination !== 'SUPORTE_CENTRAL';
-  const normalizeText = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const cameraProducts = hardwareProducts.filter((prod) =>
+  const candidateCameras = hardwareProducts.filter((prod) => prod.id !== selectedProductId);
+  const cameraProducts = candidateCameras.filter((prod) =>
     normalizeText(prod.name).includes('cam') || normalizeText(prod.code).includes('cam'),
   );
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      confirmOnDismiss={false}
-      size="lg"
-      title="Solicitar Nova Remessa / Kit"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} confirmOnDismiss={false} size="lg" title="Solicitar Nova Remessa / Kit">
       <div className="mb-4 rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3 text-xs">
         <span className="font-semibold text-[var(--status-info-text)] block mb-0.5">Destinatário do Pedido:</span>
         <div className="font-bold text-[var(--text-primary)]">{routingInfo.targetName}</div>
@@ -57,33 +52,30 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
       <form action={formAction} className="flex flex-col gap-3.5 text-xs">
         <div>
           <label htmlFor="req-product" className="block font-semibold mb-1 text-[var(--text-primary)]">Produto de hardware:</label>
-          <select
-            id="req-product"
-            name="productId"
-            value={selectedProductId}
-            onChange={(event) => setSelectedProductId(event.target.value)}
-            required
-            className={INPUT_CLASS}
-          >
+          <select id="req-product" name="productId" value={selectedProductId} onChange={(event) => setSelectedProductId(event.target.value)} required className={INPUT_CLASS}>
             <option value="">Selecione o produto...</option>
             {hardwareProducts.map((prod) => (
               <option key={prod.id} value={prod.id}>{prod.code} — {prod.name}</option>
             ))}
           </select>
-          {selectedProduct?.description && (
-            <p className="mt-1 text-[11px] text-[var(--text-secondary)] italic">{selectedProduct.description}</p>
-          )}
+          {selectedProduct?.description && <p className="mt-1 text-[11px] text-[var(--text-secondary)] italic">{selectedProduct.description}</p>}
         </div>
 
         <div>
-          <label htmlFor="req-quantity" className="block font-semibold mb-1 text-[var(--text-primary)]">Quantidade:</label>
-          <input id="req-quantity" type="number" name="quantity" min={1} max={100} defaultValue={1} required className={INPUT_CLASS} />
+          <label htmlFor="req-quantity" className="block font-semibold mb-1 text-[var(--text-primary)]">
+            {isKit ? 'Quantidade de Kits:' : 'Quantidade:'}
+          </label>
+          <input id="req-quantity" type="number" name="quantity" min={1} max={100} value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} required className={INPUT_CLASS} />
         </div>
 
         {canRequestKit ? (
           <KitRequestFields
+            isKit={isKit}
+            onToggleKit={setIsKit}
+            quantity={quantity}
+            selectedProduct={selectedProduct}
             consumerAccounts={consumerAccounts}
-            cameraProducts={cameraProducts.length > 0 ? cameraProducts : hardwareProducts}
+            cameraProducts={cameraProducts.length > 0 ? cameraProducts : candidateCameras}
           />
         ) : (
           <p className="rounded border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2.5 text-[11px] text-[var(--text-secondary)]">

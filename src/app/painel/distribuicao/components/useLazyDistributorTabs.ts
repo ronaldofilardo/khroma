@@ -52,6 +52,15 @@ export function useLazyDistributorTabs({
     else setTabError(res.message);
   }, [sentRequests]);
 
+  const ensureReceivedRequests = useCallback(async (): Promise<readonly EquipmentRequestDto[]> => {
+    if (receivedRequests !== null) return receivedRequests;
+    const res = await listDistributorReceivedTabAction({ page: 1, pageSize: 50 });
+    if (!res.ok) return [];
+    setReceivedRequests(res.data.receivedRequests);
+    setOperationalStock(res.data.operationalStock);
+    return res.data.receivedRequests;
+  }, [receivedRequests]);
+
   const ensureOperationalStock = useCallback(async (force = false) => {
     if (!force && operationalStock !== null) return;
     const res = await listDistributorOperationalStockAction();
@@ -72,6 +81,6 @@ export function useLazyDistributorTabs({
 
   return {
     activeTab, operationalStock, receivedRequests, sentRequests,
-    isLoadingTab, tabError, selectTab, reloadActiveTab, ensureOperationalStock,
+    isLoadingTab, tabError, selectTab, reloadActiveTab, ensureOperationalStock, ensureReceivedRequests,
   };
 }

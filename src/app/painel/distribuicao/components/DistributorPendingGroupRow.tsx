@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import { calculateKitStockBreakdown } from '@/modules/equipment/domain/kit-stock-shortage-rules';
 import type { EquipmentRequestGroup } from '@/modules/equipment/domain/request-grouping-rules';
 import type { EquipmentItemDto } from '../types';
 import { RequestTableRow } from './RequestTableRow';
@@ -9,6 +10,7 @@ import { RequestTableRow } from './RequestTableRow';
 type GroupRowProps = {
   readonly group: EquipmentRequestGroup<EquipmentRequestDto>;
   readonly readyStock: readonly EquipmentItemDto[];
+  readonly inTransitStock?: readonly EquipmentItemDto[];
   readonly missingByRequestId: Readonly<Record<string, number>>;
   readonly onFulfill?: (target: EquipmentRequestDto) => void;
   readonly onFulfillKit?: (target: EquipmentRequestDto) => void;
@@ -17,26 +19,28 @@ type GroupRowProps = {
   readonly onEscalate?: (target: EquipmentRequestDto, missingQuantity: number) => void;
 };
 
-function countMatchingStock(readyStock: readonly EquipmentItemDto[], req: EquipmentRequestDto): number {
-  return readyStock.filter(
-    (eq) => eq.status === 'ESTOQUE_GESTOR' && (eq.product.id === req.product.id || eq.product.code === req.product.code),
+const countMatchingStock = (readyStock: readonly EquipmentItemDto[], req: EquipmentRequestDto) =>
+  readyStock.filter((eq) =>
+    eq.status === 'ESTOQUE_GESTOR' && !eq.parentInventoryId && (eq.product.id === req.product.id || eq.product.code === req.product.code),
   ).length;
-}
 
-type GroupSummaryProps = {
+const getKitBreakdown = (req: EquipmentRequestDto, readyStock: readonly EquipmentItemDto[], inTransitStock: readonly EquipmentItemDto[]) =>
+  (req.isKit ? calculateKitStockBreakdown(req, readyStock, inTransitStock) : null);
+
+function GroupSummaryRow({
+  group, first, expanded, canBatchFulfill, onToggleExpand, onFulfillGroup,
+}: {
   readonly group: EquipmentRequestGroup<EquipmentRequestDto>;
   readonly first: EquipmentRequestDto;
   readonly expanded: boolean;
   readonly canBatchFulfill: boolean;
   readonly onToggleExpand: () => void;
   readonly onFulfillGroup?: (group: EquipmentRequestGroup<EquipmentRequestDto>) => void;
-};
-
-function GroupSummaryRow({ group, first, expanded, canBatchFulfill, onToggleExpand, onFulfillGroup }: GroupSummaryProps) {
+}) {
   return (
     <tr className="hover:bg-[var(--color-surface-subtle)] bg-[var(--surface-subtle)]/40">
       <td className="py-3">
-        <button type="button" onClick={onToggleExpand} className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]">
+        <button type="button" onClick={onToggleExpand} className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)]">
           {expanded ? '▾' : '▸'} {group.requests.length} pedidos
         </button>
       </td>
@@ -61,37 +65,27 @@ function GroupSummaryRow({ group, first, expanded, canBatchFulfill, onToggleExpa
 }
 
 export function DistributorPendingGroupRow({
-  group, readyStock, missingByRequestId, onFulfill, onFulfillKit, onFulfillGroup, onReject, onEscalate,
+  group, readyStock, inTransitStock = [], missingByRequestId, onFulfill, onFulfillKit, onFulfillGroup, onReject, onEscalate,
 }: GroupRowProps) {
   const [expanded, setExpanded] = useState(false);
   const first = group.requests[0];
   if (!first) return null;
-  if (group.requests.length === 1) {
-    return (
-      <RequestTableRow
-        requestRecord={first} matchingStockCount={countMatchingStock(readyStock, first)}
-        missingQuantity={missingByRequestId[first.id] ?? 0}
-        onFulfill={onFulfill} onFulfillKit={onFulfillKit} onReject={onReject} onEscalate={onEscalate}
-      />
-    );
-  }
+  const renderRow = (req: EquipmentRequestDto) => (
+    <RequestTableRow
+      key={req.id} requestRecord={req} matchingStockCount={countMatchingStock(readyStock, req)}
+      kitBreakdown={getKitBreakdown(req, readyStock, inTransitStock)}
+      missingQuantity={missingByRequestId[req.id] ?? 0}
+      onFulfill={onFulfill} onFulfillKit={onFulfillKit} onReject={onReject} onEscalate={onEscalate}
+    />
+  );
+  if (group.requests.length === 1) return renderRow(first);
   const canBatchFulfill = Boolean(
     onFulfillGroup && group.requests.some((req) => req.status === 'PENDENTE' && !req.isKit && countMatchingStock(readyStock, req) > 0),
   );
-
   return (
     <>
-      <GroupSummaryRow
-        group={group} first={first} expanded={expanded} canBatchFulfill={canBatchFulfill}
-        onToggleExpand={() => setExpanded((prev) => !prev)} onFulfillGroup={onFulfillGroup}
-      />
-      {expanded && group.requests.map((req) => (
-        <RequestTableRow
-          key={req.id} requestRecord={req} matchingStockCount={countMatchingStock(readyStock, req)}
-          missingQuantity={missingByRequestId[req.id] ?? 0}
-          onFulfill={onFulfill} onFulfillKit={onFulfillKit} onReject={onReject} onEscalate={onEscalate}
-        />
-      ))}
+      <GroupSummaryRow group={group} first={first} expanded={expanded} canBatchFulfill={canBatchFulfill} onToggleExpand={() => setExpanded((prev) => !prev)} onFulfillGroup={onFulfillGroup} />
+      {expanded && group.requests.map(renderRow)}
     </>
   );
 }

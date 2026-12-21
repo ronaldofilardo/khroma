@@ -64,7 +64,7 @@ export function DistributorRequestsCard({
       {statusTab === 'pending' && (
         <>
           {canEscalate && <EscalateMissingBanner missingOrders={shortage.missingOrders} totalMissingUnits={shortage.totalMissingUnits} />}
-          <DistributorPendingRequestsTable pendingRequests={filteredPending} readyStock={readyStock} missingByRequestId={shortage.byRequestId} onEscalate={escalateCallback} {...fulfillProps} />
+          <DistributorPendingRequestsTable pendingRequests={filteredPending} readyStock={readyStock} inTransitStock={inTransitStock} missingByRequestId={shortage.byRequestId} onEscalate={escalateCallback} {...fulfillProps} />
         </>
       )}
       {statusTab === 'escalated' && <RequestHistorySection requests={filteredEscalated} title="Aguardando Suporte Central" emptyMessage="Nenhum pedido aguardando o Suporte Central." />}

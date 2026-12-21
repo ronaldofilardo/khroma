@@ -33,6 +33,7 @@ export async function createEquipmentRequest(
 
   const kitValidation = validateKitRequestInput({
     isKit: Boolean(input.isKit),
+    productId: input.productId,
     kitCamerasCount: input.kitCamerasCount,
     consumerAccountId: input.consumerAccountId,
     kitCameraProductId: input.kitCameraProductId,

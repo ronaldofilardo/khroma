@@ -47,9 +47,22 @@ describe('Kit Request Rules', () => {
     expect(resHigh.valid).toBe(false);
   });
 
+  it('rejeita kit quando a câmera selecionada é igual ao equipamento principal', () => {
+    const result = validateKitRequestInput({
+      isKit: true,
+      productId: 'same-prod-id',
+      kitCamerasCount: 2,
+      consumerAccountId: 'consumer-123',
+      kitCameraProductId: 'same-prod-id',
+    });
+    expect(result.valid).toBe(false);
+    expect(result.error).toContain('não pode ser igual');
+  });
+
   it('aprova kit com 4 câmeras e consumidor válido', () => {
     const result = validateKitRequestInput({
       isKit: true,
+      productId: 'parent-prod-id',
       kitCamerasCount: 4,
       consumerAccountId: 'consumer-123',
       kitCameraProductId: 'cam-prod-id',

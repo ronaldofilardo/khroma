@@ -12,6 +12,7 @@ import { RequestTableHeader } from './RequestTableHeader';
 export function DistributorPendingRequestsTable({
   pendingRequests,
   readyStock,
+  inTransitStock = [],
   missingByRequestId,
   onFulfill,
   onFulfillKit,
@@ -21,6 +22,7 @@ export function DistributorPendingRequestsTable({
 }: {
   readonly pendingRequests: readonly EquipmentRequestDto[];
   readonly readyStock: readonly EquipmentItemDto[];
+  readonly inTransitStock?: readonly EquipmentItemDto[];
   readonly missingByRequestId: Readonly<Record<string, number>>;
   readonly onFulfill?: (target: EquipmentRequestDto) => void;
   readonly onFulfillKit?: (target: EquipmentRequestDto) => void;
@@ -48,6 +50,7 @@ export function DistributorPendingRequestsTable({
               key={group.groupKey}
               group={group}
               readyStock={readyStock}
+              inTransitStock={inTransitStock}
               missingByRequestId={missingByRequestId}
               onFulfill={onFulfill}
               onFulfillKit={onFulfillKit}

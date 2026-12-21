@@ -47,7 +47,7 @@ export function DistributorUnifiedStockView({
   const inTransitStock = useMemo(() => operationalStock.filter((eq) => eq.status === 'EM_TRANSITO_GESTOR'), [operationalStock]);
   const readyStock = useMemo(() => operationalStock.filter((eq) => eq.status === 'ESTOQUE_GESTOR'), [operationalStock]);
   const { refreshNow } = tracking;
-  const { reloadActiveTab, ensureOperationalStock, selectTab } = tabs;
+  const { reloadActiveTab, ensureOperationalStock, ensureReceivedRequests, selectTab } = tabs;
   const refreshAll = useCallback(() => { refreshNow(); reloadActiveTab(); router.refresh(); }, [refreshNow, reloadActiveTab, router]);
   const openEscalate = (target: EquipmentRequestDto, missingQty?: number) => {
     setSuporteInitialData({
@@ -57,11 +57,13 @@ export function DistributorUnifiedStockView({
     setIsSuporteModalOpen(true);
   };
   const handleDispatchReopened = useCallback((summary: ReopenedRequestSummary) => {
-    const match = (tabs.receivedRequests ?? []).find((req) => req.id === summary.id);
     setIsReceiptDrawerOpen(false);
     refreshAll();
-    if (match) setQuickDispatch({ request: match, initialSerials: summary.receivedSerials });
-  }, [tabs.receivedRequests, refreshAll]);
+    void ensureReceivedRequests().then((list) => {
+      const match = list.find((req) => req.id === summary.id);
+      if (match) setQuickDispatch({ request: match, initialSerials: summary.receivedSerials });
+    });
+  }, [ensureReceivedRequests, refreshAll]);
   const filterByRequestCode = (code: string) => { selectTab('stock'); tracking.setSearchDraft(code); tracking.updateQuery({ search: code, bucket: 'ALL' }); };
 
   return (
