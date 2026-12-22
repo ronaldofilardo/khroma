@@ -42,12 +42,14 @@ describe('catalog-seed-data', () => {
     expect(cameraLinks.some((link) => link.serviceCode === 'KMS-0101')).toBe(false);
   });
 
-  it('atribui hardwareCategory correto para todos os hardwares do seed', () => {
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0205')?.hardwareCategory).toBe('CAMERA');
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0206')?.hardwareCategory).toBe('CONECTIVIDADE');
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0207')?.hardwareCategory).toBe('CONECTIVIDADE');
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0202')?.hardwareCategory).toBe('TOTEM');
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0201')?.hardwareCategory).toBe('PAINEL');
+  it.each([
+    ['KME-0205', 'CAMERA'],
+    ['KME-0206', 'CONECTIVIDADE'],
+    ['KME-0207', 'CONECTIVIDADE'],
+    ['KME-0202', 'TOTEM'],
+    ['KME-0201', 'PAINEL'],
+  ])('atribui hardwareCategory %s -> %s no seed', (code, expectedCategory) => {
+    expect(CATALOG_PRODUCTS.find((product) => product.code === code)?.hardwareCategory).toBe(expectedCategory);
   });
 
   it('valida assinatura básica dupla da Câmera IP KME-0205', () => {

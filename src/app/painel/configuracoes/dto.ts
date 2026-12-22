@@ -102,10 +102,7 @@ export type PolicyDto = {
   readonly vigent: boolean;
 };
 
-export type IntegratorOptionDto = {
-  readonly id: string;
-  readonly name: string;
-};
+export type IntegratorOptionDto = { readonly id: string; readonly name: string };
 
 export type CatalogDto = {
   readonly products: readonly ProductDto[];
