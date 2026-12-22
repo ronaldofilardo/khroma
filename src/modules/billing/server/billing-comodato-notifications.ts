@@ -3,36 +3,39 @@ import { emitNotificationInTx, resolveNotificationsInTx } from '@/modules/notifi
 
 export async function notifyComodatoBoletoSent(
   tx: TenantTransaction,
-  params: { readonly installmentId: string; readonly organizationId: string; readonly actorId: string },
+  params: {
+    readonly installmentId: string; readonly organizationId: string; readonly actorId: string;
+    readonly groupCount?: number; readonly summaryLabel?: string;
+  },
 ): Promise<void> {
+  const count = params.groupCount && params.groupCount > 1 ? params.groupCount : 1;
+  const title = count > 1 ? `Boletos de comodato disponíveis (${count})` : 'Boleto de comodato disponível';
+  const body = params.summaryLabel ?? (count > 1
+    ? `O SUPORTE enviou ${count} parcelas de comodato agrupadas.`
+    : 'O SUPORTE enviou o boleto da parcela de comodato.');
   await emitNotificationInTx(tx, {
-    targetOrganizationId: params.organizationId,
-    type: 'FIRST_LICENSE_BOLETO_SENT',
-    title: 'Boleto de comodato disponível',
-    body: 'O SUPORTE enviou o boleto da parcela de comodato.',
-    href: '/painel/financeiro',
-    entityType: 'ComodatoInstallment',
-    entityId: params.installmentId,
-    dedupeKey: `billing:comodato-boleto:${params.installmentId}`,
-    actorId: params.actorId,
+    targetOrganizationId: params.organizationId, type: 'FIRST_LICENSE_BOLETO_SENT',
+    title, body, href: '/painel/financeiro', entityType: 'ComodatoInstallment',
+    entityId: params.installmentId, dedupeKey: `billing:comodato-boleto:${params.installmentId}`,
+    groupCount: count, actorId: params.actorId,
   });
 }
 
 export async function notifyComodatoPaymentReported(
   tx: TenantTransaction,
-  params: { readonly installmentId: string; readonly organizationId: string; readonly actorId: string },
+  params: {
+    readonly installmentId: string; readonly organizationId: string; readonly actorId: string;
+    readonly integratorName?: string; readonly productLabel?: string; readonly installmentLabel?: string;
+  },
 ): Promise<void> {
   await resolveNotificationsInTx(tx, { targetOrganizationId: params.organizationId, dedupeKey: `billing:comodato-boleto:${params.installmentId}`, resolvedBy: params.actorId });
+  const title = params.integratorName ? `Pagamento de comodato — ${params.integratorName}` : 'Pagamento de comodato informado';
+  const details = [params.installmentLabel ? `Parcela ${params.installmentLabel}` : '', params.productLabel ?? ''].filter(Boolean).join(' · ');
+  const body = details ? `${details}. Confirme no faturamento.` : 'O integrador informou pagamento de parcela de comodato. Confirme no faturamento.';
   await emitNotificationInTx(tx, {
-    targetOrganizationId: null,
-    type: 'COMODATO_PAYMENT_REPORTED',
-    title: 'Pagamento de comodato informado',
-    body: 'O integrador informou pagamento de parcela de comodato. Confirme no faturamento.',
-    href: '/painel/faturamento',
-    entityType: 'ComodatoInstallment',
-    entityId: params.installmentId,
-    dedupeKey: `billing:comodato-paid:${params.installmentId}`,
-    actorId: params.actorId,
+    targetOrganizationId: null, type: 'COMODATO_PAYMENT_REPORTED', title, body,
+    href: '/painel/faturamento', entityType: 'ComodatoInstallment', entityId: params.installmentId,
+    dedupeKey: `billing:comodato-paid:${params.installmentId}`, actorId: params.actorId,
   });
 }
 

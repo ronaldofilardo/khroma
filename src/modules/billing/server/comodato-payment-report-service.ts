@@ -29,10 +29,16 @@ export async function reportComodatoPayment(session: Session, rawInput: unknown)
         id: true,
         organizationId: true,
         installmentNumber: true,
+        totalInstallments: true,
         status: true,
         boletoSentAt: true,
         integratorReportedPaidAt: true,
-        comodatoCharge: { select: { activationChargeId: true } },
+        comodatoCharge: {
+          select: {
+            activationChargeId: true,
+            product: { select: { code: true, name: true } },
+          },
+        },
       },
     });
     if (installment === null) throw new NotFoundError('Parcela de comodato não encontrada.');
@@ -57,7 +63,18 @@ export async function reportComodatoPayment(session: Session, rawInput: unknown)
       before: { status: installment.status, integratorReportedPaidAt: null },
       after: { status: updated.status, integratorReportedPaidAt: now },
     });
-    await notifyComodatoPaymentReported(tx, { installmentId: installment.id, organizationId: session.organizationId, actorId: session.userId });
+    const org = typeof tx.organization?.findUnique === 'function'
+      ? await tx.organization.findUnique({ where: { id: session.organizationId }, select: { name: true } })
+      : null;
+    const product = installment.comodatoCharge?.product;
+    await notifyComodatoPaymentReported(tx, {
+      installmentId: installment.id,
+      organizationId: session.organizationId,
+      actorId: session.userId,
+      integratorName: org?.name,
+      productLabel: product ? `${product.code} — ${product.name}` : undefined,
+      installmentLabel: installment.totalInstallments ? `${installment.installmentNumber}/${installment.totalInstallments}` : undefined,
+    });
 
     return { installmentId: updated.id, integratorReportedPaidAt: now };
   });

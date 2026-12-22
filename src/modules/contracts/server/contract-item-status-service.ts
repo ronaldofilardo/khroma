@@ -8,6 +8,7 @@ import { assertCanTransitionActivation } from '@/modules/billing/domain/activati
 import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-charge-tx-service';
 import { syncDraftActivationOnDisableInTx } from '@/modules/billing/server/activation-draft-sync';
+import { ensureStandaloneHardwareComodatoInTx } from '@/modules/billing/server/standalone-hardware-comodato-service';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
 import { assertHardwareHasActiveServiceOrCharge } from './contract-item-hardware-activation-guard';
@@ -32,7 +33,7 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
     const asset = await tx.contractItem.findFirst({
       where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
       include: {
-        product: { select: { id: true, code: true, name: true, isHardware: true, hasComodato: true, active: true, licensePrices: true } },
+        product: { select: { id: true, code: true, name: true, isHardware: true, hardwareCategory: true, hasComodato: true, active: true, licensePrices: true } },
         parentItem: { select: { serialNumber: true } },
         consumerAccount: { select: { contractTermMonths: true } },
       },
@@ -64,9 +65,12 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
       : await syncDraftActivationOnDisableInTx(tx, session, asset.consumerAccountId, now);
 
     if (input.status === 'LIGADO' && asset.product.isHardware) {
+      await ensureStandaloneHardwareComodatoInTx(tx, { session, consumerAccountId: asset.consumerAccountId, assetIds: [asset.id], now });
       await assertHardwareHasActiveServiceOrCharge(tx, {
         organizationId: session.organizationId, consumerAccountId: asset.consumerAccountId,
         assetId: asset.id, equipmentKitId: asset.equipmentKitId, activationChargeId,
+        isHardware: asset.product.isHardware, hardwareCategory: asset.product.hardwareCategory,
+        isThirdPartyHardware: asset.isThirdPartyHardware, thirdPartyCategory: asset.thirdPartyCategory,
       });
     }
 

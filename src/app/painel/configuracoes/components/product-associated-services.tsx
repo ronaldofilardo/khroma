@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import type { ProductDto } from '@/app/painel/configuracoes/dto';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import {
+  canHardwareReceiveServices,
+  isAppPersonalizationServiceCode,
+} from '@/modules/contracts/domain/hardware-service-eligibility-rules';
 import { ProductServiceCheckboxGrid } from './product-service-checkbox-grid';
 
 function toggleServiceSelection(selected: readonly string[], serviceId: string, checked: boolean): string[] {
@@ -12,18 +16,26 @@ function toggleServiceSelection(selected: readonly string[], serviceId: string, 
 export function ProductAssociatedServices({
   product,
   isHardware,
+  hardwareCategory,
   availableServices = [],
 }: {
   readonly product?: ProductDto;
   readonly isHardware?: boolean;
+  readonly hardwareCategory?: ProductDto['hardwareCategory'];
   readonly availableServices?: readonly ProductDto[];
 }) {
   const hardware = isHardware ?? product?.isHardware ?? false;
+  const category = hardwareCategory !== undefined ? hardwareCategory : product?.hardwareCategory;
   const [baseServiceIds, setBaseServiceIds] = useState<string[]>([...(product?.baseServiceIds ?? [])]);
   const [associatedServiceIds, setAssociatedServiceIds] = useState<string[]>([...(product?.associatedServiceIds ?? [])]);
-  const selectableServices = availableServices.filter((service) => service.code !== CRM_APP_SERVICE_CODE);
+  const selectableServices = availableServices.filter(
+    (service) => service.code !== CRM_APP_SERVICE_CODE && !isAppPersonalizationServiceCode(service.code),
+  );
+  const eligible = category === undefined
+    ? hardware
+    : canHardwareReceiveServices({ isHardware: hardware, hardwareCategory: category });
 
-  if (!hardware || selectableServices.length === 0) return null;
+  if (!eligible || selectableServices.length === 0) return null;
 
   const handleToggleBase = (serviceId: string, checked: boolean) => {
     setBaseServiceIds((current) => toggleServiceSelection(current, serviceId, checked));

@@ -46,6 +46,7 @@ export type StockInventoryItemDto = {
   readonly distributorOrg?: { readonly id: string; readonly name: string } | null;
   readonly assignedOrg?: { readonly id: string; readonly name: string } | null;
   readonly currentConsumerAccount?: { readonly id: string; readonly name: string } | null;
+  readonly demandAllocation?: { readonly status: string; readonly equipmentRequestId: string } | null;
   readonly fulfillments?: readonly {
     readonly dispatchedAt?: Date;
     readonly request?: {

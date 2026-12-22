@@ -37,4 +37,15 @@ describe('filterEligibleLicenseItems', () => {
 
     expect(result.map((entry) => entry.id)).toEqual(['svc-1']);
   });
+
+  it('mantem KMC-0101 (CRM) elegivel em conta apenas com hardware ativo em comodato', () => {
+    const items = [
+      { id: 'hw-led', status: 'LIGADO' as const, parentItemId: null, equipmentKitId: null, serialNumber: 'LED-1', product: { code: 'KME-0201', active: true, isHardware: true, hasComodato: true } },
+      { id: 'crm-1', status: 'LIGADO' as const, parentItemId: null, equipmentKitId: null, serialNumber: null, product: { code: 'KMC-0101', active: true, isHardware: false } },
+    ];
+
+    const result = filterEligibleLicenseItems(items);
+
+    expect(result.map((entry) => entry.id)).toEqual(['crm-1']);
+  });
 });

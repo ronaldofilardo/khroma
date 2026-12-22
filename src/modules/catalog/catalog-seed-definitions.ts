@@ -19,6 +19,7 @@ export interface CatalogProductDefinition {
   readonly name: string;
   readonly supplierName: string;
   readonly isHardware: boolean;
+  readonly hardwareCategory?: 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' | 'OUTRO';
   readonly hasComodato?: boolean;
   readonly comodatoMonths?: readonly number[];
   readonly total: number;

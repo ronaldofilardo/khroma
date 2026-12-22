@@ -5,6 +5,11 @@ import { canResolveEquipmentRequest } from '../domain/request-rules';
 import { recordEquipmentAudit } from './equipment-audit';
 import { lockEquipmentRequest } from './equipment-request-lock';
 import { notifyEquipmentRequestClosed } from './equipment-request-notifications';
+import {
+  releaseGestorReservedInventories,
+  reopenOriginIfNoPendingSiblings,
+} from './equipment-request-reopen-guard';
+import { releaseDemandAllocationsForRequest } from './demand-allocation-release-service';
 
 export async function updateEquipmentRequestStatus(
   session: Session,
@@ -54,27 +59,21 @@ export async function updateEquipmentRequestStatus(
       throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
     }
 
-    if (existing.originRequestId) {
-      const reopenMsg = input.status === 'RECUSADO'
-        ? `Solicitação ${existing.requestCode} ao Suporte Central recusada — reaberto para decisão do Gestor.`
-        : `Solicitação ${existing.requestCode} ao Suporte Central cancelada — reaberto para decisão do Gestor.`;
-      await tx.equipmentRequest.updateMany({
-        where: { id: existing.originRequestId, status: 'ENCAMINHADO_SUPORTE' },
-        data: {
-          status: 'PENDENTE',
-          resolvedAt: null,
-          responseNotes: reopenMsg,
-          updatedBy: session.userId,
-        },
-      });
-    }
+    const reopenResult = await reopenOriginIfNoPendingSiblings(
+      tx,
+      existing.originRequestId,
+      existing.requestCode,
+      input.status === 'RECUSADO' ? 'recusada' : 'cancelada',
+      session.userId,
+    );
+    await releaseGestorReservedInventories(tx, existing.id, session.userId);
 
     await recordEquipmentAudit(tx, session, {
       action: 'UPDATE_EQUIPMENT_REQUEST_STATUS',
       entityType: 'EquipmentRequest',
       entityId: existing.id,
       before: { status: existing.status },
-      after: { status: input.status, originReopened: Boolean(existing.originRequestId) },
+      after: { status: input.status, originReopened: reopenResult.reopened },
     });
     await notifyEquipmentRequestClosed(tx, {
       requestId: existing.id, requestCode: existing.requestCode,
@@ -83,6 +82,21 @@ export async function updateEquipmentRequestStatus(
       actorId: session.userId, notifyRequester: existing.requesterOrgId !== session.organizationId,
     });
 
-    return { id: existing.id, status: input.status, responseNotes, resolvedAt };
+    return { id: existing.id, status: input.status, responseNotes, resolvedAt, destination: existing.destination };
   });
+}
+
+export async function updateEquipmentRequestStatusWithRelease(
+  session: Session,
+  input: {
+    readonly requestId: string;
+    readonly status: 'RECUSADO' | 'CANCELADO';
+    readonly responseNotes?: string;
+  },
+) {
+  const result = await updateEquipmentRequestStatus(session, input);
+  if (result.destination === 'SUPORTE_CENTRAL') {
+    await releaseDemandAllocationsForRequest(result.id, session.userId);
+  }
+  return result;
 }

@@ -24,17 +24,18 @@ type EscalationOriginRecord = {
 export async function assertGestorDistributorForEscalation(
   tx: TenantTransaction,
   session: Session,
-): Promise<void> {
+): Promise<string | undefined> {
   if (session.role !== 'GESTOR') {
     throw new Error('Apenas o Gestor Distribuidor pode encaminhar faltantes ao Suporte Central.');
   }
   const org = await tx.organization.findUnique({
     where: { id: session.organizationId },
-    select: { isDistributor: true },
+    select: { isDistributor: true, name: true },
   });
   if (!org?.isDistributor) {
     throw new Error('Apenas organizações Gestoras Distribuidoras podem encaminhar solicitações ao Suporte Central.');
   }
+  return org.name;
 }
 
 export function validateEscalationOrigin(

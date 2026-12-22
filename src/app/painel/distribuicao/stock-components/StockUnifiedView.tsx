@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { isDirectIntegratorRequest } from '@/modules/equipment/domain/distributor-dispatch-rules';
 import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
+import type { DemandTabPayloadDto } from '@/modules/equipment/server/demand-consolidation-types';
 import type { BatchItemDto, OptionDto } from '../stock-types';
 import { CreateBatchModal } from './CreateBatchModal';
 import { StockSerialDrawer } from './StockSerialDrawer';
@@ -17,6 +18,7 @@ type Props = {
   readonly batchCodes: readonly string[];
   readonly initialBatches?: readonly BatchItemDto[] | null;
   readonly initialDispatch?: SuporteDispatchPayload | null;
+  readonly initialDemand?: DemandTabPayloadDto | null;
   readonly suppliers: readonly OptionDto[];
   readonly products: readonly OptionDto[];
   readonly distributors: readonly OptionDto[];
@@ -24,12 +26,12 @@ type Props = {
 };
 
 export function StockUnifiedView({
-  initialPage, batchCodes, initialBatches = null, initialDispatch = null,
+  initialPage, batchCodes, initialBatches = null, initialDispatch = null, initialDemand = null,
   suppliers, products, distributors, initialTab,
 }: Props) {
   const tracking = useStockTrackingState(initialPage);
   const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false);
-  const tabs = useLazySuporteTabs({ initialTab, initialBatches, initialDispatch });
+  const tabs = useLazySuporteTabs({ initialTab, initialBatches, initialDispatch, initialDemand });
 
   const supportTabRequests = useMemo(
     () => (tabs.dispatch?.requests ?? []).filter((req) => isDirectIntegratorRequest(req) || req.status !== 'PENDENTE' || req.isKit),
@@ -63,7 +65,11 @@ export function StockUnifiedView({
         <StockTabPanel
           activeTab={tabs.activeTab} isLoadingTab={tabs.isLoadingTab} tracking={tracking}
           products={products} distributors={distributors} batchCodes={batchCodes}
-          batches={tabs.batches} dispatch={tabs.dispatch} supportTabRequests={supportTabRequests}
+          batches={tabs.batches} dispatch={tabs.dispatch} demand={tabs.demand}
+          supportTabRequests={supportTabRequests}
+          onReloadDemand={tabs.reloadActiveTab}
+          onStockMutated={tabs.invalidateAfterMutation}
+          onOpenDemandTab={() => tabs.selectTab('demand')}
           onOpenCreateModal={() => setIsCreateBatchOpen(true)}
         />
       </div>

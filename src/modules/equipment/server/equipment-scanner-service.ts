@@ -5,7 +5,7 @@ import {
   validateBatchScanAvailability,
   validateScannedSerial,
 } from '../domain/scanner-rules';
-import { recordEquipmentMovements } from './equipment-movement-ledger';
+import { persistScannedInventoryAndProgress } from './equipment-scanner-persist';
 
 type ScanSerialServiceInput = {
   readonly batchId: string;
@@ -54,58 +54,10 @@ export async function scanEquipmentSerialToBatch(
       throw new Error(`Número de série ${serialCheck.serial} já está cadastrado no sistema.`);
     }
 
-    const resolvedProductId = input.productId || batchRecord.productId;
-    if (!resolvedProductId) {
-      throw new Error('Lote sem produto associado. Selecione o produto de hardware para registrar os seriais.');
-    }
-
-    if (!batchRecord.productId) {
-      await tx.equipmentBatch.update({
-        where: { id: batchRecord.id },
-        data: { productId: resolvedProductId, updatedBy: session.userId },
-      });
-    }
-
-    const inventory = await tx.equipmentInventory.create({
-      data: {
-        serialNumber: serialCheck.serial,
-        productId: resolvedProductId,
-        batchId: batchRecord.id,
-        status: 'EM_ESTOQUE',
-        createdBy: session.userId,
-      },
+    return persistScannedInventoryAndProgress(tx, session, {
+      batch: batchRecord,
+      serial: serialCheck.serial,
+      productId: input.productId,
     });
-
-    if (typeof tx.equipmentMovement?.createMany === 'function') {
-      await recordEquipmentMovements(tx, [
-        {
-          inventoryId: inventory.id,
-          fromStatus: null,
-          toStatus: 'EM_ESTOQUE',
-          toOrgId: session.organizationId,
-          actorId: session.userId,
-          reason: 'Entrada de serial via scanner de lote',
-        },
-      ]);
-    }
-
-    const newCount = batchRecord._count.inventories + 1;
-    const isCompleted = newCount >= batchRecord.expectedQuantity;
-    const nextStatus = isCompleted ? 'CONCLUIDO' : 'EM_RECEBIMENTO';
-
-    if (batchRecord.status !== nextStatus) {
-      await tx.equipmentBatch.update({
-        where: { id: batchRecord.id },
-        data: { status: nextStatus, updatedBy: session.userId },
-      });
-    }
-
-    return {
-      inventoryId: inventory.id,
-      serialNumber: inventory.serialNumber,
-      registeredCount: newCount,
-      expectedQuantity: batchRecord.expectedQuantity,
-      isCompleted,
-    };
   });
 }

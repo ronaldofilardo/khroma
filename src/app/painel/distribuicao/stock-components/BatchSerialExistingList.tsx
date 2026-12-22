@@ -3,6 +3,7 @@
 type ExistingItem = {
   readonly id: string;
   readonly serialNumber: string;
+  readonly product?: { readonly code?: string; readonly name: string } | null;
 };
 
 type ExistingListProps = {
@@ -28,15 +29,23 @@ export function BatchSerialExistingList({ inventories, totalExpected }: Existing
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded border border-[var(--border-subtle)] bg-[var(--surface-inset)]">
-        {inventories.map((inventory) => (
-          <span
-            key={inventory.id}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--status-active-surface)] text-[var(--status-active-text)] border border-[var(--status-active-border)]"
-          >
-            <span>✓</span>
-            <span>{inventory.serialNumber}</span>
-          </span>
-        ))}
+        {inventories.map((inventory) => {
+          const productLabel = inventory.product
+            ? (inventory.product.code ? `${inventory.product.code} — ${inventory.product.name}` : inventory.product.name)
+            : null;
+          return (
+            <span
+              key={inventory.id}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--status-active-surface)] text-[var(--status-active-text)] border border-[var(--status-active-border)]"
+            >
+              <span>✓</span>
+              <span>{inventory.serialNumber}</span>
+              {productLabel && (
+                <span className="font-sans text-[10px] opacity-80">({productLabel})</span>
+              )}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,7 +1,12 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { emitNotificationInTx, resolveNotificationsInTx } from '@/modules/notifications/server/notification-emitter';
 
-type EscalatedKitEntry = { readonly id: string; readonly quantity: number };
+type EscalatedKitEntry = {
+  readonly id: string;
+  readonly quantity: number;
+  readonly requestCode?: string;
+  readonly productLabel?: string;
+};
 
 type KitEscalatedParams = {
   readonly originRequestId: string;
@@ -10,6 +15,8 @@ type KitEscalatedParams = {
   readonly gestorOrgId: string;
   readonly createdEntries: readonly EscalatedKitEntry[];
   readonly actorId: string;
+  readonly gestorName?: string;
+  readonly requesterName?: string;
 };
 
 export async function notifyKitShortageEscalated(
@@ -22,12 +29,20 @@ export async function notifyKitShortageEscalated(
     resolvedBy: params.actorId,
   });
 
+  const title = params.gestorName
+    ? `Kit ${params.originRequestCode} — ${params.gestorName}`
+    : 'Faltantes de kit encaminhados ao suporte';
   for (const entry of params.createdEntries) {
+    const productPrefix = entry.productLabel ? `${entry.productLabel} · ` : '';
+    const requesterSuffix = params.requesterName ? ` (${params.requesterName})` : '';
+    const body = entry.productLabel
+      ? `${productPrefix}${entry.quantity} un.${entry.requestCode ? ` · ${entry.requestCode}` : ''}${requesterSuffix}.`
+      : `Gestor encaminhou ${entry.quantity} unidade(s) do kit ${params.originRequestCode} para o estoque central.`;
     await emitNotificationInTx(tx, {
       targetOrganizationId: null,
       type: 'EQUIPMENT_REQUEST_ESCALATED',
-      title: 'Faltantes de kit encaminhados ao suporte',
-      body: `Gestor encaminhou ${entry.quantity} unidade(s) do kit ${params.originRequestCode} para o estoque central.`,
+      title,
+      body,
       href: '/painel/distribuicao?tab=dispatch',
       entityType: 'EquipmentRequest',
       entityId: entry.id,

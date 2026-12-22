@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { fulfillSuporteRequestsBatchAction } from '@/modules/equipment/server/suporte-dispatch-action';
 import type { BatchDispatchEntry } from '@/modules/equipment/domain/batch-dispatch-rules';
 import { TransportInvoiceField } from '@/app/painel/components/TransportInvoiceField';
@@ -9,15 +9,26 @@ import { initialRequestActionState } from '@/app/painel/equipamentos/types';
 export function BatchDispatchSelectionBar({
   distributorId,
   entries,
+  onDispatched,
 }: {
   readonly distributorId: string;
   readonly entries: readonly BatchDispatchEntry[];
+  readonly onDispatched?: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(
     fulfillSuporteRequestsBatchAction,
     initialRequestActionState,
   );
+  const handledStateRef = useRef(state);
+  const onDispatchedRef = useRef(onDispatched);
+  onDispatchedRef.current = onDispatched;
   const totalUnits = entries.reduce((sum, entry) => sum + entry.serialNumbers.length, 0);
+
+  useEffect(() => {
+    if (!state.ok || handledStateRef.current === state) return;
+    handledStateRef.current = state;
+    onDispatchedRef.current?.();
+  }, [state]);
 
   return (
     <div className="flex flex-col gap-2">

@@ -24,9 +24,10 @@ export async function scanSerialAction(
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/distribuicao/scanner');
 
+    const suffix = result.allocation ? ` — ${result.allocation.destinationLabel}` : '';
     return {
       ok: true,
-      message: `S/N ${result.serialNumber} registrado (${result.registeredCount}/${result.expectedQuantity}).`,
+      message: `S/N ${result.serialNumber} registrado (${result.registeredCount}/${result.expectedQuantity})${suffix}.`,
       payload: result,
     };
   } catch (error) {

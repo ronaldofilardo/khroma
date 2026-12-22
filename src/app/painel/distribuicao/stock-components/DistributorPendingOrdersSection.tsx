@@ -7,21 +7,33 @@ import { BatchDispatchGroupCard } from './BatchDispatchGroupCard';
 
 export function DistributorPendingOrdersSection({
   groups,
+  incomingByProduct,
+  onStockMutated,
+  onOpenDemandTab,
 }: {
   readonly groups: readonly DistributorDispatchGroup<EquipmentRequestDto, StockInventoryItemDto>[];
+  readonly incomingByProduct?: Readonly<Record<string, number>>;
+  readonly onStockMutated?: () => void;
+  readonly onOpenDemandTab?: () => void;
 }) {
   if (groups.length === 0) {
     return (
-      <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
+      <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-4 text-center text-xs text-[var(--color-text-muted)]">
         Nenhum pedido pendente de Gestor Distribuidor aguardando associação de número de série.
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {groups.map((group) => (
-        <BatchDispatchGroupCard key={group.distributorId} group={group} />
+        <BatchDispatchGroupCard
+          key={group.distributorId}
+          group={group}
+          incomingByProduct={incomingByProduct}
+          onStockMutated={onStockMutated}
+          onOpenDemandTab={onOpenDemandTab}
+        />
       ))}
     </div>
   );

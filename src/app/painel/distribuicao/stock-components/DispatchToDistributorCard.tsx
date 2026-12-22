@@ -14,11 +14,19 @@ export function DispatchToDistributorCard({
   distributors,
   requests,
   comodatoBoletos = [],
+  distributorHeldStock,
+  incomingByProduct,
+  onStockMutated,
+  onOpenDemandTab,
 }: {
   readonly inventory: readonly StockInventoryItemDto[];
   readonly distributors: readonly OptionDto[];
   readonly requests: readonly EquipmentRequestDto[];
   readonly comodatoBoletos?: readonly ScopedComodatoRowDto[];
+  readonly distributorHeldStock?: Readonly<Record<string, number>>;
+  readonly incomingByProduct?: Readonly<Record<string, number>>;
+  readonly onStockMutated?: () => void;
+  readonly onOpenDemandTab?: () => void;
 }) {
   const groups = useMemo(
     () => groupPendingDistributorRequests(requests, inventory),
@@ -26,7 +34,7 @@ export function DispatchToDistributorCard({
   );
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm flex flex-col gap-5">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-sm flex flex-col gap-3.5">
       <div>
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">
           Despacho p/ Distribuidores & Boletos de Comodato
@@ -36,9 +44,14 @@ export function DispatchToDistributorCard({
         </p>
       </div>
 
-      <ComodatoBoletosTable rows={comodatoBoletos} />
-      <DistributorPendingOrdersSection groups={groups} />
-      <ManualDistributorDispatchForm inventory={inventory} distributors={distributors} requests={requests} />
+      <ComodatoBoletosTable rows={comodatoBoletos} onMutated={onStockMutated} />
+      <DistributorPendingOrdersSection groups={groups} incomingByProduct={incomingByProduct} onStockMutated={onStockMutated} onOpenDemandTab={onOpenDemandTab} />
+      <ManualDistributorDispatchForm
+        inventory={inventory}
+        distributors={distributors}
+        requests={requests}
+        distributorHeldStock={distributorHeldStock}
+      />
     </section>
   );
 }

@@ -11,10 +11,12 @@ export function ManualDistributorDispatchForm({
   inventory,
   distributors,
   requests = [],
+  distributorHeldStock,
 }: {
   readonly inventory: readonly StockInventoryItemDto[];
   readonly distributors: readonly OptionDto[];
   readonly requests?: readonly EquipmentRequestDto[];
+  readonly distributorHeldStock?: Readonly<Record<string, number>>;
 }) {
   const centralUnits = useMemo(
     () => inventory.filter((record) => record.status === 'EM_ESTOQUE' && !record.parentInventoryId),
@@ -22,8 +24,8 @@ export function ManualDistributorDispatchForm({
   );
   const [dispatchMode, setDispatchMode] = useState<'ORDER' | 'MANUAL'>('ORDER');
   const distributorOptions = useMemo(
-    () => buildEnrichedDistributorOptions(distributors, requests, inventory),
-    [distributors, requests, inventory],
+    () => buildEnrichedDistributorOptions(distributors, requests, inventory, distributorHeldStock),
+    [distributors, requests, inventory, distributorHeldStock],
   );
 
   return (

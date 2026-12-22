@@ -13,21 +13,26 @@ type Props = {
   readonly target: EquipmentRequestDto | null;
   readonly inventory: readonly StockInventoryItemDto[];
   readonly onClose: () => void;
+  readonly onDispatched?: () => void;
 };
 
-export function FulfillSuporteRequestModal({ target, inventory, onClose }: Props) {
+export function FulfillSuporteRequestModal({ target, inventory, onClose, onDispatched }: Props) {
   const [selectedSerials, setSelectedSerials] = useState<readonly string[]>([]);
   const [state, formAction, isPending] = useActionState(fulfillSuporteRequestAction, initialRequestActionState);
 
   useEffect(() => {
-    if (state.ok) onClose();
-  }, [state, onClose]);
+    if (state.ok) { onDispatched?.(); onClose(); }
+  }, [state, onClose, onDispatched]);
 
   if (!target) return null;
 
   const remaining = Math.max(0, target.quantity - (target._count?.fulfillments ?? 0));
   const matching = inventory.filter(
-    (record) => record.status === 'EM_ESTOQUE' && !record.parentInventoryId && record.product.id === target.product.id,
+    (record) =>
+      record.status === 'EM_ESTOQUE' &&
+      !record.parentInventoryId &&
+      record.product.id === target.product.id &&
+      !(record.demandAllocation?.status === 'RESERVADA' && record.demandAllocation.equipmentRequestId !== target.id),
   );
 
   const toggleSerial = (serial: string) => {

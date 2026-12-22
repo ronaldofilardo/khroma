@@ -44,6 +44,7 @@ export const DETECTION_PRODUCTS: readonly CatalogProductDefinition[] = [
     name: 'Midia Outdoor - TOTEM',
     supplierName: 'MKT',
     isHardware: true,
+    hardwareCategory: 'TOTEM',
     hasComodato: true,
     comodatoMonths: COMODATO_STANDARD_PERIODS,
     total: 300.0,

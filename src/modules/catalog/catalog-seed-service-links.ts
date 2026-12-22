@@ -5,7 +5,6 @@ import type { CatalogProductServiceLinkDefinition } from '@/modules/catalog/cata
 export const COMODATO_STANDARD_PERIODS = [24, 36, 48] as const;
 
 export const TOTEM_PLUS_SERVICES: readonly string[] = [
-  'KMS-0101',
   'KMS-0105',
   'KMS-0106',
   'KMS-0107',

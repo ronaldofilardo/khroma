@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { sendComodatoBoleto } from '@/modules/billing/server/comodato-boleto-send-service';
+import { sendComodatoBoletoBatch } from '@/modules/billing/server/comodato-boleto-batch-send-service';
 import { confirmComodatoPayment } from '@/modules/billing/server/comodato-payment-confirm-service';
 
 export async function sendComodatoBoletoAction(
@@ -21,6 +22,29 @@ export async function sendComodatoBoletoAction(
     revalidatePath('/painel', 'layout');
     return successFormState(
       `Boleto do equipamento enviado (vencimento ${result.dueDate.toLocaleDateString('pt-BR')}).`,
+    );
+  } catch (error) {
+    return failureFormState(error, formData);
+  }
+}
+
+export async function sendComodatoBoletoBatchAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  try {
+    const session = await authenticateRequest();
+    const reference = String(formData.get('reference') ?? '').trim();
+    const rawIds = String(formData.get('installmentIdsJson') ?? '[]');
+    const installmentIds: unknown = JSON.parse(rawIds);
+    const result = await sendComodatoBoletoBatch(session, {
+      installmentIds,
+      dueDate: String(formData.get('dueDate') ?? ''),
+      reference: reference === '' ? undefined : reference,
+    });
+    revalidatePath('/painel', 'layout');
+    return successFormState(
+      `Boleto enviado para ${result.count} parcela(s) (vencimento ${result.dueDate.toLocaleDateString('pt-BR')}).`,
     );
   } catch (error) {
     return failureFormState(error, formData);

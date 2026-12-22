@@ -32,24 +32,22 @@ describe('catalog-seed-data', () => {
     expect(linkedCounts).toEqual([0, 0]);
   });
 
-  it('vincula Vigilância Colaborativa como básica aos totems', () => {
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0202')?.serviceLinks)
-      .toContainEqual({ serviceCode: 'KMS-0104', kind: 'OBRIGATORIO' });
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0203')?.serviceLinks)
-      .toContainEqual({ serviceCode: 'KMS-0104', kind: 'OBRIGATORIO' });
-    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0204')?.serviceLinks)
-      .toContainEqual({ serviceCode: 'KMS-0104', kind: 'OBRIGATORIO' });
+  it('garante que somente a Câmera IP KME-0205 possui vínculos de serviços (sem KMS-0101)', () => {
+    const nonCameraCodes = ['KME-0201', 'KME-0202', 'KME-0203', 'KME-0204', 'KME-0206', 'KME-0207', 'KMS-0116'];
+    const linkedCounts = nonCameraCodes.map(
+      (code) => CATALOG_PRODUCTS.find((product) => product.code === code)?.serviceLinks?.length ?? 0,
+    );
+    expect(linkedCounts).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    const cameraLinks = CATALOG_PRODUCTS.find((product) => product.code === 'KME-0205')?.serviceLinks ?? [];
+    expect(cameraLinks.some((link) => link.serviceCode === 'KMS-0101')).toBe(false);
   });
 
-  it('vincula Personalização e Portaria como básicas ao roteador e chip', () => {
-    const routerLinks = CATALOG_PRODUCTS.find((product) => product.code === 'KME-0206')?.serviceLinks;
-    expect(routerLinks).toContainEqual({ serviceCode: 'KMS-0101', kind: 'OBRIGATORIO' });
-    expect(routerLinks).toContainEqual({ serviceCode: 'KMS-0102', kind: 'OBRIGATORIO' });
-    expect(routerLinks).toContainEqual({ serviceCode: 'KMS-0104', kind: 'OPCIONAL' });
-    const chipLinks = CATALOG_PRODUCTS.find((product) => product.code === 'KME-0207')?.serviceLinks;
-    expect(chipLinks).toContainEqual({ serviceCode: 'KMS-0101', kind: 'OBRIGATORIO' });
-    expect(chipLinks).toContainEqual({ serviceCode: 'KMS-0102', kind: 'OBRIGATORIO' });
-    expect(chipLinks).toContainEqual({ serviceCode: 'KMS-0104', kind: 'OPCIONAL' });
+  it('atribui hardwareCategory correto para todos os hardwares do seed', () => {
+    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0205')?.hardwareCategory).toBe('CAMERA');
+    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0206')?.hardwareCategory).toBe('CONECTIVIDADE');
+    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0207')?.hardwareCategory).toBe('CONECTIVIDADE');
+    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0202')?.hardwareCategory).toBe('TOTEM');
+    expect(CATALOG_PRODUCTS.find((product) => product.code === 'KME-0201')?.hardwareCategory).toBe('PAINEL');
   });
 
   it('valida assinatura básica dupla da Câmera IP KME-0205', () => {

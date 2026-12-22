@@ -26,7 +26,7 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
   const originIds = sortedEntries.map((entry) => entry.originRequestId);
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
-    await assertGestorDistributorForEscalation(tx, session);
+    const gestorName = await assertGestorDistributorForEscalation(tx, session);
     for (const entry of sortedEntries) {
       await lockEquipmentRequest(tx, entry.originRequestId);
     }
@@ -36,6 +36,7 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
         id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
         productId: true, quantity: true, isKit: true, status: true,
         requesterOrg: { select: { name: true } },
+        product: { select: { code: true, name: true } },
         escalatedRequests: {
           where: { status: 'PENDENTE', deletedAt: null },
           select: { id: true, status: true, quantity: true, _count: { select: { fulfillments: true } } },
@@ -47,42 +48,34 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
     let totalUnits = 0;
 
     for (const entry of sortedEntries) {
-      const valid = validateEscalationOrigin(byId.get(entry.originRequestId), session, entry.quantity);
+      const origin = byId.get(entry.originRequestId);
+      const valid = validateEscalationOrigin(origin, session, entry.quantity);
       const locked = await tx.equipmentRequest.updateMany({
         where: { id: valid.id, status: 'PENDENTE' },
-        data: {
-          status: 'ENCAMINHADO_SUPORTE',
-          resolvedAt: null,
-          responseNotes: 'Encaminhado ao Suporte Central Khroma',
-          updatedBy: session.userId,
-        },
+        data: { status: 'ENCAMINHADO_SUPORTE', resolvedAt: null, responseNotes: 'Encaminhado ao Suporte Central Khroma', updatedBy: session.userId },
       });
       if (locked.count !== 1) {
         throw new Error('Conflito de concorrência: uma solicitação já foi encaminhada ou resolvida.');
       }
       const created = await tx.equipmentRequest.create({
         data: {
-          requesterOrgId: session.organizationId,
-          destination: 'SUPORTE_CENTRAL',
-          targetOrgId: null,
-          productId: valid.productId,
-          quantity: entry.quantity,
-          originRequestId: valid.id,
+          requesterOrgId: session.organizationId, destination: 'SUPORTE_CENTRAL', targetOrgId: null,
+          productId: valid.productId, quantity: entry.quantity, originRequestId: valid.id,
           notes: entry.notes?.trim() || `Reposição para atender solicitação de ${valid.requesterOrg?.name ?? 'Integrador'}`,
           createdBy: session.userId,
         },
+        select: { id: true, requestCode: true },
       });
       await recordEquipmentAudit(tx, session, {
-        action: 'ESCALATE_EQUIPMENT_REQUEST_BATCH',
-        entityType: 'EquipmentRequest',
-        entityId: created.id,
-        before: { originRequestId: valid.id, status: 'PENDENTE' },
-        after: { escalatedId: created.id, quantity: entry.quantity },
+        action: 'ESCALATE_EQUIPMENT_REQUEST_BATCH', entityType: 'EquipmentRequest', entityId: created.id,
+        before: { originRequestId: valid.id, status: 'PENDENTE' }, after: { escalatedId: created.id, quantity: entry.quantity },
       });
+      const productLabel = origin?.product ? `${origin.product.code} — ${origin.product.name}` : undefined;
       await notifyEquipmentRequestEscalated(tx, {
-        escalatedId: created.id, originRequestId: valid.id,
-        requesterOrgId: valid.requesterOrgId, gestorOrgId: session.organizationId,
-        quantity: entry.quantity, actorId: session.userId,
+        escalatedId: created.id, originRequestId: valid.id, requesterOrgId: valid.requesterOrgId,
+        gestorOrgId: session.organizationId, quantity: entry.quantity, actorId: session.userId,
+        escalatedCode: created.requestCode, originRequestCode: valid.requestCode,
+        gestorName, requesterName: valid.requesterOrg?.name, productLabel,
       });
       totalUnits += entry.quantity;
     }

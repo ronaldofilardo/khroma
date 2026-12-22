@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { Modal } from '@/design-system/primitives/modal';
 import { initialFormState } from '@/lib/form-state';
@@ -9,19 +9,25 @@ import { confirmComodatoPaymentAction } from './comodato-actions';
 type Props = {
   readonly installmentId: string | null;
   readonly onClose: () => void;
+  readonly onSuccess?: () => void;
 };
 
-export function ConfirmComodatoPaymentModal({ installmentId, onClose }: Props) {
+export function ConfirmComodatoPaymentModal({ installmentId, onClose, onSuccess }: Props) {
   const [state, formAction, isPending] = useActionState(
     confirmComodatoPaymentAction,
     initialFormState,
   );
+  const handledStateRef = useRef(state);
+  const onSuccessRef = useRef(onSuccess);
+  onSuccessRef.current = onSuccess;
 
   useEffect(() => {
-    if (!state.ok) return;
+    if (!state.ok || handledStateRef.current === state) return;
+    handledStateRef.current = state;
+    onSuccessRef.current?.();
     const timer = setTimeout(() => onClose(), 800);
     return () => clearTimeout(timer);
-  }, [state.ok, onClose]);
+  }, [state, onClose]);
 
   return (
     <Modal

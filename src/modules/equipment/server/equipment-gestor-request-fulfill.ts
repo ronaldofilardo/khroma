@@ -66,24 +66,18 @@ export async function validateAndLoadGestorDispatch(
 
   const matched = await tx.equipmentInventory.findMany({
     where: {
-      serialNumber: { in: uniqueSerials },
-      distributorOrgId: session.organizationId,
-      status: 'ESTOQUE_GESTOR',
-      parentInventoryId: null,
+      serialNumber: { in: uniqueSerials }, distributorOrgId: session.organizationId,
+      status: 'ESTOQUE_GESTOR', parentInventoryId: null,
       ...(pendingRequest ? { productId: pendingRequest.productId } : {}),
     },
-    select: { id: true, serialNumber: true, productId: true },
+    select: { id: true, serialNumber: true, productId: true, reservedForRequestId: true },
   });
   if (matched.length !== uniqueSerials.length) {
     throw new Error('Um ou mais seriais não estão disponíveis em ESTOQUE_GESTOR para o produto solicitado.');
   }
-
-  return {
-    uniqueSerials,
-    matchedIds: matched.map((record) => record.id),
-    matchedProductId: matched[0]?.productId ?? null,
-    pendingRequest,
-  };
+  const blocked = matched.find((rec) => rec.reservedForRequestId && rec.reservedForRequestId !== pendingRequest?.id);
+  if (blocked) throw new Error(`O serial ${blocked.serialNumber} está reservado para outro pedido escalado.`);
+  return { uniqueSerials, matchedIds: matched.map((rec) => rec.id), matchedProductId: matched[0]?.productId ?? null, pendingRequest };
 }
 
 export async function finalizeGestorRequestFulfillment(

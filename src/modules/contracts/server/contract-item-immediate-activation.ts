@@ -5,6 +5,7 @@ import type { Session } from '@/server/session';
 import { assertCanTransitionActivation } from '@/modules/billing/domain/activation-status-rules';
 import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-charge-tx-service';
+import { ensureStandaloneHardwareComodatoInTx } from '@/modules/billing/server/standalone-hardware-comodato-service';
 import { lockConsumerAccount, reconcileConsumerAccountCrmService } from './consumer-crm-service';
 import { assertAssetCanBeEnabled } from './contract-item-enable-validation';
 import { assertHardwareHasActiveServiceOrCharge } from './contract-item-hardware-activation-guard';
@@ -34,7 +35,7 @@ export async function activateCreatedAssetBundle(
         OR: [{ id: input.assetId }, { parentItemId: input.assetId }],
       },
       include: {
-        product: { select: { id: true, code: true, name: true, isHardware: true, hasComodato: true, active: true, licensePrices: true } },
+        product: { select: { id: true, code: true, name: true, isHardware: true, hardwareCategory: true, hasComodato: true, active: true, licensePrices: true } },
         parentItem: { select: { serialNumber: true } },
       },
     });
@@ -67,12 +68,12 @@ export async function activateCreatedAssetBundle(
 
     const rootHardware = ordered.find((entry) => entry.id === input.assetId && Boolean(entry.product?.isHardware));
     if (rootHardware) {
+      await ensureStandaloneHardwareComodatoInTx(tx, { session, consumerAccountId: input.consumerAccountId, assetIds: [rootHardware.id], now });
       await assertHardwareHasActiveServiceOrCharge(tx, {
-        organizationId: session.organizationId,
-        consumerAccountId: input.consumerAccountId,
-        assetId: rootHardware.id,
-        equipmentKitId: rootHardware.equipmentKitId,
-        activationChargeId,
+        organizationId: session.organizationId, consumerAccountId: input.consumerAccountId,
+        assetId: rootHardware.id, equipmentKitId: rootHardware.equipmentKitId, activationChargeId,
+        isHardware: rootHardware.product?.isHardware, hardwareCategory: rootHardware.product?.hardwareCategory,
+        isThirdPartyHardware: rootHardware.isThirdPartyHardware, thirdPartyCategory: rootHardware.thirdPartyCategory,
       });
     }
     return { enabledCount: ordered.length, activationChargeId };

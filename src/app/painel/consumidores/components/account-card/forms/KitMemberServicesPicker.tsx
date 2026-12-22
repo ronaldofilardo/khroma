@@ -2,20 +2,30 @@
 
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm';
+import {
+  canHardwareReceiveServices,
+  isAppPersonalizationServiceCode,
+} from '@/modules/contracts/domain/hardware-service-eligibility-rules';
 import { CategorizedServicesSelector } from '../CategorizedServicesSelector';
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import { KitUnitServicesSublist } from './KitUnitServicesSublist';
 
+const isEquipmentServiceEligibleCode = (code: string) =>
+  !isCrmManagedServiceCode(code) && !isAppPersonalizationServiceCode(code);
+
 function resolveMemberServiceGroups(member: KitEquipmentDraft, products: readonly ProductOptionDto[]) {
   if (member.kind === 'thirdParty') {
-    return { productName: member.name, baseServices: [], eligible: products.filter((prod) => !prod.isHardware && !isCrmManagedServiceCode(prod.code)) };
+    return { productName: member.name, baseServices: [], eligible: products.filter((prod) => !prod.isHardware && isEquipmentServiceEligibleCode(prod.code)) };
   }
   const hardware = products.find((prod) => prod.id === member.productId);
   if (!hardware) return null;
+  if (hardware.hardwareCategory && !canHardwareReceiveServices({ isHardware: true, hardwareCategory: hardware.hardwareCategory })) {
+    return { productName: hardware.name, baseServices: [], eligible: [] };
+  }
   return {
     productName: hardware.name,
-    baseServices: (hardware.baseServices ?? []).filter((srv) => !isCrmManagedServiceCode(srv.code)),
-    eligible: hardware.associatedServices.filter((srv) => !isCrmManagedServiceCode(srv.code)),
+    baseServices: (hardware.baseServices ?? []).filter((srv) => isEquipmentServiceEligibleCode(srv.code)),
+    eligible: hardware.associatedServices.filter((srv) => isEquipmentServiceEligibleCode(srv.code)),
   };
 }
 

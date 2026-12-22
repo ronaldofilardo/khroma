@@ -3,6 +3,7 @@ import { recordAudit } from '@/server/audit';
 import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
 import { checkPaidAmountMismatch } from './asaas-amount-guard';
 import { syncComodatoElapsedOnInventory } from './comodato-inventory-sync';
+import { activateStandaloneComodatoHardware } from './comodato-hardware-activation-service';
 
 type WebhookStatus = 'PROCESSED' | 'IGNORED' | 'NOT_FOUND' | 'AMOUNT_MISMATCH';
 
@@ -43,6 +44,13 @@ export async function applyComodatoInstallmentPayment(
     data: { status: headerStatus, ...(headerStatus === 'PAGA' ? { confirmedBy: 'GATEWAY' } : {}) },
   });
   await syncComodatoElapsedOnInventory(tx, installment.comodatoChargeId);
+  if (installment.installmentNumber === 1) {
+    await activateStandaloneComodatoHardware(tx, {
+      organizationId: installment.organizationId, comodatoChargeId: installment.comodatoChargeId,
+      contractItemId: installment.comodatoCharge.contractItemId, activationChargeId: installment.comodatoCharge.activationChargeId,
+      confirmedBy: 'GATEWAY', confirmationReason: 'Quitação automática via webhook Asaas.', actorUserId: null, now,
+    });
+  }
 
   await recordAudit(tx, null, installment.organizationId, {
     action: 'QUIT_COMODATO_INSTALLMENT',

@@ -202,21 +202,32 @@ model AuditLog {
 // o catálogo de produtos (config:read). Histórico por vigência, sem overwrite.
 // ---------------------------------------------------------------------------
 
+enum HardwareCategory {
+  CAMERA
+  CONECTIVIDADE
+  TOTEM
+  PAINEL
+  OUTRO
+
+  @@map("hardware_category")
+}
+
 model Product {
-  id             String    @id @default(uuid()) @db.Uuid
-  code           String    @unique @map("code") @db.VarChar(40)
-  name           String    @map("name") @db.VarChar(160)
-  description    String?   @map("description") @db.VarChar(500)
-  active         Boolean   @default(true) @map("active")
-  isHardware     Boolean   @default(false) @map("is_hardware")
-  hasComodato    Boolean   @default(false) @map("has_comodato")
-  comodatoMonths Int?      @map("comodato_months")
-  equipmentPrice Decimal?  @map("equipment_price") @db.Decimal(12, 2)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  createdBy      String?   @map("created_by") @db.Uuid
-  updatedBy      String?   @map("updated_by") @db.Uuid
-  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+  id               String            @id @default(uuid()) @db.Uuid
+  code             String            @unique @map("code") @db.VarChar(40)
+  name             String            @map("name") @db.VarChar(160)
+  description      String?           @map("description") @db.VarChar(500)
+  active           Boolean           @default(true) @map("active")
+  isHardware       Boolean           @default(false) @map("is_hardware")
+  hardwareCategory HardwareCategory? @map("hardware_category")
+  hasComodato      Boolean           @default(false) @map("has_comodato")
+  comodatoMonths   Int?              @map("comodato_months")
+  equipmentPrice   Decimal?          @map("equipment_price") @db.Decimal(12, 2)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy        String?           @map("created_by") @db.Uuid
+  updatedBy        String?           @map("updated_by") @db.Uuid
+  deletedAt        DateTime?         @map("deleted_at") @db.Timestamptz(3)
 
   companyLinks               ProductCompanyLink[]
   licensePrices              LicensePrice[]
@@ -232,6 +243,7 @@ model Product {
   comodatoPriceEntries       ComodatoPriceEntry[]
   marginConfigs              IntegratorMarginConfig[]
   marginServiceItems         IntegratorMarginServiceItem[]
+  purchaseOrderLines         PurchaseOrderLine[]
 
   @@index([deletedAt])
   @@map("products")
@@ -252,6 +264,7 @@ model ResponsibleCompany {
   companyLinks     ProductCompanyLink[]
   participations   ProductParticipation[]
   equipmentBatches EquipmentBatch[]
+  purchaseOrders   PurchaseOrder[]
 
   @@index([deletedAt])
   @@map("responsible_companies")
@@ -516,6 +529,7 @@ model ContractItem {
   consumerAccountId      String                 @map("consumer_account_id") @db.Uuid
   productId              String?                @map("product_id") @db.Uuid
   isThirdPartyHardware   Boolean                @default(false) @map("is_third_party_hardware")
+  thirdPartyCategory     HardwareCategory?      @map("third_party_category")
   thirdPartyName         String?                @map("third_party_name") @db.VarChar(160)
   thirdPartyManufacturer String?                @map("third_party_manufacturer") @db.VarChar(100)
   equipmentKitId         String?                @map("equipment_combo_id") @db.Uuid
@@ -1365,6 +1379,7 @@ model EquipmentInventory {
   replacedBySerial         String?           @map("replaced_by_serial") @db.VarChar(100)
   replacesSerial           String?           @map("replaces_serial") @db.VarChar(100)
   parentInventoryId        String?           @map("parent_inventory_id") @db.Uuid
+  reservedForRequestId     String?           @map("reserved_for_request_id") @db.Uuid
   installedAt              DateTime?         @map("installed_at") @db.Timestamptz(3)
   createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -1378,6 +1393,8 @@ model EquipmentInventory {
   currentConsumerAccount ConsumerAccount?              @relation(fields: [currentConsumerAccountId], references: [id], onDelete: Restrict)
   parentInventory        EquipmentInventory?           @relation("EquipmentBundleRelation", fields: [parentInventoryId], references: [id], onDelete: SetNull)
   bundleComponents       EquipmentInventory[]          @relation("EquipmentBundleRelation")
+  reservedForRequest     EquipmentRequest?             @relation("ReservedRequestInventories", fields: [reservedForRequestId], references: [id], onDelete: SetNull)
+  demandAllocation       DemandAllocation?
   fulfillments           EquipmentRequestFulfillment[]
   movements              EquipmentMovement[]
   comodatoLinks          ComodatoChargeInventory[]
@@ -1389,6 +1406,7 @@ model EquipmentInventory {
   @@index([productId])
   @@index([batchId])
   @@index([parentInventoryId])
+  @@index([reservedForRequestId])
   @@map("equipment_inventories")
 }
 
@@ -1407,6 +1425,8 @@ model EquipmentBatch {
   supplierInvoiceNumber String?              @map("supplier_invoice_number") @db.VarChar(100)
   supplierId            String               @map("supplier_id") @db.Uuid
   productId             String?              @map("product_id") @db.Uuid
+  purchaseOrderId       String?              @map("purchase_order_id") @db.Uuid
+  purchaseOrderLineId   String?              @map("purchase_order_line_id") @db.Uuid
   receivedAt            DateTime             @default(now()) @map("received_at") @db.Timestamptz(3)
   status                EquipmentBatchStatus @default(ABERTO) @map("status")
   expectedQuantity      Int                  @default(1) @map("expected_quantity")
@@ -1416,15 +1436,101 @@ model EquipmentBatch {
   createdBy             String?              @map("created_by") @db.Uuid
   updatedBy             String?              @map("updated_by") @db.Uuid
 
-  supplier    ResponsibleCompany   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  product     Product?             @relation(fields: [productId], references: [id], onDelete: SetNull)
-  inventories EquipmentInventory[]
+  supplier          ResponsibleCompany   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  product           Product?             @relation(fields: [productId], references: [id], onDelete: SetNull)
+  purchaseOrder     PurchaseOrder?       @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  purchaseOrderLine PurchaseOrderLine?   @relation(fields: [purchaseOrderLineId], references: [id], onDelete: SetNull)
+  inventories       EquipmentInventory[]
 
   @@index([supplierId])
   @@index([supplierInvoiceNumber])
   @@index([productId])
+  @@index([purchaseOrderId])
+  @@index([purchaseOrderLineId])
   @@index([status])
   @@map("equipment_batches")
+}
+
+enum PurchaseOrderStatus {
+  RASCUNHO
+  ENVIADO
+  RECEBIMENTO_PARCIAL
+  RECEBIDO
+  CANCELADO
+
+  @@map("purchase_order_status")
+}
+
+enum DemandAllocationStatus {
+  PREVISTA
+  RESERVADA
+  DESPACHADA
+  CANCELADA
+
+  @@map("demand_allocation_status")
+}
+
+model PurchaseOrder {
+  id         String              @id @default(uuid()) @db.Uuid
+  code       String              @unique @map("code") @db.VarChar(40)
+  supplierId String              @map("supplier_id") @db.Uuid
+  status     PurchaseOrderStatus @default(RASCUNHO) @map("status")
+  notes      String?             @map("notes") @db.Text
+  sentAt     DateTime?           @map("sent_at") @db.Timestamptz(3)
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy  String?             @map("created_by") @db.Uuid
+  updatedBy  String?             @map("updated_by") @db.Uuid
+  deletedAt  DateTime?           @map("deleted_at") @db.Timestamptz(3)
+
+  supplier ResponsibleCompany  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  lines    PurchaseOrderLine[]
+  batches  EquipmentBatch[]
+
+  @@index([supplierId, status])
+  @@index([deletedAt])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id               String   @id @default(uuid()) @db.Uuid
+  purchaseOrderId  String   @map("purchase_order_id") @db.Uuid
+  productId        String   @map("product_id") @db.Uuid
+  quantity         Int      @map("quantity")
+  receivedQuantity Int      @default(0) @map("received_quantity")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  purchaseOrder PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  batches       EquipmentBatch[]
+  allocations   DemandAllocation[]
+
+  @@unique([purchaseOrderId, productId])
+  @@index([productId])
+  @@map("purchase_order_lines")
+}
+
+model DemandAllocation {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  purchaseOrderLineId String?                @map("purchase_order_line_id") @db.Uuid
+  equipmentRequestId  String                 @map("equipment_request_id") @db.Uuid
+  inventoryId         String?                @unique @map("inventory_id") @db.Uuid
+  priorityRank        Int                    @default(0) @map("priority_rank")
+  status              DemandAllocationStatus @default(PREVISTA) @map("status")
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy           String?                @map("created_by") @db.Uuid
+  updatedBy           String?                @map("updated_by") @db.Uuid
+
+  purchaseOrderLine PurchaseOrderLine?  @relation(fields: [purchaseOrderLineId], references: [id], onDelete: SetNull)
+  equipmentRequest  EquipmentRequest    @relation(fields: [equipmentRequestId], references: [id], onDelete: Restrict)
+  inventory         EquipmentInventory? @relation(fields: [inventoryId], references: [id], onDelete: SetNull)
+
+  @@index([equipmentRequestId, status])
+  @@index([purchaseOrderLineId, status])
+  @@index([status, priorityRank, createdAt])
+  @@map("demand_allocations")
 }
 
 enum EquipmentRequestStatus {
@@ -1474,10 +1580,12 @@ model EquipmentRequest {
   consumerAccount   ConsumerAccount?              @relation(fields: [consumerAccountId], references: [id], onDelete: SetNull)
   contractItem      ContractItem?                 @relation(fields: [contractItemId], references: [id], onDelete: SetNull)
   kitCameraProduct  Product?                      @relation("KitCameraProduct", fields: [kitCameraProductId], references: [id], onDelete: SetNull)
-  originRequest     EquipmentRequest?             @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
-  escalatedRequests EquipmentRequest[]            @relation("EscalatedEquipmentRequests")
-  fulfillments      EquipmentRequestFulfillment[]
-  movements         EquipmentMovement[]
+  originRequest        EquipmentRequest?             @relation("EscalatedEquipmentRequests", fields: [originRequestId], references: [id], onDelete: SetNull)
+  escalatedRequests    EquipmentRequest[]            @relation("EscalatedEquipmentRequests")
+  reservedInventories  EquipmentInventory[]          @relation("ReservedRequestInventories")
+  demandAllocations    DemandAllocation[]
+  fulfillments         EquipmentRequestFulfillment[]
+  movements            EquipmentMovement[]
 
   @@index([requesterOrgId, status])
   @@index([targetOrgId, status])

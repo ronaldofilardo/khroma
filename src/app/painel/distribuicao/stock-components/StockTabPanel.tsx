@@ -1,8 +1,10 @@
 'use client';
 
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
+import type { DemandTabPayloadDto } from '@/modules/equipment/server/demand-consolidation-types';
 import type { BatchItemDto, OptionDto } from '../stock-types';
 import { BatchesListCard } from './BatchesListCard';
+import { DemandAndPurchasesTab } from '../demand-components/DemandAndPurchasesTab';
 import { DispatchToDistributorCard } from './DispatchToDistributorCard';
 import { StockTrackingTab } from './StockTrackingTab';
 import type { StockWorkspaceTab } from './StockWorkspaceTabs';
@@ -19,7 +21,11 @@ type Props = {
   readonly batchCodes: readonly string[];
   readonly batches: readonly BatchItemDto[] | null;
   readonly dispatch: SuporteDispatchPayload | null;
+  readonly demand: DemandTabPayloadDto | null;
   readonly supportTabRequests: readonly EquipmentRequestDto[];
+  readonly onReloadDemand: () => void;
+  readonly onStockMutated: () => void;
+  readonly onOpenDemandTab: () => void;
   readonly onOpenCreateModal: () => void;
 };
 
@@ -28,55 +34,40 @@ function TabSkeleton() {
 }
 
 function DispatchSection({
-  dispatch,
-  distributors,
-  supportTabRequests,
+  dispatch, distributors, supportTabRequests, onStockMutated, onOpenDemandTab,
 }: {
   readonly dispatch: SuporteDispatchPayload | null;
   readonly distributors: readonly OptionDto[];
   readonly supportTabRequests: readonly EquipmentRequestDto[];
+  readonly onStockMutated: () => void;
+  readonly onOpenDemandTab: () => void;
 }) {
   const inventory = dispatch?.availableStock ?? [];
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <DispatchToDistributorCard
-        inventory={inventory}
-        distributors={distributors}
-        requests={dispatch?.requests ?? []}
-        comodatoBoletos={dispatch?.comodatoBoletos ?? []}
+        inventory={inventory} distributors={distributors} requests={dispatch?.requests ?? []}
+        comodatoBoletos={dispatch?.comodatoBoletos ?? []} distributorHeldStock={dispatch?.distributorHeldStock}
+        incomingByProduct={dispatch?.incomingByProduct}
+        onStockMutated={onStockMutated} onOpenDemandTab={onOpenDemandTab}
       />
-      <SuporteRequestsCard requests={supportTabRequests} inventory={inventory} />
+      <SuporteRequestsCard requests={supportTabRequests} inventory={inventory} onStockMutated={onStockMutated} />
     </div>
   );
 }
 
 export function StockTabPanel(props: Props) {
   if (props.activeTab === 'stock') {
-    return (
-      <StockTrackingTab
-        tracking={props.tracking}
-        products={props.products}
-        distributors={props.distributors}
-        batchCodes={props.batchCodes}
-      />
-    );
+    return <StockTrackingTab tracking={props.tracking} products={props.products} distributors={props.distributors} batchCodes={props.batchCodes} />;
   }
   if (props.activeTab === 'batches') {
     if (props.isLoadingTab && !props.batches) return <TabSkeleton />;
-    return (
-      <BatchesListCard
-        batches={props.batches ?? []}
-        products={props.products}
-        onOpenCreateModal={props.onOpenCreateModal}
-      />
-    );
+    return <BatchesListCard batches={props.batches ?? []} products={props.products} onOpenCreateModal={props.onOpenCreateModal} onSerialsMutated={props.onStockMutated} />;
+  }
+  if (props.activeTab === 'demand') {
+    if (props.isLoadingTab && !props.demand) return <TabSkeleton />;
+    return <DemandAndPurchasesTab payload={props.demand} onReload={props.onReloadDemand} />;
   }
   if (props.isLoadingTab && !props.dispatch) return <TabSkeleton />;
-  return (
-    <DispatchSection
-      dispatch={props.dispatch}
-      distributors={props.distributors}
-      supportTabRequests={props.supportTabRequests}
-    />
-  );
+  return <DispatchSection dispatch={props.dispatch} distributors={props.distributors} supportTabRequests={props.supportTabRequests} onStockMutated={props.onStockMutated} onOpenDemandTab={props.onOpenDemandTab} />;
 }

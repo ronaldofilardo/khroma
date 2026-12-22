@@ -3,6 +3,7 @@ import type { Session } from '@/server/session';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { isCrmManagedServiceCode } from '../domain/consumer-crm';
+import { isAppPersonalizationServiceCode } from '../domain/hardware-service-eligibility-rules';
 import type { CreatedKitEquipment } from '../kit-types';
 import { resolveKitServiceProduct, type KitBatchContext, type PreloadedKitProduct } from './kit-batch-preload';
 import { resolveAllowedHardwareServiceIds, resolveRequiredHardwareServiceIds } from './kit-hardware-service-links';
@@ -26,7 +27,7 @@ async function validateMemberServices(
   const validated: ValidatedMemberService[] = [];
   for (const serviceId of input.serviceIds) {
     const service = await resolveKitServiceProduct(tx, serviceId, input.batchContext);
-    if (service === null || service.isHardware || isCrmManagedServiceCode(service.code)) {
+    if (service === null || service.isHardware || isCrmManagedServiceCode(service.code) || isAppPersonalizationServiceCode(service.code)) {
       throw new NotFoundError('Serviço homologado não encontrado.');
     }
     if (findCurrentLicensePrice(service.licensePrices, input.now, input.batchContext?.contractTermMonths ?? 24) === null) {
@@ -45,12 +46,7 @@ async function validateMemberServices(
   return validated;
 }
 
-async function persistMemberServices(
-  tx: TenantTransaction,
-  session: Session,
-  input: MemberServicesInput,
-  validated: readonly ValidatedMemberService[],
-) {
+async function persistMemberServices(tx: TenantTransaction, session: Session, input: MemberServicesInput, validated: readonly ValidatedMemberService[]) {
   const entries = validated.map((service) => ({
     service,
     row: {
@@ -61,50 +57,25 @@ async function persistMemberServices(
     },
   }));
   if (entries.length > 1 && typeof tx.contractItem.createManyAndReturn === 'function') {
-    const createdRows = await tx.contractItem.createManyAndReturn({
-      data: entries.map((entry) => entry.row), select: { id: true, productId: true },
-    });
+    const createdRows = await tx.contractItem.createManyAndReturn({ data: entries.map((entry) => entry.row), select: { id: true, productId: true } });
     const idByProductId = new Map(createdRows.map((row) => [row.productId, row.id]));
-    return validated.map((service) => ({
-      id: idByProductId.get(service.id) ?? '', productId: service.id,
-      productCode: service.code, parentItemId: input.equipment.id, status: 'DESLIGADO' as const,
-    }));
+    return validated.map((service) => ({ id: idByProductId.get(service.id) ?? '', productId: service.id, productCode: service.code, parentItemId: input.equipment.id, status: 'DESLIGADO' as const }));
   }
   const services = [];
   for (const entry of entries) {
     const created = await tx.contractItem.create({ data: entry.row });
-    services.push({
-      id: created.id, productId: entry.service.id, productCode: entry.service.code,
-      parentItemId: input.equipment.id, status: 'DESLIGADO' as const,
-    });
+    services.push({ id: created.id, productId: entry.service.id, productCode: entry.service.code, parentItemId: input.equipment.id, status: 'DESLIGADO' as const });
   }
   return services;
 }
 
-/**
- * Cria os serviços individuais acoplados a um equipamento específico do kit
- * (`parentItemId = equipment.id`, `equipmentKitId = kitId`), preservando
- * descrição limpa (`service.name`) para agrupamento correto no boleto.
- */
-export async function createKitEquipmentServices(
-  tx: TenantTransaction,
-  session: Session,
-  input: MemberServicesInput,
-) {
-  const requiredServiceIds = await resolveRequiredHardwareServiceIds(
-    tx,
-    input.equipment.productId,
-    input.batchContext?.requiredServiceIdsByHardwareId,
-    input.batchContext !== undefined && input.batchContext !== null,
-  );
+/** Cria os serviços individuais acoplados a um equipamento específico do kit. */
+export async function createKitEquipmentServices(tx: TenantTransaction, session: Session, input: MemberServicesInput) {
+  const hasBatch = input.batchContext !== undefined && input.batchContext !== null;
+  const requiredServiceIds = await resolveRequiredHardwareServiceIds(tx, input.equipment.productId, input.batchContext?.requiredServiceIdsByHardwareId, hasBatch);
   const serviceIds = [...new Set([...requiredServiceIds, ...input.serviceIds])];
   if (serviceIds.length === 0) return [];
-  const allowedServiceIds = await resolveAllowedHardwareServiceIds(
-    tx,
-    input.equipment.productId,
-    input.batchContext?.allowedServicesByHardwareId,
-    input.batchContext !== undefined && input.batchContext !== null,
-  );
+  const allowedServiceIds = await resolveAllowedHardwareServiceIds(tx, input.equipment.productId, input.batchContext?.allowedServicesByHardwareId, hasBatch);
   const validated = await validateMemberServices(tx, { ...input, serviceIds }, allowedServiceIds);
   return persistMemberServices(tx, session, input, validated);
 }

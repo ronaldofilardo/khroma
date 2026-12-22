@@ -45,7 +45,7 @@ it('permite vincular serviço diretamente a equipamento pai existente (Khroma ou
       .mockResolvedValueOnce({
         id: PARENT_EQUIPMENT_ID,
         productId: 'parent-hardware-id',
-        product: { isHardware: true, hasComodato: true },
+        product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: true },
       })
       .mockResolvedValueOnce(null);
     harness.tx.productServiceLink.findFirst.mockResolvedValue({ id: 'link-1' });

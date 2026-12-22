@@ -5,6 +5,7 @@ import { validateCentralDispatch } from '../domain/batch-rules';
 import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { notifyEquipmentDispatched } from './equipment-custody-notifications';
+import { assertInventoriesNotReservedForOtherRequest } from './demand-allocation-dispatch';
 
 /** Despacha estoque central para o distribuidor (EM_ESTOQUE → EM_TRANSITO_GESTOR). */
 export async function dispatchCentralStockToDistributor(
@@ -40,6 +41,7 @@ export async function dispatchCentralStockToDistributor(
     }
 
     const matchedIds = matched.map((record) => record.id);
+    await assertInventoriesNotReservedForOtherRequest(tx, matchedIds, null);
     const updated = await tx.equipmentInventory.updateMany({
       where: { id: { in: matchedIds }, status: 'EM_ESTOQUE' },
       data: {

@@ -5,6 +5,7 @@ import type { Session } from '@/server/session';
 import { selectBulkEnableCandidates } from '@/modules/contracts/domain/bulk-enable-rules';
 import { lockAccountCommercialTermsOnCommitment } from '@/modules/billing/server/commercial-terms-commitment';
 import { ensureActivationChargeInTx } from '@/modules/billing/server/activation-charge-tx-service';
+import { ensureStandaloneHardwareComodatoInTx } from '@/modules/billing/server/standalone-hardware-comodato-service';
 import { enableAllAccountAssetsInputSchema } from '@/modules/contracts/contract-item-schemas';
 import {
   lockConsumerAccount,
@@ -53,6 +54,7 @@ export async function enableAllAccountAssets(session: Session, rawInput: unknown
     await lockAccountCommercialTermsOnCommitment(tx, session, consumerAccountId, 'ACTIVATION');
     await reconcileConsumerAccountCrmService(tx, session, consumerAccountId, now);
     const activationChargeId = await ensureActivationChargeInTx(tx, session, consumerAccountId, now);
+    await ensureStandaloneHardwareComodatoInTx(tx, { session, consumerAccountId, now });
 
     return { enabledCount: eligible.length, skippedCount, activationChargeId };
   });

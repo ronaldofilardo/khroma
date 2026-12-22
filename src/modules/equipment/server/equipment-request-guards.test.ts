@@ -77,6 +77,9 @@ describe('Guardas de pedidos: escalonamento, cancelamento e kit para suporte cen
         findFirst: vi.fn().mockResolvedValue({
           id: 'req-child', status: 'PENDENTE', originRequestId: 'req-parent', _count: { fulfillments: 0 },
         }),
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'req-parent', status: 'ENCAMINHADO_SUPORTE', escalatedRequests: [{ status: 'CANCELADO', fulfillments: [] }],
+        }),
         updateMany,
       },
     };

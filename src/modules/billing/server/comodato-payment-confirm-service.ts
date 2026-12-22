@@ -6,6 +6,7 @@ import { recordAudit } from '@/server/audit';
 import { canConfirmComodatoPayment } from '@/modules/billing/domain/comodato-manual-workflow-rules';
 import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
 import { syncComodatoElapsedOnInventory } from './comodato-inventory-sync';
+import { activateStandaloneComodatoHardware } from './comodato-hardware-activation-service';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import { notifyComodatoPaymentConfirmed } from './billing-comodato-notifications';
 import type { Session } from '@/server/session';
@@ -69,6 +70,18 @@ export async function confirmComodatoPayment(session: Session, rawInput: unknown
     });
     await syncComodatoElapsedOnInventory(tx, installment.comodatoChargeId);
     const linkedItemId = installment.comodatoCharge.contractItemId;
+    if (installment.installmentNumber === 1) {
+      await activateStandaloneComodatoHardware(tx, {
+        organizationId: installment.organizationId,
+        comodatoChargeId: installment.comodatoChargeId,
+        contractItemId: linkedItemId,
+        activationChargeId: installment.comodatoCharge.activationChargeId,
+        confirmedBy: 'SUPORTE_MANUAL',
+        confirmationReason: parsed.data.reason,
+        actorUserId: session.userId,
+        now,
+      });
+    }
     if (linkedItemId) {
       await emitXeqmateSignalsForItems(tx, { contractItemIds: [linkedItemId], trigger: 'COMODATO_PAID', authorized: true, status: 'ACTIVE', reason: 'Parcela de comodato confirmada pelo SUPORTE.' });
     }

@@ -41,6 +41,7 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
         name: input.name,
         description: input.description ?? null,
         isHardware: input.isHardware ?? false,
+        hardwareCategory: input.isHardware ? (input.hardwareCategory ?? 'OUTRO') : null,
         hasComodato: input.hasComodato ?? false,
         comodatoMonths: input.comodatoMonths ?? null,
         ...(input.equipmentPrice !== undefined ? { equipmentPrice: input.equipmentPrice } : {}),
@@ -54,6 +55,7 @@ export async function createFullProduct(session: Session, rawInput: unknown) {
     const syncedServices = await syncProductHardwareLinksForMutation(tx, {
       mode: 'create',
       isHardware: product.isHardware,
+      hardwareCategory: product.hardwareCategory,
       productId: product.id,
       baseServiceIds: input.baseServiceIds,
       associatedServiceIds: input.associatedServiceIds,

@@ -26,14 +26,14 @@ describe('addAccountServices', () => {
         id: PARENT_ID,
         productId: 'prod-lv023',
         status: 'LIGADO',
-        product: { isHardware: true, hasComodato: false, active: true },
+        product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: false, active: true },
       })
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({
         id: PARENT_ID,
         productId: 'prod-lv023',
         status: 'LIGADO',
-        product: { isHardware: true, hasComodato: false, active: true },
+        product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: false, active: true },
       })
       .mockResolvedValueOnce(null);
     harness.tx.productServiceLink.count.mockResolvedValue(0);
@@ -61,12 +61,12 @@ describe('addAccountServices', () => {
     harness.tx.contractItem.findFirst
       .mockResolvedValueOnce({
         id: PARENT_ID, productId: 'prod-lv023', equipmentKitId: 'kit-1',
-        status: 'LIGADO', product: { isHardware: true, hasComodato: false, active: true },
+        status: 'LIGADO', product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: false, active: true },
       })
       .mockResolvedValueOnce({ id: 'existing-child' })
       .mockResolvedValueOnce({
         id: cam2Id, productId: 'prod-lv023', equipmentKitId: 'kit-1',
-        status: 'LIGADO', product: { isHardware: true, hasComodato: false, active: true },
+        status: 'LIGADO', product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: false, active: true },
       })
       .mockResolvedValueOnce(null);
     harness.tx.productServiceLink.count.mockResolvedValue(0);

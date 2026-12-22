@@ -25,15 +25,21 @@ describe('Equipment Request Status', () => {
     const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
     const mockTx = {
       equipmentRequest: {
-        findUnique: vi.fn().mockResolvedValue({
-          id: 'req-1',
-          destination: 'SUPORTE_CENTRAL',
-          targetOrgId: null,
-          requesterOrgId: 'org-dist-1',
-          status: 'PENDENTE',
-          originRequestId: 'req-orig-1',
-          _count: { fulfillments: 0 },
-        }),
+        findUnique: vi.fn()
+          .mockResolvedValueOnce({
+            id: 'req-1',
+            destination: 'SUPORTE_CENTRAL',
+            targetOrgId: null,
+            requesterOrgId: 'org-dist-1',
+            status: 'PENDENTE',
+            originRequestId: 'req-orig-1',
+            _count: { fulfillments: 0 },
+          })
+          .mockResolvedValueOnce({
+            id: 'req-orig-1',
+            status: 'ENCAMINHADO_SUPORTE',
+            escalatedRequests: [{ status: 'RECUSADO', fulfillments: [] }],
+          }),
         updateMany: updateManyMock,
       },
     };

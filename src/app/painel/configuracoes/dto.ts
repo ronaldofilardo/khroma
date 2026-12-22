@@ -34,6 +34,7 @@ export type ProductDto = {
   readonly name: string;
   readonly description: string | null;
   readonly isHardware: boolean;
+  readonly hardwareCategory?: 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' | 'OUTRO' | null;
   readonly hasComodato: boolean;
   readonly comodatoMonths: number | null;
   readonly equipmentPrice?: number | null;

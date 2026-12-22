@@ -48,7 +48,14 @@ export function filterEligibleLicenseItems<T extends EligibleLicenseItem>(
   const nonCrmEligible = billableItems.filter(
     (asset) => asset.product.code !== CRM_APP_SERVICE_CODE && isKitSharedServiceEligible(asset, items),
   );
-  if (nonCrmEligible.length === 0) return [];
+  const hasActiveHardware = items.some(
+    (asset) =>
+      asset.product !== null &&
+      asset.product.active &&
+      asset.product.isHardware === true &&
+      (asset.status === 'LIGADO' || asset.product.hasComodato === true),
+  );
+  if (nonCrmEligible.length === 0 && !hasActiveHardware) return [];
 
   return billableItems.filter(
     (asset) => asset.product.code === CRM_APP_SERVICE_CODE || isKitSharedServiceEligible(asset, items),

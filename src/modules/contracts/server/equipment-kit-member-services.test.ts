@@ -86,7 +86,7 @@ describe('createKitEquipmentServices', () => {
     const requiredServices = new Set([SRV_X, SRV_Y]);
     const context = {
       productsById: new Map([
-        [SRV_X, { id: SRV_X, code: 'KMS-0101', name: 'Personalização de APP', isHardware: false, licensePrices: priceList }],
+        [SRV_X, { id: SRV_X, code: 'KMS-0104', name: 'Vigilância Colaborativa', isHardware: false, licensePrices: priceList }],
         [SRV_Y, { id: SRV_Y, code: 'KMS-0102', name: 'Portaria Inteligente', isHardware: false, licensePrices: priceList }],
       ]),
       allowedServicesByHardwareId: new Map([[HW_1, requiredServices]]),

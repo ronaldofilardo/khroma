@@ -3,6 +3,7 @@ import type { Session } from '@/server/session';
 import { NotFoundError, ValidationError } from '@/server/errors';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { isCrmManagedServiceCode } from '../domain/consumer-crm';
+import { isAppPersonalizationServiceCode } from '../domain/hardware-service-eligibility-rules';
 import { resolveKitServiceProduct, type KitBatchContext, type PreloadedKitProduct } from './kit-batch-preload';
 
 type SharedServicesInput = {
@@ -30,7 +31,12 @@ async function assertSharedServiceCompatible(
   service: ValidatedSharedService,
   batchContext?: KitBatchContext | null,
 ): Promise<void> {
-  if (hardwareProductIds.length === 0) return;
+  if (hardwareProductIds.length === 0) {
+    throw new ValidationError(
+      'Serviços compartilhados exigem ao menos uma câmera no kit.',
+      { serviceIds: ['Adicione uma câmera ao kit antes de incluir serviços compartilhados.'] },
+    );
+  }
   const allowedMap = batchContext?.allowedServicesByHardwareId;
   if (allowedMap && hardwareProductIds.every((hwId) => allowedMap.has(hwId))) {
     if (!hardwareProductIds.some((hwId) => allowedMap.get(hwId)?.has(service.id))) {
@@ -53,7 +59,7 @@ async function validateSharedServices(
   const validated: ValidatedSharedService[] = [];
   for (const serviceId of input.serviceIds) {
     const service = await resolveKitServiceProduct(tx, serviceId, input.batchContext);
-    if (service === null || service.isHardware || isCrmManagedServiceCode(service.code)) {
+    if (service === null || service.isHardware || isCrmManagedServiceCode(service.code) || isAppPersonalizationServiceCode(service.code)) {
       throw new NotFoundError('Serviço homologado não encontrado.');
     }
     if (findCurrentLicensePrice(service.licensePrices, input.now, input.batchContext?.contractTermMonths ?? 24) === null) {
@@ -67,30 +73,20 @@ async function validateSharedServices(
   return validated;
 }
 
-async function persistSharedServices(
-  tx: TenantTransaction,
-  session: Session,
-  input: SharedServicesInput,
-  validated: readonly ValidatedSharedService[],
-) {
+async function persistSharedServices(tx: TenantTransaction, session: Session, input: SharedServicesInput, validated: readonly ValidatedSharedService[]) {
   const entries = validated.map((service) => ({
     service,
     row: {
       organizationId: session.organizationId, consumerAccountId: input.consumerAccountId,
       productId: service.id, equipmentKitId: input.kitId,
       description: `Serviço ${service.name} (${input.kitName})`.slice(0, 200),
-      status: 'DESLIGADO' as const, activationStatus: 'DESATIVADO' as const,
-      enabledAt: null, disabledAt: input.now,
+      status: 'DESLIGADO' as const, activationStatus: 'DESATIVADO' as const, enabledAt: null, disabledAt: input.now,
     },
   }));
   if (entries.length > 1 && typeof tx.contractItem.createManyAndReturn === 'function') {
-    const createdRows = await tx.contractItem.createManyAndReturn({
-      data: entries.map((entry) => entry.row), select: { id: true, productId: true },
-    });
+    const createdRows = await tx.contractItem.createManyAndReturn({ data: entries.map((entry) => entry.row), select: { id: true, productId: true } });
     const idByProductId = new Map(createdRows.map((row) => [row.productId, row.id]));
-    return validated.map((service) => ({
-      id: idByProductId.get(service.id) ?? '', productId: service.id, productCode: service.code, status: 'DESLIGADO' as const,
-    }));
+    return validated.map((service) => ({ id: idByProductId.get(service.id) ?? '', productId: service.id, productCode: service.code, status: 'DESLIGADO' as const }));
   }
   const services = [];
   for (const entry of entries) {

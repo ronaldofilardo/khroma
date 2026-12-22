@@ -57,6 +57,7 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
         name: input.name,
         description: input.description !== undefined ? input.description : existing.description,
         isHardware: input.isHardware !== undefined ? input.isHardware : existing.isHardware,
+        hardwareCategory: input.isHardware === false ? null : (input.hardwareCategory !== undefined ? input.hardwareCategory : existing.hardwareCategory),
         hasComodato: input.hasComodato !== undefined ? input.hasComodato : existing.hasComodato,
         comodatoMonths:
           input.comodatoMonths !== undefined ? input.comodatoMonths : existing.comodatoMonths,
@@ -92,7 +93,7 @@ export async function updateFullProduct(session: Session, rawInput: unknown) {
       }
     }
     const syncedServices = await syncProductHardwareLinksForMutation(tx, {
-      mode: 'update', isHardware: updated.isHardware, productId: updated.id,
+      mode: 'update', isHardware: updated.isHardware, hardwareCategory: updated.hardwareCategory, productId: updated.id,
       baseServiceIds: input.baseServiceIds, associatedServiceIds: input.associatedServiceIds,
     });
     await recordAudit(tx, session.userId, session.organizationId, {

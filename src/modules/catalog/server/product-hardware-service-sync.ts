@@ -1,6 +1,11 @@
+import type { HardwareCategory } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm';
+import {
+  canHardwareReceiveServices,
+  isAppPersonalizationServiceCode,
+} from '@/modules/contracts/domain/hardware-service-eligibility-rules';
 
 type ServiceIdsSnapshot = {
   readonly baseServiceIds: readonly string[];
@@ -18,10 +23,13 @@ async function assertValidHardwareServices(tx: TenantTransaction, allServiceIds:
     where: { id: { in: [...allServiceIds] }, active: true, deletedAt: null, isHardware: false },
     select: { id: true, code: true },
   });
-  if (validServices.length !== allServiceIds.length || validServices.some((srv) => isCrmManagedServiceCode(srv.code))) {
+  if (
+    validServices.length !== allServiceIds.length ||
+    validServices.some((srv) => isCrmManagedServiceCode(srv.code) || isAppPersonalizationServiceCode(srv.code))
+  ) {
     throw new ValidationError(
-      'Apenas serviços ativos homologados (exceto licença CRM) podem ser vinculados ao hardware.',
-      { baseServiceIds: ['Selecione apenas serviços ativos válidos (exceto KMC-0101).'] },
+      'Apenas serviços ativos homologados (exceto KMC-0101 e KMS-0101) podem ser vinculados à câmera.',
+      { baseServiceIds: ['Selecione apenas serviços ativos válidos (exceto KMC-0101 e KMS-0101).'] },
     );
   }
 }
@@ -61,29 +69,45 @@ export async function syncProductHardwareServices(
   };
 }
 
+function resolveLinkEligibility(isHardware: boolean, hardwareCategory?: HardwareCategory | null): boolean {
+  if (hardwareCategory === undefined) return isHardware;
+  return canHardwareReceiveServices({ isHardware, hardwareCategory });
+}
+
 /** Valida e sincroniza vínculos de serviço durante criação ou edição completa de produto. */
 export async function syncProductHardwareLinksForMutation(
   tx: TenantTransaction,
   input: {
     readonly mode: 'create' | 'update';
     readonly isHardware: boolean;
+    readonly hardwareCategory?: HardwareCategory | null;
     readonly productId: string;
     readonly baseServiceIds?: readonly string[];
     readonly associatedServiceIds?: readonly string[];
   },
 ) {
   const hasAnyParam = input.baseServiceIds !== undefined || input.associatedServiceIds !== undefined;
-  const hasLinks = (input.baseServiceIds?.length ?? 0) > 0 || (input.associatedServiceIds?.length ?? 0) > 0;
-  if (!input.isHardware && hasLinks) {
-    throw new ValidationError('Apenas produtos de hardware podem vincular serviços.', {
-      baseServiceIds: ['Desmarque serviços vinculados para produtos que não são hardware.'],
+  const hasLinks = Boolean(input.baseServiceIds?.length || input.associatedServiceIds?.length);
+  const eligible = resolveLinkEligibility(input.isHardware, input.hardwareCategory);
+  if (!eligible) return clearIneligibleHardwareLinks(tx, input.mode, input.productId, hasLinks);
+  if ((input.mode === 'create' && !hasLinks) || !hasAnyParam) return { before: {}, after: {} };
+  return syncProductHardwareServices(tx, input.productId, input.baseServiceIds, input.associatedServiceIds);
+}
+
+async function clearIneligibleHardwareLinks(
+  tx: TenantTransaction,
+  mode: 'create' | 'update',
+  productId: string,
+  hasLinks: boolean,
+) {
+  if (hasLinks) {
+    throw new ValidationError('Somente câmeras podem vincular serviços complementares.', {
+      baseServiceIds: ['Remova os serviços vinculados para hardwares que não são câmera.'],
     });
   }
-  if ((input.mode === 'create' && !hasLinks) || !hasAnyParam) return { before: {}, after: {} };
-  return syncProductHardwareServices(
-    tx,
-    input.productId,
-    input.isHardware ? input.baseServiceIds : [],
-    input.isHardware ? input.associatedServiceIds : [],
-  );
+  if (mode === 'update' && typeof tx.productServiceLink?.deleteMany === 'function') {
+    await tx.productServiceLink.deleteMany({ where: { hardwareId: productId } });
+    return { before: {}, after: { baseServiceIds: [], associatedServiceIds: [] } };
+  }
+  return { before: {}, after: {} };
 }

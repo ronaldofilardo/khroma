@@ -15,13 +15,10 @@ import { BatchListRow } from './BatchListRow';
 import { BatchSerialDesktopInputModal } from './BatchSerialDesktopInputModal';
 
 export function BatchesListCard({
-  batches,
-  products = [],
-  onOpenCreateModal,
+  batches, products = [], onOpenCreateModal, onSerialsMutated,
 }: {
-  readonly batches: readonly BatchItemDto[];
-  readonly products?: readonly OptionDto[];
-  readonly onOpenCreateModal: () => void;
+  readonly batches: readonly BatchItemDto[]; readonly products?: readonly OptionDto[];
+  readonly onOpenCreateModal: () => void; readonly onSerialsMutated?: () => void;
 }) {
   const [selectedBatch, setSelectedBatch] = useState<BatchItemDto | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -35,7 +32,6 @@ export function BatchesListCard({
     () => filterAndSortBatches(batches, { searchQuery, statusFilter, sortColumn, sortDirection }),
     [batches, searchQuery, statusFilter, sortColumn, sortDirection],
   );
-
   const toggleSort = (column: BatchSortColumn) => {
     if (sortColumn === column) setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     else { setSortColumn(column); setSortDirection('asc'); }
@@ -52,25 +48,15 @@ export function BatchesListCard({
             Remessas recebidas no estoque central. Lotes abertos aceitam entrada de seriais a qualquer momento.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onOpenCreateModal}
-          className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors self-start sm:self-auto"
-        >
+        <button type="button" onClick={onOpenCreateModal} className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors self-start sm:self-auto">
           + Dar Entrada em Novo Lote
         </button>
       </div>
-
       <BatchListFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
-        totalCount={batches.length}
-        openCount={openCount}
-        completedCount={completedCount}
+        searchQuery={searchQuery} onSearchChange={setSearchQuery}
+        statusFilter={statusFilter} onStatusChange={setStatusFilter}
+        totalCount={batches.length} openCount={openCount} completedCount={completedCount}
       />
-
       {visibleBatches.length === 0 ? (
         <div className="rounded border border-dashed border-[var(--color-border-subtle)] p-6 text-center text-xs text-[var(--color-text-muted)]">
           {batches.length === 0 ? 'Nenhum lote de fornecedor cadastrado no sistema.' : 'Nenhum lote encontrado para o filtro informado.'}
@@ -98,8 +84,13 @@ export function BatchesListCard({
           </table>
         </div>
       )}
-
-      <BatchSerialDesktopInputModal batch={selectedBatch} products={products} onClose={() => setSelectedBatch(null)} />
+      {selectedBatch && (
+        <BatchSerialDesktopInputModal
+          key={selectedBatch.id} batch={selectedBatch} products={products}
+          onClose={() => setSelectedBatch(null)}
+          onSaved={() => { setSelectedBatch(null); onSerialsMutated?.(); }}
+        />
+      )}
     </section>
   );
 }

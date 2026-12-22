@@ -6,6 +6,7 @@ import {
   vigencyDateSchema,
 } from '@/modules/catalog/catalog-field-schemas';
 import { equipmentPriceField, termPriceFields } from '@/modules/catalog/product-commercial-schema';
+import { hardwareCategorySchema } from '@/modules/catalog/hardware-category-schema';
 
 /** Entradas de produto/serviço do catálogo (Sprint B, §6.1). */
 
@@ -21,7 +22,7 @@ export const createProductInputSchema = z.object({
     ),
   name: z.string().trim().min(2, 'Nome deve ter ao menos 2 caracteres.').max(160),
   description: z.string().trim().max(500, 'Descrição deve ter no máximo 500 caracteres.').optional(),
-  isHardware: z.boolean().optional(),
+  isHardware: z.boolean().optional(), hardwareCategory: hardwareCategorySchema.nullable().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().optional(),
   equipmentPrice: equipmentPriceField,
@@ -31,7 +32,7 @@ export const updateProductInputSchema = z.object({
   productId: z.string().uuid('ID de produto inválido.'),
   name: z.string().trim().min(2, 'Nome deve ter ao menos 2 caracteres.').max(160).optional(),
   description: z.string().trim().max(500, 'Descrição deve ter no máximo 500 caracteres.').optional(),
-  isHardware: z.boolean().optional(),
+  isHardware: z.boolean().optional(), hardwareCategory: hardwareCategorySchema.nullable().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().nullable().optional(),
   equipmentPrice: equipmentPriceField,
@@ -42,7 +43,7 @@ export const updateFullProductInputSchema = z.object({
   productId: z.string().uuid('ID de produto inválido.'),
   name: z.string().trim().min(2, 'Nome deve ter ao menos 2 caracteres.').max(160),
   description: z.string().trim().max(500, 'Descrição deve ter no máximo 500 caracteres.').optional(),
-  isHardware: z.boolean().optional(),
+  isHardware: z.boolean().optional(), hardwareCategory: hardwareCategorySchema.nullable().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().nullable().optional(),
   equipmentPrice: equipmentPriceField,
@@ -75,7 +76,7 @@ export const createFullProductInputSchema = z.object({
     ),
   name: z.string().trim().min(2, 'Nome deve ter ao menos 2 caracteres.').max(160),
   description: z.string().trim().max(500, 'Descrição deve ter no máximo 500 caracteres.').optional(),
-  isHardware: z.boolean().optional(),
+  isHardware: z.boolean().optional(), hardwareCategory: hardwareCategorySchema.nullable().optional(),
   hasComodato: z.boolean().optional(),
   comodatoMonths: z.number().int().positive().optional(),
   equipmentPrice: equipmentPriceField,

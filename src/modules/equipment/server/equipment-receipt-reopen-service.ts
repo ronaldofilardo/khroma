@@ -4,6 +4,7 @@ import {
   hasPendingKitEscalation,
   type EscalatedKitStatusRow,
 } from '../domain/kit-reopen-serials-rules';
+import { reserveInventoriesForOriginRequest } from './equipment-receipt-reserve';
 
 export type ReopenedRequestSummary = {
   readonly id: string;
@@ -57,6 +58,7 @@ export async function reopenEscalatedOriginsOnReceipt(
   tx: Prisma.TransactionClient,
   serialsBySuporteRequestId: ReadonlyMap<string, readonly string[]>,
   actorId: string,
+  inventoryIdsBySuporteRequestId?: ReadonlyMap<string, readonly string[]>,
 ): Promise<readonly ReopenedRequestSummary[]> {
   const suporteRequestIds = [...serialsBySuporteRequestId.keys()];
   if (suporteRequestIds.length === 0 || typeof tx.equipmentRequest?.findMany !== 'function') return [];
@@ -77,6 +79,14 @@ export async function reopenEscalatedOriginsOnReceipt(
       },
     },
   });
+
+  if (inventoryIdsBySuporteRequestId) {
+    for (const sup of suporteRequests) {
+      if (!sup.originRequest) continue;
+      const ids = inventoryIdsBySuporteRequestId.get(sup.id) ?? [];
+      await reserveInventoriesForOriginRequest(tx, sup.originRequest.id, ids, actorId);
+    }
+  }
 
   const { serialsByOrigin, originMeta } = collectReopenCandidates(suporteRequests, serialsBySuporteRequestId);
   const summaries: ReopenedRequestSummary[] = [];

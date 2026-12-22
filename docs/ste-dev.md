@@ -332,3 +332,24 @@ Valor fixo e imutável: R$ 299,00 ou R$ 1.234,00, a taxa é R$ 2,00. Não é per
 - **Exceção R-24 (`cep_coordinates`)**: tabela global de cache de coordenadas por CEP (`cep` `CHAR(8)`), sem dado pessoal e sem RLS, populada sob demanda pelo módulo `equipment`.
 - **Geocodificação (`CepGeocodeProvider`)**: envia exclusivamente os 8 dígitos do CEP para `https://brasilapi.com.br/api/cep/v2/{cep}` (cache positivo 90 dias, negativo 7 dias, sem cache em erro transitório). Interface desacoplada para futura substituição por API paga.
 - **CSP (`src/middleware.ts`)**: `img-src` libera `https://tile.openstreetmap.org` exclusivamente para renderização de tiles do mapa Leaflet em `/painel/simulador`, mantendo `connect-src 'self'`. Tiles centralizados em `MAP_TILE_CONFIG` para futura migração para API paga.
+
+---
+
+## 13. F40 & F41 — Demanda Consolidada / Compras e Serviços Somente em Câmeras (2026-12-21)
+
+### 13.1 F40 — Demanda Consolidada, Pedidos ao Fornecedor e Fluxo Contínuo
+- **Nova aba `'demand'` (`Demanda & Compras`)** dentro de `/painel/distribuicao` (Rastreio Unificado de Estoque & Equipamentos, lazy-loaded, exclusiva para `SUPORTE`).
+- **Novos modelos & RLS (`20261222000000_f40_purchase_orders_and_demand_allocations`)**: `PurchaseOrder`, `PurchaseOrderLine`, `DemandAllocation` (1 linha por unidade) com `ENABLE` + `FORCE ROW LEVEL SECURITY` exclusivo para `SUPORTE`/`SYSTEM`; `EquipmentBatch.purchaseOrderId`/`purchaseOrderLineId` (1 lote por linha/produto); `EquipmentInventory.reservedForRequestId` (reserva de recebimento no Gestor usando o RLS existente); índice único parcial `product_company_links (product_id) WHERE valid_to IS NULL`.
+- **RBAC**: nova permissão `equipment:purchase-order:manage` (somente `SUPORTE`).
+- **Sigilo ao fornecedor & PII**: exportação CSV lê apenas `PurchaseOrder` + `PurchaseOrderLine` + `Product(code, name)` com neutralização anti-fórmula (R-46). No scanner, `SUPORTE` vê `Gestor / Integrador / Cliente` enquanto `ESTOQUISTA` vê apenas rótulo operacional sem PII (`Reservado — Pedido REQ-XXXX`).
+- **Correções**: cancelamento/recusa de kit escalado só reabre `originRequestId` sem irmãos pendentes/em trânsito (`hasPendingKitEscalation`); recebimento no Gestor reserva seriais recebidos para `originRequestId`; cancelamento realoca estoque reservado em FIFO via `executeSystemTransaction`; `createProductLink` garante 1:1 vigente e audita o fornecedor encerrado.
+
+### 13.2 F41 — Serviços Complementares Somente em Câmeras & Fim da Duplicidade
+- **Decisões R-25 registradas**:
+  - Somente hardware de categoria `CAMERA` (Khroma ou terceiro) recebe serviços complementares; Totem com câmera embutida não recebe serviço (câmera entra como item próprio do kit).
+  - `KMC-0101` (CRM) permanece obrigatório e cobrado para todas as contas ativas, inclusive contas apenas com hardware em comodato (`eligible-license-items.ts` corrigido).
+  - `KMS-0101` (Personalização de APP) é exclusivo de nível de conta (**máximo 1× por `ConsumerAccount`**), contratável avulso inclusive por clientes apenas de Painel/Totem, e proibido em câmera ou kit.
+- **Schema & limpeza (`20261222010000_f41_hardware_category_and_camera_only_services`)**: `enum HardwareCategory`, `Product.hardwareCategory`, `ContractItem.thirdPartyCategory` (backfill determinístico + remoção idempotente de links não-câmera e `KMS-0101`).
+- **Comodato avulso**: `standalone-hardware-comodato-service.ts` emite `ComodatoCharge` sem depender de serviço ligado; `comodato-hardware-activation-service.ts` ativa o `ContractItem` (com gate GPS) na quitação manual ou webhook Asaas.
+- **Duplicidades fechadas**: serviço avulso duplicado na conta, serviço compartilhado do kit vs membro, e bypass irrestrito de equipamento de terceiro.
+- **Diagnóstico somente leitura**: `scripts/diagnose-non-camera-services.ts` lista contratos existentes com serviços em não-câmeras (faturados vs não faturados).

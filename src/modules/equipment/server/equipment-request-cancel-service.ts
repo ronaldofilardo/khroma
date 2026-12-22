@@ -6,6 +6,11 @@ import { unlockCommercialTermsIfNoCommitment } from '@/modules/billing/server/co
 import { recordEquipmentAudit } from './equipment-audit';
 import { lockEquipmentRequest } from './equipment-request-lock';
 import { notifyEquipmentRequestClosed } from './equipment-request-notifications';
+import {
+  releaseGestorReservedInventories,
+  reopenOriginIfNoPendingSiblings,
+} from './equipment-request-reopen-guard';
+import { releaseDemandAllocationsForRequest } from './demand-allocation-release-service';
 
 /** Cancela uma solicitação de remessa pendente aberta pelo próprio integrador. */
 export async function cancelOwnEquipmentRequest(
@@ -46,17 +51,10 @@ export async function cancelOwnEquipmentRequest(
       throw new ConflictError('Apenas solicitações pendentes podem ser canceladas.');
     }
 
-    if (request.originRequestId) {
-      await tx.equipmentRequest.updateMany({
-        where: { id: request.originRequestId, status: 'ENCAMINHADO_SUPORTE' },
-        data: {
-          status: 'PENDENTE',
-          resolvedAt: null,
-          responseNotes: `Solicitação ${request.requestCode} ao Suporte Central cancelada — reaberto para decisão do Gestor.`,
-          updatedBy: session.userId,
-        },
-      });
-    }
+    const reopenResult = await reopenOriginIfNoPendingSiblings(
+      tx, request.originRequestId, request.requestCode, 'cancelada', session.userId,
+    );
+    await releaseGestorReservedInventories(tx, request.id, session.userId);
 
     if (request.consumerAccountId) {
       await unlockCommercialTermsIfNoCommitment(tx, session, request.consumerAccountId);
@@ -67,7 +65,7 @@ export async function cancelOwnEquipmentRequest(
       entityType: 'EquipmentRequest',
       entityId: request.id,
       before: { status: 'PENDENTE' },
-      after: { status: 'CANCELADO', originReopened: Boolean(request.originRequestId) },
+      after: { status: 'CANCELADO', originReopened: reopenResult.reopened },
     });
     await notifyEquipmentRequestClosed(tx, {
       requestId: request.id, requestCode: request.requestCode,
@@ -75,6 +73,17 @@ export async function cancelOwnEquipmentRequest(
       requesterOrgId: session.organizationId, status: 'CANCELADO', actorId: session.userId,
     });
 
-    return { id: request.id, status: 'CANCELADO' as const, resolvedAt: now };
+    return { id: request.id, status: 'CANCELADO' as const, resolvedAt: now, destination: request.destination };
   });
+}
+
+export async function cancelOwnEquipmentRequestWithRelease(
+  session: Session,
+  input: { readonly requestId: string },
+) {
+  const result = await cancelOwnEquipmentRequest(session, input);
+  if (result.destination === 'SUPORTE_CENTRAL') {
+    await releaseDemandAllocationsForRequest(result.id, session.userId);
+  }
+  return result;
 }

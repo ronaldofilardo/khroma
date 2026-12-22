@@ -26,6 +26,7 @@ export type AssetDto = {
   readonly id: string;
   readonly productId: string | null;
   readonly isThirdPartyHardware?: boolean;
+  readonly thirdPartyCategory?: 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' | 'OUTRO' | null;
   readonly productCode: string;
   readonly productActive: boolean;
   readonly parentItemId: string | null;
@@ -38,6 +39,7 @@ export type AssetDto = {
   readonly serialNumber: string | null;
   readonly productLabel: string;
   readonly isHardware: boolean;
+  readonly hardwareCategory?: 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' | 'OUTRO' | null;
   readonly hasComodato: boolean;
   readonly status: AssetStatus;
   /** Etapa da ativação: `AGUARDANDO_PAGAMENTO` até o SUPORTE confirmar a 1ª licença. */
@@ -103,6 +105,7 @@ export type ProductOptionDto = {
   readonly code: string;
   readonly name: string;
   readonly isHardware: boolean;
+  readonly hardwareCategory?: 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' | 'OUTRO' | null;
   readonly hasComodato: boolean;
   readonly currentPrice: number | null;
   readonly pricesByTerm?: TermPricesMap;

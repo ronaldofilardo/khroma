@@ -85,8 +85,8 @@ describe('equipment kit replacement', () => {
     mocks.tx.product.findMany.mockResolvedValue([
       {
         id: 'required-app',
-        code: 'KMS-0101',
-        name: 'Personalização de APP',
+        code: 'KMS-0104',
+        name: 'Vigilância Colaborativa',
         isHardware: false,
         licensePrices: [{ termMonths: 24, amount: 39, validFrom: new Date('2026-01-01'), validTo: null }],
       },
@@ -99,7 +99,7 @@ describe('equipment kit replacement', () => {
     });
 
     expect(result.migratedServices).toContainEqual(
-      expect.objectContaining({ productId: 'required-app', productCode: 'KMS-0101' }),
+      expect.objectContaining({ productId: 'required-app', productCode: 'KMS-0104' }),
     );
     expect(mocks.tx.contractItem.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({

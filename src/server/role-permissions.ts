@@ -24,6 +24,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'compliance:read', 'compliance:manage', 'compliance:accept', 'outbox:read', 'equipment:stock-entry',
     'equipment:stock-read', 'equipment:request', 'equipment:request:manage',
     'equipment:dispatch', 'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
+    'equipment:purchase-order:manage',
     'closing:generate', 'closing:emit', 'closing:dispute:resolve',
     'location:read', 'location:create', 'location:manage',
     'notification:read', 'notification:manage',

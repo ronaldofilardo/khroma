@@ -7,10 +7,12 @@ import {
   querySuporteDispatchTabTx,
 } from '@/modules/equipment/server/suporte-distribution-tab-repository';
 import { executeStockTrackingTx } from '@/modules/equipment/server/stock-tracking-read';
+import { queryDemandConsolidationTx } from '@/modules/equipment/server/demand-consolidation-repository';
+import { queryPurchaseOrdersTx } from '@/modules/equipment/server/purchase-order-repository';
 import { StockUnifiedView } from './stock-components/StockUnifiedView';
 
-function resolveInitialTab(tab?: string): 'stock' | 'batches' | 'dispatch' {
-  if (tab === 'batches' || tab === 'dispatch' || tab === 'stock') return tab;
+function resolveInitialTab(tab?: string): 'stock' | 'batches' | 'dispatch' | 'demand' {
+  if (tab === 'batches' || tab === 'dispatch' || tab === 'demand' || tab === 'stock') return tab;
   return 'stock';
 }
 
@@ -37,7 +39,11 @@ export async function SuporteDistribuicaoSection({
       initialTab === 'batches' ? await queryBatchesPaginatedTx(tx, { page: 1, pageSize: 50 }) : null;
     const dispatchTab =
       initialTab === 'dispatch' ? await querySuporteDispatchTabTx(tx, session, { page: 1, pageSize: 50 }) : null;
-    return { initialPage, formData, batchCodes, batchesPage, dispatchTab };
+    const demandTab =
+      initialTab === 'demand'
+        ? { rows: await queryDemandConsolidationTx(tx), purchaseOrders: await queryPurchaseOrdersTx(tx), fetchedAtIso: new Date().toISOString() }
+        : null;
+    return { initialPage, formData, batchCodes, batchesPage, dispatchTab, demandTab };
   });
 
   const formattedProducts = payload.formData.products.map((prod) => ({
@@ -54,6 +60,7 @@ export async function SuporteDistribuicaoSection({
       batchCodes={payload.batchCodes}
       initialBatches={payload.batchesPage?.rows ?? null}
       initialDispatch={payload.dispatchTab}
+      initialDemand={payload.demandTab}
       suppliers={payload.formData.suppliers}
       products={formattedProducts}
       distributors={payload.formData.distributors}

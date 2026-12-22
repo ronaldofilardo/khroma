@@ -49,7 +49,7 @@ describe('Equipment Custody Service', () => {
     expect(result.count).toBe(1);
     expect(mockTx.equipmentInventory.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ['eq-1'] }, distributorOrgId: 'org-gestor-1', status: 'ESTOQUE_GESTOR' },
-      data: { assignedOrgId: 'org-integ-1', status: 'EM_TRANSITO_INTEGRADOR', updatedBy: 'user-gestor' },
+      data: { assignedOrgId: 'org-integ-1', status: 'EM_TRANSITO_INTEGRADOR', reservedForRequestId: null, updatedBy: 'user-gestor' },
     });
     expect(mockTx.equipmentMovement.createMany).toHaveBeenCalled();
   });

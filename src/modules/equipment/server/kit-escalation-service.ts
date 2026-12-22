@@ -15,18 +15,12 @@ type EscalateKitInput = {
 type ShortageEntry = { readonly productId: string; readonly quantity: number };
 
 type LoadedKitRecord = {
-  readonly id: string;
-  readonly requestCode: string;
-  readonly destination: string;
-  readonly targetOrgId: string | null;
-  readonly requesterOrgId: string;
-  readonly productId: string;
-  readonly quantity: number;
-  readonly isKit: boolean;
-  readonly kitCamerasCount: number | null;
-  readonly kitCameraProductId: string | null;
-  readonly status: string;
-  readonly _count: { readonly fulfillments: number };
+  readonly id: string; readonly requestCode: string; readonly destination: string;
+  readonly targetOrgId: string | null; readonly requesterOrgId: string;
+  readonly requesterOrg?: { readonly name: string } | null;
+  readonly productId: string; readonly quantity: number; readonly isKit: boolean;
+  readonly kitCamerasCount: number | null; readonly kitCameraProductId: string | null;
+  readonly status: string; readonly _count: { readonly fulfillments: number };
 };
 
 function assertValidKitOrigin(existing: LoadedKitRecord | null, session: Session): LoadedKitRecord {
@@ -58,12 +52,13 @@ export async function escalateKitShortageToSuporte(session: Session, input: Esca
     throw new ForbiddenError('Apenas o Gestor Distribuidor pode encaminhar faltantes ao Suporte Central.');
   }
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
-    await assertGestorDistributorForEscalation(tx, session);
+    const gestorName = await assertGestorDistributorForEscalation(tx, session);
     await lockEquipmentRequest(tx, input.originRequestId);
     const loaded = await tx.equipmentRequest.findUnique({
       where: { id: input.originRequestId },
       select: {
         id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
+        requesterOrg: { select: { name: true } },
         productId: true, quantity: true, isKit: true, kitCamerasCount: true, kitCameraProductId: true,
         status: true, _count: { select: { fulfillments: true } },
       },
@@ -83,7 +78,7 @@ export async function escalateKitShortageToSuporte(session: Session, input: Esca
       data: { status: 'ENCAMINHADO_SUPORTE', resolvedAt: null, responseNotes: 'Faltantes do kit encaminhados ao Suporte Central Khroma', updatedBy: session.userId },
     });
     if (locked.count !== 1) throw new ValidationError('Esta solicitação já foi resolvida ou encaminhada.');
-    const createdEntries: { id: string; requestCode: string; quantity: number }[] = [];
+    const createdEntries: { id: string; requestCode: string; quantity: number; productLabel?: string }[] = [];
     for (const entry of shortageEntries) {
       const created = await tx.equipmentRequest.create({
         data: {
@@ -91,12 +86,12 @@ export async function escalateKitShortageToSuporte(session: Session, input: Esca
           productId: entry.productId, quantity: entry.quantity, originRequestId: existing.id,
           notes: input.notes?.trim() || `Reposição para montagem do kit ${existing.requestCode}`, createdBy: session.userId,
         },
-        select: { id: true, requestCode: true, quantity: true },
+        select: { id: true, requestCode: true, quantity: true, product: { select: { code: true, name: true } } },
       });
-      createdEntries.push(created);
+      createdEntries.push({ id: created.id, requestCode: created.requestCode, quantity: created.quantity, productLabel: created.product ? `${created.product.code} — ${created.product.name}` : undefined });
       await recordEquipmentAudit(tx, session, { action: 'ESCALATE_EQUIPMENT_REQUEST', entityType: 'EquipmentRequest', entityId: created.id, before: { originRequestId: existing.id, status: 'PENDENTE' }, after: { escalatedId: created.id, productId: entry.productId, quantity: entry.quantity } });
     }
-    await notifyKitShortageEscalated(tx, { originRequestId: existing.id, originRequestCode: existing.requestCode, requesterOrgId: existing.requesterOrgId, gestorOrgId: session.organizationId, createdEntries, actorId: session.userId });
+    await notifyKitShortageEscalated(tx, { originRequestId: existing.id, originRequestCode: existing.requestCode, requesterOrgId: existing.requesterOrgId, gestorOrgId: session.organizationId, createdEntries, actorId: session.userId, gestorName, requesterName: existing.requesterOrg?.name });
     return { requestCodes: createdEntries.map((entry) => entry.requestCode), totalEntries: createdEntries.length };
   });
 }

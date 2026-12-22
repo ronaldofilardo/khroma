@@ -14,7 +14,7 @@ it('recusa serviço acoplado a equipamento pai quando não homologado no cardáp
     harness.tx.contractItem.findFirst.mockResolvedValueOnce({
       id: PARENT_EQUIPMENT_ID,
       productId: PARENT_HARDWARE_ID,
-      product: { isHardware: true, hasComodato: true },
+      product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: true },
     });
     harness.tx.productServiceLink.findFirst.mockResolvedValue(null);
 
@@ -26,7 +26,7 @@ it('recusa serviço acoplado a equipamento pai quando não homologado no cardáp
       }),
     ).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
-      message: expect.stringContaining('não está homologado no cardápio do equipamento pai'),
+      message: expect.stringContaining('não está homologado no cardápio'),
     });
   });
 
@@ -39,7 +39,7 @@ it('recusa serviço já associado ao mesmo equipamento (duplicidade)', async () 
       .mockResolvedValueOnce({
         id: PARENT_EQUIPMENT_ID,
         productId: PARENT_HARDWARE_ID,
-        product: { isHardware: true, hasComodato: true },
+        product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: true },
       })
       .mockResolvedValueOnce({ id: 'existing-child-item-id' });
     harness.tx.productServiceLink.findFirst.mockResolvedValue({ id: 'link-1' });
@@ -82,7 +82,7 @@ it('recusa vínculo a equipamento pai inexistente na conta', async () => {
       .mockResolvedValueOnce({
         id: PARENT_EQUIPMENT_ID,
         productId: 'non-khroma-prod-id',
-        product: { isHardware: true, hasComodato: false },
+        product: { isHardware: true, hardwareCategory: 'CAMERA', hasComodato: false },
       })
       .mockResolvedValueOnce(null);
     harness.tx.productServiceLink.count.mockResolvedValueOnce(0);

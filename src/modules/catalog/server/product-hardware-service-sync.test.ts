@@ -19,9 +19,9 @@ describe('syncProductHardwareServices', () => {
       { serviceId: 'old-basic', kind: 'OBRIGATORIO' },
     ]);
     mocks.product.findMany.mockResolvedValueOnce([
-      { id: 'basic-a', code: 'KMS-0101' },
+      { id: 'basic-a', code: 'KMS-0104' },
       { id: 'basic-b', code: 'KMS-0102' },
-      { id: 'optional-a', code: 'KMS-0104' },
+      { id: 'optional-a', code: 'KMS-0105' },
     ]);
 
     const snapshot = await syncProductHardwareServices(

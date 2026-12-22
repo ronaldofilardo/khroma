@@ -51,6 +51,7 @@ export const PERMISSIONS = [
   'equipment:receive',
   'equipment:return',
   'equipment:signal:simulate',
+  'equipment:purchase-order:manage',
   'margin:create',
   'margin:read',
   'margin:activate',

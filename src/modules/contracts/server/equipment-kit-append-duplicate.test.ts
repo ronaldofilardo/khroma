@@ -24,8 +24,8 @@ describe('appendToEquipmentKit duplicate shared/required guard', () => {
     mocks.tx.product.findMany.mockResolvedValue([
       {
         id: serviceId,
-        code: 'KMS-0101',
-        name: 'Personalização de APP',
+        code: 'KMS-0104',
+        name: 'Vigilância Colaborativa',
         isHardware: false,
         licensePrices: [{ termMonths: 24, amount: 39, validFrom: new Date('2026-01-01'), validTo: null }],
       },

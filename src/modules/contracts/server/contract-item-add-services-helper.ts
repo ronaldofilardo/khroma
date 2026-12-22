@@ -2,19 +2,22 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { assertAccountHasEquipmentForStandaloneService } from './contract-item-parent-validation';
 import { assertParentCatalogMenu } from './contract-item-menu-validation';
+import {
+  assertAppPersonalizationRules,
+  findKitSharedServiceDuplicate,
+  findStandaloneServiceDuplicate,
+} from './contract-item-duplicate-validation';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
 import { assertServicesHaveCurrentPrice } from './contract-service-price-guard';
 
-type ServiceSummary = { readonly id: string; readonly name: string; readonly isHardware: boolean };
+type ServiceSummary = { readonly id: string; readonly code?: string; readonly name: string; readonly isHardware: boolean };
 
 /** Resolve lista única de destinos (`undefined` representa serviço avulso sem pai). */
 export function resolveTargetParents(
   parentItemId?: string,
   parentItemIds?: readonly string[],
 ): readonly (string | undefined)[] {
-  if (parentItemIds && parentItemIds.length > 0) {
-    return Array.from(new Set(parentItemIds));
-  }
+  if (parentItemIds && parentItemIds.length > 0) return Array.from(new Set(parentItemIds));
   return [parentItemId];
 }
 
@@ -29,34 +32,32 @@ export async function resolveServiceTargetLink(
   targetParentId: string | undefined,
   srv: ServiceSummary,
 ): Promise<TargetLinkResolution> {
+  await assertAppPersonalizationRules(tx, {
+    consumerAccountId: accountId, service: srv, parentItemId: targetParentId ?? null, equipmentKitId: null,
+  });
   if (!targetParentId) {
     await assertAccountHasEquipmentForStandaloneService(tx, srv, undefined, accountId);
+    if (await findStandaloneServiceDuplicate(tx, accountId, srv.id)) return { action: 'SKIP' };
     return { action: 'CREATE', parentItemId: null, equipmentKitId: null };
   }
 
   const parent = await tx.contractItem.findFirst({
     where: { id: targetParentId, consumerAccountId: accountId, deletedAt: null },
     select: {
-      id: true,
-      productId: true,
-      isThirdPartyHardware: true,
-      equipmentKitId: true,
-      status: true,
-      product: { select: { isHardware: true, hasComodato: true, active: true } },
+      id: true, productId: true, isThirdPartyHardware: true, thirdPartyCategory: true, equipmentKitId: true, status: true,
+      product: { select: { isHardware: true, hardwareCategory: true, hasComodato: true, active: true } },
     },
   });
-  if (parent === null) {
-    throw new ValidationError('Equipamento pai selecionado não encontrado nesta conta.');
-  }
+  if (parent === null) throw new ValidationError('Equipamento pai selecionado não encontrado nesta conta.');
 
   await assertParentCatalogMenu(tx, parent, srv);
+  if (await findKitSharedServiceDuplicate(tx, parent.equipmentKitId, srv.id)) return { action: 'SKIP' };
 
   const duplicate = await tx.contractItem.findFirst({
     where: { parentItemId: parent.id, productId: srv.id, deletedAt: null },
     select: { id: true },
   });
   if (duplicate !== null) return { action: 'SKIP' };
-
   return { action: 'CREATE', parentItemId: parent.id, equipmentKitId: parent.equipmentKitId ?? null };
 }
 
@@ -68,22 +69,10 @@ export async function loadValidatedAccountServices(
   contractTermMonths: number,
 ) {
   const services = await tx.product.findMany({
-    where: {
-      id: { in: [...uniqueIds] },
-      deletedAt: null,
-      active: true,
-      isHardware: false,
-      code: { not: CRM_APP_SERVICE_CODE },
-    },
+    where: { id: { in: [...uniqueIds] }, deletedAt: null, active: true, isHardware: false, code: { not: CRM_APP_SERVICE_CODE } },
     select: {
-      id: true,
-      code: true,
-      name: true,
-      isHardware: true,
-      licensePrices: {
-        orderBy: { validFrom: 'desc' },
-        select: { termMonths: true, amount: true, validFrom: true, validTo: true },
-      },
+      id: true, code: true, name: true, isHardware: true,
+      licensePrices: { orderBy: { validFrom: 'desc' }, select: { termMonths: true, amount: true, validFrom: true, validTo: true } },
     },
   });
   if (services.length !== uniqueIds.length) {

@@ -4,7 +4,8 @@ import type { Session } from '@/server/session';
 import { validateReceiptTransition } from '../domain/custody-rules';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { findLatestDispatchOriginByInventory } from './equipment-movement-lookup';
-import { reopenEscalatedOriginsOnReceipt, type ReopenedRequestSummary } from './equipment-receipt-reopen-service';
+import { type ReopenedRequestSummary } from './equipment-receipt-reopen-service';
+import { handleGestorReceiptReopenAndReserve } from './equipment-receipt-reserve';
 import { recordEquipmentAudit } from './equipment-audit';
 import { notifyEquipmentReceiptConfirmed } from './equipment-custody-notifications';
 
@@ -75,20 +76,10 @@ export async function confirmHardwareReceipt(
       }),
     );
 
-    let reopenedRequests: readonly ReopenedRequestSummary[] = [];
-    if (stage === 'GESTOR') {
-      const serialsByRequest = new Map<string, string[]>();
-      for (const record of validRecords) {
-        const reqId = originByInventory.get(record.id)?.requestId;
-        if (!reqId) continue;
-        const list = serialsByRequest.get(reqId) ?? [];
-        list.push(record.serialNumber);
-        serialsByRequest.set(reqId, list);
-      }
-      if (serialsByRequest.size > 0) {
-        reopenedRequests = await reopenEscalatedOriginsOnReceipt(tx, serialsByRequest, session.userId);
-      }
-    }
+    const reopenedRequests: readonly ReopenedRequestSummary[] =
+      stage === 'GESTOR'
+        ? await handleGestorReceiptReopenAndReserve(tx, validRecords, originByInventory, session.userId)
+        : [];
 
     await recordEquipmentAudit(tx, session, { action: 'CONFIRM_EQUIPMENT_RECEIPT', entityType: 'EquipmentInventory', entityId: validIds[0] ?? session.organizationId, after: { stage, count: updated.count, serialNumbers: validRecords.map((record) => record.serialNumber) } });
     const firstRecord = validRecords[0];

@@ -1,5 +1,6 @@
 import type { AssetDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { isAppPersonalizationServiceCode } from '@/modules/contracts/domain/hardware-service-eligibility-rules';
 
 function resolveMenuForEquipment(
   parent: AssetDto,
@@ -9,8 +10,8 @@ function resolveMenuForEquipment(
   const matched = parent.productId ? products.find((prod) => prod.id === parent.productId) : undefined;
   const usesMenu = Boolean(matched && (matched.hasComodato || matched.associatedServices.length > 0));
   return usesMenu
-    ? (matched?.associatedServices.filter((srv) => srv.code !== CRM_APP_SERVICE_CODE) ?? [])
-    : generalServices;
+    ? (matched?.associatedServices.filter((srv) => srv.code !== CRM_APP_SERVICE_CODE && !isAppPersonalizationServiceCode(srv.code)) ?? [])
+    : generalServices.filter((srv) => !isAppPersonalizationServiceCode(srv.code));
 }
 
 /** Deriva serviços elegíveis (interseção) e quantidade real de licenças para múltiplos equipamentos. */
@@ -47,14 +48,18 @@ export function deriveAddServicesOptions(input: {
   const targetIds = isStandalone ? [null] : selectedParents.map((parent) => parent.id);
 
   const availableServices = candidateServices.filter((srv) => {
-    const linkedCount = targetIds.filter((targetId) =>
-      input.accountItems.some(
+    const linkedCount = targetIds.filter((targetId) => {
+      const targetParent = targetId ? selectedParents.find((parent) => parent.id === targetId) : undefined;
+      return input.accountItems.some(
         (asset) =>
-          asset.parentItemId === targetId &&
           asset.replacedByItemId === null &&
-          asset.productId === srv.id,
-      ),
-    ).length;
+          asset.productId === srv.id &&
+          (asset.parentItemId === targetId ||
+            (Boolean(targetParent?.equipmentKitId) &&
+              asset.parentItemId === null &&
+              asset.equipmentKitId === targetParent?.equipmentKitId)),
+      );
+    }).length;
     linkedByServiceId[srv.id] = linkedCount;
     return linkedCount < targetIds.length;
   });

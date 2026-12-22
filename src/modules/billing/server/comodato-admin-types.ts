@@ -30,6 +30,8 @@ export type ScopedComodatoRowDto = {
   readonly requestCode: string | null;
   readonly integratorOrgId: string;
   readonly integratorName: string;
+  readonly consumerGroupKey: string;
+  readonly consumerGroupLabel: string;
   readonly managerId: string | null;
   readonly productId: string;
   readonly productCode: string;

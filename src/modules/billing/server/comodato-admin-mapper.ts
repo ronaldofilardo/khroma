@@ -1,5 +1,9 @@
 import { toNumber } from '@/modules/billing/server/amount';
 import {
+  formatOpaqueConsumerLabel,
+  UNLINKED_CONSUMER_GROUP_KEY,
+} from '@/modules/billing/domain/comodato-grouping-rules';
+import {
   canActorSendComodatoBoleto,
   canConfirmComodatoPayment,
   canReportComodatoPayment,
@@ -20,7 +24,7 @@ type RawInstallment = {
 
 type RawComodatoRow = {
   readonly id: string; readonly equipmentRequestId: string | null; readonly activationChargeId?: string | null;
-  readonly organizationId: string; readonly managerId: string | null; readonly productId: string;
+  readonly organizationId: string; readonly consumerAccountId?: string | null; readonly managerId: string | null; readonly productId: string;
   readonly quantity: number; readonly totalAmount: unknown; readonly installmentsCount: number; readonly status: string;
   readonly product: { readonly code: string; readonly name: string };
   readonly installments: readonly RawInstallment[];
@@ -74,6 +78,8 @@ export function toScopedComodatoRowDto(
     requestCode: row.equipmentRequestId ? (reqCodes.get(row.equipmentRequestId) ?? null) : null,
     integratorOrgId: row.organizationId,
     integratorName: orgNames.get(row.organizationId) ?? 'Integrador',
+    consumerGroupKey: row.consumerAccountId ?? UNLINKED_CONSUMER_GROUP_KEY,
+    consumerGroupLabel: formatOpaqueConsumerLabel(row.consumerAccountId ?? null),
     managerId: row.managerId,
     productId: row.productId,
     productCode: row.product.code,

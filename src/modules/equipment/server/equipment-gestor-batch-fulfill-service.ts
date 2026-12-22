@@ -71,7 +71,7 @@ export async function dispatchKitGroupFromGestor(
 
       const updated = await tx.equipmentInventory.updateMany({
         where: { id: { in: matchedIds }, distributorOrgId: session.organizationId, status: 'ESTOQUE_GESTOR' },
-        data: { assignedOrgId: input.integratorOrgId, status: 'EM_TRANSITO_INTEGRADOR', updatedBy: session.userId },
+        data: { assignedOrgId: input.integratorOrgId, status: 'EM_TRANSITO_INTEGRADOR', reservedForRequestId: null, updatedBy: session.userId },
       });
       if (updated.count !== matchedIds.length) {
         throw new Error('Conflito de concorrência: parte dos seriais já foi movimentada.');

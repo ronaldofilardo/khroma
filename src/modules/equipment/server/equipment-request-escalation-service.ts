@@ -35,13 +35,14 @@ export async function escalateEquipmentRequestToSuporte(
   if (!validation.valid) throw new Error(validation.error);
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
-    await assertGestorDistributorForEscalation(tx, session);
+    const gestorName = await assertGestorDistributorForEscalation(tx, session);
     await lockEquipmentRequest(tx, input.originRequestId);
     const existing = await tx.equipmentRequest.findUnique({
       where: { id: input.originRequestId },
       select: {
         id: true, requestCode: true, destination: true, targetOrgId: true, requesterOrgId: true,
         productId: true, quantity: true, isKit: true, status: true,
+        requesterOrg: { select: { name: true } },
         escalatedRequests: {
           where: { status: 'PENDENTE', deletedAt: null },
           select: { id: true, status: true, quantity: true, _count: { select: { fulfillments: true } } },
@@ -50,30 +51,17 @@ export async function escalateEquipmentRequestToSuporte(
       },
     });
     const valid = validateEscalationOrigin(existing, session, input.quantity, input.productId);
-
     const locked = await tx.equipmentRequest.updateMany({
       where: { id: valid.id, status: 'PENDENTE' },
-      data: {
-        status: 'ENCAMINHADO_SUPORTE',
-        resolvedAt: null,
-        responseNotes: 'Encaminhado ao Suporte Central Khroma',
-        updatedBy: session.userId,
-      },
+      data: { status: 'ENCAMINHADO_SUPORTE', resolvedAt: null, responseNotes: 'Encaminhado ao Suporte Central Khroma', updatedBy: session.userId },
     });
-    if (locked.count !== 1) {
-      throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
-    }
+    if (locked.count !== 1) throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
 
     const created = await tx.equipmentRequest.create({
       data: {
-        requesterOrgId: session.organizationId,
-        destination: 'SUPORTE_CENTRAL',
-        targetOrgId: null,
-        productId: input.productId,
-        quantity: input.quantity,
-        originRequestId: valid.id,
-        notes: input.notes?.trim() || null,
-        createdBy: session.userId,
+        requesterOrgId: session.organizationId, destination: 'SUPORTE_CENTRAL', targetOrgId: null,
+        productId: input.productId, quantity: input.quantity, originRequestId: valid.id,
+        notes: input.notes?.trim() || null, createdBy: session.userId,
       },
       include: {
         product: { select: { id: true, code: true, name: true } },
@@ -82,16 +70,15 @@ export async function escalateEquipmentRequestToSuporte(
       },
     });
     await recordEquipmentAudit(tx, session, {
-      action: 'ESCALATE_EQUIPMENT_REQUEST',
-      entityType: 'EquipmentRequest',
-      entityId: created.id,
-      before: { originRequestId: valid.id, status: 'PENDENTE' },
-      after: { escalatedId: created.id, quantity: input.quantity },
+      action: 'ESCALATE_EQUIPMENT_REQUEST', entityType: 'EquipmentRequest', entityId: created.id,
+      before: { originRequestId: valid.id, status: 'PENDENTE' }, after: { escalatedId: created.id, quantity: input.quantity },
     });
+    const productLabel = created.product ? `${created.product.code} — ${created.product.name}` : undefined;
     await notifyEquipmentRequestEscalated(tx, {
-      escalatedId: created.id, originRequestId: valid.id,
-      requesterOrgId: valid.requesterOrgId, gestorOrgId: session.organizationId,
-      quantity: input.quantity, actorId: session.userId,
+      escalatedId: created.id, originRequestId: valid.id, requesterOrgId: valid.requesterOrgId,
+      gestorOrgId: session.organizationId, quantity: input.quantity, actorId: session.userId,
+      escalatedCode: created.requestCode, originRequestCode: valid.requestCode,
+      gestorName, requesterName: valid.requesterOrg?.name, productLabel,
     });
     return created;
   });

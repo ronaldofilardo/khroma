@@ -19,9 +19,11 @@ import { SuporteDispatchTable } from './SuporteDispatchTable';
 export function SuporteRequestsCard({
   requests,
   inventory,
+  onStockMutated,
 }: {
   readonly requests: readonly EquipmentRequestDto[];
   readonly inventory: readonly StockInventoryItemDto[];
+  readonly onStockMutated?: () => void;
 }) {
   const [state, formAction, isPending] = useActionState(resolveEquipmentRequestAction, initialRequestActionState);
   const [resolveTarget, setResolveTarget] = useState<ResolveModalTarget | null>(null);
@@ -94,7 +96,7 @@ export function SuporteRequestsCard({
       <SuporteDispatchTable requests={visibleRequests} onFulfill={setFulfillTarget} onReject={handleReject} />
 
       {fulfillTarget && (
-        <FulfillSuporteRequestModal target={fulfillTarget} inventory={inventory} onClose={() => setFulfillTarget(null)} />
+        <FulfillSuporteRequestModal target={fulfillTarget} inventory={inventory} onClose={() => setFulfillTarget(null)} onDispatched={onStockMutated} />
       )}
       {resolveTarget && (
         <ResolveRequestModal target={resolveTarget} onClose={() => setResolveTarget(null)} formAction={formAction} isPending={isPending} errorMessage={!state.ok ? state.message : null} />

@@ -25,11 +25,17 @@ export async function assembleAndDispatchKit(
         parentInventoryId: null,
         ...(pendingRequest?.kitCameraProductId ? { productId: pendingRequest.kitCameraProductId } : {}),
       },
-      select: { id: true, serialNumber: true },
+      select: { id: true, serialNumber: true, reservedForRequestId: true },
     });
 
     if (components.length !== trimmedComponents.length) {
       throw new Error('Um ou mais componentes não foram encontrados no estoque do distribuidor, não correspondem ao modelo da câmera ou já estão acoplados.');
+    }
+    const blockedComponent = components.find(
+      (comp) => comp.reservedForRequestId && comp.reservedForRequestId !== pendingRequest?.id,
+    );
+    if (blockedComponent) {
+      throw new Error(`O serial ${blockedComponent.serialNumber} está reservado para outro pedido escalado.`);
     }
 
     const componentIds = components.map((component) => component.id);
@@ -39,6 +45,7 @@ export async function assembleAndDispatchKit(
         parentInventoryId: parent.id,
         assignedOrgId: input.integratorOrgId,
         status: 'EM_TRANSITO_INTEGRADOR',
+        reservedForRequestId: null,
         updatedBy: session.userId,
       },
     });
@@ -51,6 +58,7 @@ export async function assembleAndDispatchKit(
       data: {
         assignedOrgId: input.integratorOrgId,
         status: 'EM_TRANSITO_INTEGRADOR',
+        reservedForRequestId: null,
         updatedBy: session.userId,
       },
     });

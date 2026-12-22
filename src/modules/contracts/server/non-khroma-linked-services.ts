@@ -1,6 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
 import { CRM_APP_SERVICE_CODE } from './consumer-crm-service';
+import { APP_PERSONALIZATION_SERVICE_CODE } from '../domain/hardware-service-eligibility-rules';
 import { assertServicesHaveCurrentPrice } from './contract-service-price-guard';
 
 type LinkedServiceSummary = {
@@ -30,7 +31,7 @@ export async function createNonKhromaLinkedServices(
       deletedAt: null,
       active: true,
       isHardware: false,
-      code: { not: CRM_APP_SERVICE_CODE },
+      code: { notIn: [CRM_APP_SERVICE_CODE, APP_PERSONALIZATION_SERVICE_CODE] },
     },
     select: {
       id: true,

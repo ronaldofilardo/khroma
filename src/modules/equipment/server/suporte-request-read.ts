@@ -40,13 +40,21 @@ export async function querySuporteDispatchRequestsTx(
 ) {
   const pageSize = Math.min(Math.max(pagination?.pageSize ?? 50, 1), 100);
   const page = Math.max(pagination?.page ?? 1, 1);
-  const requests = await tx.equipmentRequest.findMany({
-    where: { destination: 'SUPORTE_CENTRAL' },
-    orderBy: { createdAt: 'desc' },
-    skip: (page - 1) * pageSize,
-    take: pageSize,
-    include: SUPORTE_DISPATCH_INCLUDE,
-  });
+  const [pendingRequests, historyRequests] = await Promise.all([
+    tx.equipmentRequest.findMany({
+      where: { destination: 'SUPORTE_CENTRAL', status: 'PENDENTE', deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+      include: SUPORTE_DISPATCH_INCLUDE,
+    }),
+    tx.equipmentRequest.findMany({
+      where: { destination: 'SUPORTE_CENTRAL', status: { not: 'PENDENTE' }, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: SUPORTE_DISPATCH_INCLUDE,
+    }),
+  ]);
+  const requests = [...pendingRequests, ...historyRequests];
 
   const lookupIds = [...new Set(requests.flatMap((req) => (req.originRequestId ? [req.id, req.originRequestId] : [req.id])))];
   const charges = lookupIds.length

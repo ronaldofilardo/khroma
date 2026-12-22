@@ -17,18 +17,32 @@ type RequestEscalatedParams = {
   readonly gestorOrgId: string;
   readonly quantity: number;
   readonly actorId: string;
+  readonly escalatedCode?: string;
+  readonly originRequestCode?: string;
+  readonly gestorName?: string;
+  readonly requesterName?: string;
+  readonly productLabel?: string;
 };
 
 type RequestClosedParams = {
-  readonly requestId: string;
-  readonly requestCode: string;
+  readonly requestId: string; readonly requestCode: string;
   readonly destination: 'SUPORTE_CENTRAL' | 'GESTOR_DISTRIBUIDOR';
-  readonly targetOrgId: string | null;
-  readonly requesterOrgId: string;
-  readonly status: 'RECUSADO' | 'CANCELADO';
-  readonly actorId: string;
+  readonly targetOrgId: string | null; readonly requesterOrgId: string;
+  readonly status: 'RECUSADO' | 'CANCELADO'; readonly actorId: string;
   readonly notifyRequester?: boolean;
 };
+
+function buildEscalatedSupportCopy(params: RequestEscalatedParams): { title: string; body: string } {
+  const title = params.escalatedCode && params.gestorName
+    ? `Pedido ${params.escalatedCode} — ${params.gestorName}`
+    : params.gestorName ? `Pedido encaminhado — ${params.gestorName}` : 'Pedido encaminhado ao suporte';
+  if (!params.productLabel) {
+    return { title, body: `Gestor encaminhou ${params.quantity} unidade(s) para atendimento no estoque central.` };
+  }
+  const origin = params.originRequestCode ? ` · Origem: ${params.originRequestCode}` : '';
+  const requester = params.requesterName ? ` (${params.requesterName})` : '';
+  return { title, body: `${params.productLabel} (${params.quantity} un.)${origin}${requester}.` };
+}
 
 export async function notifyEquipmentRequestCreated(tx: TenantTransaction, params: RequestCreatedParams): Promise<void> {
   const isCentral = params.destination === 'SUPORTE_CENTRAL';
@@ -39,39 +53,25 @@ export async function notifyEquipmentRequestCreated(tx: TenantTransaction, param
     title: isCentral ? `Pedido ${params.requestCode} no central` : `Pedido ${params.requestCode} recebido`,
     body: `${params.quantity} equipamento(s) aguardando atendimento.`,
     href: isCentral ? '/painel/distribuicao?tab=dispatch' : '/painel/distribuicao',
-    entityType: 'EquipmentRequest',
-    entityId: params.requestId,
-    dedupeKey: `equipment:request:${params.requestId}`,
-    groupCount: params.quantity,
-    actorId: params.actorId,
+    entityType: 'EquipmentRequest', entityId: params.requestId,
+    dedupeKey: `equipment:request:${params.requestId}`, groupCount: params.quantity, actorId: params.actorId,
   });
 }
 
 export async function notifyEquipmentRequestEscalated(tx: TenantTransaction, params: RequestEscalatedParams): Promise<void> {
   await resolveNotificationsInTx(tx, { targetOrganizationId: params.gestorOrgId, dedupeKey: `equipment:request:${params.originRequestId}`, resolvedBy: params.actorId });
+  const copy = buildEscalatedSupportCopy(params);
   await emitNotificationInTx(tx, {
-    targetOrganizationId: null,
-    type: 'EQUIPMENT_REQUEST_ESCALATED',
-    title: 'Pedido encaminhado ao suporte',
-    body: `Gestor encaminhou ${params.quantity} unidade(s) para atendimento no estoque central.`,
-    href: '/painel/distribuicao?tab=dispatch',
-    entityType: 'EquipmentRequest',
-    entityId: params.escalatedId,
-    dedupeKey: `equipment:request:${params.escalatedId}`,
-    groupCount: params.quantity,
-    actorId: params.actorId,
+    targetOrganizationId: null, type: 'EQUIPMENT_REQUEST_ESCALATED', title: copy.title, body: copy.body,
+    href: '/painel/distribuicao?tab=dispatch', entityType: 'EquipmentRequest', entityId: params.escalatedId,
+    dedupeKey: `equipment:request:${params.escalatedId}`, groupCount: params.quantity, actorId: params.actorId,
   });
   await emitNotificationInTx(tx, {
-    targetOrganizationId: params.requesterOrgId,
-    type: 'EQUIPMENT_REQUEST_UPDATED',
+    targetOrganizationId: params.requesterOrgId, type: 'EQUIPMENT_REQUEST_UPDATED',
     title: 'Pedido encaminhado ao suporte',
     body: `Seu pedido de ${params.quantity} unidade(s) foi encaminhado ao Suporte Central.`,
-    href: '/painel/equipamentos',
-    entityType: 'EquipmentRequest',
-    entityId: params.originRequestId,
-    dedupeKey: `equipment:request-escalated:${params.originRequestId}`,
-    groupCount: params.quantity,
-    actorId: params.actorId,
+    href: '/painel/equipamentos', entityType: 'EquipmentRequest', entityId: params.originRequestId,
+    dedupeKey: `equipment:request-escalated:${params.originRequestId}`, groupCount: params.quantity, actorId: params.actorId,
   });
 }
 

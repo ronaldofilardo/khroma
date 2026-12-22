@@ -30,8 +30,8 @@ export async function createProductLink(session: Session, rawInput: unknown) {
     if (company === null) throw new NotFoundError('Empresa responsável não encontrada.');
 
     const openLink = await tx.productCompanyLink.findFirst({
-      where: { productId: product.id, companyId: company.id, validTo: null },
-      select: { id: true, validFrom: true, validTo: true },
+      where: { productId: product.id, validTo: null },
+      select: { id: true, companyId: true, validFrom: true, validTo: true },
     });
     const conflict = getVigencyConflictError(
       input.validFrom,
@@ -64,7 +64,7 @@ export async function createProductLink(session: Session, rawInput: unknown) {
       before:
         openLink === null
           ? null
-          : { companyId: company.id, validFrom: openLink.validFrom, validTo: null },
+          : { companyId: openLink.companyId, validFrom: openLink.validFrom, validTo: null },
       after: { productId: product.id, companyId: company.id, validFrom: input.validFrom },
     });
 

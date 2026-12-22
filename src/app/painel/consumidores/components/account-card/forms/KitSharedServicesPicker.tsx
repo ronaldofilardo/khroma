@@ -2,6 +2,10 @@
 
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { isCrmManagedServiceCode } from '@/modules/contracts/domain/consumer-crm';
+import {
+  canHardwareReceiveServices,
+  isAppPersonalizationServiceCode,
+} from '@/modules/contracts/domain/hardware-service-eligibility-rules';
 import { CategorizedServicesSelector } from '../CategorizedServicesSelector';
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import { collectAllMemberServiceIds } from './kit-unit-services';
@@ -30,11 +34,21 @@ function resolveEligibleSharedServices(
     (prod) =>
       !prod.isHardware &&
       !isCrmManagedServiceCode(prod.code) &&
+      !isAppPersonalizationServiceCode(prod.code) &&
       prod.currentPrice !== null &&
       !existingSet.has(prod.id) &&
       !memberServiceIds.has(prod.id),
   );
 
+  const hasCameraInKit = members.some((member) => {
+    if (member.kind === 'thirdParty') return true;
+    const hw = products.find((product) => product.id === member.productId);
+    return hw?.hardwareCategory ? canHardwareReceiveServices({ isHardware: true, hardwareCategory: hw.hardwareCategory }) : Boolean(hw?.associatedServices.length);
+  }) || existingHardwareIds.some((hwId) => {
+    const hw = products.find((product) => product.id === hwId);
+    return hw?.hardwareCategory ? canHardwareReceiveServices({ isHardware: true, hardwareCategory: hw.hardwareCategory }) : Boolean(hw?.associatedServices.length);
+  });
+  if (!hasCameraInKit) return [];
   if (catalogHwIds.size === 0) return serviceOptions;
 
   const compatibleIds = new Set<string>();

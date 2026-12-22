@@ -10,6 +10,10 @@ import {
 import { lockEquipmentRequest } from './equipment-request-lock';
 import { recordEquipmentAudit } from './equipment-audit';
 import { notifyEquipmentDispatched } from './equipment-custody-notifications';
+import {
+  assertInventoriesNotReservedForOtherRequest,
+  markDemandAllocationsDispatched,
+} from './demand-allocation-dispatch';
 
 function normalizeUniqueSerials(serialNumbers: readonly string[]): string[] {
   const unique = [...new Set(serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
@@ -52,6 +56,7 @@ export async function fulfillSuporteEquipmentRequest(
     }
 
     const matchedIds = matched.map((record) => record.id);
+    await assertInventoriesNotReservedForOtherRequest(tx, matchedIds, request.id);
     const toDistributor = request.requesterOrg.isDistributor;
     const toStatus = toDistributor ? ('EM_TRANSITO_GESTOR' as const) : ('EM_TRANSITO_INTEGRADOR' as const);
     const updateData = toDistributor
@@ -91,6 +96,7 @@ export async function fulfillSuporteEquipmentRequest(
       },
     });
 
+    await markDemandAllocationsDispatched(tx, request.id, matchedIds, session.userId);
     await annotateEscalatedOriginDispatched(tx, request.originRequestId, session.userId, matchedIds.length, request.requestCode);
     await recordEquipmentAudit(tx, session, { action: 'DISPATCH_SUPORTE_EQUIPMENT', entityType: 'EquipmentRequest', entityId: request.id, after: { count: matchedIds.length, toStatus, isPartial: outcome.isPartial } });
     await notifyEquipmentDispatched(tx, { targetOrgId: request.requesterOrgId, toDistributor, count: matchedIds.length, requestId: request.id, requestCode: request.requestCode, isPartial: outcome.isPartial, resolvedTargetOrgId: null, actorId: session.userId });

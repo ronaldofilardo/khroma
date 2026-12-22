@@ -6,8 +6,8 @@ import { authenticateRequest } from '@/server/authenticate';
 import type { RequestActionState } from '@/app/painel/equipamentos/types';
 import {
   createEquipmentRequest,
-  updateEquipmentRequestStatus,
 } from './equipment-request-service';
+import { updateEquipmentRequestStatusWithRelease } from './equipment-request-status-service';
 import { escalateEquipmentRequestToSuporte } from './equipment-request-escalation-service';
 import { formatEquipmentActionError } from './equipment-action-error';
 
@@ -81,7 +81,7 @@ export async function resolveEquipmentRequestAction(
       return { ok: false, message: 'Atendimento só pode ser concluído via despacho físico de equipamentos.' };
     }
 
-    await updateEquipmentRequestStatus(session, { requestId, status, responseNotes });
+    await updateEquipmentRequestStatusWithRelease(session, { requestId, status, responseNotes });
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/equipamentos');
     revalidatePath('/painel/consumidores');

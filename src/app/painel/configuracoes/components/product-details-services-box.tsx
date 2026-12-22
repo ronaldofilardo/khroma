@@ -2,6 +2,7 @@
 
 import { formatMoney } from '@/lib/format';
 import type { ProductDto } from '@/app/painel/configuracoes/dto';
+import { canHardwareReceiveServices } from '@/modules/contracts/domain/hardware-service-eligibility-rules';
 
 export function ProductDetailsServicesBox({ product }: { readonly product: ProductDto }) {
   if (!product.isHardware) {
@@ -19,6 +20,13 @@ export function ProductDetailsServicesBox({ product }: { readonly product: Produ
             {product.description || 'Sem descrição técnica informada.'}
           </p>
         </div>
+      </div>
+    );
+  }
+  if (product.hardwareCategory && !canHardwareReceiveServices({ isHardware: true, hardwareCategory: product.hardwareCategory })) {
+    return (
+      <div className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-2.5 text-xs text-[var(--color-text-secondary)]">
+        Categoria <strong>{product.hardwareCategory}</strong> — este hardware não recebe serviços complementares.
       </div>
     );
   }

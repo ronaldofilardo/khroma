@@ -14,7 +14,7 @@ describe('Distributor Option Summary', () => {
         { status: 'PENDENTE', quantity: 2, isKit: true, requesterOrg: { id: 'dist-a', isDistributor: true } },
       ],
       [
-        { status: 'EM_POSSE_GESTOR', distributorOrg: { id: 'dist-a' } },
+        { status: 'ESTOQUE_GESTOR', distributorOrg: { id: 'dist-a' } },
         { status: 'EM_TRANSITO_GESTOR', distributorOrg: { id: 'dist-b' } },
         { status: 'EM_ESTOQUE', distributorOrg: { id: 'dist-b' } },
       ],
