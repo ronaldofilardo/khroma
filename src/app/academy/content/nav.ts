@@ -26,15 +26,15 @@ export const PUBLIC_NAV: readonly NavItem[] = [
 export const SUPPORT_PROFILE: ProfileCard = {
   slug: 'suporte',
   label: 'Suporte Global',
-  tagline: 'Rede, faturamento, estoque e conformidade',
+  tagline: 'Rede, faturamento, estoque, demanda e auditoria',
   icon: 'life-buoy',
 };
 
 export const PUBLIC_PROFILES: readonly ProfileCard[] = [
-  { slug: 'gestor', label: 'Gestor Regional', tagline: 'Carteira, integradores, repasse e distribuição', icon: 'briefcase' },
-  { slug: 'coordenador', label: 'Coordenador', tagline: 'Triagem de leads e conversão da região', icon: 'users' },
-  { slug: 'integrador', label: 'Integrador', tagline: 'Clientes, equipamentos e financeiro', icon: 'handshake' },
-  { slug: 'funcionario', label: 'Funcionário', tagline: 'Operação técnica da carteira', icon: 'clipboard' },
+  { slug: 'gestor', label: 'Gestor Regional', tagline: 'Carteira, saúde financeira, integradores e distribuição', icon: 'briefcase' },
+  { slug: 'coordenador', label: 'Coordenador', tagline: 'Triagem e acompanhamento de leads da região', icon: 'users' },
+  { slug: 'integrador', label: 'Integrador', tagline: 'Clientes, equipamentos, GPS e financeiro', icon: 'handshake' },
+  { slug: 'funcionario', label: 'Funcionário', tagline: 'Operação técnica e check-in de localização', icon: 'clipboard' },
   { slug: 'estoquista', label: 'Estoquista', tagline: 'Conferência de entrada por scanner', icon: 'scan' },
 ];
 
@@ -42,35 +42,35 @@ export const ROADMAP: readonly RoadmapStep[] = [
   {
     title: 'Escolha seu perfil e leia o manual',
     description:
-      'Cada perfil tem um manual próprio com o passo a passo de cada aba, menu e função do painel. Comece pela visão geral do seu papel.',
+      'Cada perfil tem um manual próprio com o passo a passo de cada tela e botão do painel.',
     href: '/academy#perfis',
   },
   {
-    title: 'Conclua o checklist de boas-vindas',
+    title: 'Aceite os termos e conclua o guia inicial',
     description:
-      'Ao entrar no painel, o banner de onboarding mostra o que falta configurar para o seu perfil. Marque tudo antes de operar.',
+      'No primeiro acesso, aceite os termos vigentes (exceto Estoquista) e conclua o guia de primeiros passos na home.',
     href: '/academy/gestor#visao-geral',
   },
   {
     title: 'Domine a tela do dia a dia',
     description:
-      'Resumo + leads ou clientes: é por ali que seu trabalho passa todos os dias. Aprenda os status e as ações de cada linha da tabela.',
+      'Clientes, equipamentos e check-in de localização: aprenda cada etapa e o significado de cada etiqueta.',
     href: '/academy/integrador#consumidores',
   },
   {
-    title: 'Aprenda o fluxo financeiro do seu papel',
+    title: 'Entenda o financeiro do seu papel',
     description:
-      'Faturamento, extrato, repasse ou financeiro: cada perfil enxerga uma fatia diferente do dinheiro. Saiba o que é seu e o que é do SUPORTE.',
+      'Cobrança pelo Asaas, fechamento mensal, saúde financeira ou repasses: cada perfil vê apenas a sua parte.',
     href: '/academy/integrador#financeiro',
   },
   {
     title: 'Use os recursos de apoio',
-    description: 'Glossário de termos, modelos de mensagem prontos e a central de atendimento ficam na coluna de recursos.',
+    description: 'Glossário simples, mensagens prontas para WhatsApp e atendimento ficam na coluna de recursos.',
     href: '/academy/glossario#operacao',
   },
   {
     title: 'Conte com o suporte',
-    description: 'Dúvida que não sai do manual? A página de atendimento reúne os canais e o FAQ geral do sistema.',
+    description: 'Dúvida que não resolveu no manual? Veja os canais e as perguntas frequentes.',
     href: '/academy/atendimento#canais',
   },
 ];

@@ -4,7 +4,7 @@ export const MODELOS_PAGE: AcademyPage = {
   slug: 'modelos',
   kind: 'resource',
   title: 'Modelos de mensagem',
-  description: 'Textos prontos para atendimento — copie e adapte à sua realidade.',
+  description: 'Textos prontos para atendimento e WhatsApp — copie e adapte.',
   icon: 'file-text',
   sections: [
     {
@@ -13,18 +13,23 @@ export const MODELOS_PAGE: AcademyPage = {
       blocks: [
         {
           type: 'copy',
+          label: 'Envio de link de cobrança Asaas no WhatsApp',
+          text: 'Olá, {nome}! Segue o link da sua parcela referente a {competência}: {link}. Você pode pagar por Pix, boleto ou cartão direto na página. Qualquer dúvida, estou por aqui!',
+        },
+        {
+          type: 'copy',
           label: 'Confirmação de pagamento informado',
-          text: 'Olá, {nome}! Confirmamos a recepção do pagamento referente a {competência}. O status já foi atualizado no sistema e o próximo fechamento seguirá normalmente. Qualquer dúvida, é só responder esta mensagem.',
+          text: 'Olá, {nome}! Confirmamos o recebimento do pagamento referente a {competência}. O status já foi atualizado no sistema. Qualquer dúvida, é só responder esta mensagem.',
         },
         {
           type: 'copy',
           label: 'Lembrete de vencimento do fechamento',
-          text: 'Olá, {nome}! O fechamento de {competência} vence em {data}. O boleto está disponível na aba Financeiro > A Pagar à Khroma. Após o pagamento, registre o informe para liberarmos a quitação.',
+          text: 'Olá, {nome}! O fechamento de {competência} vence em {data}. O boleto está em Financeiro > A Pagar à Khroma. Após pagar, informe o pagamento no sistema.',
         },
         {
           type: 'copy',
-          label: 'Contestação recebida (pendente de análise)',
-          text: 'Olá, {nome}! Recebemos sua contestação sobre o item {item} do fechamento de {competência}. O valor está congelado até a análise — em até {prazo} retornamos com a decisão. Nenhuma cobrança extra será emitida enquanto isso.',
+          label: 'Contestação recebida (em análise)',
+          text: 'Olá, {nome}! Recebemos sua contestação sobre o item {item} de {competência}. O valor fica congelado até a análise — em até {prazo} retornamos com a decisão.',
         },
       ],
     },
@@ -35,28 +40,33 @@ export const MODELOS_PAGE: AcademyPage = {
         {
           type: 'copy',
           label: 'Primeiro contato com lead atribuído',
-          text: 'Olá, {nome}! Aqui é {responsável} da {região}. Recebi seu contato e vou te atender pessoalmente. Pode me contar o que você precisa? Respondo por aqui mesmo.',
+          text: 'Olá, {nome}! Aqui é {responsável} da {região}. Recebi seu contato e vou te atender pessoalmente. Como posso ajudar?',
         },
         {
           type: 'copy',
           label: 'Encaminhamento para outro integrador',
-          text: 'Olá, {nome}! Para te atender da melhor forma, vou passar seu contato para {integrador}, responsável pela sua região. Ele entrará em contato em breve — obrigado pela compreensão!',
+          text: 'Olá, {nome}! Vou passar seu contato para {integrador}, responsável pela sua região. Ele falará com você em breve!',
         },
       ],
     },
     {
       id: 'equipamentos',
-      title: 'Equipamentos & ativação',
+      title: 'Equipamentos, visita e ativação',
       blocks: [
         {
           type: 'copy',
-          label: 'Solicitação de número de série',
-          text: 'Olá, {nome}! Para concluir a ativação do seu equipamento, precisamos do número de série (S/N) impresso na etiqueta do aparelho. Pode nos enviar uma foto da etiqueta? Assim que recebermos, ativamos sua licença.',
+          label: 'Aviso de visita técnica e check-in de localização',
+          text: 'Olá, {nome}! Nossa equipe irá ao local em {data} às {hora} para instalar e registrar a localização (GPS e etiqueta) do seu equipamento. Pode confirmar o acesso ao local?',
+        },
+        {
+          type: 'copy',
+          label: 'Solicitação de número de série (S/N)',
+          text: 'Olá, {nome}! Para concluir a ativação, precisamos do número de série (S/N) na etiqueta do aparelho. Pode enviar uma foto nítida da etiqueta?',
         },
         {
           type: 'copy',
           label: 'Confirmação de ativação',
-          text: 'Olá, {nome}! Tudo certo: sua licença foi ativada e o equipamento já está liberado. O boleto de ativação segue o vencimento combinado ({data}). Guarde este canal para qualquer suporte futuro.',
+          text: 'Olá, {nome}! Tudo certo: sua licença foi ativada e o equipamento já está liberado. Guarde este contato se precisar de ajuda.',
         },
       ],
     },
@@ -66,14 +76,14 @@ export const MODELOS_PAGE: AcademyPage = {
       blocks: [
         {
           type: 'copy',
-          label: 'Aviso de inadimplência',
-          text: 'Olá, {nome}! Identificamos o vencimento de {valor} referente a {competência}, com vencimento em {data}. Para manter o serviço ativo e evitar o corte, regularize por {forma_de_pagamento}. Em caso de dificuldade, responda este contato para avaliarmos as opções.',
+          label: 'Aviso de atraso',
+          text: 'Olá, {nome}! Identificamos em aberto o valor de {valor} de {competência}, vencido em {data}. Para manter o serviço ativo, regularize por {forma_de_pagamento}. Se precisar, responda aqui.',
         },
         {
           type: 'callout',
           tone: 'accent',
           title: 'Como usar',
-          text: 'Substitua {variáveis} pelos dados reais, revise o tom (o do KHROMA é direto e cordial) e confirme os valores no sistema antes de enviar.',
+          text: 'Troque os textos entre {chaves} pelos dados reais e confira os valores antes de enviar.',
         },
       ],
     },

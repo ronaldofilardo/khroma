@@ -8,54 +8,49 @@ export const ESTOQUISTA_PAGE: AcademyPage = {
   icon: 'scan',
   pills: ['ESTOQUISTA', 'Estoque central', 'Entrada por scanner'],
   summary:
-    'O Estoquista trabalha em um shell próprio do painel: a única tela é o Leitor de Estoque, onde QR codes e números de série são conferidos contra o lote em aberto.',
+    'O Estoquista usa um painel dedicado com uma única tela: o Leitor de Estoque, onde QR codes e números de série são conferidos contra o lote em aberto.',
   sections: [
     {
       id: 'scanner',
-      title: 'Leitor de estoque (scanner QR code)',
+      title: 'Leitor de estoque (/painel/distribuicao/scanner)',
       blocks: [
         {
           type: 'paragraphs',
           items: [
-            'Ao entrar no painel, o ESTOQUISTA é direcionado automaticamente para /painel/distribuicao/scanner. É a tela de conferência contínua de remessas recebidas.',
+            'Ao entrar no painel, você vai direto para o Leitor de Estoque. Este perfil é isento de aceite de termos e não usa a Central de Notificações.',
           ],
         },
         {
           type: 'steps',
           items: [
-            { title: 'Selecione o lote', description: 'Cada lote traz código, produto, fornecedor e quantidade esperada.' },
-            { title: 'Aponte a câmera para o QR code', description: 'Lanterna disponível; a leitura tem feedback sonoro (beep de sucesso/erro).' },
-            { title: 'Alternativa: digitação manual', description: 'Sem câmera ou código danificado? Use a entrada manual de série.' },
-            { title: 'Confira a gaveta de séries', description: 'Cada série escaneada aparece na lista, com opção "Remover".' },
-            { title: 'Acompanhe o progresso', description: 'Contador ao vivo: registrado / esperado.' },
+            { title: 'Selecione o lote em aberto', description: 'Confira código do lote, produto, fornecedor e quantidade esperada.' },
+            { title: 'Aponte a câmera para o QR code', description: 'Use a lanterna se precisar. Cada leitura toca um beep de sucesso ou erro.' },
+            { title: 'Alternativa: digitação manual', description: 'Se o código estiver danificado, digite o número de série no campo manual.' },
+            { title: 'Observe reservas automáticas', description: 'Quando uma unidade já estiver reservada para pedido, a tela mostra "Reservado — Pedido PED-YYYY-NNNNN (separar para expedição)", sem dados pessoais do cliente.' },
+            { title: 'Confira a gaveta de séries', description: 'Leu errado? Clique em "Estornar" na linha da série para remover do lote.' },
           ],
         },
         {
           type: 'callout',
           tone: 'ok',
           title: 'Lote concluído',
-          text: 'Quando o nº de inventários registrados atinge a quantidade esperada, a câmera pausa e novas leituras são bloqueadas — selecione outro lote para continuar.',
+          text: 'Ao bater a quantidade esperada, a câmera pausa e novas leituras são bloqueadas. Selecione outro lote para continuar.',
         },
       ],
     },
     {
       id: 'rotina',
-      title: 'Rotina de trabalho',
+      title: 'Rotina e cuidados',
       blocks: [
         {
           type: 'checklist',
           title: 'Por lote',
           items: [
             'Conferir código, produto e quantidade esperada antes de começar.',
-            'Escanear sequencialmente, sem pular equipamentos.',
-            'Remover leituras erradas na hora (evita retrabalho no fechamento).',
-            'Fechar o lote ao bater a quantidade e registrar pendências ao SUPORTE.',
+            'Separar fisicamente as unidades marcadas como "Reservado — Pedido PED-YYYY-NNNNN (separar para expedição)".',
+            'Estornar leituras erradas na hora para evitar retrabalho.',
+            'Avisar o SUPORTE em caso de divergência de quantidade ou produto fora do lote.',
           ],
-        },
-        {
-          type: 'callout',
-          tone: 'warn',
-          text: 'O acesso exige a permissão de entrada de estoque (equipment:stock-entry). Sem ela, o sistema devolve você para a home. Divergência de quantidade? Acione o SUPORTE antes de encerrar o lote.',
         },
       ],
     },
@@ -66,10 +61,10 @@ export const ESTOQUISTA_PAGE: AcademyPage = {
         {
           type: 'faq',
           items: [
-            { question: 'O beep não toca quando escaneio. O que fazer?', answer: 'Confira o bloqueio de permissão de áudio do navegador e se o lote está ainda em aberto — com lote concluído, a câmera fica pausada e as leituras são bloqueadas.' },
-            { question: 'Escaneio a mesma série duas vezes.', answer: 'Remova a leitura duplicada na gaveta de séries antes de o lote ser concluído.' },
-            { question: 'O QR code está danificado.', answer: 'Use a digitação manual do número de série (ManualSerialInput) — o resultado é o mesmo.' },
-            { question: 'Recebi um equipamento fora do lote.', answer: 'Não force a leitura: registre a pendência com o SUPORTE para abrir/ajustar o lote correto.' },
+            { question: 'O beep não toca quando escaneio.', answer: 'Confira a permissão de áudio do navegador e veja se o lote ainda está aberto.' },
+            { question: 'Escaneiei a mesma série duas vezes.', answer: 'Use o botão "Estornar" na gaveta de séries antes de concluir o lote.' },
+            { question: 'O QR code está rasgado ou apagado.', answer: 'Use a digitação manual do número de série — o registro funciona igual.' },
+            { question: 'Preciso aceitar termos de uso ou olhar sino de avisos?', answer: 'Não. O perfil Estoquista é isento de aceite de termos e não utiliza a Central de Notificações.' },
           ],
         },
       ],

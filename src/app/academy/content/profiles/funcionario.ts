@@ -1,14 +1,15 @@
 import type { AcademyPage } from '../types';
+import { FUNCIONARIO_CAMPO_SECTIONS } from './funcionario-campo';
 
 export const FUNCIONARIO_PAGE: AcademyPage = {
   slug: 'funcionario',
   kind: 'profile',
   title: 'Manual do Funcionário',
-  description: 'Painel técnico: clientes da carteira, status dos ativos e consulta financeira.',
+  description: 'Operação técnica: clientes, check-in de localização em campo, notificações e consulta financeira.',
   icon: 'clipboard',
-  pills: ['FUNCIONARIO', 'Operação técnica', 'Sem ações de gestão'],
+  pills: ['FUNCIONARIO', 'Operação técnica', 'Campo + Leitura'],
   summary:
-    'O Funcionário apoia a operação do integrador: consulta clientes e ativos, acompanha o status de cada equipamento e vê o financeiro em modo leitura. Não cadastra clientes nem movimenta dinheiro.',
+    'O Funcionário apoia o integrador em campo: consulta clientes e ativos, faz check-in de localização (GPS e QR), acompanha avisos operacionais e vê o financeiro em modo leitura.',
   sections: [
     {
       id: 'visao-geral',
@@ -17,77 +18,44 @@ export const FUNCIONARIO_PAGE: AcademyPage = {
         {
           type: 'paragraphs',
           items: [
-            'KPIs operacionais: clientes na carteira, ativos ligados e aguardando ativação. Botões: "Consultar clientes" e "Financeiro".',
-            'Diferente do integrador, não há valores financeiros, margem nem atalhos de criação — o foco é o dia a dia técnico.',
+            'No primeiro acesso, aceite os termos vigentes na tela "Aceite os termos para continuar".',
+            'A home mostra clientes na carteira, ativos ligados e aguardando ativação, com atalhos para "Consultar clientes" e "Financeiro".',
+            'O sino no topo abre a Central de Notificações (/painel/notificacoes) apenas com avisos operacionais — sem notificações financeiras.',
           ],
         },
       ],
     },
     {
       id: 'consumidores',
-      title: 'Clientes',
+      title: 'Clientes (/painel/consumidores)',
       blocks: [
         {
           type: 'paragraphs',
-          items: ['Consulta das contas da carteira com detalhe de ativos e serviços: status de cada equipamento, licença e situação de ativação.'],
-        },
-        {
-          type: 'callout',
-          tone: 'accent',
-          title: 'Leitura, não gestão',
-          text: 'Os botões de criação de cliente, vínculo de equipamento, ativação e informe de pagamento são exclusivos do INTEGRADOR. Aqui você acompanha para atender melhor.',
+          items: [
+            'Consulta das contas e ativos da carteira. Se houver caixas recebidas ainda sem vínculo, você vê o aviso "Aguardando vínculo pelo Integrador".',
+          ],
         },
         {
           type: 'defgrid',
-          title: 'O que observar no detalhe',
+          title: 'O que observar na ficha do cliente',
           items: [
-            { term: 'Ativos ligados', definition: 'Equipamentos em operação — entram no faturamento.' },
-            { term: 'Aguardando ativação', definition: 'Instalado, mas sem licença ativa: cobrança pendente.' },
-            { term: 'DESLIGADO', definition: 'Não é cobrado — confirme com o integrador antes de religar.' },
+            { term: 'Ativos ligados', definition: 'Equipamentos em operação.' },
+            { term: 'AGUARDANDO LOCALIZAÇÃO', definition: 'Boleto pago, esperando o check-in de GPS em campo.' },
+            { term: 'DESLIGADO (não cobrado)', definition: 'Confirme com o integrador antes de religar.' },
           ],
         },
       ],
     },
-    {
-      id: 'meus-leads',
-      title: 'Meus leads',
-      blocks: [
-        {
-          type: 'paragraphs',
-          items: ['Contatos atribuídos à operação, na tabela Data, Nome, Contato, DDD, Origem, Status e Ações.'],
-        },
-        {
-          type: 'steps',
-          items: [
-            { title: 'Atenda o contato', description: 'Leads com status ASSIGNED podem ser atendidos pela equipe.' },
-            { title: 'Converta em cliente', description: '"✓ Converter em Cliente" para quem já está apto a virar conta.' },
-            { title: 'Descarte', description: 'Registre o motivo quando não houver interesse.' },
-          ],
-        },
-      ],
-    },
+    ...FUNCIONARIO_CAMPO_SECTIONS,
     {
       id: 'financeiro',
       title: 'Financeiro (somente leitura)',
       blocks: [
         {
           type: 'paragraphs',
-          items: ['Mesmas abas do integrador — "A Pagar à Khroma (Suporte)" e "Cobranças aos Meus Clientes" —, porém sem botões de ação: informar/ registrar pagamento e cancelamento são do integrador.'],
-        },
-        {
-          type: 'callout',
-          tone: 'trust',
-          text: 'Serve para tirar dúvidas do cliente na hora: o que está vencido, o que foi quitado e qual o próximo fechamento.',
-        },
-      ],
-    },
-    {
-      id: 'equipe',
-      title: 'Equipe',
-      blocks: [
-        {
-          type: 'paragraphs',
-          items: ['Lista os membros da equipe técnica (nome, e-mail, papel). Somente leitura: quem cadastra novos funcionários é o integrador responsável.'],
+          items: [
+            'Mostra as abas "A Pagar à Khroma (Suporte)" e "Cobranças aos Meus Clientes" sem botões de gestão, conexão Asaas ou baixa.',
+          ],
         },
       ],
     },

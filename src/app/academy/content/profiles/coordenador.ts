@@ -4,11 +4,11 @@ export const COORDENADOR_PAGE: AcademyPage = {
   slug: 'coordenador',
   kind: 'profile',
   title: 'Manual do Coordenador',
-  description: 'Triagem de leads da região, conversão em cliente e visão da equipe da carteira.',
+  description: 'Triagem e acompanhamento de leads da região, aceite de termos e notificações.',
   icon: 'users',
-  pills: ['COORDENADOR', 'Triagem de leads', 'Somente leitura na equipe'],
+  pills: ['COORDENADOR', 'Triagem de leads', 'Acompanhamento regional'],
   summary:
-    'O Coordenador cuida da ponta operacional da carteira: acompanha os leads regionais, atende e converte em cliente, e consulta a equipe — sem acesso a financeiro, estoque ou configurações.',
+    'O Coordenador apoia a ponta comercial da região: acompanha e faz triagem dos leads regionais e consulta a Central de Notificações — sem acesso a financeiro, estoque ou configurações.',
   sections: [
     {
       id: 'visao-geral',
@@ -17,51 +17,34 @@ export const COORDENADOR_PAGE: AcademyPage = {
         {
           type: 'paragraphs',
           items: [
-            'A home do COORDENADOR é um painel de triagem: cards de Leads na região, Em aberto e Convertidos, com o botão "Abrir leads da região" que leva direto à lista.',
+            'No primeiro acesso, leia e aceite os termos vigentes na tela "Aceite os termos para continuar".',
+            'A home mostra cards de Leads na região, Em aberto e Convertidos, com o botão "Abrir leads da região".',
+            'O sino no topo abre a Central de Notificações (/painel/notificacoes), separando Pendências e Avisos.',
           ],
-        },
-        {
-          type: 'callout',
-          tone: 'accent',
-          text: 'Sem valor financeiro, sem estoque, sem configurações: o seu papel é transformar contato em cliente, rápido.',
         },
       ],
     },
     {
       id: 'meus-leads',
-      title: 'Leads da região (meus leads)',
+      title: 'Leads da região (/painel/meus-leads)',
       blocks: [
         {
           type: 'paragraphs',
           items: [
-            'Os mesmos leads da região, com a tabela Data, Nome, Contato, DDD, Origem, Status e Ações.',
+            'Lista os leads da região com data, nome, contato, DDD, origem, status e observações.',
           ],
         },
         {
           type: 'steps',
           items: [
-            { title: 'Atenda o cliente', description: 'Contatos com status ASSIGNED já estão com responsável definido.' },
-            { title: 'Converta em cliente', description: 'O botão "✓ Converter em Cliente" abre o modal de conversão.' },
-            { title: 'Descarte quando não houver interesse', description: 'O motivo fica registrado no histórico do lead.' },
+            { title: 'Acompanhe os contatos novos e atribuídos', description: 'Use a fila para fazer a triagem e organizar o atendimento da região.' },
+            { title: 'Sinalize quando estiver pronto para avançar', description: 'A conversão em cliente, o descarte e a troca do integrador exigem permissão específica — acione o Gestor ou o Integrador responsável.' },
           ],
         },
         {
           type: 'callout',
           tone: 'warn',
-          text: 'Vincular ou trocar o integrador responsável é ação do GESTOR. Se o lead está com o integrador errado, acione o gestor da região.',
-        },
-      ],
-    },
-    {
-      id: 'equipe',
-      title: 'Equipe da carteira',
-      blocks: [
-        {
-          type: 'paragraphs',
-          items: [
-            'Lista os membros da equipe interna (nome, e-mail, papel) da carteira. Aqui o COORDENADOR tem somente leitura — sem formulário de criação.',
-            'Precisa cadastrar um novo técnico? O integrador responsável faz isso na mesma aba, com o botão "+ Novo Funcionário Técnico".',
-          ],
+          text: 'O perfil Coordenador tem permissão de leitura e triagem dos leads da região. Se precisar converter, descartar ou trocar o integrador, fale com o Gestor.',
         },
       ],
     },
@@ -72,15 +55,10 @@ export const COORDENADOR_PAGE: AcademyPage = {
         {
           type: 'defgrid',
           items: [
-            { term: 'Financeiro', definition: 'Extrato, faturamento e apuração ficam com GESTOR/SUPORTE.' },
+            { term: 'Financeiro', definition: 'Extrato, faturamento e apuração ficam com GESTOR ou SUPORTE.' },
             { term: 'Estoque', definition: 'Distribuição e pedidos de equipamento não aparecem no seu menu.' },
-            { term: 'Configurações', definition: 'Produtos, preços e prazos são exclusivos do SUPORTE.' },
+            { term: 'Equipe e Configurações', definition: 'Gestão de equipe, produtos, preços e prazos ficam fora do seu perfil.' },
           ],
-        },
-        {
-          type: 'callout',
-          tone: 'accent',
-          text: 'Desbloqueios de acesso são feitos pelo SUPORTE. Em caso de dúvida, consulte o glossário ou fale com o atendimento.',
         },
       ],
     },
