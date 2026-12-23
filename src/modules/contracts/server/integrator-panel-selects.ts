@@ -38,6 +38,8 @@ export const CHARGE_SELECT = {
   dueDate: true,
   totalAmount: true,
   boletoReference: true,
+  asaasChargeId: true,
+  asaasInvoiceUrl: true,
   confirmedBy: true,
   boletoSentAt: true,
   integratorReportedPaidAt: true,

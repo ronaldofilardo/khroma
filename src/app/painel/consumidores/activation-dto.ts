@@ -8,6 +8,8 @@ export type ActivationGroupDto = {
   readonly step: ActivationWorkflowStep;
   readonly canReportPayment: boolean;
   readonly boletoReference?: string | null;
+  readonly asaasChargeId?: string | null;
+  readonly asaasInvoiceUrl?: string | null;
   readonly dueDate?: string | null;
   readonly totalAmount?: number | null;
   readonly hasComodato?: boolean;

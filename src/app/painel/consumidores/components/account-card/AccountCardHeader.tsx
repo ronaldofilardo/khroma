@@ -6,6 +6,7 @@ import type { AccountCardHeaderProps } from '@/app/painel/consumidores/types/acc
 import type { ActivationGroupDto } from '@/app/painel/consumidores/dto';
 import { formatMoney } from '@/app/painel/consumidores/utils/formatters';
 import { ReportPaymentButton } from '../report-payment-button';
+import { GenerateAsaasBoletoButton } from '../generate-asaas-boleto-button';
 import { BulkEnableAssetsButton } from '../bulk-enable-assets-button';
 import { DueDaySelector } from './DueDaySelector';
 import { AccountFinancialOverview } from './AccountFinancialOverview';
@@ -77,8 +78,16 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
           )}
 
           {account.activationGroups.map((group) => (
-            <span key={group.chargeId} className="flex items-center gap-2">
+            <span key={group.chargeId} className="flex flex-wrap items-center gap-2">
               <GroupBadge group={group} />
+              {canManage && (group.step === 'BOLETO_ENVIADO' || group.step === 'PAGO_INFORMADO') && (
+                <GenerateAsaasBoletoButton
+                  chargeId={group.chargeId}
+                  asaasChargeId={group.asaasChargeId}
+                  asaasInvoiceUrl={group.asaasInvoiceUrl}
+                  canGenerate={group.step === 'BOLETO_ENVIADO'}
+                />
+              )}
               {canManage && group.canReportPayment && <ReportPaymentButton chargeId={group.chargeId} />}
             </span>
           ))}

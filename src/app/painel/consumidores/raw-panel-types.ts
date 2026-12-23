@@ -6,6 +6,9 @@
 import type { RawActiveMargin, RawMarginDefault } from './margin-dto';
 import type { RawAssetLocationFields } from './location-dto';
 import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
+import type { RawCharge } from './raw-charge-types';
+
+export type { RawCharge };
 
 export type DecimalLike = { toString(): string };
 
@@ -91,22 +94,6 @@ export type RawOpenRequest = {
   readonly quantity: number;
   readonly status: string;
   readonly createdAt: Date;
-};
-
-/** Cobrança da conta usada para calcular a etapa da 1ª licença no painel. */
-export type RawCharge = {
-  readonly id: string;
-  readonly consumerAccountId: string;
-  readonly channel?: string;
-  readonly status: string;
-  readonly split: string;
-  readonly confirmedBy: string | null;
-  readonly boletoSentAt: Date | null;
-  readonly integratorReportedPaidAt: Date | null;
-  readonly boletoReference?: string | null;
-  readonly dueDate?: Date | null;
-  readonly totalAmount?: DecimalLike | null;
-  readonly items?: readonly { readonly id: string }[];
 };
 
 export type RawAvailableStock = {

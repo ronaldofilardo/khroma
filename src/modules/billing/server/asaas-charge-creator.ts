@@ -23,16 +23,28 @@ export function resolveGlobalAsaasBaseUrl(): string {
   );
 }
 
+export interface CreateAsaasBoletoResult {
+  readonly id: string;
+  readonly invoiceUrl: string | null;
+  readonly bankSlipUrl: string | null;
+}
+
+function safeHttpsUrl(value: unknown): string | null {
+  return typeof value === 'string' && value.startsWith('https://') ? value : null;
+}
+
 /**
- * Cria cobrança de boleto no Asaas global (fail-closed em produção/staging).
- * Simulação (`asaas_sim_*`) só ocorre em NODE_ENV=test ou com ASAAS_ALLOW_SIMULATION=true fora de prod.
+ * Cria cobrança de boleto no Asaas global (fail-closed em produção/staging),
+ * retornando também as URLs seguras (`https://`) de boleto/fatura.
  */
-export async function createAsaasBoleto(
+export async function createAsaasBoletoWithDetails(
   input: CreateAsaasBoletoInput,
   apiKey: string | undefined = process.env.ASAAS_API_KEY,
-): Promise<string> {
+): Promise<CreateAsaasBoletoResult> {
   if (!apiKey || !input.asaasCustomerId) {
-    if (canSimulateAsaasBoleto()) return `asaas_sim_${randomUUID()}`;
+    if (canSimulateAsaasBoleto()) {
+      return { id: `asaas_sim_${randomUUID()}`, invoiceUrl: null, bankSlipUrl: null };
+    }
     if (!apiKey) {
       throw new ValidationError('Chave ASAAS_API_KEY não configurada para emissão real de boleto.');
     }
@@ -45,10 +57,7 @@ export async function createAsaasBoleto(
   try {
     const response = await fetch(`${baseUrl}/payments`, {
       method: 'POST',
-      headers: {
-        access_token: apiKey,
-        'Content-Type': 'application/json',
-      },
+      headers: { access_token: apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         customer: input.asaasCustomerId,
         billingType: 'BOLETO',
@@ -62,12 +71,24 @@ export async function createAsaasBoleto(
     if (!response.ok) {
       throw new Error(`Falha ao criar cobrança no Asaas (HTTP ${response.status}).`);
     }
-    const data = (await response.json()) as { id?: string };
+    const data = (await response.json()) as { id?: string; invoiceUrl?: unknown; bankSlipUrl?: unknown };
     if (!data.id) {
       throw new Error('Asaas retornou cobrança sem identificador.');
     }
-    return data.id;
+    return {
+      id: data.id,
+      invoiceUrl: safeHttpsUrl(data.invoiceUrl),
+      bankSlipUrl: safeHttpsUrl(data.bankSlipUrl),
+    };
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+export async function createAsaasBoleto(
+  input: CreateAsaasBoletoInput,
+  apiKey: string | undefined = process.env.ASAAS_API_KEY,
+): Promise<string> {
+  const created = await createAsaasBoletoWithDetails(input, apiKey);
+  return created.id;
 }

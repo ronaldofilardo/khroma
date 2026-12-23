@@ -35,6 +35,27 @@ function findActivationCharge(
   return pending ?? views[0] ?? null;
 }
 
+function toActivationGroupDto(
+  activation: GroupCharge,
+  kind: ChargeSplitKind,
+  step: ActivationWorkflowStep,
+): ActivationGroupDto {
+  const hasComodato = Array.isArray(activation.items) && activation.items.length > 0;
+  return {
+    kind,
+    label: hasComodato ? 'Licença + Comodato' : chargeSplitLabel(kind),
+    chargeId: activation.id,
+    step,
+    canReportPayment: canReportPayment(activation),
+    boletoReference: activation.boletoReference ?? null,
+    asaasChargeId: activation.asaasChargeId ?? null,
+    asaasInvoiceUrl: activation.asaasInvoiceUrl ?? null,
+    dueDate: activation.dueDate ? activation.dueDate.toISOString() : null,
+    totalAmount: activation.totalAmount ? Number(String(activation.totalAmount)) : null,
+    hasComodato,
+  };
+}
+
 /** Agrega as cobranças da 1ª licença (única ou equipamentos × serviços). */
 export function buildAccountActivation(
   charges: readonly RawCharge[],
@@ -59,18 +80,7 @@ export function buildAccountActivation(
     if (activation === null) continue;
     const step = resolveActivationStep(activation);
     if (step === null) continue;
-    const hasComodato = Array.isArray(activation.items) && activation.items.length > 0;
-    groups.push({
-      kind,
-      label: hasComodato ? 'Licença + Comodato' : chargeSplitLabel(kind),
-      chargeId: activation.id,
-      step,
-      canReportPayment: canReportPayment(activation),
-      boletoReference: activation.boletoReference ?? null,
-      dueDate: activation.dueDate ? activation.dueDate.toISOString() : null,
-      totalAmount: activation.totalAmount ? Number(String(activation.totalAmount)) : null,
-      hasComodato,
-    });
+    groups.push(toActivationGroupDto(activation, kind, step));
   }
 
   const pendingStep = groups.map((group) => group.step).find((step) => step !== 'ATIVO');
