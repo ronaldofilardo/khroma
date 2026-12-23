@@ -63,6 +63,11 @@ export const EquipmentKitForm: FC<EquipmentKitFormProps> = ({
     setSharedServiceIds((prev) => pruneConflictingSharedServices(next, prev));
   };
 
+  const handleOpenConfirm = () => {
+    if (formRef.current && !formRef.current.reportValidity()) return;
+    setConfirmOpen(true);
+  };
+
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-3">
       <KitHiddenInputs accountId={account.id} kitId={kitMeta.targetKit?.id} members={members} sharedServiceIds={sharedServiceIds} marginControl={marginControl} />
@@ -83,7 +88,7 @@ export const EquipmentKitForm: FC<EquipmentKitFormProps> = ({
       />
 
       <KitFormFooter state={state} pending={pending} canSubmit={kitMeta.canSubmit}
-        submitLabel={submitLabel} onCancel={onCancel} onOpenConfirm={() => setConfirmOpen(true)} />
+        submitLabel={submitLabel} onCancel={onCancel} onOpenConfirm={handleOpenConfirm} />
 
       <KitConfirmationModal
         isOpen={confirmOpen} summary={confirmSummary} members={members} submitLabel={kitMeta.submitLabel}
