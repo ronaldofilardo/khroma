@@ -28,7 +28,23 @@ export const RATE_LIMITS = {
   global: { limit: 100, windowMs: 60_000 },
 } as const;
 
+const MAX_BUCKETS = 1_000;
+let lastPrunedAt = 0;
+const PRUNE_INTERVAL_MS = 60_000;
+
+function pruneExpiredBuckets(now: number, maxWindowMs: number): void {
+  if (buckets.size < MAX_BUCKETS && now - lastPrunedAt < PRUNE_INTERVAL_MS) return;
+  lastPrunedAt = now;
+  const cutoff = now - maxWindowMs;
+  for (const [key, bucket] of buckets) {
+    const recent = bucket.hits.filter((timestamp) => timestamp > cutoff);
+    if (recent.length === 0) buckets.delete(key);
+    else buckets.set(key, { hits: recent });
+  }
+}
+
 export function consume(rule: RateLimitRule, now = Date.now()): RateLimitResult {
+  pruneExpiredBuckets(now, Math.max(rule.windowMs, RATE_LIMITS.global.windowMs));
   const bucket = buckets.get(rule.key) ?? { hits: [] };
   const windowStart = now - rule.windowMs;
   const recent = bucket.hits.filter((timestamp) => timestamp > windowStart);

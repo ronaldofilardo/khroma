@@ -2,13 +2,15 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { ingestLead } from '@/modules/leads/server/lead-ingestion-service';
-import { UnauthorizedError, ValidationError } from '@/server/errors';
+import { extractTrustedClientIp } from '@/server/client-ip';
+import { RateLimitedError, UnauthorizedError, ValidationError } from '@/server/errors';
+import { consume, RATE_LIMITS } from '@/server/rate-limit';
 import { successResponse, toHttpResponse } from '@/server/respond';
 import { createCorrelationId } from '@/lib/logger';
 
 function isAuthorized(headerValue: string | null): boolean {
-  const secret = process.env.LEAD_INGESTION_SECRET;
-  if (!secret || secret.length === 0) return true;
+  const secret = process.env.LEAD_INGESTION_SECRET?.trim();
+  if (!secret) return false;
   if (headerValue === null) return false;
 
   const given = Buffer.from(headerValue);
@@ -24,16 +26,18 @@ export async function POST(request: Request): Promise<Response> {
     return toHttpResponse(new UnauthorizedError('Token de ingestão de leads inválido.'), correlationId);
   }
 
+  const { ip: clientIp } = extractTrustedClientIp(request.headers);
+  const limit = consume({ ...RATE_LIMITS.sensitive, key: `leads:ip:${clientIp ?? 'unknown'}` });
+  if (!limit.allowed) {
+    return toHttpResponse(new RateLimitedError(limit.retryAfterSeconds), correlationId);
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();
   } catch {
     return toHttpResponse(new ValidationError('Payload JSON inválido.'), correlationId);
   }
-
-  const rawForwarded = request.headers.get('x-forwarded-for');
-  const clientIp =
-    rawForwarded ? rawForwarded.split(',')[0]?.trim() : request.headers.get('x-real-ip') ?? undefined;
 
   try {
     const result = await ingestLead(payload, clientIp);

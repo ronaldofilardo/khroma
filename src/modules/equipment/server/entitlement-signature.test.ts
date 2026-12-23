@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   isXeqmateApiAuthorized,
   signEntitlementPayload,
@@ -50,6 +50,13 @@ describe('Entitlement Signature & XEQMATE Auth', () => {
     expect(signed.signatureMode).toBe('HMAC_SHA256');
     expect(verifyEntitlementSignature(SAMPLE_PAYLOAD, signed.signature)).toBe(true);
     expect(verifyEntitlementSignature(SAMPLE_PAYLOAD, '0'.repeat(64))).toBe(false);
+  });
+
+  it('falha fechado em produção quando XEQMATE_HMAC_SECRET não está configurado', () => {
+    delete process.env.XEQMATE_HMAC_SECRET;
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(() => signEntitlementPayload(SAMPLE_PAYLOAD)).toThrow('XEQMATE_HMAC_SECRET');
+    vi.unstubAllEnvs();
   });
 
   it('valida token da API XEQMATE com timingSafeEqual', () => {

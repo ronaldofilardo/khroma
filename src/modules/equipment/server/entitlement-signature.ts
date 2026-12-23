@@ -8,7 +8,10 @@ function resolveSigningSecret(): { secret: string; mode: 'HMAC_SHA256' | 'SIMULA
   if (configured.length > 0) {
     return { secret: configured, mode: 'HMAC_SHA256' };
   }
-  return { secret: DEV_SIMULATION_KEY, mode: 'SIMULATED_DEV' };
+  if (process.env.NODE_ENV === 'test') {
+    return { secret: DEV_SIMULATION_KEY, mode: 'SIMULATED_DEV' };
+  }
+  throw new Error('XEQMATE_HMAC_SECRET não configurado para assinatura de entitlement.');
 }
 
 function computeHmac(payload: XeqmateEnvelopePayload, secret: string): string {

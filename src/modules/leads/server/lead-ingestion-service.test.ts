@@ -40,13 +40,13 @@ beforeEach(() => {
 });
 
 describe('ingestLead', () => {
-  it('verifica duplicidade e cria DUPLICATE exclusivamente em executeSystemTransaction', async () => {
-    mocks.leadFindMany.mockResolvedValue([{ id: 'orig-1', createdAt: new Date() }]);
-    mocks.leadCreate.mockResolvedValue({ id: 'dup-1', status: 'DUPLICATE', ddd: '11' });
+  it('retorna DUPLICATE com o lead existente sem gravar nova linha na janela de 24h', async () => {
+    mocks.leadFindMany.mockResolvedValue([{ id: 'orig-1', createdAt: new Date(), ddd: '11' }]);
 
     const result = await ingestLead(validPayload, '127.0.0.1');
-    expect(result).toEqual({ leadId: 'dup-1', status: 'DUPLICATE', ddd: '11' });
+    expect(result).toEqual({ leadId: 'orig-1', status: 'DUPLICATE', ddd: '11' });
     expect(mocks.executeSystemTransaction).toHaveBeenCalledTimes(1);
+    expect(mocks.leadCreate).not.toHaveBeenCalled();
     expect(mocks.prismaLeadFindMany).not.toHaveBeenCalled();
     expect(mocks.prismaLeadCreate).not.toHaveBeenCalled();
     expect(mocks.notifyLeadIngested).not.toHaveBeenCalled();

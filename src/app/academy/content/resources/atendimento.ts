@@ -45,7 +45,7 @@ export const ATENDIMENTO_PAGE: AcademyPage = {
         {
           type: 'faq',
           items: [
-            { question: 'Esqueci minha senha. E agora?', answer: 'Peça o reenvio na tela /entrar. Se continuar sem acesso, fale com o SUPORTE.' },
+            { question: 'Esqueci minha senha. E agora?', answer: 'Fale com o SUPORTE para solicitar a redefinição do seu acesso.' },
             { question: 'Apareceu "Aceite os termos para continuar".', answer: 'Todos os perfis com login (exceto Estoquista) precisam aceitar os termos vigentes para abrir o painel.' },
             { question: 'Como conectar minha conta Asaas?', answer: 'Integrador: vá em Financeiro > "Cobranças aos Meus Clientes" e cole sua chave no card "Sua conta Asaas (recebimento direto)". Se não aparecer, peça ao Gestor para habilitar.' },
             { question: 'Estou no subsolo ou sem internet para fazer check-in GPS.', answer: 'Em subsolo, marque "Ambiente interno" e leia o QR Code. Sem sinal GPS, marque "Sem sinal GPS" e justifique. Sem internet, o sistema salva e você clica em "Sincronizar agora" depois — não clique em "Sair" antes.' },

@@ -13,7 +13,7 @@ const TIMEOUT_MS = 5000;
 async function fetchViaCep(digits: string): Promise<CepLookupResult | null> {
   const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    cache: 'no-store',
+    next: { revalidate: 3600 },
   });
   if (!res.ok) return null;
   const data = (await res.json()) as Record<string, unknown>;
@@ -31,7 +31,7 @@ async function fetchViaCep(digits: string): Promise<CepLookupResult | null> {
 async function fetchBrasilApiCep(digits: string): Promise<CepLookupResult | null> {
   const res = await fetch(`https://brasilapi.com.br/api/cep/v1/${digits}`, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    cache: 'no-store',
+    next: { revalidate: 3600 },
   });
   if (!res.ok) return null;
   const data = (await res.json()) as Record<string, unknown>;

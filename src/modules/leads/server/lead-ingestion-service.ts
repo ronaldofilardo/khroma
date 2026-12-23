@@ -9,8 +9,9 @@ import { ingestLeadInputSchema } from '@/modules/leads/types';
 import { notifyLeadIngested } from './lead-notification-hooks';
 
 /**
- * Ingestão segura de lead público (vindo da Landing Page externa).
- * Não exige sessão de usuário autenticado, mas valida schema e faz rate limiting / duplicidade.
+ * Ingestão segura de lead externo (vindo da Landing Page).
+ * Autenticação por segredo compartilhado e rate limiting ocorrem na rota HTTP.
+ * Duplicados na janela de 24h retornam o lead existente sem gravar nova linha.
  */
 export async function ingestLead(rawInput: unknown, ip?: string) {
   const input = ingestLeadInputSchema.parse(rawInput);
@@ -29,24 +30,11 @@ export async function ingestLead(rawInput: unknown, ip?: string) {
       firstRecent !== undefined && isDuplicateLead(firstRecent.createdAt, now, 24);
 
     if (isDuplicate) {
-      const duplicateLead = await tx.lead.create({
-        data: {
-          origin: input.origin,
-          name: input.name,
-          email: input.email,
-          phone: normalizedPhone,
-          ddd,
-          message: input.message,
-          status: 'DUPLICATE',
-          events: {
-            create: {
-              action: 'INGESTED_AS_DUPLICATE',
-              details: { ip: ip ?? null, originalLeadId: firstRecent.id },
-            },
-          },
-        },
-      });
-      return { leadId: duplicateLead.id, status: duplicateLead.status, ddd: duplicateLead.ddd };
+      return {
+        leadId: firstRecent.id,
+        status: 'DUPLICATE' as const,
+        ddd: firstRecent.ddd ?? ddd,
+      };
     }
 
     const activeRoutes = await tx.dddRoute.findMany({

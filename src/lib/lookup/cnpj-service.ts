@@ -20,7 +20,7 @@ const TIMEOUT_MS = 5000;
 async function fetchBrasilApiCnpj(digits: string): Promise<CnpjLookupResult | null> {
   const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    cache: 'no-store',
+    next: { revalidate: 3600 },
   });
   if (!res.ok) return null;
   const data = (await res.json()) as Record<string, unknown>;
@@ -44,7 +44,7 @@ async function fetchBrasilApiCnpj(digits: string): Promise<CnpjLookupResult | nu
 async function fetchReceitaWsCnpj(digits: string): Promise<CnpjLookupResult | null> {
   const res = await fetch(`https://receitaws.com.br/v1/cnpj/${digits}`, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    cache: 'no-store',
+    next: { revalidate: 3600 },
   });
   if (!res.ok) return null;
   const data = (await res.json()) as Record<string, unknown>;

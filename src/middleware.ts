@@ -40,9 +40,11 @@ export function middleware(request: NextRequest): NextResponse {
   const origin = request.headers.get('origin');
   const isWrite = WRITE_METHODS.has(request.method);
 
+  const configuredAppUrl = process.env.APP_URL?.trim();
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
   const proto = request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '');
-  const requestOrigin = host ? `${proto}://${host}` : request.nextUrl.origin;
+  const fallbackOrigin = host ? `${proto}://${host}` : request.nextUrl.origin;
+  const requestOrigin = configuredAppUrl && configuredAppUrl.length > 0 ? new URL(configuredAppUrl).origin : fallbackOrigin;
 
   if (isWrite && origin !== null && !isOriginAllowed(origin, requestOrigin)) {
     return NextResponse.json(

@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { createCorrelationId, logger } from '@/lib/logger';
+import { extractTrustedClientIp } from '@/server/client-ip';
 import { ForbiddenError, RateLimitedError, UnauthorizedError, ValidationError } from '@/server/errors';
 import { consume, RATE_LIMITS } from '@/server/rate-limit';
 import { toSession } from '@/server/session-store';
@@ -72,12 +73,8 @@ export async function loginWithPassword(
   };
 }
 
-/** Extrai o IP do cliente a partir dos cabeçalhos encaminhados pelo proxy. */
+/** Extrai o IP confiável do cliente priorizando cabeçalhos assinados pelo proxy. */
 export async function readClientIp(): Promise<string> {
   const requestHeaders = await headers();
-  const forwarded = requestHeaders.get('x-forwarded-for');
-  if (forwarded !== null && forwarded.length > 0) {
-    return forwarded.split(',')[0]?.trim() ?? 'unknown';
-  }
-  return requestHeaders.get('x-real-ip') ?? 'unknown';
+  return extractTrustedClientIp(requestHeaders).ip ?? 'unknown';
 }
