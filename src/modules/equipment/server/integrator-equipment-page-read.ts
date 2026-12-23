@@ -6,6 +6,7 @@ import { stockTrackingQuerySchema, type StockTrackingQueryInput } from '../stock
 import { queryHardwareProductsTx, queryIntegratorConsumersTx } from './equipment-custody-read';
 import { queryIntegratorInTransitTx } from './equipment-integrator-custody-read';
 import { queryIntegratorRequestsTx, queryIntegratorRoutingTx } from './equipment-request-read';
+import { queryComodatoWithdrawalsTx } from '@/modules/billing/server/comodato-withdrawal-read-service';
 import { executeStockTrackingTx } from './stock-tracking-read';
 
 /**
@@ -20,6 +21,7 @@ export async function loadIntegratorEquipmentPageData(
   assertAuthorized(session, 'equipment:request');
   assertAuthorized(session, 'config:read');
   assertAuthorized(session, 'conta:read');
+  assertAuthorized(session, 'billing:read');
 
   if (session.role !== 'INTEGRADOR' && session.role !== 'SUPORTE') {
     throw new ForbiddenError('Acesso restrito ao painel de estoque do integrador.');
@@ -36,6 +38,7 @@ export async function loadIntegratorEquipmentPageData(
       hardwareProducts,
       routingInfo,
       consumerAccounts,
+      withdrawalsPayload,
     ] = await Promise.all([
       executeStockTrackingTx(tx, trackingQuery, {
         scopeFilter: { assignedOrgId: session.organizationId },
@@ -47,6 +50,7 @@ export async function loadIntegratorEquipmentPageData(
       queryHardwareProductsTx(tx),
       queryIntegratorRoutingTx(tx, session.organizationId),
       queryIntegratorConsumersTx(tx, session.organizationId),
+      queryComodatoWithdrawalsTx(tx, session),
     ]);
 
     return {
@@ -56,6 +60,7 @@ export async function loadIntegratorEquipmentPageData(
       hardwareProducts,
       routingInfo,
       consumerAccounts,
+      withdrawalsPayload,
     };
   });
 }

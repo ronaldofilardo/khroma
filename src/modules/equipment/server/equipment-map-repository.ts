@@ -67,29 +67,42 @@ export async function queryMapEquipmentRows(
   const whereSql = buildWhereClause(query);
   const activationSql = buildActivationFilter(query);
   const sqlRows = await tx.$queryRaw<SqlMapRow[]>(Prisma.sql`
-    WITH current_hw AS (
+    WITH scoped_inventories AS (
+      SELECT ei.id, ei.serial_number, ei.product_id, ei.status, ei.activation_status,
+        ei.current_consumer_account_id, ei.assigned_org_id, ei.distributor_org_id,
+        pr.code AS product_code, pr.name AS product_name, ca.name AS consumer_name, ca.cep AS consumer_cep,
+        aorg.name AS integrator_name, aorg.cep AS integrator_cep, dorg.name AS distributor_name, dorg.cep AS distributor_cep
+      FROM equipment_inventories ei
+      JOIN products pr ON pr.id = ei.product_id
+      LEFT JOIN consumer_accounts ca ON ca.id = ei.current_consumer_account_id
+      LEFT JOIN organizations aorg ON aorg.id = ei.assigned_org_id
+      LEFT JOIN organizations dorg ON dorg.id = ei.distributor_org_id
+      WHERE ${whereSql}
+    ),
+    current_hw AS (
       SELECT DISTINCT ON (ci.serial_number)
         ci.id, ci.serial_number, ci.status, ci.activation_status,
         ci.latitude, ci.longitude, ci.accuracy_meters, ci.installation_point_id
       FROM contract_items ci
       WHERE ci.serial_number IS NOT NULL AND ci.deleted_at IS NULL AND ci.replaced_by_item_id IS NULL
+        AND ci.serial_number IN (SELECT serial_number FROM scoped_inventories)
       ORDER BY ci.serial_number, (ci.status = 'LIGADO') DESC, COALESCE(ci.installed_at, ci.created_at) DESC
     ),
     child_agg AS (
       SELECT
-        cs.parent_item_id AS hw_id,
-        COUNT(*)::int AS svc_count,
+        cs.parent_item_id AS hw_id, COUNT(*)::int AS svc_count,
         BOOL_OR(cs.activation_status = 'BLOQUEADO') AS has_blocked,
         BOOL_OR(cs.activation_status = 'ATIVO') AS has_active,
         BOOL_OR(cs.activation_status = 'AGUARDANDO_PAGAMENTO') AS has_awaiting_payment,
         BOOL_OR(cs.activation_status = 'AGUARDANDO_LOCALIZACAO') AS has_awaiting_location
       FROM contract_items cs
       WHERE cs.parent_item_id IS NOT NULL AND cs.deleted_at IS NULL AND cs.replaced_by_item_id IS NULL
+        AND cs.parent_item_id IN (SELECT id FROM current_hw)
       GROUP BY cs.parent_item_id
     ),
     projected AS (
       SELECT
-        ei.id, ei.serial_number, pr.code AS product_code, pr.name AS product_name,
+        ei.id, ei.serial_number, ei.product_code, ei.product_name,
         ei.status AS inventory_status,
         CASE
           WHEN ei.status <> 'INSTALADO' OR hw.id IS NULL THEN NULL
@@ -101,22 +114,17 @@ export async function queryMapEquipmentRows(
           WHEN hw.status = 'DESLIGADO' AND COALESCE(ei.activation_status, hw.activation_status) = 'ATIVO' THEN 'DESATIVADO'
           ELSE COALESCE(ei.activation_status, hw.activation_status)::text
         END AS effective_activation_status,
-        ei.current_consumer_account_id AS consumer_account_id, ca.name AS consumer_name, ca.cep AS consumer_cep,
-        ei.assigned_org_id, aorg.name AS integrator_name, aorg.cep AS integrator_cep,
-        ei.distributor_org_id, dorg.name AS distributor_name, dorg.cep AS distributor_cep,
+        ei.current_consumer_account_id AS consumer_account_id, ei.consumer_name, ei.consumer_cep,
+        ei.assigned_org_id, ei.integrator_name, ei.integrator_cep,
+        ei.distributor_org_id, ei.distributor_name, ei.distributor_cep,
         il.id AS installation_location_id, il.name AS installation_location_name,
         hw.latitude AS contract_lat, hw.longitude AS contract_lng, hw.accuracy_meters AS contract_accuracy,
         il.latitude AS location_lat, il.longitude AS location_lng, il.accuracy_meters AS location_accuracy
-      FROM equipment_inventories ei
-      JOIN products pr ON pr.id = ei.product_id
-      LEFT JOIN consumer_accounts ca ON ca.id = ei.current_consumer_account_id
-      LEFT JOIN organizations aorg ON aorg.id = ei.assigned_org_id
-      LEFT JOIN organizations dorg ON dorg.id = ei.distributor_org_id
+      FROM scoped_inventories ei
       LEFT JOIN current_hw hw ON hw.serial_number = ei.serial_number
       LEFT JOIN child_agg cg ON cg.hw_id = hw.id
       LEFT JOIN installation_points ip ON ip.id = hw.installation_point_id
       LEFT JOIN installation_locations il ON il.id = ip.location_id AND il.deleted_at IS NULL
-      WHERE ${whereSql}
     )
     SELECT * FROM projected WHERE ${activationSql} LIMIT ${MAP_QUERY_LIMIT + 1}
   `);

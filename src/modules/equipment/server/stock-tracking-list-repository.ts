@@ -63,7 +63,8 @@ export async function queryStockTrackingPageIds(
   query: StockTrackingQueryInput,
   scopeFilter?: TrackingScopeFilter,
 ) {
-  const baseCte = buildTrackingBaseCte(scopeFilter);
+  const includeLicenseAgg = Boolean(query.licenseState || query.bucket === 'LICENSE_OVERDUE');
+  const baseCte = buildTrackingBaseCte(scopeFilter, query, includeLicenseAgg);
   const whereSql = buildFilterClauses(query);
   const offset = (query.page - 1) * query.pageSize;
   const rows = await tx.$queryRaw<PagedIdRow[]>(Prisma.sql`

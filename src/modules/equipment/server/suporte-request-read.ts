@@ -44,6 +44,7 @@ export async function querySuporteDispatchRequestsTx(
     tx.equipmentRequest.findMany({
       where: { destination: 'SUPORTE_CENTRAL', status: 'PENDENTE', deletedAt: null },
       orderBy: { createdAt: 'asc' },
+      take: 500,
       include: SUPORTE_DISPATCH_INCLUDE,
     }),
     tx.equipmentRequest.findMany({

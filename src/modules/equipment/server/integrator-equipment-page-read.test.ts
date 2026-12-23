@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   queryHardwareProductsTx: vi.fn().mockResolvedValue([]),
   queryIntegratorRoutingTx: vi.fn().mockResolvedValue({ destination: 'SUPORTE' }),
   queryIntegratorConsumersTx: vi.fn().mockResolvedValue([]),
+  queryComodatoWithdrawalsTx: vi.fn().mockResolvedValue({ withdrawals: [], withdrawableInventories: [] }),
 }));
 
 vi.mock('@/server/tenant-transaction', () => ({
@@ -29,6 +30,9 @@ vi.mock('./equipment-request-read', () => ({
 vi.mock('./equipment-custody-read', () => ({
   queryHardwareProductsTx: mocks.queryHardwareProductsTx,
   queryIntegratorConsumersTx: mocks.queryIntegratorConsumersTx,
+}));
+vi.mock('@/modules/billing/server/comodato-withdrawal-read-service', () => ({
+  queryComodatoWithdrawalsTx: mocks.queryComodatoWithdrawalsTx,
 }));
 
 import { loadIntegratorEquipmentPageData } from './integrator-equipment-page-read';
@@ -50,7 +54,7 @@ beforeEach(() => {
 });
 
 describe('loadIntegratorEquipmentPageData', () => {
-  it('valida as 4 permissões e executa as 6 leituras em 1 única transação', async () => {
+  it('valida as 5 permissões e executa as 7 leituras em 1 única transação', async () => {
     mocks.executeTenantTransaction.mockImplementationOnce(
       async (_session: Session, _permission: string, callback: (tx: unknown) => Promise<unknown>) => callback({}),
     );
@@ -60,6 +64,7 @@ describe('loadIntegratorEquipmentPageData', () => {
     mocks.queryHardwareProductsTx.mockResolvedValueOnce([]);
     mocks.queryIntegratorRoutingTx.mockResolvedValueOnce({ destination: 'SUPORTE' });
     mocks.queryIntegratorConsumersTx.mockResolvedValueOnce([]);
+    mocks.queryComodatoWithdrawalsTx.mockResolvedValueOnce({ withdrawals: [], withdrawableInventories: [] });
 
     const result = await loadIntegratorEquipmentPageData(buildSession('INTEGRADOR'), {
       page: 1,
@@ -73,12 +78,14 @@ describe('loadIntegratorEquipmentPageData', () => {
     expect(mocks.assertAuthorized).toHaveBeenCalledWith(expect.any(Object), 'equipment:request');
     expect(mocks.assertAuthorized).toHaveBeenCalledWith(expect.any(Object), 'config:read');
     expect(mocks.assertAuthorized).toHaveBeenCalledWith(expect.any(Object), 'conta:read');
+    expect(mocks.assertAuthorized).toHaveBeenCalledWith(expect.any(Object), 'billing:read');
     expect(mocks.executeStockTrackingTx).toHaveBeenCalledTimes(1);
     expect(mocks.queryIntegratorInTransitTx).toHaveBeenCalledTimes(1);
     expect(mocks.queryIntegratorRequestsTx).toHaveBeenCalledTimes(1);
     expect(mocks.queryHardwareProductsTx).toHaveBeenCalledTimes(1);
     expect(mocks.queryIntegratorRoutingTx).toHaveBeenCalledTimes(1);
     expect(mocks.queryIntegratorConsumersTx).toHaveBeenCalledTimes(1);
+    expect(mocks.queryComodatoWithdrawalsTx).toHaveBeenCalledTimes(1);
     expect(result.initialPage.totalCount).toBe(0);
   });
 

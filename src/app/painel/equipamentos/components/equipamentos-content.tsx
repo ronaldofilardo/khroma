@@ -1,7 +1,6 @@
 import type { Session } from '@/server/session';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import { loadIntegratorEquipmentPageData } from '@/modules/equipment/server/integrator-equipment-page-read';
-import { listComodatoWithdrawals } from '@/modules/billing/server/comodato-withdrawal-read-service';
 import { IntegratorUnifiedStockView } from './IntegratorUnifiedStockView';
 import { ComodatoWithdrawalsSection } from './comodato-withdrawals-section';
 
@@ -18,15 +17,12 @@ export async function EquipamentosContent({
   initialRequestCode,
   initialRequestsOpen,
 }: EquipamentosContentProps) {
-  const [payload, withdrawalsPayload] = await Promise.all([
-    loadIntegratorEquipmentPageData(session, {
-      page: 1,
-      pageSize: 50,
-      bucket: initialBucket,
-      search: initialRequestCode ?? '',
-    }),
-    listComodatoWithdrawals(session),
-  ]);
+  const payload = await loadIntegratorEquipmentPageData(session, {
+    page: 1,
+    pageSize: 50,
+    bucket: initialBucket,
+    search: initialRequestCode ?? '',
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,7 +38,7 @@ export async function EquipamentosContent({
         initialRequestsOpen={initialRequestsOpen}
       />
       <ComodatoWithdrawalsSection
-        payload={withdrawalsPayload}
+        payload={payload.withdrawalsPayload}
         canStart={session.scope === 'INTEGRADOR' || session.scope === 'SUPORTE'}
         canReinstall={session.scope === 'INTEGRADOR' || session.scope === 'SUPORTE'}
         canApplyPenalty={session.scope === 'SUPORTE'}

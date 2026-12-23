@@ -9,6 +9,7 @@ export async function listBatches(session: Session) {
   return executeTenantTransaction(session, 'equipment:stock-read', async (tx) => {
     return tx.equipmentBatch.findMany({
       orderBy: { createdAt: 'desc' },
+      take: 200,
       include: {
         supplier: { select: { id: true, name: true } },
         product: { select: { id: true, code: true, name: true, description: true } },
@@ -34,6 +35,7 @@ export async function listCentralAvailableStock(session: Session) {
     return tx.equipmentInventory.findMany({
       where: { status: { in: ['EM_ESTOQUE', 'ESTOQUE_GESTOR', 'EM_TRANSITO_GESTOR'] } },
       orderBy: { createdAt: 'desc' },
+      take: 1000,
       include: {
         batch: { select: { id: true, code: true, supplierInvoiceNumber: true } },
         product: { select: { id: true, code: true, name: true, description: true } },

@@ -14,6 +14,7 @@ export async function listDistributorOperationalStock(session: Session) {
         status: { in: ['EM_TRANSITO_GESTOR', 'ESTOQUE_GESTOR'] },
       },
       orderBy: { createdAt: 'desc' },
+      take: 500,
       include: {
         product: { select: { id: true, code: true, name: true, description: true } },
         batch: { select: { id: true, code: true } },
@@ -50,6 +51,7 @@ export async function listIntegratorAvailableStock(session: Session) {
         parentInventoryId: null,
       },
       orderBy: { serialNumber: 'asc' },
+      take: 500,
       include: {
         product: { select: { id: true, code: true, name: true, description: true } },
         batch: { select: { id: true, code: true } },

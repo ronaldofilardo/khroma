@@ -11,6 +11,7 @@ export async function listOpenBatchesForScanner(session: Session) {
         status: { in: ['ABERTO', 'EM_RECEBIMENTO'] },
       },
       orderBy: { createdAt: 'desc' },
+      take: 200,
       include: {
         supplier: { select: { id: true, name: true } },
         product: { select: { id: true, code: true, name: true } },

@@ -1,5 +1,17 @@
 import { Prisma } from '@prisma/client';
+import type { StockTrackingQueryInput } from '../stock-tracking-schemas';
 import type { TrackingScopeFilter } from './stock-tracking-types';
+
+const BUCKET_STATUS_PUSHDOWN: Partial<Record<StockTrackingQueryInput['bucket'], readonly string[]>> = {
+  CENTRAL_STOCK: ['EM_ESTOQUE'],
+  IN_TRANSIT: ['EM_TRANSITO_GESTOR', 'EM_TRANSITO_INTEGRADOR'],
+  WITH_PARTNER: ['ESTOQUE_GESTOR', 'CONSIGNADO_INTEGRADOR'],
+  IN_TRANSIT_MANAGER: ['EM_TRANSITO_GESTOR'],
+  WITH_MANAGER: ['ESTOQUE_GESTOR'],
+  WITH_INTEGRATORS: ['EM_TRANSITO_INTEGRADOR', 'CONSIGNADO_INTEGRADOR'],
+  RMA: ['RMA_DEFEITO'],
+  WRITTEN_OFF: ['BAIXADO'],
+};
 
 const LICENSE_AND_REL_CTES = Prisma.sql`
 contract_charge_links AS (
@@ -34,7 +46,9 @@ license_agg AS (
   FROM contract_charge_links ccl
   LEFT JOIN charges ch ON ch.id = ccl.charge_id AND ch.deleted_at IS NULL AND ch.status NOT IN ('CANCELADA', 'ESTORNADA') AND ch.channel <> 'INTEGRADOR_ASAAS'
   GROUP BY ccl.serial_number
-),
+),`;
+
+const BASE_REL_CTES = Prisma.sql`
 latest_req AS (
   SELECT DISTINCT ON (erf.inventory_id)
     erf.inventory_id,
@@ -51,21 +65,39 @@ kit_child_count AS (
   GROUP BY parent_inventory_id
 )`;
 
-function buildInventoryScopeSql(scopeFilter?: TrackingScopeFilter): Prisma.Sql {
-  if (scopeFilter?.assignedOrgId) {
-    return Prisma.sql`ei.assigned_org_id = ${scopeFilter.assignedOrgId}::uuid`;
+function appendOptionalQueryScopeClauses(clauses: Prisma.Sql[], query?: StockTrackingQueryInput): void {
+  if (!query) return;
+  if (query.productId) clauses.push(Prisma.sql`ei.product_id = ${query.productId}::uuid`);
+  if (query.distributorId) clauses.push(Prisma.sql`ei.distributor_org_id = ${query.distributorId}::uuid`);
+  if (query.integratorId) clauses.push(Prisma.sql`ei.assigned_org_id = ${query.integratorId}::uuid`);
+  if (query.inventoryStatus) clauses.push(Prisma.sql`ei.status::text = ${query.inventoryStatus}`);
+  const pushedStatuses = BUCKET_STATUS_PUSHDOWN[query.bucket];
+  if (pushedStatuses?.length) {
+    clauses.push(Prisma.sql`ei.status::text IN (${Prisma.join(pushedStatuses.map((status) => Prisma.sql`${status}`))})`);
   }
-  if (scopeFilter?.distributorOrgId) {
-    return Prisma.sql`ei.distributor_org_id = ${scopeFilter.distributorOrgId}::uuid`;
-  }
-  return Prisma.sql`TRUE`;
 }
 
-export function buildTrackingSubCtes(scopeFilter?: TrackingScopeFilter): Prisma.Sql {
-  const scopeSql = buildInventoryScopeSql(scopeFilter);
+function buildInventoryScopeSql(scopeFilter?: TrackingScopeFilter, query?: StockTrackingQueryInput): Prisma.Sql {
+  const clauses: Prisma.Sql[] = [];
+  if (scopeFilter?.assignedOrgId) clauses.push(Prisma.sql`ei.assigned_org_id = ${scopeFilter.assignedOrgId}::uuid`);
+  if (scopeFilter?.distributorOrgId) clauses.push(Prisma.sql`ei.distributor_org_id = ${scopeFilter.distributorOrgId}::uuid`);
+  appendOptionalQueryScopeClauses(clauses, query);
+  return clauses.length > 0 ? Prisma.join(clauses, ' AND ') : Prisma.sql`TRUE`;
+}
+
+export function buildTrackingSubCtes(
+  scopeFilter?: TrackingScopeFilter,
+  query?: StockTrackingQueryInput,
+  includeLicenseAgg = true,
+): Prisma.Sql {
+  const scopeSql = buildInventoryScopeSql(scopeFilter, query);
+  const licenseCte = includeLicenseAgg ? LICENSE_AND_REL_CTES : Prisma.empty;
   return Prisma.sql`
 WITH scoped_inventories AS (
-  SELECT ei.*
+  SELECT
+    ei.id, ei.serial_number, ei.product_id, ei.batch_id, ei.distributor_org_id,
+    ei.assigned_org_id, ei.current_consumer_account_id, ei.parent_inventory_id,
+    ei.status, ei.activation_status, ei.created_at
   FROM equipment_inventories ei
   WHERE ${scopeSql}
 ),
@@ -118,5 +150,6 @@ comodato_agg AS (
   LEFT JOIN comodato_installments inst ON inst.comodato_charge_id = pc.charge_id AND inst.status NOT IN ('CANCELADA', 'ESTORNADA')
   GROUP BY pc.inventory_id, pc.link_status, pc.installments_count
 ),
-${LICENSE_AND_REL_CTES}`;
+${licenseCte}
+${BASE_REL_CTES}`;
 }

@@ -69,18 +69,20 @@ export async function requestEquipmentForAssetsBatch(
     const routing = resolveEquipmentRequestDestination(org);
     const trimmedNotes = input.notes?.trim() || null;
 
-    const created = [];
-    for (const asset of assets) {
-      const req = await tx.equipmentRequest.create({
-        data: {
-          requesterOrgId: session.organizationId, destination: routing.destination, targetOrgId: routing.targetOrgId,
-          productId: asset.productId!, quantity: 1, consumerAccountId: asset.consumerAccountId,
-          contractItemId: asset.id, notes: trimmedNotes, createdBy: session.userId,
-        },
-        select: { id: true, requestCode: true, contractItemId: true, destination: true },
-      });
-      created.push(req);
-    }
+    const created = await tx.equipmentRequest.createManyAndReturn({
+      data: assets.map((asset) => ({
+        requesterOrgId: session.organizationId,
+        destination: routing.destination,
+        targetOrgId: routing.targetOrgId,
+        productId: asset.productId!,
+        quantity: 1,
+        consumerAccountId: asset.consumerAccountId,
+        contractItemId: asset.id,
+        notes: trimmedNotes,
+        createdBy: session.userId,
+      })),
+      select: { id: true, requestCode: true, contractItemId: true, destination: true },
+    });
 
     const accountIds = [...new Set(assets.map((asset) => asset.consumerAccountId))];
     for (const accountId of accountIds) {

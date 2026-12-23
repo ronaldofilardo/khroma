@@ -54,26 +54,26 @@ function buildInventorySelect(includeSupplier: boolean, includeLocation: boolean
 
 async function queryRelatedCharges(tx: TenantTransaction, contractIds: readonly string[]) {
   if (contractIds.length === 0) return [];
+  const itemMatch = {
+    deletedAt: null,
+    OR: [
+      { contractItemId: { in: [...contractIds] } },
+      { contractItemLinks: { some: { contractItemId: { in: [...contractIds] } } } },
+    ],
+  };
   return tx.charge.findMany({
     where: {
       deletedAt: null,
       channel: { not: 'INTEGRADOR_ASAAS' },
       status: { notIn: ['CANCELADA', 'ESTORNADA'] },
-      items: {
-        some: {
-          deletedAt: null,
-          OR: [
-            { contractItemId: { in: [...contractIds] } },
-            { contractItemLinks: { some: { contractItemId: { in: [...contractIds] } } } },
-          ],
-        },
-      },
+      items: { some: itemMatch },
     },
+    orderBy: { dueDate: 'desc' },
     select: {
       id: true, status: true, dueDate: true, period: true,
       paidAt: true, boletoSentAt: true, integratorReportedPaidAt: true,
       items: {
-        where: { deletedAt: null },
+        where: itemMatch,
         select: { contractItemId: true, contractItemLinks: { select: { contractItemId: true } } },
       },
     },
@@ -97,7 +97,7 @@ export async function hydrateTrackingPageRecords(
   });
   const serialNumbers = inventories.map((rec) => rec.serialNumber);
   const contracts = await tx.contractItem.findMany({
-    where: { serialNumber: { in: serialNumbers }, deletedAt: null },
+    where: { serialNumber: { in: serialNumbers }, deletedAt: null, replacedByItemId: null },
     select: {
       id: true, serialNumber: true, status: true, activationStatus: true,
       deletedAt: true, replacedByItemId: true, installedAt: true, createdAt: true, addressSnapshot: true,

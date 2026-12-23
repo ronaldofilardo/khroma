@@ -1,9 +1,26 @@
 import { Prisma } from '@prisma/client';
+import type { StockTrackingQueryInput } from '../stock-tracking-schemas';
 import { buildTrackingSubCtes } from './stock-tracking-cte-fragments-repository';
 import type { TrackingScopeFilter } from './stock-tracking-types';
 
-export function buildTrackingBaseCte(scopeFilter?: TrackingScopeFilter): Prisma.Sql {
-  const subCtes = buildTrackingSubCtes(scopeFilter);
+const LICENSE_STATE_SQL = Prisma.sql`CASE
+      WHEN ei.status <> 'INSTALADO' THEN 'NOT_APPLICABLE'
+      WHEN COALESCE(la.charge_count, 0) = 0 THEN 'NO_CHARGE'
+      WHEN la.has_overdue THEN 'OVERDUE'
+      WHEN la.has_reported THEN 'PAYMENT_REPORTED'
+      WHEN la.has_sent THEN 'AWAITING_PAYMENT'
+      WHEN la.has_open THEN 'BOLETO_GENERATED'
+      ELSE 'UP_TO_DATE'
+    END AS license_state`;
+
+export function buildTrackingBaseCte(
+  scopeFilter?: TrackingScopeFilter,
+  query?: StockTrackingQueryInput,
+  includeLicenseAgg = true,
+): Prisma.Sql {
+  const subCtes = buildTrackingSubCtes(scopeFilter, query, includeLicenseAgg);
+  const licenseSelectSql = includeLicenseAgg ? LICENSE_STATE_SQL : Prisma.sql`'NOT_APPLICABLE'::text AS license_state`;
+  const licenseJoinSql = includeLicenseAgg ? Prisma.sql`LEFT JOIN license_agg la ON la.serial_number = ei.serial_number` : Prisma.empty;
   return Prisma.sql`
 ${subCtes},
 projected AS (
@@ -57,15 +74,7 @@ projected AS (
       ELSE 'NONE'
     END AS location_precision,
     COALESCE(cm.comodato_state, 'NONE') AS comodato_state,
-    CASE
-      WHEN ei.status <> 'INSTALADO' THEN 'NOT_APPLICABLE'
-      WHEN COALESCE(la.charge_count, 0) = 0 THEN 'NO_CHARGE'
-      WHEN la.has_overdue THEN 'OVERDUE'
-      WHEN la.has_reported THEN 'PAYMENT_REPORTED'
-      WHEN la.has_sent THEN 'AWAITING_PAYMENT'
-      WHEN la.has_open THEN 'BOLETO_GENERATED'
-      ELSE 'UP_TO_DATE'
-    END AS license_state
+    ${licenseSelectSql}
   FROM scoped_inventories ei
   JOIN products pr ON pr.id = ei.product_id
   LEFT JOIN equipment_inventories pei ON pei.id = ei.parent_inventory_id
@@ -79,6 +88,6 @@ projected AS (
   LEFT JOIN current_hw hw ON hw.serial_number = ei.serial_number
   LEFT JOIN child_agg cg ON cg.hw_id = hw.id
   LEFT JOIN comodato_agg cm ON cm.inventory_id = ei.id
-  LEFT JOIN license_agg la ON la.serial_number = ei.serial_number
+  ${licenseJoinSql}
 )`;
 }

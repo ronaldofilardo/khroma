@@ -41,7 +41,9 @@ export async function SuporteDistribuicaoSection({
       initialTab === 'dispatch' ? await querySuporteDispatchTabTx(tx, session, { page: 1, pageSize: 50 }) : null;
     const demandTab =
       initialTab === 'demand'
-        ? { rows: await queryDemandConsolidationTx(tx), purchaseOrders: await queryPurchaseOrdersTx(tx), fetchedAtIso: new Date().toISOString() }
+        ? await Promise.all([queryDemandConsolidationTx(tx), queryPurchaseOrdersTx(tx)]).then(
+            ([rows, purchaseOrders]) => ({ rows, purchaseOrders, fetchedAtIso: new Date().toISOString() }),
+          )
         : null;
     return { initialPage, formData, batchCodes, batchesPage, dispatchTab, demandTab };
   });

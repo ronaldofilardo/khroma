@@ -880,6 +880,8 @@ model ComodatoChargeInventory {
 
   @@unique([comodatoChargeId, inventoryId])
   @@index([inventoryId, status])
+  // Índice parcial em migration SQL:
+  // - comodato_charge_inventories_active_idx (inventory_id, linked_at DESC) WHERE status IN ('ACTIVE', 'RESERVED')
   @@map("comodato_charge_inventories")
 }
 
@@ -1401,12 +1403,18 @@ model EquipmentInventory {
   withdrawals            ComodatoWithdrawal[]
 
   @@index([assignedOrgId, status])
+  @@index([assignedOrgId, createdAt(sort: Desc), id(sort: Asc)])
   @@index([distributorOrgId, status])
+  @@index([distributorOrgId, createdAt(sort: Desc), id(sort: Asc)])
+  @@index([createdAt(sort: Desc), id(sort: Asc)])
   @@index([currentConsumerAccountId])
   @@index([productId])
   @@index([batchId])
   @@index([parentInventoryId])
   @@index([reservedForRequestId])
+  // Índices parciais em migration SQL (Prisma 6 não suporta WHERE em @@index):
+  // - equipment_inventories_status_product_root_idx (status, product_id) WHERE parent_inventory_id IS NULL
+  // - equipment_inventories_central_free_fifo_idx (created_at ASC) WHERE status = 'EM_ESTOQUE' AND parent_inventory_id IS NULL
   @@map("equipment_inventories")
 }
 
@@ -1589,6 +1597,7 @@ model EquipmentRequest {
 
   @@index([requesterOrgId, status])
   @@index([targetOrgId, status])
+  @@index([destination, status, createdAt(sort: Asc)])
   @@index([productId])
   @@index([consumerAccountId])
   @@index([contractItemId])
@@ -1608,7 +1617,7 @@ model EquipmentRequestFulfillment {
 
   @@unique([requestId, inventoryId])
   @@index([requestId])
-  @@index([inventoryId])
+  @@index([inventoryId, dispatchedAt(sort: Desc)])
   @@map("equipment_request_fulfillments")
 }
 

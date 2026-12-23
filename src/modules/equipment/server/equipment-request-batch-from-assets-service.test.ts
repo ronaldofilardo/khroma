@@ -20,10 +20,10 @@ const VALID_PRODUCT = { isHardware: true, active: true, deletedAt: null };
 
 describe('requestEquipmentForAssetsBatch', () => {
   it('cria 1 pedido por ativo elegível do kit e grava auditoria em transação única', async () => {
-    const createReq = vi
-      .fn()
-      .mockResolvedValueOnce({ id: 'req-1', requestCode: 'PED-1', contractItemId: 'a1', destination: 'GESTOR_DISTRIBUIDOR' })
-      .mockResolvedValueOnce({ id: 'req-2', requestCode: 'PED-2', contractItemId: 'a2', destination: 'GESTOR_DISTRIBUIDOR' });
+    const createManyAndReturn = vi.fn().mockResolvedValueOnce([
+      { id: 'req-1', requestCode: 'PED-1', contractItemId: 'a1', destination: 'GESTOR_DISTRIBUIDOR' },
+      { id: 'req-2', requestCode: 'PED-2', contractItemId: 'a2', destination: 'GESTOR_DISTRIBUIDOR' },
+    ]);
     const auditCreate = vi.fn().mockResolvedValue({});
     const accountUpdateMany = vi.fn().mockResolvedValue({ count: 1 });
     currentMockTx = {
@@ -34,7 +34,7 @@ describe('requestEquipmentForAssetsBatch', () => {
         ]),
       },
       consumerAccount: { updateMany: accountUpdateMany },
-      equipmentRequest: { findMany: vi.fn().mockResolvedValue([]), create: createReq },
+      equipmentRequest: { findMany: vi.fn().mockResolvedValue([]), createManyAndReturn },
       organization: {
         findUnique: vi.fn().mockResolvedValue({
           id: 'org-integ-1', managerId: 'dist-1', manager: { id: 'dist-1', name: 'Dist SP', isDistributor: true },
@@ -49,7 +49,7 @@ describe('requestEquipmentForAssetsBatch', () => {
     });
 
     expect(result.count).toBe(2);
-    expect(createReq).toHaveBeenCalledTimes(2);
+    expect(createManyAndReturn).toHaveBeenCalledTimes(1);
     expect(accountUpdateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'acc-1', dueDayLockedAt: null } }));
     expect(auditCreate).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'CREATE_BATCH_ASSET_EQUIPMENT_REQUESTS' }),

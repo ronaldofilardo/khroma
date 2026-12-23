@@ -28,6 +28,7 @@ export function queryIntegratorRequestsTx(tx: TenantTransaction, organizationId:
   return tx.equipmentRequest.findMany({
     where: { requesterOrgId: organizationId, deletedAt: null },
     orderBy: { createdAt: 'desc' },
+    take: 200,
     include: {
       ...REQUEST_INCLUDE,
       targetOrg: { select: { id: true, name: true } },
@@ -58,6 +59,7 @@ export async function listDistributorReceivedRequests(session: Session) {
     return tx.equipmentRequest.findMany({
       where: whereClause,
       orderBy: { createdAt: 'desc' },
+      take: 200,
       include: {
         ...REQUEST_INCLUDE,
         requesterOrg: { select: { id: true, name: true } },
