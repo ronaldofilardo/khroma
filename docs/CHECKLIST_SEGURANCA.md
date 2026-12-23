@@ -1,6 +1,12 @@
 # Checklist de Segurança — KHROMA CRM
 **15 Testes Obrigatórios de Segurança**  
-Versão: 1.0 | Data: 2026-12-06 | Base: Código F1✅/F2🔄 + `ste-dev.md` + OWASP Top 10 + LGPD
+Versão: 1.1 | Data: 2026-12-23 | Base: Commit `1bad33b` + `ste-dev.md` + OWASP Top 10 + LGPD
+
+> **Adendo 2026-12-23 (hardening, RLS e pendência LGPD):**
+> - **Hardening de endpoints & dependências (`9cfbe91`, `9a6e2d1`):** revisão de `/api/leads/ingest`, `/api/lookup/cep`, `/api/lookup/cnpj`, rate limit, segredos, upgrade para Vitest 4 e override `minimatch: ^11.0.8`.
+> - **Bloqueio de indexação (`bb8d283`):** header `X-Robots-Tag` e `src/app/robots.ts`.
+> - **RLS & funções SQL (`d0cec40`, `20261221100000`/`110000`, `20261220213500`):** ondas 1–2 de correções RLS financeiras/segurança, `FORCE RLS` nas tabelas de notificações e `list_gestor_charge_health` (sem vazar valores financeiros do integrador).
+> - **Pendência LGPD aberta (`docs/archive/plano-asaas-integrador.md:518`):** atualizar `CONTRATO_INTEGRADOR` e `ANEXO_OPERADOR_DADOS` em `docs/juridico/` com o papel da Khroma na integração técnica com a conta Asaas própria do integrador (`INTEGRADOR_ASAAS`) e retenção de `Charge.totalAmount`/`AuditLog`.
 
 ---
 

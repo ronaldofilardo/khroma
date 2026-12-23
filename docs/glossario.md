@@ -1,6 +1,6 @@
 # KHROMA CRM — Glossário Canônico
 
-**Versão:** 2.0 · **Data:** 2026-11-24
+**Versão:** 2.1 · **Data:** 2026-12-23
 
 Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda entidade, operação e rótulo de interface entra aqui antes de ser codificado. Sinônimo não registrado é proibido no código, na UI e nos relatórios.
 
@@ -94,6 +94,12 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Situação do Pedido | `status` | Status do Pedido | `PENDENTE` (Aguardando Atendimento), `ATENDIDO` (Liberado), `RECUSADO` (Não liberado), `CANCELADO` (Cancelado), `ENCAMINHADO_SUPORTE` (Encaminhado ao Suporte). |
 | Notas de Despacho | `response_notes` | Notas de Retorno / Despacho | Justificativa de recusa ou lista de números de série despachados para atender o pedido. |
 | Kit de Equipamentos | `EquipmentKit`, `isKit` | **Kit** | Agrupamento ou pareamento de equipamentos e serviços para um Cliente. Substitui os termos antigos "Combo" e "Personalização" na interface e no código (tabela `equipment_combos` e colunas `is_combo`/`equipment_combo_id` permanecem no banco). |
+| Categoria de Hardware | `HardwareCategory` | Categoria do Equipamento | Classificação do hardware (`CAMERA`, `CONECTIVIDADE`, `TOTEM`, `PAINEL`, `OUTRO`). Apenas `CAMERA` aceita serviços complementares (F41). |
+| Pedido ao Fornecedor | `PurchaseOrder` | Pedido de Compra | Ordem consolidada de reposição enviada ao Fornecedor pelo `SUPORTE` (`RASCUNHO`, `ENVIADO`, `RECEBIMENTO_PARCIAL`, `RECEBIDO`, `CANCELADO`) (F40). |
+| Linha de Pedido de Compra | `PurchaseOrderLine` | Item do Pedido | Quantidade pedida e recebida (`receivedQuantity`) de um produto em um `PurchaseOrder`. |
+| Alocação de Demanda | `DemandAllocation` | Alocação / Reserva | Vínculo unitário (1 linha por unidade) entre um pedido pendente, linha de PO ou serial recebido (`PREVISTA`, `RESERVADA`, `DESPACHADA`, `CANCELADA`). |
+| Retirada de Comodato | `ComodatoWithdrawal` | Retirada de Comodato | Janela de 30 dias após retirada de hardware em comodato para devolução, reinstalação ou aplicação de multa de 20% (`AGUARDANDO_DESTINO`, `DEVOLVIDO`, `REINSTALADO`, `MULTA_APLICADA`). |
+| Fornecedor | `FORNECEDOR` (`ResponsibleCompany`) | **Fornecedor** | Empresa responsável/fabricante do hardware. Substitui o termo antigo "SPE" na UI, código e Prisma Client (`@map("SPE")` mantido no enum do PostgreSQL). |
 
 ### 2.6 Licenciamento
 
@@ -118,6 +124,13 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Evento de cobrança | `ChargeStatusEvent` | Evento | Registro append-only de cada transição de situação. Nada é sobrescrito. |
 | Taxa operacional | `operationalFee` | Taxa operacional | R$ 2,00 fixos por pagamento do consumidor final liquidado pelo Asaas. Imutável após a emissão. |
 | Lançamento de taxa | `OperationalFeeEntry` | Lançamento de taxa | Registro append-only de acréscimo (`+R$ 2,00`) ou estorno (`−R$ 2,00`). |
+| Fluxo de pagamento | `paymentFlow` | Fluxo de pagamento | `DIRETO` (Asaas cobra o consumidor final) ou `VIA_INTEGRADOR` (o Integrador cobra por meios próprios). Decidido uma única vez, no cadastro do Integrador, e vale para toda a carteira dele. |
+| Conta Asaas do Integrador | `IntegratorAsaasAccount` | Asaas Próprio | Configuração da conta Asaas própria do Integrador (canal `INTEGRADOR_ASAAS`, F39). |
+| Cliente Asaas do Integrador | `IntegratorAsaasCustomer` | Cliente no Asaas Próprio | Mapeamento entre `ConsumerAccount` e `asaasCustomerId` na conta Asaas própria do Integrador. |
+| Repasse | `settlement` | Repasse | Valor devido a Gestor ou Integrador, calculado sobre a cobrança paga. |
+| Regra de repasse | `settlementRule` | Regra de repasse | Percentual ou valor fixo configurado pelo SUPORTE. |
+| Inadimplência | `delinquency` | Inadimplência | Condição de cobrança vencida que aciona suspensão. |
+| Máquina de inadimplência | `delinquencyPolicy` | Política de inadimplência | Prazos e efeitos configuráveis exclusivamente pelo SUPORTE. |
 
 ### 2.8 Central de Notificações
 
@@ -128,13 +141,8 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Preferência de aviso | `NotificationPreference` | Preferências | Configuração individual de silenciamento por tipo de `AVISO`. Nunca se aplica a `PENDENCIA`. |
 | Pendência | `PENDENCIA` | Pendência | Notificação que exige ação no sistema. Só sai do contador quando resolvida, mesmo já lida. |
 | Aviso | `AVISO` | Aviso | Notificação informativa. Sai do contador ao ser lida; avisos lidos permanecem visíveis por 30 dias. |
-| Fluxo de pagamento | `paymentFlow` | Fluxo de pagamento | `DIRETO` (Asaas cobra o consumidor final) ou `VIA_INTEGRADOR` (o Integrador cobra por meios próprios). Decidido uma única vez, no cadastro do Integrador, e vale para toda a carteira dele. |
-| Repasse | `settlement` | Repasse | Valor devido a Gestor ou Integrador, calculado sobre a cobrança paga. |
-| Regra de repasse | `settlementRule` | Regra de repasse | Percentual ou valor fixo configurado pelo SUPORTE. |
-| Inadimplência | `delinquency` | Inadimplência | Condição de cobrança vencida que aciona suspensão. |
-| Máquina de inadimplência | `delinquencyPolicy` | Política de inadimplência | Prazos e efeitos configuráveis exclusivamente pelo SUPORTE. |
 
-### 2.8 Operação e governança
+### 2.9 Operação e governança
 
 | Conceito | Identificador | Rótulo na UI | Definição |
 |---|---|---|---|
@@ -227,6 +235,8 @@ Toda coluna que guarda dado entra aqui antes do código (CF-05, CF-06). Campo se
 | `notes` | integrator_margin_config | internal (pode conter PII) | Observações livres do Integrador | 5 anos | RBAC + RLS; sem criptografia (não é documento) nem hash (não é campo de busca) |
 | `latitude` / `longitude` / `accuracy_meters` | installation_locations | confidential | Ancorar o local físico do equipamento para suporte, validação e retirada | Enquanto o equipamento estiver instalado; limpo na retirada/arquivamento | RBAC `location:*` + `FORCE RLS` (Gestor lê apenas camada Local) + link externo Google Maps documentado na Política |
 | `accuracy_meters` / `distance_meters` / `reason` | location_checkins | confidential | Comprovar presença e auditoria do check-in sem formar histórico de trajeto do funcionário | 5 anos (auditoria) | Sem `latitude`/`longitude` (minimização LGPD) + `FORCE RLS` (zero acesso Gestor) |
+| `api_key_encrypted` / `webhook_token_encrypted` | integrator_asaas_accounts | restricted | Autenticar integração técnica e validar webhooks da conta Asaas própria do Integrador (F39) | Enquanto a conta estiver conectada | AES-256-GCM + `FORCE RLS` (`users.role`) + nunca serializado em DTO (somente `api_key_last4`) |
+| `asaas_customer_id` | integrator_asaas_customers | confidential | Mapear o cliente consumidor na conta Asaas própria do Integrador (F39) | 5 anos após o último lançamento fiscal | `FORCE RLS` (`INTEGRADOR`/`SUPORTE`/`SYSTEM`) |
 
 ---
 

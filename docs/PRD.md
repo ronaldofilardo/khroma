@@ -1,6 +1,8 @@
 # PRD — KHROMA CRM
 **Documento de Requisitos do Produto**  
-Versão: 1.0 | Data: 2026-12-06 | Status: Em desenvolvimento (Fase F1 concluída, F2 em andamento)
+Versão: 1.1 | Data: 2026-12-23 | Status: Em evolução (commit `1bad33b`, **67 models**, **50 enums**, **78 migrations**)
+
+> **Entregas consolidadas após 2026-12-06:** Renomeio "Combo" → "Kit" (`ste-dev.md` §8.12), Margem do Integrador e trava comercial (§8.13–8.15), Rastreio Unificado de Estoque por Série (§8.16), Serviços Básicos múltiplos e separação `KMC-0101` (§8.17), Identidade Visual KHROMA 60/30/10 (§8.18), Otimização de Performance de Carregamento (§8.19), Central de Notificações In-App (§8.20), F38 Geolocalização, F39 Asaas próprio do integrador, Saúde Financeira do Gestor, F40 Demanda & Compras, F41 Serviços só em câmeras e Hardening/SEO/Performance de Estoque (§8.21).
 
 ---
 
@@ -348,7 +350,7 @@ F1 → F2 → F2b
        │
        └──────────────→ (custódia alimenta F6)
 ```
-- **Bloqueios por questões abertas:** Ver `escopo-consolidado-khroma-crm.md` §12 (Q-02, Q-03, Q-05, Q-06, Q-07, Q-08, Q-09, Q-10, Q-13, Q-16)
+- **Bloqueios por questões abertas:** Ver `docs/archive/escopo-consolidado-khroma-crm.md` §12 (referência histórica) e `docs/ste-dev.md` §8 (pendências atuais).
 
 ---
 
@@ -418,11 +420,12 @@ Uma feature/entrega está **Done** quando:
 | revenda/venda | **Licenciamento** | CRM licencia, não revende |
 
 ### B. Documentos de Referência
-- `docs/escopo-consolidado-khroma-crm.md` — Escopo funcional, regras, fases, testes, riscos (566 linhas)
-- `docs/plano-desenvolvimento.md` — Plano EGM + Trilha S, fases F1–F7, DoD (358 linhas)
-- `docs/ste-dev.md` — Decisões técnicas, arquitetura, RLS, conformidade, pendências (299 linhas)
-- `docs/glossario.md` — Vocabulário controlado, classificação de dados, verbos canônicos (203 linhas)
-- `prisma/schema.prisma` — Modelo de dados canônico (1.140 linhas)
+- `docs/ste-dev.md` — System of Record: decisões técnicas, arquitetura, RLS, conformidade, pendências
+- `docs/glossario.md` — Vocabulário controlado, classificação de dados, verbos canônicos
+- `docs/README.md` — Índice geral de documentação (vivos, jurídico e `archive/`)
+- `docs/archive/escopo-consolidado-khroma-crm.md` — Escopo funcional histórico (2026-11-19)
+- `docs/archive/plano-desenvolvimento.md` — Plano inicial EGM + Trilha S, fases F1–F7 (histórico)
+- `prisma/schema.prisma` — Modelo de dados canônico (67 models, 50 enums, 78 migrations)
 - `scripts/verificar.sh` — Pipeline de qualidade (7 blocos)
 
 ### C. Métricas de Qualidade Atuais (F1)

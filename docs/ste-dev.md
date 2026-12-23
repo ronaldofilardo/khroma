@@ -124,7 +124,7 @@ Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem is
 
 **Tabelas de geolocalização (F38).** `geolocation_policy_configs` (SUPORTE `ALL`; `SELECT` para `SUPORTE`, `GESTOR`, `INTEGRADOR`, `SYSTEM`), `installation_locations` (SUPORTE `ALL`, `SYSTEM` `SELECT`, `INTEGRADOR` — inclui `FUNCIONARIO` — `ALL` no tenant, `GESTOR` apenas `SELECT` via carteira em `organizations.manager_id`), e `location_subdivisions`, `installation_points`, `location_checkins`, `location_checkin_items` (SUPORTE `ALL`, `INTEGRADOR` `ALL` no tenant, **zero policies para `GESTOR`** por segurança física — negação silenciosa com `FORCE ROW LEVEL SECURITY`). `location_checkins` não armazena `latitude`/`longitude` (minimização LGPD).
 
-**Tabelas Asaas próprio do integrador (F39).** `integrator_asaas_accounts` e `integrator_asaas_customers` têm `ENABLE` + `FORCE ROW LEVEL SECURITY` e checam explicitamente `users.role` via `app.current_actor_id` (além de `app.current_scope`), porque `scopeFromRole` mapeia `FUNCIONARIO`→`INTEGRADOR`, `COORDENADOR`→`GESTOR` e `ESTOQUISTA`→`SUPORTE`. Em `integrator_asaas_accounts`: `INTEGRADOR` (`ALL` no tenant), `GESTOR` (`ALL` via `organizations.manager_id` em `USING` e `WITH CHECK`), `SUPORTE` (`ALL`) e `SYSTEM` (`ALL`). Em `integrator_asaas_customers`: `INTEGRADOR`, `SUPORTE` e `SYSTEM`. As policies de leitura do `GESTOR` em `charges_gestor_portfolio`, `charge_items_gestor_portfolio` e `audit_logs_gestor_integrators_read` excluem o canal `INTEGRADOR_ASAAS` e as 7 ações `*_INTEGRADOR_ASAAS_*` para impedir vazamento de `Charge.totalAmount` ao Gestor.
+**Tabelas Asaas próprio do integrador (F39).** `integrator_asaas_accounts` e `integrator_asaas_customers` têm `ENABLE` + `FORCE ROW LEVEL SECURITY` e checam explicitamente `users.role` via `app.current_actor_id` (além de `app.current_scope`), porque `scopeFromRole` mapeia `FUNCIONARIO`→`INTEGRADOR`, `COORDENADOR`→`GESTOR` e `ESTOQUISTA`→`SUPORTE`. Em `integrator_asaas_accounts`: `INTEGRADOR` (`ALL` no tenant), `GESTOR` (`ALL` via `organizations.manager_id` em `USING` e `WITH CHECK`), `SUPORTE` (`ALL`) e `SYSTEM` (`ALL`). Em `integrator_asaas_customers`: `INTEGRADOR`, `SUPORTE` e `SYSTEM`. As policies de leitura do `GESTOR` em `charges_gestor_portfolio`, `charge_items_gestor_portfolio` e `audit_logs_gestor_integrators_read` excluem o canal `INTEGRADOR_ASAAS` e as 7 ações `*_INTEGRADOR_ASAAS_*` para impedir vazamento de `Charge.totalAmount` ao Gestor. Para o painel de saúde financeira do Gestor, a função SQL `list_gestor_charge_health` (`20261220213500_f40_gestor_charge_health_fn`) expõe apenas contagens e estados agregados sem vazar valores financeiros individuais.
 
 **Tabelas append-only.** `audit_logs` e `consent_records` têm apenas políticas de `INSERT` e `SELECT`, mais `REVOKE UPDATE, DELETE ... FROM PUBLIC` na migration. Em qualquer escopo, alteração afeta zero linhas.
 
@@ -178,7 +178,7 @@ Registro R-45. Cada dívida abaixo é conhecida, tem fase de quitação e não �
 
 **Critério de ensaio:** o rollback é cronometrado em ambiente de ensaio antes do primeiro deploy em produção (F7).
 
-**Refatoração de código (2026-11-22):** o projeto **não** é um repositório Git, então não há commit atômico por fatia. Decisão do Dev Solo: a suíte de caracterização (351 testes) é a proteção de regressão — cada fatia só é aceita com a suíte 100% verde antes e depois, mais `tsc --noEmit`, `eslint` e `next build`. Para a próxima rodada, inicializar Git antes de novas refatorações.
+**Controle de versão (atualizado em 2026-12-23):** o projeto possui repositório Git ativo (`main`), permitindo commits atômicos e rollback por `git revert` além da suíte de caracterização, `tsc --noEmit`, `eslint` e `next build`.
 
 ---
 
@@ -247,7 +247,7 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
 7. **Allowlist de CORS (R-42, SB-13):** declarar as origens permitidas — é o único aviso restante do `scripts/verificar.sh`.
 8. **Revisão do expurgo R-48 (2026-11-22):** `recordAcceptance`, `enqueueOutboxEvent`, `prune`, `newCorrelationId`, `cookieName` e `prismaForMaintenance` foram apagados por zero uso (produção **e** testes). Confirmar com o Dev Solo antes de qualquer feature que os reintroduza.
 9. **Suítes de caracterização grandes:** `catalog-services` (≈1 400 l) e `billing-services` (≈1 170 l) candidatas a divisão por sub-domínio (`legado.md` §6.4); 9 avisos `max-lines-per-function` em componentes de UI.
-10. **Git:** inicializar repositório para permitir commit atômico e rollback por fatia nas próximas refatorações (ver §3.6).
+10. **Git:** ✅ Repositório Git ativo em `main` (resolvido; pendência histórica de §3.6 encerrada em 2026-12-23).
 11. **Rate Limiting Distribuído (R-40, SB-14):** provisionar Upstash Redis / Vercel KV para substituir o rate limiter in-memory antes do tráfego multi-instância em produção.
 12. **Renomeio "Combo" → "Kit" (2026-12-08, R-26):** padronizada a terminologia para **"Kit"** na UI e no código (`EquipmentKit`, `isKit`), sem alteração física no banco (`@@map`/`@map` preservados). Em `audit_logs`, não houve backfill: registros antigos (`CREATE_EQUIPMENT_COMBO`, `REPLACE_COMBO_EQUIPMENT`, `EquipmentCombo`) convivem com novos (`CREATE_EQUIPMENT_KIT`, `REPLACE_KIT_EQUIPMENT`, `EquipmentKit`) e são formatados em `/painel/auditoria` via `audit-labels.ts`. `src/design-system/copy/terms.ts` removido por R-48 (`chore(clean)`).
 13. **Margem do Integrador & Kit Incremental (2026-12-10, R-09/R-24/R-26/R-50):** margem `%`, panorama financeiro (`AccountFinancialOverview`, `AssetPriceSummary`), lista desduplicada de ativos/remessas e composer inline sempre expandido (`AccountAssetComposer` com `appendToEquipmentKit` para evoluir kits existentes sem criar duplicatas) unificados em `/painel/consumidores/[accountId]` via `getIntegratorAccountDetail` e `integrator-margin-upsert-service.ts` exclusivamente para `INTEGRADOR` (guardado por `margin:read`, sem acesso a `FUNCIONARIO`, `SUPORTE`, `GESTOR`, `COORDENADOR`, `ESTOQUISTA`); `/painel/margin`, `/api/margin/*` e `LinkAssetModal` removidos (R-48). Índices únicos parciais + policy `DELETE` em `20261210180000_integrator_margin_constraints_and_rls`.
@@ -270,6 +270,12 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
     - **Perfis e sigilo (F39 / R-25):** `ESTOQUISTA` e consumidor final ficam fora da central (sem `notification:read`/`notification:manage`, `EstoquistaHeader.tsx` intacto). `FUNCIONARIO` excluído explicitamente de todos os tipos financeiros. `GESTOR`/`COORDENADOR` nunca recebem valores cobrados pelo integrador nem dados de `INTEGRADOR_ASAAS`. `ASAAS_EVENT_ANOMALY` é `AVISO` na V1; `LOCATION_SLA_EXPIRED` cobre SLA de 48h ao `SUPORTE`; `EQUIPMENT_RECEIPT_CONFIRMED` é `AVISO` ao Gestor.
     - **Canal, prazos e retenção:** apenas in-app (sem e-mail/push). Zero Vercel Cron e zero jobs Asaas: prazos, faixas de atraso (`1–30`, `31–60`, `>60` dias), parcelas sem link/vencidas, SLA 48h e locais vencidos são verificados sob demanda pelo botão **Atualizar** (`syncDeadlineNotifications`, rate limit `sensitive`). Retenção visual de 30 dias para avisos lidos; silenciamento permitido somente para `AVISO` (nunca `PENDENCIA`).
     - **UI e performance:** contagem inicial carregada em `loadPainelBootstrap` (0 round-trips extras), polling de 60s em `GET /api/notifications/unread-count` (pausa com `document.hidden` e `401`/`403`) e paginação por cursor (30/máx. 100) em `/painel/notificacoes`. Exceção R-33: notificações são transitórias e não usam `deletedAt`.
+21. **Hardening de Segurança, SEO e Performance de Estoque (2026-12-22 → 2026-12-23, R-03/R-10/R-38/R-42/R-45/R-50):**
+    - **Segurança & dependências (`9cfbe91`, `9a6e2d1`):** hardening de endpoints (`/api/leads/ingest`, `/api/lookup/cep`, `/api/lookup/cnpj`), ajustes de rate limit e segredos, upgrade para Vitest 4 e override `minimatch: ^11.0.8` resolvendo avisos de auditoria.
+    - **SEO / bloqueio de indexação (`bb8d283`):** header `X-Robots-Tag` em `next.config.ts` e `src/app/robots.ts` bloqueando indexação pública do CRM.
+    - **Performance de estoque (`1bad33b`, EGM):** migration aditiva `20261223120000_stock_performance_indexes` (índices compostos e parciais `WHERE` em `equipment_inventories`, `equipment_requests`, `equipment_request_fulfillments`, `comodato_charge_inventories` e `contract_items`, aplicada em `khroma_db`, `khroma_db_test` e `neondb`), pushdown de filtros em `scoped_inventories` e omissão condicional de `license_agg` (`stock-tracking-*`), pushdown em `equipment-map-repository.ts`, consolidação de comodato em `loadIntegratorEquipmentPageData` (2→1 tx tenant), `Promise.all` em `SuporteDistribuicaoSection`, limites `take` seguros, `updateMany` na transição `ENVIADO → RECEBIMENTO_PARCIAL` da PO e `createManyAndReturn` em pedidos em lote.
+    - **Pendência LGPD preservada (`docs/archive/plano-asaas-integrador.md:518`):** atualizar `CONTRATO_INTEGRADOR` e `ANEXO_OPERADOR_DADOS` em `docs/juridico/` com o papel da Khroma na integração técnica com a conta Asaas própria do integrador (`INTEGRADOR_ASAAS`) e a retenção de `Charge.totalAmount`/`AuditLog`.
+    - **Higienização `docs/` (2026-12-23):** 8 planos/escopos históricos movidos para `docs/archive/` via `git mv`; criado índice `docs/README.md`. Schema atual: **67 models**, **50 enums**, **78 migrations**.
 
 ---
 
@@ -322,8 +328,8 @@ Valor fixo e imutável: R$ 299,00 ou R$ 1.234,00, a taxa é R$ 2,00. Não é per
 
 ---
 
-**Última atualização:** 2026-12-19  
-**Próxima revisão:** ao concluir F1 (fundação)
+**Última atualização:** 2026-12-23  
+**Próxima revisão:** ao concluir revisão jurídica pré-produção (F7)
 
 ---
 

@@ -1,6 +1,8 @@
 # TRD — KHROMA CRM
 **Documento de Requisitos Técnicos**  
-Versão: 1.0 | Data: 2026-12-06 | Base: Código F1✅/F2🔄 + `ste-dev.md` + `escopo-consolidado` v1.1
+Versão: 1.1 | Data: 2026-12-23 | Base: Commit `1bad33b` (**67 models**, **50 enums**, **78 migrations**) + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+
+> **Atualizações técnicas recentes (2026-12-19 → 2026-12-23):** Vercel `gru1` com Fluid Compute, pooler PgBouncer (`connection_limit=5&pool_timeout=10`), Vitest 4, `minimatch` override `^11.0.8`, bloqueio de indexação (`X-Robots-Tag` + `src/app/robots.ts`), pushdown CTE em `stock-tracking-*` e `equipment-map-repository.ts`, `loadIntegratorEquipmentPageData` consolidado (2→1 tx tenant) e índices aditivos `20261223120000_stock_performance_indexes`. Detalhes em `ste-dev.md` §8.19–8.21.
 
 ---
 
@@ -442,7 +444,7 @@ jobs:
 
 | ID | Decisão | Referência |
 |----|---------|------------|
-| D1 | Identidade visual depois; tokens provisórios agora | `plano-desenvolvimento.md` D1 |
+| D1 | Identidade visual depois; tokens provisórios agora | `docs/archive/plano-desenvolvimento.md` D1 |
 | D2 | Lead de landing page externa → ingestão autenticada por segredo | `ste-dev.md` D2 |
 | D3 | Relações B2B apenas; B2C só Integrador → consumidor | `ste-dev.md` D3 |
 | D4 | Onboarding Gestor/Integrador pelo SUPORTE | `ste-dev.md` D4 |
@@ -452,12 +454,12 @@ jobs:
 | D9 | Taxa R$ 2,00 fixa/boleto pago Asaas; zero canal Próprio/B2B | `ste-dev.md` D9 |
 | D10 | Canal (`OWN`/`ASAAS`) fixo no cadastro do Integrador | `ste-dev.md` D10 |
 | D11 | Reemissão gera nova taxa; cancelamento antes pagamento = estorno compensatório | `ste-dev.md` D11 |
-| D12 | Sem split pagamento; distribuição por apuração posterior | `escopo-consolidado` D-12 |
-| D13 | Licenças pagas ao SUPORTE sempre via Asaas | `escopo-consolidado` D-13 |
-| D16 | Fechamento = retrato licenças ativas no momento | `escopo-consolidado` D-16 |
-| D25 | Só SUPORTE configura catálogo, participações, preços, DDD, políticas | `escopo-consolidado` D-25 |
-| D31 | Senha gerada pelo sistema, mostrada 1x, troca obrigatória 1º acesso | `escopo-consolidado` D-31 |
-| D33 | Cobrança inicial 3 ciclos: 1º integral, 2º pró-rata dias, 3º+ integral | `escopo-consolidado` D-33 |
+| D12 | Sem split pagamento; distribuição por apuração posterior | `docs/archive/escopo-consolidado-khroma-crm.md` D-12 |
+| D13 | Licenças pagas ao SUPORTE sempre via Asaas | `docs/archive/escopo-consolidado-khroma-crm.md` D-13 |
+| D16 | Fechamento = retrato licenças ativas no momento | `docs/archive/escopo-consolidado-khroma-crm.md` D-16 |
+| D25 | Só SUPORTE configura catálogo, participações, preços, DDD, políticas | `docs/archive/escopo-consolidado-khroma-crm.md` D-25 |
+| D31 | Senha gerada pelo sistema, mostrada 1x, troca obrigatória 1º acesso | `docs/archive/escopo-consolidado-khroma-crm.md` D-31 |
+| D33 | Cobrança inicial 3 ciclos: 1º integral, 2º pró-rata dias, 3º+ integral | `docs/archive/escopo-consolidado-khroma-crm.md` D-33 |
 
 ---
 

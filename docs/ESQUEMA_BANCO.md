@@ -1,6 +1,15 @@
 # Esquema do Banco de Dados — KHROMA CRM
 **Matriz de Acesso por Tabela (RLS + Permissões)**  
-Versão: 1.0 | Data: 2026-12-06 | Base: `prisma/schema.prisma` + `ste-dev.md` §3.2
+Versão: 1.1 | Data: 2026-12-23 | Base: `prisma/schema.prisma` (**67 models**, **50 enums**, **78 migrations**) + `ste-dev.md` §3.2
+
+> **Evoluções recentes (2026-12-08 → 2026-12-23):**
+> - **F38 (Geolocalização em duas camadas):** `GeolocationPolicyConfig`, `InstallationLocation`, `LocationSubdivision`, `InstallationPoint`, `LocationCheckin`, `LocationCheckinItem` e cache global `CepCoordinate` (exceção R-24 sem RLS).
+> - **F39 (Asaas próprio do integrador):** `IntegratorAsaasAccount` e `IntegratorAsaasCustomer` com `FORCE RLS` checando `users.role` e exclusão de `INTEGRADOR_ASAAS` nas policies do `GESTOR`.
+> - **Saúde Financeira do Gestor:** função SQL `list_gestor_charge_health` (`20261220213500_f40_gestor_charge_health_fn`) com agregados sem expor `Charge.totalAmount`.
+> - **F40 (Demanda & Compras):** `PurchaseOrder`, `PurchaseOrderLine`, `DemandAllocation`, `EquipmentBatch.purchaseOrderId`/`purchaseOrderLineId` e `EquipmentInventory.reservedForRequestId`.
+> - **F41 (Categorias de Hardware):** enum `HardwareCategory`, `Product.hardwareCategory`, `ContractItem.thirdPartyCategory` (serviços complementares restritos a `CAMERA`; `KMC-0101` separado de `KMS-0101`).
+> - **Comodato Withdrawal & Central de Notificações:** `ComodatoWithdrawal`, `Notification`, `NotificationRecipient`, `NotificationPreference` (`emit_notification_in_tx` / `resolve_notifications_in_tx`).
+> - **Performance de Estoque (`20261223120000_stock_performance_indexes`):** índices compostos e parciais `WHERE` em `equipment_inventories`, `equipment_requests`, `equipment_request_fulfillments`, `comodato_charge_inventories` e `contract_items`.
 
 ---
 
