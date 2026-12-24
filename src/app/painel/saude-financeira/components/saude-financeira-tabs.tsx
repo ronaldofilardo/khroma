@@ -5,7 +5,7 @@ import { listGestorHealthPageAction } from '@/modules/billing/server/gestor-heal
 import type {
   GestorHealthPageDto,
   GestorHealthTab,
-} from '@/modules/billing/server/gestor-health-paged-repository';
+} from '@/modules/billing/server/gestor-health-paged-read';
 import { GestorHealthTable } from '@/app/painel/components/gestor-health-table';
 import { formatUpdatedAtPtBr } from '@/app/painel/components/gestor-health-semaphore-badge';
 import { SaudeClientesTable } from './saude-clientes-table';

@@ -3,12 +3,12 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import {
   queryBatchCodesTx,
   queryBatchesPaginatedTx,
+  queryDemandConsolidationTx,
+  queryPurchaseOrdersTx,
   queryStockFormDataTx,
   querySuporteDispatchTabTx,
-} from '@/modules/equipment/server/suporte-distribution-tab-repository';
+} from '@/modules/equipment/server/distribution-tab-read';
 import { executeStockTrackingTx } from '@/modules/equipment/server/stock-tracking-read';
-import { queryDemandConsolidationTx } from '@/modules/equipment/server/demand-consolidation-repository';
-import { queryPurchaseOrdersTx } from '@/modules/equipment/server/purchase-order-repository';
 import { StockUnifiedView } from './stock-components/StockUnifiedView';
 
 function resolveInitialTab(tab?: string): 'stock' | 'batches' | 'dispatch' | 'demand' {

@@ -7,7 +7,7 @@ import {
   queryCoordenadorOverviewSummaryTx,
   queryFuncionarioOverviewSummaryTx,
   queryIntegratorOverviewSummaryTx,
-} from '@/modules/contracts/server/painel-overview-summary-repository';
+} from '@/modules/contracts/server/painel-overview-summary-read';
 import {
   getOnboardingStatus,
   queryOnboardingStatusTx,

@@ -5,7 +5,7 @@ import { queryHardwareProductsTx } from '@/modules/equipment/server/equipment-cu
 import {
   queryDistributorReceivedTabTx,
   queryGestorIntegratorsTx,
-} from '@/modules/equipment/server/distributor-distribution-tab-repository';
+} from '@/modules/equipment/server/distribution-tab-read';
 import { executeStockTrackingTx } from '@/modules/equipment/server/stock-tracking-read';
 import { DistributorUnifiedStockView } from './components/DistributorUnifiedStockView';
 

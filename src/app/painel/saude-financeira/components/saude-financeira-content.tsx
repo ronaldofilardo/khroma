@@ -1,5 +1,5 @@
 import type { Session } from '@/server/session';
-import { queryGestorHealthPage } from '@/modules/billing/server/gestor-health-paged-repository';
+import { queryGestorHealthPage } from '@/modules/billing/server/gestor-health-paged-read';
 import { SaudeFinanceiraTabs } from './saude-financeira-tabs';
 
 export async function SaudeFinanceiraContent({
