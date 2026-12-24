@@ -13,7 +13,7 @@ type PainelErrorProps = {
 /** Erro isolado ao conteúdo do painel: mantém sidebar e header funcionais. */
 export default function PainelError({ error, reset }: PainelErrorProps) {
   return (
-    <section className="mx-auto flex max-w-lg flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-[var(--status-danger-border)] bg-[var(--surface-card)] p-[var(--space-6)] shadow-sm">
+    <section className="mx-auto flex max-w-lg flex-col gap-[var(--space-4)] rounded-[var(--radius-lg)] border border-[var(--status-danger-border)] bg-[var(--surface-card)] p-[var(--space-6)]">
       <Heading as="h1" variant="h2">
         Não foi possível carregar esta tela
       </Heading>

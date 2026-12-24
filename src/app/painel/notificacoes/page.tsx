@@ -38,6 +38,10 @@ export default async function NotificacoesPage({ searchParams }: NotificationsPa
   let session;
   try {
     session = await getCachedSession();
+  } catch {
+    redirect('/entrar');
+  }
+  try {
     assertAuthorized(session, 'notification:read');
   } catch {
     redirect('/painel');

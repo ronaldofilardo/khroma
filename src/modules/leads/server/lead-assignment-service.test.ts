@@ -51,7 +51,7 @@ describe('lead-assignment-service', () => {
     await expect(updateLeadStatus(SUPORTE, { leadId: LEAD_ID, status: 'CONVERTED' })).rejects.toMatchObject({ code: 'CONFLICT' });
 
     mockTx.lead.findUnique.mockResolvedValueOnce({ id: LEAD_ID, status: 'ASSIGNED', assignedOrgId: 'other-org' });
-    await expect(updateLeadStatus({ ...SUPORTE, role: 'INTEGRADOR', scope: 'INTEGRADOR', organizationId: ORG_ID }, { leadId: LEAD_ID, status: 'CONVERTED' })).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    await expect(updateLeadStatus({ ...SUPORTE, role: 'INTEGRADOR', scope: 'INTEGRADOR', organizationId: ORG_ID }, { leadId: LEAD_ID, status: 'CONVERTED' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
 
     mockTx.lead.findUnique.mockResolvedValueOnce({ id: LEAD_ID, status: 'ASSIGNED', assignedOrgId: ORG_ID });
     mockTx.lead.update.mockResolvedValueOnce({ id: LEAD_ID, status: 'CONVERTED' });

@@ -10,6 +10,10 @@ export default async function ScannerPage() {
   let session;
   try {
     session = await getCachedSession();
+  } catch {
+    redirect('/entrar');
+  }
+  try {
     assertAuthorized(session, 'equipment:stock-entry');
   } catch {
     redirect('/painel');

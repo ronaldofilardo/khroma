@@ -1,7 +1,7 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
-import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { assignLeadInputSchema, updateLeadStatusInputSchema } from '@/modules/leads/types';
 import { notifyLeadAssigned, resolveLeadNotifications } from './lead-notification-hooks';
 
@@ -73,11 +73,11 @@ export async function updateLeadStatus(session: Session, rawInput: unknown) {
       throw new ConflictError('Este lead já está encerrado.');
     }
     if (session.role !== 'SUPORTE' && lead.assignedOrgId !== session.organizationId) {
-      throw new ValidationError('Acesso não autorizado a este lead.');
+      throw new ForbiddenError('Acesso não autorizado a este lead.');
     }
 
     const updated = await tx.lead.update({
-      where: { id: input.leadId },
+      where: { id: input.leadId, status: lead.status },
       data: {
         status: input.status,
         events: {

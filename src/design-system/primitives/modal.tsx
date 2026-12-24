@@ -67,7 +67,7 @@ export function Modal({
       role={role}
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--surface-scrim)] backdrop-blur-xs sm:items-center sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) requestDismiss();
       }}
@@ -75,7 +75,7 @@ export function Modal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`khroma-modal-panel relative flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] shadow-2xl focus:outline-none sm:rounded-xl sm:pb-0`}
+        className={`khroma-modal-panel relative flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] focus:outline-none sm:rounded-xl sm:pb-0`}
       >
         {isConfirmingDismiss && (
           <ModalDismissConfirm
