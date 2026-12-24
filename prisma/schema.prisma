@@ -566,7 +566,7 @@ model ContractItem {
   consumerAccount      ConsumerAccount          @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
   equipmentKit         EquipmentKit?            @relation(fields: [equipmentKitId], references: [id], onDelete: Restrict)
   product              Product?                 @relation(fields: [productId], references: [id], onDelete: Restrict)
-  parentItem           ContractItem?            @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Cascade)
+  parentItem           ContractItem?            @relation("ItemHierarchy", fields: [parentItemId], references: [id], onDelete: Restrict)
   childServices        ContractItem[]           @relation("ItemHierarchy")
   replacedByItem       ContractItem?            @relation("ContractItemReplacement", fields: [replacedByItemId], references: [id], onDelete: SetNull)
   replacedFromItem     ContractItem?            @relation("ContractItemReplacement")
@@ -580,6 +580,8 @@ model ContractItem {
   @@index([parentItemId])
   @@index([consumerAccountId])
   @@index([organizationId])
+  @@index([productId])
+  @@index([organizationId, activationStatus, deletedAt])
   @@index([installationPointId])
   @@index([serialNumber, deletedAt])
   @@index([deletedAt])
@@ -687,6 +689,7 @@ model IntegratorAsaasCustomer {
 
   @@unique([asaasAccountId, consumerAccountId])
   @@index([organizationId])
+  @@index([consumerAccountId])
   @@map("integrator_asaas_customers")
 }
 
@@ -761,6 +764,9 @@ model Charge {
   @@index([consumerAccountId, period])
   @@index([organizationId, status])
   @@index([organizationId, channel, status])
+  @@index([managerId])
+  @@index([status, dueDate])
+  @@index([deletedAt])
   @@map("charges")
 }
 
@@ -785,7 +791,9 @@ model ChargeItem {
   contractItemLinks   ChargeItemContractItem[]
 
   @@index([chargeId])
+  @@index([organizationId])
   @@index([contractItemId])
+  @@index([productId])
   @@index([comodatoInstallmentId])
   @@index([deletedAt])
   @@map("charge_items")
@@ -826,6 +834,7 @@ model ComodatoCharge {
   @@index([managerId])
   @@index([consumerAccountId])
   @@index([contractItemId])
+  @@index([productId])
   @@index([activationChargeId])
   @@index([dispatchDocumentId])
   @@index([equipmentRequestId])
@@ -875,7 +884,7 @@ model ComodatoChargeInventory {
   linkedAt         DateTime                    @default(now()) @map("linked_at") @db.Timestamptz(3)
   replacedAt       DateTime?                   @map("replaced_at") @db.Timestamptz(3)
 
-  comodatoCharge ComodatoCharge     @relation(fields: [comodatoChargeId], references: [id], onDelete: Cascade)
+  comodatoCharge ComodatoCharge     @relation(fields: [comodatoChargeId], references: [id], onDelete: Restrict)
   inventory      EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
 
   @@unique([comodatoChargeId, inventoryId])
@@ -892,7 +901,7 @@ model ChargeItemContractItem {
   contractItemId String   @map("contract_item_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  chargeItem   ChargeItem   @relation(fields: [chargeItemId], references: [id], onDelete: Cascade)
+  chargeItem   ChargeItem   @relation(fields: [chargeItemId], references: [id], onDelete: Restrict)
   contractItem ContractItem @relation(fields: [contractItemId], references: [id], onDelete: Restrict)
 
   @@unique([chargeItemId, contractItemId])
@@ -953,6 +962,8 @@ model ClosingReport {
 
   @@unique([organizationId, period, version])
   @@index([organizationId, status])
+  @@index([managerId])
+  @@index([supersededById])
   @@map("closing_reports")
 }
 
@@ -979,6 +990,10 @@ model ClosingReportLine {
   disputes ClosingReportDispute[]
 
   @@index([reportId])
+  @@index([organizationId])
+  @@index([contractItemId])
+  @@index([consumerAccountId])
+  @@index([chargeId])
   @@map("closing_report_lines")
 }
 
@@ -996,6 +1011,8 @@ model AsaasEvent {
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([receivedAt])
+  @@index([processedAt])
+  @@index([organizationId])
   @@map("asaas_events")
 }
 
@@ -1124,6 +1141,7 @@ model DistributionLine {
 
   @@index([runId])
   @@index([actorOrgId, status])
+  @@index([actorCompanyId])
   @@map("distribution_lines")
 }
 
@@ -1293,6 +1311,8 @@ model Acceptance {
   version LegalDocumentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
 
   @@index([subjectEmail, versionId])
+  @@index([userId])
+  @@index([sessionId])
   @@map("legal_acceptances")
 }
 
@@ -1867,6 +1887,9 @@ model ComodatoWithdrawal {
 
   @@index([organizationId, status])
   @@index([inventoryId, status])
+  @@index([managerId])
+  @@index([comodatoChargeId])
+  @@index([consumerAccountId])
   @@index([returnDeadlineAt])
   @@map("comodato_withdrawals")
 }
@@ -2022,6 +2045,8 @@ model LocationCheckin {
   @@index([organizationId, capturedAt])
   @@index([consumerAccountId, capturedAt])
   @@index([locationId])
+  @@index([pointId])
+  @@index([actorUserId])
   @@map("location_checkins")
 }
 
