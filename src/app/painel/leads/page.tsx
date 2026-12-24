@@ -20,8 +20,10 @@ export default async function LeadsPage() {
     redirect('/painel/meus-leads');
   }
 
-  const leads = await listLeads(session);
-  const partners = await listActivePartners(session);
+  const [leads, partners] = await Promise.all([
+    listLeads(session),
+    listActivePartners(session),
+  ]);
 
   const unroutedCount = leads.filter((leadItem) => leadItem.status === 'UNROUTED').length;
 

@@ -26,7 +26,7 @@ export default async function ConsumidoresPage() {
     redirect('/painel');
   }
 
-  const rawPanel = await listIntegratorPanel(session);
+  const rawPanel = await listIntegratorPanel(session, { crmPriceOnly: true });
   const panel = toPanelDto(rawPanel, new Date());
   const canManage = session.role === 'INTEGRADOR';
 

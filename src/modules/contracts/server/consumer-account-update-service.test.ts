@@ -59,7 +59,11 @@ describe('updateConsumerAccount', () => {
     expect(txMock.consumerAccount.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          personType: 'PF', responsibleName: null, responsibleCpf: null, documentHash: 'hash:98765432100',
+          personType: 'PF',
+          responsibleName: null,
+          responsibleCpfEncrypted: null,
+          responsibleCpfHash: null,
+          documentHash: 'hash:98765432100',
         }),
       }),
     );

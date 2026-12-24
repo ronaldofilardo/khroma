@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
-import { listAuditLogs } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
+import { countAuditLogs, listAuditLogs } from '@/modules/hierarchy/server/hierarchy-summary-read-service';
 import { listAcceptanceReport } from '@/modules/compliance/server/acceptance-report-service';
 import { listAcceptanceAuditHistory } from '@/modules/compliance/server/acceptance-audit-service';
 import { listAsaasEvents, normalizeOutcomeFilter } from '@/modules/billing/server/asaas-events-read-service';
@@ -44,14 +44,17 @@ export default async function AuditoriaPage({ searchParams }: AuditoriaPageProps
   const activeTab = resolveActiveTab(params.aba, isSupport);
   const outcomeFilter = normalizeOutcomeFilter(params.outcome);
 
-  const [logs, acceptanceReport, acceptanceAudit, asaasEvents, legalDocs, guardianLinks] = await Promise.all([
-    listAuditLogs(session),
-    listAcceptanceReport(session),
-    listAcceptanceAuditHistory(session),
-    isSupport && activeTab === 'asaas' ? listAsaasEvents(session, outcomeFilter) : Promise.resolve([]),
-    isSupport && activeTab === 'juridico' ? listLegalDocumentVersions(session) : Promise.resolve([]),
-    isSupport && activeTab === 'juridico' ? listGuardianLinks(session) : Promise.resolve([]),
-  ]);
+  const [logs, eventCount, acceptanceReport, acceptanceAudit, asaasEvents, legalDocs, guardianLinks] =
+    await Promise.all([
+      activeTab === 'eventos' ? listAuditLogs(session) : Promise.resolve([]),
+      activeTab === 'eventos' ? Promise.resolve(0) : countAuditLogs(session),
+      listAcceptanceReport(session),
+      activeTab === 'aceites' ? listAcceptanceAuditHistory(session) : Promise.resolve([]),
+      activeTab === 'asaas' ? listAsaasEvents(session, outcomeFilter) : Promise.resolve([]),
+      activeTab === 'juridico' ? listLegalDocumentVersions(session) : Promise.resolve([]),
+      activeTab === 'juridico' ? listGuardianLinks(session) : Promise.resolve([]),
+    ]);
+  const displayedEventCount = activeTab === 'eventos' ? logs.length : eventCount;
   const pendingAcceptanceCount = acceptanceReport.filter((row) => row.pendingTypes.length > 0).length;
 
   return (
@@ -67,7 +70,7 @@ export default async function AuditoriaPage({ searchParams }: AuditoriaPageProps
 
       <AuditoriaTabs
         activeTab={activeTab}
-        eventCount={logs.length}
+        eventCount={displayedEventCount}
         pendingAcceptanceCount={pendingAcceptanceCount}
         showAsaasTab={isSupport}
       />

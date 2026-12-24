@@ -19,6 +19,9 @@ let activeMockTx: unknown = null;
 vi.mock('@/server/tenant-transaction', () => ({
   executeTenantTransaction: vi.fn((_session, _perm, callback: (tx: unknown) => unknown) => callback(activeMockTx)),
 }));
+vi.mock('@/lib/encrypt', () => ({
+  decryptField: vi.fn((stored: string) => stored.replace(/^enc:/, '')),
+}));
 
 describe('Gestor Portfolio Consumers Read', () => {
   it('retorna lista vazia se gestor nao tiver integradores cadastrados', async () => {
@@ -46,7 +49,7 @@ describe('Gestor Portfolio Consumers Read', () => {
           {
             id: 'cons-01',
             name: 'Padaria Central',
-            document: '12345678901',
+            documentEncrypted: 'enc:12345678901',
             phone: '11999998888',
             cep: '01310-100',
             addressNumber: '100',

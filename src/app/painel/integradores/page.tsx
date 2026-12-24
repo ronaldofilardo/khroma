@@ -24,7 +24,9 @@ export default async function IntegradoresPage() {
   const canReadPortfolio = session.role === 'GESTOR' && hasRolePermission(session.role, 'conta:read');
   const [hierarchyData, portfolioData] = await Promise.all([
     listHierarchy(session),
-    canReadPortfolio ? listGestorPortfolioConsumers(session) : Promise.resolve({ consumers: [] }),
+    canReadPortfolio
+      ? listGestorPortfolioConsumers(session)
+      : Promise.resolve({ consumers: [], integrators: [], hasMore: false }),
   ]);
 
   const managers =
@@ -56,6 +58,12 @@ export default async function IntegradoresPage() {
           Empresas responsáveis pela operação técnica e carteira de clientes finais atendidos na regional.
         </Text>
       </div>
+
+      {portfolioData.hasMore ? (
+        <div className="rounded-lg border border-[var(--border-default)] border-l-2 border-l-[var(--status-pending-text)] bg-[var(--surface-card)] px-4 py-3 text-xs text-[var(--text-secondary)]">
+          Exibindo os primeiros 200 clientes finais da carteira em ordem alfabética. Use o filtro de busca para localizar contas específicas.
+        </div>
+      ) : null}
 
       <IntegratorsSection
         integrators={combinedIntegrators}

@@ -15,6 +15,16 @@ export async function listAuditLogs(session: Session) {
   });
 }
 
+export async function countAuditLogs(session: Session): Promise<number> {
+  assertAuthorized(session, 'audit:read');
+
+  return executeTenantTransaction(session, 'audit:read', async (tx) => {
+    return tx.auditLog.count({
+      where: { action: { notIn: [...INTEGRATOR_ASAAS_EXCLUDED_AUDIT_ACTIONS] } },
+    });
+  });
+}
+
 export async function listActivePartners(session: Session) {
   assertAuthorized(session, 'organization:read');
 

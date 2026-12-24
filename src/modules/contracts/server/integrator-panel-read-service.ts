@@ -2,6 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import {
   CATALOG_PRODUCT_SELECT,
@@ -19,6 +20,7 @@ export type IntegratorPanelOptions = {
   readonly accountLimit?: number;
   readonly chargeLimit?: number;
   readonly query?: string;
+  readonly crmPriceOnly?: boolean;
 };
 
 export async function listIntegratorPanel(session: Session, options?: IntegratorPanelOptions) {
@@ -47,10 +49,14 @@ export async function listIntegratorPanel(session: Session, options?: Integrator
         take: options?.accountLimit ?? 100,
       }),
       tx.product.findMany({
-        where: { deletedAt: null, active: true },
+        where: {
+          deletedAt: null,
+          active: true,
+          ...(options?.crmPriceOnly ? { code: CRM_APP_SERVICE_CODE } : {}),
+        },
         orderBy: { name: 'asc' },
         select: CATALOG_PRODUCT_SELECT,
-        take: 200,
+        take: options?.crmPriceOnly ? 1 : 200,
       }),
       tx.charge.findMany({
         where: {

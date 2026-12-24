@@ -7,11 +7,7 @@ import {
   type NotificationCategory,
   type NotificationKind,
 } from '@/modules/notifications/domain/notification-types';
-import {
-  getNotificationCounts,
-  listMyNotificationPreferences,
-  listMyNotifications,
-} from '@/modules/notifications/server/notification-read-service';
+import { loadNotificationsPageData } from '@/modules/notifications/server/notification-page-read-service';
 import { NotificationCenterView } from './components/NotificationCenterView';
 
 type NotificationsPageProps = {
@@ -52,11 +48,12 @@ export default async function NotificacoesPage({ searchParams }: NotificationsPa
   const activeCategory = parseCategory(resolvedParams.category);
   const cursor = resolvedParams.cursor;
 
-  const [counts, page, preferences] = await Promise.all([
-    getNotificationCounts(session),
-    listMyNotifications(session, { kind: activeKind, category: activeCategory, cursor, limit: 30 }),
-    listMyNotificationPreferences(session),
-  ]);
+  const { counts, page, preferences } = await loadNotificationsPageData(session, {
+    kind: activeKind,
+    category: activeCategory,
+    cursor,
+    limit: 30,
+  });
 
   return (
     <NotificationCenterView

@@ -20,8 +20,10 @@ export default async function RotasDddPage() {
     redirect('/painel');
   }
 
-  const routes = await listDddRoutes(session);
-  const partners = await listActivePartners(session);
+  const [routes, partners] = await Promise.all([
+    listDddRoutes(session),
+    listActivePartners(session),
+  ]);
 
   return (
     <div className="flex flex-col gap-8">
