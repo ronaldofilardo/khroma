@@ -39,10 +39,11 @@ const EMPTY_PORTFOLIO = {
 };
 
 function extractHierarchyLists(hierarchyData: Awaited<ReturnType<typeof listHierarchy>>) {
-  const managers = 'managers' in hierarchyData ? hierarchyData.managers : [];
-  const integrators = 'integrators' in hierarchyData ? hierarchyData.integrators : [];
-  const unassigned = 'unassignedIntegrators' in hierarchyData ? hierarchyData.unassignedIntegrators : [];
-  const managerIntegrators = managers.flatMap((mgr) => mgr.integrators);
+  const managers = 'managers' in hierarchyData ? (hierarchyData.managers ?? []) : [];
+  const integrators = 'integrators' in hierarchyData ? (hierarchyData.integrators ?? []) : [];
+  const unassigned =
+    'unassignedIntegrators' in hierarchyData ? (hierarchyData.unassignedIntegrators ?? []) : [];
+  const managerIntegrators = managers.flatMap((mgr) => mgr.integrators ?? []);
   const combinedIntegrators = Array.from(
     new Map([...integrators, ...managerIntegrators, ...unassigned].map((integ) => [integ.id, integ])).values(),
   );
