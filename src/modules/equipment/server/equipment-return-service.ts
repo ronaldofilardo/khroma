@@ -1,5 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import type { EquipmentStatus } from '../domain/equipment-status';
 import { validateReturnTransition } from '../domain/custody-rules';
@@ -13,10 +14,12 @@ import {
   releaseReturnedComponents,
 } from './equipment-return-components';
 
+function assertReturnAllowed(valid: boolean, error?: string): void { if (!valid) throw new ConflictError(error ?? 'Transição de devolução inválida.'); }
+
 export async function returnHardwareToGestor(session: Session, serialNumber: string) {
   assertAuthorized(session, 'equipment:return');
   const trimmedSerial = serialNumber.trim();
-  if (!trimmedSerial) throw new Error('Número de série não informado.');
+  if (!trimmedSerial) throw new ValidationError('Número de série não informado.');
 
   return executeTenantTransaction(session, 'equipment:return', async (tx) => {
     const existing = await tx.equipmentInventory.findUnique({
@@ -27,17 +30,17 @@ export async function returnHardwareToGestor(session: Session, serialNumber: str
         bundleComponents: { select: { id: true, serialNumber: true, status: true } },
       },
     });
-    if (!existing) throw new Error('Equipamento não encontrado.');
+    if (!existing) throw new NotFoundError('Equipamento não encontrado.');
     const isSuporteDirect = session.role === 'SUPORTE' && existing.distributorOrgId === null;
     if (!isSuporteDirect && existing.distributorOrgId !== session.organizationId) {
-      throw new Error('Apenas o gestor distribuidor responsável pode recolher este totem.');
+      throw new ForbiddenError('Apenas o gestor distribuidor responsável pode recolher este totem.');
     }
     if (existing.parentInventoryId) {
-      throw new Error('Componentes acoplados devem ser devolvidos junto com o equipamento principal.');
+      throw new ValidationError('Componentes acoplados devem ser devolvidos junto com o equipamento principal.');
     }
 
     const transition = validateReturnTransition(existing.status, isSuporteDirect ? 'SUPORTE' : 'GESTOR');
-    if (!transition.valid) throw new Error(transition.error);
+    assertReturnAllowed(transition.valid, transition.error);
     const nextParentStatus = transition.nextStatus as EquipmentStatus;
     const clearDistributor = nextParentStatus === 'EM_ESTOQUE' || nextParentStatus === 'BAIXADO';
 
@@ -56,7 +59,7 @@ export async function returnHardwareToGestor(session: Session, serialNumber: str
       where: { id: existing.id, status: existing.status },
       data: buildReturnCustodyPayload(nextParentStatus, session.userId, clearDistributor),
     });
-    if (updatedParent.count !== 1) throw new Error('Conflito de concorrência ao recolher equipamento.');
+    if (updatedParent.count !== 1) throw new ConflictError('Conflito de concorrência ao recolher equipamento.');
 
     const healthyTarget: EquipmentStatus = isSuporteDirect ? 'EM_ESTOQUE' : 'ESTOQUE_GESTOR';
     const { healthy, defective } = await releaseReturnedComponents(

@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { validateKitAssembly } from '../domain/kit-rules';
 import { assertCanDispatchToIntegrator } from '../domain/custody-rules';
@@ -25,7 +26,7 @@ async function validateKitRequest(
       _count: { select: { fulfillments: true } },
     },
   });
-  if (!req) throw new Error('Solicitação de kit não encontrada.');
+  if (!req) throw new NotFoundError('Solicitação de kit não encontrada.');
   const remaining = assertKitRequestRules(req, session, input, parentProductId);
   return { ...req, remaining };
 }
@@ -39,10 +40,10 @@ export async function validateKitAssemblyContext(
     where: { serialNumber: input.parentSerial.trim() },
     select: { id: true, serialNumber: true, productId: true, status: true, distributorOrgId: true, parentInventoryId: true },
   });
-  if (!parent) throw new Error(`Equipamento principal S/N ${input.parentSerial} não encontrado.`);
-  if (parent.parentInventoryId) throw new Error('O equipamento selecionado já é componente de outro equipamento.');
+  if (!parent) throw new NotFoundError(`Equipamento principal S/N ${input.parentSerial} não encontrado.`);
+  if (parent.parentInventoryId) throw new ConflictError('O equipamento selecionado já é componente de outro equipamento.');
   if (session.role !== 'SUPORTE' && parent.distributorOrgId !== session.organizationId) {
-    throw new Error('O equipamento selecionado não pertence ao estoque deste distribuidor.');
+    throw new ForbiddenError('O equipamento selecionado não pertence ao estoque deste distribuidor.');
   }
 
   const assemblyCheck = validateKitAssembly({
@@ -51,13 +52,13 @@ export async function validateKitAssemblyContext(
     parentStatus: parent.status,
     parentDistributorId: parent.distributorOrgId,
   });
-  if (!assemblyCheck.valid) throw new Error(assemblyCheck.error);
+  if (!assemblyCheck.valid) throw new ValidationError(assemblyCheck.error ?? 'Montagem de kit inválida.');
 
   const integrator = await tx.organization.findUnique({
     where: { id: input.integratorOrgId },
     select: { id: true, isDistributor: true, managerId: true },
   });
-  if (!integrator) throw new Error('Integrador de destino não encontrado.');
+  if (!integrator) throw new NotFoundError('Integrador de destino não encontrado.');
   if (session.role !== 'SUPORTE') assertCanDispatchToIntegrator(integrator, session.organizationId);
 
   const pendingRequest = await validateKitRequest(tx, session, input, parent.productId);

@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { calculateRequestFulfillment } from '../domain/request-fulfillment-rules';
 import { recordRequestFulfillments } from './equipment-movement-ledger';
@@ -28,19 +29,19 @@ async function loadAndValidatePendingRequest(
       _count: { select: { fulfillments: true } },
     },
   });
-  if (!request || request.deletedAt) throw new Error('Solicitação de remessa não encontrada.');
-  if (request.status !== 'PENDENTE') throw new Error('Apenas solicitações pendentes podem ser atendidas.');
-  if (request.isKit) throw new Error('Solicitações de kit devem ser atendidas via montagem de kit.');
+  if (!request || request.deletedAt) throw new NotFoundError('Solicitação de remessa não encontrada.');
+  if (request.status !== 'PENDENTE') throw new ConflictError('Apenas solicitações pendentes podem ser atendidas.');
+  if (request.isKit) throw new ValidationError('Solicitações de kit devem ser atendidas via montagem de kit.');
   if (request.destination !== 'GESTOR_DISTRIBUIDOR' || request.targetOrgId !== session.organizationId) {
-    throw new Error('Solicitação não pertence à carteira deste gestor.');
+    throw new ForbiddenError('Solicitação não pertence à carteira deste gestor.');
   }
   if (request.requesterOrgId !== integratorOrgId) {
-    throw new Error('O integrador selecionado não é o solicitante deste pedido.');
+    throw new ValidationError('O integrador selecionado não é o solicitante deste pedido.');
   }
   const remaining = request.quantity - request._count.fulfillments;
-  if (remaining <= 0) throw new Error('Esta solicitação já foi integralmente atendida.');
+  if (remaining <= 0) throw new ConflictError('Esta solicitação já foi integralmente atendida.');
   if (serialCount > remaining) {
-    throw new Error(`Selecione no máximo ${remaining} equipamento(s) para o saldo pendente.`);
+    throw new ValidationError(`Selecione no máximo ${remaining} equipamento(s) para o saldo pendente.`);
   }
   return {
     id: request.id, productId: request.productId, quantity: request.quantity,
@@ -58,7 +59,7 @@ export async function validateAndLoadGestorDispatch(
   },
 ) {
   const uniqueSerials = [...new Set(input.serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
-  if (uniqueSerials.length === 0) throw new Error('Nenhum número de série informado.');
+  if (uniqueSerials.length === 0) throw new ValidationError('Nenhum número de série informado.');
 
   const pendingRequest = input.requestId
     ? await loadAndValidatePendingRequest(tx, session, input.integratorOrgId, input.requestId, uniqueSerials.length)
@@ -73,10 +74,10 @@ export async function validateAndLoadGestorDispatch(
     select: { id: true, serialNumber: true, productId: true, reservedForRequestId: true },
   });
   if (matched.length !== uniqueSerials.length) {
-    throw new Error('Um ou mais seriais não estão disponíveis em ESTOQUE_GESTOR para o produto solicitado.');
+    throw new ConflictError('Um ou mais seriais não estão disponíveis em ESTOQUE_GESTOR para o produto solicitado.');
   }
   const blocked = matched.find((rec) => rec.reservedForRequestId && rec.reservedForRequestId !== pendingRequest?.id);
-  if (blocked) throw new Error(`O serial ${blocked.serialNumber} está reservado para outro pedido escalado.`);
+  if (blocked) throw new ConflictError(`O serial ${blocked.serialNumber} está reservado para outro pedido escalado.`);
   return { uniqueSerials, matchedIds: matched.map((rec) => rec.id), matchedProductId: matched[0]?.productId ?? null, pendingRequest };
 }
 

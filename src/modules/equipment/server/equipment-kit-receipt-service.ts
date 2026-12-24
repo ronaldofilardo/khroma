@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { validateKitReceiptVerification } from '../domain/kit-rules';
 import type { KitNextConsumerTarget } from '../domain/kit-types';
@@ -41,24 +42,24 @@ export async function verifyAndAcceptKit(
         bundleComponents: { select: { id: true, serialNumber: true, status: true, assignedOrgId: true } },
       },
     });
-    if (!parent) throw new Error(`Equipamento S/N ${input.parentSerial} não encontrado.`);
+    if (!parent) throw new NotFoundError(`Equipamento S/N ${input.parentSerial} não encontrado.`);
     if (session.role !== 'SUPORTE' && parent.assignedOrgId !== session.organizationId) {
-      throw new Error('Este kit não pertence à sua organização.');
+      throw new ForbiddenError('Este kit não pertence à sua organização.');
     }
     if (parent.status !== 'EM_TRANSITO_INTEGRADOR') {
-      throw new Error('Este kit não está em trânsito para o seu integrador.');
+      throw new ConflictError('Este kit não está em trânsito para o seu integrador.');
     }
     const invalidComp = parent.bundleComponents.some(
       (comp) => comp.status !== 'EM_TRANSITO_INTEGRADOR' || comp.assignedOrgId !== parent.assignedOrgId,
     );
-    if (invalidComp) throw new Error('Um ou mais componentes do kit não estão em trânsito para a mesma organização.');
+    if (invalidComp) throw new ConflictError('Um ou mais componentes do kit não estão em trânsito para a mesma organização.');
 
     const expectedSerials = parent.bundleComponents.map((component) => component.serialNumber);
     const verification = validateKitReceiptVerification(expectedSerials, input.scannedComponentSerials);
     if (!verification.verified) {
       const missingMsg = verification.missingSerials.length > 0 ? ` Faltam: ${verification.missingSerials.join(', ')}.` : '';
       const unexpectedMsg = verification.unexpectedSerials.length > 0 ? ` Não esperados: ${verification.unexpectedSerials.join(', ')}.` : '';
-      throw new Error(`Divergência na conferência de seriais do kit.${missingMsg}${unexpectedMsg}`);
+      throw new ValidationError(`Divergência na conferência de seriais do kit.${missingMsg}${unexpectedMsg}`);
     }
 
     const allIds = [parent.id, ...parent.bundleComponents.map((component) => component.id)];
@@ -68,7 +69,7 @@ export async function verifyAndAcceptKit(
       where: { id: { in: allIds }, status: 'EM_TRANSITO_INTEGRADOR' },
       data: { status: 'CONSIGNADO_INTEGRADOR', updatedBy: session.userId },
     });
-    if (updated.count !== allIds.length) throw new Error('Conflito de concorrência ao aceitar kit.');
+    if (updated.count !== allIds.length) throw new ConflictError('Conflito de concorrência ao aceitar kit.');
 
     await recordEquipmentMovements(
       tx,
