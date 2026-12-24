@@ -7,6 +7,7 @@ import type { AsaasEnvironment } from './integrator-asaas-http';
 import { applyIntegratorAsaasRefundOrDelete } from './integrator-asaas-webhook-refund';
 import { notifyIntegratorAsaasPaid } from './billing-asaas-notifications';
 import { claimAsaasEvent } from './asaas-event-claim';
+import { lockChargeForUpdate } from './charge-lock';
 
 export type WebhookAccountContext = {
   readonly id: string;
@@ -23,16 +24,17 @@ async function applyChargePayment(
 ): Promise<string> {
   if (!isAsaasPaidStatus(payment.status)) return 'VERIFICATION_FAILED';
   if (charge.status !== 'EMITIDA' && charge.status !== 'VENCIDA') return 'IGNORED';
-  const expected = Number(String(charge.totalAmount));
-  if (payment.value + 0.001 < expected) {
+  const expectedCents = Math.round(Number(String(charge.totalAmount)) * 100);
+  if (Math.round(payment.value * 100) < expectedCents) {
     await recordAudit(tx, null, account.organizationId, {
       action: 'AMOUNT_MISMATCH_INTEGRADOR_ASAAS_CHARGE', entityType: 'Charge', entityId: charge.id,
       after: { mismatch: true, asaasChargeId: payment.id },
     });
     return 'AMOUNT_MISMATCH';
   }
+  await lockChargeForUpdate(tx, charge.id);
   await tx.charge.update({
-    where: { id: charge.id, organizationId: account.organizationId },
+    where: { id: charge.id, organizationId: account.organizationId, status: charge.status as 'EMITIDA' | 'VENCIDA' },
     data: { status: 'PAGA', paidAt: now, settlementSource: 'ASAAS_WEBHOOK', lastSyncedAt: now },
   });
   let feeRecorded = false;

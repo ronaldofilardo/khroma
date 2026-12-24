@@ -6,6 +6,7 @@ import { revokeServicesForRefundedCharge } from '@/modules/billing/server/servic
 import { applyComodatoInstallmentRefund } from '@/modules/billing/server/asaas-comodato-webhook';
 import { applyComplementChargeRefund } from '@/modules/billing/server/asaas-complement-refund';
 import { refundComodatoForActivationChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
+import { lockChargeForUpdate } from './charge-lock';
 
 /**
  * Estorno via webhook Asaas: devolve a taxa apurada (ledger append-only) e
@@ -22,8 +23,9 @@ export async function applyPaymentDeletion(
   if (charge !== null) {
     if (charge.channel === 'INTEGRADOR_ASAAS') return 'IGNORED';
     if (charge.status !== 'PAGA') return 'IGNORED';
+    await lockChargeForUpdate(tx, charge.id);
     const updated = await tx.charge.update({
-      where: { id: charge.id, organizationId: charge.organizationId },
+      where: { id: charge.id, organizationId: charge.organizationId, status: 'PAGA' },
       data: { status: 'ESTORNADA', paidAt: null },
     });
 
@@ -67,7 +69,7 @@ export async function applyPaymentDeletion(
   if (report !== null) {
     if (report.status !== 'QUITADO') return 'IGNORED';
     await tx.closingReport.update({
-      where: { id: report.id, organizationId: report.organizationId },
+      where: { id: report.id, organizationId: report.organizationId, status: 'QUITADO' },
       data: { status: 'AGUARDANDO_PAGAMENTO', paidAt: null },
     });
     await recordAudit(tx, null, report.organizationId, {
@@ -75,7 +77,7 @@ export async function applyPaymentDeletion(
       entityType: 'ClosingReport',
       entityId: report.id,
       before: { status: 'QUITADO' },
-      after: { status: 'AGUARDANDO_PAGAMENTO' },
+      after: { status: 'AGUARDANDO_PAGAMENTO', requiresBlockReview: true },
     });
     return 'PROCESSED';
   }

@@ -52,7 +52,7 @@ export async function applyPayment(
     if (mismatch) return 'AMOUNT_MISMATCH';
     const now = new Date();
     await tx.closingReport.update({
-      where: { id: report.id, organizationId: report.organizationId },
+      where: { id: report.id, organizationId: report.organizationId, status: report.status },
       data: { status: 'QUITADO', paidAt: now },
     });
     const released = await releaseIntegratorBlocksIfCurrent(

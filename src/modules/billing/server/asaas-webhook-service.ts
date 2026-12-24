@@ -7,6 +7,7 @@ import { applyPaymentDeletion } from './asaas-refund-application-service';
 import { recordAudit } from '@/server/audit';
 import { notifyAsaasEventAnomaly, notifyClosingReportOverdue } from './billing-asaas-notifications';
 import { claimAsaasEvent } from './asaas-event-claim';
+import { lockChargeForUpdate } from './charge-lock';
 
 type WebhookResult = { readonly outcome: string };
 
@@ -21,7 +22,8 @@ const TERMINAL_OUTCOMES = new Set([
 async function applyGlobalOverdue(tx: TenantTransaction, asaasChargeId: string): Promise<string> {
   const charge = await tx.charge.findUnique({ where: { asaasChargeId } });
   if (charge && charge.channel !== 'INTEGRADOR_ASAAS' && charge.status === 'EMITIDA') {
-    await tx.charge.update({ where: { id: charge.id, organizationId: charge.organizationId }, data: { status: 'VENCIDA' } });
+    await lockChargeForUpdate(tx, charge.id);
+    await tx.charge.update({ where: { id: charge.id, organizationId: charge.organizationId, status: 'EMITIDA' }, data: { status: 'VENCIDA' } });
     await recordAudit(tx, null, charge.organizationId, {
       action: 'MARK_CHARGE_OVERDUE', entityType: 'Charge', entityId: charge.id,
       before: { status: 'EMITIDA' }, after: { status: 'VENCIDA' },
@@ -30,7 +32,7 @@ async function applyGlobalOverdue(tx: TenantTransaction, asaasChargeId: string):
   }
   const report = await tx.closingReport.findUnique({ where: { asaasChargeId } });
   if (report && report.status === 'AGUARDANDO_PAGAMENTO') {
-    await tx.closingReport.update({ where: { id: report.id, organizationId: report.organizationId }, data: { status: 'VENCIDO' } });
+    await tx.closingReport.update({ where: { id: report.id, organizationId: report.organizationId, status: 'AGUARDANDO_PAGAMENTO' }, data: { status: 'VENCIDO' } });
     await recordAudit(tx, null, report.organizationId, {
       action: 'MARK_REPORT_OVERDUE', entityType: 'ClosingReport', entityId: report.id,
       before: { status: 'AGUARDANDO_PAGAMENTO' }, after: { status: 'VENCIDO' },
@@ -92,7 +94,7 @@ export async function applyAsaasEvent(rawInput: unknown): Promise<WebhookResult>
 
       let outcome: string;
       if (isPaidEvent) {
-        outcome = verification?.confirmed ? await applyPayment(tx, input.paymentId, verification.value ?? input.value) : 'VERIFICATION_FAILED';
+        outcome = verification?.confirmed ? await applyPayment(tx, input.paymentId, verification.value) : 'VERIFICATION_FAILED';
       } else if (input.eventType === 'PAYMENT_OVERDUE') {
         outcome = await applyGlobalOverdue(tx, input.paymentId);
       } else {

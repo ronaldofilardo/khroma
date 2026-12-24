@@ -4,6 +4,7 @@ import { isAsaasRefundStatus } from '@/modules/billing/domain/asaas-status-rules
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
 import type { WebhookAccountContext } from './integrator-asaas-webhook-transitions';
 import { applyIntegratorAsaasStatusEvent } from './integrator-asaas-webhook-status';
+import { lockChargeForUpdate } from './charge-lock';
 
 const REFUND_EVENTS = new Set([
   'PAYMENT_REFUNDED',
@@ -31,8 +32,11 @@ export async function applyIntegratorAsaasRefundOrDelete(
       charge.status === 'PAGA' &&
       (charge.settlementSource === 'ASAAS_WEBHOOK' || charge.settlementSource === 'ASAAS_SYNC');
     if (!eligible || !isAsaasRefundStatus(payment.status)) return 'IGNORED';
+    // Decisão de negócio confirmada (24/12/2026): reembolso/chargeback no canal
+    // INTEGRADOR_ASAAS não emite lançamento ESTORNO (-R$ 2,00) da taxa operacional.
+    await lockChargeForUpdate(tx, charge.id);
     await tx.charge.update({
-      where: { id: charge.id, organizationId: account.organizationId },
+      where: { id: charge.id, organizationId: account.organizationId, status: 'PAGA' },
       data: { status: 'ESTORNADA', paidAt: null, lastSyncedAt: now },
     });
     await recordAudit(tx, null, account.organizationId, {
@@ -49,8 +53,9 @@ export async function applyIntegratorAsaasRefundOrDelete(
     if ((charge.status !== 'EMITIDA' && charge.status !== 'VENCIDA') || payment.deleted !== true) {
       return 'IGNORED';
     }
+    await lockChargeForUpdate(tx, charge.id);
     await tx.charge.update({
-      where: { id: charge.id, organizationId: account.organizationId },
+      where: { id: charge.id, organizationId: account.organizationId, status: charge.status as 'EMITIDA' | 'VENCIDA' },
       data: { status: 'CANCELADA', lastSyncedAt: now },
     });
     await recordAudit(tx, null, account.organizationId, {

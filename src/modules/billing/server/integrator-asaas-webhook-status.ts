@@ -2,6 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
 import type { WebhookAccountContext } from './integrator-asaas-webhook-transitions';
+import { lockChargeForUpdate } from './charge-lock';
 
 type ChargeStatusRow = {
   readonly id: string;
@@ -26,8 +27,9 @@ export async function applyIntegratorAsaasStatusEvent(
 ): Promise<string> {
   if (eventType === 'PAYMENT_OVERDUE') {
     if (charge.status !== 'EMITIDA' || payment.status !== 'OVERDUE') return 'IGNORED';
+    await lockChargeForUpdate(tx, charge.id);
     await tx.charge.update({
-      where: { id: charge.id, organizationId: account.organizationId },
+      where: { id: charge.id, organizationId: account.organizationId, status: 'EMITIDA' },
       data: { status: 'VENCIDA', lastSyncedAt: now },
     });
     await recordAudit(tx, null, account.organizationId, {
@@ -42,8 +44,9 @@ export async function applyIntegratorAsaasStatusEvent(
 
   if (eventType === 'PAYMENT_RESTORED') {
     if (charge.status !== 'CANCELADA' || payment.deleted === true) return 'IGNORED';
+    await lockChargeForUpdate(tx, charge.id);
     await tx.charge.update({
-      where: { id: charge.id, organizationId: account.organizationId },
+      where: { id: charge.id, organizationId: account.organizationId, status: 'CANCELADA' },
       data: { status: 'EMITIDA', lastSyncedAt: now },
     });
     await recordAudit(tx, null, account.organizationId, {
@@ -60,8 +63,9 @@ export async function applyIntegratorAsaasStatusEvent(
     const viaAsaas = charge.settlementSource === 'ASAAS_WEBHOOK' || charge.settlementSource === 'ASAAS_SYNC';
     if (charge.status !== 'PAGA' || !viaAsaas) return 'IGNORED';
     const nextStatus = charge.dueDate && charge.dueDate.getTime() < now.getTime() ? 'VENCIDA' : 'EMITIDA';
+    await lockChargeForUpdate(tx, charge.id);
     await tx.charge.update({
-      where: { id: charge.id, organizationId: account.organizationId },
+      where: { id: charge.id, organizationId: account.organizationId, status: 'PAGA' },
       data: { status: nextStatus, paidAt: null, settlementSource: null, lastSyncedAt: now },
     });
     await recordAudit(tx, null, account.organizationId, {
