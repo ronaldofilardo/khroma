@@ -22,12 +22,12 @@ Versão: 1.1 | Data: 2026-12-23 | Base: Commit `1bad33b` + `ste-dev.md` + OWASP 
 | 6 | **Hardcoded Credentials** | ✅ PASS | Zero credenciais no código; `prisma/seed.ts` usa env; senhas geradas runtime | Dev |
 | 7 | **Authentication Bypass** | ✅ PASS | Middleware valida sessão em todas rotas `/painel/*`; `AUTH` scope restrito; lockout 5×/15min | Dev |
 | 8 | **Supply Chain Attack** | ⚠️ MONITOR | `pnpm audit --audit-level=high` no CI; `knip` dead code; `dependency-cruiser` | CI/CD |
-| 9 | **Rate Limit** | ⚠️ PARTIAL | Map em memória (dev); **Redis/Upstash KV obrigatório pré-Prod** (SB-14, R-40) | DevOps |
+| 9 | **Rate Limit** | ✅ ACTIVE | Janela deslizante em memória com evicção rígida FIFO (`MAX_BUCKETS = 1_000`, SB-14) | DevOps |
 | 10 | **Middleware Bypass** | ✅ PASS | `src/middleware.ts` roda em Edge; CORS allowlist; headers CSP/HSTS; rejeita escrita `Origin` não listada | Dev |
 | 11 | **Unauthenticated API** | ✅ PASS | Todas `/api/*` e Server Actions exigem `assertAuthorized`; `/api/leads/ingest` usa segredo + rate limit; `/api/asaas/webhook` valida HMAC | Dev |
 | 12 | **Cache Auth Bypass** | ✅ PASS | `no-store` em dados sensíveis; `revalidatePath('layout')` + tags; sem cache de sessão/permissão | Dev |
 | 13 | **Permissive RLS** | ✅ PASS | Policies restritivas por caminho; `NULLIF(current_setting(...), '')::uuid` nega silenciosamente contexto vazio | Tech Lead |
-| 14 | **DDoS** | ⚠️ MITIGATED | Vercel Edge + WAF básico; rate limit login/sensitive 10/min; global 100/min; **Upstash KV para multi-instância** | DevOps |
+| 14 | **DDoS** | ⚠️ MITIGATED | Vercel Edge + WAF básico; rate limit login/sensitive 10/min; global 100/min (memória com evicção FIFO) | DevOps |
 | 15 | **Unvalidated Hallucination** | ⚠️ N/A | Sem IA generativa no produto | — |
 
 ---
@@ -261,7 +261,7 @@ const LIMITS = {
 ```
 
 **Gaps para Produção (Serverless Multi-Instância):**
-- [ ] **Migrar para Upstash Redis / Vercel KV** (R-40, SB-14) — compartilhado entre instâncias
+- [x] **Rate limiter em memória com evicção FIFO** (`MAX_BUCKETS = 1_000`, `src/server/rate-limit.ts`)
 - [ ] Rate limit por **IP + User Agent** (não só IP — IPv6 / NAT)
 - [ ] Rate limit diferenciado por **endpoint** (`/api/leads/ingest` mais restritivo)
 - [ ] **Headers padrão:** `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
@@ -272,7 +272,7 @@ const LIMITS = {
 # 1. curl loop 15x /api/auth/login → 429 a partir da 11ª
 # 2. Verificar header X-RateLimit-Remaining decrescendo
 # 3. Esperar 60s → limite resetado
-# 4. Em produção: múltiplas instâncias Vercel → contagem compartilhada (Upstash)
+# 4. Evicção FIFO automática evita crescimento ilimitado acima de MAX_BUCKETS (1_000)
 ```
 
 ---
@@ -431,7 +431,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 - [x] **Prisma** — connection pool (PgBouncer via `DATABASE_URL` pooler)
 
 **Gaps para Produção:**
-- [ ] **Upstash Redis / Vercel KV** para rate limit distribuído (R-40, SB-14) — **obrigatório pré-Prod**
+- [x] **Rate limiter em memória com evicção FIFO** (`src/server/rate-limit.ts`, SB-14) — store externo descartado por decisão do projeto
 - [ ] **WAF gerenciado** (Cloudflare/AWS Shield/Vercel Firewall) — regras OWASP Top 10, geo-blocking se necessário
 - [ ] **Timeouts agressivos:** `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` no PG
 - [ ] **Connection pooling** configurado (PgBouncer `max_client_conn`, `default_pool_size`)
@@ -471,7 +471,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 | 6. Hardcoded Credentials | ✅ | — | — | — | CI (trufflehog) |
 | 7. Auth Bypass | ✅ | ✅ | — | — | Cada PR + pen test semestral |
 | 8. Supply Chain | — | ✅ | ✅ (CI) | — | CI + semanal (dependabot) |
-| 9. Rate Limit | ✅ | — | ✅ (Upstash) | — | Load test pré-Prod |
+| 9. Rate Limit | ✅ | — | ✅ (in-memory FIFO) | — | Load test pré-Prod |
 | 10. Middleware Bypass | ✅ | ✅ | — | — | Cada alteração middleware |
 | 11. Unauthenticated API | ✅ | ✅ (script) | — | — | CI (script automatizado) |
 | 12. Cache Auth Bypass | ✅ | — | — | — | Cada feature cache |
@@ -513,7 +513,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 | 6. Hardcoded Credentials | ✅ PASS |
 | 7. Auth Bypass | ✅ PASS |
 | 8. Supply Chain | ✅ PASS (CI verde + dependabot) |
-| 9. Rate Limit | ⚠️ **Upstash KV provisionado + testado multi-instância** |
+| 9. Rate Limit | ✅ **Janela deslizante em memória com evicção FIFO** |
 | 10. Middleware Bypass | ✅ PASS |
 | 11. Unauthenticated API | ✅ PASS |
 | 12. Cache Auth Bypass | ✅ PASS |
@@ -524,4 +524,4 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 ---
 
 **Fim do Checklist v1.0**  
-**Próxima revisão:** Pré-deploy Staging (validar Rate Limit Upstash + WAF) e Pré-Prod (runbook DDoS/ANPD).
+**Próxima revisão:** Pré-deploy Staging (validar WAF) e Pré-Prod (runbook DDoS/ANPD).

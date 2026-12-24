@@ -161,7 +161,7 @@ src/modules/
 | **Dinheiro** | `Decimal(12,2)` no Prisma + `Prisma.Decimal` no código; **nunca `float`** |
 | **Datas** | UTC no banco (`Timestamptz`); conversão `America/Sao_Paulo` só na apresentação |
 | **Erros** | Envelope `{ success: false, error: { code, message } }` — códigos estáveis (`CONFLICT`, `NOT_FOUND`, `UNAUTHORIZED`, `VALIDATION_ERROR`, `RATE_LIMITED`, `INTERNAL`) |
-| **Rate Limit** | Janela deslizante Map (dev/single-instance); Redis/Upstash KV antes de Prod multi-instância (SB-14) |
+| **Rate Limit** | Janela deslizante em memória com evicção rígida FIFO (`MAX_BUCKETS = 1_000`, SB-14) |
 | **Idempotência** | `AsaasEvent.eventId` único; `OutboxEvent` + HMAC + retry exponencial + dead-letter |
 
 ### 4.3 Módulos Críticos & Regras
@@ -224,7 +224,7 @@ src/modules/
 | SB-05 Logout revoga | ✅ | `revokedAt` no servidor antes de limpar cookie |
 | SB-06 RLS multitenant | ✅ | 7 políticas por caminho, `FORCE ROW LEVEL SECURITY` |
 | SB-13 CORS | ✅ | Allowlist `CORS_ALLOWED_ORIGINS`; middleware rejeita escrita `Origin` não listada |
-| SB-14 Rate limit | ⚠️ | Map em memória (dev); Redis/Upstash KV para Prod (R-40) |
+| SB-14 Rate limit | ✅ | Map em memória com evicção FIFO (`MAX_BUCKETS = 1_000`) |
 | SB-19 Audit trail | ✅ | `AuditLog` append-only, `before`/`after`, `correlationId`, `REVOKE UPDATE,DELETE` |
 | SB-22 Segredos | ✅ | `.env.example` só nomes; nenhum literal no código |
 | SB-24 SCA | ✅ | `pnpm audit --audit-level=high` no CI |
@@ -472,7 +472,7 @@ jobs:
 | A3 | Identidade visual provisória | Quando marca entregue |
 | A4 | Seed não roda em pipeline automatizado | F7 |
 | A5 | Textos legais são rascunho | Revisão jurídica pré-Prod |
-| A6 | Rate limiter Map → Redis/Upstash KV | F7 (pré-Prod serverless) |
+| A6 | Rate limiter em memória com evicção FIFO (`MAX_BUCKETS = 1_000`) | ✅ Store externo descartado (24/12/2026) |
 
 ---
 

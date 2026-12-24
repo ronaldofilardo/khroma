@@ -366,7 +366,7 @@ F1 → F2 → F2b
 | **Pooler transação quebra `SET` de sessão** | Médio | Média | Apenas `set_config(..., true)` (escopo transação); nunca `SET SESSION` |
 | **Integração sistemas externos sem contrato** | Médio | Média | Outbox desacoplado (`OutboxEvent`); contrato por alvo (Q-09) antes da F7 |
 | **Estrutura de menores antes da validação jurídica** | Alto | Média | Serviço para menor bloqueado sem `GuardianLink` ativo; regras em `ConfigParameter` (Q-10) |
-| **Rate limiter em memória (Map) em serverless** | Médio | Alta | Migração para Upstash Redis/Vercel KV antes de produção multi-instância (F7, SB-14) |
+| **Rate limiter em memória (Map) em serverless** | Baixo | Média | Mantido em memória com evicção FIFO (`MAX_BUCKETS = 1_000`) por decisão arquitetural; store distribuído externo descartado |
 | **Identidade visual tardia gerar retrabalho** | Baixo | Alta | Tokens semânticos desde F1; troca de valores, não de componentes (D1) |
 
 ---

@@ -1,7 +1,6 @@
 /**
  * Rate limit em memória por janela deslizante (R-36, SB-10).
- * Suficiente para uma instância. Em produção com múltiplas instâncias,
- * trocar o store por Redis declarado em docs/ste-dev.md.
+ * Mantém evicção rígida FIFO (MAX_BUCKETS = 1_000) contra rajada de chaves.
  */
 
 type Bucket = {

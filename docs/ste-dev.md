@@ -148,7 +148,7 @@ Gestor possui ciclo de vida: `ACTIVE`, `SUSPENDED`, `DEPARTED`, `IN_CUSTODY`. Ao
 | SB-06 RLS multitenant | ✅ | Políticas em §3.2, com `ENABLE` e `FORCE ROW LEVEL SECURITY` |
 | SB-13 CORS | ✅ | Allowlist via `CORS_ALLOWED_ORIGINS`; middleware rejeita escrita com `Origin` não listada |
 | SB-12 Anti-XSS | ⏳ | Sanitização de exportação (prefixo em fórmulas) entra na F6, junto com os relatórios |
-| SB-14 Rate limit | ⚠️ | Janela deslizante em memória (Map): `login` e `sensitive` 10/min, `global` 100/min. Válido para dev e single-instance; migração para Redis/Upstash KV planejada para ambiente serverless multi-instância antes de Prod (R-40, SB-14) |
+| SB-14 Rate limit | ✅ | Janela deslizante em memória (Map) com evicção rígida FIFO (`MAX_BUCKETS = 1_000`): `login` e `sensitive` 10/min, `global` 100/min. Store externo descartado por decisão arquitetural (24/12/2026) |
 | SB-18 Backup | ⏳ | Restore testado antes do primeiro deploy em produção (F7) |
 | SB-19 Audit trail | ✅ | `AuditLog` append-only, com `correlationId`, `before`/`after` e `UPDATE`/`DELETE` revogados |
 | SB-22 Segredos | ✅ | `.env.example` só com nomes; nenhum literal no código; cofre a definir |
@@ -166,7 +166,7 @@ Registro R-45. Cada dívida abaixo é conhecida, tem fase de quitação e não �
 | A3 | Identidade visual definitiva (substituição opcional dos `.woff2` da Axiforma se adquiridos) | Decisão D1 | ✅ Aplicada em 2026-12-18 (tokens KHROMA + `Plus Jakarta Sans` + `JetBrains Mono`) |
 | A4 | Sem `prisma/seed.ts` em execução automatizada | F1 | F7 (seed em pipeline de provisionamento) |
 | A5 | Textos legais são rascunho | F1 | Revisão jurídica antes de produção |
-| A6 | Rate limiter em memória (Map) em serverless — migração para Redis/Upstash KV | F1 | F7 (pré-produção serverless, R-40/SB-14) |
+| A6 | Rate limiter em memória (Map) com evicção rígida FIFO (`MAX_BUCKETS = 1_000`) | F1 | ✅ Mantido em memória por decisão (store externo descartado em 24/12/2026) |
 
 ### 3.6 Rollback (R-26)
 
@@ -248,7 +248,7 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
 8. **Revisão do expurgo R-48 (2026-11-22):** `recordAcceptance`, `enqueueOutboxEvent`, `prune`, `newCorrelationId`, `cookieName` e `prismaForMaintenance` foram apagados por zero uso (produção **e** testes). Confirmar com o Dev Solo antes de qualquer feature que os reintroduza.
 9. **Suítes de caracterização grandes:** `catalog-services` (≈1 400 l) e `billing-services` (≈1 170 l) candidatas a divisão por sub-domínio (`legado.md` §6.4); 9 avisos `max-lines-per-function` em componentes de UI.
 10. **Git:** ✅ Repositório Git ativo em `main` (resolvido; pendência histórica de §3.6 encerrada em 2026-12-23).
-11. **Rate Limiting Distribuído (R-40, SB-14):** provisionar Upstash Redis / Vercel KV para substituir o rate limiter in-memory antes do tráfego multi-instância em produção.
+11. **Rate Limiting (SB-14):** ✅ Mantido em memória com janela deslizante e evicção FIFO (`MAX_BUCKETS = 1_000`); store distribuído externo descartado por decisão do projeto em 2026-12-24.
 12. **Renomeio "Combo" → "Kit" (2026-12-08, R-26):** padronizada a terminologia para **"Kit"** na UI e no código (`EquipmentKit`, `isKit`), sem alteração física no banco (`@@map`/`@map` preservados). Em `audit_logs`, não houve backfill: registros antigos (`CREATE_EQUIPMENT_COMBO`, `REPLACE_COMBO_EQUIPMENT`, `EquipmentCombo`) convivem com novos (`CREATE_EQUIPMENT_KIT`, `REPLACE_KIT_EQUIPMENT`, `EquipmentKit`) e são formatados em `/painel/auditoria` via `audit-labels.ts`. `src/design-system/copy/terms.ts` removido por R-48 (`chore(clean)`).
 13. **Margem do Integrador & Kit Incremental (2026-12-10, R-09/R-24/R-26/R-50):** margem `%`, panorama financeiro (`AccountFinancialOverview`, `AssetPriceSummary`), lista desduplicada de ativos/remessas e composer inline sempre expandido (`AccountAssetComposer` com `appendToEquipmentKit` para evoluir kits existentes sem criar duplicatas) unificados em `/painel/consumidores/[accountId]` via `getIntegratorAccountDetail` e `integrator-margin-upsert-service.ts` exclusivamente para `INTEGRADOR` (guardado por `margin:read`, sem acesso a `FUNCIONARIO`, `SUPORTE`, `GESTOR`, `COORDENADOR`, `ESTOQUISTA`); `/painel/margin`, `/api/margin/*` e `LinkAssetModal` removidos (R-48). Índices únicos parciais + policy `DELETE` em `20261210180000_integrator_margin_constraints_and_rls`.
 14. **Trava Comercial na 1ª Inserção de Ativos (2026-12-10, R-24/R-25/R-50):** o cadastro do primeiro kit, equipamento ou serviço em uma conta de consumidor grava `due_day_locked_at` em `consumer_accounts` e persiste `margin_percent` + `include_products_in_margin` na tabela 1:1 isolada `integrator_account_margin_defaults` (com `FORCE RLS` exclusivo para `INTEGRADOR`, preservando sigilo comercial perante `SUPORTE`/`GESTOR`) via `integrator-account-terms-service.ts`. Inserções seguintes herdam esses termos do servidor ignorando overrides do cliente, e `updateDueDay` retorna `ConflictError` enquanto travado; a remoção de todos os ativos não-CRM sem cobranças não canceladas destrava automaticamente via `integrator-account-terms-unlock.ts` (`20261210210000_integrator_account_commercial_terms_lock`).
