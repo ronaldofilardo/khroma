@@ -16,7 +16,7 @@ export function IntegratorFinancialRankingCard({ integrators }: RankingProps) {
   }
 
   return (
-    <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 shadow-sm">
+    <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
       <div className="mb-4">
         <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
           Desempenho Financeiro por Integrador

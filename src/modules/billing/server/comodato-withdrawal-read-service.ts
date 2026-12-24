@@ -86,7 +86,7 @@ export async function queryComodatoWithdrawalsTx(
 /** Lista retiradas de comodato e equipamentos elegíveis para retirada (SUPORTE, GESTOR, INTEGRADOR). */
 export async function listComodatoWithdrawals(session: Session): Promise<ComodatoWithdrawalsPayload> {
   assertAuthorized(session, 'billing:read');
-  if (session.scope !== 'SUPORTE' && session.scope !== 'GESTOR' && session.scope !== 'INTEGRADOR') {
+  if (session.role !== 'SUPORTE' && session.role !== 'GESTOR' && session.role !== 'INTEGRADOR') {
     throw new ForbiddenError('Perfil não autorizado a consultar retiradas de comodato.');
   }
   return executeTenantTransaction(session, 'billing:read', (tx) => queryComodatoWithdrawalsTx(tx, session));

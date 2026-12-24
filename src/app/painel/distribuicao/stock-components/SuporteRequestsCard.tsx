@@ -60,7 +60,7 @@ export function SuporteRequestsCard({
   const hasFilters = Boolean(searchQuery || shipmentStatus !== 'ALL' || recipientType !== 'ALL' || periodDays > 0 || withoutInvoiceOnly);
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4">
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">
           Controle Final de Solicitações e Expedição

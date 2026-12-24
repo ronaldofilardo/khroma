@@ -17,7 +17,7 @@ export function StockTopActionBar({
   isRefreshing, fetchedAtIso, onOpenCreateBatch, onRefresh,
 }: Props) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-4 py-3 shadow-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"

@@ -38,7 +38,7 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
 
     expect(result.outcome).toBe('PROCESSED');
     expect(harness.tx.charge.update).toHaveBeenCalledWith({
-      where: { id: CHARGE_ID, organizationId: 'org-1' },
+      where: { id: CHARGE_ID, organizationId: 'org-1', status: 'PAGA' },
       data: { status: 'ESTORNADA', paidAt: null },
     });
     expect(harness.tx.operationalFeeEntry.create).toHaveBeenCalledWith({

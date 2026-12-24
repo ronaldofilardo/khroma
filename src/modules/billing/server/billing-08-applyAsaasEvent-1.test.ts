@@ -97,7 +97,7 @@ describe('applyAsaasEvent (Webhook) (parte 1)', () => {
 
     expect(result.outcome).toBe('PROCESSED');
     expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
-      where: { id: REPORT_ID, organizationId: 'org-1' },
+      where: { id: REPORT_ID, organizationId: 'org-1', status: 'AGUARDANDO_PAGAMENTO' },
       data: { status: 'QUITADO', paidAt: FROZEN_NOW },
     });
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({

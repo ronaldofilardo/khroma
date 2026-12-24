@@ -37,7 +37,7 @@ export function IntegratorInTransitCard({
   const batches = groupInTransitByBatch(inTransit);
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4">
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">Remessas em Trânsito</h2>
         <p className="text-xs text-[var(--color-text-secondary)]">Equipamentos e kits despachados aguardando conferência física antes da entrada no estoque consignado.</p>

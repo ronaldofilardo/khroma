@@ -34,7 +34,7 @@ export function DispatchToDistributorCard({
   );
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-sm flex flex-col gap-3.5">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 flex flex-col gap-3.5">
       <div>
         <h2 className="text-base font-bold text-[var(--color-text-primary)]">
           Despacho p/ Distribuidores & Boletos de Comodato

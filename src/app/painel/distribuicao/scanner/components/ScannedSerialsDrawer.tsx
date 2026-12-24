@@ -17,7 +17,7 @@ export function ScannedSerialsDrawer({
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-sm overflow-hidden flex flex-col">
+    <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] overflow-hidden flex flex-col">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}

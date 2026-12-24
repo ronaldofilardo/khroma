@@ -13,7 +13,7 @@ export interface DddRouteFormProps {
 
 export function DddRouteForm({ formState, formAction, isPending, partners }: DddRouteFormProps) {
   return (
-    <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
+    <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <h2 className="text-base font-bold text-[var(--color-text-primary)]">
         Cadastrar / Atualizar Rota
       </h2>

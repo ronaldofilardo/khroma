@@ -31,7 +31,7 @@ export function SignalSimulatorCard({ products, initialSerialNumber, initialScen
 
   return (
     <div className="flex flex-col gap-6">
-      <form action={formAction} className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
+      <form action={formAction} className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="serialNumber" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">

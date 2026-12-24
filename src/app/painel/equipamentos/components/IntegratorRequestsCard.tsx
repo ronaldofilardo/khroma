@@ -37,7 +37,7 @@ export function IntegratorRequestsCard({
     buildIntegratorRequestSections(requests, searchQuery, statusFilter, purposeFilter, highlightedRequestCode);
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">4. Solicitações de Remessa & Pedidos de Equipamentos</h2>

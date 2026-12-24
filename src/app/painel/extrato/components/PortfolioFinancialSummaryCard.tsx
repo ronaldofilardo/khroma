@@ -12,7 +12,7 @@ type CardProps = {
 
 export function PortfolioFinancialSummaryCard({ summary }: CardProps) {
   return (
-    <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 shadow-sm">
+    <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[var(--color-border-subtle)] gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">

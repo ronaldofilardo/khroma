@@ -18,7 +18,7 @@ export function DistributorMyRequestsCard({ myRequests }: CardProps) {
   const groupedRequests = groupEquipmentRequests(filteredRequests);
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">

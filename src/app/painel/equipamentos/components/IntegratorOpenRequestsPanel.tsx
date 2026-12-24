@@ -40,7 +40,7 @@ export function IntegratorOpenRequestsPanel({
   const pendingProducts = useMemo(() => summarizePendingByProduct(openRequests), [openRequests]);
 
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-sm">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <button
           type="button"

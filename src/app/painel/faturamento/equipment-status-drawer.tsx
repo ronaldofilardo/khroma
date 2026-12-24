@@ -44,7 +44,7 @@ export function EquipmentStatusDrawer({ consumerAccountId, onClose }: Props) {
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="flex h-dvh w-full max-w-lg flex-col border-l border-[var(--border-default)] bg-[var(--surface-overlay)] p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl focus:outline-none"
+        className="flex h-dvh w-full max-w-lg flex-col border-l border-[var(--border-default)] bg-[var(--surface-overlay)] p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] focus:outline-none"
       >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
           <div>

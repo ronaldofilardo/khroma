@@ -69,7 +69,7 @@ export default async function ExtratoPage() {
 
       <IntegratorFinancialRankingCard integrators={financialSummary.integrators} />
 
-      <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 shadow-sm">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
         <Heading as="h2" variant="h3" className="mb-1">
           Repasses da Distribuição Khroma
         </Heading>

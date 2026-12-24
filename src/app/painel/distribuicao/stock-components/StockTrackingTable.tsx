@@ -16,7 +16,7 @@ export function StockTrackingTable({
   pageData, isLoading, errorMessage, onSelectSerial, onSelectRequestCode, onChangePage,
 }: Props) {
   return (
-    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-sm">
+    <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
       {errorMessage && (
         <div role="alert" className="mb-3 rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] px-3 py-2 text-xs text-[var(--status-danger-text)]">
           {errorMessage}

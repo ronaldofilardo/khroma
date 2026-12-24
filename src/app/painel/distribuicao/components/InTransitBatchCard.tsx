@@ -16,7 +16,7 @@ export function InTransitBatchCard({
   batchCode, batchEquipments, isPending, formAction, onSelectBatch,
 }: BatchCardProps) {
   return (
-    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-sm">
+    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 mb-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-[var(--text-secondary)]">Lote / Remessa:</span>
@@ -26,7 +26,7 @@ export function InTransitBatchCard({
         <button
           type="button"
           onClick={() => onSelectBatch(batchCode, batchEquipments)}
-          className="rounded-lg bg-[var(--accent-brand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors shadow-sm self-start sm:self-auto"
+          className="rounded-lg bg-[var(--accent-brand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors self-start sm:self-auto"
         >
           Conferir e Aceitar Lote Todo ({batchEquipments.length})
         </button>

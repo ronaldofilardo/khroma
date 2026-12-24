@@ -20,7 +20,7 @@ export function ScannerLiveProgress({
   const percent = Math.min(100, Math.round((registeredCount / expectedQuantity) * 100));
 
   return (
-    <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-sm flex flex-col gap-2.5">
+    <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 flex flex-col gap-2.5">
       <div className="flex items-start justify-between gap-2">
         <div>
           <span className="text-xs font-semibold text-[var(--status-info-text)]">

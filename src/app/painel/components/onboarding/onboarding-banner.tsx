@@ -70,7 +70,7 @@ export function OnboardingBanner({
   return (
     <section
       aria-label="Guia de primeiros passos"
-      className="flex flex-col gap-4 rounded-xl border border-[var(--color-border-strong)] bg-[var(--surface-card)] p-5 shadow-sm"
+      className="flex flex-col gap-4 rounded-xl border border-[var(--color-border-strong)] bg-[var(--surface-card)] p-5"
     >
       <OnboardingExpandedHeader
         optional={optional}

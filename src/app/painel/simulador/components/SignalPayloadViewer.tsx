@@ -21,7 +21,7 @@ export function SignalPayloadViewer({ result }: Props) {
     : 'Assinatura Simulada (Dev)';
 
   return (
-    <div className="flex flex-col gap-5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-sm">
+    <div className="flex flex-col gap-5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--color-border-subtle)] pb-4">
         <div>
           <span className="text-xs font-semibold text-[var(--color-text-secondary)]">DECISÃO NO APP XEQMATE</span>
