@@ -18,18 +18,34 @@ function formatChargeBadge(chargeStatus: string | null) {
 
 export function IntegratorConsumersAccordion({
   consumers = [],
+  totalCount,
 }: {
   readonly consumers?: readonly PortfolioConsumerDto[];
+  readonly totalCount?: number;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const realTotal = totalCount ?? consumers.length;
 
-  if (consumers.length === 0) {
+  if (realTotal === 0) {
     return (
       <span className="text-[11px] text-[var(--color-text-muted)] italic">
         0 clientes atendidos
       </span>
     );
   }
+
+  if (consumers.length === 0) {
+    return (
+      <span className="text-[11px] text-[var(--color-text-secondary)]">
+        {realTotal} cliente{realTotal === 1 ? '' : 's'} atendido{realTotal === 1 ? '' : 's'} (em outra página)
+      </span>
+    );
+  }
+
+  const label =
+    realTotal > consumers.length
+      ? `Clientes Atendidos (${consumers.length} nesta página de ${realTotal})`
+      : `Clientes Atendidos (${realTotal})`;
 
   return (
     <div className="mt-2 w-full">
@@ -38,7 +54,7 @@ export function IntegratorConsumersAccordion({
         onClick={() => setIsExpanded(!isExpanded)}
         className="inline-flex items-center gap-1.5 rounded bg-[var(--status-info-surface)] px-2 py-1 text-xs font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
       >
-        <span>Clientes Atendidos ({consumers.length})</span>
+        <span>{label}</span>
         <span className="text-[10px]">{isExpanded ? '▲' : '▼'}</span>
       </button>
 

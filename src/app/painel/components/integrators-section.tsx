@@ -18,12 +18,14 @@ export function IntegratorsSection({
   isSupport,
   canCreate = false,
   consumers = [],
+  consumerCountsByIntegrator,
 }: {
   readonly integrators: readonly IntegratorItem[];
   readonly managers: readonly ManagerOption[];
   readonly isSupport: boolean;
   readonly canCreate?: boolean;
   readonly consumers?: readonly PortfolioConsumerDto[];
+  readonly consumerCountsByIntegrator?: Readonly<Record<string, number>>;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingIntegrator, setEditingIntegrator] = useState<IntegratorItem | null>(null);
@@ -83,6 +85,7 @@ export function IntegratorsSection({
               key={integ.id}
               integrator={integ}
               consumers={consumersMap.get(integ.id) ?? []}
+              consumerTotalCount={consumerCountsByIntegrator?.[integ.id]}
               isSupport={isSupport}
               onEdit={(targetInteg) => setEditingIntegrator(targetInteg)}
             />

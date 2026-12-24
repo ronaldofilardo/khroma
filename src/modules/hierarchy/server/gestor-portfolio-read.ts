@@ -3,21 +3,29 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
-import {
-  mapPortfolioConsumer,
-  type PortfolioConsumerDto,
-} from './gestor-portfolio-mapper';
+import { mapPortfolioConsumer, type PortfolioConsumerDto } from './gestor-portfolio-mapper';
 
 export type { PortfolioConsumerDto };
 
-const MAX_PORTFOLIO_CONSUMERS = 200;
+const DEFAULT_PAGE_SIZE = 50;
+const MAX_PAGE_SIZE = 200;
 
-export async function listGestorPortfolioConsumers(
-  session: Session,
-  filters?: { readonly integratorId?: string; readonly search?: string; readonly limit?: number },
-) {
+export type GestorPortfolioFilters = {
+  readonly integratorId?: string;
+  readonly search?: string;
+  readonly page?: number;
+  readonly pageSize?: number;
+  readonly limit?: number;
+};
+
+function sanitizePositiveInt(raw: number | undefined, fallback: number): number {
+  return typeof raw === 'number' && Number.isFinite(raw) ? Math.max(Math.trunc(raw), 1) : fallback;
+}
+
+export async function listGestorPortfolioConsumers(session: Session, filters?: GestorPortfolioFilters) {
   assertAuthorized(session, 'conta:read');
-  const limit = Math.min(Math.max(filters?.limit ?? MAX_PORTFOLIO_CONSUMERS, 1), MAX_PORTFOLIO_CONSUMERS);
+  const page = sanitizePositiveInt(filters?.page, 1);
+  const pageSize = Math.min(sanitizePositiveInt(filters?.pageSize ?? filters?.limit, DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
 
   return executeTenantTransaction(session, 'conta:read', async (tx) => {
     const integrators = await tx.organization.findMany({
@@ -25,55 +33,55 @@ export async function listGestorPortfolioConsumers(
       select: { id: true, name: true },
       orderBy: { name: 'asc' },
     });
-
     const allowedIds = integrators.map((integ) => integ.id);
     if (filters?.integratorId && !allowedIds.includes(filters.integratorId)) {
       throw new ForbiddenError('Integrador fora da sua carteira.');
     }
     if (allowedIds.length === 0) {
-      return { consumers: [], integrators: [], hasMore: false };
+      return { consumers: [], integrators: [], consumerCountsByIntegrator: {} as Record<string, number>, hasMore: false, totalCount: 0, page, pageSize, totalPages: 1 };
     }
 
     const targetOrgIds = filters?.integratorId ? [filters.integratorId] : allowedIds;
+    const whereClause = {
+      organizationId: { in: targetOrgIds },
+      deletedAt: null,
+      ...(filters?.search ? { name: { contains: filters.search.trim(), mode: 'insensitive' as const } } : {}),
+    };
+    const [records, totalCount, groupedCounts] = await Promise.all([
+      tx.consumerAccount.findMany({
+        where: whereClause,
+        orderBy: { name: 'asc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: {
+          items: { where: { deletedAt: null }, select: { id: true, serialNumber: true, status: true, activationStatus: true } },
+          charges: { where: { deletedAt: null }, select: { id: true, status: true }, orderBy: { dueDate: 'desc' }, take: 1 },
+        },
+      }),
+      tx.consumerAccount.count({ where: whereClause }),
+      tx.consumerAccount.groupBy({ by: ['organizationId'], where: whereClause, _count: { _all: true } }),
+    ]);
+
     const integratorMap = new Map(integrators.map((integ) => [integ.id, integ.name]));
-
-    const rawRecords = await tx.consumerAccount.findMany({
-      where: {
-        organizationId: { in: targetOrgIds },
-        deletedAt: null,
-        ...(filters?.search ? { name: { contains: filters.search.trim(), mode: 'insensitive' } } : {}),
-      },
-      orderBy: { name: 'asc' },
-      take: limit + 1,
-      include: {
-        items: {
-          where: { deletedAt: null },
-          select: { id: true, serialNumber: true, status: true, activationStatus: true },
-        },
-        charges: {
-          where: { deletedAt: null },
-          select: { id: true, status: true },
-          orderBy: { dueDate: 'desc' },
-          take: 1,
-        },
-      },
-    });
-
-    const hasMore = rawRecords.length > limit;
-    const records = hasMore ? rawRecords.slice(0, limit) : rawRecords;
-
+    const consumerCountsByIntegrator = Object.fromEntries(groupedCounts.map((row) => [row.organizationId, row._count._all]));
     const signalMap = await loadXeqmateSignalsByAccounts(
       tx,
       records.map((rec) => ({
         id: rec.id,
         organizationId: rec.organizationId,
-        activeLicenseCount: rec.items.filter(
-          (entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO',
-        ).length,
+        activeLicenseCount: rec.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
       })),
     );
-
-    const consumers = records.map((record) => mapPortfolioConsumer(record, integratorMap, signalMap));
-    return { consumers, integrators, hasMore };
+    const totalPages = Math.max(Math.ceil(totalCount / pageSize), 1);
+    return {
+      consumers: records.map((record) => mapPortfolioConsumer(record, integratorMap, signalMap)),
+      integrators,
+      consumerCountsByIntegrator,
+      hasMore: page < totalPages,
+      totalCount,
+      page,
+      pageSize,
+      totalPages,
+    };
   });
 }

@@ -40,11 +40,13 @@ export function IntegratorCard({
   integrator,
   onEdit,
   consumers,
+  consumerTotalCount,
   isSupport = false,
 }: {
   readonly integrator: IntegratorItem;
   readonly onEdit: (integrator: IntegratorItem) => void;
   readonly consumers?: readonly PortfolioConsumerDto[];
+  readonly consumerTotalCount?: number;
   readonly isSupport?: boolean;
 }) {
   const summary = resolveIntegratorOperationalStatus(integrator);
@@ -81,7 +83,7 @@ export function IntegratorCard({
         Titular: {summary.titularName} ({summary.titularEmail})
       </div>
 
-      <IntegratorConsumersAccordion consumers={consumers} />
+      <IntegratorConsumersAccordion consumers={consumers} totalCount={consumerTotalCount} />
 
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-border-subtle)] pt-2.5">
         {isSupport && integrator.inCustody !== true && (
