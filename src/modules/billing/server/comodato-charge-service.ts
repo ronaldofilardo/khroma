@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { ValidationError } from '@/server/errors';
 import { canSimulateAsaasBoleto } from './asaas-charge-creator';
 import { resolveComodatoChargePricing } from './comodato-charge-pricing';
 import { findExistingActiveComodato } from './comodato-charge-idempotency';
@@ -88,7 +89,7 @@ export async function emitComodatoChargeInTx(
     isHardware: product.isHardware, equipmentPrice: pricing.unitPrice, comodatoMonths: pricing.installmentsCount,
     quantity: input.quantity, payerIsDistributor: payerOrg.isDistributor,
   });
-  if (!check.valid) throw new Error(check.error);
+  if (!check.valid) throw new ValidationError(check.error ?? 'Dados de comodato inválidos.');
 
   const totalAmount = Math.round(pricing.unitPrice * input.quantity * 100) / 100;
   const installments = buildComodatoInstallments(totalAmount, pricing.installmentsCount, now);

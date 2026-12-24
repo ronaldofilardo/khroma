@@ -41,6 +41,40 @@ function pruneExpiredBuckets(now: number, maxWindowMs: number): void {
     if (recent.length === 0) buckets.delete(key);
     else buckets.set(key, { hits: recent });
   }
+  // Evicção rígida (FIFO) contra rajada de chaves distintas dentro da janela.
+  while (buckets.size >= MAX_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (oldestKey === undefined) break;
+    buckets.delete(oldestKey);
+  }
+}
+
+/**
+ * Consumo distribuído via Upstash Redis REST / Vercel KV (quando configurado em env),
+ * com fallback seguro para janela deslizante em memória (`consume`).
+ */
+export async function consumeDistributed(rule: RateLimitRule): Promise<RateLimitResult> {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) return consume(rule);
+  try {
+    const windowSeconds = Math.max(1, Math.ceil(rule.windowMs / 1000));
+    const res = await fetch(`${url}/pipeline`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify([['INCR', `rl:${rule.key}`], ['EXPIRE', `rl:${rule.key}`, windowSeconds, 'NX']]),
+      signal: AbortSignal.timeout(1_500),
+    });
+    if (!res.ok) return consume(rule);
+    const data = (await res.json()) as { result?: number }[];
+    const count = Number(data[0]?.result ?? 0);
+    if (count > rule.limit) {
+      return { allowed: false, remaining: 0, retryAfterSeconds: windowSeconds };
+    }
+    return { allowed: true, remaining: Math.max(0, rule.limit - count), retryAfterSeconds: 0 };
+  } catch {
+    return consume(rule);
+  }
 }
 
 export function consume(rule: RateLimitRule, now = Date.now()): RateLimitResult {

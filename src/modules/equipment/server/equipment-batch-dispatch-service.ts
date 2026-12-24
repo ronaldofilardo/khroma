@@ -1,5 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { validateCentralDispatch } from '../domain/batch-rules';
 import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
@@ -18,26 +19,26 @@ export async function dispatchCentralStockToDistributor(
 ) {
   assertAuthorized(session, 'equipment:dispatch');
   const uniqueSerials = [...new Set(input.serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
-  if (uniqueSerials.length === 0) throw new Error('Selecione ao menos um equipamento para despacho.');
+  if (uniqueSerials.length === 0) throw new ValidationError('Selecione ao menos um equipamento para despacho.');
 
   return executeTenantTransaction(session, 'equipment:dispatch', async (tx) => {
     const distributor = await tx.organization.findUnique({
       where: { id: input.distributorOrgId },
       select: { id: true, isDistributor: true, deletedAt: true },
     });
-    if (distributor?.deletedAt) throw new Error('Distribuidor inativo ou excluído.');
+    if (distributor?.deletedAt) throw new ValidationError('Distribuidor inativo ou excluído.');
     const validation = validateCentralDispatch({
       distributor,
       currentStatus: 'EM_ESTOQUE',
     });
-    if (!validation.valid) throw new Error(validation.error);
+    if (!validation.valid) throw new ValidationError(validation.error ?? 'Despacho inválido.');
 
     const matched = await tx.equipmentInventory.findMany({
       where: { serialNumber: { in: uniqueSerials }, status: 'EM_ESTOQUE', parentInventoryId: null },
       select: { id: true, serialNumber: true },
     });
     if (matched.length !== uniqueSerials.length) {
-      throw new Error('Um ou mais seriais não estão disponíveis em EM_ESTOQUE.');
+      throw new ConflictError('Um ou mais seriais não estão disponíveis em EM_ESTOQUE.');
     }
 
     const matchedIds = matched.map((record) => record.id);
@@ -51,7 +52,7 @@ export async function dispatchCentralStockToDistributor(
       },
     });
     if (updated.count !== matchedIds.length) {
-      throw new Error('Conflito de concorrência: parte dos seriais já foi despachada.');
+      throw new ConflictError('Conflito de concorrência: parte dos seriais já foi despachada.');
     }
 
     const dispatchDocumentId = await resolveOrCreateDispatchDocumentId(tx, {
