@@ -23,7 +23,8 @@ export async function createCoordinatorAction(
         : undefined,
     });
 
-    revalidatePath('/painel', 'layout');
+    revalidatePath('/painel');
+    revalidatePath('/painel/equipe');
     return successFormState('Coordenador cadastrado com sucesso.');
   } catch (error) {
     return failureFormState(error, formData);
@@ -46,7 +47,8 @@ export async function createEmployeeAction(
         : undefined,
     });
 
-    revalidatePath('/painel', 'layout');
+    revalidatePath('/painel');
+    revalidatePath('/painel/equipe');
     return successFormState('Funcionário cadastrado com sucesso.');
   } catch (error) {
     return failureFormState(error, formData);
@@ -63,7 +65,8 @@ export async function setTeamMemberStatusAction(
       userId: String(formData.get('userId') ?? ''),
       status: String(formData.get('status') ?? ''),
     });
-    revalidatePath('/painel', 'layout');
+    revalidatePath('/painel');
+    revalidatePath('/painel/equipe');
     return successFormState('Status do usuário atualizado com sucesso.');
   } catch (error) {
     return failureFormState(error, formData);

@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
 import { useGeolocationCapture } from '@/hooks/use-geolocation-capture';
 import { enqueueOfflineCheckin } from '@/modules/locations/client/offline-checkin-queue';
 import type { GeolocationPolicyValues } from '@/modules/locations/domain/location-types';
@@ -21,6 +22,8 @@ export function LocationCheckinDrawer(props: {
   readonly scopedAssetIds?: readonly string[]; readonly initialKind?: 'REGISTER' | 'VALIDATE';
   readonly onClose: () => void; readonly onProgressNotice?: (message: string) => void; readonly onSaved: (message: string) => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y({ isOpen: true, containerRef: dialogRef, onEscape: props.onClose });
   const visibleAssets = resolveVisibleAssets(props.hardwareAssets, props.scopedAssetIds, props.initialSelectedIds);
   const defaults = getInitialCheckinFields(visibleAssets, props.locations, props.accountName);
   const [locationName, setLocationName] = useState(defaults.locationName);
@@ -89,7 +92,7 @@ export function LocationCheckinDrawer(props: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Registrar ou validar localização">
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-t-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:rounded-[var(--radius-lg)]">
+      <div ref={dialogRef} tabIndex={-1} className="flex max-h-[92vh] w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-t-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 focus:outline-none sm:rounded-[var(--radius-lg)]">
         <div className="flex items-center justify-between"><h2 className="text-sm font-semibold text-[var(--text-primary)]">Check-in de Localização</h2><button type="button" onClick={props.onClose} aria-label="Fechar" className="text-xs text-[var(--text-muted)]">Fechar</button></div>
         <LocationCheckinModeTabs kind={kind} canValidate={canValidate} onChangeKind={setKind} />
         <LocationHierarchySelects activeLocation={activeLocation} suggestedLocationNames={suggestedLocationNames} locationName={locationName} subdivisionName={subdivisionName} pointName={pointName} isNewPoint={isNewPoint} isIndoor={isIndoor} onChangeLocationName={setLocationName} onChangeSubdivisionName={setSubdivisionName} onChangePointName={setPointName} onChangeIsIndoor={setIsIndoor} />

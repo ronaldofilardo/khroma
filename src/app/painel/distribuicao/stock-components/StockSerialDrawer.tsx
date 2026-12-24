@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
 import type { StockSerialDetailDto } from '@/modules/equipment/server/stock-tracking-detail-types';
 import { StockSerialContractsSection } from './StockSerialContractsSection';
 import { StockSerialFinancialSection } from './StockSerialFinancialSection';
@@ -20,18 +21,14 @@ export function StockSerialDrawer({
   readonly onSelectSerial?: (serialNumber: string) => void;
   readonly renderActionFooter?: (detail: StockSerialDetailDto) => ReactNode;
 }) {
-  useEffect(() => {
-    if (state.status === 'idle') return;
-    const onKeyDown = (ev: KeyboardEvent) => { if (ev.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [state.status, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y({ isOpen: state.status !== 'idle', containerRef: dialogRef, onEscape: onClose });
 
   if (state.status === 'idle') return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label="Detalhes da série">
-      <div className="flex h-full w-full max-w-2xl flex-col bg-[var(--color-surface)] shadow-xl">
+      <div ref={dialogRef} tabIndex={-1} className="flex h-full w-full max-w-2xl flex-col bg-[var(--color-surface)] focus:outline-none">
         <header className="flex items-center justify-between border-b border-[var(--color-border-subtle)] px-5 py-4">
           <div>
             <h2 className="font-mono text-base font-bold text-[var(--color-text-primary)]">

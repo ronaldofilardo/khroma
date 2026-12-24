@@ -1,17 +1,16 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
+import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
 import { groupShortagesBySupplier } from '@/modules/equipment/domain/demand-consolidation-rules';
 import type { DemandConsolidatedRowDto } from '@/modules/equipment/server/demand-consolidation-types';
 import { createPurchaseOrderAction } from '@/modules/equipment/server/purchase-order-action';
 
-type Props = {
-  readonly rows: readonly DemandConsolidatedRowDto[];
-  readonly onClose: () => void;
-  readonly onCreated: () => void;
-};
+type Props = { readonly rows: readonly DemandConsolidatedRowDto[]; readonly onClose: () => void; readonly onCreated: () => void };
 
 export function PrebuildPurchaseOrderModal({ rows, onClose, onCreated }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y({ isOpen: true, containerRef: dialogRef, onEscape: onClose });
   const groups = groupShortagesBySupplier(rows);
   const [quantities, setQuantities] = useState<Record<string, number>>(() => {
     const initial: Record<string, number> = {};
@@ -41,14 +40,10 @@ export function PrebuildPurchaseOrderModal({ rows, onClose, onCreated }: Props) 
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="prebuild-po-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 shadow-xl">
+      <div ref={dialogRef} tabIndex={-1} className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 focus:outline-none">
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="prebuild-po-title" className="text-sm font-bold text-[var(--color-text-primary)]">
-            Pré-montar pedidos por fornecedor
-          </h2>
-          <button type="button" onClick={onClose} aria-label="Fechar modal" className="rounded px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">
-            Fechar
-          </button>
+          <h2 id="prebuild-po-title" className="text-sm font-bold text-[var(--color-text-primary)]">Pré-montar pedidos por fornecedor</h2>
+          <button type="button" onClick={onClose} aria-label="Fechar modal" className="rounded px-2 py-1 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)]">Fechar</button>
         </div>
         {error && (
           <div role="alert" className="mb-3 rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-2 text-xs text-[var(--status-danger-text)]">

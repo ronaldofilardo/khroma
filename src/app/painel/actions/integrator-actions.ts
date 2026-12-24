@@ -44,7 +44,9 @@ export async function createIntegratorAction(
       settlementDay: String(formData.get('settlementDay') ?? ''),
     });
 
-    revalidatePath('/painel', 'layout');
+    revalidatePath('/painel');
+    revalidatePath('/painel/integradores');
+    revalidatePath('/painel/gestores');
     return successFormState('Integrador cadastrado com sucesso.');
   } catch (error) {
     return failureFormState(error, formData);
@@ -75,7 +77,9 @@ export async function updateIntegratorAction(
       settlementDay: String(formData.get('settlementDay') ?? ''),
     });
 
-    revalidatePath('/painel', 'layout');
+    revalidatePath('/painel');
+    revalidatePath('/painel/integradores');
+    revalidatePath('/painel/gestores');
     return successFormState('Integrador atualizado com sucesso.');
   } catch (error) {
     return failureFormState(error, formData);

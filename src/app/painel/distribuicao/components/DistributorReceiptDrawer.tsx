@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useRef } from 'react';
+import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
 import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import type { EquipmentItemDto } from '../types';
 import { InTransitSection } from './InTransitSection';
@@ -16,18 +17,14 @@ type Props = {
 export function DistributorReceiptDrawer({
   isOpen, inTransitStock, onClose, onReceiptConfirmed, onDispatchReopened,
 }: Props) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (ev: KeyboardEvent) => { if (ev.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y({ isOpen, containerRef: dialogRef, onEscape: onClose });
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label="Confirmar recebimento de remessas do suporte">
-      <div className="flex h-full w-full max-w-4xl flex-col bg-[var(--color-surface)] shadow-xl">
+      <div ref={dialogRef} tabIndex={-1} className="flex h-full w-full max-w-4xl flex-col bg-[var(--color-surface)] focus:outline-none">
         <header className="flex items-center justify-between border-b border-[var(--color-border-subtle)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">
             Conferência e Recebimento de Cargas ({inTransitStock.length})

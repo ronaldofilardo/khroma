@@ -15,6 +15,7 @@ export function getSupportNavSections(): readonly NavSection[] {
       sectionTitle: 'Rede comercial',
       items: [
         { label: 'Gestores (Masters)', href: '/painel/gestores' },
+        { label: 'Integradores da Rede', href: '/painel/integradores' },
         { label: 'Carteiras em Custódia', href: '/painel/custodia' },
       ],
     },
