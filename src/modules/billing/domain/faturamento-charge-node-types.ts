@@ -1,5 +1,4 @@
-import type { ActivationConfirmedBy, ChargeChannel, ChargeStatus } from '@prisma/client';
-import type { ChargeKindType } from './faturamento-types';
+import type { ActivationConfirmedBy, ChargeChannel, ChargeKindType, ChargeStatus } from './faturamento-types';
 import type { ActivationWorkflowStep } from './activation-workflow-rules';
 
 export type HierarchyCharge = {

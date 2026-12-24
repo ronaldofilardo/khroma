@@ -1,5 +1,11 @@
-import type { ActivationStatus } from '@prisma/client';
 import { ConflictError } from '@/server/errors';
+
+export type ActivationStatus =
+  | 'AGUARDANDO_PAGAMENTO'
+  | 'AGUARDANDO_LOCALIZACAO'
+  | 'ATIVO'
+  | 'BLOQUEADO'
+  | 'DESATIVADO';
 
 const VALID_TRANSITIONS: Record<ActivationStatus, readonly ActivationStatus[]> = {
   AGUARDANDO_PAGAMENTO: ['ATIVO', 'AGUARDANDO_LOCALIZACAO', 'DESATIVADO'],
