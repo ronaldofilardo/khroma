@@ -1,9 +1,8 @@
 import { getUsableParticipations } from '@/modules/catalog/domain/catalog-participation-rules';
 import { closesWithBase, computeDistribution } from '@/modules/distribution/domain/distribution-rules';
+import { buildRules, resolveCurrentLink } from './distribution-rule-builder';
 import {
-  buildRules,
   periodBounds,
-  resolveCurrentLink,
   type CompanyLinkRow,
   type Draft,
   type ParticipationRow,

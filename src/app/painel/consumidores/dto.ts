@@ -1,6 +1,6 @@
 import type { ContractTermMonths, TermPricesMap } from '@/modules/catalog/domain/contract-term-rules';
 import type { AssetStatus } from '@/modules/contracts/domain/contracts-rules';
-import type { ActivationStatus } from '@prisma/client';
+import type { ActivationStatus } from '@/modules/billing/domain/activation-status-rules';
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
 import type { ActivationGroupDto } from './activation-dto';
 import type { AssetLocationSummaryDto } from './location-dto';

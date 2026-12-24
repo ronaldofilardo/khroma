@@ -1,4 +1,4 @@
-import type { DecimalLike } from './raw-panel-types';
+type DecimalLike = number | string | { toString(): string };
 
 /** Cobrança da conta usada para calcular a etapa da 1ª licença no painel. */
 export type RawCharge = {

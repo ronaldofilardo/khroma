@@ -1,4 +1,4 @@
-import type { ReportLineDraft } from './closing-report-lines-service';
+import type { ReportLineDraft } from './closing-report-line-types';
 import type { LicenseTiming } from '@/modules/billing/domain/license-cycle-rules';
 import { computeProrataAmount } from '@/modules/billing/domain/license-cycle-rules';
 

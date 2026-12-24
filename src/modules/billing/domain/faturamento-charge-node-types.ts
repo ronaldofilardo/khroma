@@ -1,4 +1,4 @@
-import type { ActivationConfirmedBy, ChargeChannel, ChargeKindType, ChargeStatus } from './faturamento-types';
+import type { ActivationConfirmedBy, ChargeChannel, ChargeKindType, ChargeStatus } from './faturamento-enums';
 import type { ActivationWorkflowStep } from './activation-workflow-rules';
 
 export type HierarchyCharge = {

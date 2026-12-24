@@ -81,5 +81,3 @@ export type CompanyLinkRow = {
 export type ProductRow = { readonly id: string; readonly code: string; readonly name: string };
 
 export type Draft = { readonly seed: ProductSeed; readonly computed: DistributionComputation };
-
-export { resolveCurrentLink, buildRules } from './distribution-rule-builder';

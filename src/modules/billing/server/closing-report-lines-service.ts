@@ -1,6 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { toNumber } from '@/modules/billing/server/amount';
-import { Prisma } from '@prisma/client';
+import type { ReportLineDraft } from './closing-report-line-types';
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { ValidationError } from '@/server/errors';
 import { filterEligibleLicenseItems } from '@/modules/billing/domain/eligible-license-items';
@@ -8,9 +8,7 @@ import { buildFaturableItemsWhere, hasNonNullProductId } from './faturable-query
 import { getLicenseTiming } from '@/modules/billing/domain/license-cycle-rules';
 import { buildLicenseDraft } from './closing-license-line-draft';
 
-export type ReportLineDraft = Prisma.ClosingReportLineCreateWithoutReportInput & {
-  readonly amount: number;
-};
+export type { ReportLineDraft };
 
 /**
  * Linhas de licença do fechamento: só 2ª (pro-rata) e 3ª+ (cheia). A 1ª
