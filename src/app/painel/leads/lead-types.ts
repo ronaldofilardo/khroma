@@ -28,6 +28,7 @@ export interface LeadsTableProps {
   readonly products?: readonly ProductItem[];
   readonly isSupport?: boolean;
   readonly isGestor?: boolean;
+  readonly readOnly?: boolean;
   readonly currentOrgId?: string;
 }
 
@@ -37,6 +38,7 @@ export interface LeadRowProps {
   readonly products?: readonly ProductItem[];
   readonly isSupport: boolean;
   readonly isGestor: boolean;
+  readonly readOnly?: boolean;
   readonly currentOrgId?: string;
   readonly assignFormAction: (payload: FormData) => void;
   readonly isAssignPending: boolean;

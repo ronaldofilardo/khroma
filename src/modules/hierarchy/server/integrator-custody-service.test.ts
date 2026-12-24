@@ -31,11 +31,16 @@ describe('placeIntegratorInCustody', () => {
         { id: INTEGRATOR_ID, manager_id: 'mgr-1', in_custody: false },
       ]),
       user: {
-        findMany: vi.fn().mockResolvedValue([{ id: 'usr-1' }]),
+        findMany: vi.fn()
+          .mockResolvedValueOnce([{ role: 'INTEGRADOR' }])
+          .mockResolvedValueOnce([{ id: 'usr-1' }]),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
       session: { updateMany: vi.fn().mockResolvedValue({ count: 2 }) },
-      organization: { update: vi.fn().mockResolvedValue({ id: INTEGRATOR_ID, inCustody: true }) },
+      organization: {
+        count: vi.fn().mockResolvedValue(0),
+        update: vi.fn().mockResolvedValue({ id: INTEGRATOR_ID, inCustody: true }),
+      },
       auditLog: { create: vi.fn().mockResolvedValue({ id: 'log-1' }) },
     };
     activeMockTx = mockTx;
@@ -48,7 +53,7 @@ describe('placeIntegratorInCustody', () => {
     expect(result).toEqual({ integratorOrganizationId: INTEGRATOR_ID, inCustody: true });
     expect(mockTx.user.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ['usr-1'] } },
-      data: { status: 'DEPARTED' },
+      data: { status: 'IN_CUSTODY' },
     });
     expect(mockTx.organization.update).toHaveBeenCalledWith({
       where: { id: INTEGRATOR_ID },

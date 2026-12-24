@@ -9,11 +9,12 @@ const TERMINAL_STATUSES = new Set(['CONVERTED', 'DISCARDED', 'DUPLICATE']);
 
 function LeadActionsCell(props: LeadRowProps & { readonly isTerminal: boolean }) {
   const {
-    lead, partners, isSupport, isGestor, currentOrgId, isTerminal,
+    lead, partners, isSupport, isGestor, readOnly = false, currentOrgId, isTerminal,
     assignFormAction, isAssignPending, delegateFormAction, isDelegatePending,
     statusFormAction, isStatusPending, onOpenConvertModal,
   } = props;
   if (isTerminal) return <span className="text-xs text-[var(--text-muted)]">Encerrado</span>;
+  if (readOnly) return <span className="text-xs text-[var(--text-muted)]">Somente leitura</span>;
   const statusForm = (
     <LeadPartnerStatusForm
       lead={lead}

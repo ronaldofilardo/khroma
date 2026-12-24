@@ -1,13 +1,20 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { createCorrelationId } from '@/lib/logger';
 import type { Session } from '@/server/session';
 import { updateManagerInputSchema } from '@/modules/hierarchy/types';
-import { upsertManagerDddRoutes } from './manager-ddd-route-service';
+import {
+  buildManagerAuditDiff,
+  buildManagerOrgUpdateData,
+  syncManagerDddsOnUpdate,
+} from './manager-update-ddd-sync';
 
 export async function updateManager(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:update');
+  if (session.role !== 'SUPORTE') {
+    throw new ForbiddenError('Apenas o SUPORTE pode alterar Gestores.');
+  }
 
   const parsed = updateManagerInputSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -18,9 +25,16 @@ export async function updateManager(session: Session, rawInput: unknown) {
   return executeTenantTransaction(session, 'organization:update', async (tx) => {
     const org = await tx.organization.findUnique({
       where: { id: input.id },
-      include: { users: { where: { role: 'GESTOR', deletedAt: null } } },
+      include: {
+        users: {
+          where: { role: 'GESTOR', deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
     });
-    if (org === null) throw new NotFoundError('Gestor não encontrado.');
+    if (org === null || org.deletedAt !== null || org.kind !== 'PARCEIRA') {
+      throw new NotFoundError('Gestor não encontrado.');
+    }
 
     const titularUser = org.users[0];
     if (titularUser && titularUser.email.toLowerCase() !== input.email.toLowerCase()) {
@@ -34,11 +48,7 @@ export async function updateManager(session: Session, rawInput: unknown) {
 
     const updatedOrg = await tx.organization.update({
       where: { id: org.id },
-      data: {
-        name: input.name,
-        isDistributor: input.isDistributor,
-        commissionPercent: input.commissionPercent ?? org.commissionPercent,
-      },
+      data: buildManagerOrgUpdateData(input, org.commissionPercent),
     });
 
     if (titularUser) {
@@ -51,14 +61,20 @@ export async function updateManager(session: Session, rawInput: unknown) {
       });
     }
 
-    if (input.assignedDdds !== undefined) {
-      await tx.dddRoute.deleteMany({
-        where: { responsibleOrgId: org.id },
-      });
+    const dddDiff = await syncManagerDddsOnUpdate(tx, {
+      orgId: org.id,
+      region: input.regionName || input.name,
+      assignedDdds: input.assignedDdds,
+    });
 
-      const region = input.regionName || input.name;
-      await upsertManagerDddRoutes(tx, org.id, region, input.assignedDdds);
-    }
+    const auditDiff = buildManagerAuditDiff({
+      beforeOrg: org,
+      afterOrg: updatedOrg,
+      titularBefore: titularUser,
+      fullName: input.fullName,
+      email: input.email,
+      dddDiff,
+    });
 
     await tx.auditLog.create({
       data: {
@@ -68,8 +84,7 @@ export async function updateManager(session: Session, rawInput: unknown) {
         entityId: org.id,
         organizationId: org.id,
         correlationId: createCorrelationId(),
-        before: { name: org.name, isDistributor: org.isDistributor },
-        after: { name: updatedOrg.name, isDistributor: updatedOrg.isDistributor },
+        ...auditDiff,
       },
     });
 

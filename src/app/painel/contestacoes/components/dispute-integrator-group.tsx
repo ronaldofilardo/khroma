@@ -31,11 +31,10 @@ function formatMoney(amount: number): string {
 export function DisputeIntegratorGroup({
   integratorName,
   disputes,
-  isSuporte,
 }: {
   readonly integratorName: string;
   readonly disputes: readonly OpenDisputeRow[];
-  readonly isSuporte: boolean;
+  readonly isSuporte?: boolean;
 }) {
   const heldTotal = disputes.reduce((sum, entry) => sum + entry.lineAmount, 0);
   const slaStatus = disputes[0]?.slaStatus ?? 'NO_PRAZO';
@@ -59,7 +58,6 @@ export function DisputeIntegratorGroup({
 
       <div className="mt-3 flex flex-col gap-3">
         {disputes.map((dispute) => {
-          const isIntervention = isSuporte && dispute.managerId !== null;
           const codeLabel =
             DISPUTE_REASON_LABELS[dispute.reasonCode as DisputeReasonCode] ?? dispute.reasonCode;
           return (
@@ -78,7 +76,7 @@ export function DisputeIntegratorGroup({
               <p className="mt-1 text-[var(--text-secondary)]">
                 Tipo: <strong>{codeLabel}</strong> · Detalhe: {dispute.reason}
               </p>
-              <ResolveDisputeForm disputeId={dispute.id} requireNote={isIntervention} />
+              <ResolveDisputeForm disputeId={dispute.id} requireNote={true} />
             </article>
           );
         })}

@@ -41,9 +41,10 @@ describe('integrator-asaas-disable-guard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     txMock.organization.findUnique.mockResolvedValue({
-      id: ORG_ID, name: 'Alpha Segurança', paymentFlow: 'DIRETO', usesAsaas: true,
+      id: ORG_ID, name: 'Alpha Segurança', kind: 'PARCEIRA', deletedAt: null,
+      paymentFlow: 'DIRETO', usesAsaas: true,
       managerId: MGR_ID, inCustody: false, settlementDay: 10,
-      users: [{ id: 'u2', email: 'joao@alpha.test' }],
+      users: [{ id: 'u2', email: 'joao@alpha.test', role: 'INTEGRADOR' }],
     });
     txMock.organization.update.mockResolvedValue({
       id: ORG_ID, name: 'Alpha Segurança', paymentFlow: 'VIA_INTEGRADOR',

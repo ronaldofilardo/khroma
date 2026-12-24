@@ -36,7 +36,7 @@ const sendBoletoInputSchema = z.object({
  */
 export async function sendActivationBoleto(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'billing:activation:send-boleto');
-  if (session.scope !== 'SUPORTE') {
+  if (session.role !== 'SUPORTE') {
     throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
   }
 

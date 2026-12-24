@@ -11,6 +11,8 @@ export interface PreviewBatchEntry {
 export interface ClosingBatchPreview {
   readonly eligible: readonly PreviewBatchEntry[];
   readonly blocked: readonly PreviewBatchEntry[];
+  readonly totalIntegrators: number;
+  readonly truncated: boolean;
 }
 
 export function classifyIntegrator(

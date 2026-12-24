@@ -18,6 +18,7 @@ export function LeadsTable({
   products = [],
   isSupport = false,
   isGestor = false,
+  readOnly = false,
   currentOrgId,
 }: LeadsTableProps) {
   const [assignState, assignFormAction, isAssignPending] = useActionState(
@@ -51,7 +52,7 @@ export function LeadsTable({
               <th className="p-3">DDD</th>
               <th className="p-3">Origem</th>
               <th className="p-3">Status</th>
-              <th className="p-3">{isGestor ? 'Integrador / Ações' : 'Ações'}</th>
+              <th className="p-3">{readOnly ? 'Acompanhamento' : isGestor ? 'Integrador / Ações' : 'Ações'}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-default)]">
@@ -70,6 +71,7 @@ export function LeadsTable({
                   products={products}
                   isSupport={isSupport}
                   isGestor={isGestor}
+                  readOnly={readOnly}
                   currentOrgId={currentOrgId}
                   assignFormAction={assignFormAction}
                   isAssignPending={isAssignPending}

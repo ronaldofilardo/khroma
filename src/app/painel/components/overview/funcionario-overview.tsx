@@ -34,13 +34,6 @@ export function FuncionarioOverview({
             <span>Consultar clientes</span>
             <KhromaChevron />
           </Link>
-          <Link
-            href="/painel/financeiro"
-            className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
-          >
-            <span>Financeiro</span>
-            <KhromaChevron className="text-[var(--text-muted)]" />
-          </Link>
         </div>
       </div>
 

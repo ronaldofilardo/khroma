@@ -58,10 +58,24 @@ export async function queryCoordenadorOverviewSummaryTx(
   tx: TenantTransaction,
   session: Session,
 ) {
-  const whereClause =
-    session.role === 'SUPORTE'
-      ? undefined
-      : { assignedOrgId: session.organizationId };
+  let whereClause;
+  if (session.role !== 'SUPORTE') {
+    const [integrators, dddRoutes] = await Promise.all([
+      tx.organization.findMany({
+        where: { managerId: session.organizationId, deletedAt: null },
+        select: { id: true },
+      }),
+      tx.dddRoute.findMany({
+        where: { responsibleOrgId: session.organizationId, active: true },
+        select: { ddd: true },
+      }),
+    ]);
+    const allowedOrgIds = [session.organizationId, ...integrators.map((entry) => entry.id)];
+    const activeDdds = dddRoutes.map((route) => route.ddd);
+    whereClause = activeDdds.length > 0
+      ? { OR: [{ assignedOrgId: { in: allowedOrgIds } }, { status: 'UNROUTED' as const, ddd: { in: activeDdds } }] }
+      : { assignedOrgId: { in: allowedOrgIds } };
+  }
 
   const groups = await tx.lead.groupBy({
     by: ['status'],

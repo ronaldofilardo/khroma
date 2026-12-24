@@ -24,7 +24,7 @@ export async function listLeads(session: Session) {
       });
     }
 
-    if (session.role === 'GESTOR') {
+    if (session.role === 'GESTOR' || session.role === 'COORDENADOR') {
       const [integrators, dddRoutes] = await Promise.all([
         tx.organization.findMany({
           where: { managerId: session.organizationId, deletedAt: null },

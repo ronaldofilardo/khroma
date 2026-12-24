@@ -1,9 +1,13 @@
 import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { ConflictError } from '@/server/errors';
 import type { Session } from '@/server/session';
+import { rollbackDemandAllocationOnRemoval } from './demand-allocation-rollback';
 
 async function cleanupInitialScanMovement(
   tx: TenantTransaction,
+  batch: { readonly purchaseOrderId?: string | null; readonly purchaseOrderLineId?: string | null } | null,
+  actorId: string,
   batchId: string,
   serialNumber: string,
 ): Promise<void> {
@@ -17,8 +21,9 @@ async function cleanupInitialScanMovement(
   if (!target) return;
 
   if ((target._count?.fulfillments ?? 0) > 0 || (target._count?.movements ?? 0) > 1) {
-    throw new Error('Serial já movimentado não pode ser removido do lote.');
+    throw new ConflictError('Serial já movimentado não pode ser removido do lote.');
   }
+  await rollbackDemandAllocationOnRemoval(tx, actorId, batch, target.id);
   await tx.equipmentMovement.deleteMany({
     where: { inventoryId: target.id, fromStatus: null, toStatus: 'EM_ESTOQUE' },
   });
@@ -35,16 +40,19 @@ export async function removeScannedSerialFromBatch(
       await tx.$queryRaw`SELECT id FROM "equipment_batches" WHERE id = ${input.batchId}::uuid FOR UPDATE`;
     }
     const batch = typeof tx.equipmentBatch.findUnique === 'function'
-      ? await tx.equipmentBatch.findUnique({ where: { id: input.batchId }, select: { id: true, status: true } })
+      ? await tx.equipmentBatch.findUnique({
+          where: { id: input.batchId },
+          select: { id: true, status: true, purchaseOrderId: true, purchaseOrderLineId: true },
+        })
       : null;
     if (batch?.status === 'CANCELADO') {
-      throw new Error('Lote cancelado não permite alteração de seriais.');
+      throw new ConflictError('Lote cancelado não permite alteração de seriais.');
     }
     if (batch?.status === 'CONCLUIDO') {
-      throw new Error('Lote concluído não permite alteração de seriais.');
+      throw new ConflictError('Lote concluído não permite alteração de seriais.');
     }
 
-    await cleanupInitialScanMovement(tx, input.batchId, input.serialNumber);
+    await cleanupInitialScanMovement(tx, batch, session.userId, input.batchId, input.serialNumber);
 
     const deleted = await tx.equipmentInventory.deleteMany({
       where: { batchId: input.batchId, serialNumber: input.serialNumber, status: 'EM_ESTOQUE' },

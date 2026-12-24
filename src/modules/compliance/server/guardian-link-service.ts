@@ -22,7 +22,7 @@ const linkIdSchema = z.object({ linkId: z.string().uuid('Vínculo inválido.') }
 
 function assertSupport(session: Session): void {
   assertAuthorized(session, 'compliance:manage');
-  if (session.scope !== 'SUPORTE') throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
+  if (session.role !== 'SUPORTE') throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
 }
 
 function parseLinkId(rawInput: unknown): string {

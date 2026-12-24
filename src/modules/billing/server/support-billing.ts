@@ -13,7 +13,7 @@ import type { Session } from '@/server/session';
 
 export async function listSupportBilling(session: Session) {
   assertAuthorized(session, 'billing:read');
-  if (session.scope !== 'SUPORTE') {
+  if (session.role !== 'SUPORTE') {
     throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
   }
 
@@ -21,17 +21,19 @@ export async function listSupportBilling(session: Session) {
     const [reports, charges, feeEntries, organizations] = await Promise.all([
       tx.closingReport.findMany({
         orderBy: { generatedAt: 'desc' },
+        take: 200,
         include: { lines: { orderBy: [{ type: 'asc' }, { createdAt: 'asc' }] } },
       }),
       tx.charge.findMany({
         where: { deletedAt: null, channel: { not: 'INTEGRADOR_ASAAS' } },
         orderBy: { createdAt: 'desc' },
+        take: 300,
         include: {
           items: { orderBy: { type: 'asc' } },
           consumerAccount: { select: { name: true } },
         },
       }),
-      tx.operationalFeeEntry.findMany({ orderBy: { createdAt: 'desc' } }),
+      tx.operationalFeeEntry.findMany({ orderBy: { createdAt: 'desc' }, take: 300 }),
       tx.organization.findMany({ select: { id: true, name: true } }),
     ]);
 

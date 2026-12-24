@@ -9,7 +9,7 @@ export type CoordenadorOverviewProps = {
   readonly convertedLeads: number;
 };
 
-/** Visão inicial dedicada ao Coordenador: triagem e conversão de leads regionais. */
+/** Visão inicial dedicada ao Coordenador: acompanhamento (somente leitura) dos leads regionais. */
 export function CoordenadorOverview({
   totalLeads,
   openLeads,
@@ -20,10 +20,10 @@ export function CoordenadorOverview({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Heading as="h1" variant="h2">
-            Triagem de leads regionais
+            Acompanhamento de leads regionais
           </Heading>
           <Text tone="secondary" className="mt-1">
-            Acompanhe os contatos recebidos pela carteira e priorize os atendimentos em aberto.
+            Consulte os contatos recebidos pela carteira regional (visão somente leitura).
           </Text>
         </div>
         <Link
@@ -49,7 +49,7 @@ export function CoordenadorOverview({
           <div className="mt-2 text-3xl font-extrabold tabular-nums text-[var(--status-pending-text)]">
             {openLeads}
           </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">Aguardando atendimento ou conversão</div>
+          <div className="mt-1 text-xs text-[var(--text-secondary)]">Em acompanhamento pelo Gestor/Integrador</div>
         </div>
 
         <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-5">

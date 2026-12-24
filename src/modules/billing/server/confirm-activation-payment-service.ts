@@ -17,7 +17,7 @@ import type { Session } from '@/server/session';
 /** Etapa 4 do fluxo manual: quita a 1ª licença e libera a ativação. */
 export async function confirmActivationPayment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'billing:activation:confirm');
-  if (session.scope !== 'SUPORTE') {
+  if (session.role !== 'SUPORTE') {
     throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
   }
 

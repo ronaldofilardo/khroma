@@ -25,6 +25,23 @@ export async function createEmployee(session: Session, rawInput: unknown) {
   }
 
   return executeTenantTransaction(session, 'user:create', async (tx) => {
+    const targetOrg = await tx.organization.findUnique({
+      where: { id: targetOrgId },
+      select: {
+        id: true, kind: true, managerId: true, deletedAt: true,
+        users: { where: { deletedAt: null }, select: { role: true } },
+      },
+    });
+    if (!targetOrg || targetOrg.deletedAt !== null || targetOrg.kind !== 'PARCEIRA') {
+      throw new ValidationError('Organização do Integrador não encontrada ou inativa.');
+    }
+    if (session.role === 'GESTOR' && targetOrg.managerId !== session.organizationId) {
+      throw new ForbiddenError('Integrador fora da sua carteira.');
+    }
+    if (targetOrg.users.some((usr) => usr.role === 'GESTOR') || !targetOrg.users.some((usr) => usr.role === 'INTEGRADOR')) {
+      throw new ValidationError('Organização alvo não é um integrador válido.');
+    }
+
     const existingUser = await tx.user.findUnique({
       where: { email: input.email.toLowerCase() },
       select: { id: true },

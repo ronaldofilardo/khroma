@@ -19,7 +19,7 @@ const confirmComodatoInputSchema = z.object({
 /** Etapa 4 do comodato: somente o SUPORTE confirma a 1ª parcela para liberar o equipamento. */
 export async function confirmComodatoPayment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'billing:comodato:confirm');
-  if (session.scope !== 'SUPORTE') {
+  if (session.role !== 'SUPORTE') {
     throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
   }
 

@@ -27,6 +27,7 @@ type StatusUser = { readonly fullName: string; readonly email: string; readonly 
 const DIRECT_STATUS: Readonly<Record<string, IntegratorOperationalStatus>> = {
   DEPARTED: 'DEPARTED',
   SUSPENDED: 'SUSPENDED',
+  IN_CUSTODY: 'CUSTODY_DEPARTED',
 };
 
 /** Deriva o status operacional do integrador a partir do titular INTEGRADOR, custódia e bloqueio. */
@@ -39,7 +40,9 @@ export function resolveIntegratorOperationalStatus(input: {
   const titular = input.users.find((usr) => usr.role === 'INTEGRADOR') ?? input.users[0];
   const userStatus = titular?.status ?? 'ACTIVE';
   const custodyStatus =
-    userStatus === 'DEPARTED' || userStatus === 'SUSPENDED' ? 'CUSTODY_DEPARTED' : 'CUSTODY_ACTIVE';
+    userStatus === 'DEPARTED' || userStatus === 'SUSPENDED' || userStatus === 'IN_CUSTODY'
+      ? 'CUSTODY_DEPARTED'
+      : 'CUSTODY_ACTIVE';
   const status = input.inCustody ? custodyStatus : (DIRECT_STATUS[userStatus] ?? 'ACTIVE');
 
   return {

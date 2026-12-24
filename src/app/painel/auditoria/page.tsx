@@ -38,6 +38,9 @@ export default async function AuditoriaPage({ searchParams }: AuditoriaPageProps
 
   const params = await searchParams;
   const isSupport = session.role === 'SUPORTE';
+  if (!isSupport) {
+    redirect('/painel');
+  }
   const activeTab = resolveActiveTab(params.aba, isSupport);
   const outcomeFilter = normalizeOutcomeFilter(params.outcome);
 

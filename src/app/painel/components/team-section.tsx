@@ -4,12 +4,14 @@ import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { createCoordinatorAction, createEmployeeAction } from '@/app/painel/actions';
 import { MemberCreateForm } from '@/app/painel/components/team-member-create-form';
+import { TeamMemberStatusButton } from '@/app/painel/components/team-member-status-button';
 
 type TeamUser = {
   readonly id: string;
   readonly fullName: string;
   readonly email: string;
   readonly role: string;
+  readonly status?: string;
 };
 
 export function TeamSection({
@@ -21,6 +23,9 @@ export function TeamSection({
   readonly isManager: boolean;
   readonly isIntegrator: boolean;
 }) {
+  const canToggleStatus = (role: string) =>
+    (isManager && role === 'COORDENADOR') || (isIntegrator && role === 'FUNCIONARIO');
+
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-[var(--space-5)]">
       <Heading as="h2" variant="h3" className="mb-4">
@@ -32,8 +37,14 @@ export function TeamSection({
           <Text tone="muted">Nenhum membro cadastrado.</Text>
         ) : (
           team.map((user) => (
-            <div key={user.id} className="rounded border p-2 text-sm">
-              <strong>{user.fullName}</strong> ({user.email}) — Papel: {user.role}
+            <div key={user.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-2 text-sm">
+              <div>
+                <strong>{user.fullName}</strong> ({user.email}) — Papel: {user.role}
+                {user.status ? ` · Status: ${user.status}` : ''}
+              </div>
+              {canToggleStatus(user.role) && (
+                <TeamMemberStatusButton userId={user.id} currentStatus={user.status} />
+              )}
             </div>
           ))
         )}

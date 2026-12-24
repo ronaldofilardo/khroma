@@ -38,11 +38,13 @@ function setupExistingOrg(managerId: string | null, inCustody: boolean) {
   activeTx.organization.findUnique.mockResolvedValue({
     id: INT_ORG_ID,
     name: 'Alfa Segurança',
+    kind: 'PARCEIRA',
+    deletedAt: null,
     paymentFlow: 'DIRETO',
     managerId,
     inCustody,
     settlementDay: 10,
-    users: [{ id: 'usr-1', email: 'roberto@alfa.com', fullName: 'Roberto' }],
+    users: [{ id: 'usr-1', email: 'roberto@alfa.com', fullName: 'Roberto', role: 'INTEGRADOR' }],
   });
   activeTx.user.update.mockResolvedValue({ id: 'usr-1' });
   activeTx.auditLog.create.mockResolvedValue({ id: 'log-1' });

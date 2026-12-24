@@ -27,18 +27,24 @@ export async function queryClosingBatchPreviewTx(
   input: ClosingBatchPreviewInput,
 ): Promise<ClosingBatchPreview> {
   const now = new Date();
-  const integrators = await tx.organization.findMany({
-    where: {
-      kind: 'PARCEIRA',
-      deletedAt: null,
-      users: { some: { role: 'INTEGRADOR', deletedAt: null } },
-      ...(input.settlementDay !== undefined ? { settlementDay: input.settlementDay } : {}),
-      ...(input.integratorOrganizationId ? { id: input.integratorOrganizationId } : {}),
-    },
-    select: { id: true, name: true, settlementDay: true },
-    orderBy: { name: 'asc' },
-    take: MAX_PREVIEW_INTEGRATORS,
-  });
+  const whereIntegrators = {
+    kind: 'PARCEIRA' as const,
+    deletedAt: null,
+    users: { some: { role: 'INTEGRADOR' as const, deletedAt: null } },
+    ...(input.settlementDay !== undefined ? { settlementDay: input.settlementDay } : {}),
+    ...(input.integratorOrganizationId ? { id: input.integratorOrganizationId } : {}),
+  };
+  const [integrators, totalIntegrators] = await Promise.all([
+    tx.organization.findMany({
+      where: whereIntegrators,
+      select: { id: true, name: true, settlementDay: true },
+      orderBy: { name: 'asc' },
+      take: MAX_PREVIEW_INTEGRATORS,
+    }),
+    typeof tx.organization.count === 'function'
+      ? tx.organization.count({ where: whereIntegrators })
+      : Promise.resolve(0),
+  ]);
 
   const integratorIds = integrators.map((org) => org.id);
   const reports = integratorIds.length
@@ -70,9 +76,12 @@ export async function queryClosingBatchPreviewTx(
     return classifyIntegrator(org, latest, openDisputes, now);
   });
 
+  const effectiveTotal = totalIntegrators > 0 ? totalIntegrators : integrators.length;
   return {
     eligible: entries.filter((entry) => entry.reason === null),
     blocked: entries.filter((entry) => entry.reason !== null),
+    totalIntegrators: effectiveTotal,
+    truncated: effectiveTotal > MAX_PREVIEW_INTEGRATORS,
   };
 }
 

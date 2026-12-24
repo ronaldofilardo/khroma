@@ -6,6 +6,7 @@ import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { syncPostEmissionHeldAmount } from './closing-dispute-held-sync';
 import { notifyClosingDisputeResolved } from './billing-closing-notifications';
+import { resolveEffectiveManagerFromMap } from './closing-dispute-manager-lookup';
 
 const batchResolveSchema = z.object({
   disputeIds: z.array(z.string().uuid('ID inválido.')).min(1, 'Selecione ao menos uma contestação.').max(100),
@@ -52,7 +53,11 @@ export async function resolveClosingDisputesBatch(session: Session, rawInput: un
     const affectedReports = new Map<string, string | undefined>();
 
     for (const dispute of disputes) {
-      const effectiveManagerId = managerByOrg.get(dispute.organizationId) ?? dispute.managerId;
+      const effectiveManagerId = resolveEffectiveManagerFromMap(
+        managerByOrg,
+        dispute.organizationId,
+        dispute.managerId,
+      );
       const allowed =
         session.role === 'SUPORTE' ||
         (session.role === 'GESTOR' && effectiveManagerId === session.organizationId);

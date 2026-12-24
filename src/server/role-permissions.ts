@@ -22,6 +22,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'billing:comodato:send-boleto', 'billing:comodato:confirm',
     'distribution:read', 'distribution:manage', 'route:manage',
     'compliance:read', 'compliance:manage', 'compliance:accept', 'outbox:read', 'equipment:stock-entry',
+    'equipment:catalog-min',
     'equipment:stock-read', 'equipment:request', 'equipment:request:manage',
     'equipment:dispatch', 'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
     'equipment:purchase-order:manage',
@@ -30,8 +31,8 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'notification:read', 'notification:manage',
   ],
   ESTOQUISTA: [
-    'organization:read', 'session:read-own', 'session:revoke', 'config:read',
-    'equipment:stock-entry',
+    'organization:read', 'session:read-own', 'session:revoke',
+    'equipment:stock-entry', 'equipment:catalog-min',
   ],
   GESTOR: [
     'organization:read', 'organization:create', 'organization:update',
@@ -63,7 +64,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ],
   FUNCIONARIO: [
     'organization:read', 'session:read-own', 'session:revoke',
-    'compliance:read', 'compliance:accept', 'config:read', 'conta:read', 'billing:read',
+    'compliance:read', 'compliance:accept', 'config:read', 'conta:read',
     'location:read', 'location:checkin', 'location:create',
     'notification:read', 'notification:manage',
   ],

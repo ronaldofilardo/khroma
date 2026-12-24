@@ -1,11 +1,12 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, ForbiddenError, ValidationError } from '@/server/errors';
 import { createCorrelationId } from '@/lib/logger';
 import type { Session } from '@/server/session';
 import { isIntegratorAsaasEnabled } from '@/modules/billing/domain/gestor-asaas-status-rules';
 import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarchy-payment-rules';
 import { updateIntegratorInputSchema } from '@/modules/hierarchy/types';
+import { assertNoManagerCycle, assertValidIntegratorTarget } from './integrator-target-guard';
 import { assertNoOpenIntegratorAsaasCharges } from './integrator-asaas-disable-guard';
 
 export async function updateIntegrator(session: Session, rawInput: unknown) {
@@ -23,11 +24,17 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
   return executeTenantTransaction(session, 'organization:update', async (tx) => {
     const org = await tx.organization.findUnique({
       where: { id: input.id },
-      include: { users: { where: { role: 'INTEGRADOR', deletedAt: null } } },
+      include: {
+        users: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+          select: { id: true, email: true, fullName: true, role: true },
+        },
+      },
     });
-    if (org === null) throw new NotFoundError('Integrador não encontrado.');
+    assertValidIntegratorTarget(session, org);
 
-    const titularUser = org.users[0];
+    const titularUser = org.users.find((user) => user.role === 'INTEGRADOR');
     if (titularUser && titularUser.email.toLowerCase() !== input.email.toLowerCase()) {
       const existingEmail = await tx.user.findUnique({
         where: { email: input.email.toLowerCase() },
@@ -47,6 +54,7 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
         : session.scope === 'GESTOR'
           ? session.organizationId
           : org.managerId;
+    assertNoManagerCycle(org.id, resolvedManagerId);
     const resolvedInCustody = resolvedManagerId === null;
 
     const updatedOrg = await tx.organization.update({

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { authenticateRequest } from '@/server/authenticate';
 import { translateErrorMessage } from '@/lib/error-translator';
 import type { StockActionState } from '@/app/painel/distribuicao/stock-types';
-import { scanEquipmentSerialToBatch } from './equipment-scanner-service';
+import { scanEquipmentSerialsAtomically } from './equipment-scanner-batch-service';
 
 const serialEntrySchema = z.object({
   serialNumber: z.string().trim().min(1, 'Informe o número de série.'),
@@ -47,7 +47,6 @@ export async function addSerialsToBatchAction(
   _prevState: StockActionState,
   formData: FormData,
 ): Promise<StockActionState> {
-  let addedCount = 0;
   try {
     const session = await authenticateRequest();
     const batchId = String(formData.get('batchId') ?? '').trim();
@@ -56,23 +55,10 @@ export async function addSerialsToBatchAction(
     const parsedEntries = parseEntriesFromFormData(formData);
     if (!parsedEntries.ok) return { ok: false, message: parsedEntries.message };
 
-    for (const entry of parsedEntries.entries) {
-      await scanEquipmentSerialToBatch(session, {
-        batchId,
-        rawSerial: entry.serialNumber,
-        productId: entry.productId,
-      });
-      addedCount += 1;
-    }
-
+    const { addedCount } = await scanEquipmentSerialsAtomically(session, batchId, parsedEntries.entries);
     revalidateStockPaths();
     return { ok: true, message: `${addedCount} número(s) de série registrado(s) com sucesso no estoque central!` };
   } catch (error) {
-    if (addedCount > 0) revalidateStockPaths();
-    const baseMsg = translateErrorMessage(error);
-    return {
-      ok: false,
-      message: addedCount > 0 ? `${addedCount} serial(is) salvo(s) antes do erro: ${baseMsg}` : baseMsg,
-    };
+    return { ok: false, message: translateErrorMessage(error) };
   }
 }

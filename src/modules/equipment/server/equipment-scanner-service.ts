@@ -1,5 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import {
   validateBatchScanAvailability,
@@ -31,17 +32,17 @@ export async function scanEquipmentSerialToBatch(
       where: { id: input.batchId },
       include: { _count: { select: { inventories: true } } },
     });
-    if (!batchRecord) throw new Error('Lote de equipamento não encontrado.');
+    if (!batchRecord) throw new NotFoundError('Lote de equipamento não encontrado.');
 
     const availability = validateBatchScanAvailability({
       status: batchRecord.status,
       expectedQuantity: batchRecord.expectedQuantity,
       registeredCount: batchRecord._count.inventories,
     });
-    if (!availability.canScan) throw new Error(availability.error);
+    if (!availability.canScan) throw new ConflictError(availability.error ?? 'Lote indisponível para leitura.');
 
     const serialCheck = validateScannedSerial(input.rawSerial);
-    if (!serialCheck.valid) throw new Error(serialCheck.error);
+    if (!serialCheck.valid) throw new ValidationError(serialCheck.error ?? 'Número de série inválido.');
 
     const existingSerial = await tx.equipmentInventory.findUnique({
       where: { serialNumber: serialCheck.serial },
@@ -49,9 +50,9 @@ export async function scanEquipmentSerialToBatch(
     });
     if (existingSerial) {
       if (existingSerial.batchId === batchRecord.id) {
-        throw new Error(`Número de série ${serialCheck.serial} já foi registrado neste lote.`);
+        throw new ConflictError(`Número de série ${serialCheck.serial} já foi registrado neste lote.`);
       }
-      throw new Error(`Número de série ${serialCheck.serial} já está cadastrado no sistema.`);
+      throw new ConflictError(`Número de série ${serialCheck.serial} já está cadastrado no sistema.`);
     }
 
     return persistScannedInventoryAndProgress(tx, session, {

@@ -72,6 +72,11 @@ export async function updateManagerAction(
     const rawAssignedDdds = formData.get('assignedDdds');
     const assignedDdds = rawAssignedDdds ? String(rawAssignedDdds) : undefined;
 
+    const getOpt = (key: string) => {
+      const val = formData.get(key);
+      return val && String(val).trim() !== '' ? String(val).trim() : undefined;
+    };
+
     await updateManager(session, {
       id: String(formData.get('id') ?? ''),
       name: String(formData.get('name') ?? ''),
@@ -81,6 +86,12 @@ export async function updateManagerAction(
       commissionPercent,
       regionName,
       assignedDdds,
+      cep: getOpt('cep'),
+      street: getOpt('street'),
+      addressNumber: getOpt('addressNumber'),
+      phone: getOpt('phone'),
+      registrationStatus: getOpt('registrationStatus'),
+      registrationStatusDate: getOpt('registrationStatusDate'),
     });
 
     revalidatePath('/painel', 'layout');

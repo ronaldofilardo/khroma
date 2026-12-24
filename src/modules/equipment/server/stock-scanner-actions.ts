@@ -48,7 +48,10 @@ export async function removeSerialAction(
       return { ok: false, message: 'Lote e serial são obrigatórios para estorno.' };
     }
 
-    await removeScannedSerialFromBatch(session, { batchId, serialNumber });
+    const result = await removeScannedSerialFromBatch(session, { batchId, serialNumber });
+    if (result.removedCount === 0) {
+      return { ok: false, message: `S/N ${serialNumber} não encontrado ou já movimentado.` };
+    }
     revalidatePath('/painel/distribuicao');
     revalidatePath('/painel/distribuicao/scanner');
 

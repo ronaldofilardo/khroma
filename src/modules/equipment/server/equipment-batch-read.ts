@@ -18,6 +18,7 @@ export async function listOpenBatchesForScanner(session: Session) {
         inventories: {
           select: { id: true, serialNumber: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
+          take: 200,
         },
       },
     });
@@ -36,8 +37,24 @@ export async function getBatchForScanner(session: Session, batchId: string) {
         inventories: {
           select: { id: true, serialNumber: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
+          take: 200,
         },
       },
+    });
+  });
+}
+
+/** Catálogo mínimo de hardware para o scanner (sem preços, splits ou nomes de parceiros). */
+export async function listHardwareCatalogOptionsForScanner(
+  session: Session,
+): Promise<{ readonly id: string; readonly code: string; readonly name: string }[]> {
+  assertAuthorized(session, 'equipment:catalog-min');
+
+  return executeTenantTransaction(session, 'equipment:catalog-min', async (tx) => {
+    return tx.product.findMany({
+      where: { isHardware: true, active: true, deletedAt: null },
+      select: { id: true, code: true, name: true },
+      orderBy: { name: 'asc' },
     });
   });
 }

@@ -28,10 +28,13 @@ export default async function GestoresPage({
   const ddd = typeof params?.ddd === 'string' && params.ddd.trim() !== '' ? params.ddd.trim() : undefined;
   const search = typeof params?.search === 'string' && params.search.trim() !== '' ? params.search.trim() : undefined;
   const isSuporte = session.role === 'SUPORTE';
+  if (!isSuporte) {
+    redirect('/painel');
+  }
 
   const [hierarchyData, supportOverview] = await Promise.all([
     listHierarchy(session),
-    isSuporte ? getSupportOverview(session, { ddd, search }) : Promise.resolve(null),
+    getSupportOverview(session, { ddd, search }),
   ]);
 
   const managers =

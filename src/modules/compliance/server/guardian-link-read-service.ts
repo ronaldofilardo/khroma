@@ -30,7 +30,7 @@ function safeMask(encrypted: string | null): string | null {
 /** Lista vínculos de responsáveis legais com documentos sempre mascarados (LGPD). */
 export async function listGuardianLinks(session: Session): Promise<GuardianLinkDto[]> {
   assertAuthorized(session, 'compliance:manage');
-  if (session.scope !== 'SUPORTE') {
+  if (session.role !== 'SUPORTE') {
     throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
   }
 

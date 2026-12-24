@@ -44,6 +44,7 @@ export const PERMISSIONS = [
   'compliance:accept',
   'outbox:read',
   'equipment:stock-entry',
+  'equipment:catalog-min',
   'equipment:stock-read',
   'equipment:request',
   'equipment:request:manage',

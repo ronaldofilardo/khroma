@@ -1,31 +1,20 @@
 import { z } from 'zod';
-import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { syncPostEmissionHeldAmount } from './closing-dispute-held-sync';
 import { notifyClosingDisputeResolved } from './billing-closing-notifications';
+import { loadEffectiveManagerId } from './closing-dispute-manager-lookup';
 
 const resolveDisputeInputSchema = z.object({
   disputeId: z.string().uuid('ID da contestação inválido.'),
   decision: z.enum(['CONFIRMADA', 'CANCELADA']),
-  note: z.string().trim().max(500).optional(),
+  note: z.string().trim().min(5, 'Justificativa obrigatória (mínimo 5 caracteres).').max(500),
 });
 
 const BLOCKED_REPORT_STATUSES = new Set(['SUBSTITUIDO', 'CANCELADO']);
-
-async function loadEffectiveManagerId(
-  tx: TenantTransaction,
-  organizationId: string,
-  fallbackManagerId: string | null,
-): Promise<string | null> {
-  const liveOrg = await tx.organization.findUnique({
-    where: { id: organizationId },
-    select: { managerId: true },
-  });
-  return liveOrg !== undefined && liveOrg !== null ? liveOrg.managerId : fallbackManagerId;
-}
 
 function assertDisputeResolvable(
   session: Session,
@@ -52,7 +41,7 @@ export async function resolveClosingDispute(session: Session, rawInput: unknown)
     throw new ValidationError('Dados inválidos para resolver contestação.', parsed.error.flatten().fieldErrors);
   }
   const input = parsed.data;
-  const trimmedNote = input.note?.trim() ?? '';
+  const trimmedNote = input.note.trim();
 
   return executeTenantTransaction(session, 'closing:dispute:resolve', async (tx) => {
     const dispute = await tx.closingReportDispute.findFirst({
@@ -66,11 +55,6 @@ export async function resolveClosingDispute(session: Session, rawInput: unknown)
 
     const effectiveManagerId = await loadEffectiveManagerId(tx, dispute.organizationId, dispute.managerId);
     const isSupportIntervention = assertDisputeResolvable(session, dispute, effectiveManagerId);
-    if ((isSupportIntervention || input.decision === 'CANCELADA') && trimmedNote.length < 5) {
-      throw new ValidationError('Informe a justificativa (mínimo 5 caracteres).', {
-        note: ['Justificativa obrigatória com pelo menos 5 caracteres.'],
-      });
-    }
 
     const updated = await tx.closingReportDispute.update({
       where: { id: dispute.id },
@@ -78,7 +62,7 @@ export async function resolveClosingDispute(session: Session, rawInput: unknown)
         status: input.decision,
         resolvedBy: session.userId,
         resolvedAt: new Date(),
-        resolutionNote: trimmedNote.length > 0 ? trimmedNote : null,
+        resolutionNote: trimmedNote,
       },
     });
     await syncPostEmissionHeldAmount(tx, dispute.reportId, dispute.report?.status);

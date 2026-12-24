@@ -20,6 +20,7 @@ export default async function MeusLeadsPage() {
     redirect('/entrar');
   }
 
+  const isCoordinator = session.role === 'COORDENADOR';
   let leads;
   let integrators: Awaited<ReturnType<typeof listGestorIntegrators>> = [];
   let products: Awaited<ReturnType<typeof listAvailableProducts>> = [];
@@ -27,7 +28,7 @@ export default async function MeusLeadsPage() {
     [leads, integrators, products] = await Promise.all([
       listLeads(session),
       session.role === 'GESTOR' ? listGestorIntegrators(session) : Promise.resolve([]),
-      listAvailableProducts(session),
+      isCoordinator ? Promise.resolve([]) : listAvailableProducts(session),
     ]);
   } catch (error) {
     if (error instanceof ForbiddenError) {
@@ -67,7 +68,9 @@ export default async function MeusLeadsPage() {
         <Text tone="secondary" className="mt-1">
           {session.role === 'GESTOR'
             ? 'Contatos capturados na sua região. Vincule o atendimento ao integrador responsável da sua carteira.'
-            : 'Contatos capturados na sua região. Atenda o cliente e converta em Cliente com seus respectivos equipamentos.'}
+            : isCoordinator
+              ? 'Visão de acompanhamento (somente leitura) dos leads da carteira regional.'
+              : 'Contatos capturados na sua região. Atenda o cliente e converta em Cliente com seus respectivos equipamentos.'}
         </Text>
       </div>
 
@@ -77,6 +80,7 @@ export default async function MeusLeadsPage() {
         products={products}
         isSupport={false}
         isGestor={session.role === 'GESTOR'}
+        readOnly={isCoordinator}
         currentOrgId={session.organizationId}
       />
     </div>

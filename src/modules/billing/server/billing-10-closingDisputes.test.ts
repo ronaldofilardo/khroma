@@ -125,7 +125,11 @@ describe('gestor nas contestações', () => {
     });
 
     await expect(
-      resolveClosingDispute(buildSession('GESTOR'), { disputeId: DISPUTE_ID, decision: 'CANCELADA' }),
+      resolveClosingDispute(buildSession('GESTOR'), {
+        disputeId: DISPUTE_ID,
+        decision: 'CANCELADA',
+        note: 'Tentativa indevida.',
+      }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

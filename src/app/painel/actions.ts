@@ -12,6 +12,7 @@ import {
 import {
     createCoordinatorAction as createCoord,
     createEmployeeAction as createEmp,
+    setTeamMemberStatusAction as setMemberStatus,
 } from './actions/team-actions';
 import {
     transferPortfolioAction as transferPort,
@@ -42,6 +43,10 @@ export async function createCoordinatorAction(prevState: FormState, formData: Fo
 
 export async function createEmployeeAction(prevState: FormState, formData: FormData): Promise<FormState> {
     return createEmp(prevState, formData);
+}
+
+export async function setTeamMemberStatusAction(prevState: FormState, formData: FormData): Promise<FormState> {
+    return setMemberStatus(prevState, formData);
 }
 
 export async function transferPortfolioAction(prevState: FormState, formData: FormData): Promise<FormState> {

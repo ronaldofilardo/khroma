@@ -15,23 +15,20 @@ export default async function EquipePage() {
     redirect('/entrar');
   }
 
+  if (session.role !== 'GESTOR' && session.role !== 'INTEGRADOR') {
+    redirect('/painel');
+  }
+
   const hierarchyData = await listHierarchy(session);
   const team = 'team' in hierarchyData && Array.isArray(hierarchyData.team) ? hierarchyData.team : [];
 
   const isManager = session.role === 'GESTOR';
-  const isCoordinator = session.role === 'COORDENADOR';
   const isIntegrator = session.role === 'INTEGRADOR';
 
-  const title = isManager
-    ? 'Coordenadores da Equipe'
-    : isCoordinator
-      ? 'Equipe da Carteira'
-      : 'Funcionários Técnicos';
+  const title = isManager ? 'Coordenadores da Equipe' : 'Funcionários Técnicos';
   const subtitle = isManager
-    ? 'Membros da equipe interna do Gestor com permissões delegadas e regra de teto.'
-    : isCoordinator
-      ? 'Visão da equipe interna vinculada à carteira regional.'
-      : 'Técnicos e operadores da equipe do Integrador para atendimento às organizações.';
+    ? 'Membros da equipe interna do Gestor com acesso somente leitura aos leads da carteira.'
+    : 'Técnicos e operadores da equipe do Integrador para atendimento às organizações.';
 
   return (
     <div className="flex flex-col gap-6">

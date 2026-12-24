@@ -13,7 +13,7 @@ export function getCoordenadorNavSections(): readonly NavSection[] {
   ];
 }
 
-/** Menu do Funcionário técnico: leitura operacional de clientes e financeiro (sem equipe ou leads). */
+/** Menu do Funcionário técnico: leitura operacional de clientes (sem financeiro, equipe ou leads). */
 export function getFuncionarioNavSections(): readonly NavSection[] {
   return [
     {
@@ -21,7 +21,6 @@ export function getFuncionarioNavSections(): readonly NavSection[] {
       items: [
         { label: 'Resumo', href: '/painel' },
         { label: 'Clientes', href: '/painel/consumidores' },
-        { label: 'Financeiro', href: '/painel/financeiro' },
       ],
     },
   ];

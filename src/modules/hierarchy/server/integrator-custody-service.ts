@@ -5,6 +5,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import { createCorrelationId } from '@/lib/logger';
 import type { Session } from '@/server/session';
 import { notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
+import { assertIntegratorEligibleForCustody } from './integrator-custody-guard';
 
 const custodyInputSchema = z.object({
   integratorOrganizationId: z.string().uuid('ID do integrador inválido.'),
@@ -47,6 +48,7 @@ export async function placeIntegratorInCustody(session: Session, rawInput: unkno
     if (locked.in_custody) {
       throw new ConflictError('Este integrador já está em custódia.');
     }
+    await assertIntegratorEligibleForCustody(tx, input.integratorOrganizationId);
 
     const users = await tx.user.findMany({
       where: {
@@ -62,7 +64,7 @@ export async function placeIntegratorInCustody(session: Session, rawInput: unkno
     if (userIds.length > 0) {
       await tx.user.updateMany({
         where: { id: { in: userIds } },
-        data: { status: 'DEPARTED' },
+        data: { status: 'IN_CUSTODY' },
       });
       await tx.session.updateMany({
         where: { userId: { in: userIds }, revokedAt: null },

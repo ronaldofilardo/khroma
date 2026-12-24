@@ -16,10 +16,10 @@ describe('getNavSections', () => {
     expect(hrefs).toContain('/painel/equipe');
   });
 
-  it('limita FUNCIONARIO às rotas de leitura operacional sem equipe, leads ou equipamentos', () => {
+  it('limita FUNCIONARIO às rotas de leitura operacional sem financeiro, equipe, leads ou equipamentos', () => {
     const hrefs = collectHrefs('FUNCIONARIO');
     expect(hrefs).toContain('/painel/consumidores');
-    expect(hrefs).toContain('/painel/financeiro');
+    expect(hrefs).not.toContain('/painel/financeiro');
     expect(hrefs).not.toContain('/painel/equipe');
     expect(hrefs).not.toContain('/painel/meus-leads');
     expect(hrefs).not.toContain('/painel/equipamentos');

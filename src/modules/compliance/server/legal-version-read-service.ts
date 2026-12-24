@@ -24,7 +24,7 @@ export async function listLegalDocumentVersions(
   session: Session,
 ): Promise<LegalDocumentVersionsDto[]> {
   assertAuthorized(session, 'compliance:manage');
-  if (session.scope !== 'SUPORTE') {
+  if (session.role !== 'SUPORTE') {
     throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
   }
 

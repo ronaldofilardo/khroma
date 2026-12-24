@@ -7,10 +7,10 @@ import { decryptField } from '@/lib/encrypt';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { isPeriodEligibleForIntegratorAsaas, resolveAsaasPaymentDueDate } from '@/modules/billing/domain/integrator-asaas-rules';
-import { createPayment, deletePayment, findPaymentsByReference, getPayment } from './integrator-asaas-payment-client';
+import { createPayment, findPaymentsByReference } from './integrator-asaas-payment-client';
+import { cancelChargeForRegeneration } from './integrator-asaas-cancel-guard';
 import { buildChargeLinkResult, ensureAsaasCustomerForAccount, type ChargeLinkResult } from './integrator-asaas-charge-support';
 import { finalizeAsaasChargeLink, prepareIntegratorAsaasCharge } from './integrator-asaas-charge-persist';
-import { applySyncedPaymentStatus, isAsaasPaidStatus } from './integrator-asaas-sync-apply';
 
 const generateSchema = z.object({
   consumerAccountId: z.string().uuid('Cliente inválido.'),
@@ -78,19 +78,7 @@ export async function regenerateIntegratorAsaasChargeLink(session: Session, rawI
   }
   if (!loaded.charge) throw new NotFoundError('Parcela não encontrada.');
   if (loaded.charge.status !== 'EMITIDA' && loaded.charge.status !== 'VENCIDA') throw new ConflictError('Apenas parcelas em aberto ou vencidas podem ser regeneradas.');
-  if (loaded.charge.asaasChargeId && loaded.asaasAccount?.apiKeyEncrypted) {
-    const apiKey = decryptField(loaded.asaasAccount.apiKeyEncrypted);
-    try { await deletePayment(loaded.asaasAccount.environment, apiKey, loaded.charge.asaasChargeId); } catch {
-      const remote = await getPayment(loaded.asaasAccount.environment, apiKey, loaded.charge.asaasChargeId);
-      if (isAsaasPaidStatus(remote.status)) {
-        await applySyncedPaymentStatus({ organizationId: session.organizationId, chargeId: loaded.charge.id, payment: remote, now: new Date() });
-        throw new ConflictError('O cliente já pagou esta cobrança no Asaas. Atualizamos o status como paga.');
-      }
-    }
-  }
-  await executeTenantTransaction(session, 'billing:manage', (tx) =>
-    tx.charge.update({ where: { id: loaded.charge!.id, organizationId: session.organizationId }, data: { status: 'CANCELADA' } }),
-  );
+  await cancelChargeForRegeneration(session, loaded.charge, loaded.asaasAccount);
   return generateIntegratorAsaasChargeLink(
     session, { consumerAccountId: loaded.charge.consumerAccountId, period: loaded.charge.period, overrideDueDate: parsed.data.overrideDueDate },
     { forceNewAfterCancelId: loaded.charge.id, auditAction: 'REGENERATE_INTEGRADOR_ASAAS_CHARGE' },

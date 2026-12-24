@@ -8,6 +8,7 @@ import { markIntegratorAsaasManualPaidAction } from '@/app/painel/financeiro/int
 
 export function AsaasManualPayModal({ chargeId }: { readonly chargeId: string }) {
   const [open, setOpen] = useState(false);
+  const [forceOverride, setForceOverride] = useState(false);
   const [state, action, pending] = useActionState(markIntegratorAsaasManualPaidAction, initialFormState);
 
   if (!open) {
@@ -37,10 +38,20 @@ export function AsaasManualPayModal({ chargeId }: { readonly chargeId: string })
       <input
         name="reason"
         required
-        minLength={3}
-        placeholder="Motivo (ex.: pago em mãos)"
+        minLength={forceOverride ? 10 : 3}
+        placeholder={forceOverride ? 'Justificativa override (mín. 10 carac.)' : 'Motivo (ex.: pago em mãos)'}
         className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-2 py-1 text-xs"
       />
+      <label className="flex items-center gap-1 text-[11px] text-[var(--color-text-secondary)]">
+        <input
+          type="checkbox"
+          name="forceManualOverride"
+          value="true"
+          checked={forceOverride}
+          onChange={(evt) => setForceOverride(evt.target.checked)}
+        />
+        Forçar se Asaas indisponível
+      </label>
       <Button type="submit" size="sm" disabled={pending}>{pending ? 'Salvando…' : 'Confirmar'}</Button>
       <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>Fechar</Button>
       <FormFeedback ok={state.ok} message={state.message} />

@@ -29,7 +29,11 @@ describe('Slice 4 — resolução, guarda G5, lote, histórico e SLA', () => {
     harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'org-1' });
 
     await expect(
-      resolveClosingDispute(buildSession('GESTOR'), { disputeId: DISPUTE_1, decision: 'CONFIRMADA' }),
+      resolveClosingDispute(buildSession('GESTOR'), {
+        disputeId: DISPUTE_1,
+        decision: 'CONFIRMADA',
+        note: 'Validado pelo gestor.',
+      }),
     ).rejects.toMatchObject({ code: 'CONFLICT' });
 
     harness.tx.closingReportDispute.findFirst.mockResolvedValue({
@@ -42,22 +46,22 @@ describe('Slice 4 — resolução, guarda G5, lote, histórico e SLA', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
-  it('grava resolutionNote null quando vazia e sincroniza heldAmount pós-emissão (G5/G13)', async () => {
+  it('grava resolutionNote obrigatória e sincroniza heldAmount pós-emissão (G5/D5/G13)', async () => {
     harness.tx.closingReportDispute.findFirst.mockResolvedValue({
       id: DISPUTE_1, status: 'ABERTA', managerId: 'org-1', organizationId: INTEGRATOR_ID,
       reportId: REPORT_ID, report: { id: REPORT_ID, status: 'AGUARDANDO_PAGAMENTO' },
     });
     harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'org-1' });
-    harness.tx.closingReportDispute.update.mockResolvedValue({ id: DISPUTE_1, status: 'CONFIRMADA', resolutionNote: null });
+    harness.tx.closingReportDispute.update.mockResolvedValue({ id: DISPUTE_1, status: 'CONFIRMADA', resolutionNote: 'Confirmado apos analise.' });
     harness.tx.closingReportDispute.findMany.mockResolvedValue([{ line: { amount: 40 } }]);
     harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, heldAmount: 40 });
 
     await resolveClosingDispute(buildSession('GESTOR'), {
-      disputeId: DISPUTE_1, decision: 'CONFIRMADA', note: '   ',
+      disputeId: DISPUTE_1, decision: 'CONFIRMADA', note: 'Confirmado apos analise.',
     });
 
     expect(harness.tx.closingReportDispute.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ resolutionNote: null }) }),
+      expect.objectContaining({ data: expect.objectContaining({ resolutionNote: 'Confirmado apos analise.' }) }),
     );
     expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
       where: { id: REPORT_ID },

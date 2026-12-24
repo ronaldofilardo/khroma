@@ -16,11 +16,11 @@ export default async function FinanceiroPage() {
     redirect('/entrar');
   }
 
-  if (session.role !== 'INTEGRADOR' && session.role !== 'FUNCIONARIO') {
+  if (session.role !== 'INTEGRADOR') {
     redirect('/painel');
   }
 
-  const canManage = session.role === 'INTEGRADOR';
+  const canManage = true;
 
   return (
     <div className="flex flex-col gap-8">

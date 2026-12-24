@@ -15,6 +15,9 @@ export default async function CustodiaPage() {
   } catch {
     redirect('/entrar');
   }
+  if (session.role !== 'SUPORTE') {
+    redirect('/painel');
+  }
 
   const hierarchyData = await listHierarchy(session);
   const managers =

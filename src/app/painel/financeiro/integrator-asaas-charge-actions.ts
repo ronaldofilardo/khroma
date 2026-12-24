@@ -73,6 +73,7 @@ export async function markIntegratorAsaasManualPaidAction(
       chargeId: String(formData.get('chargeId') ?? ''),
       method: String(formData.get('method') ?? 'DINHEIRO'),
       reason: String(formData.get('reason') ?? ''),
+      forceManualOverride: formData.get('forceManualOverride') === 'true',
     });
     revalidatePath('/painel/financeiro');
     return successFormState(result.message);
