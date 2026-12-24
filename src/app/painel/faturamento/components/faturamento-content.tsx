@@ -1,4 +1,4 @@
-import type { ChargeStatus } from '@prisma/client';
+import type { ChargeStatus } from '@/modules/billing/domain/faturamento-enums';
 import type { Session } from '@/server/session';
 import { loadFaturamentoPageData } from '@/modules/billing/server/faturamento-page-read';
 import { FaturamentoSections } from '../faturamento-sections';

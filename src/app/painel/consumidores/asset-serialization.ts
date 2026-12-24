@@ -1,7 +1,7 @@
 import { findCurrentLicensePrice } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { formatThirdPartyProductLabel } from '@/modules/contracts/domain/third-party-hardware';
-import type { ActivationStatus } from '@prisma/client';
+import type { ActivationStatus } from '@/modules/billing/domain/activation-status-rules';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 import type { RawAsset } from '@/app/painel/consumidores/raw-panel-types';
 import { toAssetLocationSummary } from './asset-location-serialization';

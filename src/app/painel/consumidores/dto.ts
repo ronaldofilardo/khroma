@@ -4,7 +4,7 @@ import type { ActivationStatus } from '@/modules/billing/domain/activation-statu
 import type { ActivationWorkflowStep } from '@/modules/billing/domain/activation-workflow-rules';
 import type { ActivationGroupDto } from './activation-dto';
 import type { AssetLocationSummaryDto } from './location-dto';
-import type { OpenAssetRequestDto } from './received-equipment-dto';
+import type { OpenAssetRequestDto } from './open-asset-request-dto';
 import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
 import type {
   AccountCommercialTermsDto,

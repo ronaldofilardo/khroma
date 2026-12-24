@@ -1,13 +1,7 @@
-import type { EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
 import type { AssetDto } from './dto';
+import type { OpenAssetRequestDto } from './open-asset-request-dto';
 
-/** Resumo de um pedido de remessa em aberto associado ao ativo. */
-export type OpenAssetRequestDto = {
-  readonly id: string;
-  readonly requestCode: string;
-  readonly status: EquipmentRequestStatus;
-  readonly createdAt: string;
-};
+export type { OpenAssetRequestDto };
 
 export type PendingReceivedEquipmentDto = {
   readonly id: string;

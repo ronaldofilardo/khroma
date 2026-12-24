@@ -1,4 +1,4 @@
-import type { LegalDocumentType } from '@prisma/client';
+import type { LegalDocumentType } from '@/modules/compliance/domain/acceptance-policy-rules';
 
 export interface LegalDocumentTypeOption {
   readonly value: LegalDocumentType;

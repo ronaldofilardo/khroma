@@ -1,7 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
-import type { ActivationStatus } from '@prisma/client';
+import type { ActivationStatus } from '@/modules/billing/domain/activation-status-rules';
 
 interface StatusBadgeProps {
   readonly status: string;
