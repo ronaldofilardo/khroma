@@ -4,20 +4,9 @@ import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import type { KitPriceBreakdown } from './kit-pricing';
 import { computeModalMarginSummary, type ModalMarginControl } from '../hooks/useModalMarginControl';
 import { mapEquipmentLines, mapMemberService } from './kit-confirmation-equipment-lines';
+import type { KitConfirmEquipmentLine, KitConfirmServiceLine } from './kit-confirmation-types';
 
-export type KitConfirmServiceLine = {
-  readonly name: string;
-  readonly monthlyAmount: number | null;
-  readonly required?: boolean;
-};
-
-export type KitConfirmEquipmentLine = {
-  readonly label: string;
-  readonly detail: string;
-  readonly quantity: number;
-  readonly unitSupportAmount: number | null;
-  readonly services: readonly KitConfirmServiceLine[];
-};
+export type { KitConfirmEquipmentLine, KitConfirmServiceLine };
 
 export type KitConfirmationSummary = {
   readonly kitName: string; readonly termMonths: ContractTermMonths; readonly dueDay: number;

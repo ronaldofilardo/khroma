@@ -4,7 +4,7 @@ import {
   hasPendingKitEscalation,
   type EscalatedKitStatusRow,
 } from '../domain/kit-reopen-serials-rules';
-import { reserveInventoriesForOriginRequest } from './equipment-receipt-reserve';
+import { reserveInventoriesForOriginRequest } from './equipment-receipt-reserve-query';
 
 export type ReopenedRequestSummary = {
   readonly id: string;

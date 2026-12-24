@@ -4,7 +4,7 @@ import type { ContractTermMonths } from '@/modules/catalog/domain/contract-term-
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
 import { hasDistinctUnitServices, resolveUnitServiceLists } from './kit-unit-services';
 import { resolveProductPrice } from './kit-pricing';
-import type { KitConfirmEquipmentLine, KitConfirmServiceLine } from './kit-confirmation-summary';
+import type { KitConfirmEquipmentLine, KitConfirmServiceLine } from './kit-confirmation-types';
 
 export function mapMemberService(
   byId: ReadonlyMap<string, ProductOptionDto>,

@@ -4,15 +4,9 @@ import { validateKitAssembly } from '../domain/kit-rules';
 import { assertCanDispatchToIntegrator } from '../domain/custody-rules';
 import { lockEquipmentRequest } from './equipment-request-lock';
 import { assertKitRequestRules } from './equipment-kit-request-rules';
+import type { KitAssemblyInput } from './equipment-kit-assembly-types';
 
-export type KitAssemblyInput = {
-  readonly parentSerial: string;
-  readonly componentSerials: readonly string[];
-  readonly integratorOrgId: string;
-  readonly requestId?: string;
-  readonly consumerAccountId?: string;
-  readonly transportInvoiceNumber?: string | null;
-};
+export type { KitAssemblyInput };
 
 async function validateKitRequest(
   tx: Prisma.TransactionClient,

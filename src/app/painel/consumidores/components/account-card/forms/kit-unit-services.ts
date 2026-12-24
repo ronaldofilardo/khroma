@@ -1,4 +1,4 @@
-import type { KitEquipmentDraft } from './KitEquipmentDraft';
+import type { KitEquipmentDraft } from './kit-equipment-draft-types';
 
 type CatalogRequestDraft = Extract<KitEquipmentDraft, { kind: 'catalogRequest' }>;
 
