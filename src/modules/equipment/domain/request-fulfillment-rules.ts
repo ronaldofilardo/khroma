@@ -1,3 +1,4 @@
+import { ValidationError } from '@/server/errors';
 type RequestFulfillmentOutcome = {
   readonly isPartial: boolean;
   readonly nextStatus: 'PENDENTE' | 'ATENDIDO';
@@ -13,13 +14,13 @@ export function calculateRequestFulfillment(
   previousNotes?: string | null,
 ): RequestFulfillmentOutcome {
   if (!Number.isInteger(requestedQuantity) || requestedQuantity <= 0) {
-    throw new Error('O saldo pendente da solicitação é inválido.');
+    throw new ValidationError('O saldo pendente da solicitação é inválido.');
   }
   if (!Number.isInteger(dispatchedCount) || dispatchedCount <= 0) {
-    throw new Error('A quantidade despachada deve ser maior que zero.');
+    throw new ValidationError('A quantidade despachada deve ser maior que zero.');
   }
   if (dispatchedCount > requestedQuantity) {
-    throw new Error('A quantidade despachada não pode exceder o saldo pendente da solicitação.');
+    throw new ValidationError('A quantidade despachada não pode exceder o saldo pendente da solicitação.');
   }
 
   const isPartial = dispatchedCount < requestedQuantity;

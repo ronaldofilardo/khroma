@@ -1,3 +1,4 @@
+import { ConflictError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -16,7 +17,7 @@ export async function confirmHardwareReceipt(
 ) {
   assertAuthorized(session, 'equipment:receive');
   const uniqueSerials = [...new Set(serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
-  if (uniqueSerials.length === 0) throw new Error('Nenhum número de série informado.');
+  if (uniqueSerials.length === 0) throw new ValidationError('Nenhum número de série informado.');
 
   return executeTenantTransaction(session, 'equipment:receive', async (tx) => {
     const records = await tx.equipmentInventory.findMany({
@@ -29,10 +30,10 @@ export async function confirmHardwareReceipt(
     });
 
     if (records.some((record) => record.parentInventoryId !== null)) {
-      throw new Error('Componentes acoplados devem ser conferidos junto ao kit principal.');
+      throw new ValidationError('Componentes acoplados devem ser conferidos junto ao kit principal.');
     }
     if (stage === 'INTEGRADOR' && records.some((record) => record._count.bundleComponents > 0)) {
-      throw new Error('Kits devem ser recebidos via conferência de seriais do kit.');
+      throw new ValidationError('Kits devem ser recebidos via conferência de seriais do kit.');
     }
 
     const validRecords = records.filter((record) => {
@@ -43,7 +44,7 @@ export async function confirmHardwareReceipt(
     });
 
     if (validRecords.length !== uniqueSerials.length) {
-      throw new Error('Um ou mais seriais não estão elegíveis para recebimento nesta organização.');
+      throw new ConflictError('Um ou mais seriais não estão elegíveis para recebimento nesta organização.');
     }
 
     const fromStatus = stage === 'GESTOR' ? ('EM_TRANSITO_GESTOR' as const) : ('EM_TRANSITO_INTEGRADOR' as const);
@@ -56,7 +57,7 @@ export async function confirmHardwareReceipt(
       data: { status: nextStatus, updatedBy: session.userId },
     });
     if (updated.count !== validIds.length) {
-      throw new Error('Conflito de concorrência ao confirmar recebimento.');
+      throw new ConflictError('Conflito de concorrência ao confirmar recebimento.');
     }
 
     await recordEquipmentMovements(

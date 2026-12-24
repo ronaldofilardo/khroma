@@ -1,3 +1,4 @@
+import { NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
@@ -26,13 +27,13 @@ export async function executeRmaReplacement(
 ) {
   assertAuthorized(session, 'config:product:manage');
   const validation = validateRmaSerials(oldSerial, newSerial);
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new ValidationError(validation.error ?? 'Substituição inválida.');
 
   const oldItem = await findEquipmentBySerial(tx, oldSerial);
-  if (!oldItem) throw new Error(`Equipamento antigo ${oldSerial} não encontrado.`);
+  if (!oldItem) throw new NotFoundError(`Equipamento antigo ${oldSerial} não encontrado.`);
 
   const newItem = await findEquipmentBySerial(tx, newSerial);
-  if (!newItem) throw new Error(`Equipamento substituto ${newSerial} não encontrado no inventário.`);
+  if (!newItem) throw new NotFoundError(`Equipamento substituto ${newSerial} não encontrado no inventário.`);
 
   const transfer = calculateRmaComodatoTransfer(
     oldItem.comodatoMonthsTotal,

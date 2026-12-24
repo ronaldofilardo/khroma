@@ -1,3 +1,4 @@
+import { ConflictError, ForbiddenError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -28,11 +29,11 @@ export async function escalateEquipmentRequestToSuporte(
 ) {
   assertAuthorized(session, 'equipment:request:manage');
   if (session.role !== 'GESTOR') {
-    throw new Error('Apenas o Gestor Distribuidor pode encaminhar faltantes ao Suporte Central.');
+    throw new ForbiddenError('Apenas o Gestor Distribuidor pode encaminhar faltantes ao Suporte Central.');
   }
 
   const validation = validateEquipmentRequestInput(input.quantity);
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new ValidationError(validation.error ?? 'Encaminhamento inválido.');
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     const gestorName = await assertGestorDistributorForEscalation(tx, session);
@@ -55,7 +56,7 @@ export async function escalateEquipmentRequestToSuporte(
       where: { id: valid.id, status: 'PENDENTE' },
       data: { status: 'ENCAMINHADO_SUPORTE', resolvedAt: null, responseNotes: 'Encaminhado ao Suporte Central Khroma', updatedBy: session.userId },
     });
-    if (locked.count !== 1) throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
+    if (locked.count !== 1) throw new ConflictError('Esta solicitação já foi resolvida ou encaminhada.');
 
     const created = await tx.equipmentRequest.create({
       data: {

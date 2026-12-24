@@ -1,3 +1,4 @@
+import { ConflictError, NotFoundError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -27,7 +28,7 @@ export async function dispatchHardwareFromGestor(
       where: { id: input.integratorOrgId },
       select: { id: true, isDistributor: true, managerId: true },
     });
-    if (!integrator) throw new Error('Integrador de destino não encontrado.');
+    if (!integrator) throw new NotFoundError('Integrador de destino não encontrado.');
     assertCanDispatchToIntegrator(integrator, session.organizationId);
 
     const { matchedIds, uniqueSerials, pendingRequest } = await validateAndLoadGestorDispatch(tx, session, input);
@@ -41,7 +42,7 @@ export async function dispatchHardwareFromGestor(
       data: { assignedOrgId: input.integratorOrgId, status: 'EM_TRANSITO_INTEGRADOR', reservedForRequestId: null, updatedBy: session.userId },
     });
     if (updateResult.count !== matchedIds.length) {
-      throw new Error('Conflito de concorrência: parte dos seriais já foi movimentada.');
+      throw new ConflictError('Conflito de concorrência: parte dos seriais já foi movimentada.');
     }
 
     const dispatchDocumentId = await resolveOrCreateDispatchDocumentId(tx, {

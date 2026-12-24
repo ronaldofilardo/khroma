@@ -1,3 +1,4 @@
+import { ConflictError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -21,7 +22,7 @@ export async function createOpenEquipmentBatch(
 ) {
   assertAuthorized(session, 'config:product:manage');
   const validation = validateOpenBatchCreation(input);
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new ValidationError(validation.error ?? 'Lote inválido.');
 
   const totalExpected = input.productEntries.reduce((sum, entry) => sum + entry.quantity, 0);
 
@@ -30,7 +31,7 @@ export async function createOpenEquipmentBatch(
       where: { code: input.code.trim() },
       select: { id: true },
     });
-    if (existing) throw new Error(`Lote com código ${input.code} já existe.`);
+    if (existing) throw new ConflictError(`Lote com código ${input.code} já existe.`);
 
     return tx.equipmentBatch.create({
       data: {

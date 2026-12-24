@@ -1,3 +1,4 @@
+import { ConflictError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -17,7 +18,7 @@ import {
 
 function normalizeUniqueSerials(serialNumbers: readonly string[]): string[] {
   const unique = [...new Set(serialNumbers.map((serial) => serial.trim()).filter(Boolean))];
-  if (unique.length === 0) throw new Error('Selecione ao menos um número de série para despachar.');
+  if (unique.length === 0) throw new ValidationError('Selecione ao menos um número de série para despachar.');
   return unique;
 }
 
@@ -37,9 +38,9 @@ export async function fulfillSuporteEquipmentRequest(
     await lockEquipmentRequest(tx, input.requestId);
     const request = await loadSuportePendingRequest(tx, input.requestId);
     const remaining = request.quantity - request._count.fulfillments;
-    if (remaining <= 0) throw new Error('Esta solicitação já foi integralmente atendida.');
+    if (remaining <= 0) throw new ConflictError('Esta solicitação já foi integralmente atendida.');
     if (uniqueSerials.length > remaining) {
-      throw new Error(`Selecione no máximo ${remaining} equipamento(s) para o saldo pendente.`);
+      throw new ValidationError(`Selecione no máximo ${remaining} equipamento(s) para o saldo pendente.`);
     }
 
     const matched = await tx.equipmentInventory.findMany({
@@ -52,7 +53,7 @@ export async function fulfillSuporteEquipmentRequest(
       select: { id: true, serialNumber: true },
     });
     if (matched.length !== uniqueSerials.length) {
-      throw new Error('Um ou mais seriais não estão disponíveis em EM_ESTOQUE para o produto solicitado.');
+      throw new ConflictError('Um ou mais seriais não estão disponíveis em EM_ESTOQUE para o produto solicitado.');
     }
 
     const matchedIds = matched.map((record) => record.id);
@@ -68,7 +69,7 @@ export async function fulfillSuporteEquipmentRequest(
       data: updateData,
     });
     if (updated.count !== matchedIds.length) {
-      throw new Error('Conflito de concorrência: parte dos seriais já foi movimentada.');
+      throw new ConflictError('Conflito de concorrência: parte dos seriais já foi movimentada.');
     }
 
     await recordSuporteDispatchLedger(tx, {

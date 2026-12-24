@@ -1,3 +1,4 @@
+import { ValidationError } from '@/server/errors';
 type OrganizationSnapshot = {
   readonly id: string;
   readonly isDistributor: boolean;
@@ -6,7 +7,7 @@ type OrganizationSnapshot = {
 
 export function assertCanReceiveAsDistributor(org: OrganizationSnapshot): void {
   if (!org.isDistributor) {
-    throw new Error('Apenas Gestores homologados como Distribuidores podem receber remessas de hardware.');
+    throw new ValidationError('Apenas Gestores homologados como Distribuidores podem receber remessas de hardware.');
   }
 }
 
@@ -15,7 +16,7 @@ export function assertCanDispatchToIntegrator(
   gestorOrgId: string,
 ): void {
   if (integratorOrg.managerId !== gestorOrgId) {
-    throw new Error('O integrador de destino deve pertencer obrigatoriamente à sua carteira de distribuição.');
+    throw new ValidationError('O integrador de destino deve pertencer obrigatoriamente à sua carteira de distribuição.');
   }
 }
 

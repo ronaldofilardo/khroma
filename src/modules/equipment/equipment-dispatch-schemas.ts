@@ -1,3 +1,4 @@
+import { ValidationError } from '@/server/errors';
 import { z } from 'zod';
 import type { BatchDispatchEntry } from './domain/batch-dispatch-rules';
 import { validateTransportInvoiceNumber } from './domain/dispatch-document-rules';
@@ -25,7 +26,7 @@ function splitSerialCsv(raw: FormDataEntryValue | null): string[] {
 function parseOptionalInvoice(formData: FormData): string | null {
   const raw = String(formData.get('transportInvoiceNumber') ?? '');
   const check = validateTransportInvoiceNumber(raw, false);
-  if (!check.valid) throw new Error(check.error);
+  if (!check.valid) throw new ValidationError(check.error ?? 'Dados inválidos.');
   return check.normalized;
 }
 
@@ -37,7 +38,7 @@ export function parseSingleDispatchFormData(
     serialNumbers: splitSerialCsv(formData.get('serialNumbers')),
   });
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Dados de despacho inválidos.');
+    throw new ValidationError(parsed.error.issues[0]?.message ?? 'Dados de despacho inválidos.');
   }
   return { ...parsed.data, transportInvoiceNumber: parseOptionalInvoice(formData) };
 }
@@ -50,7 +51,7 @@ export function parseBatchDispatchFormData(formData: FormData): {
   const parsedJson = safeParseJsonArray(rawJson, 'Seleção em lote inválida.');
   const parsed = batchDispatchSchema.safeParse(parsedJson);
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Seleção em lote inválida.');
+    throw new ValidationError(parsed.error.issues[0]?.message ?? 'Seleção em lote inválida.');
   }
   return { entries: parsed.data, transportInvoiceNumber: parseOptionalInvoice(formData) };
 }
@@ -65,7 +66,7 @@ export function parseManualCentralDispatchFormData(formData: FormData): {
     serialNumbers: splitSerialCsv(formData.get('serialNumbers')),
   });
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Dados de despacho avulso inválidos.');
+    throw new ValidationError(parsed.error.issues[0]?.message ?? 'Dados de despacho avulso inválidos.');
   }
   return { ...parsed.data, transportInvoiceNumber: parseOptionalInvoice(formData) };
 }

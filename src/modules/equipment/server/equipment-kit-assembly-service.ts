@@ -1,3 +1,4 @@
+import { ConflictError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -29,13 +30,13 @@ export async function assembleAndDispatchKit(
     });
 
     if (components.length !== trimmedComponents.length) {
-      throw new Error('Um ou mais componentes não foram encontrados no estoque do distribuidor, não correspondem ao modelo da câmera ou já estão acoplados.');
+      throw new ConflictError('Um ou mais componentes não foram encontrados no estoque do distribuidor, não correspondem ao modelo da câmera ou já estão acoplados.');
     }
     const blockedComponent = components.find(
       (comp) => comp.reservedForRequestId && comp.reservedForRequestId !== pendingRequest?.id,
     );
     if (blockedComponent) {
-      throw new Error(`O serial ${blockedComponent.serialNumber} está reservado para outro pedido escalado.`);
+      throw new ConflictError(`O serial ${blockedComponent.serialNumber} está reservado para outro pedido escalado.`);
     }
 
     const componentIds = components.map((component) => component.id);
@@ -50,7 +51,7 @@ export async function assembleAndDispatchKit(
       },
     });
     if (updatedComponents.count !== componentIds.length) {
-      throw new Error('Conflito de concorrência ao acoplar componentes.');
+      throw new ConflictError('Conflito de concorrência ao acoplar componentes.');
     }
 
     const updatedParent = await tx.equipmentInventory.updateMany({
@@ -63,7 +64,7 @@ export async function assembleAndDispatchKit(
       },
     });
     if (updatedParent.count !== 1) {
-      throw new Error('Conflito de concorrência ao despachar equipamento principal.');
+      throw new ConflictError('Conflito de concorrência ao despachar equipamento principal.');
     }
 
     await recordKitDispatchAndHook(tx, session, {

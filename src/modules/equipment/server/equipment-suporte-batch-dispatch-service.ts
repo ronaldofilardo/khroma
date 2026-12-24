@@ -1,3 +1,4 @@
+import { ValidationError } from '@/server/errors';
 import { assertAuthorized } from '@/server/authorize';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
@@ -34,7 +35,7 @@ export async function fulfillSuporteRequestsBatch(
   assertAuthorized(session, 'equipment:stock-read');
 
   const check = validateBatchDispatchEntries(entries);
-  if (!check.valid) throw new Error(check.error);
+  if (!check.valid) throw new ValidationError(check.error ?? 'Despacho em lote inválido.');
 
   if (transportInvoiceNumber?.trim()) {
     await assertSingleBatchRecipient(session, entries);
@@ -80,6 +81,6 @@ async function assertSingleBatchRecipient(
   );
   const recipients = new Set(rows.map((row) => row.requesterOrgId));
   if (recipients.size > 1) {
-    throw new Error('Não é possível usar a mesma NF de remessa para destinatários diferentes no mesmo lote.');
+    throw new ValidationError('Não é possível usar a mesma NF de remessa para destinatários diferentes no mesmo lote.');
   }
 }

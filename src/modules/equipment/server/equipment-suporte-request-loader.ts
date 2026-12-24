@@ -1,3 +1,4 @@
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Prisma } from '@prisma/client';
 
 export async function loadSuportePendingRequest(tx: Prisma.TransactionClient, requestId: string) {
@@ -10,11 +11,11 @@ export async function loadSuportePendingRequest(tx: Prisma.TransactionClient, re
       _count: { select: { fulfillments: true } },
     },
   });
-  if (!request || request.deletedAt) throw new Error('Solicitação de remessa não encontrada.');
-  if (request.destination !== 'SUPORTE_CENTRAL') throw new Error('Solicitação não endereçada ao Suporte Central.');
-  if (request.status !== 'PENDENTE') throw new Error('Apenas solicitações pendentes podem ser atendidas.');
-  if (request.isKit) throw new Error('Montagem de kit não é suportada no estoque central.');
-  if (!request.requesterOrg || request.requesterOrg.deletedAt) throw new Error('Organização solicitante inválida.');
+  if (!request || request.deletedAt) throw new NotFoundError('Solicitação de remessa não encontrada.');
+  if (request.destination !== 'SUPORTE_CENTRAL') throw new ValidationError('Solicitação não endereçada ao Suporte Central.');
+  if (request.status !== 'PENDENTE') throw new ConflictError('Apenas solicitações pendentes podem ser atendidas.');
+  if (request.isKit) throw new ValidationError('Montagem de kit não é suportada no estoque central.');
+  if (!request.requesterOrg || request.requesterOrg.deletedAt) throw new ValidationError('Organização solicitante inválida.');
   return request;
 }
 

@@ -1,3 +1,4 @@
+import { ValidationError } from '@/server/errors';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
 
 function isInternalPrismaError(error: Error): boolean {
@@ -27,9 +28,9 @@ export function formatEquipmentActionError(error: unknown, fallbackMessage: stri
 export function safeParseJsonArray(raw: string, errorMessage: string): unknown {
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error(errorMessage);
+    if (!Array.isArray(parsed)) throw new ValidationError(errorMessage);
     return parsed;
   } catch {
-    throw new Error(errorMessage);
+    throw new ValidationError(errorMessage);
   }
 }

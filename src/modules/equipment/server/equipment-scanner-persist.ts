@@ -1,3 +1,4 @@
+import { NotFoundError, ValidationError } from '@/server/errors';
 import type { Prisma } from '@prisma/client';
 import type { Session } from '@/server/session';
 import { recordEquipmentMovements } from './equipment-movement-ledger';
@@ -32,7 +33,7 @@ export async function persistScannedInventoryAndProgress(
   const { batch } = input;
   const resolvedProductId = input.productId || batch.productId;
   if (!resolvedProductId) {
-    throw new Error('Lote sem produto associado. Selecione o produto de hardware para registrar os seriais.');
+    throw new ValidationError('Lote sem produto associado. Selecione o produto de hardware para registrar os seriais.');
   }
   if (typeof tx.product?.findFirst === 'function') {
     const validProduct = await tx.product.findFirst({
@@ -40,7 +41,7 @@ export async function persistScannedInventoryAndProgress(
       select: { id: true },
     });
     if (!validProduct) {
-      throw new Error('Produto de hardware selecionado não encontrado ou inativo.');
+      throw new NotFoundError('Produto de hardware selecionado não encontrado ou inativo.');
     }
   }
   if (!batch.productId) {

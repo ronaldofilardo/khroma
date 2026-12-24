@@ -1,3 +1,4 @@
+import { ValidationError } from '@/server/errors';
 import { z } from 'zod';
 
 const batchProductEntrySchema = z.object({
@@ -16,7 +17,7 @@ function parseEntriesJson<T>(raw: FormDataEntryValue | null, schema: z.ZodType<T
   const parsedJson: unknown = JSON.parse(text);
   const result = schema.safeParse(parsedJson);
   if (!result.success) {
-    throw new Error(result.error.issues[0]?.message ?? 'Itens do lote inválidos.');
+    throw new ValidationError(result.error.issues[0]?.message ?? 'Itens do lote inválidos.');
   }
   return result.data;
 }
@@ -35,7 +36,7 @@ export function parseCreateBatchFormData(formData: FormData) {
     supplierInvoiceNumber: String(formData.get('supplierInvoiceNumber') ?? ''),
     notes: String(formData.get('notes') ?? ''),
   });
-  if (!header.success) throw new Error(header.error.issues[0]?.message ?? 'Dados do lote inválidos.');
+  if (!header.success) throw new ValidationError(header.error.issues[0]?.message ?? 'Dados do lote inválidos.');
   const productEntries = parseEntriesJson(formData.get('productEntriesJson'), z.array(batchProductEntrySchema).min(1));
   return { ...header.data, productEntries };
 }
@@ -47,7 +48,7 @@ export function parseCreateOpenBatchFormData(formData: FormData) {
     supplierInvoiceNumber: String(formData.get('supplierInvoiceNumber') ?? ''),
     notes: String(formData.get('notes') ?? ''),
   });
-  if (!header.success) throw new Error(header.error.issues[0]?.message ?? 'Dados do lote inválidos.');
+  if (!header.success) throw new ValidationError(header.error.issues[0]?.message ?? 'Dados do lote inválidos.');
   const productEntries = parseEntriesJson(
     formData.get('productEntriesJson'),
     z.array(openBatchProductEntrySchema).min(1),

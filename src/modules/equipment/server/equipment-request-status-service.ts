@@ -1,3 +1,4 @@
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -22,7 +23,7 @@ export async function updateEquipmentRequestStatus(
   assertAuthorized(session, 'equipment:request:manage');
 
   if (input.status !== 'RECUSADO' && input.status !== 'CANCELADO') {
-    throw new Error('Atendimento só pode ser concluído via despacho físico de equipamentos.');
+    throw new ValidationError('Atendimento só pode ser concluído via despacho físico de equipamentos.');
   }
 
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
@@ -35,13 +36,13 @@ export async function updateEquipmentRequestStatus(
         _count: { select: { fulfillments: true } },
       },
     });
-    if (!existing || existing.deletedAt) throw new Error('Solicitação de equipamento não encontrada.');
+    if (!existing || existing.deletedAt) throw new NotFoundError('Solicitação de equipamento não encontrada.');
 
     if (!canResolveEquipmentRequest(existing, session, input.status)) {
-      throw new Error('Você não tem permissão para alterar o status desta solicitação.');
+      throw new ForbiddenError('Você não tem permissão para alterar o status desta solicitação.');
     }
     if ((existing._count?.fulfillments ?? 0) > 0) {
-      throw new Error('Não é possível recusar ou cancelar uma solicitação com equipamentos já despachados.');
+      throw new ConflictError('Não é possível recusar ou cancelar uma solicitação com equipamentos já despachados.');
     }
 
     const resolvedAt = new Date();
@@ -56,7 +57,7 @@ export async function updateEquipmentRequestStatus(
       },
     });
     if (locked.count !== 1) {
-      throw new Error('Esta solicitação já foi resolvida ou encaminhada.');
+      throw new ConflictError('Esta solicitação já foi resolvida ou encaminhada.');
     }
 
     const reopenResult = await reopenOriginIfNoPendingSiblings(

@@ -1,3 +1,4 @@
+import { ConflictError } from '@/server/errors';
 import type { Prisma } from '@prisma/client';
 
 /**
@@ -23,7 +24,7 @@ export async function assertInventoriesNotReservedForOtherRequest(
   });
   const conflict = allocations.find((row) => row.equipmentRequestId !== requestId);
   if (conflict) {
-    throw new Error(`Um serial selecionado está reservado para outro pedido (${conflict.equipmentRequest.requestCode}).`);
+    throw new ConflictError(`Um serial selecionado está reservado para outro pedido (${conflict.equipmentRequest.requestCode}).`);
   }
 }
 

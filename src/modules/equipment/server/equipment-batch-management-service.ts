@@ -1,3 +1,4 @@
+import { ConflictError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -16,7 +17,7 @@ type CreateBatchServiceInput = {
 async function assertSerialsAvailable(tx: TenantTransaction, serials: readonly string[]): Promise<void> {
   const normalized = serials.map(normalizeSerialNumber);
   if (new Set(normalized).size !== normalized.length) {
-    throw new Error('Há números de série duplicados informados neste lote.');
+    throw new ValidationError('Há números de série duplicados informados neste lote.');
   }
   if (normalized.length === 0 || typeof tx.equipmentInventory.findMany !== 'function') return;
   const duplicates = await tx.equipmentInventory.findMany({
@@ -24,7 +25,7 @@ async function assertSerialsAvailable(tx: TenantTransaction, serials: readonly s
     select: { serialNumber: true },
   });
   if (duplicates.length > 0) {
-    throw new Error(`Seriais já cadastrados no sistema: ${duplicates.map((row) => row.serialNumber).join(', ')}.`);
+    throw new ConflictError(`Seriais já cadastrados no sistema: ${duplicates.map((row) => row.serialNumber).join(', ')}.`);
   }
 }
 
@@ -53,12 +54,12 @@ async function recordBatchEntryMovements(
 export async function createEquipmentBatch(session: Session, input: CreateBatchServiceInput) {
   assertAuthorized(session, 'config:product:manage');
   const validation = validateBatchCreation(input);
-  if (!validation.valid) throw new Error(validation.error);
+  if (!validation.valid) throw new ValidationError(validation.error ?? 'Lote inválido.');
   const totalExpected = input.productEntries.reduce((sum, entry) => sum + entry.quantity, 0);
 
   return executeTenantTransaction(session, 'config:product:manage', async (tx) => {
     const existing = await tx.equipmentBatch.findUnique({ where: { code: input.code.trim() }, select: { id: true } });
-    if (existing) throw new Error(`Lote com código ${input.code} já existe.`);
+    if (existing) throw new ConflictError(`Lote com código ${input.code} já existe.`);
 
     const filledSerials = input.productEntries.flatMap((group) =>
       group.serialNumbers.map(normalizeSerialNumber).filter((serial) => serial.length > 0)

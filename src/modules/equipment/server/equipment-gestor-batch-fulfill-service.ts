@@ -1,6 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { assertCanDispatchToIntegrator } from '../domain/custody-rules';
 import { resolveOrCreateDispatchDocumentId } from './dispatch-document-service';
@@ -74,7 +74,7 @@ export async function dispatchKitGroupFromGestor(
         data: { assignedOrgId: input.integratorOrgId, status: 'EM_TRANSITO_INTEGRADOR', reservedForRequestId: null, updatedBy: session.userId },
       });
       if (updated.count !== matchedIds.length) {
-        throw new Error('Conflito de concorrência: parte dos seriais já foi movimentada.');
+        throw new ConflictError('Conflito de concorrência: parte dos seriais já foi movimentada.');
       }
       await recordEquipmentMovements(
         tx,

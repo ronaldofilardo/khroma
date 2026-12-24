@@ -1,3 +1,4 @@
+import { ConflictError, ValidationError } from '@/server/errors';
 import type { EquipmentDispatchType, Prisma } from '@prisma/client';
 import { validateTransportInvoiceNumber } from '../domain/dispatch-document-rules';
 
@@ -19,7 +20,7 @@ export async function resolveOrCreateDispatchDocumentId(
   input: ResolveDispatchDocumentInput,
 ): Promise<string | null> {
   const check = validateTransportInvoiceNumber(input.documentNumber, false);
-  if (!check.valid) throw new Error(check.error);
+  if (!check.valid) throw new ValidationError(check.error ?? 'NF de remessa inválida.');
   if (!check.normalized) return null;
 
   const docRepo = tx.equipmentDispatchDocument;
@@ -35,7 +36,7 @@ export async function resolveOrCreateDispatchDocumentId(
     });
     if (existing) {
       if (existing.recipientOrgId && existing.recipientOrgId !== input.recipientOrgId) {
-        throw new Error('Esta NF de remessa já está vinculada a outro destinatário.');
+        throw new ConflictError('Esta NF de remessa já está vinculada a outro destinatário.');
       }
       return existing.id;
     }

@@ -1,3 +1,4 @@
+import { NotFoundError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -9,7 +10,7 @@ export async function getEquipmentMovementTimeline(
 ): Promise<EquipmentTimelineDto> {
   assertAuthorized(session, 'equipment:receive');
   const trimmed = serialNumber.trim();
-  if (!trimmed) throw new Error('Número de série inválido.');
+  if (!trimmed) throw new ValidationError('Número de série inválido.');
 
   return executeTenantTransaction(session, 'equipment:receive', async (tx) => {
     const equipment = await tx.equipmentInventory.findUnique({
@@ -35,7 +36,7 @@ export async function getEquipmentMovementTimeline(
         },
       },
     });
-    if (!equipment) throw new Error('Equipamento não encontrado ou fora do seu escopo.');
+    if (!equipment) throw new NotFoundError('Equipamento não encontrado ou fora do seu escopo.');
 
     const orgIds = [
       ...new Set(

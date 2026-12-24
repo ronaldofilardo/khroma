@@ -1,3 +1,4 @@
+import { ConflictError, ForbiddenError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
@@ -14,11 +15,11 @@ import {
 export async function escalateMissingRequestsToSuporte(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'equipment:request:manage');
   if (session.role !== 'GESTOR') {
-    throw new Error('Apenas o Gestor Distribuidor pode encaminhar faltantes ao Suporte Central.');
+    throw new ForbiddenError('Apenas o Gestor Distribuidor pode encaminhar faltantes ao Suporte Central.');
   }
   const parsed = batchEscalateSchema.safeParse(rawInput);
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Dados inválidos para encaminhamento.');
+    throw new ValidationError(parsed.error.issues[0]?.message ?? 'Dados inválidos para encaminhamento.');
   }
   const sortedEntries = [...parsed.data.entries].sort((first, second) =>
     first.originRequestId.localeCompare(second.originRequestId),
@@ -55,7 +56,7 @@ export async function escalateMissingRequestsToSuporte(session: Session, rawInpu
         data: { status: 'ENCAMINHADO_SUPORTE', resolvedAt: null, responseNotes: 'Encaminhado ao Suporte Central Khroma', updatedBy: session.userId },
       });
       if (locked.count !== 1) {
-        throw new Error('Conflito de concorrência: uma solicitação já foi encaminhada ou resolvida.');
+        throw new ConflictError('Conflito de concorrência: uma solicitação já foi encaminhada ou resolvida.');
       }
       const created = await tx.equipmentRequest.create({
         data: {
