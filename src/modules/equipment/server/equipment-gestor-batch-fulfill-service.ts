@@ -12,7 +12,7 @@ import { recordEquipmentMovements } from './equipment-movement-ledger';
 import { recordEquipmentAudit } from './equipment-audit';
 import { notifyEquipmentDispatched } from './equipment-custody-notifications';
 
-export type KitGroupDispatchEntry = {
+type KitGroupDispatchEntry = {
   readonly requestId: string;
   readonly serialNumbers: readonly string[];
 };

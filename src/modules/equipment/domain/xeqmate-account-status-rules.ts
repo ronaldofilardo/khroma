@@ -10,7 +10,7 @@ export type XeqmateAccountSignalSummary = {
   readonly lastTrigger: string | null;
 };
 
-export type ResolveAccountSignalInput = {
+type ResolveAccountSignalInput = {
   readonly activeLicenseCount: number;
   readonly hasOpenBlock: boolean;
   readonly latestEventType: string | null;

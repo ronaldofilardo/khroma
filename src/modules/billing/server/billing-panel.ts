@@ -13,7 +13,7 @@ import { ensureAccessState } from '@/modules/billing/server/access-state';
 // Painel do Integrador (leitura)
 // ---------------------------------------------------------------------------
 
-export type BillingPanelOptions = {
+type BillingPanelOptions = {
   readonly chargeLimit?: number;
   readonly reportLimit?: number;
 };

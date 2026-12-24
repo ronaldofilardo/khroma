@@ -2,7 +2,7 @@ export type HardwareCategory = 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' |
 
 export const APP_PERSONALIZATION_SERVICE_CODE = 'KMS-0101';
 
-export type HardwareServiceEligibilityInput = {
+type HardwareServiceEligibilityInput = {
   readonly isHardware?: boolean | null;
   readonly hardwareCategory?: HardwareCategory | null;
   readonly isThirdPartyHardware?: boolean | null;

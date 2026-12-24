@@ -3,7 +3,7 @@ import { roundAmount } from './decimal-rules';
 export const RESCISSION_RETURN_WINDOW_DAYS = 30;
 export const RESCISSION_PENALTY_RATE = 0.2;
 
-export type RescissionPenaltyResult = {
+type RescissionPenaltyResult = {
   readonly remainingBalance: number;
   readonly penaltyAmount: number;
   /** Pagar multa de 20% não transfere a propriedade do hardware ao integrador. */

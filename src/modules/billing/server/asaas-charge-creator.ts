@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { ValidationError } from '@/server/errors';
 
-export interface CreateAsaasBoletoInput {
+interface CreateAsaasBoletoInput {
   readonly amount: number;
   readonly dueDate: Date;
   readonly description: string;
@@ -23,7 +23,7 @@ export function resolveGlobalAsaasBaseUrl(): string {
   );
 }
 
-export interface CreateAsaasBoletoResult {
+interface CreateAsaasBoletoResult {
   readonly id: string;
   readonly invoiceUrl: string | null;
   readonly bankSlipUrl: string | null;

@@ -6,7 +6,7 @@ import { sanitizeNotificationHref } from '../domain/notification-href-rules';
 import { resolveEligibleRoles } from '../domain/notification-recipient-rules';
 import type { NotificationRole, NotificationType } from '../domain/notification-types';
 
-export type EmitNotificationInput = {
+type EmitNotificationInput = {
   readonly targetOrganizationId: string | null;
   readonly type: NotificationType;
   readonly title: string;
@@ -20,7 +20,7 @@ export type EmitNotificationInput = {
   readonly candidateRoles?: readonly NotificationRole[];
 };
 
-export type ResolveNotificationInput = {
+type ResolveNotificationInput = {
   readonly targetOrganizationId: string | null;
   readonly dedupeKey: string;
   readonly resolvedBy: string | null;

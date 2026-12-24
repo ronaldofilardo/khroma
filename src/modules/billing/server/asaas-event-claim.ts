@@ -1,7 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
 
-export interface ClaimAsaasEventInput {
+interface ClaimAsaasEventInput {
   readonly existingId?: string | null;
   readonly eventId: string;
   readonly eventType: string;

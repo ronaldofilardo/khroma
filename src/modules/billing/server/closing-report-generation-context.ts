@@ -7,7 +7,7 @@ import {
   resolveSettlementDueDate,
 } from '@/modules/billing/domain/closing-deadline-rules';
 
-export interface ClosingGenerationContext {
+interface ClosingGenerationContext {
   readonly latestId: string | null;
   readonly version: number;
   readonly cutoffDate: Date;

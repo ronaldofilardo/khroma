@@ -7,7 +7,7 @@ export type WithdrawalStatus =
   | 'REINSTALADO'
   | 'MULTA_APLICADA';
 
-export type WithdrawalAction = 'RETURN' | 'REINSTALL' | 'PENALTY';
+type WithdrawalAction = 'RETURN' | 'REINSTALL' | 'PENALTY';
 
 export function computeReturnDeadline(withdrawnAt: Date): Date {
   return addDays(withdrawnAt, RESCISSION_RETURN_WINDOW_DAYS);

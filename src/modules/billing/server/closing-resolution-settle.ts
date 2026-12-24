@@ -2,7 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { releaseIntegratorBlocksIfCurrent } from '@/modules/billing/server/integrator-block-release';
 
-export interface TrySettleResolvedParams {
+interface TrySettleResolvedParams {
   readonly reportId: string | undefined;
   readonly reportStatus?: string;
   readonly now: Date;

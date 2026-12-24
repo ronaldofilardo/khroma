@@ -2,7 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
 import { recordEquipmentMovements } from '@/modules/equipment/server/equipment-movement-ledger';
 
-export interface UncoupleBundleComponentsInput {
+interface UncoupleBundleComponentsInput {
   readonly parentInventoryId: string;
   readonly organizationId: string;
   readonly actorId: string;

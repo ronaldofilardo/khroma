@@ -4,7 +4,7 @@ import {
   type XeqmateAccountSignalSummary,
 } from '../domain/xeqmate-account-status-rules';
 
-export type AccountSignalTarget = {
+type AccountSignalTarget = {
   readonly id: string;
   readonly organizationId: string;
   readonly activeLicenseCount: number;

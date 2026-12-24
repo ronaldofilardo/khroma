@@ -7,7 +7,7 @@ import type { GeolocationPolicyValues, LocationCheckinOutcome } from '../domain/
 import type { RecordLocationCheckinInput } from '../location-schemas';
 import { promotePendingLocationItemsOnCheckin } from './location-checkin-activation-hook';
 
-export type CheckinAssetRow = {
+type CheckinAssetRow = {
   readonly id: string;
   readonly equipmentKitId?: string | null;
   readonly installationPointId: string | null;

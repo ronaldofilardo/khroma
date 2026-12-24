@@ -28,7 +28,7 @@ export function resolveWebhookPublicUrl(webhookSlug: string): string {
   return `${base}/api/webhooks/asaas/${encodeURIComponent(webhookSlug)}`;
 }
 
-export type AsaasRequestOptions = {
+type AsaasRequestOptions = {
   readonly environment: AsaasEnvironment;
   readonly apiKey: string;
   readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';

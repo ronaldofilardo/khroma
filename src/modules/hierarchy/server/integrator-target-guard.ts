@@ -1,7 +1,7 @@
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
 
-export type IntegratorTargetOrg = {
+type IntegratorTargetOrg = {
   readonly id: string;
   readonly kind: string;
   readonly deletedAt: Date | null;

@@ -2,7 +2,7 @@ import { ASAAS_SYNC_STATUSES } from '@/modules/billing/domain/asaas-status-rules
 import { listPaymentsPage, type AsaasPaymentRecord } from './integrator-asaas-payment-client';
 import type { AsaasEnvironment } from './integrator-asaas-http';
 
-export type RemotePaymentsFetchResult = {
+type RemotePaymentsFetchResult = {
   readonly rows: AsaasPaymentRecord[];
   readonly partial: boolean;
 };

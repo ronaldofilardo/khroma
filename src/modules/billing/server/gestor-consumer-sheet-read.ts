@@ -28,7 +28,7 @@ export type GestorConsumerInstallmentDto = {
   readonly paymentOrigin: PaymentOriginLabel;
 };
 
-export type GestorConsumerSheetDto = {
+type GestorConsumerSheetDto = {
   readonly updatedAtIso: string;
   readonly integratorId: string;
   readonly integratorName: string;

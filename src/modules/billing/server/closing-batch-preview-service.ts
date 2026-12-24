@@ -20,7 +20,7 @@ const previewSchema = z.object({
 
 const MAX_PREVIEW_INTEGRATORS = 500;
 
-export type ClosingBatchPreviewInput = z.infer<typeof previewSchema>;
+type ClosingBatchPreviewInput = z.infer<typeof previewSchema>;
 
 export async function queryClosingBatchPreviewTx(
   tx: TenantTransaction,

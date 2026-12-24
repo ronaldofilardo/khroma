@@ -5,7 +5,7 @@ import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import { ensureAccessState } from '@/modules/billing/server/access-state';
 import type { Session } from '@/server/session';
 
-export type ManualAccessStateSyncSummary = {
+type ManualAccessStateSyncSummary = {
   readonly totalOrgs: number;
   readonly processed: number;
   readonly failed: number;

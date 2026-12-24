@@ -1,11 +1,11 @@
-export type AllocatableDemandRequest = {
+type AllocatableDemandRequest = {
   readonly requestId: string;
   readonly unallocatedQuantity: number;
   readonly createdAt: Date;
   readonly priorityRank?: number;
 };
 
-export type PlannedAllocationSlot = {
+type PlannedAllocationSlot = {
   readonly equipmentRequestId: string;
   readonly priorityRank: number;
 };

@@ -13,7 +13,7 @@ export type AsaasMyAccount = {
   readonly documentation?: { readonly status?: string };
 };
 
-export type AsaasWebhookRecord = {
+type AsaasWebhookRecord = {
   readonly id: string;
   readonly name?: string;
   readonly url: string;
@@ -22,7 +22,7 @@ export type AsaasWebhookRecord = {
   readonly events?: readonly string[];
 };
 
-export type AsaasWebhookPayload = {
+type AsaasWebhookPayload = {
   readonly name: string;
   readonly url: string;
   readonly email?: string;

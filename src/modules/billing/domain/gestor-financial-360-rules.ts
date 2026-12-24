@@ -1,11 +1,11 @@
-export type GroupedChargeStat = {
+type GroupedChargeStat = {
   readonly organizationId: string;
   readonly status: string;
   readonly _sum: { readonly totalAmount: unknown };
   readonly _count: { readonly _all: number };
 };
 
-export type IntegratorRef = { readonly id: string; readonly name: string };
+type IntegratorRef = { readonly id: string; readonly name: string };
 
 type Bucket = { billed: number; received: number; overdue: number; overdueCount: number };
 

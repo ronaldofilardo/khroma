@@ -8,7 +8,7 @@ import { getPayment } from './integrator-asaas-payment-client';
 import { applySyncedPaymentStatus } from './integrator-asaas-sync-apply';
 import { fetchRemotePayments } from './integrator-asaas-sync-fetch';
 
-export type SyncSummary = {
+type SyncSummary = {
   readonly checked: number;
   readonly updated: number;
   readonly partial: boolean;

@@ -16,7 +16,7 @@ import {
  * final com ativos e produtos disponíveis. RLS por organization_id (tenant do
  * integrador) — cada integrador enxerga somente as suas contas.
  */
-export type IntegratorPanelOptions = {
+type IntegratorPanelOptions = {
   readonly accountLimit?: number;
   readonly chargeLimit?: number;
   readonly query?: string;

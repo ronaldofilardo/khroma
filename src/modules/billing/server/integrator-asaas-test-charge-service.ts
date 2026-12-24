@@ -7,7 +7,7 @@ import { assertAsaasEnabledForTarget, resolveIntegratorAsaasTarget } from './int
 import { getMyAccount } from './integrator-asaas-account-client';
 import { createCustomer, createPayment } from './integrator-asaas-payment-client';
 
-export type TestChargeResult = {
+type TestChargeResult = {
   readonly chargeId: string;
   readonly invoiceUrl: string | null;
 };

@@ -5,7 +5,7 @@ import type { GeolocationPolicyValues } from '@/modules/locations/domain/locatio
 import { getGeolocationPolicy } from './geolocation-policy-service';
 import { listAccountLocations } from './location-repository';
 
-export type SerializedLocationDto = {
+type SerializedLocationDto = {
   readonly id: string;
   readonly name: string;
   readonly latitude: number | null;

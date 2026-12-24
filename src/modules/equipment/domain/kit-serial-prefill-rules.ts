@@ -10,7 +10,7 @@ type KitTargetLike = {
   readonly kitCamerasCount?: number | null;
 };
 
-export type KitSerialPrefill = {
+type KitSerialPrefill = {
   readonly isWaitingSync: boolean;
   readonly parentSerial: string;
   readonly componentSerials: readonly string[];

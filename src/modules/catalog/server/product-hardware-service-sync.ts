@@ -12,7 +12,7 @@ type ServiceIdsSnapshot = {
   readonly associatedServiceIds: readonly string[];
 };
 
-export type SyncedHardwareServicesSnapshot = {
+type SyncedHardwareServicesSnapshot = {
   readonly before: ServiceIdsSnapshot;
   readonly after: ServiceIdsSnapshot;
 };

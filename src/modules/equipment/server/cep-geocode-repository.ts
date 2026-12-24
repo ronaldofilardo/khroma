@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 
-export type CepCacheRecord = {
+type CepCacheRecord = {
   readonly cep: string;
   readonly status: 'FOUND' | 'NO_COORDS' | 'NOT_FOUND';
   readonly latitude: number | null;

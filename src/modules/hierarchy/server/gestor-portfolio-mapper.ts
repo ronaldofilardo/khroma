@@ -16,7 +16,7 @@ export type PortfolioConsumerDto = {
   readonly xeqmateSignal: XeqmateAccountSignalSummary;
 };
 
-export type RawPortfolioConsumerRecord = {
+type RawPortfolioConsumerRecord = {
   readonly id: string;
   readonly name: string;
   readonly documentEncrypted: string | null;

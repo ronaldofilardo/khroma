@@ -13,7 +13,7 @@ export type EquipmentGpsSnapshot = {
   readonly installedAtIso: string | null;
 };
 
-export type ResolvedEquipmentLocation = {
+type ResolvedEquipmentLocation = {
   readonly gps: EquipmentGpsSnapshot | null;
   readonly consumerCep: string | null;
   readonly locationPrecision: StockLocationPrecision;

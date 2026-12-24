@@ -5,7 +5,7 @@ export type ClosingHealthStatus = 'EM_DIA' | 'PENDENTE' | 'ATRASADO';
 export type HealthSemaphore = 'VERDE' | 'AMARELO' | 'VERMELHO';
 export type MonthlyAdherence = { readonly paidCount: number; readonly totalCount: number; readonly ratePercent: number | null };
 export type MonthlyHealthEvolutionPoint = MonthlyAdherence & { readonly period: string; readonly closingStatus: ClosingHealthStatus | null };
-export type ClosingReportRef = { readonly status: string; readonly cutoffDate: Date | null; readonly dueDate: Date | null };
+type ClosingReportRef = { readonly status: string; readonly cutoffDate: Date | null; readonly dueDate: Date | null };
 
 const OPEN_CLOSING_STATUSES = new Set(['GERADO', 'AGUARDANDO_RESOLUCAO', 'AGUARDANDO_PAGAMENTO']);
 

@@ -8,7 +8,7 @@ import { SCENARIO_PRESETS, type SimulatorScenario } from './simulator-presets';
 
 export type { SimulatorScenario };
 
-export type SimulatorOptions = {
+type SimulatorOptions = {
   readonly productCode?: string;
   readonly serviceCode?: string;
   readonly hardwareOrigin?: HardwareOrigin;

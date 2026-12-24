@@ -10,7 +10,7 @@ export type { PortfolioConsumerDto };
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 200;
 
-export type GestorPortfolioFilters = {
+type GestorPortfolioFilters = {
   readonly integratorId?: string;
   readonly search?: string;
   readonly page?: number;

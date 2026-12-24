@@ -26,7 +26,7 @@ const pageQuerySchema = z.object({
   limit: z.number().int().min(1).max(100).default(30),
 });
 
-export type NotificationsPageData = {
+type NotificationsPageData = {
   readonly counts: NotificationCountsDto;
   readonly page: ListNotificationsPageResult;
   readonly preferences: NotificationPreferenceDto[];

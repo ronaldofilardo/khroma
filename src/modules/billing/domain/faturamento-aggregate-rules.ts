@@ -1,11 +1,11 @@
 import type { FaturamentoHealthSummary } from './faturamento-types';
 
-export type ChargeStatusGroup = {
+type ChargeStatusGroup = {
   readonly status?: string;
   readonly _sum?: { readonly totalAmount?: unknown };
 };
 
-export type ServiceStatusGroup = {
+type ServiceStatusGroup = {
   readonly activationStatus?: string;
   readonly _count?: { readonly _all?: number };
 };

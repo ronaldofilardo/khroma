@@ -14,7 +14,7 @@ type EmissionReportSnapshot = {
   readonly totalAmount: { toString(): string };
 };
 
-export interface CommitClosingCoreInput {
+interface CommitClosingCoreInput {
   readonly report: EmissionReportSnapshot;
   readonly prepared: PreparedClosingEmission;
   readonly asaasChargeId: string | null;

@@ -14,7 +14,7 @@ export type IntegratorStatusFilter =
   | 'NO_SETTLEMENT_DAY'
   | 'IN_CUSTODY';
 
-export interface IntegratorStatusSummary {
+interface IntegratorStatusSummary {
   readonly status: IntegratorOperationalStatus;
   readonly isBlocked: boolean;
   readonly hasSettlementDay: boolean;

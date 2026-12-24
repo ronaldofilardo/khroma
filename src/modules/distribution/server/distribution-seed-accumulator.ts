@@ -19,7 +19,7 @@ export function resolveManagerMeta(
   };
 }
 
-export type ContributionEntryInput = {
+type ContributionEntryInput = {
   readonly productId: string;
   readonly reportId: string;
   readonly organizationId: string;

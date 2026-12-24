@@ -1,6 +1,6 @@
 import { asaasRequest, type AsaasEnvironment } from './integrator-asaas-http';
 
-export type AsaasCustomerRecord = { readonly id: string; readonly name?: string; readonly cpfCnpj?: string };
+type AsaasCustomerRecord = { readonly id: string; readonly name?: string; readonly cpfCnpj?: string };
 
 export type AsaasPaymentRecord = {
   readonly id: string;
@@ -16,12 +16,12 @@ export type AsaasPaymentRecord = {
   readonly deleted?: boolean;
 };
 
-export type CreateAsaasCustomerInput = {
+type CreateAsaasCustomerInput = {
   readonly name: string; readonly cpfCnpj: string;
   readonly email?: string | null; readonly phone?: string | null; readonly externalReference?: string;
 };
 
-export type CreateAsaasPaymentInput = {
+type CreateAsaasPaymentInput = {
   readonly customer: string;
   readonly billingType: 'UNDEFINED' | 'PIX' | 'BOLETO' | 'CREDIT_CARD';
   readonly value: number; readonly dueDate: string;

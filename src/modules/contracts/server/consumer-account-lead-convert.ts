@@ -3,7 +3,7 @@ import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { resolveLeadNotifications } from '@/modules/leads/server/lead-notification-hooks';
 
-export interface ConvertLeadOnAccountCreationInput {
+interface ConvertLeadOnAccountCreationInput {
   readonly leadId: string;
   readonly consumerAccountId: string;
   readonly consumerAccountName: string;

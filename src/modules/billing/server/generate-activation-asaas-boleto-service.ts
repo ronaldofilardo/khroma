@@ -9,7 +9,7 @@ import { ensureGlobalAsaasCustomerForOrg } from '@/modules/billing/server/asaas-
 import { createAsaasBoletoWithDetails } from '@/modules/billing/server/asaas-charge-creator';
 import type { Session } from '@/server/session';
 
-export type GenerateActivationAsaasBoletoResult = {
+type GenerateActivationAsaasBoletoResult = {
   readonly chargeId: string;
   readonly asaasChargeId: string;
   readonly asaasInvoiceUrl: string | null;

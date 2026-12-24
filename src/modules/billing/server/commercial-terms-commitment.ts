@@ -5,7 +5,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { hasAccountCommercialCommitment } from './commercial-terms-commitment-check';
 
 export { hasAccountCommercialCommitment } from './commercial-terms-commitment-check';
-export type CommitmentReason = 'EQUIPMENT_REQUEST' | 'ACTIVATION';
+type CommitmentReason = 'EQUIPMENT_REQUEST' | 'ACTIVATION';
 
 async function recordTermsAudit(
   tx: TenantTransaction,

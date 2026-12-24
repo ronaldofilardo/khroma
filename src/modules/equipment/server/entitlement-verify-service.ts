@@ -11,7 +11,7 @@ import { buildSignedXeqmateEnvelope } from './xeqmate-envelope-builder';
 import { loadContractSnapshot, loadFinancialFlags } from './entitlement-verify-queries';
 import { resolveDisplayMetadata } from './entitlement-metadata-resolver';
 
-export type VerifyEntitlementResult = {
+type VerifyEntitlementResult = {
   readonly signal: EntitlementSignal;
   readonly envelope: XeqmateSignalEnvelope;
   readonly metadata: {

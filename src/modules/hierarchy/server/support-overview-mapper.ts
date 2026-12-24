@@ -40,7 +40,7 @@ export interface RawContractSummaryItem {
   readonly product: { readonly name: string } | null;
 }
 
-export interface RawSupportAccount {
+interface RawSupportAccount {
   readonly id: string;
   readonly name: string;
   readonly organizationId: string;

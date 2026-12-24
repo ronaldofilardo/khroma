@@ -9,7 +9,7 @@ export const PRODUCT_TERMS_SELECT = {
   licensePrices: { orderBy: { validFrom: 'desc' as const }, select: { termMonths: true, amount: true, validFrom: true, validTo: true } },
 } as const;
 
-export type ContractTermsProduct = {
+type ContractTermsProduct = {
   readonly id: string; readonly code: string; readonly name: string; readonly active: boolean;
   readonly isHardware: boolean; readonly equipmentPrice: Decimal | null; readonly comodatoMonths: number | null;
   readonly licensePrices: readonly { readonly termMonths?: number; readonly amount: Decimal; readonly validFrom: Date; readonly validTo: Date | null }[];
@@ -23,7 +23,7 @@ const updateCommercialTermsSchema = z.object({
   includeProductsInMargin: z.boolean(),
 });
 
-export type UpdateCommercialTermsInput = z.infer<typeof updateCommercialTermsSchema>;
+type UpdateCommercialTermsInput = z.infer<typeof updateCommercialTermsSchema>;
 
 /** Valida entrada de atualização das condições comerciais. */
 export function parseUpdateCommercialTermsInput(rawInput: unknown): UpdateCommercialTermsInput {

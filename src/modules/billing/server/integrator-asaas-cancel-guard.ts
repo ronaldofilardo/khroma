@@ -7,7 +7,7 @@ import type { AsaasEnvironment } from './integrator-asaas-http';
 import { deletePayment, getPayment, type AsaasPaymentRecord } from './integrator-asaas-payment-client';
 import { applySyncedPaymentStatus, isAsaasPaidStatus } from './integrator-asaas-sync-apply';
 
-export type RemoteCancelOutcome =
+type RemoteCancelOutcome =
   | { readonly kind: 'CANCELLED' }
   | { readonly kind: 'ALREADY_PAID'; readonly payment: AsaasPaymentRecord }
   | { readonly kind: 'STILL_OPEN' }

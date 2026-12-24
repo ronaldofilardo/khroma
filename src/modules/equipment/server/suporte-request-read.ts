@@ -29,7 +29,7 @@ const SUPORTE_DISPATCH_INCLUDE = {
   _count: { select: { fulfillments: true } },
 };
 
-export type DispatchPagination = {
+type DispatchPagination = {
   readonly page?: number;
   readonly pageSize?: number;
 };

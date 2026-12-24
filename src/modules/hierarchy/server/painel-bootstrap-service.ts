@@ -17,12 +17,12 @@ import {
 } from '@/modules/compliance/server/acceptance-queries';
 import { countUnreadNotificationsInTx } from '@/modules/notifications/server/notification-repository';
 
-export type PainelOrganizationHeader = {
+type PainelOrganizationHeader = {
   readonly name: string;
   readonly isDistributor: boolean;
 };
 
-export type PainelBootstrapResult = {
+type PainelBootstrapResult = {
   readonly pendingAcceptances: CurrentLegalVersion[];
   readonly organization: PainelOrganizationHeader | null;
   readonly unreadNotificationCount: number;

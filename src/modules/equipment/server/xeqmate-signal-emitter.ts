@@ -6,7 +6,7 @@ import {
   resolveContractTargetCodes,
 } from './xeqmate-envelope-builder';
 
-export type EmitForItemsParams = {
+type EmitForItemsParams = {
   readonly contractItemIds: readonly string[];
   readonly trigger: EntitlementTrigger;
   readonly authorized: boolean;
@@ -14,7 +14,7 @@ export type EmitForItemsParams = {
   readonly reason: string;
 };
 
-export type EmitForScopeParams = {
+type EmitForScopeParams = {
   readonly organizationId: string;
   readonly consumerAccountId: string | null;
   readonly trigger: EntitlementTrigger;

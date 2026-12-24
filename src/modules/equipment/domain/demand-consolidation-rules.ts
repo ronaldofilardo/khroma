@@ -16,7 +16,7 @@ export type DemandConsolidationRow = DemandConsolidationInput & {
   readonly shortageQuantity: number;
 };
 
-export type SupplierPrebuildGroup = {
+type SupplierPrebuildGroup = {
   readonly supplierId: string | null;
   readonly supplierName: string;
   readonly lines: readonly DemandConsolidationRow[];

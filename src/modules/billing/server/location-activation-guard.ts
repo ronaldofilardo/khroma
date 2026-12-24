@@ -9,7 +9,7 @@ type CoordsCarrier = {
   } | null;
 };
 
-export type LocationGateRecord = CoordsCarrier & {
+type LocationGateRecord = CoordsCarrier & {
   readonly equipmentKitId: string | null;
   readonly parentItem?: CoordsCarrier | null;
 };

@@ -1,6 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 
-export type HardwareServiceLinkContext = {
+type HardwareServiceLinkContext = {
   readonly allowedServicesByHardwareId: ReadonlyMap<string, ReadonlySet<string>> | null;
   readonly requiredServiceIdsByHardwareId: ReadonlyMap<string, ReadonlySet<string>>;
 };

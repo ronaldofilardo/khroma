@@ -16,7 +16,7 @@ const manualPaySchema = z.object({
   forceManualOverride: z.boolean().optional(),
 });
 
-export type ManualPayResult = {
+type ManualPayResult = {
   readonly settledVia: 'MANUAL' | 'ASAAS_SYNC';
   readonly message: string;
 };

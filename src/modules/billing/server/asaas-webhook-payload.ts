@@ -13,7 +13,7 @@ const globalAsaasWebhookSchema = z.object({
   }),
 });
 
-export type NormalizedGlobalAsaasEvent = {
+type NormalizedGlobalAsaasEvent = {
   readonly eventId: string;
   readonly eventType: (typeof GLOBAL_ASAAS_WEBHOOK_EVENTS)[number];
   readonly paymentId: string;

@@ -8,7 +8,7 @@ import { buildIntegratorBillingCard, type IntegratorBillingCardDto } from './fat
 
 export type { IntegratorBillingCardDto };
 
-export interface IntegratorCardFilters {
+interface IntegratorCardFilters {
   readonly period?: string;
   readonly search?: string;
   readonly managerId?: string;

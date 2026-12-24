@@ -12,7 +12,7 @@ import { signEntitlementPayload } from './entitlement-signature';
 
 const ENVELOPE_TTL_MS = 60 * 60 * 1000;
 
-export type BuildEnvelopeInput = {
+type BuildEnvelopeInput = {
   readonly eventId?: string;
   readonly trigger: EntitlementTrigger;
   readonly contractItemId: string | null;

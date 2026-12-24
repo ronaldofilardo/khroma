@@ -36,7 +36,7 @@ export interface IntegratorConsumerOverviewDto {
   readonly installedAt: string | null;
 }
 
-export type RawOverviewAccount = {
+type RawOverviewAccount = {
   readonly id: string;
   readonly name: string;
   readonly documentEncrypted?: string | null;

@@ -8,7 +8,7 @@ import {
 } from '../domain/scanner-rules';
 import { persistScannedInventoryAndProgress } from './equipment-scanner-persist';
 
-export type BatchSerialEntryInput = {
+type BatchSerialEntryInput = {
   readonly serialNumber: string;
   readonly productId?: string;
 };

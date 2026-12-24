@@ -7,7 +7,7 @@ import { isIntegratorAsaasEnabled } from '@/modules/billing/domain/gestor-asaas-
 
 const uuidSchema = z.string().uuid('ID de integrador inválido.');
 
-export type IntegratorAsaasTarget = {
+type IntegratorAsaasTarget = {
   readonly integratorId: string;
   readonly integratorName: string;
   readonly usesAsaas: boolean;

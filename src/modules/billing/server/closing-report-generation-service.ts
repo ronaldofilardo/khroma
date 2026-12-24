@@ -13,7 +13,7 @@ import { buildFirstLicenseInfoLines } from './closing-report-first-license-lines
 import { syncIntegratorAsaasBatchForOrg } from './integrator-asaas-sync-service';
 import { logger } from '@/lib/logger';
 
-export type GenerateClosingOptions = {
+type GenerateClosingOptions = {
   readonly skipAsaasSync?: boolean;
   readonly syncBudgetMs?: number;
 };

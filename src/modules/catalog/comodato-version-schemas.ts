@@ -34,5 +34,3 @@ export const publishComodatoVersionInputSchema = z.object({
     .array(comodatoPriceEntryInputSchema)
     .min(1, 'Informe ao menos um produto para publicar versão.'),
 });
-
-export type PublishComodatoVersionInput = z.infer<typeof publishComodatoVersionInputSchema>;

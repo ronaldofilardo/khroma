@@ -1,7 +1,7 @@
 import { decryptField, normalizeDocument } from '@/lib/encrypt';
 import { ValidationError } from '@/server/errors';
 
-export type ConsumerDocumentSource = {
+type ConsumerDocumentSource = {
   readonly documentEncrypted?: string | null;
   readonly responsibleCpfEncrypted?: string | null;
 };

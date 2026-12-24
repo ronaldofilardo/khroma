@@ -1,6 +1,6 @@
 import type { DistributionActor } from './distribution-types';
 
-export type LineInvoiceStatus = 'AGUARDANDO_NF' | 'NF_VALIDADA' | 'DISPENSADA';
+type LineInvoiceStatus = 'AGUARDANDO_NF' | 'NF_VALIDADA' | 'DISPENSADA';
 export type LineStatus = 'PREVISTO' | 'PAGO' | 'CONCILIADO';
 
 /** Empresas (Fornecedor) e Gestores precisam apresentar NF para receber; Khroma (SUPORTE) é dispensada. */

@@ -10,7 +10,7 @@ export type ComodatoClientGroup<T extends ComodatoGroupableRow> = {
   readonly rows: readonly T[];
 };
 
-export type ComodatoIntegratorGroup<T extends ComodatoGroupableRow> = {
+type ComodatoIntegratorGroup<T extends ComodatoGroupableRow> = {
   readonly integratorOrgId: string; readonly integratorName: string;
   readonly totalRows: number; readonly awaitingBoletoCount: number; readonly awaitingBoletoAmount: number;
   readonly clients: readonly ComodatoClientGroup<T>[];
