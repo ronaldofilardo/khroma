@@ -54,15 +54,13 @@ export async function ensureGlobalAsaasCustomerForConsumer(
   const account = await executeSystemTransaction((tx) =>
     tx.consumerAccount.findUnique({
       where: { id: consumerAccountId },
-      select: { id: true, name: true, asaasCustomerId: true, document: true, documentEncrypted: true, email: true, phone: true },
+      select: { id: true, name: true, asaasCustomerId: true, documentEncrypted: true, email: true, phone: true },
     }),
   );
   if (!account) throw new NotFoundError('Conta consumidora não encontrada.');
   if (account.asaasCustomerId) return account.asaasCustomerId;
 
-  const rawDoc =
-    (account.documentEncrypted ? decryptOptionalDocument(account.documentEncrypted) : '') ||
-    (account.document ?? '');
+  const rawDoc = account.documentEncrypted ? decryptOptionalDocument(account.documentEncrypted) : '';
   const cpfCnpj = assertValidDocument(rawDoc, 'Conta consumidora');
   const customerId = await createGlobalAsaasCustomer({
     name: account.name, cpfCnpj, email: account.email, phone: onlyDigits(account.phone) || null,

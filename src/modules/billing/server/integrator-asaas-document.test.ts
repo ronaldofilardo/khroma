@@ -14,25 +14,20 @@ describe('integrator-asaas-document', () => {
     vi.clearAllMocks();
   });
 
-  it('prioriza documentEncrypted sobre document e responsibleCpfEncrypted', () => {
+  it('prioriza documentEncrypted sobre responsibleCpfEncrypted', () => {
     const result = resolveConsumerCpfCnpj({
       documentEncrypted: 'enc:12.345.678/0001-95',
-      document: '12345678901',
       responsibleCpfEncrypted: 'enc:98765432100',
     });
     expect(result).toBe('12345678000195');
   });
 
-  it('usa document quando documentEncrypted está ausente', () => {
-    expect(resolveConsumerCpfCnpj({ document: '123.456.789-01' })).toBe('12345678901');
-  });
-
-  it('usa responsibleCpfEncrypted como último fallback', () => {
+  it('usa responsibleCpfEncrypted quando documentEncrypted está ausente', () => {
     expect(resolveConsumerCpfCnpj({ responsibleCpfEncrypted: 'enc:987.654.321-00' })).toBe('98765432100');
   });
 
   it('lança ValidationError guiado quando nenhum CPF/CNPJ válido existe', () => {
-    expect(() => resolveConsumerCpfCnpj({ document: '123' })).toThrow(ValidationError);
+    expect(() => resolveConsumerCpfCnpj({ documentEncrypted: 'enc:123' })).toThrow(ValidationError);
     expect(() => resolveConsumerCpfCnpj({})).toThrow(/CPF\/CNPJ/);
   });
 });

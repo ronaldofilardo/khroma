@@ -49,10 +49,10 @@ describe('asaas-global-customer-resolver', () => {
     mockTx.consumerAccount.findUnique.mockResolvedValueOnce({ id: 'ca-1', name: 'Cli', asaasCustomerId: 'cus-c1' });
     expect(await ensureGlobalAsaasCustomerForConsumer('ca-1', 'key')).toBe('cus-c1');
 
-    mockTx.consumerAccount.findUnique.mockResolvedValueOnce({ id: 'ca-1', name: 'Cli', asaasCustomerId: null, document: '123', documentEncrypted: null, email: 'a@b.com', phone: null });
+    mockTx.consumerAccount.findUnique.mockResolvedValueOnce({ id: 'ca-1', name: 'Cli', asaasCustomerId: null, documentEncrypted: null, email: 'a@b.com', phone: null });
     await expect(ensureGlobalAsaasCustomerForConsumer('ca-1', 'key')).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
 
-    mockTx.consumerAccount.findUnique.mockResolvedValueOnce({ id: 'ca-1', name: 'Cli', asaasCustomerId: null, document: '12345678901', documentEncrypted: null, email: 'a@b.com', phone: '11999990000' });
+    mockTx.consumerAccount.findUnique.mockResolvedValueOnce({ id: 'ca-1', name: 'Cli', asaasCustomerId: null, documentEncrypted: 'enc', email: 'a@b.com', phone: '11999990000' });
     expect(await ensureGlobalAsaasCustomerForConsumer('ca-1', 'key')).toBe('cus-new');
   });
 });

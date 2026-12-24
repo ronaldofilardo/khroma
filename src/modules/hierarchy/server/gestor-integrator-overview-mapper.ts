@@ -39,7 +39,6 @@ export interface IntegratorConsumerOverviewDto {
 export type RawOverviewAccount = {
   readonly id: string;
   readonly name: string;
-  readonly document: string | null;
   readonly documentEncrypted?: string | null;
   readonly phone: string | null;
   readonly items: readonly RawContractSummaryItem[];
@@ -66,7 +65,7 @@ export function mapConsumerOverviewRow(
   return {
     id: account.id,
     name: account.name,
-    documentMasked: maskConsumerDocument(account.documentEncrypted, account.document),
+    documentMasked: maskConsumerDocument(account.documentEncrypted),
     ddd: extractPhoneDdd(account.phone),
     ...summarizeAccountContracts(account.items),
     installmentNumber: latestCharge?.installmentNumber ?? null,

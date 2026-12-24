@@ -3,7 +3,6 @@ import { ValidationError } from '@/server/errors';
 
 export type ConsumerDocumentSource = {
   readonly documentEncrypted?: string | null;
-  readonly document?: string | null;
   readonly responsibleCpfEncrypted?: string | null;
 };
 
@@ -27,7 +26,6 @@ function isValidCpfOrCnpjDigits(digits: string): boolean {
 export function resolveConsumerCpfCnpj(account: ConsumerDocumentSource): string {
   const candidates = [
     safeDecrypt(account.documentEncrypted),
-    account.document ?? null,
     safeDecrypt(account.responsibleCpfEncrypted),
   ];
   for (const candidate of candidates) {

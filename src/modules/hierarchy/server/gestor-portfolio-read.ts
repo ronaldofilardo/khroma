@@ -80,7 +80,7 @@ export async function listGestorPortfolioConsumers(
       return {
         id: record.id,
         name: record.name,
-        documentMasked: maskConsumerDocument(record.documentEncrypted, record.document),
+        documentMasked: maskConsumerDocument(record.documentEncrypted),
         phone: record.phone,
         cep: record.cep,
         addressNumber: record.addressNumber,

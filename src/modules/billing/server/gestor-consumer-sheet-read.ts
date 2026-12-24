@@ -85,7 +85,7 @@ export async function getGestorConsumerSheet(
       integratorName: integrator.name,
       consumer: {
         id: account.id, name: account.name,
-        documentMasked: maskConsumerDocument(account.documentEncrypted, account.document),
+        documentMasked: maskConsumerDocument(account.documentEncrypted),
         ddd: extractPhoneDdd(account.phone),
         ...summarizeAccountContracts(account.items), ...extractGpsSummary(account.items),
       },

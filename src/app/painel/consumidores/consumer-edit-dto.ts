@@ -22,34 +22,30 @@ type RawEditableAccount = {
   readonly id: string;
   readonly name: string;
   readonly kind: string;
-  readonly document?: string | null;
   readonly documentEncrypted?: string | null;
   readonly cep?: string | null;
   readonly addressNumber?: string | null;
   readonly phone?: string | null;
   readonly email?: string | null;
   readonly responsibleName?: string | null;
-  readonly responsibleCpf?: string | null;
   readonly responsibleCpfEncrypted?: string | null;
   readonly responsibleEmail?: string | null;
   readonly responsiblePhone?: string | null;
   readonly responsibleRole?: string | null;
 };
 
-function safeDecrypt(stored: string | null | undefined, fallback: string | null | undefined): string {
-  if (stored) {
-    try {
-      return decryptField(stored);
-    } catch {
-      return fallback ?? '';
-    }
+function safeDecrypt(stored: string | null | undefined): string {
+  if (!stored) return '';
+  try {
+    return decryptField(stored);
+  } catch {
+    return '';
   }
-  return fallback ?? '';
 }
 
 export function toConsumerEditDto(raw: RawEditableAccount): ConsumerAccountEditDto {
-  const plainDoc = safeDecrypt(raw.documentEncrypted, raw.document);
-  const plainRespCpf = safeDecrypt(raw.responsibleCpfEncrypted, raw.responsibleCpf);
+  const plainDoc = safeDecrypt(raw.documentEncrypted);
+  const plainRespCpf = safeDecrypt(raw.responsibleCpfEncrypted);
   return {
     id: raw.id,
     name: raw.name,

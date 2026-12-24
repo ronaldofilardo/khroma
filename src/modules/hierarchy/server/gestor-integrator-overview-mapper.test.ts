@@ -14,14 +14,14 @@ describe('gestor-integrator-overview-mapper', () => {
 
   it('mapConsumerOverviewRow mapeia com cobrança/documento e com fallbacks nulos', () => {
     const withCharge = mapConsumerOverviewRow(
-      { id: 'ca-1', name: 'Cli 1', document: '12345678901', phone: '(11) 99999-0000', items: [] },
+      { id: 'ca-1', name: 'Cli 1', documentEncrypted: null, phone: '(11) 99999-0000', items: [] },
       { installmentNumber: 2, totalInstallments: 12, status: 'PAGA', dueDate: new Date('2026-12-01'), settlementSource: 'ASAAS_WEBHOOK' } as unknown as ChargeRow,
       NOW,
     );
     expect(withCharge).toMatchObject({ ddd: '11', installmentNumber: 2, overdueBucket: 'EM_DIA' });
 
     const empty = mapConsumerOverviewRow(
-      { id: 'ca-2', name: 'Cli 2', document: null, phone: null, items: [] },
+      { id: 'ca-2', name: 'Cli 2', documentEncrypted: null, phone: null, items: [] },
       null,
       NOW,
     );

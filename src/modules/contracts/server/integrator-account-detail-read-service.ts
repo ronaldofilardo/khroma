@@ -75,9 +75,7 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
     ]);
 
     if (account === null) return null;
-    const hasCpf = Boolean(
-      account.document || account.responsibleCpf || account.documentEncrypted || account.responsibleCpfEncrypted,
-    );
+    const hasCpf = Boolean(account.documentEncrypted || account.responsibleCpfEncrypted);
     const hasGeolocation = account.items.some((entry) => entry.latitude !== null || entry.longitude !== null);
     if (hasCpf || hasGeolocation) {
       await recordAudit(tx, session.userId, session.organizationId, {

@@ -85,14 +85,21 @@ export async function updateConsumerAccount(session: Session, rawInput: unknown)
       });
     }
 
-    const beforeDoc = safeDecrypt(current.documentEncrypted, current.document);
-    const beforeRespCpf = safeDecrypt(current.responsibleCpfEncrypted, current.responsibleCpf);
+    const beforeDoc = safeDecrypt(current.documentEncrypted, null);
+    const beforeRespCpf = safeDecrypt(current.responsibleCpfEncrypted, null);
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'UPDATE_CONSUMER_ACCOUNT',
       entityType: 'ConsumerAccount',
       entityId: current.id,
       before: buildMaskedSnapshot({ ...current, document: beforeDoc, responsibleCpf: beforeRespCpf }),
-      after: { ...buildMaskedSnapshot(updated), asaasCustomerReset },
+      after: {
+        ...buildMaskedSnapshot({
+          ...updated,
+          document: safeDecrypt(updated.documentEncrypted, null),
+          responsibleCpf: safeDecrypt(updated.responsibleCpfEncrypted, null),
+        }),
+        asaasCustomerReset,
+      },
     });
 
     return updated;
