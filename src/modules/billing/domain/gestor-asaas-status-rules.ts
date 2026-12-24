@@ -20,7 +20,7 @@ const CONNECTION_LABELS: Readonly<Record<GestorAsaasConnectionState, string>> = 
   ERRO_CONEXAO: 'Erro na conexão',
 };
 
-export const STALE_SYNC_DAYS_THRESHOLD = 7;
+const STALE_SYNC_DAYS_THRESHOLD = 7;
 
 export function isIntegratorAsaasEnabled(
   paymentFlow: string | null | undefined,

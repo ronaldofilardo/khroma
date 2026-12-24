@@ -59,23 +59,3 @@ export async function findPointForLocation(
     where: { id: pointId, organizationId, locationId, deletedAt: null },
   });
 }
-
-export async function listAccountCheckins(
-  tx: TenantTransaction,
-  organizationId: string,
-  consumerAccountId: string,
-  take = 20,
-) {
-  return tx.locationCheckin.findMany({
-    where: { organizationId, consumerAccountId },
-    orderBy: { capturedAt: 'desc' },
-    take,
-    include: {
-      location: { select: { id: true, name: true } },
-      point: { select: { id: true, name: true } },
-      checkinItems: {
-        select: { contractItemId: true, proofMethod: true, previousPointId: true, relocationReason: true },
-      },
-    },
-  });
-}

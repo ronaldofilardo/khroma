@@ -2,7 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import type { FaturamentoFilters } from '@/modules/billing/domain/faturamento-types';
 import type { Session } from '@/server/session';
 
-export const DEFAULT_CHARGES_PAGE_SIZE = 200;
+const DEFAULT_CHARGES_PAGE_SIZE = 200;
 const MAX_REPORTS = 50;
 const MAX_FEE_ENTRIES = 100;
 

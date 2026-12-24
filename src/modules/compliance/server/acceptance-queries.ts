@@ -5,7 +5,7 @@ import { getRequiredDocumentTypesForUser } from '@/modules/compliance/domain/acc
 import type { CurrentLegalVersion } from '@/modules/compliance/domain/acceptance-rules';
 
 /** Descobre se a organização do integrador possui gestor vinculado. */
-export async function resolveOrganizationHasManager(
+async function resolveOrganizationHasManager(
   tx: TenantTransaction,
   organizationId: string,
 ): Promise<boolean> {

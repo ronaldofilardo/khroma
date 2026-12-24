@@ -52,14 +52,14 @@ export async function queryBatchesPaginatedTx(
   };
 }
 
-export function queryBatchSerialsTx(tx: TenantTransaction, batchId: string) {
+export function queryBatchSerialsTx(tx: TenantTransaction, batchId: string, limit = 1000) {
   return tx.equipmentInventory.findMany({
-    where: { batchId }, orderBy: { createdAt: 'asc' },
+    where: { batchId }, orderBy: { createdAt: 'asc' }, take: limit,
     select: { id: true, status: true, serialNumber: true, distributorOrgId: true, assignedOrgId: true, product: { select: { id: true, code: true, name: true } } },
   });
 }
 
-export function queryCentralAvailableStockTx(tx: TenantTransaction, limit = 1000) {
+function queryCentralAvailableStockTx(tx: TenantTransaction, limit = 1000) {
   return tx.equipmentInventory.findMany({
     where: { status: 'EM_ESTOQUE', parentInventoryId: null },
     orderBy: { createdAt: 'asc' },

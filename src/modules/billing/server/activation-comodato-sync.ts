@@ -17,9 +17,19 @@ async function syncComodatoHeaders(
   comodatoChargeIds: readonly string[],
   extraData: Record<string, unknown>,
 ): Promise<void> {
+  if (comodatoChargeIds.length === 0) return;
+  const allInst = await tx.comodatoInstallment.findMany({
+    where: { comodatoChargeId: { in: [...comodatoChargeIds] } },
+    select: { comodatoChargeId: true, status: true },
+  });
+  const statusesByCharge = new Map<string, (typeof allInst)[number]['status'][]>();
+  for (const entry of Array.isArray(allInst) ? allInst : []) {
+    const list = statusesByCharge.get(entry.comodatoChargeId) ?? [];
+    list.push(entry.status);
+    statusesByCharge.set(entry.comodatoChargeId, list);
+  }
   for (const comodatoChargeId of comodatoChargeIds) {
-    const allInst = await tx.comodatoInstallment.findMany({ where: { comodatoChargeId }, select: { status: true } });
-    const status = resolveComodatoHeaderStatus((Array.isArray(allInst) ? allInst : []).map((entry) => entry.status));
+    const status = resolveComodatoHeaderStatus(statusesByCharge.get(comodatoChargeId) ?? []);
     await tx.comodatoCharge.update({ where: { id: comodatoChargeId }, data: { status, ...extraData } });
     await syncComodatoElapsedOnInventory(tx, comodatoChargeId);
   }

@@ -36,7 +36,7 @@ export const createPointSchema = z.object({
   isIndoor: z.boolean().default(false),
 });
 
-export const checkinEntrySchema = z.object({
+const checkinEntrySchema = z.object({
   contractItemId: z.string().uuid('ID de equipamento inválido.'),
   relocationReason: optionalText(500),
 });

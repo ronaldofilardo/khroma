@@ -17,7 +17,7 @@ const nullableComodatoMoneySchema = z
     return Math.round(parsed * 100) / 100;
   });
 
-export const comodatoPriceEntryInputSchema = z.object({
+const comodatoPriceEntryInputSchema = z.object({
   productId: z.string().uuid('ID de produto inválido.'),
   price24: nullableComodatoMoneySchema,
   price36: nullableComodatoMoneySchema,

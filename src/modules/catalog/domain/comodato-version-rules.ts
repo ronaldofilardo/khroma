@@ -16,7 +16,7 @@ function valuesDiffer(left: number | null, right: number | null): boolean {
   return Math.abs(left - right) > 0.005;
 }
 
-export function rowHasComodatoChanges(
+function rowHasComodatoChanges(
   current: ComodatoPriceRowInput | undefined,
   next: ComodatoPriceRowInput,
 ): boolean {

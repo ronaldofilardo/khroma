@@ -1,16 +1,14 @@
 import { z } from 'zod';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { ValidationError } from '@/server/errors';
-import { hasRolePermission } from '@/server/role-permissions';
-import type { Permission } from '@/server/permissions';
 import type { Session } from '@/server/session';
-import { canMuteNotificationType, listMutableNotificationTypes } from '../domain/notification-catalog-rules';
+import { canMuteNotificationType } from '../domain/notification-catalog-rules';
 import {
   NOTIFICATION_CATEGORIES, NOTIFICATION_KINDS, NOTIFICATION_TYPES,
-  type NotificationCountsDto, type NotificationPreferenceDto, type NotificationRole,
+  type NotificationCountsDto,
 } from '../domain/notification-types';
 import {
-  countUnreadNotificationsInTx, listNotificationsPageInTx, listUserPreferencesInTx,
+  countUnreadNotificationsInTx, listNotificationsPageInTx,
   markAllAvisosReadInTx, markNotificationReadInTx, upsertUserPreferenceInTx,
   type ListNotificationsPageResult,
 } from './notification-repository';
@@ -46,19 +44,6 @@ export async function markMyNotificationRead(session: Session, rawInput: unknown
 
 export async function markAllMyAvisosRead(session: Session): Promise<number> {
   return executeTenantTransaction(session, 'notification:manage', (tx) => markAllAvisosReadInTx(tx, session.userId));
-}
-
-export async function listMyNotificationPreferences(session: Session): Promise<NotificationPreferenceDto[]> {
-  return executeTenantTransaction(session, 'notification:read', async (tx) => {
-    const mutedMap = await listUserPreferencesInTx(tx, session.userId);
-    const available = listMutableNotificationTypes(
-      session.role as NotificationRole,
-      (candidateRole, permission) => hasRolePermission(candidateRole, permission as Permission),
-    );
-    return available.map(({ type, spec }) => ({
-      type, category: spec.category, label: spec.label, muted: mutedMap.get(type) ?? false,
-    }));
-  });
 }
 
 export async function toggleMyNotificationPreference(session: Session, rawInput: unknown): Promise<void> {

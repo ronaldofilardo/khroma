@@ -1,10 +1,10 @@
-export const ASAAS_PAID_STATUSES: ReadonlySet<string> = new Set([
+const ASAAS_PAID_STATUSES: ReadonlySet<string> = new Set([
   'RECEIVED',
   'CONFIRMED',
   'RECEIVED_IN_CASH',
 ]);
 
-export const ASAAS_REFUND_STATUSES: ReadonlySet<string> = new Set([
+const ASAAS_REFUND_STATUSES: ReadonlySet<string> = new Set([
   'REFUNDED',
   'CHARGEBACK_REQUESTED',
   'CHARGEBACK_DISPUTE',

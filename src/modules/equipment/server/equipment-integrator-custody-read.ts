@@ -1,6 +1,4 @@
-import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
-import { assertAuthorized } from '@/server/authorize';
-import type { Session } from '@/server/session';
+import type { TenantTransaction } from '@/server/tenant-transaction';
 import { LATEST_DISPATCH_MOVEMENT_INCLUDE, LATEST_FULFILLMENT_INCLUDE } from './equipment-fulfillment-select';
 
 const CUSTODY_INCLUDE = {
@@ -23,12 +21,4 @@ export function queryIntegratorInTransitTx(tx: TenantTransaction, organizationId
     orderBy: { createdAt: 'desc' },
     include: CUSTODY_INCLUDE,
   });
-}
-
-export async function listIntegratorInTransitEquipment(session: Session) {
-  assertAuthorized(session, 'equipment:receive');
-
-  return executeTenantTransaction(session, 'equipment:receive', (tx) =>
-    queryIntegratorInTransitTx(tx, session.organizationId),
-  );
 }

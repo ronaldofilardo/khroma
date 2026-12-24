@@ -36,38 +36,6 @@ export function queryIntegratorRequestsTx(tx: TenantTransaction, organizationId:
   });
 }
 
-export async function listIntegratorRequests(session: Session) {
-  assertAuthorized(session, 'equipment:request');
-  return executeTenantTransaction(session, 'equipment:request', (tx) =>
-    queryIntegratorRequestsTx(tx, session.organizationId),
-  );
-}
-
-export async function listDistributorSentRequests(session: Session) {
-  return listIntegratorRequests(session);
-}
-
-export async function listDistributorReceivedRequests(session: Session) {
-  assertAuthorized(session, 'equipment:request:manage');
-
-  return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
-    const whereClause =
-      session.role === 'SUPORTE'
-        ? { destination: 'GESTOR_DISTRIBUIDOR' as const, deletedAt: null }
-        : { destination: 'GESTOR_DISTRIBUIDOR' as const, targetOrgId: session.organizationId, deletedAt: null };
-
-    return tx.equipmentRequest.findMany({
-      where: whereClause,
-      orderBy: { createdAt: 'desc' },
-      take: 200,
-      include: {
-        ...REQUEST_INCLUDE,
-        requesterOrg: { select: { id: true, name: true } },
-      },
-    });
-  });
-}
-
 export async function queryIntegratorRoutingTx(tx: TenantTransaction, organizationId: string) {
   const org = await tx.organization.findUnique({
     where: { id: organizationId },

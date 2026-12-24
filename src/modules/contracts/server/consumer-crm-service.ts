@@ -5,7 +5,7 @@ import { recordAudit } from '@/server/audit';
 import { CRM_ACCOUNT_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { enableCrmBaseLicense } from './consumer-crm-license-service';
 
-export { CRM_APP_SERVICE_CODE, CRM_ACCOUNT_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+export { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 
 export async function lockConsumerAccount(
   tx: TenantTransaction,

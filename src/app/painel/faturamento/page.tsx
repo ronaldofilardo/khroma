@@ -2,14 +2,14 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
-import { listComodatoWithdrawals } from '@/modules/billing/server/comodato-withdrawal-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
+import { ListPageSkeleton } from '@/app/painel/components/list-page-skeleton';
 import { type FaturamentoRawParams } from './faturamento-suporte-loader';
 import { FaturamentoContent } from './components/faturamento-content';
 import { FaturamentoSkeleton } from './components/faturamento-skeleton';
 import { AccessStateSyncButton } from './components/access-state-sync-button';
-import { ComodatoWithdrawalsSection } from '@/app/painel/equipamentos/components/comodato-withdrawals-section';
+import { FaturamentoWithdrawalsLoader } from './components/faturamento-withdrawals-loader';
 
 export const metadata = { title: 'Central de Faturamento & Saúde — KHROMA CRM' };
 
@@ -43,7 +43,6 @@ export default async function FaturamentoPage({
   const canSyncAccessState =
     session.scope === 'SUPORTE' && hasRolePermission(session.role, 'closing:emit');
   const showWithdrawals = session.scope === 'SUPORTE' || session.scope === 'GESTOR';
-  const withdrawalsPayload = showWithdrawals ? await listComodatoWithdrawals(session) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,13 +66,10 @@ export default async function FaturamentoPage({
           currentConsumerQuery={consumerQuery}
         />
       </Suspense>
-      {withdrawalsPayload ? (
-        <ComodatoWithdrawalsSection
-          payload={withdrawalsPayload}
-          canStart={session.scope === 'SUPORTE'}
-          canReinstall={session.scope === 'SUPORTE'}
-          canApplyPenalty={session.scope === 'SUPORTE'}
-        />
+      {showWithdrawals ? (
+        <Suspense fallback={<ListPageSkeleton label="Carregando retiradas de comodato" rowCount={3} />}>
+          <FaturamentoWithdrawalsLoader session={session} />
+        </Suspense>
       ) : null}
     </div>
   );

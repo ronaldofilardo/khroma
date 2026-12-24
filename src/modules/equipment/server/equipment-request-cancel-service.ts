@@ -10,7 +10,6 @@ import {
   releaseGestorReservedInventories,
   reopenOriginIfNoPendingSiblings,
 } from './equipment-request-reopen-guard';
-import { releaseDemandAllocationsForRequest } from './demand-allocation-release-service';
 
 /** Cancela uma solicitação de remessa pendente aberta pelo próprio integrador. */
 export async function cancelOwnEquipmentRequest(
@@ -75,15 +74,4 @@ export async function cancelOwnEquipmentRequest(
 
     return { id: request.id, status: 'CANCELADO' as const, resolvedAt: now, destination: request.destination };
   });
-}
-
-export async function cancelOwnEquipmentRequestWithRelease(
-  session: Session,
-  input: { readonly requestId: string },
-) {
-  const result = await cancelOwnEquipmentRequest(session, input);
-  if (result.destination === 'SUPORTE_CENTRAL') {
-    await releaseDemandAllocationsForRequest(result.id, session.userId);
-  }
-  return result;
 }
