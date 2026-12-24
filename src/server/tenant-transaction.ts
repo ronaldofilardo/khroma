@@ -14,7 +14,9 @@ import { assertAcceptancesUpToDate } from '@/server/acceptance-guard';
  * Cada caminho de acesso tem um escopo declarado em docs/ste-dev.md §3.2.
  */
 
-export type TenantTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+import type { TenantTransaction } from '@/server/db-types';
+
+export type { TenantTransaction };
 
 type TenantTransactionOptions = {
   readonly maxWait?: number;

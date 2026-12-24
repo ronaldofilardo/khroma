@@ -29,12 +29,12 @@ import {
 } from './integrator-asaas-account-persist';
 
 const session: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'u-1',
   organizationId: 'org-1',
   email: 'i@khroma.local',
-  role: 'INTEGRADOR',
-  scope: 'PARCEIRA',
-  sessionVersion: 1,
+  role: 'INTEGRADOR', scope: 'INTEGRADOR',
 };
 
 const now = new Date('2026-12-01T12:00:00.000Z');

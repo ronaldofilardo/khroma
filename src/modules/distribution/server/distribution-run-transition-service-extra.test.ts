@@ -27,7 +27,9 @@ import { markDistributionRunPaid, reconcileDistributionRun } from './distributio
 
 const runId = '11111111-1111-4111-8111-111111111111';
 const session: Session = {
-  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE',
 };
 
 describe('distribution-run-transition-service extra', () => {

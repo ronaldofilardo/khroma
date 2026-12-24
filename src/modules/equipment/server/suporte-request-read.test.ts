@@ -18,12 +18,13 @@ vi.mock('@/server/tenant-transaction', () => ({
 import { listSuporteDispatchRequests, querySuporteDispatchRequestsTx } from './suporte-request-read';
 
 const session: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'user-1',
   organizationId: 'org-1',
   email: 'sup@khroma.local',
   role: 'SUPORTE',
   scope: 'SUPORTE',
-  sessionVersion: 1,
 };
 
 describe('suporte-request-read', () => {

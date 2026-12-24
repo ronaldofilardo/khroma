@@ -15,15 +15,17 @@ import {
   syncManagerDddsOnUpdate,
 } from './manager-update-ddd-sync';
 
+const mockDddRouteFindMany = vi.fn();
+const mockDddRouteDeleteMany = vi.fn();
 const mockTx = {
-  dddRoute: { findMany: vi.fn(), deleteMany: vi.fn() },
+  dddRoute: { findMany: mockDddRouteFindMany, deleteMany: mockDddRouteDeleteMany },
 } as unknown as TenantTransaction;
 
 describe('manager-update-ddd-sync', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockTx.dddRoute.findMany.mockResolvedValue([{ ddd: '11' }]);
-    mockTx.dddRoute.deleteMany.mockResolvedValue({ count: 1 });
+    mockDddRouteFindMany.mockResolvedValue([{ ddd: '11' }]);
+    mockDddRouteDeleteMany.mockResolvedValue({ count: 1 });
   });
 
   it('retorna objeto vazio quando assignedDdds é undefined', async () => {

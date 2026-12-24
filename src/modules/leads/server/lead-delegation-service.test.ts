@@ -24,7 +24,9 @@ import { delegateLeadToIntegrator } from './lead-delegation-service';
 const leadId = '11111111-1111-4111-8111-111111111111';
 const integratorOrgId = '22222222-2222-4222-8222-222222222222';
 const gestorSession: Session = {
-  userId: 'u-g', organizationId: 'org-g', email: 'g@khroma.local', role: 'GESTOR', scope: 'PARCEIRA', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-g', organizationId: 'org-g', email: 'g@khroma.local', role: 'GESTOR', scope: 'GESTOR',
 };
 
 describe('delegateLeadToIntegrator', () => {

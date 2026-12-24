@@ -31,7 +31,9 @@ vi.mock('@/server/tenant-transaction', () => ({
 import { getSupportOverview } from './support-overview-read';
 
 const supportSession: Session = {
-  userId: 'u-1', organizationId: 'org-s', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-s', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE',
 };
 
 describe('getSupportOverview', () => {
@@ -48,7 +50,7 @@ describe('getSupportOverview', () => {
 
   it('bloqueia perfil diferente de SUPORTE', async () => {
     await expect(
-      getSupportOverview({ ...supportSession, role: 'GESTOR', scope: 'PARCEIRA' }),
+      getSupportOverview({ ...supportSession, role: 'GESTOR', scope: 'GESTOR' }),
     ).rejects.toThrow(ForbiddenError);
   });
 

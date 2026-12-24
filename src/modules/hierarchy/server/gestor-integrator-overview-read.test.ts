@@ -31,12 +31,12 @@ vi.mock('./gestor-integrator-overview-mapper', () => ({
 import { getIntegratorConsumersOverview } from './gestor-integrator-overview-read';
 
 const gestorSession: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'user-g',
   organizationId: 'org-g',
   email: 'g@khroma.local',
-  role: 'GESTOR',
-  scope: 'PARCEIRA',
-  sessionVersion: 1,
+  role: 'GESTOR', scope: 'GESTOR',
 };
 
 describe('getIntegratorConsumersOverview', () => {

@@ -40,12 +40,13 @@ const itemId = '33333333-3333-4333-8333-333333333333';
 const validInput = { withdrawalId, consumerAccountId: accountId, contractItemId: itemId };
 
 const intSession: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'u-1',
   organizationId: 'org-1',
   email: 'i@khroma.local',
   role: 'INTEGRADOR',
   scope: 'INTEGRADOR',
-  sessionVersion: 1,
 };
 
 const activeWithdrawal = {

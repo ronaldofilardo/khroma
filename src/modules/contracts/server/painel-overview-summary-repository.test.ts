@@ -16,12 +16,12 @@ const mockTx = {
 } as unknown as TenantTransaction;
 
 const coordSession: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'u-1',
   organizationId: 'org-1',
   email: 'c@khroma.local',
-  role: 'COORDENADOR',
-  scope: 'PARCEIRA',
-  sessionVersion: 1,
+  role: 'COORDENADOR', scope: 'GESTOR',
 };
 
 describe('painel-overview-summary-repository', () => {

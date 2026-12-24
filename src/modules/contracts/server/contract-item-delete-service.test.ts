@@ -41,7 +41,9 @@ vi.mock('./contract-item-delete-guard', () => ({ assertAssetRemovable: mocks.ass
 import { deleteContractItem } from './contract-item-delete-service';
 
 const session: Session = {
-  userId: 'u-1', organizationId: 'org-1', email: 'i@khroma.local', role: 'INTEGRADOR', scope: 'PARCEIRA', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-1', email: 'i@khroma.local', role: 'INTEGRADOR', scope: 'INTEGRADOR',
 };
 const itemId = '11111111-1111-4111-8111-111111111111';
 

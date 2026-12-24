@@ -31,12 +31,12 @@ vi.mock('@/modules/locations/server/location-reset-service', () => ({ clearItemL
 import { updateContractItem } from './contract-item-update-service';
 
 const session: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'user-1',
   organizationId: 'org-1',
   email: 'int@khroma.local',
-  role: 'INTEGRADOR',
-  scope: 'PARCEIRA',
-  sessionVersion: 1,
+  role: 'INTEGRADOR', scope: 'INTEGRADOR',
 };
 
 const itemId = '11111111-1111-4111-8111-111111111111';

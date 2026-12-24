@@ -12,7 +12,9 @@ const mockTx = {
 } as unknown as TenantTransaction;
 
 const supportSession: Session = {
-  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE',
 };
 
 describe('queryFaturamentoPanelData', () => {
@@ -42,7 +44,7 @@ describe('queryFaturamentoPanelData', () => {
   it('omite consulta de taxas operacionais para perfis não SUPORTE', async () => {
     const res = await queryFaturamentoPanelData(
       mockTx,
-      { ...supportSession, role: 'GESTOR', scope: 'PARCEIRA' },
+      { ...supportSession, role: 'GESTOR', scope: 'GESTOR' },
       ['org-1'],
       {},
     );

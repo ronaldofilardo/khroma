@@ -32,7 +32,9 @@ import { transferPortfolio } from './portfolio-transfer-service';
 const fromId = '11111111-1111-4111-8111-111111111111';
 const toId = '22222222-2222-4222-8222-222222222222';
 const supportSession: Session = {
-  userId: 'u-1', organizationId: 'org-s', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-s', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE',
 };
 
 describe('transferPortfolio', () => {
@@ -44,7 +46,7 @@ describe('transferPortfolio', () => {
 
   it('bloqueia perfil não SUPORTE e payload inválido', async () => {
     await expect(
-      transferPortfolio({ ...supportSession, role: 'GESTOR', scope: 'PARCEIRA' }, {}),
+      transferPortfolio({ ...supportSession, role: 'GESTOR', scope: 'GESTOR' }, {}),
     ).rejects.toThrow(ForbiddenError);
 
     await expect(transferPortfolio(supportSession, { fromManagerOrgId: 'bad' })).rejects.toThrow(ValidationError);

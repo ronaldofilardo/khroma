@@ -23,22 +23,22 @@ describe('stock-lifecycle-rules extra', () => {
 
     expect(deriveStockLifecycleStage({
       inventoryStatus: 'INSTALADO', inventoryActivation: null, currentContract: contract,
-      childServices: [{ activationStatus: 'BLOQUEADO' }],
+      childServices: [{ status: 'LIGADO', activationStatus: 'BLOQUEADO' }],
     })).toBe('BLOCKED_DELINQUENCY');
 
     expect(deriveStockLifecycleStage({
       inventoryStatus: 'INSTALADO', inventoryActivation: null, currentContract: contract,
-      childServices: [{ activationStatus: 'ATIVO' }],
+      childServices: [{ status: 'LIGADO', activationStatus: 'ATIVO' }],
     })).toBe('ACTIVE_AT_CLIENT');
 
     expect(deriveStockLifecycleStage({
       inventoryStatus: 'INSTALADO', inventoryActivation: null, currentContract: contract,
-      childServices: [{ activationStatus: 'AGUARDANDO_LOCALIZACAO' }],
+      childServices: [{ status: 'LIGADO', activationStatus: 'AGUARDANDO_LOCALIZACAO' }],
     })).toBe('INSTALLED_AWAITING_LICENSE');
 
     expect(deriveStockLifecycleStage({
       inventoryStatus: 'INSTALADO', inventoryActivation: null, currentContract: contract,
-      childServices: [{ activationStatus: 'DESATIVADO' }],
+      childServices: [{ status: 'DESLIGADO', activationStatus: 'DESATIVADO' }],
     })).toBe('DEACTIVATED');
   });
 

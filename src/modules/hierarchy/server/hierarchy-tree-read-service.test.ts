@@ -24,7 +24,9 @@ vi.mock('./hierarchy-tree-repository', () => ({
 import { listHierarchy } from './hierarchy-tree-read-service';
 
 const baseSession: Session = {
-  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE',
 };
 
 describe('listHierarchy', () => {
@@ -50,11 +52,11 @@ describe('listHierarchy', () => {
       integrators: [{ id: 'int-1', commissionPercent: 8 }],
       team: [{ id: 'u-2' }],
     });
-    const gestorRes = await listHierarchy({ ...baseSession, role: 'GESTOR', scope: 'PARCEIRA' });
+    const gestorRes = await listHierarchy({ ...baseSession, role: 'GESTOR', scope: 'GESTOR' });
     expect(gestorRes.integrators?.[0]).toMatchObject({ commissionPercent: 8, isBlocked: true });
 
     mocks.queryTeam.mockResolvedValueOnce([{ id: 'u-3' }]);
-    const intRes = await listHierarchy({ ...baseSession, role: 'INTEGRADOR', scope: 'PARCEIRA' });
+    const intRes = await listHierarchy({ ...baseSession, role: 'INTEGRADOR', scope: 'INTEGRADOR' });
     expect(intRes).toEqual({ team: [{ id: 'u-3' }] });
   });
 });

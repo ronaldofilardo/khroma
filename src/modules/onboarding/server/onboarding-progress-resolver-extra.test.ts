@@ -5,12 +5,13 @@ import { resolveAutoCompletedSteps } from './onboarding-progress-resolver';
 
 function makeSession(role: Session['role']): Session {
   return {
+    sessionId: 'sess-1',
+    expiresAt: new Date('2099-01-01T00:00:00.000Z'),
     userId: 'user-1',
     organizationId: 'org-1',
     email: 'user@khroma.local',
     role,
-    scope: role === 'SUPORTE' ? 'SUPORTE' : 'PARCEIRA',
-    sessionVersion: 1,
+    scope: role === 'SUPORTE' ? 'SUPORTE' : role === 'GESTOR' || role === 'COORDENADOR' ? 'GESTOR' : 'INTEGRADOR',
   };
 }
 

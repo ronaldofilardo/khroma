@@ -22,7 +22,9 @@ vi.mock('./equipment-scanner-persist', () => ({ persistScannedInventoryAndProgre
 import { scanEquipmentSerialsAtomically } from './equipment-scanner-batch-service';
 
 const session: Session = {
-  userId: 'u-1', organizationId: 'org-1', email: 'e@khroma.local', role: 'ESTOQUISTA', scope: 'SUPORTE', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-1', email: 'e@khroma.local', role: 'ESTOQUISTA', scope: 'SUPORTE',
 };
 
 describe('scanEquipmentSerialsAtomically extra', () => {

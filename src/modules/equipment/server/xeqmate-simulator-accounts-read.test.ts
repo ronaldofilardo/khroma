@@ -21,7 +21,9 @@ vi.mock('./xeqmate-account-signal-read', () => ({ loadXeqmateSignalsByAccounts: 
 import { listSimulatorTargetAccounts } from './xeqmate-simulator-accounts-read';
 
 const supportSession: Session = {
-  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE', sessionVersion: 1,
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE',
 };
 
 describe('listSimulatorTargetAccounts', () => {
@@ -31,7 +33,7 @@ describe('listSimulatorTargetAccounts', () => {
 
   it('rejeita escopo diferente de SUPORTE e retorna vazio sem contas', async () => {
     await expect(
-      listSimulatorTargetAccounts({ ...supportSession, scope: 'PARCEIRA' }),
+      listSimulatorTargetAccounts({ ...supportSession, scope: 'INTEGRADOR' }),
     ).rejects.toThrow(ForbiddenError);
 
     mockTx.consumerAccount.findMany.mockResolvedValueOnce([]);

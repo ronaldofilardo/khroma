@@ -24,12 +24,13 @@ vi.mock('../domain/equipment-map-grouping', () => ({ groupEquipmentsIntoMapPins:
 import { loadEquipmentMap } from './equipment-map-read';
 
 const session: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'u-1',
   organizationId: 'org-1',
   email: 's@khroma.local',
   role: 'SUPORTE',
   scope: 'SUPORTE',
-  sessionVersion: 1,
 };
 
 describe('loadEquipmentMap extra', () => {

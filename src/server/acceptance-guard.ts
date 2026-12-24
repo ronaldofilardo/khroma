@@ -1,4 +1,4 @@
-import type { TenantTransaction } from '@/server/tenant-transaction';
+import type { TenantTransaction } from '@/server/db-types';
 import { ForbiddenError } from '@/server/errors';
 import type { Permission } from '@/server/permissions';
 import type { Session } from '@/server/session';

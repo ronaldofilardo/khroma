@@ -19,12 +19,13 @@ vi.mock('@/server/tenant-transaction', () => ({
 import { listComodatoWithdrawals, queryComodatoWithdrawalsTx } from './comodato-withdrawal-read-service';
 
 const baseSession: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'user-1',
   organizationId: 'org-1',
   email: 'u@khroma.local',
   role: 'SUPORTE',
   scope: 'SUPORTE',
-  sessionVersion: 1,
 };
 
 const sampleRows = [
@@ -75,7 +76,7 @@ describe('comodato-withdrawal-read-service', () => {
 
   it('rejeita escopo não autorizado', async () => {
     await expect(
-      listComodatoWithdrawals({ ...baseSession, role: 'ESTOQUISTA', scope: 'ESTOQUE' }),
+      listComodatoWithdrawals({ ...baseSession, role: 'ESTOQUISTA', scope: 'SUPORTE' }),
     ).rejects.toThrow(ForbiddenError);
   });
 });

@@ -36,12 +36,13 @@ vi.mock('./manager-ddd-route-service', () => ({ upsertManagerDddRoutes: mocks.up
 import { createManager } from './manager-create-service';
 
 const supportSession: Session = {
+  sessionId: 'sess-1',
+  expiresAt: new Date('2099-01-01T00:00:00.000Z'),
   userId: 'user-sup',
   organizationId: 'org-sup',
   email: 'sup@khroma.local',
   role: 'SUPORTE',
   scope: 'SUPORTE',
-  sessionVersion: 1,
 };
 
 const validInput = {
@@ -70,7 +71,7 @@ describe('createManager', () => {
   });
 
   it('bloqueia perfil diferente de SUPORTE e rejeita payload inválido', async () => {
-    await expect(createManager({ ...supportSession, role: 'GESTOR', scope: 'PARCEIRA' }, validInput)).rejects.toThrow(
+    await expect(createManager({ ...supportSession, role: 'GESTOR', scope: 'GESTOR' }, validInput)).rejects.toThrow(
       ForbiddenError,
     );
     await expect(createManager(supportSession, { name: '' })).rejects.toThrow(ValidationError);

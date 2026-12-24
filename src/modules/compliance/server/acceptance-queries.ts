@@ -1,5 +1,5 @@
 import type { LegalDocumentType } from '@prisma/client';
-import type { TenantTransaction } from '@/server/tenant-transaction';
+import type { TenantTransaction } from '@/server/db-types';
 import type { Session } from '@/server/session';
 import { getRequiredDocumentTypesForUser } from '@/modules/compliance/domain/acceptance-policy-rules';
 import type { CurrentLegalVersion } from '@/modules/compliance/domain/acceptance-rules';
