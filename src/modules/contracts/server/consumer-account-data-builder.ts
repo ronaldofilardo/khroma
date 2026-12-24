@@ -31,7 +31,9 @@ function buildConsumerProfileData(input: ConsumerProfileInput) {
     name: input.name,
     kind: input.kind,
     personType,
-    document: rawDocument,
+    // LGPD (Fase 4b expand-and-contract): deixa de gravar PII em texto claro;
+    // leitores priorizam *_encrypted com fallback para registros legados.
+    document: null,
     documentEncrypted: rawDocument ? encryptField(rawDocument) : null,
     documentHash: rawDocument ? hashDocument(rawDocument) : null,
     cep: toOpt(input.cep),
@@ -39,7 +41,7 @@ function buildConsumerProfileData(input: ConsumerProfileInput) {
     phone: toOpt(input.phone),
     email: toOpt(input.email),
     responsibleName: isPj ? toOpt(input.responsibleName) : null,
-    responsibleCpf: rawResponsibleCpf,
+    responsibleCpf: null,
     responsibleCpfEncrypted: rawResponsibleCpf ? encryptField(rawResponsibleCpf) : null,
     responsibleCpfHash: rawResponsibleCpf ? hashDocument(rawResponsibleCpf) : null,
     responsibleEmail: isPj ? toOpt(input.responsibleEmail) : null,

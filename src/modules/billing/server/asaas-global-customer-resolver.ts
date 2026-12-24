@@ -60,7 +60,9 @@ export async function ensureGlobalAsaasCustomerForConsumer(
   if (!account) throw new NotFoundError('Conta consumidora não encontrada.');
   if (account.asaasCustomerId) return account.asaasCustomerId;
 
-  const rawDoc = account.document ?? decryptOptionalDocument(account.documentEncrypted);
+  const rawDoc =
+    (account.documentEncrypted ? decryptOptionalDocument(account.documentEncrypted) : '') ||
+    (account.document ?? '');
   const cpfCnpj = assertValidDocument(rawDoc, 'Conta consumidora');
   const customerId = await createGlobalAsaasCustomer({
     name: account.name, cpfCnpj, email: account.email, phone: onlyDigits(account.phone) || null,
