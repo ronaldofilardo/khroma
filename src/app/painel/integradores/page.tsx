@@ -17,6 +17,10 @@ export default async function IntegradoresPage() {
     redirect('/entrar');
   }
 
+  if (session.role !== 'SUPORTE' && session.role !== 'GESTOR') {
+    redirect('/painel');
+  }
+
   const canReadPortfolio = session.role === 'GESTOR' && hasRolePermission(session.role, 'conta:read');
   const [hierarchyData, portfolioData] = await Promise.all([
     listHierarchy(session),
@@ -57,6 +61,7 @@ export default async function IntegradoresPage() {
         integrators={combinedIntegrators}
         managers={managers}
         isSupport={session.role === 'SUPORTE'}
+        canCreate={hasRolePermission(session.role, 'organization:create')}
         consumers={portfolioData.consumers}
       />
     </div>

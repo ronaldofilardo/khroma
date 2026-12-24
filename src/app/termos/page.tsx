@@ -1,18 +1,13 @@
-import { redirect } from 'next/navigation';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { Stack } from '@/design-system/primitives/stack';
 import { LegalDraftNotice } from '@/design-system/legal-draft-notice';
-import { tryAuthenticateRequest } from '@/server/authenticate';
 import { TERMS_SECTIONS } from './termos-content';
 
 export const metadata = { title: 'Termos de Uso' };
-export const dynamic = 'force-dynamic';
 
-/** Rota privada: exige sessão autenticada. */
-export default async function TermsPage() {
-  const session = await tryAuthenticateRequest();
-  if (session === null) redirect('/entrar');
+/** Rota pública estática (LGPD: transparência prévia ao aceite/login). */
+export default function TermsPage() {
 
   return (
     <Stack as="main" gap="lg" className="mx-auto max-w-3xl p-[var(--space-12)]">

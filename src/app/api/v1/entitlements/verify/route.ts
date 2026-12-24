@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { createCorrelationId } from '@/lib/logger';
+import { extractTrustedClientIp } from '@/server/client-ip';
+import { consume, RATE_LIMITS } from '@/server/rate-limit';
 import { executeSystemTransaction } from '@/server/tenant-transaction';
 import { isXeqmateApiAuthorized } from '@/modules/equipment/server/entitlement-signature';
 import { verifyRealEntitlement } from '@/modules/equipment/server/entitlement-verify-service';
@@ -14,9 +17,20 @@ const querySchema = z
   });
 
 export async function GET(request: Request): Promise<NextResponse> {
+  const correlationId = createCorrelationId();
+  const baseHeaders = { 'Cache-Control': 'no-store', 'x-correlation-id': correlationId };
+  const { ip: clientIp } = extractTrustedClientIp(request.headers);
+  const rate = consume({ key: `entitlements:verify:${clientIp ?? 'unknown'}`, ...RATE_LIMITS.global });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'rate_limit_exceeded' },
+      { status: 429, headers: { ...baseHeaders, 'Retry-After': String(rate.retryAfterSeconds) } },
+    );
+  }
+
   const tokenHeader = request.headers.get('x-xeqmate-token');
   if (!isXeqmateApiAuthorized(tokenHeader)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401, headers: baseHeaders });
   }
 
   const url = new URL(request.url);
@@ -27,19 +41,20 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'validation_error', details: parsed.error.flatten().fieldErrors },
-      { status: 400 },
+      { status: 400, headers: baseHeaders },
     );
   }
 
-  const result = await executeSystemTransaction(async (tx) => {
-    return verifyRealEntitlement(tx, {
-      serialNumber: parsed.data.serial,
-      contractItemId: parsed.data.contractItemId,
+  try {
+    const result = await executeSystemTransaction(async (tx) => {
+      return verifyRealEntitlement(tx, {
+        serialNumber: parsed.data.serial,
+        contractItemId: parsed.data.contractItemId,
+      });
     });
-  });
-
-  return NextResponse.json(result, {
-    status: 200,
-    headers: { 'Cache-Control': 'no-store' },
-  });
+    return NextResponse.json(result, { status: 200, headers: baseHeaders });
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'entitlement_verify_failed', correlationId, message: error instanceof Error ? error.message : 'unknown' }));
+    return NextResponse.json({ error: 'processing_failed' }, { status: 500, headers: baseHeaders });
+  }
 }

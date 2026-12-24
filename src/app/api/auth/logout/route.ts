@@ -17,7 +17,11 @@ export async function POST(request: Request): Promise<Response> {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   if (token !== undefined && token.length > 0) {
-    await revokeSessionByTokenHash(hashSessionToken(token));
+    try {
+      await revokeSessionByTokenHash(hashSessionToken(token));
+    } catch (error) {
+      console.error(JSON.stringify({ event: 'logout_revoke_failed', correlationId, message: error instanceof Error ? error.message : 'unknown' }));
+    }
   }
 
   const response = NextResponse.json(successResponse({ revoked: true }), {

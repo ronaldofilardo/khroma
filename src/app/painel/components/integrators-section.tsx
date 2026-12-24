@@ -16,11 +16,13 @@ export function IntegratorsSection({
   integrators,
   managers,
   isSupport,
+  canCreate = false,
   consumers = [],
 }: {
   readonly integrators: readonly IntegratorItem[];
   readonly managers: readonly ManagerOption[];
   readonly isSupport: boolean;
+  readonly canCreate?: boolean;
   readonly consumers?: readonly PortfolioConsumerDto[];
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,9 +50,11 @@ export function IntegratorsSection({
             Empresas credenciadas e seus respectivos clientes finais atendidos na região.
           </Text>
         </div>
-        <Button size="sm" onClick={() => setIsModalOpen(true)}>
-          + Novo Integrador
-        </Button>
+        {canCreate ? (
+          <Button size="sm" onClick={() => setIsModalOpen(true)}>
+            + Novo Integrador
+          </Button>
+        ) : null}
       </div>
 
       <IntegratorStatusPills

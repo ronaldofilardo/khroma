@@ -32,7 +32,7 @@ export default async function FaturamentoPage({
   } catch {
     redirect('/entrar');
   }
-  if (!hasRolePermission(session.role, 'billing:read')) redirect('/painel');
+  if (session.role !== 'SUPORTE' || !hasRolePermission(session.role, 'billing:read')) redirect('/painel');
 
   const params = searchParams ? await searchParams : undefined;
   const period = readStringParam(params?.period);

@@ -37,6 +37,24 @@ export async function processIntegratorAsaasWebhook(input: {
   readonly accessToken: string | null;
   readonly rawBody: string;
 }): Promise<{ readonly outcome: string }> {
+  const account = await executeSystemTransaction(async (tx) => {
+    const found = await tx.integratorAsaasAccount.findUnique({
+      where: { webhookSlug: input.slug },
+      select: {
+        id: true, organizationId: true, environment: true,
+        apiKeyEncrypted: true, webhookTokenEncrypted: true, deletedAt: true,
+      },
+    });
+    if (!found || found.deletedAt !== null || !found.webhookTokenEncrypted || !found.apiKeyEncrypted) {
+      return null;
+    }
+    return found;
+  });
+
+  if (!account || !tokenMatches(input.accessToken, decryptField(account.webhookTokenEncrypted!))) {
+    throw new UnauthorizedError('Webhook não autorizado.');
+  }
+
   let rawJson: unknown;
   try {
     rawJson = JSON.parse(input.rawBody);
@@ -49,34 +67,18 @@ export async function processIntegratorAsaasWebhook(input: {
   }
   const payload = parsed.data;
 
-  const auth = await executeSystemTransaction(async (tx) => {
-    const account = await tx.integratorAsaasAccount.findUnique({
-      where: { webhookSlug: input.slug },
-      select: {
-        id: true, organizationId: true, environment: true,
-        apiKeyEncrypted: true, webhookTokenEncrypted: true, deletedAt: true,
-      },
-    });
-    if (!account || account.deletedAt !== null || !account.webhookTokenEncrypted || !account.apiKeyEncrypted) {
-      return null;
-    }
-    const existing = await tx.asaasEvent.findUnique({ where: { eventId: payload.id }, select: { id: true, outcome: true } });
-    return { account, existing };
-  });
-
-  if (!auth) throw new UnauthorizedError('Webhook não autorizado.');
-  if (!tokenMatches(input.accessToken, decryptField(auth.account.webhookTokenEncrypted!))) {
-    throw new UnauthorizedError('Token de webhook inválido.');
-  }
-  if (auth.existing?.outcome && TERMINAL_OUTCOMES.has(auth.existing.outcome)) {
+  const existing = await executeSystemTransaction((tx) =>
+    tx.asaasEvent.findUnique({ where: { eventId: payload.id }, select: { id: true, outcome: true } }),
+  );
+  if (existing?.outcome && TERMINAL_OUTCOMES.has(existing.outcome)) {
     return { outcome: 'DUPLICATE' };
   }
 
-  const verifiedPayment = await getPayment(auth.account.environment, decryptField(auth.account.apiKeyEncrypted!), payload.payment.id);
+  const verifiedPayment = await getPayment(account.environment, decryptField(account.apiKeyEncrypted!), payload.payment.id);
   const payloadHash = createHash('sha256').update(input.rawBody).digest('hex');
   return applyIntegratorAsaasWebhookTransition({
-    account: { id: auth.account.id, organizationId: auth.account.organizationId, environment: auth.account.environment },
-    existingEventId: auth.existing?.id,
+    account: { id: account.id, organizationId: account.organizationId, environment: account.environment },
+    existingEventId: existing?.id,
     eventId: payload.id,
     eventType: payload.event,
     payloadHash,

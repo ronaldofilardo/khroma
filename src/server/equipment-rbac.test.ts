@@ -47,7 +47,7 @@ describe('Equipment RBAC Matrix', () => {
     expect(() => assertAuthorized(session, 'equipment:dispatch')).not.toThrow();
     expect(() => assertAuthorized(session, 'equipment:receive')).not.toThrow();
     expect(() => assertAuthorized(session, 'equipment:return')).not.toThrow();
-    expect(() => assertAuthorized(session, 'equipment:signal:simulate')).not.toThrow();
+    expect(() => assertAuthorized(session, 'equipment:signal:simulate')).toThrow('Ação não autorizada');
     expect(() => assertAuthorized(session, 'equipment:stock-read')).toThrow('Ação não autorizada');
   });
 
