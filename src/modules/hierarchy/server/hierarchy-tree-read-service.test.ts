@@ -1,0 +1,60 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Session } from '@/server/session';
+
+const mocks = vi.hoisted(() => ({
+  querySuporte: vi.fn(),
+  queryGestor: vi.fn(),
+  queryTeam: vi.fn(),
+  queryBlocked: vi.fn(),
+}));
+
+vi.mock('@/server/authorize', () => ({ assertAuthorized: vi.fn() }));
+vi.mock('@/server/tenant-transaction', () => ({
+  executeTenantTransaction: vi.fn(
+    async (_session: Session, _perm: string, callback: (tx: unknown) => Promise<unknown>) => callback({}),
+  ),
+}));
+vi.mock('./hierarchy-tree-repository', () => ({
+  querySuporteHierarchyData: mocks.querySuporte,
+  queryGestorHierarchyData: mocks.queryGestor,
+  queryTeamMembers: mocks.queryTeam,
+  queryBlockedIntegratorIds: mocks.queryBlocked,
+}));
+
+import { listHierarchy } from './hierarchy-tree-read-service';
+
+const baseSession: Session = {
+  userId: 'u-1', organizationId: 'org-1', email: 's@khroma.local', role: 'SUPORTE', scope: 'SUPORTE', sessionVersion: 1,
+};
+
+describe('listHierarchy', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.queryBlocked.mockResolvedValue(new Set(['int-1']));
+  });
+
+  it('monta árvore completa para SUPORTE', async () => {
+    mocks.querySuporte.mockResolvedValueOnce({
+      managers: [{ id: 'm-1', commissionPercent: null, integrators: [{ id: 'int-1', commissionPercent: 5 }] }],
+      unassignedIntegrators: [{ id: 'int-2', commissionPercent: null }],
+      routes: [{ ddd: '11', responsibleOrgId: 'm-1' }],
+    });
+    const res = await listHierarchy(baseSession);
+    expect(res.managers?.[0]).toMatchObject({ commissionPercent: 0, routes: [{ ddd: '11', responsibleOrgId: 'm-1' }] });
+    expect(res.managers?.[0]?.integrators[0]).toMatchObject({ commissionPercent: 5, isBlocked: true });
+    expect(res.unassignedIntegrators?.[0]).toMatchObject({ commissionPercent: 0, isBlocked: false });
+  });
+
+  it('monta árvore para GESTOR e equipe para INTEGRADOR', async () => {
+    mocks.queryGestor.mockResolvedValueOnce({
+      integrators: [{ id: 'int-1', commissionPercent: 8 }],
+      team: [{ id: 'u-2' }],
+    });
+    const gestorRes = await listHierarchy({ ...baseSession, role: 'GESTOR', scope: 'PARCEIRA' });
+    expect(gestorRes.integrators?.[0]).toMatchObject({ commissionPercent: 8, isBlocked: true });
+
+    mocks.queryTeam.mockResolvedValueOnce([{ id: 'u-3' }]);
+    const intRes = await listHierarchy({ ...baseSession, role: 'INTEGRADOR', scope: 'PARCEIRA' });
+    expect(intRes).toEqual({ team: [{ id: 'u-3' }] });
+  });
+});

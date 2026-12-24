@@ -1,0 +1,66 @@
+import { describe, expect, it, vi } from 'vitest';
+import { loginWithPassword, readClientIp } from './login-action';
+
+const consumeMock = vi.hoisted(() => vi.fn());
+const authMock = vi.hoisted(() => vi.fn());
+const headersMock = vi.hoisted(() => vi.fn());
+
+vi.mock('next/headers', () => ({ headers: headersMock }));
+vi.mock('@/server/rate-limit', () => ({
+  RATE_LIMITS: { login: { limit: 10, windowMs: 60_000 } },
+  consume: consumeMock,
+}));
+vi.mock('@/server/tenant-transaction', () => ({
+  executeAuthTransaction: vi.fn((cb: (tx: unknown) => unknown) => cb({})),
+}));
+vi.mock('./login-attempt-service', () => ({ authenticateUser: authMock }));
+vi.mock('@/lib/logger', () => ({
+  createCorrelationId: vi.fn().mockReturnValue('corr-1'),
+  logger: { info: vi.fn() },
+}));
+
+describe('login-action', () => {
+  it('rejeita payload inválido com VALIDATION_ERROR', async () => {
+    await expect(loginWithPassword({ email: 'bad', password: '' }, '1.2.3.4', null)).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+  });
+
+  it('rejeita quando rate limit bloqueia', async () => {
+    consumeMock.mockReturnValueOnce({ allowed: false, retryAfterSeconds: 30 });
+    await expect(
+      loginWithPassword({ email: 'a@khroma.com', password: 'password123' }, '1.2.3.4', null),
+    ).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+  });
+
+  it.each([
+    [{ kind: 'LOCKED', retryAfterSeconds: 60 }, 'FORBIDDEN'],
+    [{ kind: 'DENIED' }, 'UNAUTHORIZED'],
+  ])('traduz resultado %o em erro %s', async (outcome, expectedCode) => {
+    consumeMock.mockReturnValueOnce({ allowed: true });
+    authMock.mockResolvedValueOnce(outcome);
+    await expect(
+      loginWithPassword({ email: 'a@khroma.com', password: 'password123' }, '1.2.3.4', null),
+    ).rejects.toMatchObject({ code: expectedCode });
+  });
+
+  it('retorna token e sessão quando GRANTED', async () => {
+    const expiresAt = new Date(Date.now() + 60_000);
+    consumeMock.mockReturnValueOnce({ allowed: true });
+    authMock.mockResolvedValueOnce({
+      kind: 'GRANTED',
+      token: 'tok-ok',
+      record: { id: 's-1', expiresAt, user: { id: 'u-1', email: 'a@khroma.com', role: 'SUPORTE', organizationId: 'o-1' } },
+    });
+    const result = await loginWithPassword({ email: 'a@khroma.com', password: 'password123' }, '1.2.3.4', 'UA');
+    expect(result.token).toBe('tok-ok');
+    expect(result.session.userId).toBe('u-1');
+  });
+
+  it('readClientIp retorna IP confiável ou unknown', async () => {
+    headersMock.mockResolvedValueOnce(new Headers({ 'x-real-ip': '203.0.113.9' }));
+    expect(await readClientIp()).toBe('203.0.113.9');
+    headersMock.mockResolvedValueOnce(new Headers());
+    expect(await readClientIp()).toBe('unknown');
+  });
+});
