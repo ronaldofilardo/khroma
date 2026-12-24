@@ -1,4 +1,4 @@
-import { maskDocument } from '@/lib/mask';
+import { maskConsumerDocument } from '@/modules/contracts/server/consumer-document-mask';
 import { extractPhoneDdd } from '@/modules/hierarchy/domain/ddd-region-rules';
 import {
   extractGpsSummary,
@@ -40,6 +40,7 @@ export type RawOverviewAccount = {
   readonly id: string;
   readonly name: string;
   readonly document: string | null;
+  readonly documentEncrypted?: string | null;
   readonly phone: string | null;
   readonly items: readonly RawContractSummaryItem[];
 };
@@ -65,7 +66,7 @@ export function mapConsumerOverviewRow(
   return {
     id: account.id,
     name: account.name,
-    documentMasked: account.document ? maskDocument(account.document) : '—',
+    documentMasked: maskConsumerDocument(account.documentEncrypted, account.document),
     ddd: extractPhoneDdd(account.phone),
     ...summarizeAccountContracts(account.items),
     installmentNumber: latestCharge?.installmentNumber ?? null,

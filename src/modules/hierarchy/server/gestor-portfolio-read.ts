@@ -2,7 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError } from '@/server/errors';
 import type { Session } from '@/server/session';
-import { maskDocument } from '@/lib/mask';
+import { maskConsumerDocument } from '@/modules/contracts/server/consumer-document-mask';
 import type { XeqmateAccountSignalSummary } from '@/modules/equipment/domain/xeqmate-account-status-rules';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 
@@ -80,7 +80,7 @@ export async function listGestorPortfolioConsumers(
       return {
         id: record.id,
         name: record.name,
-        documentMasked: record.document ? maskDocument(record.document) : '—',
+        documentMasked: maskConsumerDocument(record.documentEncrypted, record.document),
         phone: record.phone,
         cep: record.cep,
         addressNumber: record.addressNumber,

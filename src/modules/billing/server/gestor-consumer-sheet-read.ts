@@ -1,7 +1,7 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError } from '@/server/errors';
-import { maskDocument } from '@/lib/mask';
+import { maskConsumerDocument } from '@/modules/contracts/server/consumer-document-mask';
 import { extractPhoneDdd } from '@/modules/hierarchy/domain/ddd-region-rules';
 import { extractGpsSummary, summarizeAccountContracts } from '@/modules/hierarchy/server/support-overview-mapper';
 import {
@@ -85,7 +85,7 @@ export async function getGestorConsumerSheet(
       integratorName: integrator.name,
       consumer: {
         id: account.id, name: account.name,
-        documentMasked: account.document ? maskDocument(account.document) : '—',
+        documentMasked: maskConsumerDocument(account.documentEncrypted, account.document),
         ddd: extractPhoneDdd(account.phone),
         ...summarizeAccountContracts(account.items), ...extractGpsSummary(account.items),
       },
