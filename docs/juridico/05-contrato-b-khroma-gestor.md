@@ -1,6 +1,6 @@
 # Contrato (b) — KHROMA ↔ Gestor
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB (e tributarista). Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB (e tributarista). Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
 
 ---
 
@@ -27,7 +27,7 @@
 ---
 
 ## Cláusula 4 — Participação, Apuração, Reajuste e Mora
-4.1. Participação calculada sobre licenças/faturamentos quitados da Carteira (`commissionPercent`, `ProductParticipation`), congelada no **Anexo I** (`commercialSnapshot`).
+4.1. Participação calculada sobre licenças/faturamentos quitados da Carteira com base na **tabela e licenças KHROMA** (`commissionPercent`, `ProductParticipation`), congelada no **Anexo I** (`commercialSnapshot`) — não sobre o preço final cobrado pelo Integrador ao cliente.
 4.2. **Sem split automático (D-12):** apuração manual evoluindo pelos estados **`PREVISTO → PAGO → CONCILIADO`**. Contestação fundamentada em **[● 15]** dias. `⚖` Definir estorno em cancelamento/inadimplência.
 4.3. Pagamento condicionado à emissão de Nota Fiscal pela GESTORA, observadas retenções legais `⚖`.
 4.4. Mora: multa de **2%** + juros legais (CC art. 406, Lei nº 14.905/2024) e correção pelo IPCA *(sem bis in idem; alternativa 1% a.m. + IPCA quando pactuado `⚖`)*.
@@ -36,7 +36,7 @@
 
 ## Cláusula 5 — Obrigações das Partes
 5.1. **GESTORA:** apoiar Integradores da Carteira; cumprir Termos Gerais e Anexo A; cadastrar/instruir/revogar `COORDENADOR`es no mesmo dia do desligamento; respeitar a **livre formação de preço** pelo Integrador; **não aliciar** clientes finais de Integradores.
-5.2. **KHROMA:** disponibilizar Plataforma, relatórios da Carteira e extratos; prestar suporte de 2º nível; avisar alterações relevantes.
+5.2. **KHROMA:** disponibilizar Plataforma, relatórios da Carteira, extratos e painel de **Saúde Financeira do Gestor** (`list_gestor_charge_health` — apenas contagens e estados agregados de adimplência, **sem acesso** a `Charge.totalAmount` nem aos valores cobrados pelo Integrador em `INTEGRADOR_ASAAS`); prestar suporte de 2º nível; avisar alterações relevantes.
 
 ---
 

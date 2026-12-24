@@ -1,6 +1,6 @@
 # Pacote Jurídico — KHROMA CRM
 
-> **AVISO DE MINUTA (`PENDENTE_VALIDACAO_JURIDICA`):** Versão 1.1 · Atualizada em 19/12/2026. Todas as minutas deste diretório aguardam revisão e aprovação por advogado inscrito na OAB (com apoio tributário e trabalhista). Não constituem parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de promover para `VIGENTE`.
+> **AVISO DE MINUTA (`PENDENTE_VALIDACAO_JURIDICA`):** Versão 1.2 · Atualizada em 24/12/2026. Todas as minutas deste diretório aguardam revisão e aprovação por advogado inscrito na OAB (com apoio tributário e trabalhista). Não constituem parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de promover para `VIGENTE`.
 
 ---
 
@@ -70,9 +70,10 @@ KHROMA (perfil SUPORTE) — Operadora Comercial [● razão social/CNPJ KHROMA]
 
 | Dado | Controlador | Cadeia de Operação / Suboperação | Retenção adotada |
 |---|---|---|---|
-| Cliente final (`ConsumerAccount` e `ContractItem.latitude/longitude`) | **Integrador** | KHROMA (operadora) → **BE SMART LTDA / Omni Sistemas** (suboperadora técnica) → infra (Vercel/Neon/e-mail); **Gestor** (suboperador vinculado por autorização expressa do Integrador) | Vigência do contrato; eliminação em 30 dias (backups até 90 dias), salvo guarda fiscal (5 anos) |
+| Cliente final (`ConsumerAccount` — apenas `*Encrypted`/`*Hash`, sem colunas plaintext desde `74889ab` — e coordenadas em `ContractItem`; `location_checkins` não duplica `latitude`/`longitude`) | **Integrador** | KHROMA (operadora) → **BE SMART LTDA / Omni Sistemas** (suboperadora técnica) → infra (Vercel `gru1` / Neon `sa-east-1` / e-mail); **Gestor** (suboperador vinculado por autorização expressa do Integrador, sem acesso a valores de `INTEGRADOR_ASAAS`) | Vigência do contrato; eliminação em 30 dias (backups até 90 dias), salvo guarda fiscal (5 anos). Avisos lidos na central in-app: retenção visual de 30 dias |
 | Menor com Direito de Uso (`GuardianLink`) | **Integrador** | Mesma cadeia acima (exige consentimento específico verificado — LGPD art. 14) | Idem ou até revogação |
-| Pagamentos (boleto, Pix, cartão) | **Asaas** (independente) | KHROMA e Integrador (apenas referências/status) | Prazos Asaas e fiscal (5 anos) |
+| Pagamentos (boleto, Pix, cartão) | **Asaas** (independente no canal `ASAAS` KHROMA; operador de pagamento do Integrador no canal `INTEGRADOR_ASAAS`, sem prejuízo de deveres regulatórios/PLD próprios) | KHROMA (integradora técnica com `apiKeyEncrypted` no canal `INTEGRADOR_ASAAS`) e Integrador (referências/status; retenção de `Charge.totalAmount` e `AuditLog` por 5 anos para salvaguarda/auditoria `⚖`) | Prazos Asaas e fiscal (5 anos) |
+| Serviços externos sem PII (`BrasilAPI` / `OpenStreetMap`) | — | `BrasilAPI` recebe apenas os 8 dígitos do CEP (cache `cep_coordinates`); `OpenStreetMap` fornece tiles de mapa no navegador (eventual exposição técnica de IP ao carregar tiles) | Cache CEP: 90 dias positivo / 7 dias negativo |
 | Usuários parceiros, representantes e leads | **KHROMA** | **BE SMART LTDA / Omni Sistemas** (operadora técnica) → infra | **Logs técnicos/acesso: 12 meses** (Marco Civil art. 15 >= 6 meses). **Cadastro, contratos e provas de aceite: vigência + 5 anos** (prazo prescricional/fiscal). Leads: até 24 meses sem interação `⚖` |
 | Imagem, vídeo, áudio, biometria e saúde | **Não tratados no CRM** | Proibida inserção em campos livres ou anexos | Se tratados em produto terceiro, o controlador do produto responde (LGPD art. 11) |
 
@@ -82,7 +83,7 @@ KHROMA (perfil SUPORTE) — Operadora Comercial [● razão social/CNPJ KHROMA]
 
 ## 5. Lista Curta de Pendências Externas (`⚖` e `[●]`)
 
-1. **Dados pendentes da KHROMA e infra:** razão social, CNPJ, endereço e e-mail oficial da **KHROMA**; e-mail oficial da **BE SMART LTDA**; nome/e-mail do **DPO**; provedor de e-mail transacional e regiões efetivas da Vercel e Neon (Res. CD/ANPD 19/2024).
+1. **Dados pendentes da KHROMA e infra:** razão social, CNPJ, endereço e e-mail oficial da **KHROMA**; e-mail oficial da **BE SMART LTDA**; nome/e-mail do **DPO**; e provedor de e-mail transacional. Regiões confirmadas em produção: **Vercel `gru1` (`sa-east-1`)** e **Neon PostgreSQL (`sa-east-1`)** (Res. CD/ANPD 19/2024).
 2. **Comodato vs. `ComodatoCharge` (`⚖` crítico jurídico + tributário):** as minutas adotam **comodato gratuito acessório ao serviço (CC art. 579)**, mas o sistema atual possui `ComodatoCharge`/`ComodatoPriceVersion` com parcelas destacadas e multa de 20%. Alinhar produto/UI/fiscal (embutir no serviço ou reclassificar para locação) antes de promover para `VIGENTE`.
 3. **Natureza jurídica e tributária (`⚖`):** enquadramento de (a)/(b)/(c) (distribuição vs. representação comercial Lei 4.886/1965 vs. risco de franquia Lei 13.966/2019), repasse/NF/estorno sem split (D-12), e desmembramento opcional de (a) (Fornecimento vs. Integração Técnica de APIs).
 4. **Menores (`GuardianLink`), geolocalização e cookies (`⚖`):** mecanismo de verificação de legitimidade do responsável legal, RIPD/LIA para geolocalização em `RESIDENCIA`, aviso trabalhista para `FUNCIONARIO` e inventário de cookies em produção.

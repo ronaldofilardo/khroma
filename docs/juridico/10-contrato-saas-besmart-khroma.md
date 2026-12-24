@@ -1,6 +1,6 @@
 # Contrato (f) — Licenciamento SaaS do CRM & Integração Omni (BE SMART LTDA ↔ KHROMA)
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.0 · Elaborada em 19/12/2026 para revisão por advogado inscrito na OAB (e consultoria tributária). Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes da promoção para `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB (e consultoria tributária). Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes da promoção para `VIGENTE`.
 
 ---
 
@@ -45,7 +45,7 @@ b) a **operação e disponibilização da integração técnica própria Omni**,
 ---
 
 ## Cláusula 6 — Proteção de Dados Pessoais (LGPD — Cadeia de Suboperação)
-6.1. **Dados dos consumidores finais:** O **Integrador** é o único controlador; a **KHROMA** é operadora direta; a **BE SMART LTDA (Omni Sistemas)** atua como **suboperadora técnica de software e infraestrutura**, contratando provedores de nuvem (Vercel, Neon e e-mail transacional) listados no Apêndice C do **Anexo DPA (`ANEXO_OPERADOR_DADOS`)**.
+6.1. **Dados dos consumidores finais:** O **Integrador** é o único controlador; a **KHROMA** é operadora direta; a **BE SMART LTDA (Omni Sistemas)** atua como **suboperadora técnica de software e infraestrutura**, remetendo dinamicamente aos **Apêndices B e C do Anexo DPA (`ANEXO_OPERADOR_DADOS`)** quanto a medidas de segurança (incluindo custódia técnica das credenciais cifradas `apiKeyEncrypted` em `INTEGRADOR_ASAAS`), regiões confirmadas (`sa-east-1`/`gru1`), subcontratados e serviços externos sem PII.
 6.2. **Dados de usuários parceiros, representantes e leads:** A **KHROMA** é controladora; a **BE SMART LTDA (Omni Sistemas)** atua como **operadora técnica**.
 6.3. **Dados não tratados:** A Plataforma não processa imagem, vídeo, áudio, biometria nem dados de saúde; é vedada a inserção desses dados em campos livres ou anexos.
 6.4. **Incidentes:** Em caso de incidente relevante, a BE SMART notifica a KHROMA em **24h–48h** da ciência, viabilizando a comunicação ao Integrador controlador e, por este, no **prazo regulatório aplicável pela ANPD** (Res. CD/ANPD nº 15/2024, regra geral de 3 dias úteis).

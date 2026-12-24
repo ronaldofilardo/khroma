@@ -1,6 +1,6 @@
 # Anexo Comum de Tratamento de Dados Pessoais (DPA — Cláusulas de Operador)
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
 
 Este Anexo (`ANEXO_OPERADOR_DADOS`) integra os Contratos **(a)** KHROMA ↔ Fornecedor terceiro, **(b)** KHROMA ↔ Gestor, **(c)** KHROMA ↔ Integrador, **(d)** Aditivo Gestor ↔ Integrador e **(f)** BE SMART LTDA (Omni Sistemas) ↔ KHROMA. Em caso de conflito sobre proteção de dados pessoais, **prevalece este Anexo**.
 
@@ -39,7 +39,7 @@ Este Anexo (`ANEXO_OPERADOR_DADOS`) integra os Contratos **(a)** KHROMA ↔ Forn
 ---
 
 ## Cláusula 5 — Transferência Internacional
-Transferências internacionais observam o art. 33 da LGPD e as cláusulas-padrão da ANPD (Res. CD/ANPD nº 19/2024). `⚖` Confirmar regiões efetivas da Vercel, Neon e e-mail antes de `VIGENTE`.
+Transferências internacionais observam o art. 33 da LGPD e as cláusulas-padrão da ANPD (Res. CD/ANPD nº 19/2024). Regiões efetivas confirmadas: **Vercel `gru1` (`sa-east-1`)** e **Neon PostgreSQL (`sa-east-1`)**. `⚖` Confirmar região do provedor de e-mail transacional antes de `VIGENTE`.
 
 ---
 
@@ -50,8 +50,8 @@ Transferências internacionais observam o art. 33 da LGPD e as cláusulas-padrã
 ---
 
 ## Cláusula 7 — Retenção Segregada, Devolução e Eliminação
-7.1. **Logs técnicos e registros de acesso** (`AuditLog`, sessões, `login_attempts`): **12 meses** (mínimo legal 6 meses — Marco Civil art. 15).
-7.2. **Registros cadastrais, contratuais e provas de aceite** (`Acceptance`): **vigência + 5 anos** (prazo prescricional civil/consumo) e documentos fiscais por **5 anos** (CTN).
+7.1. **Logs técnicos e registros de acesso** (`sessões`, `login_attempts`): **12 meses** (mínimo legal 6 meses — Marco Civil art. 15). Para `AuditLog`, retenção de **5 anos** (alinhada a `docs/glossario.md` §5, salvaguarda e auditoria `⚖`).
+7.2. **Registros cadastrais, contratuais, cobranças (`Charge.totalAmount`) e provas de aceite** (`Acceptance`): **vigência + 5 anos** (prazo prescricional civil/consumo) e documentos fiscais por **5 anos** (CTN).
 7.3. **Término do contrato:** devolução ou transferência estruturada ao novo responsável e eliminação de cópias ativas em até **30 dias** (backups em ciclo de até **90 dias**), salvo guarda exigida por lei. Na troca de Gestor ou Integrador, o acesso anterior é encerrado imediatamente.
 
 ---
@@ -64,28 +64,35 @@ Transferências internacionais observam o art. 33 da LGPD e as cláusulas-padrã
 ---
 
 ## Cláusula 9 — Controladores Independentes e Menores
-9.1. Cada parte é controladora independente dos dados que trata para finalidade própria (KHROMA quanto a parceiros/leads; **Asaas** quanto a pagamentos; Fornecedor terceiro quanto a mídia/biometria própria fora do CRM).
+9.1. Cada parte é controladora independente dos dados que trata para finalidade própria (KHROMA quanto a parceiros/leads; Fornecedor terceiro quanto a mídia/biometria própria fora do CRM). Quanto ao **Asaas**, no canal `ASAAS` KHROMA atua como **controlador independente** de pagamentos; no canal **`INTEGRADOR_ASAAS`** (conta própria do Integrador), a KHROMA atua como **operadora/integradora técnica** transmitindo `name`, `cpfCnpj`, `email` e `phone` sob instrução do Integrador controlador (com credencial `apiKeyEncrypted` em AES-256-GCM), atuando o Asaas como **operador/subcontratado de pagamento do Integrador**, sem prejuízo de suas obrigações regulatórias/PLD próprias.
 9.2. Menores com Direito de Uso (`GuardianLink`) exigem autorização específica e **verificação de autoria/legitimidade do responsável legal** (não apenas declaração simples), no melhor interesse do menor (LGPD, art. 14) `⚖`.
 
 ---
 
 ## Apêndice A — Categorias de Dados
-- **Tratados:** nome/razão social, CPF/CNPJ, contato, endereço/CEP, responsável (PJ), geolocalização de instalação (`ContractItem`), contrato, Direitos de Uso, cobranças e vínculos de responsáveis (`GuardianLink` cifrados).
+- **Tratados:** nome/razão social, CPF/CNPJ (`document_encrypted`/`document_hash` e `responsible_cpf_encrypted`/`responsible_cpf_hash` — colunas plaintext removidas em `20261224180000`), contato, endereço/CEP, responsável (PJ), geolocalização de instalação em `ContractItem` (`location_checkins` não duplica `latitude`/`longitude`), contrato, Direitos de Uso, cobranças (`Charge.totalAmount` vedado ao `GESTOR` em `INTEGRADOR_ASAAS`) e vínculos de responsáveis (`GuardianLink` cifrados).
 - **Vedados no CRM:** imagem, vídeo, áudio, biometria e dados de saúde (inclusive em campos livres ou anexos).
 
 ## Apêndice B — Segurança Mínima
-- TLS em trânsito; criptografia do provedor de banco em repouso; AES-256-GCM em aplicação para organizações, `GuardianLink` e **novos cadastros de `ConsumerAccount`** (com migração progressiva do legado).
-- Hash `argon2id`, lockout, MFA, RBAC, RLS (inclusive nas tabelas de compliance) e `AuditLog` append-only com `READ_CONSUMER_SENSITIVE_DATA`.
+- TLS em trânsito; criptografia do provedor de banco em repouso; AES-256-GCM em aplicação para organizações, `GuardianLink`, credenciais `apiKeyEncrypted` (`INTEGRADOR_ASAAS`) e **integralidade dos cadastros de `ConsumerAccount`** (colunas plaintext `document` e `responsible_cpf` removidas definitivamente em `74889ab`).
+- Hash `argon2id`, lockout, MFA, RBAC, RLS least-privilege por comando com `FORCE ROW LEVEL SECURITY` (incluindo `ddd_routes`, compliance, notificações e `INTEGRADOR_ASAAS`), e `AuditLog` append-only com `READ_CONSUMER_SENSITIVE_DATA`.
 
 ## Apêndice C — Cadeia de Suboperação e Contatos
 
 | Entidade | Serviço | País / região | Papel LGPD |
 |---|---|---|---|
 | **BE SMART LTDA (Omni Sistemas)** — CNPJ 55.405.487/0001-84 | Desenvolvimento, licenciamento SaaS do CRM e integração Omni | Brasil (Curitiba/PR) | **Suboperadora técnica** (consumidor) / **Operadora técnica** (parceiros/leads) |
-| Vercel Inc. | Hospedagem da aplicação | `[● confirmar região]` `⚖` | Subcontratada de infra |
-| Neon | Banco PostgreSQL | `[● confirmar região]` `⚖` | Subcontratada de infra |
+| Vercel Inc. | Hospedagem da aplicação | Brasil (`gru1` / `sa-east-1`) | Subcontratada de infra |
+| Neon | Banco PostgreSQL | Brasil (`sa-east-1`) | Subcontratada de infra |
 | `[● provedor de e-mail]` | E-mails transacionais | `[● confirmar região]` `⚖` | Subcontratada de infra |
-| Asaas Gestão Financeira S.A. | Pagamentos (boleto, Pix, cartão) | Brasil | **Controlador independente** |
+| Asaas Gestão Financeira S.A. | Pagamentos (boleto, Pix, cartão) | Brasil | **Controlador independente** (`ASAAS` KHROMA) / **Operador de pagamento do Integrador** (`INTEGRADOR_ASAAS`, salvo deveres PLD/regulatórios) |
+
+### Serviços / APIs externas sem PII de negócio *(não sujeitos ao aviso prévio da Cl. 4.2)*
+
+| Serviço | Finalidade | Dados trafegados |
+|---|---|---|
+| BrasilAPI (`brasilapi.com.br`) | Geocodificação de CEP | Apenas os 8 dígitos do CEP (cache `cep_coordinates`: 90 dias positivo / 7 dias negativo) |
+| OpenStreetMap (`tile.openstreetmap.org`) | Tiles de mapa em `/painel/simulador` | Nenhum dado pessoal de negócio (apenas eventual IP técnico do navegador ao carregar tiles) |
 
 - **DPO KHROMA:** [● nome], [● e-mail]
 - **Contato BE SMART LTDA (Omni Sistemas):** [● e-mail oficial] · Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP 80610-265

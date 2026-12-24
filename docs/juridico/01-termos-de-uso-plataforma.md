@@ -1,6 +1,6 @@
 # Termos de Uso Modulares — Plataforma KHROMA CRM
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes de promover para `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes de promover para `VIGENTE`.
 
 **Estrutura modular:** Cada usuário com login (exceto `ESTOQUISTA`) aceita individualmente os **Termos Gerais da Plataforma** (`TERMOS_DE_USO`), a **Política de Privacidade** (`POLITICA_PRIVACIDADE`) e o **Anexo do seu perfil** (além do contrato empresarial aplicável ao representante da PJ).
 
@@ -58,7 +58,7 @@ f) **inserir imagem, vídeo, áudio, biometria ou dados de saúde em campos livr
 2. Atua como **suboperador vinculado por autorização expressa do Controlador (Integrador)** (Contratos (b), (c) e (d)), acessando CPF/CNPJ e geolocalização exclusivamente para suporte, acompanhamento da carteira e conferência da apuração.
 3. É vedado usar Dados do Consumidor para marketing, venda cruzada ou captação direta (não aliciamento).
 4. Cadastra, instrui e revoga no mesmo dia do desligamento o acesso de seus Coordenadores, respondendo por seus atos.
-5. Mantém sigilo sobre apurações (`PREVISTO → PAGO → CONCILIADO`) e condições comerciais dos Integradores. Na saída/substituição, o acesso encerra imediatamente.
+5. Mantém sigilo sobre apurações (`PREVISTO → PAGO → CONCILIADO`) e condições comerciais dos Integradores. No canal `INTEGRADOR_ASAAS`, o Gestor visualiza apenas saúde financeira agregada, sem acesso a `Charge.totalAmount` nem aos valores cobrados pelo Integrador ao cliente final. Na saída/substituição, o acesso encerra imediatamente.
 6. O representante da PJ Gestora aceita também o **Contrato (b)** (`CONTRATO_GESTOR`).
 
 ---
@@ -72,7 +72,7 @@ f) **inserir imagem, vídeo, áudio, biometria ou dados de saúde em campos livr
 ---
 
 ## Anexo C — Integrador (`TERMOS_ANEXO_INTEGRADOR`)
-1. Opera contas de consumidores finais, Direitos de Uso, equipamentos em comodato (`⚖`), cobranças (`OWN` ou `ASAAS`) e solicitações da sua Organização.
+1. Opera contas de consumidores finais, Direitos de Uso, equipamentos em comodato (`⚖`), cobranças (`OWN`, `ASAAS` KHROMA ou `INTEGRADOR_ASAAS` próprio) e solicitações da sua Organização.
 2. É o **único controlador** dos Dados do Consumidor: define base legal, entrega o Aviso de Privacidade, atende titulares (15 dias), avalia/comunica incidentes no prazo regulatório aplicável pela ANPD e mantém autorização verificada do responsável legal para menores (`GuardianLink`).
 3. Autoriza expressamente o acesso do `SUPORTE` da KHROMA e do `GESTOR` da sua carteira (como suboperador vinculado) nos termos do Contrato (c), Aditivo (d) e DPA.
 4. **Proibido inserir imagem, vídeo, áudio, biometria ou dados de saúde em campos livres ou anexos do CRM.**
@@ -113,7 +113,10 @@ Site com caráter informativo (não vinculante); conteúdo e marcas protegidos; 
 ---
 
 ## Nota — Perfil `ESTOQUISTA` (Excluído do Fluxo de Aceite)
-O perfil `ESTOQUISTA` não participa do `AcceptanceGate` por não acessar dados pessoais de consumidores finais. Suas regras de conduta, sigilo e inventário constam diretamente do vínculo mantido com seu empregador (KHROMA ou Distribuidor).
+O perfil `ESTOQUISTA` não participa do `AcceptanceGate` por não acessar dados pessoais de consumidores finais (visualiza apenas rótulos operacionais, ex.: `Reservado — Pedido REQ-XXXX`). Suas regras de conduta, sigilo e inventário constam diretamente do vínculo mantido com seu empregador (KHROMA ou Distribuidor).
+
+## Nota — Central de Notificações In-App
+A Plataforma disponibiliza notificações exclusivamente *in-app* (sem envio por e-mail/push e com sincronização sob demanda via botão **Atualizar**), excluindo `ESTOQUISTA` e consumidor final. `FUNCIONARIO` não recebe notificações financeiras; `GESTOR`/`COORDENADOR` nunca recebem valores de `INTEGRADOR_ASAAS`. Avisos lidos têm retenção visual de **30 dias**; pendências abertas não podem ser silenciadas.
 
 
 ---

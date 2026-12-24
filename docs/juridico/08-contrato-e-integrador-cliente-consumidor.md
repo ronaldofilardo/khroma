@@ -1,6 +1,6 @@
 # Contrato (e) — Integrador ↔ Cliente — Minuta Consumidor (`CONTRATO_CONSUMIDOR`)
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
 
 **Aplicação:** Contas **`RESIDENCIA`** e, por cautela protetiva, **`CONDOMINIO`** residencial ou misto (`ConsumerAccountKind`), sob proteção integral do CDC (Lei nº 8.078/1990). `⚖` Para **condomínios estritamente empresariais/corporativos**, avaliar enquadramento caso a caso quanto à aplicação do CDC ou da Minuta Empresarial (`09`).
 
@@ -57,8 +57,8 @@
 ---
 
 ## Cláusula 8 — Aviso de Privacidade Integrado (LGPD, art. 9º)
-8.1. **Controladora:** a **CONTRATADA (INTEGRADORA)** é a única controladora dos dados pessoais (nome, CPF/CNPJ, contato, endereço, geolocalização de instalação e histórico contratual/financeiro).
-8.2. **Cadeia de tratamento:** **KHROMA CRM** (operadora); **BE SMART LTDA / Omni Sistemas** (suboperadora técnica de software/infraestrutura); **Gestor da Carteira** (**suboperador vinculado por autorização expressa do Controlador**); **Asaas** (**controlador independente** de pagamentos).
+8.1. **Controladora:** a **CONTRATADA (INTEGRADORA)** é a única controladora dos dados pessoais (nome, CPF/CNPJ armazenados exclusivamente cifrados em `document_encrypted`/`document_hash` e `responsible_cpf_encrypted`/`responsible_cpf_hash` sem colunas em texto puro desde `74889ab`, contato, endereço, geolocalização de instalação e histórico contratual/financeiro).
+8.2. **Cadeia de tratamento:** **KHROMA CRM** (operadora); **BE SMART LTDA / Omni Sistemas** (suboperadora técnica de software/infraestrutura); **Gestor da Carteira** (**suboperador vinculado por autorização expressa do Controlador**, sem acesso aos valores cobrados em `INTEGRADOR_ASAAS`); **Asaas** (**controlador independente** no canal `ASAAS` KHROMA ou **operador de pagamento da INTEGRADORA** no canal `INTEGRADOR_ASAAS`, com envio de `nome`, `CPF/CNPJ`, `e-mail` e `telefone` em nome da INTEGRADORA).
 8.3. **Dados vedados:** o CRM não processa imagem, vídeo, áudio, biometria nem dados de saúde; eventual tratamento em equipamento específico exigirá termo próprio (LGPD, art. 11).
 8.4. **Direitos, incidentes e retenção:** pedidos pelo e-mail **[● dpo/contato da Integradora]** com resposta em até **15 dias** (LGPD, art. 19, II). Incidentes relevantes: comunicação pelo operador em 24h–48h e pelo controlador no **prazo regulatório aplicável pela ANPD** (Res. CD/ANPD nº 15/2024, regra geral 3 dias úteis). Logs técnicos: 12 meses; registros contratuais/fiscais: vigência + 5 anos; eliminação de dados operacionais em até 30 dias pós-término (backups até 90 dias).
 8.5. **Troca de Integrador:** transferência condicionada a aviso prévio e respeito aos direitos do titular.

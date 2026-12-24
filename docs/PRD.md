@@ -1,8 +1,8 @@
 # PRD — KHROMA CRM
 **Documento de Requisitos do Produto**  
-Versão: 1.1 | Data: 2026-12-23 | Status: Em evolução (commit `1bad33b`, **67 models**, **50 enums**, **78 migrations**)
+Versão: 1.2 | Data: 2026-12-24 | Status: Em evolução (commit `67f5f9c`, **67 models**, **50 enums**, **86 migrations**)
 
-> **Entregas consolidadas após 2026-12-06:** Renomeio "Combo" → "Kit" (`ste-dev.md` §8.12), Margem do Integrador e trava comercial (§8.13–8.15), Rastreio Unificado de Estoque por Série (§8.16), Serviços Básicos múltiplos e separação `KMC-0101` (§8.17), Identidade Visual KHROMA 60/30/10 (§8.18), Otimização de Performance de Carregamento (§8.19), Central de Notificações In-App (§8.20), F38 Geolocalização, F39 Asaas próprio do integrador, Saúde Financeira do Gestor, F40 Demanda & Compras, F41 Serviços só em câmeras e Hardening/SEO/Performance de Estoque (§8.21).
+> **Entregas consolidadas após 2026-12-06:** Renomeio "Combo" → "Kit" (`ste-dev.md` §8.12), Margem do Integrador e trava comercial (§8.13–8.15), Rastreio Unificado de Estoque por Série (§8.16), Serviços Básicos múltiplos e separação `KMC-0101` (§8.17), Identidade Visual KHROMA 60/30/10 (§8.18), Otimização de Performance de Carregamento (§8.19), Central de Notificações In-App (§8.20), F38 Geolocalização, F39 Asaas próprio do integrador, Saúde Financeira do Gestor, F40 Demanda & Compras, F41 Serviços só em câmeras, Hardening/SEO/Performance de Estoque (§8.21), Otimização de Carregamento de Listas + Paginação Server-Side em `/painel/integradores` + Botão gerar boleto Asaas em `/painel/consumidores` (§8.22) e Hardening RLS/LGPD/Arquitetura + cobertura global ≥ 80% (§8.23).
 
 ---
 
@@ -425,7 +425,7 @@ Uma feature/entrega está **Done** quando:
 - `docs/README.md` — Índice geral de documentação (vivos, jurídico e `archive/`)
 - `docs/archive/escopo-consolidado-khroma-crm.md` — Escopo funcional histórico (2026-11-19)
 - `docs/archive/plano-desenvolvimento.md` — Plano inicial EGM + Trilha S, fases F1–F7 (histórico)
-- `prisma/schema.prisma` — Modelo de dados canônico (67 models, 50 enums, 78 migrations)
+- `prisma/schema.prisma` — Modelo de dados canônico (67 models, 50 enums, 86 migrations)
 - `scripts/verificar.sh` — Pipeline de qualidade (7 blocos)
 
 ### C. Métricas de Qualidade Atuais (F1)

@@ -1,8 +1,8 @@
 # TRD — KHROMA CRM
 **Documento de Requisitos Técnicos**  
-Versão: 1.1 | Data: 2026-12-23 | Base: Commit `1bad33b` (**67 models**, **50 enums**, **78 migrations**) + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` (**67 models**, **50 enums**, **86 migrations**) + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
 
-> **Atualizações técnicas recentes (2026-12-19 → 2026-12-23):** Vercel `gru1` com Fluid Compute, pooler PgBouncer (`connection_limit=5&pool_timeout=10`), Vitest 4, `minimatch` override `^11.0.8`, bloqueio de indexação (`X-Robots-Tag` + `src/app/robots.ts`), pushdown CTE em `stock-tracking-*` e `equipment-map-repository.ts`, `loadIntegratorEquipmentPageData` consolidado (2→1 tx tenant) e índices aditivos `20261223120000_stock_performance_indexes`. Detalhes em `ste-dev.md` §8.19–8.21.
+> **Atualizações técnicas recentes (2026-12-19 → 2026-12-24):** Vercel `gru1` com Fluid Compute, pooler PgBouncer (`connection_limit=5&pool_timeout=10`), Vitest 4, cobertura global ≥ 80% (`07b85d0`), `minimatch` override `^11.0.8`, bloqueio de indexação (`X-Robots-Tag` + `src/app/robots.ts`), pushdown CTE em `stock-tracking-*` e `equipment-map-repository.ts`, `loadIntegratorEquipmentPageData` consolidado (2→1 tx tenant), índices `20261223120000_stock_performance_indexes` + 8 migrations de 2026-12-24 (RLS `ddd_routes`/least-privilege, 3 FKs `Restrict` + 25 índices, índices únicos parciais, drop PII plaintext de `consumer_accounts` e índice parcial `outbox_events_xeqmate_created_at_idx`), `pnpm deps:check` com 0 violações/0 ciclos (`9afb4c1`), remoção de `@prisma/client` do domínio e da UI (`e5ae2f5`, `df0e4cd`, `fd75425`), `AppError` semântico em `equipment` (`d21d0d5`, `317f48e`), otimizações de listas (`f263433`), paginação server-side em `/painel/integradores` (`5966f60`) e build fix `67f5f9c`. Detalhes em `ste-dev.md` §8.19–8.23.
 
 ---
 

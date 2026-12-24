@@ -1,6 +1,6 @@
 # Contrato (a) — KHROMA ↔ Empresa / Fornecedor Terceiro
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB (e tributarista). Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes de `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB (e tributarista). Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes de `VIGENTE`.
 
 > **Exclusão expressa da Omni Sistemas:** A integração própria **Omni** pertence à desenvolvedora do CRM **BE SMART LTDA (Omni Sistemas)** e é regida exclusivamente pelo **Contrato (f)** (`10-contrato-saas-besmart-khroma.md`). Este Contrato (a) aplica-se apenas a **fornecedores e integrações terceiras** (como **Martes, MKT, Lux** e demais fabricantes/provedores). `⚖` Avaliar desmembrar esta minuta em duas: (1) **Fornecimento e Participação** vs. (2) **Integração Técnica de APIs**.
 
@@ -42,7 +42,7 @@
 ## Cláusula 6 — Proteção de Dados e Separação de Dados Sensíveis (LGPD)
 6.1. O KHROMA CRM **não processa imagem, vídeo, áudio, biometria nem dados de saúde**, sendo **expressamente proibido** inserir tais dados em campos livres ou anexos.
 6.2. Se o Produto/Serviço da FORNECEDORA tratar dados sensíveis (LGPD, art. 11), a **FORNECEDORA responde exclusivamente** como controladora independente por base legal, segurança e incidentes.
-6.3. Nos fluxos em que receber Dados do Consumidor sob instrução, aplica-se integralmente o **Anexo DPA (`ANEXO_OPERADOR_DADOS`)**, na posição de suboperadora autorizada (**Anexo IV** mapeia cada fluxo).
+6.3. Nos fluxos em que receber Dados do Consumidor sob instrução, aplica-se integralmente o **Anexo DPA (`ANEXO_OPERADOR_DADOS`)**, na posição de suboperadora autorizada (**Anexo IV** mapeia cada fluxo). Os pedidos de compra consolidados (`PurchaseOrder`, F40) exportados à FORNECEDORA contêm exclusivamente **código, produto e quantidade**, sem qualquer dado pessoal ou comercial de Gestor, Integrador ou Cliente final.
 6.4. Incidentes: comunicação à KHROMA em **24h–48h** da ciência para viabilizar aviso ao Integrador controlador e cumprimento do **prazo regulatório aplicável pela ANPD** (Res. CD/ANPD nº 15/2024, regra geral 3 dias úteis).
 
 ---

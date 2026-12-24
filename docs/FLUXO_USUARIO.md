@@ -1,13 +1,14 @@
 # Fluxo do Usuário — KHROMA CRM
 **Documento de Fluxos de Tela (User Flows)**  
-Versão: 1.1 | Data: 2026-12-23 | Base: Commit `1bad33b` + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
 
 > **Novos fluxos adicionados após 2026-12-06:**
 > - **Rastreio Unificado por Série:** `/painel/distribuicao` (Suporte e Gestor Distribuidor) e `/painel/equipamentos` (Integrador), com filtros por estágio, drawer 360° e atualização sob demanda.
 > - **Demanda & Compras (F40):** aba `Demanda & Compras` em `/painel/distribuicao?tab=demand` (exclusiva do `SUPORTE`), consolidando pedidos pendentes, emissão de `PurchaseOrder` e exportação CSV sigilosa ao fornecedor.
 > - **Geolocalização em Duas Camadas (F38):** check-in QR/GPS de equipamentos vinculados a Local/Subdivisão/Ponto de Instalação, com gate GPS antes da ativação.
 > - **Central de Notificações In-App:** `/painel/notificacoes` com pendências e avisos por perfil (exclui `ESTOQUISTA` e consumidor final), sincronização sob demanda via botão **Atualizar** e paginação por cursor.
-> - **Saúde Financeira do Gestor & Asaas do Integrador (F39):** acompanhamento agregado de adimplência da carteira sem expor valores financeiros cobrados pelo integrador.
+> - **Saúde Financeira do Gestor & Asaas do Integrador (F39):** acompanhamento agregado de adimplência da carteira sem expor valores financeiros cobrados pelo integrador; botão **gerar boleto via Asaas** em `/painel/consumidores` (`933c44e`) e validação prévia antes de abrir o modal de confirmação do kit (`2c190b6`).
+> - **Performance de Listas & Paginação (`f263433`, `5966f60`):** carregamento sob demanda por aba em `/painel/auditoria`, skeletons granulares (`loading.tsx`) nas 9 listas principais e paginação + busca server-side (`?pagina=`, `?busca=`) em `/painel/integradores` com contagem real de clientes por integrador.
 
 ---
 

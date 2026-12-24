@@ -1,8 +1,8 @@
 # Esquema do Banco de Dados — KHROMA CRM
 **Matriz de Acesso por Tabela (RLS + Permissões)**  
-Versão: 1.1 | Data: 2026-12-23 | Base: `prisma/schema.prisma` (**67 models**, **50 enums**, **78 migrations**) + `ste-dev.md` §3.2
+Versão: 1.2 | Data: 2026-12-24 | Base: `prisma/schema.prisma` (**67 models**, **50 enums**, **86 migrations**) + `ste-dev.md` §3.2
 
-> **Evoluções recentes (2026-12-08 → 2026-12-23):**
+> **Evoluções recentes (2026-12-08 → 2026-12-24):**
 > - **F38 (Geolocalização em duas camadas):** `GeolocationPolicyConfig`, `InstallationLocation`, `LocationSubdivision`, `InstallationPoint`, `LocationCheckin`, `LocationCheckinItem` e cache global `CepCoordinate` (exceção R-24 sem RLS).
 > - **F39 (Asaas próprio do integrador):** `IntegratorAsaasAccount` e `IntegratorAsaasCustomer` com `FORCE RLS` checando `users.role` e exclusão de `INTEGRADOR_ASAAS` nas policies do `GESTOR`.
 > - **Saúde Financeira do Gestor:** função SQL `list_gestor_charge_health` (`20261220213500_f40_gestor_charge_health_fn`) com agregados sem expor `Charge.totalAmount`.
@@ -10,6 +10,14 @@ Versão: 1.1 | Data: 2026-12-23 | Base: `prisma/schema.prisma` (**67 models**, *
 > - **F41 (Categorias de Hardware):** enum `HardwareCategory`, `Product.hardwareCategory`, `ContractItem.thirdPartyCategory` (serviços complementares restritos a `CAMERA`; `KMC-0101` separado de `KMS-0101`).
 > - **Comodato Withdrawal & Central de Notificações:** `ComodatoWithdrawal`, `Notification`, `NotificationRecipient`, `NotificationPreference` (`emit_notification_in_tx` / `resolve_notifications_in_tx`).
 > - **Performance de Estoque (`20261223120000_stock_performance_indexes`):** índices compostos e parciais `WHERE` em `equipment_inventories`, `equipment_requests`, `equipment_request_fulfillments`, `comodato_charge_inventories` e `contract_items`.
+> - **Hardening RLS, FKs, Índices & LGPD (`20261224111000` → `20261224193000`):**
+>   - `20261224111000_ddd_routes_rls` — políticas RLS para `ddd_routes`.
+>   - `20261224140000_phase1_security_rls_and_functions` — hardening de funções SQL e RLS.
+>   - `20261224143000_phase3_rls_least_privilege` e `20261224170000_phase3b_remaining_for_all_rls` — substituição de `FOR ALL` por policies least-privilege por comando.
+>   - `20261224150000_phase4_schema_restrict_and_indexes` — 3 FKs `Cascade`→`Restrict` (`ContractItem.parentItem`, `ComodatoChargeInventory.comodatoCharge`, `ChargeItemContractItem.chargeItem`) + 25 índices de consulta/FK.
+>   - `20261224160000_phase4b_partial_unique_indexes` — índices únicos parciais.
+>   - `20261224180000_phase4b_drop_consumer_plaintext_pii` — drop definitivo de `consumer_accounts.document` e `consumer_accounts.responsible_cpf` após backfill criptografado.
+>   - `20261224193000_outbox_xeqmate_signal_index` — índice parcial `outbox_events_xeqmate_created_at_idx` em `(target_system, created_at DESC) WHERE target_system = 'XEQMATE'`.
 
 ---
 
@@ -415,13 +423,15 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `kind` | Enum `ConsumerAccountKind` | `CONDOMINIO` \| `EMPRESA` \| `INDUSTRIA` \| `RESIDENCIA` |
 | `dueDay` | Int | **1–31** (livre escolha do integrador, D-25) |
 | `personType` | VarChar(4)? | `PF` \| `PJ` |
-| `document` | VarChar(18)? | CPF/CNPJ (criptografado se sensível) |
+| `documentEncrypted` | Text? | AES-256-GCM (CPF/CNPJ; coluna plaintext `document` removida em `20261224180000`) |
+| `documentHash` | VarChar? | SHA-256 + pepper para busca/dedupe |
 | `cep` | VarChar(9)? | — |
 | `addressNumber` | VarChar(20)? | — |
 | `phone` | VarChar(20)? | — |
 | `email` | VarChar(160)? | — |
 | `responsibleName` | VarChar(160)? | — |
-| `responsibleCpf` | VarChar(14)? | Criptografado + hash |
+| `responsibleCpfEncrypted` | Text? | AES-256-GCM (CPF do responsável; coluna plaintext `responsible_cpf` removida em `20261224180000`) |
+| `responsibleCpfHash` | VarChar? | SHA-256 + pepper para busca/auditoria |
 | `responsibleEmail` | VarChar(160)? | — |
 | `responsiblePhone` | VarChar(20)? | — |
 | `responsibleRole` | VarChar(80)? | — |

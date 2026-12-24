@@ -1,6 +1,6 @@
 # Contrato (c) — KHROMA ↔ Integrador (Contrato-Mãe)
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB (e tributarista). Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB (e tributarista). Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
 
 ---
 
@@ -29,17 +29,17 @@
 
 ## Cláusula 4 — Faturamento, Canal de Recebimento e Sem Split
 4.1. Cobrança antecipada do período seguinte, data de corte, `dueDay` escolhido e pró-rata nos primeiros ciclos.
-4.2. Canal fixo **`OWN`** ou **`ASAAS`** (D-12: **sem split automático**; a taxa operacional incide exclusivamente no canal Asaas e é paga pelo consumidor final, informada antes da contratação).
+4.2. Canal de recebimento: **`OWN`** (cobrança própria fora do CRM), **`ASAAS`** (conta KHROMA, D-12 sem split automático; taxa operacional paga pelo consumidor final e informada antes da contratação) ou **`INTEGRADOR_ASAAS`** (conta Asaas própria da INTEGRADORA, integrada via credencial `apiKeyEncrypted` em AES-256-GCM; cobrança emitida em nome da INTEGRADORA, com sigilo comercial dos valores cobrados perante o `GESTOR`, que visualiza apenas saúde financeira agregada).
 4.3. Liberação de equipamentos condicionada à quitação prévia aplicável.
 4.4. Mora: multa de **2%** + juros legais (CC art. 406, Lei nº 14.905/2024) e correção pelo IPCA *(sem bis in idem; alternativa 1% a.m. + IPCA quando pactuado `⚖`)*.
-4.5. `⚖` Validar eventual mandato de cobrança / repasse e tratamento tributário de arrecadação em conta única.
+4.5. `⚖` Validar eventual mandato de cobrança / repasse (aplicável apenas ao canal `ASAAS` KHROMA) e tratamento tributário de arrecadação em conta única.
 
 ---
 
 ## Cláusula 5 — Comodato de Equipamentos, Custódia e RMA
 5.1. Os equipamentos cedidos em vínculo acessório à prestação dos serviços/licenciamento são enquadrados nesta minuta como **comodato gratuito (CC art. 579)**, permanecendo de propriedade da KHROMA ou do fornecedor titular.
 5.2. `⚖` **Alerta crítico para jurídico e tributarista:** o sistema atualmente registra **`ComodatoCharge` / `ComodatoPriceVersion` (`price24/36/48`)** com cobrança destacada e multa de 20% em `ComodatoWithdrawal`. Antes da promoção para `VIGENTE`, alinhar o modelo operacional/fiscal (embutir o custo no serviço/licença para preservar o comodato gratuito real, ou reclassificar contratualmente como locação de bem móvel).
-5.3. A INTEGRADORA responde pela guarda, inventário, número de série e conservação; perdas ou mau uso geram indenização. RMA, baixas e devolução/retirada seguem o **Anexo V**.
+5.3. A INTEGRADORA responde pela guarda, inventário, número de série e conservação; perdas ou mau uso geram indenização. RMA, baixas e devolução/retirada (`ComodatoWithdrawal`) seguem o **Anexo V**.
 
 ---
 
@@ -58,7 +58,7 @@
 ---
 
 ## Cláusula 8 — Proteção de Dados Pessoais (LGPD)
-8.1. A INTEGRADORA é a **única controladora** dos Dados do Consumidor; a KHROMA é **operadora** (`ANEXO_OPERADOR_DADOS`); a **BE SMART LTDA (Omni Sistemas)** é **suboperadora técnica** de software/infraestrutura; o **Gestor** da carteira é **suboperador vinculado por autorização expressa do Controlador**; e o **Asaas** é **controlador independente** de pagamentos.
+8.1. A INTEGRADORA é a **única controladora** dos Dados do Consumidor; a KHROMA é **operadora** (`ANEXO_OPERADOR_DADOS`); a **BE SMART LTDA (Omni Sistemas)** é **suboperadora técnica** de software/infraestrutura; o **Gestor** da carteira é **suboperador vinculado por autorização expressa do Controlador** (sem acesso a `Charge.totalAmount` no canal `INTEGRADOR_ASAAS`); e o **Asaas** atua como **controlador independente** no canal `ASAAS` KHROMA ou como **operador de pagamento da INTEGRADORA** no canal `INTEGRADOR_ASAAS` (envio de `name`, `cpfCnpj`, `email` e `phone` sob instrução da INTEGRADORA via `apiKeyEncrypted`, sem prejuízo de deveres regulatórios/PLD próprios). `Charge.totalAmount` e `AuditLog` são retidos por **5 anos** para salvaguarda fiscal e auditoria (`⚖` conforme Cl. 7 do DPA).
 8.2. Autoriza acesso do `SUPORTE` da KHROMA e do `GESTOR` da carteira (CPF/CNPJ e geolocalização) para as finalidades do DPA, com registro em `AuditLog`.
 8.3. **Vedação expressa:** proibido inserir **imagem, vídeo, áudio, biometria ou dados de saúde** em campos livres ou anexos do CRM.
 8.4. **Incidentes:** comunicação à INTEGRADORA em **24h–48h** da ciência pelo operador/suboperador; avaliação e comunicação à ANPD e titulares pela INTEGRADORA no **prazo regulatório aplicável pela ANPD** (Res. CD/ANPD nº 15/2024, regra geral 3 dias úteis).
@@ -75,7 +75,7 @@
 
 ## Anexos
 - **Anexo I:** Condições comerciais (`commercialSnapshot`).
-- **Anexo II:** Tabela de preços e prazos.
+- **Anexo II:** Tabela de preços, prazos e regras vigentes de catálogo (incluindo restrição de serviços complementares à categoria `CAMERA` e separação `KMC-0101` vs. `KMS-0101` — máx. 1× por conta).
 - **Anexo III:** `ANEXO_OPERADOR_DADOS` (DPA).
 - **Anexo IV:** Cadeia de suboperação (Apêndice C do DPA).
 - **Anexo V:** Regras de comodato, custódia, RMA e retirada.

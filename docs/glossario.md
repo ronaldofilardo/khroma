@@ -1,6 +1,6 @@
 # KHROMA CRM — Glossário Canônico
 
-**Versão:** 2.1 · **Data:** 2026-12-23
+**Versão:** 2.2 · **Data:** 2026-12-24
 
 Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda entidade, operação e rótulo de interface entra aqui antes de ser codificado. Sinônimo não registrado é proibido no código, na UI e nos relatórios.
 
@@ -209,6 +209,8 @@ Toda coluna que guarda dado entra aqui antes do código (CF-05, CF-06). Campo se
 |---|---|---|---|---|---|
 | `name` | organization | internal | Identificar a organização no contrato e na cobrança | Enquanto houver vínculo comercial | RBAC + RLS |
 | `document` | organization | confidential | Emitir cobrança e nota fiscal | 5 anos após o último lançamento fiscal | RBAC + RLS + `maskDocument()` na listagem |
+| `document_encrypted` / `document_hash` | consumer_account | restricted | Identificar cliente final e emitir cobrança (colunas plaintext dropadas em `20261224180000`) | 5 anos após o último lançamento fiscal | AES-256-GCM + SHA-256 com pepper + `maskConsumerDocument()` |
+| `responsible_cpf_encrypted` / `responsible_cpf_hash` | consumer_account | restricted | Identificar responsável legal PJ (coluna plaintext dropada em `20261224180000`) | 5 anos após encerramento do vínculo | AES-256-GCM + SHA-256 com pepper + mascarado em `AuditLog` |
 | `email` | user | internal | Autenticar e comunicar | Enquanto a conta existir + 6 meses | RBAC + `maskEmail()` em log |
 | `full_name` | user | internal | Identificar a pessoa na conta | Enquanto a conta existir | RBAC |
 | `password_hash` | user | restricted | Autenticar | Enquanto a conta existir | argon2id + nunca serializado em DTO |

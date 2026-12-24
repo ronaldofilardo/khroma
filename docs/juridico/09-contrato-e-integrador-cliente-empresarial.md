@@ -1,6 +1,6 @@
 # Contrato (e) — Integrador ↔ Cliente — Minuta Empresarial (`CONTRATO_CONSUMIDOR_EMPRESARIAL`)
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher `[●]` e validar itens `⚖` antes de `VIGENTE`.
 
 **Aplicação:** Contas B2B **`EMPRESA`** e **`INDUSTRIA`** (`ConsumerAccountKind`). `⚖` **Condomínios estritamente empresariais/corporativos** poderão usar esta minuta após avaliação caso a caso pelo jurídico quanto à eventual caracterização de vulnerabilidade (CDC).
 
@@ -43,7 +43,7 @@
 
 ## Cláusula 6 — Proteção de Dados Pessoais (LGPD)
 6.1. A **CONTRATADA** atua como controladora dos dados cadastrais/representantes e de pessoas com Direito de Uso (`⚖` confirmar se passa a operadora quando a CONTRATANTE determinar finalidades sobre colaboradores/visitantes).
-6.2. Cadeia: **KHROMA CRM** (operadora), **BE SMART LTDA / Omni Sistemas** (suboperadora técnica), **Gestor da Carteira** (**suboperador vinculado por autorização expressa do Controlador**) e **Asaas** (**controlador independente** de pagamentos).
+6.2. Cadeia: **KHROMA CRM** (operadora), **BE SMART LTDA / Omni Sistemas** (suboperadora técnica), **Gestor da Carteira** (**suboperador vinculado por autorização expressa do Controlador**, sem acesso aos valores cobrados em `INTEGRADOR_ASAAS`) e **Asaas** (**controlador independente** no canal `ASAAS` KHROMA ou **operador de pagamento da CONTRATADA** no canal `INTEGRADOR_ASAAS`, com envio de `nome`, `CPF/CNPJ`, `e-mail` e `telefone` em nome da CONTRATADA). Os dados de CPF/CNPJ do cliente e do responsável legal PJ são armazenados exclusivamente cifrados (`document_encrypted`/`responsible_cpf_encrypted`, colunas plaintext removidas em `74889ab`).
 6.3. Dados vedados no CRM: imagem, vídeo, áudio, biometria e saúde (inclusive em campos livres/anexos).
 6.4. Direitos em até **15 dias** via **[● e-mail DPO da Integradora]**. Incidentes: **24h–48h** (operador → controlador) e **prazo regulatório aplicável pela ANPD** (Res. CD/ANPD nº 15/2024, regra geral 3 dias úteis). Retenção segregada: logs técnicos 12 meses; registros contratuais/fiscais vigência + 5 anos; eliminação pós-término em até 30 dias (backups até 90 dias).
 

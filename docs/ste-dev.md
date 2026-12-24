@@ -284,6 +284,10 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
     - **Carteira do Gestor (P5):** `gestor-portfolio-mapper.ts` extraído (R-03) e paginação server-side real implementada em `listGestorPortfolioConsumers` (`page`, `pageSize` padrão 50 / máx. 200, `count` + `groupBy` por integrador para manter totais reais nos cards) com busca server-side `?busca=` e `<PortfolioPagination />` em `/painel/integradores`.
     - **Baseline R-15:** alinhados 3 mocks pré-existentes ao contrato `documentEncrypted`/`responsibleCpfEncrypted` (`gestor-portfolio-read.test.ts`, `integrator-asaas-charge-service.test.ts`, `consumer-account-update-service.test.ts`).
     - **Nota operacional Prisma:** `prisma migrate dev` reportou checksum alterado pós-aplicação em 4 migrations históricas (`20261209120000`, `20261210070000`, `20261217170000`, `20261220110000`); não resetar o banco local — aplicar migrations novas via `pnpm db:deploy`, `pnpm db:test:migrate` e `pnpm db:deploy:remote`.
+23. **Hardening RLS/LGPD, Arquitetura & Resiliência (2026-12-23 → 2026-12-24, `eee2b99`→`317f48e` + `67f5f9c`, R-03/R-09/R-10/R-24/R-26/R-38/R-50):**
+    - **RLS & segurança:** `ddd_routes` RLS (`20261224111000_ddd_routes_rls`), substituição de policies `FOR ALL` legadas por least-privilege por comando (`20261224143000`, `20261224170000`, `1e3c354`, `8f7ee72`), hardening de funções RLS/APIs/webhooks/route guards (`b94e7d2`), row locks e comparação em centavos nos webhooks (`78f5987`), lead cross-tenant `403` e `useModalA11y` em 5 dialogs (`313a082`, `4276f52`).
+    - **Banco & LGPD:** 3 FKs convertidas de `Cascade`→`Restrict` + 25 índices (`20261224150000`, `f2d8ddd`), índices únicos parciais (`20261224160000`, `d50167d`), migração de leitores para `documentEncrypted` (`b47b818`) e drop definitivo das colunas plaintext `document` e `responsible_cpf` de `consumer_accounts` (`20261224180000`, `74889ab`).
+    - **Arquitetura, qualidade & build:** remoção de `@prisma/client` do domínio e da UI (`e5ae2f5`, `df0e4cd`, `fd75425`), eliminação de todos os ciclos e violações de `pnpm deps:check` (`1492f8c`→`9afb4c1`), conversão de throws genéricos em `AppError` semântico no módulo `equipment` (`d21d0d5`, `317f48e`), cobertura global ≥ 80% (`07b85d0`), e guard de tipagem `?? []` em `/painel/integradores` para `pnpm run build` (`67f5f9c`).
 
 ---
 
@@ -336,7 +340,7 @@ Valor fixo e imutável: R$ 299,00 ou R$ 1.234,00, a taxa é R$ 2,00. Não é per
 
 ---
 
-**Última atualização:** 2026-12-23  
+**Última atualização:** 2026-12-24  
 **Próxima revisão:** ao concluir revisão jurídica pré-produção (F7)
 
 ---

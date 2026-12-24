@@ -1,6 +1,13 @@
 # Checklist de Segurança — KHROMA CRM
 **15 Testes Obrigatórios de Segurança**  
-Versão: 1.1 | Data: 2026-12-23 | Base: Commit `1bad33b` + `ste-dev.md` + OWASP Top 10 + LGPD
+Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` + `ste-dev.md` + OWASP Top 10 + LGPD
+
+> **Adendo 2026-12-24 (hardening RLS, LGPD PII, webhooks e resiliência):**
+> - **RLS least-privilege & funções SQL (`eee2b99`, `b94e7d2`, `1e3c354`, `8f7ee72`):** RLS em `ddd_routes`, substituição das policies `FOR ALL` legadas por least-privilege por comando (`20261224143000`, `20261224170000`), hardening de funções RLS/APIs/webhooks/route guards e verificação de role em leitura de comodato.
+> - **Webhooks & acessibilidade (`78f5987`, `313a082`, `4276f52`):** row locks, guards de status e comparação em centavos nos webhooks; correção de lead cross-tenant (`403`); `useModalA11y` em 5 dialogs e tokens de modal sem `shadow-*`.
+> - **LGPD — fim de PII em texto puro (`d50167d`, `b47b818`, `74889ab`):** leitores migrados para `documentEncrypted`, índices únicos parciais (`20261224160000`) e drop definitivo de `consumer_accounts.document` e `responsible_cpf` (`20261224180000`).
+> - **Resiliência & erros (`d21d0d5`, `317f48e`):** throws genéricos convertidos para subclasses `AppError` semânticas no módulo `equipment`; rate limit mantido em memória com evicção FIFO (`MAX_BUCKETS = 1_000`).
+> - **Pendência LGPD aberta (`docs/archive/plano-asaas-integrador.md:518`):** atualizar `CONTRATO_INTEGRADOR` e `ANEXO_OPERADOR_DADOS` em `docs/juridico/` com o papel da Khroma na integração técnica com a conta Asaas própria do integrador (`INTEGRADOR_ASAAS`) e retenção de `Charge.totalAmount`/`AuditLog`.
 
 > **Adendo 2026-12-23 (hardening, RLS e pendência LGPD):**
 > - **Hardening de endpoints & dependências (`9cfbe91`, `9a6e2d1`):** revisão de `/api/leads/ingest`, `/api/lookup/cep`, `/api/lookup/cnpj`, rate limit, segredos, upgrade para Vitest 4 e override `minimatch: ^11.0.8`.

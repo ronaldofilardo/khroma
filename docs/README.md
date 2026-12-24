@@ -1,6 +1,6 @@
 # Documentação do KHROMA CRM
 
-Índice canônico da pasta `docs/`. Última revisão: **2026-12-23** (commit base `1bad33b`, **67 models**, **50 enums**, **78 migrations**).
+Índice canônico da pasta `docs/`. Última revisão: **2026-12-24** (commit base `67f5f9c`, **67 models**, **50 enums**, **86 migrations**).
 
 ## 1. Documentos Canônicos Vivos
 

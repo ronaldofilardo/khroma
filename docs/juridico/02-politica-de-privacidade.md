@@ -1,6 +1,6 @@
 # Política de Privacidade Pública e Política de Cookies — KHROMA CRM
 
-> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.1 · Atualizada em 19/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes da promoção para `VIGENTE`.
+> **MINUTA DE TRABALHO — `PENDENTE_VALIDACAO_JURIDICA`.** Versão 1.2 · Atualizada em 24/12/2026 para revisão por advogado inscrito na OAB. Não constitui parecer jurídico. Preencher campos `[●]` e validar itens `⚖` antes da promoção para `VIGENTE`.
 
 Esta Política explica como **[● razão social da KHROMA]**, CNPJ nº **[●]**, com sede em **[● endereço completo]** ("KHROMA"), trata dados pessoais na plataforma **KHROMA CRM** (licenciada pela **BE SMART LTDA / Omni Sistemas**, CNPJ nº **55.405.487/0001-84**) e no site institucional, em conformidade com a LGPD (Lei nº 13.709/2018) e o Marco Civil da Internet (Lei nº 12.965/2014).
 
@@ -37,15 +37,16 @@ Esta Política explica como **[● razão social da KHROMA]**, CNPJ nº **[●]*
 
 ## 4. Com Quem Compartilhamos
 - **BE SMART LTDA (Omni Sistemas — CNPJ 55.405.487/0001-84, Curitiba/PR):** desenvolvedora e licenciante do software, atuando como **operadora/suboperadora técnica** (Contrato (f)).
-- **Infraestrutura (subcontratados):** Vercel (hospedagem), Neon (PostgreSQL) e `[● provedor de e-mail]`.
-- **Asaas:** **controlador independente** dos dados de pagamento (boleto, Pix, cartão).
+- **Infraestrutura (subcontratados):** Vercel (`gru1` / `sa-east-1`), Neon PostgreSQL (`sa-east-1`) e `[● provedor de e-mail]`.
+- **Asaas:** **controlador independente** dos dados de pagamento no canal `ASAAS` KHROMA; **operador de pagamento do Integrador** no canal `INTEGRADOR_ASAAS` (envio de `nome`, `CPF/CNPJ`, `e-mail` e `telefone` sob instrução do Integrador, sem prejuízo de obrigações regulatórias/PLD).
+- **Serviços externos sem PII de negócio:** `BrasilAPI` (recebe apenas os 8 dígitos do CEP para geocodificação, cache `cep_coordinates`) e `OpenStreetMap` (tiles de mapa em `/painel/simulador`, com eventual exposição técnica do IP do navegador ao carregar tiles).
 - **Integradores e Gestores:** dentro do escopo autorizado e isolado por RLS.
 - **Autoridades públicas:** por obrigação legal ou ordem judicial. Não vendemos dados pessoais.
 
 ---
 
 ## 5. Transferência Internacional
-Eventual processamento fora do Brasil por provedores de nuvem adota mecanismos do art. 33 da LGPD, incluindo as cláusulas-padrão da ANPD (Res. CD/ANPD nº 19/2024). `⚖` Confirmar regiões efetivas da Vercel, Neon e provedor de e-mail antes de `VIGENTE`.
+Eventual processamento fora do Brasil por provedores de nuvem adota mecanismos do art. 33 da LGPD, incluindo as cláusulas-padrão da ANPD (Res. CD/ANPD nº 19/2024). Regiões confirmadas em produção: **Vercel `gru1` (`sa-east-1`)** e **Neon PostgreSQL (`sa-east-1`)**. `⚖` Confirmar região do provedor de e-mail transacional antes de `VIGENTE`.
 
 ---
 
@@ -57,7 +58,7 @@ Eventual processamento fora do Brasil por provedores de nuvem adota mecanismos d
 | **Registros cadastrais, contratuais e provas de aceite** (`Acceptance`) | Vigência + **5 anos** após o término | Prazo prescricional civil/consumo (CC art. 206 / CDC art. 27) |
 | **Documentos fiscais e financeiros** | **5 anos** após o último lançamento | Legislação tributária/fiscal (CTN) |
 | **Leads do site** | Até **24 meses** sem interação `⚖` | Minimização e necessidade |
-| **Dados de clientes finais (operadora)** | Vigência do contrato do Integrador; devolução ou eliminação em até **30 dias** (backups em até **90 dias**) | Instrução do controlador e obrigações legais |
+| **Dados de clientes finais (operadora)** | Vigência do contrato do Integrador; devolução ou eliminação em até **30 dias** (backups em até **90 dias**) | Instrução do controlador e obrigações legais (avisos lidos in-app: retenção visual de **30 dias**) |
 
 ---
 
@@ -67,7 +68,7 @@ Você pode solicitar confirmação, acesso, correção, anonimização, portabil
 ---
 
 ## 8. Segurança e Quadro Único de Incidentes
-Aplicamos HTTPS/TLS, hash `argon2id`, lockout, MFA, RBAC, RLS (inclusive em tabelas de compliance), `AuditLog` append-only e criptografia AES-256-GCM em nível de campo para organizações, vínculos de menores e novos cadastros de contas consumidoras (com migração progressiva para registros legados).
+Aplicamos HTTPS/TLS, hash `argon2id`, lockout, MFA, RBAC, RLS least-privilege com `FORCE ROW LEVEL SECURITY` (incluindo compliance, `ddd_routes`, notificações e `INTEGRADOR_ASAAS`), `AuditLog` append-only e criptografia AES-256-GCM em nível de campo para organizações, vínculos de menores, credenciais `apiKeyEncrypted` (`INTEGRADOR_ASAAS`) e **integralidade dos cadastros de `ConsumerAccount`** (colunas plaintext `document` e `responsible_cpf` removidas definitivamente em `74889ab`).
 
 **Comunicação de incidentes:** Em incidente relevante, operadores e suboperadores comunicam ao controlador em **24h–48h** da ciência. O controlador avalia e realiza a comunicação à ANPD e aos titulares no **prazo regulatório aplicável pela ANPD** (Res. CD/ANPD nº 15/2024, regra geral de 3 dias úteis).
 
