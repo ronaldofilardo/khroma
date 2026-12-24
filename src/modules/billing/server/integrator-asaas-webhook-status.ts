@@ -1,7 +1,7 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
-import type { WebhookAccountContext } from './integrator-asaas-webhook-transitions';
+import type { WebhookAccountContext } from './integrator-asaas-webhook-types';
 import { lockChargeForUpdate } from './charge-lock';
 
 type ChargeStatusRow = {

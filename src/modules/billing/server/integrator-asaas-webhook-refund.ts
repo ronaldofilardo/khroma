@@ -2,7 +2,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { isAsaasRefundStatus } from '@/modules/billing/domain/asaas-status-rules';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
-import type { WebhookAccountContext } from './integrator-asaas-webhook-transitions';
+import type { WebhookAccountContext } from './integrator-asaas-webhook-types';
 import { applyIntegratorAsaasStatusEvent } from './integrator-asaas-webhook-status';
 import { lockChargeForUpdate } from './charge-lock';
 

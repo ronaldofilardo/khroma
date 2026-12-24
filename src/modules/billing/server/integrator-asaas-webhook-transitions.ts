@@ -3,17 +3,13 @@ import { recordAudit } from '@/server/audit';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
 import { isAsaasPaidStatus } from '@/modules/billing/domain/asaas-status-rules';
 import type { AsaasPaymentRecord } from './integrator-asaas-payment-client';
-import type { AsaasEnvironment } from './integrator-asaas-http';
+import type { WebhookAccountContext } from './integrator-asaas-webhook-types';
 import { applyIntegratorAsaasRefundOrDelete } from './integrator-asaas-webhook-refund';
 import { notifyIntegratorAsaasPaid } from './billing-asaas-notifications';
 import { claimAsaasEvent } from './asaas-event-claim';
 import { lockChargeForUpdate } from './charge-lock';
 
-export type WebhookAccountContext = {
-  readonly id: string;
-  readonly organizationId: string;
-  readonly environment: AsaasEnvironment;
-};
+export type { WebhookAccountContext };
 
 async function applyChargePayment(
   tx: TenantTransaction,
