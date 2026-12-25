@@ -1,14 +1,19 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { AccountDto, ProductOptionDto } from '@/app/painel/consumidores/dto';
 import type { useLinkAssetModal } from '../hooks/useLinkAssetModal';
 import type { useAssetActions } from '../hooks/useAssetActions';
 import type { ModalMarginControl } from '../hooks/useModalMarginControl';
 import type { ComposerPreviewData } from '../forms/composer-preview';
 import { EquipmentKitForm } from '../forms/EquipmentKitForm';
-import { NonKhromaAssetForm } from '../forms/NonKhromaAssetForm';
-import { CatalogAssetForm } from '../forms/CatalogAssetForm';
-import { AddServicesForm } from '../forms/AddServicesForm';
+
+const FormSkeleton = () => (
+  <div className="h-48 animate-pulse rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)]" />
+);
+const NonKhromaAssetForm = dynamic(() => import('../forms/NonKhromaAssetForm').then((mod) => mod.NonKhromaAssetForm), { loading: FormSkeleton });
+const CatalogAssetForm = dynamic(() => import('../forms/CatalogAssetForm').then((mod) => mod.CatalogAssetForm), { loading: FormSkeleton });
+const AddServicesForm = dynamic(() => import('../forms/AddServicesForm').then((mod) => mod.AddServicesForm), { loading: FormSkeleton });
 
 type TabContentProps = {
   readonly activeTab: ReturnType<typeof useLinkAssetModal>['state']['activeTab'];

@@ -4,7 +4,10 @@ import { assertAuthorized } from '@/server/authorize';
 import { hasRolePermission } from '@/server/role-permissions';
 import { markAcceptancesVerifiedInRequest } from '@/server/request-acceptance-cache';
 import type { Session } from '@/server/session';
-import { requiresAcceptance } from '@/modules/compliance/domain/acceptance-policy-rules';
+import {
+  getRequiredDocumentTypesForUser,
+  requiresAcceptance,
+} from '@/modules/compliance/domain/acceptance-policy-rules';
 import {
   getPendingVersions,
   type CurrentLegalVersion,
@@ -40,8 +43,24 @@ export async function loadPainelBootstrap(session: Session): Promise<PainelBoots
   }
 
   return executeTenantTransaction(session, 'session:read-own', async (tx) => {
+    let prefetchedOrg: PainelOrganizationHeader | null | undefined;
     if (needsAcceptanceCheck) {
-      const requiredTypes = await resolveRequiredTypesForSession(tx, session);
+      let requiredTypes;
+      if (session.role === 'INTEGRADOR') {
+        const orgRecord = await tx.organization.findUnique({
+          where: { id: session.organizationId },
+          select: { name: true, isDistributor: true, managerId: true },
+        });
+        prefetchedOrg = orgRecord
+          ? { name: orgRecord.name, isDistributor: orgRecord.isDistributor }
+          : null;
+        requiredTypes = getRequiredDocumentTypesForUser(
+          session.role,
+          orgRecord?.managerId !== null && orgRecord?.managerId !== undefined,
+        );
+      } else {
+        requiredTypes = await resolveRequiredTypesForSession(tx, session);
+      }
       const currentIds = await listCurrentVersionIds(tx, requiredTypes);
       if (currentIds.length > 0) {
         const acceptedIds = await findAcceptedVersionIds(tx, session.userId, currentIds);
@@ -58,11 +77,15 @@ export async function loadPainelBootstrap(session: Session): Promise<PainelBoots
     }
 
     const canReadNotifications = hasRolePermission(session.role, 'notification:read');
+    const organizationPromise =
+      prefetchedOrg !== undefined
+        ? Promise.resolve(prefetchedOrg)
+        : tx.organization.findUnique({
+            where: { id: session.organizationId },
+            select: { name: true, isDistributor: true },
+          });
     const [organization, counts] = await Promise.all([
-      tx.organization.findUnique({
-        where: { id: session.organizationId },
-        select: { name: true, isDistributor: true },
-      }),
+      organizationPromise,
       canReadNotifications
         ? countUnreadNotificationsInTx(tx, session.userId)
         : Promise.resolve({ pendingCount: 0, unreadAvisoCount: 0, totalCount: 0 }),

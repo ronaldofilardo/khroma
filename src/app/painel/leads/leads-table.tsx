@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useActionState } from 'react';
+import dynamic from 'next/dynamic';
 import { initialFormState } from '@/lib/form-state';
 import {
   assignLeadAction,
@@ -9,8 +10,9 @@ import {
 } from '@/app/painel/leads/leads-actions';
 import type { LeadItem, LeadsTableProps } from './lead-types';
 import { LeadRow } from './lead-row';
-import { LeadConvertModal } from './lead-convert-modal';
 import { ActionStateBanner } from './lead-action-banner';
+
+const LeadConvertModal = dynamic(() => import('./lead-convert-modal').then((mod) => mod.LeadConvertModal), { ssr: false });
 
 export function LeadsTable({
   leads,

@@ -46,13 +46,18 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 
   try {
+    const dbStartedAt = performance.now();
     const result = await executeSystemTransaction(async (tx) => {
       return verifyRealEntitlement(tx, {
         serialNumber: parsed.data.serial,
         contractItemId: parsed.data.contractItemId,
       });
     });
-    return NextResponse.json(result, { status: 200, headers: baseHeaders });
+    const dbDuration = (performance.now() - dbStartedAt).toFixed(1);
+    return NextResponse.json(result, {
+      status: 200,
+      headers: { ...baseHeaders, 'Server-Timing': `db;dur=${dbDuration}` },
+    });
   } catch (error) {
     console.error(JSON.stringify({ event: 'entitlement_verify_failed', correlationId, message: error instanceof Error ? error.message : 'unknown' }));
     return NextResponse.json({ error: 'processing_failed' }, { status: 500, headers: baseHeaders });

@@ -1,15 +1,14 @@
 import { assertAuthorized } from '@/server/authorize';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import type { Session } from '@/server/session';
-import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
-import { getGestorPortfolioHealth, type GestorPortfolioHealthDto } from '@/modules/billing/server/gestor-health-read-service';
+import { queryHierarchyInTx } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
+import { queryGestorPortfolioHealthInTx, type GestorPortfolioHealthDto } from '@/modules/billing/server/gestor-health-read-service';
 import {
   queryCoordenadorOverviewSummaryTx,
   queryFuncionarioOverviewSummaryTx,
   queryIntegratorOverviewSummaryTx,
 } from '@/modules/contracts/server/painel-overview-summary-read';
 import {
-  getOnboardingStatus,
   queryOnboardingStatusTx,
   type OnboardingStatusDto,
 } from '@/modules/onboarding/server/onboarding-read-service';
@@ -19,7 +18,7 @@ import type { CoordenadorOverviewProps } from './coordenador-overview';
 
 export type PainelOverviewPayload =
   | { readonly kind: 'GESTOR'; readonly health: GestorPortfolioHealthDto }
-  | { readonly kind: 'SUPORTE'; readonly hierarchyData: Awaited<ReturnType<typeof listHierarchy>> }
+  | { readonly kind: 'SUPORTE'; readonly hierarchyData: Awaited<ReturnType<typeof queryHierarchyInTx>> }
   | { readonly kind: 'COORDENADOR'; readonly summary: CoordenadorOverviewProps }
   | { readonly kind: 'INTEGRADOR'; readonly summary: IntegratorOverviewProps }
   | { readonly kind: 'FUNCIONARIO'; readonly summary: FuncionarioOverviewProps };
@@ -65,11 +64,22 @@ export async function loadPainelOverviewBundle(
       return { onboarding, overviewData: { kind: 'COORDENADOR', summary } };
     });
   }
-  const [onboarding, overviewData] = await Promise.all([
-    getOnboardingStatus(session, checklistLength),
-    session.role === 'GESTOR'
-      ? getGestorPortfolioHealth(session).then((health): PainelOverviewPayload => ({ kind: 'GESTOR', health }))
-      : listHierarchy(session).then((hierarchyData): PainelOverviewPayload => ({ kind: 'SUPORTE', hierarchyData })),
-  ]);
-  return { onboarding, overviewData };
+  if (session.role === 'GESTOR') {
+    assertAuthorized(session, 'billing:read');
+    return executeTenantTransaction(session, 'billing:read', async (tx) => {
+      const [onboarding, health] = await Promise.all([
+        queryOnboardingStatusTx(tx, session, checklistLength),
+        queryGestorPortfolioHealthInTx(tx, session),
+      ]);
+      return { onboarding, overviewData: { kind: 'GESTOR', health } };
+    });
+  }
+  assertAuthorized(session, 'organization:read');
+  return executeTenantTransaction(session, 'organization:read', async (tx) => {
+    const [onboarding, hierarchyData] = await Promise.all([
+      queryOnboardingStatusTx(tx, session, checklistLength),
+      queryHierarchyInTx(tx, session),
+    ]);
+    return { onboarding, overviewData: { kind: 'SUPORTE', hierarchyData } };
+  });
 }

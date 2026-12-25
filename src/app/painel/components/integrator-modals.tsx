@@ -1,9 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { Modal } from '@/design-system/primitives/modal';
-import { IntegratorCreateForm } from './integrator-create-form';
-import { IntegratorEditForm } from './integrator-edit-form';
 import type { IntegratorItem, ManagerOption } from './integrator-fields';
+
+const IntegratorCreateForm = dynamic(() => import('./integrator-create-form').then((mod) => mod.IntegratorCreateForm), { ssr: false });
+const IntegratorEditForm = dynamic(() => import('./integrator-edit-form').then((mod) => mod.IntegratorEditForm), { ssr: false });
 
 type ModalsProps = {
   readonly isCreateOpen: boolean;
@@ -24,18 +26,20 @@ export function IntegratorModals({
 }: ModalsProps) {
   return (
     <>
-      <Modal
-        isOpen={isCreateOpen}
-        onClose={onCloseCreate}
-        title="Novo Integrador"
-        description="Cadastre uma nova empresa integradora e vincule à carteira."
-      >
-        <IntegratorCreateForm
-          managers={managers}
-          isSupport={isSupport}
-          onSuccess={onCloseCreate}
-        />
-      </Modal>
+      {isCreateOpen && (
+        <Modal
+          isOpen={true}
+          onClose={onCloseCreate}
+          title="Novo Integrador"
+          description="Cadastre uma nova empresa integradora e vincule à carteira."
+        >
+          <IntegratorCreateForm
+            managers={managers}
+            isSupport={isSupport}
+            onSuccess={onCloseCreate}
+          />
+        </Modal>
+      )}
 
       {editingIntegrator && (
         <Modal

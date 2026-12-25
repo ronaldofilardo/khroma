@@ -48,7 +48,7 @@ beforeEach(() => {
 
 describe('loadPainelBootstrap', () => {
   it('retorna aceites pendentes e pula cabeçalho de organization para INTEGRADOR pendente', async () => {
-    mocks.tx.organization.findUnique.mockResolvedValueOnce({ managerId: null });
+    mocks.tx.organization.findUnique.mockResolvedValueOnce({ name: 'Org Alfa', isDistributor: false, managerId: null });
     mocks.tx.legalDocumentVersion.findMany
       .mockResolvedValueOnce([{ id: VERSION_ID }])
       .mockResolvedValueOnce([
@@ -63,15 +63,13 @@ describe('loadPainelBootstrap', () => {
     expect(mocks.executeTenantTransaction).toHaveBeenCalledTimes(1);
     expect(mocks.tx.organization.findUnique).toHaveBeenCalledWith({
       where: { id: 'org-1' },
-      select: { managerId: true },
+      select: { name: true, isDistributor: true, managerId: true },
     });
     expect(mocks.markAcceptancesVerifiedInRequest).not.toHaveBeenCalled();
   });
 
-  it('retorna organization e marca cache quando INTEGRADOR está em dia', async () => {
-    mocks.tx.organization.findUnique
-      .mockResolvedValueOnce({ managerId: null })
-      .mockResolvedValueOnce({ name: 'Org Alfa', isDistributor: false });
+  it('retorna organization em query única e marca cache quando INTEGRADOR está em dia', async () => {
+    mocks.tx.organization.findUnique.mockResolvedValueOnce({ name: 'Org Alfa', isDistributor: false, managerId: null });
     mocks.tx.legalDocumentVersion.findMany.mockResolvedValueOnce([{ id: VERSION_ID }]);
     mocks.tx.acceptance.findMany.mockResolvedValueOnce([{ versionId: VERSION_ID }]);
 
@@ -79,6 +77,7 @@ describe('loadPainelBootstrap', () => {
 
     expect(result.pendingAcceptances).toEqual([]);
     expect(result.organization).toEqual({ name: 'Org Alfa', isDistributor: false });
+    expect(mocks.tx.organization.findUnique).toHaveBeenCalledTimes(1);
     expect(mocks.markAcceptancesVerifiedInRequest).toHaveBeenCalledTimes(1);
   });
 

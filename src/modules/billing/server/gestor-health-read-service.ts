@@ -1,4 +1,4 @@
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError } from '@/server/errors';
 import type { Session } from '@/server/session';
@@ -25,15 +25,23 @@ function assertGestorOrSupport(session: Session): void {
   }
 }
 
+export async function queryGestorPortfolioHealthInTx(
+  tx: TenantTransaction,
+  session: Session,
+  now: Date = new Date(),
+): Promise<GestorPortfolioHealthDto> {
+  const dataset = await loadGestorHealthDataset(tx, session);
+  return aggregatePortfolioHealth(dataset, now);
+}
+
 export async function getGestorPortfolioHealth(
   session: Session,
   now: Date = new Date(),
 ): Promise<GestorPortfolioHealthDto> {
   assertGestorOrSupport(session);
-  return executeTenantTransaction(session, 'billing:read', async (tx) => {
-    const dataset = await loadGestorHealthDataset(tx, session);
-    return aggregatePortfolioHealth(dataset, now);
-  });
+  return executeTenantTransaction(session, 'billing:read', (tx) =>
+    queryGestorPortfolioHealthInTx(tx, session, now),
+  );
 }
 
 export async function getGestorIntegratorHealthDetail(

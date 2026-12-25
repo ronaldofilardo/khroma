@@ -1,13 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { Button } from '@/design-system/primitives/button';
 import type { AccountDto } from '@/app/painel/consumidores/dto';
-import { ConsumerCreateModal } from './consumer-create-modal';
 import { AccountsSummaryCards } from './accounts-summary-cards';
 import { AccountList } from './account-list/account-list';
+
+const ConsumerCreateModal = dynamic(() => import('./consumer-create-modal').then((mod) => mod.ConsumerCreateModal), { ssr: false });
 
 export function AccountsSection({
   accounts,

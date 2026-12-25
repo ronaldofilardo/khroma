@@ -1,12 +1,17 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { useStockTrackingState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
-import { DistributorMyRequestsCard } from './DistributorMyRequestsCard';
-import { DistributorRequestsCard } from './DistributorRequestsCard';
 import { DistributorStockTrackingTab } from './DistributorStockTrackingTab';
 import type { DistributorWorkspaceTab } from './DistributorWorkspaceTabs';
+
+function TabSkeleton() {
+  return <div className="h-48 animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" />;
+}
+const DistributorRequestsCard = dynamic(() => import('./DistributorRequestsCard').then((mod) => mod.DistributorRequestsCard), { loading: TabSkeleton });
+const DistributorMyRequestsCard = dynamic(() => import('./DistributorMyRequestsCard').then((mod) => mod.DistributorMyRequestsCard), { loading: TabSkeleton });
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
 
@@ -26,10 +31,6 @@ type Props = {
   readonly onOpenEscalate?: (target: EquipmentRequestDto, missingQty?: number) => void;
   readonly onRefreshAll: () => void;
 };
-
-function TabSkeleton() {
-  return <div className="h-48 animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" />;
-}
 
 export function DistributorTabPanel(props: Props) {
   const { activeTab, isLoadingTab } = props;

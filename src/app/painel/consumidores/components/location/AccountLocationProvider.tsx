@@ -1,11 +1,16 @@
 'use client';
 
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import type { GeolocationPolicyValues } from '@/modules/locations/domain/location-types';
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 import type { InstallationLocationDto } from '@/app/painel/consumidores/location-dto';
 import { AccountLocationContext, type OpenCheckinOptions } from './AccountLocationContext';
-import { LocationCheckinDrawer } from './LocationCheckinDrawer';
+
+const LocationCheckinDrawer = dynamic(
+  () => import('./LocationCheckinDrawer').then((mod) => mod.LocationCheckinDrawer),
+  { ssr: false },
+);
 
 type DrawerState = {
   readonly open: boolean;

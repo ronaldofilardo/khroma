@@ -1,16 +1,27 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { DemandTabPayloadDto } from '@/modules/equipment/server/demand-consolidation-types';
 import type { BatchItemDto, OptionDto } from '../stock-types';
-import { BatchesListCard } from './BatchesListCard';
-import { DemandAndPurchasesTab } from '../demand-components/DemandAndPurchasesTab';
-import { DispatchToDistributorCard } from './DispatchToDistributorCard';
 import { StockTrackingTab } from './StockTrackingTab';
 import type { StockWorkspaceTab } from './StockWorkspaceTabs';
-import { SuporteRequestsCard } from './SuporteRequestsCard';
 import type { SuporteDispatchPayload } from './useLazySuporteTabs';
 import type { useStockTrackingState } from './useStockTrackingState';
+
+function TabSkeleton() {
+  return <div className="h-48 animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" />;
+}
+const BatchesListCard = dynamic(() => import('./BatchesListCard').then((mod) => mod.BatchesListCard), { loading: TabSkeleton });
+const DemandAndPurchasesTab = dynamic(
+  () => import('../demand-components/DemandAndPurchasesTab').then((mod) => mod.DemandAndPurchasesTab),
+  { loading: TabSkeleton },
+);
+const DispatchToDistributorCard = dynamic(
+  () => import('./DispatchToDistributorCard').then((mod) => mod.DispatchToDistributorCard),
+  { loading: TabSkeleton },
+);
+const SuporteRequestsCard = dynamic(() => import('./SuporteRequestsCard').then((mod) => mod.SuporteRequestsCard), { loading: TabSkeleton });
 
 type Props = {
   readonly activeTab: StockWorkspaceTab;
@@ -28,10 +39,6 @@ type Props = {
   readonly onOpenDemandTab: () => void;
   readonly onOpenCreateModal: () => void;
 };
-
-function TabSkeleton() {
-  return <div className="h-48 animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" />;
-}
 
 function DispatchSection({
   dispatch, distributors, supportTabRequests, onStockMutated, onOpenDemandTab,

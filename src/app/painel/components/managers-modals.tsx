@@ -1,11 +1,13 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { Modal } from '@/design-system/primitives/modal';
 import type { ManagerItem } from './manager-types';
 import type { IntegratorItem } from './integrator-fields';
-import { ManagerCreateForm } from './manager-create-form';
-import { ManagerEditForm } from './manager-edit-form';
-import { IntegratorEditForm } from './integrator-edit-form';
+
+const ManagerCreateForm = dynamic(() => import('./manager-create-form').then((mod) => mod.ManagerCreateForm), { ssr: false });
+const ManagerEditForm = dynamic(() => import('./manager-edit-form').then((mod) => mod.ManagerEditForm), { ssr: false });
+const IntegratorEditForm = dynamic(() => import('./integrator-edit-form').then((mod) => mod.IntegratorEditForm), { ssr: false });
 
 export function ManagersModals({
   isCreateOpen,
@@ -26,14 +28,16 @@ export function ManagersModals({
 }) {
   return (
     <>
-      <Modal
-        isOpen={isCreateOpen}
-        onClose={onCloseCreate}
-        title="Novo Gestor (Master)"
-        description="Cadastre uma nova empresa parceira regional com perfil de acesso Master."
-      >
-        <ManagerCreateForm onSuccess={onCloseCreate} />
-      </Modal>
+      {isCreateOpen && (
+        <Modal
+          isOpen={true}
+          onClose={onCloseCreate}
+          title="Novo Gestor (Master)"
+          description="Cadastre uma nova empresa parceira regional com perfil de acesso Master."
+        >
+          <ManagerCreateForm onSuccess={onCloseCreate} />
+        </Modal>
+      )}
 
       {editingManager && (
         <Modal

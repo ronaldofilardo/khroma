@@ -1,15 +1,18 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { ReopenedRequestSummary } from '@/modules/equipment/server/equipment-receipt-reopen-service';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
-import { StockSerialDrawer } from '@/app/painel/distribuicao/stock-components/StockSerialDrawer';
 import type { SerialDetailAsyncState } from '@/app/painel/distribuicao/stock-components/useStockTrackingState';
-import { AssembleKitModal } from './AssembleKitModal';
-import { DistributorReceiptDrawer } from './DistributorReceiptDrawer';
-import { DistributorRequestSuporteModal, type InitialRequestData } from './DistributorRequestSuporteModal';
+import type { InitialRequestData } from './DistributorRequestSuporteModal';
 import { DistributorReturnFooter } from './DistributorReturnFooter';
-import { FulfillRequestModal } from './FulfillRequestModal';
+
+const StockSerialDrawer = dynamic(() => import('@/app/painel/distribuicao/stock-components/StockSerialDrawer').then((mod) => mod.StockSerialDrawer), { ssr: false });
+const AssembleKitModal = dynamic(() => import('./AssembleKitModal').then((mod) => mod.AssembleKitModal), { ssr: false });
+const DistributorReceiptDrawer = dynamic(() => import('./DistributorReceiptDrawer').then((mod) => mod.DistributorReceiptDrawer), { ssr: false });
+const DistributorRequestSuporteModal = dynamic(() => import('./DistributorRequestSuporteModal').then((mod) => mod.DistributorRequestSuporteModal), { ssr: false });
+const FulfillRequestModal = dynamic(() => import('./FulfillRequestModal').then((mod) => mod.FulfillRequestModal), { ssr: false });
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
 export type QuickDispatchTarget = {

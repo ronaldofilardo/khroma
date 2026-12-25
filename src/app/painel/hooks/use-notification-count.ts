@@ -3,19 +3,22 @@
 import { useEffect, useRef, useState } from 'react';
 
 const POLL_INTERVAL_MS = 60_000;
+const VISIBILITY_COOLDOWN_MS = 30_000;
 
 type UnreadCountPayload = {
   readonly success?: boolean;
   readonly data?: { readonly totalCount?: number };
 };
 
-/** Consulta a contagem de notificações a cada 60s e ao retornar foco. */
+/** Consulta a contagem de notificações a cada 60s e ao retornar foco (com cooldown). */
 export function useNotificationCount(initialCount: number): number {
   const [totalCount, setTotalCount] = useState(initialCount);
   const stoppedRef = useRef(false);
+  const lastFetchedAtRef = useRef(Date.now());
 
   useEffect(() => {
     setTotalCount(initialCount);
+    lastFetchedAtRef.current = Date.now();
   }, [initialCount]);
 
   useEffect(() => {
@@ -23,6 +26,7 @@ export function useNotificationCount(initialCount: number): number {
 
     async function loadCount(): Promise<void> {
       if (stoppedRef.current || document.hidden) return;
+      lastFetchedAtRef.current = Date.now();
       try {
         const response = await fetch('/api/notifications/unread-count', {
           method: 'GET',
@@ -46,7 +50,9 @@ export function useNotificationCount(initialCount: number): number {
 
     const timer = window.setInterval(loadCount, POLL_INTERVAL_MS);
     const onVisibility = () => {
-      if (!document.hidden) void loadCount();
+      if (!document.hidden && Date.now() - lastFetchedAtRef.current >= VISIBILITY_COOLDOWN_MS) {
+        void loadCount();
+      }
     };
     document.addEventListener('visibilitychange', onVisibility);
 

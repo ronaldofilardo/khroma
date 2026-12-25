@@ -1,13 +1,24 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import type { SimulatorCatalogOption } from '@/modules/equipment/server/simulator-catalog-read';
 import type { SimulatorTargetAccountDto } from '@/modules/equipment/server/xeqmate-simulator-accounts-read';
 import { SignalSimulatorCard } from './SignalSimulatorCard';
-import { SimulatorEquipmentsTab } from './SimulatorEquipmentsTab';
-import { SimulatorMapTab } from './SimulatorMapTab';
 import { XeqmateClientControlTable } from './XeqmateClientControlTable';
 import { XeqmateSignalFeed, type XeqmateFeedEntry } from './XeqmateSignalFeed';
+
+const TabPlaceholder = () => (
+  <div className="h-72 animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" />
+);
+const SimulatorEquipmentsTab = dynamic(
+  () => import('./SimulatorEquipmentsTab').then((mod) => mod.SimulatorEquipmentsTab),
+  { loading: TabPlaceholder },
+);
+const SimulatorMapTab = dynamic(
+  () => import('./SimulatorMapTab').then((mod) => mod.SimulatorMapTab),
+  { ssr: false, loading: () => <div className="h-[520px] animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" /> },
+);
 
 type Props = {
   readonly products: readonly SimulatorCatalogOption[];

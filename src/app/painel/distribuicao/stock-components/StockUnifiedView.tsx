@@ -1,17 +1,19 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { isDirectIntegratorRequest } from '@/modules/equipment/domain/distributor-dispatch-rules';
 import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
 import type { DemandTabPayloadDto } from '@/modules/equipment/server/demand-consolidation-types';
 import type { BatchItemDto, OptionDto } from '../stock-types';
-import { CreateBatchModal } from './CreateBatchModal';
-import { StockSerialDrawer } from './StockSerialDrawer';
 import { StockTabPanel } from './StockTabPanel';
 import { StockTopActionBar } from './StockTopActionBar';
 import { StockWorkspaceTabs } from './StockWorkspaceTabs';
 import { useLazySuporteTabs, type SuporteDispatchPayload } from './useLazySuporteTabs';
 import { useStockTrackingState } from './useStockTrackingState';
+
+const CreateBatchModal = dynamic(() => import('./CreateBatchModal').then((mod) => mod.CreateBatchModal), { ssr: false });
+const StockSerialDrawer = dynamic(() => import('./StockSerialDrawer').then((mod) => mod.StockSerialDrawer), { ssr: false });
 
 type Props = {
   readonly initialPage: StockTrackingPageDto;
