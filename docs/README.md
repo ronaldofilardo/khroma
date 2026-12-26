@@ -13,6 +13,7 @@
 | [PRD.md](./PRD.md) | Requisitos de produto, visão e capacidades entregues. |
 | [TRD.md](./TRD.md) | Requisitos técnicos, stack, decisões travadas e dívidas conhecidas. |
 | [FLUXO_USUARIO.md](./FLUXO_USUARIO.md) | Fluxos de tela por perfil e jornadas operacionais. |
+| [ARQUITETURA_UML.md](./ARQUITETURA_UML.md) | Diagramas UML (`sequenceDiagram` e `erDiagram`) dos fluxos críticos. |
 
 ## 2. Documentos Jurídicos (`docs/juridico/`)
 

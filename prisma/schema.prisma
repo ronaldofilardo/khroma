@@ -2213,3 +2213,15 @@ model NotificationPreference {
   @@unique([userId, notificationType])
   @@map("notification_preferences")
 }
+
+/// Bucket persistido de rate limit para rotas críticas (serverless multi-instância).
+/// Escopo SYSTEM/AUTH (sem PII; chave é prefixo + hash/IP truncado).
+model RateLimitBucket {
+  key            String   @id @db.VarChar(180)
+  hits           Int      @default(1)
+  windowEndsAt   DateTime @map("window_ends_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([windowEndsAt])
+  @@map("rate_limit_buckets")
+}

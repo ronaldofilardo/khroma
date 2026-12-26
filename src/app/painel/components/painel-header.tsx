@@ -3,6 +3,7 @@
 import { useNavDrawer } from '@/app/painel/components/nav-drawer-context';
 import { PainelAccountMenu } from '@/app/painel/components/painel-account-menu';
 import { NotificationBell } from '@/app/painel/components/NotificationBell';
+import { ReportErrorButton } from '@/app/painel/components/ReportErrorButton';
 import { Badge } from '@/design-system/primitives/badge';
 
 type PainelHeaderProps = {
@@ -64,6 +65,7 @@ export function PainelHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 md:gap-3">
+        <ReportErrorButton />
         <NotificationBell initialCount={initialNotificationCount} />
         <PainelAccountMenu userEmail={userEmail} />
       </div>

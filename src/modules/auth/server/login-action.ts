@@ -2,7 +2,8 @@ import { headers } from 'next/headers';
 import { createCorrelationId, logger } from '@/lib/logger';
 import { extractTrustedClientIp } from '@/server/client-ip';
 import { ForbiddenError, RateLimitedError, UnauthorizedError, ValidationError } from '@/server/errors';
-import { consume, RATE_LIMITS } from '@/server/rate-limit';
+import { RATE_LIMITS } from '@/server/rate-limit';
+import { consumePersistent } from '@/server/rate-limit-pg';
 import { toSession } from '@/server/session-store';
 import { executeAuthTransaction } from '@/server/tenant-transaction';
 import { loginInputSchema } from '@/modules/auth/types';
@@ -34,7 +35,7 @@ export async function loginWithPassword(
   const input = parsed.data;
   const correlationId = createCorrelationId();
 
-  const limit = consume({ ...RATE_LIMITS.login, key: `login:ip:${clientIp}` });
+  const limit = await consumePersistent({ ...RATE_LIMITS.login, key: `login:ip:${clientIp}` });
   if (!limit.allowed) {
     throw new RateLimitedError(limit.retryAfterSeconds);
   }

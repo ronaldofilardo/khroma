@@ -4,7 +4,8 @@ import { ZodError } from 'zod';
 import { ingestLead } from '@/modules/leads/server/lead-ingestion-service';
 import { extractTrustedClientIp } from '@/server/client-ip';
 import { RateLimitedError, UnauthorizedError, ValidationError } from '@/server/errors';
-import { consume, RATE_LIMITS } from '@/server/rate-limit';
+import { RATE_LIMITS } from '@/server/rate-limit';
+import { consumePersistent } from '@/server/rate-limit-pg';
 import { successResponse, toHttpResponse } from '@/server/respond';
 import { createCorrelationId } from '@/lib/logger';
 
@@ -27,7 +28,10 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const { ip: clientIp } = extractTrustedClientIp(request.headers);
-  const limit = consume({ ...RATE_LIMITS.sensitive, key: `leads:ip:${clientIp ?? 'unknown'}` });
+  const limit = await consumePersistent({
+    ...RATE_LIMITS.sensitive,
+    key: `leads:ip:${clientIp ?? 'unknown'}`,
+  });
   if (!limit.allowed) {
     return toHttpResponse(new RateLimitedError(limit.retryAfterSeconds), correlationId);
   }

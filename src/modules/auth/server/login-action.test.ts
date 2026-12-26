@@ -1,14 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loginWithPassword, readClientIp } from './login-action';
 
-const consumeMock = vi.hoisted(() => vi.fn());
+const consumePersistentMock = vi.hoisted(() => vi.fn());
 const authMock = vi.hoisted(() => vi.fn());
 const headersMock = vi.hoisted(() => vi.fn());
 
 vi.mock('next/headers', () => ({ headers: headersMock }));
 vi.mock('@/server/rate-limit', () => ({
   RATE_LIMITS: { login: { limit: 10, windowMs: 60_000 } },
-  consume: consumeMock,
+}));
+vi.mock('@/server/rate-limit-pg', () => ({
+  consumePersistent: consumePersistentMock,
 }));
 vi.mock('@/server/tenant-transaction', () => ({
   executeAuthTransaction: vi.fn((cb: (tx: unknown) => unknown) => cb({})),
@@ -27,7 +29,7 @@ describe('login-action', () => {
   });
 
   it('rejeita quando rate limit bloqueia', async () => {
-    consumeMock.mockReturnValueOnce({ allowed: false, retryAfterSeconds: 30 });
+    consumePersistentMock.mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 30 });
     await expect(
       loginWithPassword({ email: 'a@khroma.com', password: 'password123' }, '1.2.3.4', null),
     ).rejects.toMatchObject({ code: 'RATE_LIMITED' });
@@ -37,7 +39,7 @@ describe('login-action', () => {
     [{ kind: 'LOCKED', retryAfterSeconds: 60 }, 'FORBIDDEN'],
     [{ kind: 'DENIED' }, 'UNAUTHORIZED'],
   ])('traduz resultado %o em erro %s', async (outcome, expectedCode) => {
-    consumeMock.mockReturnValueOnce({ allowed: true });
+    consumePersistentMock.mockResolvedValueOnce({ allowed: true });
     authMock.mockResolvedValueOnce(outcome);
     await expect(
       loginWithPassword({ email: 'a@khroma.com', password: 'password123' }, '1.2.3.4', null),
@@ -46,7 +48,7 @@ describe('login-action', () => {
 
   it('retorna token e sessão quando GRANTED', async () => {
     const expiresAt = new Date(Date.now() + 60_000);
-    consumeMock.mockReturnValueOnce({ allowed: true });
+    consumePersistentMock.mockResolvedValueOnce({ allowed: true });
     authMock.mockResolvedValueOnce({
       kind: 'GRANTED',
       token: 'tok-ok',

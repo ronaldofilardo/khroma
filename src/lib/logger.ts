@@ -31,13 +31,28 @@ export function createCorrelationId(): string {
   return randomUUID();
 }
 
-function redact(fields: LogFields): LogFields {
+const MAX_REDACT_DEPTH = 5;
+
+function redactValue(value: unknown, depth: number, seen: WeakSet<object>): unknown {
+  if (value === null || typeof value !== 'object') return value;
+  if (depth >= MAX_REDACT_DEPTH) return '[TRUNCATED]';
+  if (seen.has(value)) return '[CIRCULAR]';
+  seen.add(value);
+  if (Array.isArray(value)) {
+    return value.map((entry) => redactValue(entry, depth + 1, seen));
+  }
   const clean: LogFields = {};
-  for (const [key, value] of Object.entries(fields)) {
+  for (const [key, entry] of Object.entries(value)) {
     const normalized = key.toLowerCase().replace(/[^a-z_]/g, '');
-    clean[key] = SENSITIVE_KEYS.includes(normalized) ? '[REDACTED]' : value;
+    clean[key] = SENSITIVE_KEYS.includes(normalized)
+      ? '[REDACTED]'
+      : redactValue(entry, depth + 1, seen);
   }
   return clean;
+}
+
+export function redactFields(fields: LogFields): LogFields {
+  return redactValue(fields, 0, new WeakSet<object>()) as LogFields;
 }
 
 function emit(level: LogLevel, message: string, fields: LogFields): void {
@@ -46,7 +61,7 @@ function emit(level: LogLevel, message: string, fields: LogFields): void {
     message,
     timestamp: new Date().toISOString(),
     correlationId: fields['correlationId'] ?? createCorrelationId(),
-    ...redact(fields),
+    ...redactFields(fields),
   };
   const line = JSON.stringify(entry);
   if (level === 'error') console.error(line);

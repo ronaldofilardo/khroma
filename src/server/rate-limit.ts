@@ -9,13 +9,13 @@ type Bucket = {
 
 const buckets = new Map<string, Bucket>();
 
-type RateLimitRule = {
+export type RateLimitRule = {
   readonly key: string;
   readonly limit: number;
   readonly windowMs: number;
 };
 
-type RateLimitResult = {
+export type RateLimitResult = {
   readonly allowed: boolean;
   readonly remaining: number;
   readonly retryAfterSeconds: number;

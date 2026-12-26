@@ -22,19 +22,19 @@ Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` + `ste-dev.md` + OWASP 
 | # | Teste | Status | Evidência / Local | Responsável |
 |---|-------|--------|-------------------|-------------|
 | 1 | **Missing RLS** | ✅ PASS | RLS forçada em 32 tabelas, 7 caminhos, `FORCE ROW LEVEL SECURITY` | Tech Lead |
-| 2 | **IDOR** | ✅ PASS | UUID v4 em todas rotas públicas, `assertAuthorized` atômico, nunca `role === 'x'` | Dev |
+| 2 | **IDOR** | ✅ PASS | UUID v4 em todas rotas públicas, `assertAuthorized` atômico nas mutações/queries (com ramificações pontuais de shell/rota em `painel/layout.tsx` e `academy/suporte/page.tsx`) | Dev |
 | 3 | **Prompt Injection** | ⚠️ N/A | Sem IA/LLM no produto (Zero Imagem, sem chat) | — |
-| 4 | **Secrets Leakage** | ✅ PASS | `.env.example` só nomes; `ENCRYPTION_KEY`/`ASAAS_*` no Vercel; logger redage campos sensíveis | DevOps |
+| 4 | **Secrets Leakage** | ✅ PASS | `.env.example` limpo (sem duplicata/host real); logger com `redactFields` recursivo (`src/lib/logger.ts`) | DevOps |
 | 5 | **Public Storage** | ✅ PASS | Sem bucket público; Zero Imagem (não armazena mídia); uploads fora de escopo | Dev |
 | 6 | **Hardcoded Credentials** | ✅ PASS | Zero credenciais no código; `prisma/seed.ts` usa env; senhas geradas runtime | Dev |
-| 7 | **Authentication Bypass** | ✅ PASS | Middleware valida sessão em todas rotas `/painel/*`; `AUTH` scope restrito; lockout 5×/15min | Dev |
-| 8 | **Supply Chain Attack** | ⚠️ MONITOR | `pnpm audit --audit-level=high` no CI; `knip` dead code; `dependency-cruiser` | CI/CD |
-| 9 | **Rate Limit** | ✅ ACTIVE | Janela deslizante em memória com evicção rígida FIFO (`MAX_BUCKETS = 1_000`, SB-14) | DevOps |
+| 7 | **Authentication Bypass** | ✅ PASS | Sessão validada em `src/app/painel/layout.tsx` (`getCachedSession()`); `AUTH` scope restrito; lockout 5×/15min | Dev |
+| 8 | **Supply Chain Attack** | ✅ ACTIVE | `.github/workflows/ci.yml` executa `pnpm audit:security`, `deps:check`, `deadcode` e `scripts/verificar.sh` | CI/CD |
+| 9 | **Rate Limit** | ✅ ACTIVE | Híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + persistência PostgreSQL (`rate_limit_buckets`) em rotas críticas (`/entrar`, `/api/leads/ingest`, reporte de erro) | DevOps |
 | 10 | **Middleware Bypass** | ✅ PASS | `src/middleware.ts` roda em Edge; CORS allowlist; headers CSP/HSTS; rejeita escrita `Origin` não listada | Dev |
 | 11 | **Unauthenticated API** | ✅ PASS | Todas `/api/*` e Server Actions exigem `assertAuthorized`; `/api/leads/ingest` usa segredo + rate limit; `/api/asaas/webhook` valida HMAC | Dev |
 | 12 | **Cache Auth Bypass** | ✅ PASS | `no-store` em dados sensíveis; `revalidatePath('layout')` + tags; sem cache de sessão/permissão | Dev |
 | 13 | **Permissive RLS** | ✅ PASS | Policies restritivas por caminho; `NULLIF(current_setting(...), '')::uuid` nega silenciosamente contexto vazio | Tech Lead |
-| 14 | **DDoS** | ⚠️ MITIGATED | Vercel Edge + WAF básico; rate limit login/sensitive 10/min; global 100/min (memória com evicção FIFO) | DevOps |
+| 14 | **DDoS** | ⚠️ MITIGATED | Deploy em Vercel Hobby (sem WAF pago configurado no repo); mitigado por rate limit híbrido (memória FIFO + PostgreSQL em rotas críticas) | DevOps |
 | 15 | **Unvalidated Hallucination** | ⚠️ N/A | Sem IA generativa no produto | — |
 
 ---

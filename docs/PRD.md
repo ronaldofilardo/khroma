@@ -84,33 +84,37 @@ SUPORTE (Operadora KHROMA)
 ```
 
 ### 4.2 Matriz de Cadastro (quem cadastra quem)
-| Entidade criada | SUPORTE | Gestor | Coordenador | Integrador | Funcionário |
-|----------------|:-------:|:------:|:-----------:|:----------:|:-----------:|
-| Gestor (Master) | ✅ exclusivo | — | — | — | — |
-| Coordenador | ✅ | ✅ | — | — | — |
-| Integrador | ✅ | ✅ | — | — | — |
-| Funcionário | ✅ | — | — | ✅ | — |
-| Organização consumidora | ✅ | — | — | ✅ | ✅ (se delegado) |
-| Perfil/Permissão/Catálogo | ✅ exclusivo | — | — | — | — |
-| Regra de repasse | ✅ exclusivo | — | — | — | — |
-| Parâmetros de inadimplência | ✅ exclusivo | — | — | — | — |
-| Distribuição de lead | ✅ exclusivo | — | — | — | — |
+| Entidade criada | SUPORTE | Gestor | Coordenador | Integrador | Funcionário | Estoquista |
+|----------------|:-------:|:------:|:-----------:|:----------:|:-----------:|:----------:|
+| Gestor (Master) | ✅ exclusivo | — | — | — | — | — |
+| Coordenador | ✅ | ✅ | — | — | — | — |
+| Integrador | ✅ | ✅ | — | — | — | — |
+| Funcionário | ✅ | — | — | ✅ | — | — |
+| Estoquista | ✅ | — | — | — | — | — |
+| Organização consumidora | ✅ | — | — | ✅ | ✅ (se delegado) | — |
+| Perfil/Permissão/Catálogo | ✅ exclusivo | — | — | — | — | — |
+| Regra de repasse | ✅ exclusivo | — | — | — | — | — |
+| Parâmetros de inadimplência | ✅ exclusivo | — | — | — | — | — |
+| Distribuição de lead | ✅ exclusivo | — | — | — | — | — |
 
-### 4.3 Permissões por Papel (Resumo)
-| Permissão | SUPORTE | Gestor | Integrador | Funcionário |
-|-----------|:-------:|:------:|:----------:|:-----------:|
-| `config:*` (produto, empresa, participação, preço, DDD, política, parâmetro) | ✅ | — | — | — |
-| `config:read` (catálogo) | ✅ | ✅ | ✅ | — |
-| `channel:manage` (ReceiptChannel) | ✅ | — | — | — |
-| `contract:create/read/amend` | ✅ | ✅ (carteira) | ✅ (próprios) | — |
-| `billing:read/reissue/cancel` | ✅ | ✅ (carteira) | ✅ (próprios) | — |
-| `closing:read/generate` | ✅ | ✅ (carteira) | ✅ (próprio) | — |
-| `distribution:read/manage` | ✅ | ✅ (sua parcela) | — | — |
-| `delinquency:read/override` | ✅ | ✅ (leitura) | ✅ (leitura) | — |
-| `legal:document:manage/acceptance:read` | ✅ | — | — | — |
-| `minor:read/guardian:manage` | ✅ | — | ✅ (restrito) | — |
-| `lead:*` | ✅ | ✅ (atribuídos) | ✅ (atribuídos) | — |
-| `organization:update/archive`, `user:update/archive` | ✅ | ✅ (próprios/carteira) | ✅ (próprios) | — |
+### 4.3 Permissões por Papel (Resumo — 6 papéis ativos em `src/server/role-permissions.ts`)
+| Permissão | SUPORTE | Estoquista | Gestor | Coordenador | Integrador | Funcionário |
+|-----------|:-------:|:----------:|:------:|:-----------:|:----------:|:-----------:|
+| `config:*` (produto, empresa, participação, preço, DDD, política, parâmetro) | ✅ | — | — | — | — | — |
+| `config:read` (catálogo) | ✅ | — | ✅ | ✅ | ✅ | ✅ |
+| `equipment:stock-entry`, `equipment:catalog-min` | ✅ | ✅ | — | — | — | — |
+| `channel:manage` (ReceiptChannel) | ✅ | — | — | — | — | — |
+| `conta:read/manage` (organizações consumidoras) | ✅ (`read`) | — | ✅ (`read`) | — | ✅ (`read/manage`) | ✅ (`read`) |
+| `billing:read/manage/asaas:manage` | ✅ (`read/asaas`) | — | ✅ (`read/asaas`) | — | ✅ (`read/manage/asaas`) | — |
+| `closing:generate/emit/dispute` | ✅ (`gen/emit/resolve`) | — | ✅ (`resolve`) | — | ✅ (`dispute`) | — |
+| `distribution:read/manage` | ✅ (`read/manage`) | — | ✅ (`read`) | — | — | — |
+| `compliance:read/manage/accept` | ✅ (`all`) | — | ✅ (`read/accept`) | ✅ (`read/accept`) | ✅ (`read/accept`) | ✅ (`read/accept`) |
+| `lead:*` | ✅ (`all`) | — | ✅ (`read/delegate/convert`) | ✅ (`read`) | ✅ (`read/delegate/convert`) | — |
+| `location:*` | ✅ (`read/create/manage`) | — | ✅ (`read`) | — | ✅ (`all`) | ✅ (`read/checkin/create`) |
+| `notification:read/manage` | ✅ | — | ✅ | ✅ | ✅ | ✅ |
+| `organization:read/create/update`, `user:create` | ✅ | `read` | ✅ | `read` | ✅ | `read` |
+
+> **Decisão sobre Feature Flags por tenant:** fora de escopo nesta versão. A modularização é garantida por fatias verticais (`src/modules/*`) e regras do `dependency-cruiser`; a habilitação comercial por cliente ocorre pelo catálogo de produtos/serviços e licenças, sem motor de feature flags em runtime.
 
 ---
 
