@@ -1,6 +1,6 @@
 'use client';
 
-export type DistributorWorkspaceTab = 'stock' | 'received' | 'sent';
+export type DistributorWorkspaceTab = 'consolidated' | 'stock' | 'received' | 'sent';
 
 type Props = {
   readonly activeTab: DistributorWorkspaceTab;
@@ -8,6 +8,7 @@ type Props = {
 };
 
 const TABS: readonly { readonly key: DistributorWorkspaceTab; readonly label: string }[] = [
+  { key: 'consolidated', label: 'Visão Consolidada' },
   { key: 'stock', label: 'Estoque & Rastreamento' },
   { key: 'received', label: 'Pedidos de Integradores' },
   { key: 'sent', label: 'Meus Pedidos ao Suporte' },

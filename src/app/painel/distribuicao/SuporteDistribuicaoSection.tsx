@@ -8,12 +8,13 @@ import {
   queryStockFormDataTx,
   querySuporteDispatchTabTx,
 } from '@/modules/equipment/server/distribution-tab-read';
+import { queryConsolidatedOverviewTx } from '@/modules/equipment/server/consolidated-overview-repository';
 import { executeStockTrackingTx } from '@/modules/equipment/server/stock-tracking-read';
 import { StockUnifiedView } from './stock-components/StockUnifiedView';
 
-function resolveInitialTab(tab?: string): 'stock' | 'batches' | 'dispatch' | 'demand' {
-  if (tab === 'batches' || tab === 'dispatch' || tab === 'demand' || tab === 'stock') return tab;
-  return 'stock';
+function resolveInitialTab(tab?: string): 'consolidated' | 'stock' | 'batches' | 'dispatch' | 'demand' {
+  if (tab === 'consolidated' || tab === 'batches' || tab === 'dispatch' || tab === 'demand' || tab === 'stock') return tab;
+  return 'consolidated';
 }
 
 export async function SuporteDistribuicaoSection({
@@ -35,6 +36,8 @@ export async function SuporteDistribuicaoSection({
       queryStockFormDataTx(tx),
       queryBatchCodesTx(tx),
     ]);
+    const consolidatedTab =
+      initialTab === 'consolidated' ? await queryConsolidatedOverviewTx(tx) : null;
     const batchesPage =
       initialTab === 'batches' ? await queryBatchesPaginatedTx(tx, { page: 1, pageSize: 50 }) : null;
     const dispatchTab =
@@ -45,7 +48,7 @@ export async function SuporteDistribuicaoSection({
             ([rows, purchaseOrders]) => ({ rows, purchaseOrders, fetchedAtIso: new Date().toISOString() }),
           )
         : null;
-    return { initialPage, formData, batchCodes, batchesPage, dispatchTab, demandTab };
+    return { initialPage, consolidatedTab, formData, batchCodes, batchesPage, dispatchTab, demandTab };
   });
 
   const formattedProducts = payload.formData.products.map((prod) => ({
@@ -59,6 +62,7 @@ export async function SuporteDistribuicaoSection({
   return (
     <StockUnifiedView
       initialPage={payload.initialPage}
+      initialConsolidated={payload.consolidatedTab}
       batchCodes={payload.batchCodes}
       initialBatches={payload.batchesPage?.rows ?? null}
       initialDispatch={payload.dispatchTab}

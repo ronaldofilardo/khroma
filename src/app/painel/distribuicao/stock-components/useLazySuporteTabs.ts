@@ -28,8 +28,8 @@ type LazyOptions = {
 };
 
 function normalizeTab(tab?: string): StockWorkspaceTab {
-  if (tab === 'dispatch' || tab === 'batches' || tab === 'demand' || tab === 'stock') return tab;
-  return 'stock';
+  if (tab === 'consolidated' || tab === 'dispatch' || tab === 'batches' || tab === 'demand' || tab === 'stock') return tab;
+  return 'consolidated';
 }
 
 export function useLazySuporteTabs({

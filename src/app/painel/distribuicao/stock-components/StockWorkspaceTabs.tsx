@@ -1,6 +1,6 @@
 'use client';
 
-export type StockWorkspaceTab = 'stock' | 'batches' | 'dispatch' | 'demand';
+export type StockWorkspaceTab = 'consolidated' | 'stock' | 'batches' | 'dispatch' | 'demand';
 
 type Props = {
   readonly activeTab: StockWorkspaceTab;
@@ -8,6 +8,7 @@ type Props = {
 };
 
 const TABS: readonly { readonly key: StockWorkspaceTab; readonly label: string }[] = [
+  { key: 'consolidated', label: 'Visão Consolidada' },
   { key: 'stock', label: 'Estoque & Rastreamento' },
   { key: 'batches', label: 'Lotes' },
   { key: 'dispatch', label: 'Expedição & Comodato' },

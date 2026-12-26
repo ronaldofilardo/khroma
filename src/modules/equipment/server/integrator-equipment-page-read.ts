@@ -7,6 +7,7 @@ import { queryHardwareProductsTx, queryIntegratorConsumersTx } from './equipment
 import { queryIntegratorInTransitTx } from './equipment-integrator-custody-read';
 import { queryIntegratorRequestsTx, queryIntegratorRoutingTx } from './equipment-request-read';
 import { queryComodatoWithdrawalsTx } from '@/modules/billing/server/comodato-withdrawal-read-service';
+import { queryIntegratorConsolidatedTx } from './integrator-consolidated-repository';
 import { executeStockTrackingTx } from './stock-tracking-read';
 
 /**
@@ -33,6 +34,7 @@ export async function loadIntegratorEquipmentPageData(
   return executeTenantTransaction(session, 'equipment:receive', async (tx) => {
     const [
       initialPage,
+      consolidated,
       inTransitItems,
       requests,
       hardwareProducts,
@@ -45,6 +47,7 @@ export async function loadIntegratorEquipmentPageData(
         includeSupplier: false,
         includeLocation: false,
       }),
+      queryIntegratorConsolidatedTx(tx, session.organizationId),
       queryIntegratorInTransitTx(tx, session.organizationId),
       queryIntegratorRequestsTx(tx, session.organizationId),
       queryHardwareProductsTx(tx),
@@ -55,6 +58,7 @@ export async function loadIntegratorEquipmentPageData(
 
     return {
       initialPage,
+      consolidated,
       inTransitItems,
       requests,
       hardwareProducts,

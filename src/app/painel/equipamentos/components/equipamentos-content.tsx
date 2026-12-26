@@ -2,6 +2,7 @@ import type { Session } from '@/server/session';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import { loadIntegratorEquipmentPageData } from '@/modules/equipment/server/integrator-equipment-page-read';
 import { IntegratorUnifiedStockView } from './IntegratorUnifiedStockView';
+import { IntegratorWorkspaceShell } from './IntegratorWorkspaceShell';
 import { ComodatoWithdrawalsSection } from './comodato-withdrawals-section';
 
 type EquipamentosContentProps = {
@@ -24,25 +25,33 @@ export async function EquipamentosContent({
     search: initialRequestCode ?? '',
   });
 
+  const openStockByDefault =
+    initialBucket !== 'ALL' || Boolean(initialRequestCode) || initialRequestsOpen;
+
   return (
-    <div className="flex flex-col gap-6">
-      <IntegratorUnifiedStockView
-        initialPage={payload.initialPage}
-        inTransitItems={payload.inTransitItems}
-        requests={payload.requests}
-        hardwareProducts={payload.hardwareProducts}
-        routingInfo={payload.routingInfo}
-        consumerAccounts={payload.consumerAccounts}
-        initialBucket={initialBucket}
-        initialRequestCode={initialRequestCode}
-        initialRequestsOpen={initialRequestsOpen}
-      />
-      <ComodatoWithdrawalsSection
-        payload={payload.withdrawalsPayload}
-        canStart={session.scope === 'INTEGRADOR' || session.scope === 'SUPORTE'}
-        canReinstall={session.scope === 'INTEGRADOR' || session.scope === 'SUPORTE'}
-        canApplyPenalty={session.scope === 'SUPORTE'}
-      />
-    </div>
+    <IntegratorWorkspaceShell
+      initialConsolidated={payload.consolidated}
+      initialOpenStock={openStockByDefault}
+    >
+      <div className="flex flex-col gap-6">
+        <IntegratorUnifiedStockView
+          initialPage={payload.initialPage}
+          inTransitItems={payload.inTransitItems}
+          requests={payload.requests}
+          hardwareProducts={payload.hardwareProducts}
+          routingInfo={payload.routingInfo}
+          consumerAccounts={payload.consumerAccounts}
+          initialBucket={initialBucket}
+          initialRequestCode={initialRequestCode}
+          initialRequestsOpen={initialRequestsOpen}
+        />
+        <ComodatoWithdrawalsSection
+          payload={payload.withdrawalsPayload}
+          canStart={session.scope === 'INTEGRADOR' || session.scope === 'SUPORTE'}
+          canReinstall={session.scope === 'INTEGRADOR' || session.scope === 'SUPORTE'}
+          canApplyPenalty={session.scope === 'SUPORTE'}
+        />
+      </div>
+    </IntegratorWorkspaceShell>
   );
 }
