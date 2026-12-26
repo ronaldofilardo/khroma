@@ -1,6 +1,5 @@
 'use client';
 
-import 'leaflet/dist/leaflet.css';
 import './simulator-map.css';
 import dynamic from 'next/dynamic';
 import { useSimulatorMap } from '../hooks/useSimulatorMap';

@@ -25,6 +25,18 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: path.resolve(process.cwd()),
+  turbopack: {
+    root: path.resolve(process.cwd()),
+  },
+  serverExternalPackages: ['@node-rs/argon2'],
+  eslint: {
+    // ESLint já é gate em .github/workflows/ci.yml e scripts/verificar.sh.
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    // Ignora arquivos de teste no build de produção; `pnpm typecheck` valida tudo.
+    tsconfigPath: './tsconfig.build.json',
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

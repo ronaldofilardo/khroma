@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && next build --turbopack",
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint .",
@@ -32,6 +32,8 @@
     "db:test:migrate": "node scripts/migrate-test-db.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
     "@node-rs/argon2": "^2.0.2",
     "@prisma/client": "^6.16.0",
     "clsx": "^2.1.1",
