@@ -31,7 +31,11 @@ export async function consumePersistent(rule: RateLimitRule): Promise<RateLimitR
   try {
     const rows = await prisma.$queryRaw<BucketRow[]>`
       SELECT allowed, remaining, retry_after_seconds
-      FROM public.consume_rate_limit_bucket(${key}, ${rule.limit}, ${rule.windowMs})
+      FROM public.consume_rate_limit_bucket(
+        ${key}::varchar(180),
+        ${rule.limit}::integer,
+        ${rule.windowMs}::integer
+      )
     `;
     const row = rows[0];
     if (!row) {
