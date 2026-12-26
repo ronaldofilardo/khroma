@@ -1,6 +1,6 @@
 # KHROMA CRM — Glossário Canônico
 
-**Versão:** 2.2 · **Data:** 2026-12-24
+**Versão:** 2.3 · **Data:** 2026-12-26
 
 Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda entidade, operação e rótulo de interface entra aqui antes de ser codificado. Sinônimo não registrado é proibido no código, na UI e nos relatórios.
 
@@ -57,6 +57,8 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Serviço Acoplado | `parentItemId` | Serviço Acoplado | Serviço de software Khroma vinculado como filho de um equipamento físico (Khroma ou Não-Khroma). |
 | Serviço Básico Obrigatório | `ProductServiceLink (kind: OBRIGATORIO)` / `baseServices` | Serviços básicos obrigatórios / Incluídos automaticamente | Serviço faturável vinculado ao hardware no catálogo e criado automaticamente como filho (`parentItemId`) em todo fluxo de equipamento, kit ou RMA. |
 | Licença CRM da Conta | `CRM_ACCOUNT_SERVICE_CODE` (`KMC-0101`) | Licença de Uso CRM / App Khroma | Licença única compartilhada por conta de cliente, gerenciada automaticamente pelo servidor e distinta de `KMS-0101` (Personalização de APP). |
+| Visão Consolidada | `consolidated` | Visão Consolidada | Aba padrão de resumo operacional em `/painel/distribuicao` (Suporte e Gestor Distribuidor) e `/painel/equipamentos` (Integrador), agregando KPIs e tabelas de equipamentos/serviços sem expor dados de outros tenants. |
+| Reporte de Erro | `USER_ERROR_REPORT` | Reportar erro | Fluxo in-app (`ReportErrorButton` → `submitErrorReportAction`) que registra ocorrências em `outbox_events` sem anexos visuais (Zero Imagem), com sanitização de rota e redação recursiva de campos sensíveis. |
 | Unidade | `site` | Unidade | Endereço físico da organização consumidora onde há equipamentos. |
 | Local de Instalação | `InstallationLocation` | Local de Instalação | Âncora geográfica (GPS + raio + prazo opcional) do imóvel/área do Cliente. Única camada visível ao Gestor. |
 | Subdivisão | `LocationSubdivision` | Subdivisão | Agrupamento lógico opcional dentro do Local (`TORRE`, `BLOCO`, `ANDAR`, `SUBSOLO`, `SETOR`, `OUTRO`). Sem GPS; oculto ao Gestor. |

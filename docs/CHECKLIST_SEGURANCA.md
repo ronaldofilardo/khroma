@@ -1,6 +1,12 @@
 # Checklist de Segurança — KHROMA CRM
 **15 Testes Obrigatórios de Segurança**  
-Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` + `ste-dev.md` + OWASP Top 10 + LGPD
+Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP Top 10 + LGPD
+
+> **Adendo 2026-12-25 → 2026-12-26 (CI gate, rate limit PostgreSQL, reporte de erro e fontes locais):**
+> - **CI Gate (`.github/workflows/ci.yml`, `0b3697a`):** pipeline automatizado executando `pnpm db:generate`, `pnpm deps:check`, `pnpm audit:security` e `bash scripts/verificar.sh --trilha sistema` (que inclui `deadcode` como etapa interna).
+> - **Rate limit persistente em PostgreSQL (`0b3697a`, `fff0cd5`):** nova tabela global `rate_limit_buckets` e função atômica `consume_rate_limit_bucket` (`20261225222500_rate_limit_buckets`, sem PII e com casts explícitos para Prisma) em `src/server/rate-limit-pg.ts`, protegendo rotas críticas em ambiente serverless multi-instância (`/entrar`, `/api/leads/ingest`, reporte de erro).
+> - **Reporte de erro Zero Imagem (`0b3697a`):** `src/app/global-error.tsx`, `ReportErrorButton` no cabeçalho (`painel-header.tsx` e `EstoquistaHeader.tsx`) e `submitErrorReportAction` com `sanitizeReportRoute` + `redactFields` recursivo em `src/lib/logger.ts`, gravando em `outbox_events` (`USER_ERROR_REPORT`).
+> - **Fontes locais self-hosted (`4c6dc54`):** fontes variáveis hospedadas localmente (sem dependência externa em runtime), mantendo `font-src 'self'` estrito.
 
 > **Adendo 2026-12-24 (hardening RLS, LGPD PII, webhooks e resiliência):**
 > - **RLS least-privilege & funções SQL (`eee2b99`, `b94e7d2`, `1e3c354`, `8f7ee72`):** RLS em `ddd_routes`, substituição das policies `FOR ALL` legadas por least-privilege por comando (`20261224143000`, `20261224170000`), hardening de funções RLS/APIs/webhooks/route guards e verificação de role em leitura de comodato.
@@ -28,7 +34,7 @@ Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` + `ste-dev.md` + OWASP 
 | 5 | **Public Storage** | ✅ PASS | Sem bucket público; Zero Imagem (não armazena mídia); uploads fora de escopo | Dev |
 | 6 | **Hardcoded Credentials** | ✅ PASS | Zero credenciais no código; `prisma/seed.ts` usa env; senhas geradas runtime | Dev |
 | 7 | **Authentication Bypass** | ✅ PASS | Sessão validada em `src/app/painel/layout.tsx` (`getCachedSession()`); `AUTH` scope restrito; lockout 5×/15min | Dev |
-| 8 | **Supply Chain Attack** | ✅ ACTIVE | `.github/workflows/ci.yml` executa `pnpm audit:security`, `deps:check`, `deadcode` e `scripts/verificar.sh` | CI/CD |
+| 8 | **Supply Chain Attack** | ✅ ACTIVE | `.github/workflows/ci.yml` executa `pnpm db:generate`, `pnpm deps:check`, `pnpm audit:security` e `bash scripts/verificar.sh --trilha sistema` | CI/CD |
 | 9 | **Rate Limit** | ✅ ACTIVE | Híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + persistência PostgreSQL (`rate_limit_buckets`) em rotas críticas (`/entrar`, `/api/leads/ingest`, reporte de erro) | DevOps |
 | 10 | **Middleware Bypass** | ✅ PASS | `src/middleware.ts` roda em Edge; CORS allowlist; headers CSP/HSTS; rejeita escrita `Origin` não listada | Dev |
 | 11 | **Unauthenticated API** | ✅ PASS | Todas `/api/*` e Server Actions exigem `assertAuthorized`; `/api/leads/ingest` usa segredo + rate limit; `/api/asaas/webhook` valida HMAC | Dev |
@@ -247,7 +253,7 @@ cat prisma/seed.ts | rg "khroma123|senha123|password123"  # Deve ser vazio
 - [ ] **SBOM** (Software Bill of Materials) gerado no build (`@cyclonedx/bom` ou `syft`)
 - [ ] **Verificação de assinatura** pacotes (npm provenance) — quando disponível
 
-**Evidência:** `package.json` scripts, `.github/workflows/ci.yml` (a criar), `dependency-cruiser.cjs`
+**Evidência:** `package.json` scripts, `.github/workflows/ci.yml`, `dependency-cruiser.cjs`
 
 ---
 
@@ -255,7 +261,7 @@ cat prisma/seed.ts | rg "khroma123|senha123|password123"  # Deve ser vazio
 
 **Objetivo:** Proteger contra brute force, enumeração, DoS em APIs.
 
-**Status Atual:** ⚠️ **PARTIAL — Map em memória (single-instance/dev)**
+**Status Atual:** ✅ **ACTIVE — Híbrido (memória FIFO + PostgreSQL em rotas críticas)**
 
 **Implementação Atual (`src/server/rate-limit.ts`):**
 ```typescript
@@ -438,7 +444,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 - [x] **Prisma** — connection pool (PgBouncer via `DATABASE_URL` pooler)
 
 **Gaps para Produção:**
-- [x] **Rate limiter em memória com evicção FIFO** (`src/server/rate-limit.ts`, SB-14) — store externo descartado por decisão do projeto
+- [x] **Rate limiter híbrido (memória FIFO + PostgreSQL)** (`src/server/rate-limit.ts` + `src/server/rate-limit-pg.ts`, SB-14) — persistência atômica nas rotas críticas (`/entrar`, `/api/leads/ingest`, reporte de erro)
 - [ ] **WAF gerenciado** (Cloudflare/AWS Shield/Vercel Firewall) — regras OWASP Top 10, geo-blocking se necessário
 - [ ] **Timeouts agressivos:** `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` no PG
 - [ ] **Connection pooling** configurado (PgBouncer `max_client_conn`, `default_pool_size`)
@@ -478,7 +484,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 | 6. Hardcoded Credentials | ✅ | — | — | — | CI (trufflehog) |
 | 7. Auth Bypass | ✅ | ✅ | — | — | Cada PR + pen test semestral |
 | 8. Supply Chain | — | ✅ | ✅ (CI) | — | CI + semanal (dependabot) |
-| 9. Rate Limit | ✅ | — | ✅ (in-memory FIFO) | — | Load test pré-Prod |
+| 9. Rate Limit | ✅ | — | ✅ (híbrido: memória FIFO + PostgreSQL) | — | Load test pré-Prod |
 | 10. Middleware Bypass | ✅ | ✅ | — | — | Cada alteração middleware |
 | 11. Unauthenticated API | ✅ | ✅ (script) | — | — | CI (script automatizado) |
 | 12. Cache Auth Bypass | ✅ | — | — | — | Cada feature cache |
@@ -498,7 +504,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 | `knip` config | `package.json` | Cada PR |
 | Testes RLS SQL | `prisma/migrations/*/migration.sql` | Cada migração |
 | Logger + Mask tests | `src/lib/logger.test.ts`, `mask.test.ts` | Cada alteração |
-| Middleware tests | `src/middleware.test.ts` (a criar) | Cada alteração |
+| Middleware tests | `src/middleware.test.ts` | Cada alteração |
 | Rate limit tests | `src/server/rate-limit.test.ts` | Cada alteração |
 | Pen test report | `docs/security/pen-test-YYYY-MM-DD.md` | Semestral |
 | Runbook DDoS | `docs/runbook-ddos.md` | Pré-Prod |
@@ -520,7 +526,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 | 6. Hardcoded Credentials | ✅ PASS |
 | 7. Auth Bypass | ✅ PASS |
 | 8. Supply Chain | ✅ PASS (CI verde + dependabot) |
-| 9. Rate Limit | ✅ **Janela deslizante em memória com evicção FIFO** |
+| 9. Rate Limit | ✅ **Híbrido: memória FIFO + PostgreSQL (`rate_limit_buckets`) em rotas críticas** |
 | 10. Middleware Bypass | ✅ PASS |
 | 11. Unauthenticated API | ✅ PASS |
 | 12. Cache Auth Bypass | ✅ PASS |
@@ -530,5 +536,5 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 
 ---
 
-**Fim do Checklist v1.0**  
+**Fim do Checklist v1.3**  
 **Próxima revisão:** Pré-deploy Staging (validar WAF) e Pré-Prod (runbook DDoS/ANPD).

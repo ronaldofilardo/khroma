@@ -1,8 +1,10 @@
 # TRD — KHROMA CRM
 **Documento de Requisitos Técnicos**  
-Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` (**67 models**, **50 enums**, **86 migrations**) + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+Versão: 1.3 | Data: 2026-12-26 | Contagens e commit base: ver [README.md](./README.md) (fonte única) + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
 
-> **Atualizações técnicas recentes (2026-12-19 → 2026-12-24):** Vercel `gru1` com Fluid Compute, pooler PgBouncer (`connection_limit=5&pool_timeout=10`), Vitest 4, cobertura global ≥ 80% (`07b85d0`), `minimatch` override `^11.0.8`, bloqueio de indexação (`X-Robots-Tag` + `src/app/robots.ts`), pushdown CTE em `stock-tracking-*` e `equipment-map-repository.ts`, `loadIntegratorEquipmentPageData` consolidado (2→1 tx tenant), índices `20261223120000_stock_performance_indexes` + 8 migrations de 2026-12-24 (RLS `ddd_routes`/least-privilege, 3 FKs `Restrict` + 25 índices, índices únicos parciais, drop PII plaintext de `consumer_accounts` e índice parcial `outbox_events_xeqmate_created_at_idx`), `pnpm deps:check` com 0 violações/0 ciclos (`9afb4c1`), remoção de `@prisma/client` do domínio e da UI (`e5ae2f5`, `df0e4cd`, `fd75425`), `AppError` semântico em `equipment` (`d21d0d5`, `317f48e`), otimizações de listas (`f263433`), paginação server-side em `/painel/integradores` (`5966f60`) e build fix `67f5f9c`. Detalhes em `ste-dev.md` §8.19–8.23.
+> **Atualizações técnicas recentes (2026-12-19 → 2026-12-24):** Vercel `gru1` com Fluid Compute, pooler PgBouncer (`connection_limit=5&pool_timeout=10`), Vitest 4, cobertura global ≥ 80% (`07b85d0`), `minimatch` override `^11.0.8`, bloqueio de indexação (`X-Robots-Tag` + `src/app/robots.ts`), pushdown CTE em `stock-tracking-*` e `equipment-map-repository.ts`, `loadIntegratorEquipmentPageData` consolidado (2→1 tx tenant), índices `20261223120000_stock_performance_indexes` + 8 migrations de 2026-12-24 (RLS `ddd_routes`/least-privilege, 3 FKs `Restrict` + 25 índices, índices únicos parciais, drop PII plaintext de `consumer_accounts` e índice parcial `outbox_events_xeqmate_created_at_idx`), `pnpm deps:check` com 0 violações/0 ciclos (`9afb4c1`), remoção de `@prisma/client` do domínio e da UI (`e5ae2f5`, `df0e4cd`, `fd75425`), `AppError` semântico em `equipment` (`d21d0d5`, `317f48e`), otimizações de listas (`f263433`), paginação server-side em `/painel/integradores` (`5966f60`) e build fix `67f5f9c`. Detalhes em [`archive/changelog-entregas.md`](./archive/changelog-entregas.md) §8.19–8.24.
+
+> **Atualizações técnicas 2026-12-25 → 2026-12-26 (`49517d1` → `6c58b74`):** skeletons + `/api/vitals` + `AbortController` em lookups de CEP/CNPJ (`49517d1`), limpeza de 77 tipos exportados sem uso externo (`790406a`), otimização de carregamento em rotas/modais/bootstrap do painel (`a7a556c`), CI gate `.github/workflows/ci.yml` + `rate_limit_buckets` / `consume_rate_limit_bucket` + `ReportErrorButton` / `global-error.tsx` + `redactFields` (`0b3697a`, `fff0cd5`), Turbopack + `tsconfig.build.json` + fontes variáveis locais self-hosted (`4c6dc54`) e **Visão Consolidada** como aba padrão em `/painel/distribuicao` e `/painel/equipamentos` (`6c58b74`).
 
 ---
 
@@ -101,7 +103,7 @@ Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` (**67 models**, **50 en
 ### 2.5 Performance Web
 - **Bundle:** Next.js otimiza automaticamente; `next build` analisa
 - **Imagens:** `next/image` (não usado ainda — Zero Imagem)
-- **Fonts:** `next/font` (Inter, variável) — self-hosted
+- **Fonts:** fontes variáveis locais self-hosted (`4c6dc54`), sem dependência externa em runtime (compatível com CSP `font-src 'self'`)
 - **Cache:** `fetch` com `next: { revalidate: 60 }` em dados semi-estáticos (catálogo); `no-store` em dados sensíveis
 - **Streaming:** `Suspense` em listas paginadas pesadas
 
@@ -161,7 +163,7 @@ src/modules/
 | **Dinheiro** | `Decimal(12,2)` no Prisma + `Prisma.Decimal` no código; **nunca `float`** |
 | **Datas** | UTC no banco (`Timestamptz`); conversão `America/Sao_Paulo` só na apresentação |
 | **Erros** | Envelope `{ success: false, error: { code, message } }` — códigos estáveis (`CONFLICT`, `NOT_FOUND`, `UNAUTHORIZED`, `VALIDATION_ERROR`, `RATE_LIMITED`, `INTERNAL`) |
-| **Rate Limit** | Janela deslizante em memória com evicção rígida FIFO (`MAX_BUCKETS = 1_000`, SB-14) |
+| **Rate Limit** | Híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + PostgreSQL (`rate_limit_buckets` / `consume_rate_limit_bucket`) em rotas críticas (SB-14) |
 | **Idempotência** | `AsaasEvent.eventId` único; `OutboxEvent` + HMAC + retry exponencial + dead-letter |
 
 ### 4.3 Módulos Críticos & Regras
@@ -224,7 +226,7 @@ src/modules/
 | SB-05 Logout revoga | ✅ | `revokedAt` no servidor antes de limpar cookie |
 | SB-06 RLS multitenant | ✅ | 7 políticas por caminho, `FORCE ROW LEVEL SECURITY` |
 | SB-13 CORS | ✅ | Allowlist `CORS_ALLOWED_ORIGINS`; middleware rejeita escrita `Origin` não listada |
-| SB-14 Rate limit | ✅ | Map em memória com evicção FIFO (`MAX_BUCKETS = 1_000`) |
+| SB-14 Rate limit | ✅ | Híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + PostgreSQL (`rate_limit_buckets`) em rotas críticas |
 | SB-19 Audit trail | ✅ | `AuditLog` append-only, `before`/`after`, `correlationId`, `REVOKE UPDATE,DELETE` |
 | SB-22 Segredos | ✅ | `.env.example` só nomes; nenhum literal no código |
 | SB-24 SCA | ✅ | `pnpm audit --audit-level=high` no CI |
@@ -354,26 +356,34 @@ OutboxEvent → targetSystem: OMNI, MARTES, MKT, LUX
 
 ### 6.6 CI/CD Pipeline
 ```yaml
-# .github/workflows/ci.yml (ou equivalente)
-on: [push, pull_request]
+# .github/workflows/ci.yml (espelho do workflow ativo)
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 jobs:
-  verificar:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_ENV: test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test:coverage
-      - run: pnpm deadcode
       - run: pnpm deps:check
-      - run: pnpm db:validate
-      - run: pnpm build
       - run: pnpm audit:security
+      - run: bash scripts/verificar.sh --trilha sistema
 ```
-- **Gate:** `pnpm verificar --trilha sistema` **deve passar** em todo PR
+- **Gate:** `bash scripts/verificar.sh --trilha sistema` **deve passar** em todo PR (`deadcode` roda como etapa interna com aviso)
 - **Deploy Preview:** Automático no Vercel ao abrir PR
 - **Deploy Production:** Manual (botão Vercel) após aprovação + UAT staging
 
@@ -430,13 +440,13 @@ jobs:
 | Fase | Web | Backend | DB | Infra | Observabilidade |
 |------|-----|---------|----|-------|-----------------|
 | **F1 Fundação** | ✅ Scaffold, auth, layout, design system tokens | ✅ Auth, session, RBAC, RLS kernel, audit, rate limit, CORS | ✅ Schema base, migrações, RLS policies, seed | ✅ Vercel dev, Neon local, CI `verificar` | ✅ Logger, error envelope, correlationId |
-| **F2 Hierarquia** | 🔄 CRUD Gestor/Integrador/Funcionário, MFA UI | 🔄 Services hierarquia, custódia, transferência, delegação | 🔄 Tabelas hierarquia, índices, policies carteira | 🔄 Staging deploy, preview PRs | 🔄 AuditLog antes/depois em cadastros |
-| **F2b Leads** | ⏳ Caixa entrada SUPORTE, triagem, atribuição | ⏳ Ingestão API, DDD routing, duplicidade, conversão | ⏳ `Lead`, `LeadEvent`, `DddRoute`, policies | ⏳ Rate limit API pública, segredo | ⏳ Log ingestão, evento `lead_ingested` |
-| **F3 Ativos** | ⏳ Org consumidora, unidade, pessoa, equipamento, compatibilidade | ⏳ Services assets, catálogo, sinal operacional | ⏳ Tabelas assets, equipamento, batch, request | ⏳ — | ⏳ Validação Zero Imagem signal |
-| **F4 Licenciamento** | ⏳ Contrato, item, habilitação, Direito de Uso, saldo | ⏳ Licensing + Access (7 condições), concorrência | ⏳ License, LicenseItem, Scope, UserSeat, Contract | ⏳ — | ⏳ Métrica `license_activated` |
-| **F5 Comercial** | ⏳ Cobrança, boleto, taxa, fechamento, inadimplência | ⏳ Asaas nativo, webhook, fee ledger, closing report | ⏳ Charge, FeeEntry, ClosingReport, AccessBlock | ⏳ Worker jobs (fechamento, bloqueio) | ⏳ `charge_paid`, `closing_generated`, `block_created` |
-| **F6 Operação** | ⏳ Ticket, substituição, relatórios, exportação | ⏳ Service-desk, portfolio transfer escala, reports | ⏳ Ticket, DistributionRun/Line | ⏳ Backup/restore testado | ⏳ Exportação segura, relatórios escopo |
-| **F7 Entrega** | ✅ DoD completo, PWA (opcional) | ✅ DoD, jobs idempotentes, outbox dispatcher | ✅ Migrações aditivas apenas, seed pipeline | ✅ Prod deploy, rollback <5min, runbook ANPD | ✅ Sentry, PostHog, Uptime, alertas |
+| **F2 Hierarquia** | ✅ CRUD Gestor/Integrador/Funcionário (MFA UI em F7) | ✅ Services hierarquia, custódia, transferência, delegação | ✅ Tabelas hierarquia, índices, policies carteira | ✅ Vercel `gru1`, preview PRs | ✅ AuditLog antes/depois em cadastros |
+| **F2b Leads** | ✅ Caixa entrada SUPORTE, triagem, atribuição | ✅ Ingestão API, DDD routing, duplicidade, conversão | ✅ `Lead`, `LeadEvent`, `DddRoute`, RLS | ✅ Rate limit PG + segredo | ✅ Log ingestão |
+| **F3 Ativos** | ✅ Org consumidora, unidade, equipamento, rastreio por série | ✅ Assets, catálogo, F38, F40/F41, sinal operacional | ✅ Tabelas assets, equipamento, batch, request, PO | ✅ Índices compostos/parciais | ✅ Validação Zero Imagem signal |
+| **F4 Licenciamento** | ✅ Contrato, item, habilitação, Direito de Uso, saldo | ✅ Licensing + Access (7 condições), concorrência | ✅ License, Scope, UserSeat, Contract, `KMC-0101`/`KMS-0101` | ✅ — | ✅ Auditoria de ativação |
+| **F5 Comercial** | ✅ Cobrança, boleto, taxa, fechamento, Saúde Financeira | ✅ Asaas (plataforma + F39), webhook idempotente, fee ledger | ✅ Charge, FeeEntry, ClosingReport, AccessBlock | ✅ Sem cron (lazy eval) | ✅ Auditoria financeira |
+| **F6 Operação** | ✅ Notificações in-app, reporte de erro, Visão Consolidada | ✅ Portfolio transfer, exportação CSV, reports | ✅ Notifications, `outbox_events`, DistributionRun/Line | ✅ Web Vitals `/api/vitals` | ✅ `ReportErrorButton` Zero Imagem |
+| **F7 Entrega** | ⏳ Revisão jurídica (`docs/juridico/`) | ⏳ MFA admin (`SB-01`) | ⏳ Backup/restore testado (`SB-18`) | ⏳ WAF e runbooks ANPD/DDoS | ⏳ Alertas Sentry/PostHog/Uptime |
 
 ---
 
@@ -472,9 +482,9 @@ jobs:
 | A3 | Identidade visual provisória | Quando marca entregue |
 | A4 | Seed não roda em pipeline automatizado | F7 |
 | A5 | Textos legais são rascunho | Revisão jurídica pré-Prod |
-| A6 | Rate limiter em memória com evicção FIFO (`MAX_BUCKETS = 1_000`) | ✅ Store externo descartado (24/12/2026) |
+| A6 | Rate limiter híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + PostgreSQL (`rate_limit_buckets`) | ✅ Evoluído em 2026-12-25 (`0b3697a`, `fff0cd5`) |
 
 ---
 
-**Fim do TRD v1.0**  
+**Fim do TRD v1.3**  
 **Próxima revisão:** Ao concluir F2 (Hierarquia & Custódia) — validar arquitetura com Tech Lead.

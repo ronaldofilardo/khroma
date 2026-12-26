@@ -1,6 +1,9 @@
 # Esquema do Banco de Dados — KHROMA CRM
 **Matriz de Acesso por Tabela (RLS + Permissões)**  
-Versão: 1.2 | Data: 2026-12-24 | Base: `prisma/schema.prisma` (**67 models**, **50 enums**, **86 migrations**) + `ste-dev.md` §3.2
+Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigentes em [README.md](./README.md)) + `ste-dev.md` §3.2
+
+> **Evolução 2026-12-25 (`20261225222500_rate_limit_buckets`):**
+> - Tabela global `rate_limit_buckets` (`key` `VARCHAR(180)` PK, `hits`, `window_ends_at`, `updated_at`, índice em `window_ends_at`) e função atômica `public.consume_rate_limit_bucket(p_key, p_limit, p_window_ms)` (sem PII, sem RLS — exceção operacional R-24 para rate limit serverless multi-instância; acessada com casts explícitos para Prisma em `src/server/rate-limit-pg.ts`).
 
 > **Evoluções recentes (2026-12-08 → 2026-12-24):**
 > - **F38 (Geolocalização em duas camadas):** `GeolocationPolicyConfig`, `InstallationLocation`, `LocationSubdivision`, `InstallationPoint`, `LocationCheckin`, `LocationCheckinItem` e cache global `CepCoordinate` (exceção R-24 sem RLS).
@@ -803,6 +806,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `equipment_batches` | ✅ ALL | ✅ Distribuidor | — | — | — | — |
 | `equipment_requests` | ✅ ALL | ✅ Target/Requester | ✅ Requester | — | — | — |
 | `outbox_events` | ✅ READ | — | — | — | — | Dispatcher |
+| `rate_limit_buckets` | — | — | — | — | — | Global operacional (sem RLS, sem PII; função `consume_rate_limit_bucket`) |
 
 ---
 
@@ -822,5 +826,5 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 
 ---
 
-**Fim do Esquema do Banco v1.0**  
+**Fim do Esquema do Banco v1.3**  
 **Próxima revisão:** Ao adicionar novas tabelas nas Fases F3–F7 — validar RLS e matriz de acesso com Tech Lead.

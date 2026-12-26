@@ -1,6 +1,6 @@
 # Arquitetura & Diagramas UML — KHROMA CRM
 
-Complemento visual do `TRD.md` e `FLUXO_USUARIO.md` com diagramas de sequência (`sequenceDiagram`) e entidades (`erDiagram`).
+Complemento visual do `TRD.md` e `FLUXO_USUARIO.md` com diagramas de sequência (`sequenceDiagram`) e entidades (`erDiagram`). Última revisão: **2026-12-26** (commit base `6c58b74`).
 
 ## 1. Sequência — Autenticação e Sessão (`AUTH` scope)
 

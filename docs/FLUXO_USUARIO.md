@@ -1,6 +1,6 @@
 # Fluxo do Usuário — KHROMA CRM
 **Documento de Fluxos de Tela (User Flows)**  
-Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
 
 > **Novos fluxos adicionados após 2026-12-06:**
 > - **Rastreio Unificado por Série:** `/painel/distribuicao` (Suporte e Gestor Distribuidor) e `/painel/equipamentos` (Integrador), com filtros por estágio, drawer 360° e atualização sob demanda.
@@ -9,6 +9,8 @@ Versão: 1.2 | Data: 2026-12-24 | Base: Commit `67f5f9c` + `ste-dev.md` + `docs/
 > - **Central de Notificações In-App:** `/painel/notificacoes` com pendências e avisos por perfil (exclui `ESTOQUISTA` e consumidor final), sincronização sob demanda via botão **Atualizar** e paginação por cursor.
 > - **Saúde Financeira do Gestor & Asaas do Integrador (F39):** acompanhamento agregado de adimplência da carteira sem expor valores financeiros cobrados pelo integrador; botão **gerar boleto via Asaas** em `/painel/consumidores` (`933c44e`) e validação prévia antes de abrir o modal de confirmação do kit (`2c190b6`).
 > - **Performance de Listas & Paginação (`f263433`, `5966f60`):** carregamento sob demanda por aba em `/painel/auditoria`, skeletons granulares (`loading.tsx`) nas 9 listas principais e paginação + busca server-side (`?pagina=`, `?busca=`) em `/painel/integradores` com contagem real de clientes por integrador.
+> - **Visão Consolidada em Distribuição e Equipamentos (`6c58b74`):** nova aba padrão `consolidated` em `/painel/distribuicao` (`Suporte` e `Gestor Distribuidor`) e `/painel/equipamentos` (`Integrador`), reunindo KPIs e tabelas consolidadas de equipamentos e serviços com carregamento sob demanda por aba.
+> - **Reporte de Erro In-App (`0b3697a`):** botão `ReportErrorButton` no cabeçalho (`painel-header.tsx` e `EstoquistaHeader.tsx`) e boundary `global-error.tsx`, permitindo relatar erros sem anexos visuais (Zero Imagem), com sanitização de rota e redação de campos sensíveis em `outbox_events`.
 
 ---
 
@@ -397,5 +399,5 @@ flowchart TD
 
 ---
 
-**Fim do Fluxo do Usuário v1.0**  
+**Fim do Fluxo do Usuário v1.3**  
 **Próxima revisão:** Ao concluir F2 (Hierarquia) — validar telas de Custódia e Transferência com Product Owner.

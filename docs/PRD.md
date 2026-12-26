@@ -1,8 +1,8 @@
 # PRD — KHROMA CRM
 **Documento de Requisitos do Produto**  
-Versão: 1.2 | Data: 2026-12-24 | Status: Em evolução (commit `67f5f9c`, **67 models**, **50 enums**, **86 migrations**)
+Versão: 1.3 | Data: 2026-12-26 | Status: Em evolução (contagens e commit base em [README.md](./README.md))
 
-> **Entregas consolidadas após 2026-12-06:** Renomeio "Combo" → "Kit" (`ste-dev.md` §8.12), Margem do Integrador e trava comercial (§8.13–8.15), Rastreio Unificado de Estoque por Série (§8.16), Serviços Básicos múltiplos e separação `KMC-0101` (§8.17), Identidade Visual KHROMA 60/30/10 (§8.18), Otimização de Performance de Carregamento (§8.19), Central de Notificações In-App (§8.20), F38 Geolocalização, F39 Asaas próprio do integrador, Saúde Financeira do Gestor, F40 Demanda & Compras, F41 Serviços só em câmeras, Hardening/SEO/Performance de Estoque (§8.21), Otimização de Carregamento de Listas + Paginação Server-Side em `/painel/integradores` + Botão gerar boleto Asaas em `/painel/consumidores` (§8.22) e Hardening RLS/LGPD/Arquitetura + cobertura global ≥ 80% (§8.23).
+> **Entregas consolidadas após 2026-12-06** (detalhes em [`archive/changelog-entregas.md`](./archive/changelog-entregas.md)): Renomeio "Combo" → "Kit" (§8.12), Margem do Integrador e trava comercial (§8.13–8.15), Rastreio Unificado de Estoque por Série (§8.16), Serviços Básicos múltiplos e separação `KMC-0101` (§8.17), Identidade Visual KHROMA 60/30/10 (§8.18), Otimização de Performance de Carregamento (§8.19), Central de Notificações In-App (§8.20), F38 Geolocalização, F39 Asaas próprio do integrador, Saúde Financeira do Gestor, F40 Demanda & Compras, F41 Serviços só em câmeras, Hardening/SEO/Performance de Estoque (§8.21), Otimização de Carregamento de Listas + Paginação Server-Side em `/painel/integradores` + Botão gerar boleto Asaas em `/painel/consumidores` (§8.22) e Hardening RLS/LGPD/Arquitetura + cobertura global ≥ 80% (§8.23), além de CI gate, rate limit persistente em PostgreSQL, reporte de erro in-app, Web Vitals, build Turbopack com fontes locais, otimização de carregamento no painel e **Visão Consolidada** em `/painel/distribuicao` e `/painel/equipamentos` (§8.24).
 
 ---
 
@@ -41,15 +41,15 @@ Sistema de licenciamento e gestão comercial B2B para operação de serviços de
 | **Criptografia & Dados Sensíveis** | AES-256-GCM para CNPJ/CPF/documentos, hash determinístico (SHA-256 + pepper) para busca, máscara em logs/UI |
 | **Rate Limit & Segurança** | Janela deslizante (login/sensitive 10/min, global 100/min), CORS allowlist, headers CSP, HSTS, X-Frame-Options |
 
-### 2.2 Módulos Planejados (F2b–F7)
-| Fase | Módulo | Entregas Principais |
-|------|--------|---------------------|
-| **F2b** | **Leads** | Ingestão autenticada por segredo (`POST /api/leads/ingest`), DDD routing, estados `NEW`→`UNROUTED`→`ASSIGNED`→`CONVERTED`/`DISCARDED`/`DUPLICATE`, caixa de entrada SUPORTE |
-| **F3** | **Ativos & Catálogo** | Organização consumidora, Unidade, Pessoa Física (dados restritos criptografados), Equipamento (S/N, compatibilidade, comodato 24m), Serviço/Plano/Perfil/Medidor, `OperationalSignal` (schema sem imagem) |
-| **F4** | **Licenciamento & Acesso** | Licença, Item, Escopo, Saldo (`contratado − ativo`), Contrato (lock otimista), `UserSeat` → **Direito de Uso** (UI), Cálculo do **Acesso Efetivo** (7 condições), concorrência pessimista no saldo |
-| **F5** | **Comercial & Cobrança** | `ReceiptChannel` fixo por integrador (`OWN`/`ASAAS`), `Charge`/`ChargeItem`, webhook Asaas idempotente, `OperationalFeeEntry` append-only (R$ 2,00 / estorno), `ClosingReport` (linhas 1:1 + taxa), máquina de inadimplência parametrizável só pelo SUPORTE |
-| **F6** | **Operação** | Ticket/Atendimento, Substituição de Integrador (histórico preservado), Transferência de carteira em escala, Relatórios (carteira, licenças, inadimplência, taxa, repasse), Exportação com proteção contra injeção de fórmula |
-| **F7** | **Entrega** | DoD completo, Backup/restore testado, Rollback < 5 min, Runbook ANPD, CI com `verificar`, Contratos operadores (Asaas, e-mail, hospedagem) |
+### 2.2 Módulos de Negócio (F2b–F6) e Entrega (F7)
+| Fase | Status | Módulo | Entregas Principais |
+|------|:------:|--------|---------------------|
+| **F2b** | ✅ | **Leads** | Ingestão autenticada por segredo (`POST /api/leads/ingest`), DDD routing, estados `NEW`→`UNROUTED`→`ASSIGNED`→`CONVERTED`/`DISCARDED`/`DUPLICATE`, caixa de entrada SUPORTE |
+| **F3** | ✅ | **Ativos & Catálogo** | Organização consumidora, Unidade, Equipamento (S/N, rastreio unificado, comodato 24m), F38 Geolocalização, F40 Demanda & Compras, F41 Categorias de hardware, `OperationalSignal` (sem imagem) |
+| **F4** | ✅ | **Licenciamento & Acesso** | Licença, Item, Escopo, Saldo (`contratado − ativo`), Contrato (lock otimista), `UserSeat` → **Direito de Uso** (UI), Cálculo do **Acesso Efetivo** (7 condições), `KMC-0101`/`KMS-0101` |
+| **F5** | ✅ | **Comercial & Cobrança** | `ReceiptChannel` (`OWN`/`ASAAS`), F39 Asaas próprio do integrador, `Charge`/`ChargeItem`, webhook idempotente, `OperationalFeeEntry` append-only (R$ 2,00 / estorno), `ClosingReport`, Saúde Financeira do Gestor, inadimplência |
+| **F6** | ✅ | **Operação** | Central de notificações in-app, reporte de erro Zero Imagem, Visão Consolidada, transferência de carteira, auditoria e exportações CSV com proteção anti-fórmula |
+| **F7** | ⏳ | **Entrega** | Revisão jurídica (`docs/juridico/`), MFA admin (`SB-01`), backup/restore testado (`SB-18`), WAF e runbooks ANPD/DDoS pré-produção |
 
 ---
 
@@ -324,7 +324,7 @@ SUPORTE (Operadora KHROMA)
 | **Auth** | Argon2id | `@node-rs/argon2` (memoryCost 19456) |
 | **Validation** | Zod | 4.1.0 (schemas estritos em todas as entradas) |
 | **Styling** | Tailwind CSS | 4.1.0 (tokens provisórios em `design-system/tokens`) |
-| **Testing** | Vitest | 3.2.0 (domínio puro + integração) |
+| **Testing** | Vitest | `^4.1.12` (domínio puro + integração) |
 | **Lint/Typecheck** | ESLint 9 + TypeScript ESLint | `pnpm lint`, `pnpm typecheck` |
 | **Dead Code** | Knip | 5.63.0 (`pnpm deadcode`) |
 | **Dependency Cruise** | dependency-cruiser | 16.10.0 (`pnpm deps:check`) |
@@ -338,13 +338,13 @@ SUPORTE (Operadora KHROMA)
 | Fase | Status | Período Estimado | Critério de Aceite Principal |
 |------|--------|------------------|------------------------------|
 | **F1 Fundação** | ✅ Concluída | 2026-11 | `verificar --trilha sistema` verde; auth completo; RLS forçada; auditoria; seed idempotente |
-| **F2 Hierarquia** | 🔄 Em andamento | 2026-12 | CRUD Gestor/Integrador/Funcionário; custódia `DEPARTED`→`IN_CUSTODY`; transferência auditada; MFA SUPORTE |
-| **F2b Leads** | ⏳ Planejada | 2027-01 | Ingestão autenticada; DDD routing; caixa SUPORTE; conversão reaproveita F2 |
-| **F3 Ativos & Catálogo** | ⏳ Planejada | 2027-02 | Org consumidora, Unidade, Pessoa Física (LGPD), Equipamento, Serviço, Habilitação, `OperationalSignal` |
-| **F4 Licenciamento** | ⏳ Planejada | 2027-03 | Licença, Item, Escopo, Saldo, Contrato, Direito de Uso, Acesso Efetivo (7 condições), concorrência |
-| **F5 Comercial** | ⏳ Planejada | 2027-04 | Asaas nativo, webhook idempotente, taxa R$ 2,00, ClosingReport, inadimplência parametrizável |
-| **F6 Operação** | ⏳ Planejada | 2027-05 | Ticket, Substituição Integrador, Transferência escala, Relatórios, Exportação segura |
-| **F7 Entrega** | ⏳ Planejada | 2027-06 | DoD completo, Backup/restore testado, Rollback <5min, Runbook ANPD, CI verde |
+| **F2 Hierarquia** | ✅ Concluída (MFA `SB-01` pendente em F7) | 2026-12 | CRUD Gestor/Integrador/Funcionário; custódia `DEPARTED`→`IN_CUSTODY`; transferência auditada |
+| **F2b Leads** | ✅ Concluída | 2026-12 | Ingestão autenticada; DDD routing; caixa SUPORTE; conversão reaproveita F2 |
+| **F3 Ativos & Catálogo** | ✅ Concluída | 2026-12 | Org consumidora, Unidade, Equipamento/Rastreio por série, F38 Geolocalização, F40/F41, `OperationalSignal` |
+| **F4 Licenciamento** | ✅ Concluída | 2026-12 | Licença, Item, Escopo, Saldo, Contrato, Direito de Uso, Acesso Efetivo (7 condições), `KMC-0101`/`KMS-0101` |
+| **F5 Comercial** | ✅ Concluída | 2026-12 | Asaas (plataforma + F39), webhook idempotente, taxa R$ 2,00, `ClosingReport`, Saúde Financeira, inadimplência |
+| **F6 Operação** | ✅ Concluída | 2026-12 | Notificações in-app, reporte de erro Zero Imagem, Visão Consolidada, transferência de carteira, auditoria e CSV |
+| **F7 Entrega** | ⏳ Em aberto | Pré-produção | Revisão jurídica (`docs/juridico/`), MFA admin (`SB-01`), backup/restore (`SB-18`), WAF e runbooks ANPD/DDoS |
 
 ### Dependências Críticas
 ```
@@ -370,7 +370,7 @@ F1 → F2 → F2b
 | **Pooler transação quebra `SET` de sessão** | Médio | Média | Apenas `set_config(..., true)` (escopo transação); nunca `SET SESSION` |
 | **Integração sistemas externos sem contrato** | Médio | Média | Outbox desacoplado (`OutboxEvent`); contrato por alvo (Q-09) antes da F7 |
 | **Estrutura de menores antes da validação jurídica** | Alto | Média | Serviço para menor bloqueado sem `GuardianLink` ativo; regras em `ConfigParameter` (Q-10) |
-| **Rate limiter em memória (Map) em serverless** | Baixo | Média | Mantido em memória com evicção FIFO (`MAX_BUCKETS = 1_000`) por decisão arquitetural; store distribuído externo descartado |
+| **Rate limiter em memória (Map) em serverless** | Baixo | Média | Mitigado com modo híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + persistência atômica em PostgreSQL (`rate_limit_buckets`) nas rotas críticas (`/entrar`, `/api/leads/ingest`, reporte de erro) |
 | **Identidade visual tardia gerar retrabalho** | Baixo | Alta | Tokens semânticos desde F1; troca de valores, não de componentes (D1) |
 
 ---
@@ -429,16 +429,13 @@ Uma feature/entrega está **Done** quando:
 - `docs/README.md` — Índice geral de documentação (vivos, jurídico e `archive/`)
 - `docs/archive/escopo-consolidado-khroma-crm.md` — Escopo funcional histórico (2026-11-19)
 - `docs/archive/plano-desenvolvimento.md` — Plano inicial EGM + Trilha S, fases F1–F7 (histórico)
-- `prisma/schema.prisma` — Modelo de dados canônico (67 models, 50 enums, 86 migrations)
+- `prisma/schema.prisma` — Modelo de dados canônico (contagens vigentes em [README.md](./README.md))
 - `scripts/verificar.sh` — Pipeline de qualidade (7 blocos)
 
-### C. Métricas de Qualidade Atuais (F1)
-- **Testes:** 351 testes de caracterização (domínio puro: lockout, mascaramento, criptografia, token, sessão)
-- **Lint/Typecheck:** Zero erros (`eslint .`, `tsc --noEmit`)
-- **Dead code:** Zero avisos (`knip`)
-- **Dependency cruise:** Zero violações
-- **Build:** `next build` bem-sucedido
-- **Migração:** `prisma migrate deploy` aplicável em limpo
+### C. Métricas de Qualidade (Baseline Vigente)
+- **Testes:** **561 arquivos `*.test.*`** em `src/` (cobertura global ≥ 80% no CI)
+- **CI Gate:** `.github/workflows/ci.yml` ativo (`db:generate`, `deps:check`, `audit:security`, `scripts/verificar.sh --trilha sistema`)
+- **Arquitetura:** `pnpm deps:check` com 0 violações e 0 dependências circulares
 
 ---
 
@@ -447,7 +444,9 @@ Uma feature/entrega está **Done** quando:
 | Versão | Data | Autor | Alteração |
 |--------|------|-------|-----------|
 | 1.0 | 2026-12-06 | [Autor] | Criação inicial baseada no código (F1✅, F2🔄) e documentação consolidada v1.1 |
+| 1.2 | 2026-12-24 | Equipe / EGM | Sincronização pós-F38–F41, hardening RLS/LGPD e otimização de listas |
+| 1.3 | 2026-12-26 | Equipe / EGM | Sincronização `6c58b74` (CI gate, rate limit PG, Visão Consolidada), fonte única em `README.md` e alinhamento F2–F7 |
 
 ---
 
-**Próxima revisão:** Ao concluir F2 (Hierarquia & Custódia) — validar com Product Owner e Tech Lead.
+**Próxima revisão:** Ao concluir pendências de F7 (revisão jurídica, MFA e runbooks pré-produção).

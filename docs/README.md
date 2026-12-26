@@ -1,6 +1,6 @@
 # Documentação do KHROMA CRM
 
-Índice canônico da pasta `docs/`. Última revisão: **2026-12-24** (commit base `67f5f9c`, **67 models**, **50 enums**, **86 migrations**).
+Índice canônico da pasta `docs/`. **Fonte única de verdade** para versão do schema e commit base — última revisão: **2026-12-26** (commit base `6c58b74`, **68 models**, **50 enums**, **87 migrations**).
 
 ## 1. Documentos Canônicos Vivos
 
@@ -33,3 +33,10 @@ Planos e especificações já concluídos ou substituídos, preservados apenas p
 - [`archive/plano-margem-integrador.md`](./archive/plano-margem-integrador.md) — Spec de margem do integrador (concluído).
 - [`archive/plano-asaas-integrador.md`](./archive/plano-asaas-integrador.md) — Spec F39 Asaas próprio do integrador. *(Nota: preserva cabeçalho "Draft Finalizado", mas já está implementado no código e migrations; pendência LGPD transferida para `ste-dev.md` §8.)*
 - [`archive/plano-gestor-saude-financeira.md`](./archive/plano-gestor-saude-financeira.md) — Spec de Saúde Financeira do Gestor. *(Nota: preserva cabeçalho "Draft Finalizado", mas já está implementado via `20261220213500_f40_gestor_charge_health_fn` e `gestor-integrator-overview-read.ts`.)*
+- [`archive/changelog-entregas.md`](./archive/changelog-entregas.md) — Diário histórico de entregas `ste-dev.md` §8.12–§8.24 (extraído em 2026-12-26 para manter o Hay enxuto).
+
+## 4. Peanuts & Verificação de Deriva (`docs-drift`)
+
+- [`src/modules/billing/README.md`](../src/modules/billing/README.md) — Contrato rápido (Peanut) do módulo financeiro/cobrança.
+- [`src/modules/equipment/README.md`](../src/modules/equipment/README.md) — Contrato rápido (Peanut) do módulo de hardware/rastreio/F40.
+- Verificação automática somente-leitura: `node scripts/docs-drift.mjs` (valida contagens do schema, links relativos e marcadores desatualizados).
