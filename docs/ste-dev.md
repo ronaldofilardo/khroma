@@ -46,59 +46,40 @@ KHROMA é um CRM puro de licenciamento e gestão comercial para operação de se
 
 ### 3.1 Módulos (fatia vertical por capacidade)
 
+Estrutura real de `src/modules/` (**14 módulos**; detalhes e entrypoints reais nos Peanuts `src/modules/<módulo>/README.md` e no [`ONBOARDING.md`](./ONBOARDING.md)):
+
 ```
 src/modules/
-├── hierarchy/      # SUPORTE, Gestor, Coordenador, Integrador, Funcionário, Delegação, custódia
-├── leads/          # Caixa de entrada, triagem, atribuição, conversão
-├── catalog/        # Serviços, Planos, Perfis, Medidores, Políticas de inadimplência
-├── contracts/      # Painel do Integrador: contas de consumidor, ativos (fato gerador), liga/desliga, vencimento
-├── assets/         # Organização, Unidade, Usuário/Pessoa Física, Equipamento, Compatibilidade
-├── licensing/      # Licença, Item, Escopo, Saldo, Contrato, UserSeat
-├── billing/        # Cobrança do consumidor (3 ciclos D-33), taxa R$ 2,00, fechamento (D-16), webhook Asaas, acesso (D-21)
-├── access/         # Cálculo do Acesso Efetivo (7 condições)
-├── distribution/   # Apuração e distribuição (Sprint I): base = licenças quitadas, lotes por produto, extrato do Gestor
-├── service-desk/   # Ticket/Atendimento, Substituição de Integrador, transferência de carteira
-├── audit/          # AuditLog, relatórios de conformidade e segurança
-└── signals/        # OperationalSignal (schema preparado, endpoint futuro)
+├── auth/           # Login, sessão, lockout 5×/15 min e MFA                          [Peanut]
+├── billing/        # Cobrança do consumidor, Asaas, taxa R$ 2,00, fechamento e acesso  [Peanut]
+├── catalog/        # Serviços, planos, preços, empresas/fornecedores e políticas       [Peanut]
+├── compliance/     # Termos, aceites eletrônicos, retenção e privacidade LGPD          [Peanut]
+├── contracts/      # Contas de consumidor, itens contratados, licenças e vencimentos   [Peanut]
+├── distribution/   # Apuração e lotes de distribuição de repasses por produto          [Peanut]
+├── equipment/      # Inventário S/N, rastreio, kits, compatibilidade e saúde F40       [Peanut]
+├── error-reports/  # Reporte de erro do usuário (sem imagem, LGPD)                     [Peanut]
+├── hierarchy/      # SUPORTE, Gestor, Coordenador, Integrador, Funcionário e carteira  [Peanut]
+├── leads/          # Caixa de entrada, ingestão, triagem e conversão de leads          [Peanut]
+├── locations/      # Cidades, regiões, unidades e visualização em mapa (Leaflet)       [Peanut]
+├── notifications/  # Notificações internas, alertas e despacho                         [Peanut]
+├── onboarding/     # Primeiro acesso e cadastros iniciais                              [Peanut]
+└── outbox/         # Fila transacional (outbox_events) para processamento assíncrono   [Peanut]
 ```
 
-**Serviços por sub-domínio (decomposição de 2026-11-22, R-03):** os três arquivos monolíticos foram partida por sub-domínio funcional, sem fachada. Consumidores apontam direto para o sub-domínio.
-
-```
-src/modules/catalog/server/            src/modules/billing/server/
-├── catalog-read.ts            (47)   ├── access-state.ts           (146)
-├── product-service.ts        (118)   ├── amount.ts                   (8)
-├── product-full-service.ts   (365)   ├── asaas-webhook-service.ts  (200)
-├── company-service.ts        (410)   ├── billing-panel.ts           (50)
-├── product-link-service.ts   (132)   ├── closing-report-service.ts (220)
-├── license-price-service.ts   (78)   ├── consumer-charge-service.ts(404)
-├── participation-service.ts  (236)   ├── faturable.ts               (85)
-└── delinquency-policy-service.ts (85) ├── integrator-scope.ts       (12)
-                                       └── support-billing.ts        (42)
-
-src/app/painel/configuracoes/actions/  src/server/ (kernel)
-├── product-actions.ts        (118)   ├── audit.ts          (recordAudit canônico)
-├── company-actions.ts        (136)   └── persistence-errors.ts (P2002 → conflito)
-├── participation-actions.ts  (86)
-├── policy-actions.ts         (30)
-├── link-actions.ts           (54)
-├── price-actions.ts          (31)
-└── form-fields.ts            (11)
-```
-
-`catalog-service.ts`, `billing-service.ts` e `configuracoes/actions.ts` foram **removidos**; nenhum import antigo permanece.
+> **Nota histórica (R-03):** os monolitos antigos (`catalog-service.ts`, `billing-service.ts`, `configuracoes/actions.ts` e posteriormente `consumer-charge-service.ts`) foram decompostos em serviços menores por sub-domínio, sem fachada/barrel temporário. O kernel transversal fica em `src/server/` (`tenant-transaction.ts`, `authorize.ts`, `audit.ts`, `persistence-errors.ts`, `rate-limit-pg.ts`, `rate-limit.ts`). Os entrypoints reais de cada módulo estão documentados no respectivo `README.md` (Peanut).
 
 ### 3.2 RLS e visibilidade hierárquica
 
 A visibilidade opera em **dois eixos**: tenant (`organization_id`) e carteira (`managerId`, `integratorId`, `actor_org_id`). Cada eixo tem sua própria política permissiva, e a ausência de contexto nega tudo.
 
-**Contexto de sessão** — três variáveis, todas com escopo de transação via `set_config(nome, valor, true)`. Escopo de sessão (`SET`) é proibido: um pooler em modo transaction troca a conexão entre transações e vazaria contexto para outro cliente.
+**Contexto de sessão** — quatro variáveis (sendo `app.current_manager_id` preenchida automaticamente quando `scope === 'INTEGRADOR'`), todas com escopo de transação via `set_config(nome, valor, true)`. Escopo de sessão (`SET`) é proibido: um pooler em modo transaction troca a conexão entre transações e vazaria contexto para outro cliente.
 
 | Variável | Conteúdo |
 |---|---|
 | `app.current_organization_id` | UUID da organização do ator (vazio em `AUTH`) |
 | `app.current_actor_id` | UUID do usuário autenticado (vazio em `AUTH`) |
-| `app.current_scope` | `SUPORTE` \| `GESTOR` \| `INTEGRADOR` \| `CONSUMIDOR` \| `AUTH` |
+| `app.current_scope` | `SUPORTE` \| `GESTOR` \| `INTEGRADOR` \| `CONSUMIDOR` \| `AUTH` \| `SYSTEM` |
+| `app.current_manager_id` | UUID do `manager_id` da organização (preenchido quando `scope === 'INTEGRADOR'`; vazio nos demais) |
 
 Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem isso, contexto vazio levantaria erro de cast e abortaria a query; com `NULLIF`, a comparação resulta `NULL`, que é falsa — negação silenciosa em vez de falha de servidor.
 

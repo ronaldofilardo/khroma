@@ -44,6 +44,9 @@ jobs:
       - name: Check architecture dependencies
         run: pnpm deps:check
 
+      - name: Check documentation drift
+        run: pnpm docs:drift
+
       - name: Security dependency audit
         run: pnpm audit:security
 

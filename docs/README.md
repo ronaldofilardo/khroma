@@ -2,10 +2,24 @@
 
 Índice canônico da pasta `docs/`. **Fonte única de verdade** para versão do schema e commit base — última revisão: **2026-12-26** (commit base `6c58b74`, **68 models**, **50 enums**, **87 migrations**).
 
+> **Novo na equipe?** Comece pelo [`README.md`](../README.md) da raiz e pelo **[`ONBOARDING.md`](./ONBOARDING.md)**.
+
+## 0. Roteiro de Leitura (para nova equipe)
+
+| Quando | Leia | Objetivo |
+|---|---|---|
+| **Primeiros 30 min** | [`README.md`](../README.md) → [`ONBOARDING.md`](./ONBOARDING.md) | Subir o ambiente local, evitar armadilhas de Prisma/RLS e entender o mapa das pastas. |
+| **Dia 1** | [`ARQUITETURA_UML.md`](./ARQUITETURA_UML.md) → [`glossario.md`](./glossario.md) | Enxergar os fluxos de auth/RLS/erro e fixar o vocabulário (`Direito de Uso`, `Kit`, `Fornecedor`). |
+| **Antes de codar num módulo** | `src/modules/<modulo>/README.md` (Peanut) | Conhecer fronteira, entrypoints reais, invariantes e efeitos colaterais do módulo. |
+| **Semana 1** | [`ste-dev.md`](./ste-dev.md) → [`ESQUEMA_BANCO.md`](./ESQUEMA_BANCO.md) → [`FLUXO_USUARIO.md`](./FLUXO_USUARIO.md) | Dominar decisões técnicas, RLS, tabelas e jornadas por perfil. |
+| **Sob demanda / PR de risco** | [`CHECKLIST_SEGURANCA.md`](./CHECKLIST_SEGURANCA.md), [`PRD.md`](./PRD.md), [`TRD.md`](./TRD.md) | Conferir requisitos, OWASP/LGPD e dívidas conhecidas. |
+
 ## 1. Documentos Canônicos Vivos
 
 | Documento | Papel |
 |---|---|
+| [ONBOARDING.md](./ONBOARDING.md) | Guia prático de entrada e transição de equipe (setup, receitas do dia a dia e armadilhas). |
+| [RUNBOOK.md](./RUNBOOK.md) | Guia operacional: deploy, migrations remotas, rollback, rotação de segredos e diagnóstico. |
 | [ste-dev.md](./ste-dev.md) | **System of Record** (R-26): decisões técnicas, arquitetura, RLS, segurança, dívidas, rollback e registro de entregas. Referenciado por `src/server/*` e `scripts/verificar.sh`. |
 | [glossario.md](./glossario.md) | Vocabulário controlado (R-01): nomes canônicos, entidades, rótulos de UI e classificação de dados. |
 | [ESQUEMA_BANCO.md](./ESQUEMA_BANCO.md) | Mapa de tabelas, enums, caminhos RLS e evoluções do `prisma/schema.prisma`. |
@@ -37,6 +51,19 @@ Planos e especificações já concluídos ou substituídos, preservados apenas p
 
 ## 4. Peanuts & Verificação de Deriva (`docs-drift`)
 
-- [`src/modules/billing/README.md`](../src/modules/billing/README.md) — Contrato rápido (Peanut) do módulo financeiro/cobrança.
-- [`src/modules/equipment/README.md`](../src/modules/equipment/README.md) — Contrato rápido (Peanut) do módulo de hardware/rastreio/F40.
-- Verificação automática somente-leitura: `node scripts/docs-drift.mjs` (valida contagens do schema, links relativos e marcadores desatualizados).
+- [`src/server/README.md`](../src/server/README.md) — Kernel transversal (RLS, RBAC, sessão, auditoria, rate limit).
+- [`src/modules/auth/README.md`](../src/modules/auth/README.md) — Login, lockout 5×/15 min e sessão (`AUTH`).
+- [`src/modules/billing/README.md`](../src/modules/billing/README.md) — Cobrança, Asaas, fechamento e acesso.
+- [`src/modules/catalog/README.md`](../src/modules/catalog/README.md) — Produtos, empresas/fornecedores, preços e políticas.
+- [`src/modules/compliance/README.md`](../src/modules/compliance/README.md) — Termos, aceites HMAC e governança LGPD.
+- [`src/modules/contracts/README.md`](../src/modules/contracts/README.md) — Contas de consumidor, itens, kits e RMA.
+- [`src/modules/distribution/README.md`](../src/modules/distribution/README.md) — Apuração e lotes de distribuição.
+- [`src/modules/equipment/README.md`](../src/modules/equipment/README.md) — Hardware, rastreio, kits e saúde F40.
+- [`src/modules/error-reports/README.md`](../src/modules/error-reports/README.md) — Reporte de erro (sem imagem, LGPD).
+- [`src/modules/hierarchy/README.md`](../src/modules/hierarchy/README.md) — Hierarquia de 5 níveis, carteira e custódia.
+- [`src/modules/leads/README.md`](../src/modules/leads/README.md) — Ingestão, roteamento por DDD e caixa de entrada.
+- [`src/modules/locations/README.md`](../src/modules/locations/README.md) — Locais, geolocalização e check-in.
+- [`src/modules/notifications/README.md`](../src/modules/notifications/README.md) — Emissão e sincronização de prazos por perfil.
+- [`src/modules/onboarding/README.md`](../src/modules/onboarding/README.md) — Progresso do primeiro acesso.
+- [`src/modules/outbox/README.md`](../src/modules/outbox/README.md) — Fila transacional (`outbox_events`).
+- Verificação automática somente-leitura: `pnpm docs:drift` (ou `node scripts/docs-drift.mjs`) — executada automaticamente no CI.

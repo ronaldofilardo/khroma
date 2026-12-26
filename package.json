@@ -20,6 +20,7 @@
     "audit:security": "pnpm audit --audit-level=high",
     "deadcode": "knip",
     "deps:check": "depcruise src --config dependency-cruiser.cjs",
+    "docs:drift": "node scripts/docs-drift.mjs",
     "verificar": "bash scripts/verificar.sh --trilha sistema",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",

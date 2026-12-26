@@ -400,4 +400,4 @@ flowchart TD
 ---
 
 **Fim do Fluxo do Usuário v1.3**  
-**Próxima revisão:** Ao concluir F2 (Hierarquia) — validar telas de Custódia e Transferência com Product Owner.
+**Próxima revisão:** Ao concluir F7 (Go-live / Produção) — validar jornadas finais com Product Owner.

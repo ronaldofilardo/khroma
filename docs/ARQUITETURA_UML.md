@@ -81,3 +81,37 @@ erDiagram
   PRODUCT ||--o{ EQUIPMENT_INVENTORY : "identifica S/N"
   OUTBOX_EVENT }o--|| SYSTEM_QUEUE : "enfileira"
 ```
+
+## 5. Fluxograma — Ciclo de Negócio Ponta a Ponta
+
+```mermaid
+flowchart LR
+  S["SUPORTE (Operadora)"] -->|"licencia"| G["Gestor / Master"]
+  G -->|"licencia carteira"| I["Integrador"]
+  I -->|"habilita serviços e Direito de Uso"| C["Organização Consumidora"]
+  C -->|"vencimento"| B["Cobrança Asaas (+ R$ 2,00)"]
+  B -->|"webhook de pagamento"| W["Confirmação / Baixa"]
+  W -->|"reativa item"| C
+  W -->|"licenças quitadas"| D["Apuração e Distribuição"]
+  D -->|"lotes e repasses"| G
+```
+
+## 6. Fluxograma — Mapa de Dependências entre Módulos
+
+```mermaid
+flowchart TD
+  APP["src/app (páginas, Server Actions, /api)"] --> KERNEL["src/server (RBAC, RLS, audit, rate-limit)"]
+  APP --> HIER["hierarchy (5 níveis e carteira)"]
+  APP --> CAT["catalog (produtos, preços, fornecedores)"]
+  APP --> CONT["contracts (contas, itens, kits, RMA)"]
+  APP --> EQ["equipment (S/N, rastreio, saúde F40)"]
+  APP --> BILL["billing (cobrança, Asaas, acesso)"]
+  APP --> DIST["distribution (apuração e lotes)"]
+  CONT <-->|"estoque e ativação"| EQ
+  CONT -->|"fato gerador"| BILL
+  CAT -->|"regras e participação"| DIST
+  BILL -->|"licenças quitadas"| DIST
+  KERNEL --> COMP["compliance (aceites HMAC e LGPD)"]
+  HIER --> NOTIF["notifications (prazos e alertas)"]
+  LOC["locations (unidades e check-in)"] --> NOTIF
+```

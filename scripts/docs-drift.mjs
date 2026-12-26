@@ -34,17 +34,52 @@ function checkCanonicalCounts() {
   }
 }
 
+function listPeanuts() {
+  const modulesDir = join(root, 'src', 'modules');
+  return readdirSync(modulesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(modulesDir, entry.name, 'README.md'))
+    .filter((filePath) => existsSync(filePath));
+}
+
 function listFilesToAudit() {
   const liveDocs = readdirSync(docsDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
     .map((entry) => join(docsDir, entry.name));
 
   return [
+    join(root, 'README.md'),
+    join(root, 'src', 'server', 'README.md'),
     ...liveDocs,
     join(docsDir, 'archive', 'changelog-entregas.md'),
-    join(root, 'src', 'modules', 'billing', 'README.md'),
-    join(root, 'src', 'modules', 'equipment', 'README.md'),
+    ...listPeanuts(),
   ].filter((filePath) => existsSync(filePath));
+}
+
+function checkPeanutFiles(filePath) {
+  const moduleDir = dirname(filePath);
+  const rel = relative(root, filePath);
+  const lines = readFileSync(filePath, 'utf8').split(/\r?\n/);
+
+  for (const line of lines) {
+    if (/removido|históric|legad/i.test(line)) continue;
+    for (const match of line.matchAll(/`([\w./-]+\.ts)`/g)) {
+      const ref = match[1];
+      if (ref.includes('*')) continue;
+      const candidates = ref.startsWith('src/')
+        ? [join(root, ref)]
+        : [
+            join(moduleDir, 'server', ref),
+            join(moduleDir, 'domain', ref),
+            join(moduleDir, 'components', ref),
+            join(moduleDir, 'hooks', ref),
+            join(moduleDir, ref),
+          ];
+      if (!candidates.some((candidate) => existsSync(candidate))) {
+        errors.push(`${rel}: arquivo citado não existe -> ${ref}`);
+      }
+    }
+  }
 }
 
 function checkLinks(filePath) {
@@ -85,6 +120,9 @@ for (const filePath of listFilesToAudit()) {
   checkLinks(filePath);
   checkStaleMarkers(filePath);
 }
+for (const peanut of listPeanuts()) {
+  checkPeanutFiles(peanut);
+}
 
 if (errors.length > 0) {
   console.error('docs-drift: FAIL');
@@ -92,4 +130,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('docs-drift: PASS (contagens, links relativos e marcadores verificados)');
+console.log('docs-drift: PASS (contagens, links relativos, marcadores e Peanuts verificados)');

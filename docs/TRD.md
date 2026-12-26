@@ -55,7 +55,7 @@ Versão: 1.3 | Data: 2026-12-26 | Contagens e commit base: ver [README.md](./REA
 | Validação | Zod | 4.1.0 | Schemas em `src/lib/schemas/` + actions |
 | Forms | React Hook Form + `@hookform/resolvers` | — | `useActionState` para Server Actions |
 | State | React Context + Server State | — | Sem Redux/Zustand; Server Components + Actions |
-| Auth UI | Custom | — | Login `/entrar`, senha gerada, troca obrigatória, MFA (F2) |
+| Auth UI | Custom | — | Login `/entrar`, senha gerada, troca obrigatória, MFA |
 | Internacionalização | — | — | Apenas pt-BR (código em EN, UI/mensagens PT) |
 | Acessibilidade | axe-core + eslint-plugin-jsx-a11y | — | WCAG 2.1 AA; testes no CI |
 
@@ -487,4 +487,4 @@ jobs:
 ---
 
 **Fim do TRD v1.3**  
-**Próxima revisão:** Ao concluir F2 (Hierarquia & Custódia) — validar arquitetura com Tech Lead.
+**Próxima revisão:** Ao concluir F7 (Go-live / Produção) — validar checklist de produção e hardening final.
