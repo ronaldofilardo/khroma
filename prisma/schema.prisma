@@ -1125,6 +1125,7 @@ model DistributionLine {
   baseAmount         Decimal                @map("base_amount") @db.Decimal(12, 2)
   amount             Decimal                @map("amount") @db.Decimal(12, 2)
   status             DistributionLineStatus @default(PREVISTO) @map("status")
+  invoiceId          String?                @map("invoice_id") @db.Uuid
   invoiceNumber      String?                @map("invoice_number") @db.VarChar(80)
   invoiceStatus      String                 @default("AGUARDANDO_NF") @map("invoice_status") @db.VarChar(30)
   invoiceValidatedAt DateTime?              @map("invoice_validated_at") @db.Timestamptz(3)
@@ -1135,12 +1136,35 @@ model DistributionLine {
   createdBy      String?                @map("created_by") @db.Uuid
   updatedBy      String?                @map("updated_by") @db.Uuid
 
-  run DistributionRun @relation(fields: [runId], references: [id], onDelete: Restrict)
+  run     DistributionRun      @relation(fields: [runId], references: [id], onDelete: Restrict)
+  invoice DistributionInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
 
   @@index([runId])
   @@index([actorOrgId, status])
   @@index([actorCompanyId])
+  @@index([invoiceId])
   @@map("distribution_lines")
+}
+
+model DistributionInvoice {
+  id             String    @id @default(uuid()) @db.Uuid
+  period         String    @db.Char(7)
+  actorCompanyId String?   @map("actor_company_id") @db.Uuid
+  actorOrgId     String?   @map("actor_org_id") @db.Uuid
+  invoiceNumber  String    @map("invoice_number") @db.VarChar(80)
+  invoiceAmount  Decimal   @map("invoice_amount") @db.Decimal(12, 2)
+  validatedAt    DateTime? @map("validated_at") @db.Timestamptz(3)
+  validatedBy    String?   @map("validated_by") @db.Uuid
+  submittedBy    String?   @map("submitted_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lines DistributionLine[]
+
+  @@unique([period, actorCompanyId, invoiceNumber])
+  @@index([period, actorOrgId])
+  @@index([actorCompanyId])
+  @@map("distribution_invoices")
 }
 
 // ---------------------------------------------------------------------------

@@ -43,7 +43,7 @@ export default async function ApuracaoPage() {
       </div>
 
       <ClosingBatchControls />
-      <DistributionSection runs={toDistributionDto(data.runs)} />
+      <DistributionSection runs={toDistributionDto(data.runs, data.companyNames)} orgNames={data.orgNames} />
       <ReportsTable reports={data.reports} orgNames={data.orgNames} scope="SUPORTE" />
     </div>
   );

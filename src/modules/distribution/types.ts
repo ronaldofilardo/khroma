@@ -26,3 +26,25 @@ export const validateDistributionLineInvoiceSchema = z.object({
 export const distributionLineIdInputSchema = z.object({
   lineId: z.string().uuid('ID de linha inválido.'),
 });
+
+const positiveMoneySchema = z
+  .union([z.number(), z.string()])
+  .transform((raw) => {
+    const normalized = typeof raw === 'number' ? raw : Number(String(raw).replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(normalized) ? Math.round(normalized * 100) / 100 : NaN;
+  })
+  .refine((val) => Number.isFinite(val) && val > 0, 'Informe um valor positivo para a Nota Fiscal.');
+
+export const validateSupplierInvoiceSchema = z.object({
+  period: periodSchema,
+  actorCompanyId: z.string().uuid('Empresa inválida.').nullable(),
+  actorOrgId: z.string().uuid('Organização inválida.').nullable(),
+  lineIds: z.array(z.string().uuid('ID de linha inválido.')).min(1, 'Nenhuma linha selecionada.'),
+  invoiceNumber: z.string().trim().min(1, 'Informe o número da Nota Fiscal.').max(80),
+  invoiceAmount: positiveMoneySchema,
+});
+
+export const paySupplierGroupSchema = z.object({
+  period: periodSchema,
+  lineIds: z.array(z.string().uuid('ID de linha inválido.')).min(1, 'Nenhuma linha selecionada.'),
+});

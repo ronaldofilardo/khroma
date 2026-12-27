@@ -26,26 +26,12 @@ export async function listDistributionPanel(session: Session) {
         orderBy: [{ period: 'desc' }, { generatedAt: 'desc' }],
         take: MAX_CLOSING_REPORTS,
         select: {
-          id: true,
-          organizationId: true,
-          managerId: true,
-          period: true,
-          version: true,
-          cutoffDate: true,
-          dueDate: true,
-          totalAmount: true,
-          heldAmount: true,
-          status: true,
-          generatedAt: true,
-          paidAt: true,
+          id: true, organizationId: true, managerId: true, period: true, version: true,
+          cutoffDate: true, dueDate: true, totalAmount: true, heldAmount: true, status: true,
+          generatedAt: true, paidAt: true,
           lines: { orderBy: [{ type: 'asc' }, { createdAt: 'asc' }] },
-          disputes: {
-            select: { id: true, status: true, chargedAt: true, complementChargeId: true },
-          },
-          complementCharges: {
-            orderBy: { createdAt: 'desc' },
-            select: { id: true, amount: true, dueDate: true, status: true, paidAt: true },
-          },
+          disputes: { select: { id: true, status: true, chargedAt: true, complementChargeId: true } },
+          complementCharges: { orderBy: { createdAt: 'desc' }, select: { id: true, amount: true, dueDate: true, status: true, paidAt: true } },
         },
       }),
       tx.organization.findMany({
@@ -55,8 +41,23 @@ export async function listDistributionPanel(session: Session) {
       }),
     ]);
 
+    const companyIds = Array.from(
+      new Set(
+        runs
+          .flatMap((run) => run.lines.map((line) => line.actorCompanyId))
+          .filter((companyId): companyId is string => typeof companyId === 'string' && companyId.length > 0),
+      ),
+    );
+    const companies =
+      companyIds.length > 0
+        ? await tx.responsibleCompany.findMany({
+            where: { id: { in: companyIds } },
+            select: { id: true, name: true },
+          })
+        : [];
+    const companyNames = Object.fromEntries(companies.map((company) => [company.id, company.name]));
     const orgNames = Object.fromEntries(organizations.map((org) => [org.id, org.name]));
-    return { runs, reports, orgNames };
+    return { runs, reports, orgNames, companyNames };
   });
 }
 

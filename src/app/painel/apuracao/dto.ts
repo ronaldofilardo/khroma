@@ -1,80 +1,16 @@
-/**
- * DTOs serializáveis da apuração (Sprint I).
- * Converte Decimal/Date em primitivos antes de repassar ao cliente; a soma
- * das linhas reproduz a base apurada.
- */
+import type { DistributionLineDto, DistributionRunDto, RawRun } from './dto-types';
 
-type DecimalLike = { toString(): string };
+export type { DistributionLineDto, DistributionRunDto };
 
-export type DistributionLineDto = {
-  readonly id: string;
-  readonly actor: string;
-  readonly role: string;
-  readonly actorOrgId: string | null;
-  readonly sharePercent: number;
-  readonly baseAmount: number;
-  readonly amount: number;
-  readonly status: string;
-  readonly invoiceNumber: string | null;
-  readonly invoiceStatus: string;
-  readonly invoiceValidatedAt: string | null;
-  readonly paidAt: string | null;
-  readonly description: string;
-};
-
-export type DistributionRunDto = {
-  readonly id: string;
-  readonly period: string;
-  readonly productCode: string;
-  readonly productName: string;
-  readonly baseAmount: number;
-  readonly licenseCount: number;
-  readonly reportCount: number;
-  readonly feeExcludedAmount: number;
-  readonly status: string;
-  readonly generatedAt: string;
-  readonly paidAt: string | null;
-  readonly reconciledAt: string | null;
-  readonly lines: readonly DistributionLineDto[];
-};
-
-type RawLine = {
-  readonly id: string;
-  readonly actor: string;
-  readonly role: string;
-  readonly actorOrgId: string | null;
-  readonly sharePercent: DecimalLike;
-  readonly baseAmount: DecimalLike;
-  readonly amount: DecimalLike;
-  readonly status: string;
-  readonly invoiceNumber?: string | null;
-  readonly invoiceStatus?: string;
-  readonly invoiceValidatedAt?: Date | null;
-  readonly paidAt?: Date | null;
-  readonly description: string;
-};
-
-type RawRun = {
-  readonly id: string;
-  readonly period: string;
-  readonly productCode: string;
-  readonly productName: string;
-  readonly baseAmount: DecimalLike;
-  readonly licenseCount: number;
-  readonly reportCount: number;
-  readonly feeExcludedAmount: DecimalLike;
-  readonly status: string;
-  readonly generatedAt: Date;
-  readonly paidAt: Date | null;
-  readonly reconciledAt: Date | null;
-  readonly lines: readonly RawLine[];
-};
-
-function toNumber(value: DecimalLike): number {
-  return Number(String(value));
+function toNumber(value: { toString(): string } | number): number {
+  return typeof value === 'number' ? value : Number(String(value));
 }
 
-export function toDistributionDto(raw: readonly RawRun[]): DistributionRunDto[] {
+export function toDistributionDto(
+  raw: readonly RawRun[],
+  companyNames: Readonly<Record<string, string>> = {},
+  invoiceAmountsById: Readonly<Record<string, number>> = {},
+): DistributionRunDto[] {
   return raw.map((run) => ({
     id: run.id,
     period: run.period,
@@ -88,20 +24,29 @@ export function toDistributionDto(raw: readonly RawRun[]): DistributionRunDto[] 
     generatedAt: run.generatedAt.toISOString(),
     paidAt: run.paidAt === null ? null : run.paidAt.toISOString(),
     reconciledAt: run.reconciledAt === null ? null : run.reconciledAt.toISOString(),
-    lines: run.lines.map((line) => ({
-      id: line.id,
-      actor: line.actor,
-      role: line.role,
-      actorOrgId: line.actorOrgId,
-      sharePercent: toNumber(line.sharePercent),
-      baseAmount: toNumber(line.baseAmount),
-      amount: toNumber(line.amount),
-      status: line.status,
-      invoiceNumber: line.invoiceNumber ?? null,
-      invoiceStatus: line.invoiceStatus ?? 'AGUARDANDO_NF',
-      invoiceValidatedAt: line.invoiceValidatedAt ? line.invoiceValidatedAt.toISOString() : null,
-      paidAt: line.paidAt ? line.paidAt.toISOString() : null,
-      description: line.description,
-    })),
+    lines: run.lines.map((line): DistributionLineDto => {
+      const companyId = line.actorCompanyId ?? null;
+      const invoiceId = line.invoiceId ?? null;
+      const mappedAmount = invoiceId ? (invoiceAmountsById[invoiceId] ?? null) : null;
+      return {
+        id: line.id,
+        actor: line.actor,
+        role: line.role,
+        actorOrgId: line.actorOrgId,
+        actorCompanyId: companyId,
+        companyName: companyId ? (companyNames[companyId] ?? null) : null,
+        sharePercent: toNumber(line.sharePercent),
+        baseAmount: toNumber(line.baseAmount),
+        amount: toNumber(line.amount),
+        status: line.status,
+        invoiceId,
+        invoiceNumber: line.invoiceNumber ?? null,
+        invoiceAmount: mappedAmount ?? (line.invoiceAmount !== null && line.invoiceAmount !== undefined ? toNumber(line.invoiceAmount) : null),
+        invoiceStatus: line.invoiceStatus ?? 'AGUARDANDO_NF',
+        invoiceValidatedAt: line.invoiceValidatedAt ? line.invoiceValidatedAt.toISOString() : null,
+        paidAt: line.paidAt ? line.paidAt.toISOString() : null,
+        description: line.description,
+      };
+    }),
   }));
 }
