@@ -20,9 +20,9 @@ export const ROLE_CHECKLISTS: Record<string, readonly OnboardingStepDefinition[]
   ],
   GESTOR: [
     { id: 'TERMS', title: 'Termo de Parceria', description: 'Revise o termo de parceria e aceite as diretrizes operacionais.', actionHref: '/termos', actionLabel: 'Revisar Termos', completionMode: 'AUTO' },
-    { id: 'INTEGRATORS', title: 'Integradores Credenciados', description: 'Cadastre ou acompanhe a carteira de empresas integradoras.', actionHref: '/painel/gestores', actionLabel: 'Acessar Integradores', completionMode: 'AUTO' },
+    { id: 'INTEGRATORS', title: 'Integradores Credenciados', description: 'Cadastre ou acompanhe a carteira de empresas integradoras.', actionHref: '/painel/integradores', actionLabel: 'Acessar Integradores', completionMode: 'AUTO' },
     { id: 'GESTOR_TEAM', title: 'Equipe de Coordenadores (Opcional)', description: 'Convide coordenadores para ajudar na triagem de leads e suporte.', actionHref: '/painel/equipe', actionLabel: 'Adicionar Equipe', completionMode: 'SOLO', isSoloDismissable: true, soloDismissLabel: 'Operação individual (Sem coordenadores)' },
-    { id: 'METRICS', title: 'Indicadores & Repasse', description: 'Acompanhe a volumetria de equipamentos ativos e taxas operacionais.', actionHref: '/painel/financeiro', actionLabel: 'Ver Financeiro', completionMode: 'MANUAL' },
+    { id: 'METRICS', title: 'Indicadores & Repasse', description: 'Acompanhe a volumetria de equipamentos ativos e taxas operacionais.', actionHref: '/painel/extrato', actionLabel: 'Ver Extrato', completionMode: 'MANUAL' },
   ],
   COORDENADOR: [
     { id: 'LEADS', title: 'Triagem de Oportunidades', description: 'Receba, qualifique e distribua leads aos integradores regionais.', actionHref: '/painel/leads', actionLabel: 'Triar Leads', completionMode: 'MANUAL' },

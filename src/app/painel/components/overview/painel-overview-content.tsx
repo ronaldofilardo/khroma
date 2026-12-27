@@ -1,6 +1,7 @@
 import type { Session } from '@/server/session';
 import { GestorOverview } from '@/app/painel/components/gestor-overview';
 import { OnboardingBanner } from '@/app/painel/components/onboarding/onboarding-banner';
+import { FlowStepsStrip } from '@/app/painel/components/flow-guide/flow-steps-strip';
 import { ROLE_CHECKLISTS } from '@/app/painel/components/onboarding/role-checklists';
 import { IntegratorOverview } from '@/app/painel/components/overview/integrator-overview';
 import { FuncionarioOverview } from '@/app/painel/components/overview/funcionario-overview';
@@ -33,6 +34,7 @@ export async function PainelOverviewContent({ session }: { readonly session: Ses
         isDismissed={onboarding.isDismissed}
         progressPercent={onboarding.progressPercent}
       />
+      <FlowStepsStrip userId={session.userId} userRole={session.role} />
       {renderRoleOverview(overviewData, session.role)}
     </div>
   );
