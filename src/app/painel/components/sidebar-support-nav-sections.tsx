@@ -22,6 +22,7 @@ export function getSupportNavSections(): readonly NavSection[] {
     {
       sectionTitle: 'Financeiro',
       items: [
+        { label: 'Visão Executiva', href: '/painel/financeiro-executivo' },
         { label: 'Faturamento', href: '/painel/faturamento' },
         { label: 'Apuração & Distribuição', href: '/painel/apuracao' },
       ],
