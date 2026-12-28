@@ -10,7 +10,7 @@ type BadgeProps = ComponentProps<'span'> & {
 };
 
 const TONE_CLASS: Record<BadgeTone, string> = {
-  neutral: 'bg-[var(--accent-brand-subtle)] text-[var(--color-text-secondary)] border-[var(--border-default)]',
+  neutral: 'bg-[var(--surface-subtle)] text-[var(--color-text-secondary)] border-[var(--border-default)]',
   brand: 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)] border-transparent',
   notice: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)] border-[var(--status-info-border)]',
   success: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)] border-[var(--status-active-border)]',
@@ -19,7 +19,7 @@ const TONE_CLASS: Record<BadgeTone, string> = {
 };
 
 const SIZE_CLASS: Record<BadgeSize, string> = {
-  xs: 'px-1.5 py-0.5 text-[10px] font-bold',
+  xs: 'px-1.5 py-0.5 text-[11px] font-semibold',
   sm: 'px-2 py-0.5 text-xs font-semibold',
 };
 

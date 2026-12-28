@@ -9,7 +9,12 @@ import { XeqmateClientControlTable } from './XeqmateClientControlTable';
 import { XeqmateSignalFeed, type XeqmateFeedEntry } from './XeqmateSignalFeed';
 
 const TabPlaceholder = () => (
-  <div className="h-72 animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" />
+  <div
+    role="status"
+    aria-label="Carregando aba"
+    aria-busy="true"
+    className="h-72 animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]"
+  />
 );
 const SimulatorEquipmentsTab = dynamic(
   () => import('./SimulatorEquipmentsTab').then((mod) => mod.SimulatorEquipmentsTab),
@@ -17,7 +22,17 @@ const SimulatorEquipmentsTab = dynamic(
 );
 const SimulatorMapTab = dynamic(
   () => import('./SimulatorMapTab').then((mod) => mod.SimulatorMapTab),
-  { ssr: false, loading: () => <div className="h-[520px] animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]" /> },
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        aria-label="Carregando mapa"
+        aria-busy="true"
+        className="h-[520px] animate-pulse rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]"
+      />
+    ),
+  },
 );
 
 type Props = {
@@ -48,7 +63,11 @@ export function SimulatorTabs({ products, signals, targetAccounts, canViewFeed }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2 border-b border-[var(--color-border-subtle)] pb-2" role="tablist">
+      <div
+        className="flex flex-wrap gap-2 border-b border-[var(--color-border-subtle)] pb-2"
+        role="tablist"
+        aria-label="Seções do Simulador"
+      >
         <button type="button" role="tab" aria-selected={activeTab === 'feed'} onClick={() => setActiveTab('feed')} className={tabClass('feed')}>
           Receptor &amp; Controle XEQMATE ({signals.length})
         </button>

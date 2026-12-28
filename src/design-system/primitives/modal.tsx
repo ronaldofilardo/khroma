@@ -75,7 +75,7 @@ export function Modal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`khroma-modal-panel relative flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] focus:outline-none sm:rounded-xl sm:pb-0`}
+        className={`khroma-modal-panel relative flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-xl border border-[var(--border-default)] bg-[var(--surface-overlay)] pb-[env(safe-area-inset-bottom)] focus:outline-none sm:rounded-xl sm:pb-0`}
       >
         {isConfirmingDismiss && (
           <ModalDismissConfirm

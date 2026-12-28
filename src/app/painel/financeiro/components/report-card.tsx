@@ -9,7 +9,7 @@ import { ReportFinalizeBar } from '@/app/painel/financeiro/components/report-fin
 
 const STATUS_BADGE_CLASS: Readonly<Record<string, string>> = {
   GERADO: 'bg-[var(--surface-subtle)] text-[var(--color-text-primary)]',
-  AGUARDANDO_RESOLUCAO: 'bg-[var(--status-warning-surface)] text-[var(--status-warning-text)]',
+  AGUARDANDO_RESOLUCAO: 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]',
   AGUARDANDO_PAGAMENTO: 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]',
   QUITADO: 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]',
   VENCIDO: 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]',
@@ -56,7 +56,7 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
             {formatMoney(report.heldAmount > 0 ? Math.max(report.total - report.heldAmount, 0) : report.total)}
           </span>
           {report.heldAmount > 0 && (
-            <span className="text-[11px] text-[var(--status-warning-text)]">
+            <span className="text-[11px] text-[var(--status-pending-text)]">
               Bruto: {formatMoney(report.total)} · Retido: {formatMoney(report.heldAmount)}
             </span>
           )}

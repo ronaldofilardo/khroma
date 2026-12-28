@@ -6,7 +6,7 @@ import { Text } from '@/design-system/typography/text';
 import PainelLoading from '@/app/painel/loading';
 import { FinanceiroContent } from '@/app/painel/financeiro/components/financeiro-content';
 
-export const metadata = { title: 'Financeiro — KHROMA CRM' };
+export const metadata = { title: 'Financeiro' };
 
 export default async function FinanceiroPage() {
   let session;

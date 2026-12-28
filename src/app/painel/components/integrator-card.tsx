@@ -20,7 +20,7 @@ const STATUS_META: Readonly<Record<IntegratorOperationalStatus, { label: string;
   },
   SUSPENDED: {
     label: 'Suspenso',
-    cls: 'bg-[var(--status-warning-surface)] text-[var(--status-warning-text)]',
+    cls: 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]',
   },
   DEPARTED: {
     label: 'Afastado',

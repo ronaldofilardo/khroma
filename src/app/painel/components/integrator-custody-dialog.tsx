@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { Modal } from '@/design-system/primitives/modal';
 import { Label } from '@/design-system/typography/label';
+import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { FieldError, FormFeedback } from '@/design-system/primitives/form-feedback';
 import { placeIntegratorInCustodyAction } from '@/app/painel/actions/integrator-custody-actions';
 import { initialFormState } from '@/lib/form-state';
@@ -50,7 +51,7 @@ export function IntegratorCustodyDialog({
               rows={3}
               placeholder="Ex: Integrador encerrou operação na região."
               defaultValue={state.values?.['reason']}
-              className="w-full rounded border px-3 py-2 text-sm"
+              className={INPUT_CLASS}
             />
             <FieldError message={state.fieldErrors?.['reason']?.[0]} />
           </div>

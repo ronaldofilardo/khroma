@@ -56,27 +56,13 @@ export function SaudeFinanceiraTabs({
         </strong>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-2">
-        <button
-          type="button"
-          onClick={() => void loadPage('integradores', 1)}
-          className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${
-            pageData.tab === 'integradores'
-              ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
-              : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
-          }`}
-        >
+      <div role="tablist" aria-label="Visões de saúde financeira" className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-2">
+        <button type="button" role="tab" aria-selected={pageData.tab === 'integradores'} onClick={() => void loadPage('integradores', 1)}
+          className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${pageData.tab === 'integradores' ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]' : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'}`}>
           Integradores
         </button>
-        <button
-          type="button"
-          onClick={() => void loadPage('clientes', 1)}
-          className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${
-            pageData.tab === 'clientes'
-              ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]'
-              : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
-          }`}
-        >
+        <button type="button" role="tab" aria-selected={pageData.tab === 'clientes'} onClick={() => void loadPage('clientes', 1)}
+          className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${pageData.tab === 'clientes' ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]' : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'}`}>
           Clientes em atenção
         </button>
       </div>

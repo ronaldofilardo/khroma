@@ -23,6 +23,8 @@ export function LeadConvertModal({
     initialFormState,
   );
 
+  const submitDisabled = pending || state.ok;
+
   useEffect(() => {
     if (state.ok) {
       const timer = setTimeout(() => {
@@ -35,7 +37,7 @@ export function LeadConvertModal({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => !pending && onClose()}
       title="Converter Lead em Cliente"
       description="Confirme a conversão do lead em cliente e informe o CPF ou CNPJ para faturamento."
       size="xl"
@@ -59,10 +61,10 @@ export function LeadConvertModal({
           </Button>
           <Button
             type="submit"
-            disabled={pending}
-            className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)]"
+            disabled={submitDisabled}
+            aria-busy={pending}
           >
-            {pending ? 'Convertendo…' : '✓ Confirmar Conversão & Criar Cliente'}
+            {pending ? 'Convertendo…' : state.ok ? 'Convertido' : 'Confirmar Conversão & Criar Cliente'}
           </Button>
         </div>
       </form>

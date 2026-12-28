@@ -9,7 +9,7 @@ import { IntegratorsSection } from '@/app/painel/components/integrators-section'
 import { PortfolioPagination } from './components/portfolio-pagination';
 import { PortfolioSearchBar } from './components/portfolio-search-bar';
 
-export const metadata = { title: 'Integradores & Clientes da Rede — KHROMA CRM' };
+export const metadata = { title: 'Integradores & Clientes da Rede' };
 
 type IntegradoresSearchParams = {
   readonly pagina?: string;

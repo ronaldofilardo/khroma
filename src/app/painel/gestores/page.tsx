@@ -8,7 +8,7 @@ import { ManagersSection } from '@/app/painel/components/managers-section';
 import { SupportRegionSummary } from '@/app/painel/gestores/components/support-region-summary';
 import { SupportConsumersTable } from '@/app/painel/gestores/components/support-consumers-table';
 
-export const metadata = { title: 'Gestores (Masters) — KHROMA CRM' };
+export const metadata = { title: 'Gestores (Masters)' };
 
 type RawParams = { readonly ddd?: string; readonly search?: string };
 

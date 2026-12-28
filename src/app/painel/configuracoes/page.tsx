@@ -8,7 +8,7 @@ import { Text } from '@/design-system/typography/text';
 import { toCatalogDto } from '@/app/painel/configuracoes/catalog-serialization';
 import { SupportConfigSubtabs } from '@/app/painel/configuracoes/components/support-config-subtabs';
 
-export const metadata = { title: 'Configurações — KHROMA CRM' };
+export const metadata = { title: 'Configurações' };
 
 /**
  * Área do SUPORTE (Sprint B, §6.1): catálogo, Fornecedor, preço de licença,

@@ -8,6 +8,7 @@ import {
   markPurchaseOrderSentAction,
 } from '@/modules/equipment/server/purchase-order-action';
 import { exportPurchaseOrderCsvAction } from '@/modules/equipment/server/purchase-order-export-action';
+import { PO_STATUS_LABELS } from './purchase-order-labels';
 
 type Props = {
   readonly orders: readonly PurchaseOrderDto[];
@@ -50,11 +51,11 @@ export function PurchaseOrderListCard({ orders, onChanged }: Props) {
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
-      <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-[var(--color-text-primary)]">
+      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
         Pedidos ao Fornecedor ({orders.length})
       </h3>
       {message && (
-        <div role="status" className={`mb-3 rounded border p-2 text-xs ${message.ok ? 'border-[var(--status-success-border)] bg-[var(--status-success-surface)] text-[var(--status-success-text)]' : 'border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
+        <div role="status" className={`mb-3 rounded border p-2 text-xs ${message.ok ? 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {message.text}
         </div>
       )}
@@ -67,7 +68,7 @@ export function PurchaseOrderListCard({ orders, onChanged }: Props) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <strong className="text-[var(--color-text-primary)]">{order.code}</strong> · {order.supplierName}
-                  <span className="ml-2 rounded bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[10px] font-bold">{order.status}</span>
+                  <span className="ml-2 rounded bg-[var(--color-surface-subtle)] px-2 py-0.5 text-xs font-semibold">{PO_STATUS_LABELS[order.status] ?? order.status}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={isPending} onClick={() => handleExport(order.id)} className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 text-[11px] font-semibold">

@@ -4,7 +4,7 @@ import { listOutboxEvents } from '@/modules/outbox/server/outbox-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 
-export const metadata = { title: 'Integrações Externas & Outbox — KHROMA CRM' };
+export const metadata = { title: 'Integrações Externas & Outbox' };
 
 export default async function IntegracoesPage() {
   let session;

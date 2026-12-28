@@ -42,6 +42,8 @@ export function ToggleAssetConfirmDialog({
   return (
     <Modal
       isOpen
+      role={enabling ? 'dialog' : 'alertdialog'}
+      confirmOnDismiss={false}
       onClose={() => !pending && onClose()}
       title={
         enabling ? 'Solicitar 1º Boleto (Licença + Comodato)' : 'Confirmar Cancelamento Imediato de Serviço'
@@ -68,12 +70,9 @@ export function ToggleAssetConfirmDialog({
           </Button>
           <Button
             type="submit"
+            variant={enabling ? 'solid' : 'danger'}
             disabled={submitDisabled}
-            className={
-              enabling
-                ? 'bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium'
-                : 'bg-[var(--status-danger-text)] hover:bg-[var(--status-danger-text)] text-[var(--text-inverse)] font-medium'
-            }
+            aria-busy={pending}
           >
             {resolveConfirmButtonLabel(targetStatus, pending, state.ok)}
           </Button>

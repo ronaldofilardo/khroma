@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { INPUT_CLASS } from '@/design-system/tokens/input';
 
 interface PasswordFieldProps {
   readonly id: string;
@@ -22,7 +23,7 @@ export function PasswordField({
   autoComplete = 'current-password',
   defaultValue,
   placeholder,
-  className = 'w-full rounded border px-3 py-1.5 text-sm',
+  className = INPUT_CLASS,
   'aria-required': ariaRequired,
 }: PasswordFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
@@ -45,11 +46,11 @@ export function PasswordField({
         type="button"
         onClick={() => setShowPassword((prev) => !prev)}
         aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors focus:outline-none"
-        tabIndex={-1}
+        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex min-h-7 min-w-7 items-center justify-center rounded-[var(--radius-sm)] p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
       >
         {showPassword ? (
           <svg
+            aria-hidden="true"
             className="h-4 w-4"
             fill="none"
             stroke="currentColor"
@@ -64,6 +65,7 @@ export function PasswordField({
           </svg>
         ) : (
           <svg
+            aria-hidden="true"
             className="h-4 w-4"
             fill="none"
             stroke="currentColor"

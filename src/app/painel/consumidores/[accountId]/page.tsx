@@ -14,7 +14,7 @@ import { ConsumerEditButton } from '@/app/painel/consumidores/components/consume
 import { AccountLocationBar } from '@/app/painel/consumidores/components/location/AccountLocationBar';
 import { AccountLocationProvider } from '@/app/painel/consumidores/components/location/AccountLocationProvider';
 
-export const metadata = { title: 'Cliente — KHROMA CRM' };
+export const metadata = { title: 'Cliente' };
 
 function resolveComposerPreset(
   query: { readonly tab?: string; readonly productId?: string; readonly serial?: string },

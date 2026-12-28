@@ -3,6 +3,7 @@ export function EquipamentosSkeleton() {
     <div
       role="status"
       aria-label="Carregando equipamentos do integrador"
+      aria-busy="true"
       className="flex w-full flex-col gap-4"
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

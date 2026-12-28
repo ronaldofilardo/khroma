@@ -38,14 +38,14 @@ export function ComodatoWithdrawalsSection({
 
       {showStartForm ? (
         <form action={startAction} className="grid gap-2 rounded-[var(--radius-md)] border border-[var(--border-default)] p-3 md:grid-cols-3">
-          <select name="inventoryId" required className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-page)] px-2 py-1.5 text-xs">
+          <select name="inventoryId" required className="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-2 py-1.5 text-xs">
             {payload.withdrawableInventories.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.serialNumber} — {entry.productName}
               </option>
             ))}
           </select>
-          <input name="reason" maxLength={300} placeholder="Motivo (opcional)" className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-page)] px-2 py-1.5 text-xs" />
+          <input name="reason" maxLength={300} placeholder="Motivo (opcional)" className="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-2 py-1.5 text-xs" />
           <Button type="submit" size="sm" disabled={starting}>
             {starting ? 'Iniciando…' : 'Iniciar retirada'}
           </Button>

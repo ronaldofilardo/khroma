@@ -15,7 +15,7 @@ export function FormFeedback({ ok, message }: FormFeedbackProps) {
   return (
     <p
       role={ok ? 'status' : 'alert'}
-      aria-live="polite"
+      aria-live={ok ? 'polite' : 'assertive'}
       className={clsx(
         'rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-sm',
         ok
@@ -37,7 +37,7 @@ export function FieldError({ message }: FieldErrorProps) {
   if (message === undefined || message.length === 0) return null;
 
   return (
-    <p role="alert" className="mt-1 text-xs text-[var(--status-danger-text)]">
+    <p role="alert" className="mt-1 min-h-[1lh] text-xs text-[var(--status-danger-text)]">
       {message}
     </p>
   );

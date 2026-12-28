@@ -12,7 +12,7 @@ export function ListPageSkeleton({
   const slots = Array.from({ length: rowCount }, (_, index) => index);
 
   return (
-    <div role="status" aria-label={label} className="flex w-full flex-col gap-6">
+    <div role="status" aria-label={label} aria-busy="true" className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-2">
         <div className="h-7 w-60 animate-pulse rounded-lg bg-[var(--surface-inset)]" />
         <div className="h-4 w-96 max-w-full animate-pulse rounded-md bg-[var(--surface-subtle)]" />

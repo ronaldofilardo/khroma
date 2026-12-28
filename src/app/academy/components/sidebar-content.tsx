@@ -29,7 +29,7 @@ export function SidebarContent({
           type="button"
           onClick={onNavigate}
           aria-label="Fechar menu"
-          className="academy-btn academy-btn-ghost !px-2 !py-1.5"
+          className="academy-btn academy-btn-ghost px-2 py-1.5"
         >
           <AcademyIcon name="x" className="h-5 w-5" />
         </button>

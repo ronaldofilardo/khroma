@@ -6,7 +6,7 @@ import { EquipamentosContent } from './components/equipamentos-content';
 import { EquipamentosSkeleton } from './components/equipamentos-skeleton';
 
 export const metadata = {
-  title: 'Meus Equipamentos — KHROMA CRM',
+  title: 'Meus Equipamentos',
 };
 
 export const dynamic = 'force-dynamic';

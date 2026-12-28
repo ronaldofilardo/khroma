@@ -22,7 +22,7 @@ const VARIANT_CLASS: Record<HeadingVariant, string> = {
 export function Heading({ as = 'h2', variant = 'h2', children, className }: HeadingProps) {
   const Tag = as;
   return (
-    <Tag className={clsx(VARIANT_CLASS[variant], 'text-[var(--color-text-primary)]', className)}>
+    <Tag className={clsx(VARIANT_CLASS[variant], 'min-w-0 break-words text-balance text-[var(--color-text-primary)]', className)}>
       {children}
     </Tag>
   );

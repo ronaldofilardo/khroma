@@ -18,7 +18,7 @@ export function CompanyCard({
   const activeProducts = links.filter((link) => link.companyId === company.id && link.vigent);
 
   return (
-    <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-sm flex flex-col gap-3 shadow-xs transition-colors">
+    <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-sm flex flex-col gap-3 transition-colors">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="font-bold text-base text-[var(--text-primary)] tracking-tight">
@@ -63,7 +63,7 @@ export function CompanyCard({
               return (
                 <span
                   key={link.id}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 border border-[var(--border-default)] text-xs font-medium text-[var(--text-primary)] shadow-2xs"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 border border-[var(--border-default)] text-xs font-medium text-[var(--text-primary)]"
                 >
                   <strong className="text-[var(--status-info-text)] font-mono font-bold">{link.productCode}</strong>
                   <span className="text-[var(--text-secondary)]">• Comodato: {formatMoney(link.repassAmount)}</span>

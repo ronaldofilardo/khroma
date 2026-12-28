@@ -14,7 +14,7 @@ type PageHeroProps = {
 /** Cabeçalho padrão de toda página do Academy. */
 export function PageHero({ kicker, title, description, pills, children }: PageHeroProps) {
   return (
-    <header className="border-b border-[var(--academy-border)] bg-[linear-gradient(to_bottom,var(--academy-accent-soft),transparent)] pb-8 pt-8">
+    <header className="border-b border-[var(--academy-border)] bg-[var(--academy-panel-2)] pb-8 pt-8">
       <div className="px-5 sm:px-8 lg:px-12">
         {kicker ? (
           <Link

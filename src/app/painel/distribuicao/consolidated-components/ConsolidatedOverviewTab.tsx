@@ -91,7 +91,7 @@ export function ConsolidatedOverviewTab({ payload, onOpenDemand, onOpenDispatch,
       {unassignedShortages.length > 0 && (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--status-warning-border)] bg-[var(--status-warning-surface)] px-4 py-2.5 text-xs text-[var(--status-warning-text)]"
+          className="rounded-lg border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-4 py-2.5 text-xs text-[var(--status-pending-text)]"
         >
           <strong>Atenção:</strong> {unassignedShortages.length} equipamento(s) em falta sem fornecedor vigente vinculado.
         </div>

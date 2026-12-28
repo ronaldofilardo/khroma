@@ -24,7 +24,7 @@ export function ClosingBatchPreviewList({ preview }: { readonly preview: Closing
         )}
       </div>
       <div className="rounded border border-[var(--color-border-subtle)] p-3">
-        <div className="mb-2 font-semibold text-[var(--status-warning-text)]">
+        <div className="mb-2 font-semibold text-[var(--status-pending-text)]">
           Impedidos / Bloqueados ({preview.blocked.length})
         </div>
         {preview.blocked.length === 0 ? (

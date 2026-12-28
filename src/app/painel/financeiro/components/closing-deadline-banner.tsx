@@ -18,7 +18,7 @@ export function ClosingDeadlineBanner({
   return (
     <div
       role="status"
-      className="rounded-[var(--radius-md)] border border-[var(--status-warning-border)] bg-[var(--status-warning-surface)] p-4 text-sm text-[var(--status-warning-text)]"
+      className="rounded-[var(--radius-md)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-4 text-sm text-[var(--status-pending-text)]"
     >
       <p className="font-bold">
         Atenção ao fechamento {period}:

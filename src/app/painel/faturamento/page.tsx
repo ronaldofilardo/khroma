@@ -11,7 +11,7 @@ import { FaturamentoSkeleton } from './components/faturamento-skeleton';
 import { AccessStateSyncButton } from './components/access-state-sync-button';
 import { FaturamentoWithdrawalsLoader } from './components/faturamento-withdrawals-loader';
 
-export const metadata = { title: 'Central de Faturamento & Saúde — KHROMA CRM' };
+export const metadata = { title: 'Central de Faturamento & Saúde' };
 
 function resolvePeriod(period?: string): string {
   return period && /^\d{4}-(0[1-9]|1[0-2])$/.test(period) ? period : new Date().toISOString().slice(0, 7);

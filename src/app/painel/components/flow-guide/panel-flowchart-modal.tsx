@@ -58,7 +58,7 @@ export function PanelFlowchartModal({
       aria-modal="true"
       aria-labelledby={titleId}
       style={PANEL_FLOWCHART_THEME}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-[var(--surface-scrim)] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--surface-scrim)] sm:items-center sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -79,7 +79,7 @@ export function PanelFlowchartModal({
             aria-label="Fechar mapa do fluxo"
             className="shrink-0 rounded-[var(--radius-md)] border border-[var(--border-default)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
           >
-            Fechar ✕
+            Fechar
           </button>
         </div>
 

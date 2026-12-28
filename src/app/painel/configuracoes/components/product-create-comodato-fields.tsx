@@ -50,7 +50,7 @@ export function ProductCreateComodatoFields({
                   key={months}
                   className={`flex items-center gap-2 rounded px-3 py-1.5 border cursor-pointer select-none transition-colors ${
                     checked
-                      ? 'border-[var(--color-primary)] bg-[var(--color-surface)] text-[var(--color-text-primary)] font-bold shadow-xs'
+                      ? 'border-[var(--color-primary)] bg-[var(--color-surface)] text-[var(--color-text-primary)] font-bold'
                       : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)]'
                   }`}
                 >

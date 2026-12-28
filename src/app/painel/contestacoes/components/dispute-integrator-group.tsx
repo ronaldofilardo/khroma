@@ -19,7 +19,7 @@ const SLA_BADGE: Readonly<Record<string, { readonly label: string; readonly cls:
   },
   ATENCAO: {
     label: 'SLA < 48h para o corte/vencimento',
-    cls: 'bg-[var(--status-warning-surface)] text-[var(--status-warning-text)]',
+    cls: 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]',
   },
   NO_PRAZO: DEFAULT_SLA_BADGE,
 };

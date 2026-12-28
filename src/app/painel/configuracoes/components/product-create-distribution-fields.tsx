@@ -42,7 +42,7 @@ export function ProductCreateDistributionFields({
         {actors.map((actor) => (
           <div
             key={actor.key}
-            className="p-2.5 rounded bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex flex-col gap-1.5 shadow-2xs"
+            className="p-2.5 rounded bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex flex-col gap-1.5"
           >
             <div className="flex items-center justify-between">
               <Label htmlFor={`dist-${actor.key}`} className="font-bold text-xs text-[var(--color-text-primary)]">
@@ -64,7 +64,7 @@ export function ProductCreateDistributionFields({
         ))}
       </div>
 
-      <div className="flex items-center justify-between rounded bg-[var(--color-surface)] border border-[var(--color-border-strong)] px-3 py-2 text-[var(--color-text-primary)] shadow-xs">
+      <div className="flex items-center justify-between rounded bg-[var(--color-surface)] border border-[var(--color-border-strong)] px-3 py-2 text-[var(--color-text-primary)]">
         <div className="flex flex-col">
           <span className="text-xs font-semibold text-[var(--color-text-primary)]">
             Total de Repasses Absolutos

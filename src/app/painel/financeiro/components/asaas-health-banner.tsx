@@ -33,7 +33,7 @@ export function AsaasHealthBanner({
       {isSandbox && (
         <div
           role="status"
-          className="rounded-[var(--radius-md)] border border-[var(--status-warning-border)] bg-[var(--status-warning-surface)] px-4 py-3 text-xs text-[var(--status-warning-text)]"
+          className="rounded-[var(--radius-md)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-4 py-3 text-xs text-[var(--status-pending-text)]"
         >
           <strong>MODO TESTE — SANDBOX ATIVO:</strong> cobranças criadas neste ambiente são apenas para homologação e não geram taxa operacional.
         </div>

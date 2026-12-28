@@ -6,7 +6,7 @@ import { Text } from '@/design-system/typography/text';
 import PainelLoading from '@/app/painel/loading';
 import { SaudeFinanceiraContent } from './components/saude-financeira-content';
 
-export const metadata = { title: 'Saúde Financeira — KHROMA CRM' };
+export const metadata = { title: 'Saúde Financeira' };
 
 type SearchParams = {
   readonly aba?: string;

@@ -10,7 +10,7 @@ import { SimulatorTabs } from './components/SimulatorTabs';
 import type { XeqmateFeedEntry } from './components/XeqmateSignalFeed';
 
 export const metadata = {
-  title: 'Simulador & Conector Lógico XEQMATE — KHROMA CRM',
+  title: 'Simulador & Conector Lógico XEQMATE',
 };
 
 export default async function SimuladorPage() {

@@ -8,7 +8,7 @@ import { AssetGpsBadge } from '@/app/painel/components/asset-gps-badge';
 import { formatUpdatedAtPtBr } from '@/app/painel/components/gestor-health-semaphore-badge';
 import { ConsumerInstallmentsTable } from './components/consumer-installments-table';
 
-export const metadata = { title: 'Ficha do Cliente — KHROMA CRM' };
+export const metadata = { title: 'Ficha do Cliente' };
 
 export default async function GestorConsumerSheetPage({
   params,

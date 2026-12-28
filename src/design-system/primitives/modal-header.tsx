@@ -31,9 +31,10 @@ export function ModalHeader({
         type="button"
         onClick={onClose}
         aria-label="Fechar modal"
-        className="rounded p-1 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--color-text-primary)]"
+        className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] p-1 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--color-text-primary)]"
       >
         <svg
+          aria-hidden="true"
           className="h-5 w-5"
           fill="none"
           stroke="currentColor"

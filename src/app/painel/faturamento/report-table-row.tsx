@@ -78,7 +78,7 @@ export function ReportTableRow({
       <td className="py-2 pr-3 font-semibold">
         {formatMoney(held > 0 ? Math.max(total - held, 0) : total)}
         {held > 0 && (
-          <div className="text-[11px] font-normal text-[var(--status-warning-text)]">
+          <div className="text-[11px] font-normal text-[var(--status-pending-text)]">
             bruto {formatMoney(total)} · retido {formatMoney(held)}
           </div>
         )}

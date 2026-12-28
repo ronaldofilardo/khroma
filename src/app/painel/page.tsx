@@ -4,7 +4,7 @@ import { getCachedSession } from '@/server/authenticate';
 import PainelLoading from '@/app/painel/loading';
 import { PainelOverviewContent } from '@/app/painel/components/overview/painel-overview-content';
 
-export const metadata = { title: 'Visão Geral & Indicadores — KHROMA CRM' };
+export const metadata = { title: 'Visão Geral & Indicadores' };
 
 export default async function OverviewPage() {
   let session;

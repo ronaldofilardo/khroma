@@ -16,7 +16,7 @@ import { AsaasEventsTable } from './asaas-events-table';
 import { LegalVersionsSection } from './legal-versions-section';
 import { GuardianLinksSection } from './guardian-links-section';
 
-export const metadata = { title: 'Trilha de Auditoria — KHROMA CRM' };
+export const metadata = { title: 'Trilha de Auditoria' };
 
 interface AuditoriaPageProps {
   readonly searchParams: Promise<{ readonly aba?: string; readonly outcome?: string }>;

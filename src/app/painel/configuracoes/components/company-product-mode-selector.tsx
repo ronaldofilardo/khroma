@@ -4,7 +4,7 @@ export type ProductMode = 'none' | 'existing' | 'new';
 
 const BUTTON_CLASS = 'py-1.5 px-2 rounded text-xs font-semibold transition-colors';
 const ACTIVE_CLASS =
-  'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] shadow-2xs font-bold';
+  'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-bold';
 const INACTIVE_CLASS = 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]';
 
 function buttonClass(active: boolean): string {

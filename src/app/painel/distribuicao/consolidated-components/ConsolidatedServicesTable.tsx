@@ -37,7 +37,7 @@ export function ConsolidatedServicesTable({ rows }: Props) {
                 <td className="px-4 py-2.5 font-semibold text-[var(--color-text-primary)]">
                   {row.productCode} — {row.productName}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-[var(--status-success-text)]">
+                <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-[var(--status-active-text)]">
                   {row.activeCount}
                 </td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-[var(--color-text-primary)]">

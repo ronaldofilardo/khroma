@@ -14,7 +14,7 @@ import { MonthlySimulatorPanel } from './components/monthly-simulator-panel';
 import { RevenueSplitBar } from './components/revenue-split-bar';
 import { ServicesMarginTable } from './components/services-margin-table';
 
-export const metadata = { title: 'Visão Financeira Executiva — KHROMA CRM' };
+export const metadata = { title: 'Visão Financeira Executiva' };
 
 const VALID_TABS = new Set<ExecutiveTab>(['resumo', 'comodato', 'simulador']);
 

@@ -7,7 +7,7 @@ import { GestorDistribuicaoSection } from './GestorDistribuicaoSection';
 import { SuporteDistribuicaoSection } from './SuporteDistribuicaoSection';
 
 export const metadata = {
-  title: 'Gestão de Estoque & Distribuição — KHROMA CRM',
+  title: 'Gestão de Estoque & Distribuição',
 };
 
 export const dynamic = 'force-dynamic';

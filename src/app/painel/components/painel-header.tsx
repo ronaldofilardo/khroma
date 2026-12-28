@@ -15,8 +15,12 @@ type PainelHeaderProps = {
 };
 
 export function formatRoleBadge(role: string): string {
-  if (role === 'SUPORTE') return 'SUPORTE GLOBAL';
-  if (role === 'GESTOR') return 'GESTOR REGIONAL';
+  if (role === 'SUPORTE') return 'Suporte Global';
+  if (role === 'GESTOR') return 'Gestor Regional';
+  if (role === 'COORDENADOR') return 'Coordenador';
+  if (role === 'INTEGRADOR') return 'Integrador';
+  if (role === 'FUNCIONARIO') return 'Funcionário';
+  if (role === 'ESTOQUISTA') return 'Estoquista';
   return role;
 }
 

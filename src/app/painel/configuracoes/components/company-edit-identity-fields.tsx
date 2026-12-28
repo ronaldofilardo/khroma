@@ -53,7 +53,7 @@ export function CompanyLinkedProducts({
         return (
           <div
             key={link.id}
-            className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-default)] shadow-2xs"
+            className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--surface-card)] border border-[var(--border-default)]"
           >
             <div className="flex items-center gap-2.5">
               <span className="font-mono font-bold text-xs text-[var(--status-info-text)] bg-[var(--status-info-surface)] px-2 py-0.5 rounded border border-[var(--status-info-border)]">

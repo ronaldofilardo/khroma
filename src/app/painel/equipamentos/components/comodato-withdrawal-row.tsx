@@ -77,8 +77,8 @@ export function ComodatoWithdrawalRow({
       {showReinstall ? (
         <form action={reinstallAction} className="grid gap-2 md:grid-cols-3">
           <input type="hidden" name="withdrawalId" value={row.id} />
-          <input name="consumerAccountId" required placeholder="UUID da conta consumidora" className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-page)] px-2 py-1 text-xs" />
-          <input name="contractItemId" required placeholder="UUID do item de contrato" className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-page)] px-2 py-1 text-xs" />
+          <input name="consumerAccountId" required placeholder="UUID da conta consumidora" className="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-2 py-1 text-xs" />
+          <input name="contractItemId" required placeholder="UUID do item de contrato" className="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-2 py-1 text-xs" />
           <Button type="submit" size="sm" disabled={reinstalling}>{reinstalling ? 'Reinstalando…' : 'Reinstalar'}</Button>
           <div className="md:col-span-3"><FormFeedback ok={reinstallState.ok} message={reinstallState.message} /></div>
         </form>

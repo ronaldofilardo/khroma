@@ -6,7 +6,7 @@ import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { LeadsTable } from '@/app/painel/leads/leads-table';
 
-export const metadata = { title: 'Leads & Roteamento — KHROMA CRM' };
+export const metadata = { title: 'Leads & Roteamento' };
 
 export default async function LeadsPage() {
   let session;

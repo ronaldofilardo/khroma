@@ -9,7 +9,7 @@ import { PortfolioFinancialSummaryCard } from './components/PortfolioFinancialSu
 import { IntegratorFinancialRankingCard } from './components/IntegratorFinancialRankingCard';
 import { StatementTable, type StatementLineDto } from './components/StatementTable';
 
-export const metadata = { title: 'Extrato Financeiro 360 & Repasse — KHROMA CRM' };
+export const metadata = { title: 'Extrato Financeiro 360 & Repasse' };
 
 function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

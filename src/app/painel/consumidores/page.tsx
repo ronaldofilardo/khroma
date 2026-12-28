@@ -7,7 +7,7 @@ import { Text } from '@/design-system/typography/text';
 import { toPanelDto } from '@/app/painel/consumidores/panel-serialization';
 import { AccountsSection } from '@/app/painel/consumidores/components/accounts-section';
 
-export const metadata = { title: 'Clientes — KHROMA CRM' };
+export const metadata = { title: 'Clientes' };
 
 /**
  * Painel exclusivo do Integrador (Sprints C e D): lista compacta das contas de

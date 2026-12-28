@@ -1,5 +1,6 @@
 'use client';
 
+import './globals.css';
 import Link from 'next/link';
 
 type GlobalErrorProps = {
@@ -28,13 +29,13 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <button
               type="button"
               onClick={reset}
-              className="rounded-md bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-contrast)]"
+              className="rounded-md bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-contrast)] transition-colors hover:bg-[var(--color-primary-hover)]"
             >
               Tentar novamente
             </button>
             <Link
               href="/"
-              className="rounded-md border border-[var(--border-default)] px-4 py-2 text-sm font-medium"
+              className="rounded-md border border-[var(--border-strong)] px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--surface-subtle)]"
             >
               Voltar ao início
             </Link>

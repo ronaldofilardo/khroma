@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { Stack } from '@/design-system/primitives/stack';
@@ -10,7 +11,13 @@ export const metadata = { title: 'Termos de Uso' };
 export default function TermsPage() {
 
   return (
-    <Stack as="main" gap="lg" className="mx-auto max-w-3xl p-[var(--space-12)]">
+    <Stack as="main" gap="lg" className="mx-auto max-w-3xl p-6 sm:p-[var(--space-12)]">
+      <Link
+        href="/"
+        className="text-sm font-medium text-[var(--accent-brand-text)] hover:underline"
+      >
+        Voltar ao início
+      </Link>
       <Heading as="h1" variant="h1">
         Termos de Uso
       </Heading>

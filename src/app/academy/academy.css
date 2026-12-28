@@ -11,42 +11,42 @@
 .academy-theme {
   color-scheme: light;
 
-  /* ---------- Superfícies (60%) ---------- */
-  --academy-bg: oklch(0.992 0.003 283);
-  --academy-panel: oklch(1.000 0.000 0);
-  --academy-panel-2: oklch(0.968 0.006 283);
-  --academy-inset: oklch(0.948 0.008 283);
-  --academy-scrim: oklch(0.080 0.010 283 / 0.55);
+  /* ---------- Superfícies (60%) — espelha tokens.css ---------- */
+  --academy-bg: var(--surface-canvas);
+  --academy-panel: var(--surface-card);
+  --academy-panel-2: var(--surface-subtle);
+  --academy-inset: var(--surface-inset);
+  --academy-scrim: var(--surface-scrim);
 
   /* ---------- Estrutura (30%) ---------- */
-  --academy-border: oklch(0.865 0.012 283);
-  --academy-border-strong: oklch(0.720 0.018 283);
+  --academy-border: var(--border-default);
+  --academy-border-strong: var(--border-strong);
 
-  --academy-text: oklch(0.140 0.012 283);
-  --academy-text-2: oklch(0.420 0.014 283);
-  --academy-text-3: oklch(0.470 0.014 283);
+  --academy-text: var(--text-primary);
+  --academy-text-2: var(--text-secondary);
+  --academy-text-3: var(--text-muted);
 
   /* ---------- Destaque (10%) ---------- */
-  --academy-accent: oklch(0.556 0.165 282.8); /* violeta KHROMA */
-  --academy-accent-strong: oklch(0.490 0.170 282.8);
-  --academy-accent-soft: oklch(0.955 0.025 282.8);
-  --academy-accent-text: oklch(0.470 0.165 282.8);
-  --academy-lilas: oklch(0.540 0.190 325.6);
-  --academy-trust: oklch(0.493 0.082 47.4); /* bronze/dourado KHROMA */
-  --academy-trust-soft: oklch(0.955 0.024 72.1);
+  --academy-accent: var(--accent-brand);
+  --academy-accent-strong: var(--accent-brand-hover);
+  --academy-accent-soft: var(--accent-brand-subtle);
+  --academy-accent-text: var(--accent-brand-text);
+  --academy-lilas: var(--accent-lilas);
+  --academy-trust: var(--accent-trust);
+  --academy-trust-soft: var(--accent-trust-subtle);
 
   /* ---------- Status ---------- */
-  --academy-ok: oklch(0.320 0.085 145);
-  --academy-ok-soft: oklch(0.945 0.036 145);
-  --academy-warn: oklch(0.380 0.080 82);
-  --academy-warn-soft: oklch(0.955 0.036 82);
-  --academy-danger: oklch(0.390 0.120 25);
-  --academy-danger-soft: oklch(0.945 0.036 25);
+  --academy-ok: var(--status-active-text);
+  --academy-ok-soft: var(--status-active-surface);
+  --academy-warn: var(--status-pending-text);
+  --academy-warn-soft: var(--status-pending-surface);
+  --academy-danger: var(--status-danger-text);
+  --academy-danger-soft: var(--status-danger-surface);
 
   /* ---------- Forma ---------- */
-  --academy-radius-sm: 0.3125rem;
-  --academy-radius-md: 0.5rem;
-  --academy-radius-lg: 0.75rem;
+  --academy-radius-sm: var(--radius-sm);
+  --academy-radius-md: var(--radius-md);
+  --academy-radius-lg: var(--radius-lg);
 
   /* ---------- Movimento (com supressão acessível) ---------- */
   --academy-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -55,38 +55,6 @@
 
 [data-theme='dark'] .academy-theme {
   color-scheme: dark;
-
-  /* ---------- Superfícies (60%) ---------- */
-  --academy-bg: oklch(0.105 0.008 283);
-  --academy-panel: oklch(0.145 0.010 283);
-  --academy-panel-2: oklch(0.175 0.012 283);
-  --academy-inset: oklch(0.090 0.007 283);
-  --academy-scrim: oklch(0.050 0.008 283 / 0.72);
-
-  /* ---------- Estrutura (30%) ---------- */
-  --academy-border: oklch(0.250 0.013 283);
-  --academy-border-strong: oklch(0.360 0.018 283);
-
-  --academy-text: oklch(0.965 0.005 283);
-  --academy-text-2: oklch(0.760 0.010 283);
-  --academy-text-3: oklch(0.560 0.010 283);
-
-  /* ---------- Destaque (10%) ---------- */
-  --academy-accent: oklch(0.556 0.165 282.8); /* violeta KHROMA */
-  --academy-accent-strong: oklch(0.660 0.175 282.8);
-  --academy-accent-soft: oklch(0.210 0.045 282.8);
-  --academy-accent-text: oklch(0.800 0.145 305);
-  --academy-lilas: oklch(0.752 0.197 325.6);
-  --academy-trust: oklch(0.842 0.062 72.1); /* dourado KHROMA */
-  --academy-trust-soft: oklch(0.215 0.028 60);
-
-  /* ---------- Status ---------- */
-  --academy-ok: oklch(0.830 0.075 145);
-  --academy-ok-soft: oklch(0.215 0.036 145);
-  --academy-warn: oklch(0.835 0.080 82);
-  --academy-warn-soft: oklch(0.225 0.036 82);
-  --academy-danger: oklch(0.845 0.090 25);
-  --academy-danger-soft: oklch(0.225 0.045 25);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -203,7 +171,7 @@
 
 .academy-btn-primary {
   background: var(--academy-accent);
-  color: oklch(0.995 0.002 283);
+  color: var(--accent-brand-contrast);
 }
 
 .academy-btn-primary:hover {

@@ -47,7 +47,7 @@ export function FlowchartModal({ flowchart }: { readonly flowchart: ProfileFlowc
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-[var(--academy-scrim)] sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--academy-scrim)] sm:items-center sm:p-4"
           onClick={(event) => {
             if (event.target === event.currentTarget) closeModal();
           }}

@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
+import { KhromaBrandMark } from '@/design-system/primitives/khroma-brand-mark';
 
-export const metadata = { title: 'Página não encontrada — KHROMA CRM' };
+export const metadata = { title: 'Página não encontrada' };
 
 /** Página 404 (F6): rota inexistente vira tela amigável, nunca erro padrão do Next. */
 export default function NotFoundPage() {
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-[var(--space-4)] p-[var(--space-12)]">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-[var(--space-4)] p-6 sm:p-[var(--space-12)]">
+      <KhromaBrandMark size="sm" className="mb-2" />
       <Heading as="h1" variant="h1">
         Página não encontrada
       </Heading>

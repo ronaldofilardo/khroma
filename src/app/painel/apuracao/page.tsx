@@ -9,7 +9,7 @@ import { ClosingBatchControls } from '@/app/painel/faturamento/closing-batch-con
 import { ReportsTable } from '@/app/painel/faturamento/reports-table';
 import { toDistributionDto } from '@/app/painel/apuracao/dto';
 
-export const metadata = { title: 'Apuração & Distribuição — KHROMA CRM' };
+export const metadata = { title: 'Apuração & Distribuição' };
 
 /**
  * Apuração e conciliação do SUPORTE (Sprint I, §6.7). Gera o lote do período,

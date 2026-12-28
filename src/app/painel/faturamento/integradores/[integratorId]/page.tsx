@@ -8,7 +8,7 @@ import { IntegratorHistoryHeaderCard } from './integrator-history-header';
 import { IntegratorHistoryTabs } from './integrator-history-tabs';
 import { IntegratorHistoryContent } from './integrator-history-content';
 
-export const metadata = { title: 'Histórico do Integrador — KHROMA CRM' };
+export const metadata = { title: 'Histórico do Integrador' };
 
 type PageProps = {
   readonly params: Promise<{ readonly integratorId: string }>;

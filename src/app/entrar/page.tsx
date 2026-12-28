@@ -1,6 +1,7 @@
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { KhromaBrandMark } from '@/design-system/primitives/khroma-brand-mark';
+import { ThemeToggle } from '@/design-system/theme/theme-toggle';
 import { LoginForm } from '@/app/entrar/login-form';
 
 export const metadata = { title: 'Entrar' };
@@ -48,7 +49,10 @@ export default function LoginPage() {
         </div>
       </section>
 
-      <section className="flex items-center justify-center p-6 sm:p-10 lg:p-12">
+      <section className="relative flex items-center justify-center p-6 sm:p-10 lg:p-12">
+        <div className="absolute right-4 top-4">
+          <ThemeToggle />
+        </div>
         <div className="w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8">
           <KhromaBrandMark size="md" className="mb-6 lg:hidden" />
 

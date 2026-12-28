@@ -10,7 +10,7 @@ import { formatUpdatedAtPtBr } from '@/app/painel/components/gestor-health-semap
 import { IntegratorDetailTabs } from '@/app/painel/gestores/components/integrator-detail-tabs';
 
 export const metadata = {
-  title: 'Detalhe do Integrador — KHROMA CRM',
+  title: 'Detalhe do Integrador',
 };
 
 function resolveInitialTab(rawTab: string | undefined) {

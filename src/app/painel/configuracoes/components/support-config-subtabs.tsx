@@ -25,7 +25,7 @@ export function SupportConfigSubtabs({
     { key: 'empresas', label: 'Empresas Fornecedoras', count: catalog.companies.length },
     { key: 'inadimplencia', label: 'Inadimplência', count: catalog.policies.length },
     { key: 'prazos', label: 'Prazos do fechamento', count: deadlines.length },
-    { key: 'geolocalizacao', label: 'Geolocalização', count: 6 },
+    { key: 'geolocalizacao', label: 'Geolocalização', count: Object.keys(geolocationPolicy).length },
   ];
 
   return (
@@ -43,7 +43,7 @@ export function SupportConfigSubtabs({
                 onClick={() => setActiveTab(option.key)}
                 className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'border-[var(--color-primary)] text-[var(--color-primary)] font-bold'
+                    ? 'border-[var(--accent-brand-text)] text-[var(--accent-brand-text)] font-bold'
                     : 'border-transparent text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
@@ -51,7 +51,7 @@ export function SupportConfigSubtabs({
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     isActive
-                      ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+                      ? 'bg-[var(--accent-brand-subtle)] text-[var(--accent-brand-text)]'
                       : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]'
                   }`}
                 >

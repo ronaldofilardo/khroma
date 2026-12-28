@@ -5,11 +5,9 @@ import { Label } from '@/design-system/typography/label';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { PasswordField } from '@/design-system/primitives/password-field';
+import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { loginAction } from '@/app/entrar/actions';
 import { initialFormState } from '@/lib/form-state';
-
-const INPUT_CLASS =
-  'w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-[var(--space-3)] py-[var(--space-2)]';
 
 /**
  * Formulário de login com feedback inline (F6).
@@ -49,7 +47,7 @@ export function LoginForm() {
 
       <FormFeedback ok={state.ok} message={state.message} />
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} aria-busy={pending}>
         {pending ? 'Entrando…' : 'Entrar'}
       </Button>
     </form>

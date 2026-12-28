@@ -5,7 +5,7 @@ import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { TeamSection } from '@/app/painel/components/team-section';
 
-export const metadata = { title: 'Equipe Interna — KHROMA CRM' };
+export const metadata = { title: 'Equipe Interna' };
 
 export default async function EquipePage() {
   let session;

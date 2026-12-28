@@ -3,6 +3,7 @@ export default function PainelLoading() {
     <div
       role="status"
       aria-label="Carregando conteúdo do painel"
+      aria-busy="true"
       className="flex w-full flex-col gap-6"
     >
       <div className="flex flex-col gap-2">

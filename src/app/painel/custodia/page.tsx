@@ -6,7 +6,7 @@ import { Text } from '@/design-system/typography/text';
 import { CustodyAssignSection } from '@/app/painel/components/custody-assign-section';
 import { TransferSection } from '@/app/painel/components/transfer-section';
 
-export const metadata = { title: 'Carteiras em Custódia & Transferência — KHROMA CRM' };
+export const metadata = { title: 'Carteiras em Custódia & Transferência' };
 
 export default async function CustodiaPage() {
   let session;

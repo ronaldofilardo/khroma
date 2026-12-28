@@ -18,7 +18,10 @@ export function SaudeFinanceiraPagination({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
+    <nav
+      aria-label="Paginação de saúde financeira"
+      className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]"
+    >
       <span className="tabular-nums">
         Página {page} de {totalPages} ({totalCount} registros)
       </span>
@@ -27,7 +30,7 @@ export function SaudeFinanceiraPagination({
           type="button"
           disabled={page <= 1 || isLoading}
           onClick={() => onChangePage(page - 1)}
-          className="rounded border border-[var(--border-subtle)] px-2.5 py-1 disabled:opacity-40"
+          className="rounded border border-[var(--border-default)] px-2.5 py-1 transition-colors hover:bg-[var(--surface-subtle)] disabled:opacity-40"
         >
           Anterior
         </button>
@@ -35,11 +38,11 @@ export function SaudeFinanceiraPagination({
           type="button"
           disabled={page >= totalPages || isLoading}
           onClick={() => onChangePage(page + 1)}
-          className="rounded border border-[var(--border-subtle)] px-2.5 py-1 disabled:opacity-40"
+          className="rounded border border-[var(--border-default)] px-2.5 py-1 transition-colors hover:bg-[var(--surface-subtle)] disabled:opacity-40"
         >
           Próxima
         </button>
       </div>
-    </div>
+    </nav>
   );
 }

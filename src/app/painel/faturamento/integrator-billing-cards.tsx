@@ -74,7 +74,7 @@ export function IntegratorBillingCards({
                   {card.closing && <span className="font-semibold">{formatMoney(card.closing.netAmount)}</span>}
                 </div>
                 {card.closing && card.closing.openDisputesCount > 0 && (
-                  <div className="text-[11px] font-semibold text-[var(--status-warning-text)]">
+                  <div className="text-[11px] font-semibold text-[var(--status-pending-text)]">
                     {card.closing.openDisputesCount} contestação(ões) aberta(s)
                   </div>
                 )}

@@ -6,7 +6,7 @@ import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { DddRoutesManager } from '@/app/painel/rotas-ddd/ddd-routes-manager';
 
-export const metadata = { title: 'Roteamento por DDD — KHROMA CRM' };
+export const metadata = { title: 'Roteamento por DDD' };
 
 export default async function RotasDddPage() {
   let session;

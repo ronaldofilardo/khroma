@@ -52,11 +52,11 @@ export function LegalVersionsSection({ documents }: { readonly documents: readon
 
       {documents.length > 0 ? (
         <form action={createAction} className="grid gap-2 rounded-[var(--radius-md)] border border-[var(--border-default)] p-3 md:grid-cols-4">
-          <select name="documentId" required className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-page)] px-2 py-1.5 text-xs">
+          <select name="documentId" required className="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-2 py-1.5 text-xs">
             {documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title}</option>)}
           </select>
-          <input name="version" required maxLength={20} placeholder="Versão (ex: 2.0)" className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-page)] px-2 py-1.5 text-xs" />
-          <input name="content" required minLength={10} placeholder="Texto/conteúdo da versão" className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-page)] px-2 py-1.5 text-xs" />
+          <input name="version" required maxLength={20} placeholder="Versão (ex: 2.0)" className="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-2 py-1.5 text-xs" />
+          <input name="content" required minLength={10} placeholder="Texto/conteúdo da versão" className="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-2 py-1.5 text-xs" />
           <Button type="submit" size="sm" disabled={creating}>{creating ? 'Criando…' : 'Novo rascunho'}</Button>
           <div className="md:col-span-4"><FormFeedback ok={createState.ok} message={createState.message} /></div>
         </form>

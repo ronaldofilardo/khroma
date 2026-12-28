@@ -6,7 +6,7 @@ import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { DisputeIntegratorGroup } from '@/app/painel/contestacoes/components/dispute-integrator-group';
 
-export const metadata = { title: 'Contestações de fechamento — KHROMA CRM' };
+export const metadata = { title: 'Contestações de fechamento' };
 
 function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

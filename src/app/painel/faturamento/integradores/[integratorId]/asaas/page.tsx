@@ -6,7 +6,7 @@ import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { IntegratorAsaasOnboardingPanel } from '@/app/painel/faturamento/components/integrator-asaas-onboarding-panel';
 
-export const metadata = { title: 'Asaas do Integrador — KHROMA CRM' };
+export const metadata = { title: 'Asaas do Integrador' };
 
 type PageProps = {
   readonly params: Promise<{ readonly integratorId: string }>;

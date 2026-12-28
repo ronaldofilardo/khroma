@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@/design-system/primitives/button';
 import type { DemandConsolidatedRowDto } from '@/modules/equipment/server/demand-consolidation-types';
 import { DemandProductRow } from './DemandProductRow';
 import { PrebuildPurchaseOrderModal } from './PrebuildPurchaseOrderModal';
@@ -47,18 +48,18 @@ export function DemandAndPurchasesTab({ payload, onReload }: Props) {
             <input type="checkbox" checked={hideEmpty} onChange={(ev) => setHideEmpty(ev.target.checked)} className="rounded" />
             <span>Ocultar zerados{hiddenCount > 0 ? ` (${hiddenCount})` : ''}</span>
           </label>
-          <button
+          <Button
             type="button"
+            size="sm"
             onClick={() => setPrebuildOpen(true)}
-            className="rounded bg-[var(--accent-brand)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90"
           >
             Pré-montar pedido
-          </button>
+          </Button>
         </div>
       </div>
 
       {unassignedShortages.length > 0 && (
-        <div role="alert" className="rounded border border-[var(--status-warning-border)] bg-[var(--status-warning-surface)] p-3 text-xs text-[var(--status-warning-text)]">
+        <div role="alert" className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3 text-xs text-[var(--status-pending-text)]">
           <strong>Atenção:</strong> {unassignedShortages.length} produto(s) em falta estão sem fornecedor vigente vinculado.
         </div>
       )}
@@ -66,7 +67,7 @@ export function DemandAndPurchasesTab({ payload, onReload }: Props) {
       <div className="overflow-x-auto rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
         <table className="w-full min-w-[700px] border-collapse">
           <thead>
-            <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+            <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text-secondary)]">
               <th className="px-3 py-2.5 text-left">Produto</th>
               <th className="px-3 py-2.5 text-right">Demanda</th>
               <th className="px-3 py-2.5 text-right">Reservado</th>

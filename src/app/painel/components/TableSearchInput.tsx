@@ -16,7 +16,7 @@ export function TableSearchInput({ value, onChange, placeholder, label }: Search
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-1.5 pr-7 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--status-info-text)]"
+        className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 py-1.5 pr-7 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
       />
       {value.length > 0 && (
         <button

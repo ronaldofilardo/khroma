@@ -30,6 +30,7 @@ function ConsumerCreateModalContent({
     createConsumerAccountAction,
     initialFormState,
   );
+  const submitDisabled = pending || state.ok;
   const [documentValue, setDocumentValue] = useState(state.values?.['document'] ?? '');
   const isPj = documentValue.replace(/\D/g, '').length > 11;
 
@@ -45,7 +46,7 @@ function ConsumerCreateModalContent({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => !pending && onClose()}
       title="Novo Cliente"
       description="Cadastre um novo cliente na sua carteira."
       size="2xl"
@@ -66,8 +67,8 @@ function ConsumerCreateModalContent({
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? 'Salvando…' : 'Cadastrar Cliente'}
+          <Button type="submit" disabled={submitDisabled} aria-busy={pending}>
+            {pending ? 'Salvando…' : state.ok ? 'Cadastrado' : 'Cadastrar Cliente'}
           </Button>
         </div>
       </form>

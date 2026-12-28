@@ -39,6 +39,7 @@ export function BulkEnableAssetsModal({
   return (
     <Modal
       isOpen
+      confirmOnDismiss={false}
       onClose={() => !pending && onClose()}
       title={
         step === 1
@@ -71,8 +72,8 @@ export function BulkEnableAssetsModal({
           )}
           <div className="flex items-center justify-end gap-3 border-t border-[var(--border-default)] pt-3">
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="button" onClick={() => setStep(2)} className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium">
-              Continuar para Confirmação Final →
+            <Button type="button" onClick={() => setStep(2)}>
+              Continuar para Confirmação Final
             </Button>
           </div>
         </div>
@@ -90,8 +91,8 @@ export function BulkEnableAssetsModal({
           </div>
           <FormFeedback ok={state.ok} message={state.message} />
           <div className="flex items-center justify-end gap-3 border-t border-[var(--border-default)] pt-3">
-            <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={submitDisabled}>← Voltar</Button>
-            <Button type="submit" disabled={submitDisabled} className="bg-[var(--accent-brand)] hover:bg-[var(--accent-brand-hover)] text-[var(--accent-brand-contrast)] font-medium">
+            <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={submitDisabled}>Voltar</Button>
+            <Button type="submit" disabled={submitDisabled} aria-busy={pending}>
               {pending ? 'Solicitando…' : state.ok ? 'Concluído' : 'Solicitar 1º Boleto'}
             </Button>
           </div>

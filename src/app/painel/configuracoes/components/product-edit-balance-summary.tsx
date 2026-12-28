@@ -25,7 +25,7 @@ export function ProductEditBalanceSummary({
   const gestorPercentText = `${gestorPercent.toFixed(1).replace('.0', '')}%`;
 
   return (
-    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5 text-xs shadow-xs flex flex-col gap-2.5">
+    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5 text-xs flex flex-col gap-2.5">
       <span className="border-b border-[var(--border-subtle)] pb-1.5 text-xs font-semibold text-[var(--text-primary)]">
         4. Conferência & Balanço Financeiro da Licença
       </span>
