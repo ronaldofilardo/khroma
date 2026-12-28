@@ -1,7 +1,7 @@
 import { roundAmount } from './decimal-rules';
 import type { ProjectionInput, ProjectionPoint } from './executive-projection-types';
 
-export function computeUnitNetMonthlyMargin(input: ProjectionInput): number {
+function computeUnitNetMonthlyMargin(input: ProjectionInput): number {
   const grossMonthly = input.comodatoMonthlyPrice + input.serviceMonthlyPrice;
   const serviceRepass = input.serviceMonthlyPrice * ((input.supplierSharePercent + input.managerSharePercent) / 100);
   const taxes = grossMonthly * (input.taxPercent / 100);

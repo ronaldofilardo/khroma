@@ -8,7 +8,7 @@ import type {
 
 const EXCLUDED_REPORT_STATUSES = ['SUBSTITUIDO', 'CANCELADO'] as const;
 
-export function buildRecentPeriods(activePeriod: string, totalMonths = 6): string[] {
+function buildRecentPeriods(activePeriod: string, totalMonths = 6): string[] {
   const [yearStr, monthStr] = activePeriod.split('-');
   const baseDate = new Date(Date.UTC(Number(yearStr), Number(monthStr) - 1, 1));
   const periods: string[] = [];

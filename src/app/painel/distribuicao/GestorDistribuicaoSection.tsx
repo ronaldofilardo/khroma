@@ -2,8 +2,8 @@ import type { Session } from '@/server/session';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { queryHardwareProductsTx } from '@/modules/equipment/server/equipment-custody-read';
-import { queryDistributorConsolidatedTx } from '@/modules/equipment/server/distributor-consolidated-repository';
 import {
+  queryDistributorConsolidatedTx,
   queryDistributorReceivedTabTx,
   queryGestorIntegratorsTx,
 } from '@/modules/equipment/server/distribution-tab-read';

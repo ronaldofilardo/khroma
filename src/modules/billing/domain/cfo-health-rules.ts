@@ -7,7 +7,7 @@ export type CfoAlertEntry = {
   readonly detail: string;
 };
 
-export type CfoHealthInput = {
+type CfoHealthInput = {
   readonly overdueOver30Amount: number;
   readonly totalOpenReceivable: number;
   readonly heldDisputeAmount: number;
@@ -15,7 +15,7 @@ export type CfoHealthInput = {
   readonly urgentWithdrawalCount: number;
 };
 
-export function classifyDelinquencyLevel(overdueOver30Amount: number, totalOpenReceivable: number): CfoSemaphoreLevel {
+function classifyDelinquencyLevel(overdueOver30Amount: number, totalOpenReceivable: number): CfoSemaphoreLevel {
   if (totalOpenReceivable <= 0 || overdueOver30Amount <= 0) return 'ok';
   const ratio = (overdueOver30Amount / totalOpenReceivable) * 100;
   if (ratio > 6) return 'critico';

@@ -6,7 +6,7 @@ import {
 } from '@/modules/onboarding/domain/onboarding-rules';
 import type { OnboardingStatusDto } from './onboarding-read-service';
 
-export { getOnboardingStatus, type OnboardingStatusDto } from './onboarding-read-service';
+export { getOnboardingStatus } from './onboarding-read-service';
 
 export async function completeOnboardingStep(
   session: Session,

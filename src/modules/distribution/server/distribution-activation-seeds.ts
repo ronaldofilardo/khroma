@@ -6,8 +6,6 @@ import {
   type ManagerProfile,
 } from './distribution-seed-accumulator';
 
-export type { ManagerProfile };
-
 /** Carrega nomes e percentual de comissão dos gestores em lote (1 consulta, sem N+1). */
 export async function loadManagerProfiles(
   tx: TenantTransaction,

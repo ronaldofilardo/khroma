@@ -9,8 +9,6 @@ import { notifyIntegratorAsaasPaid } from './billing-asaas-notifications';
 import { claimAsaasEvent } from './asaas-event-claim';
 import { lockChargeForUpdate } from './charge-lock';
 
-export type { WebhookAccountContext };
-
 async function applyChargePayment(
   tx: TenantTransaction,
   account: WebhookAccountContext,

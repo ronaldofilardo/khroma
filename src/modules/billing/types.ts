@@ -47,17 +47,3 @@ export const generateClosingReportInputSchema = z.object({
 export const reportIdInputSchema = z.object({
   reportId: z.string().uuid('ID de relatório inválido.'),
 });
-
-/**
- * Contrato do webhook Asaas (idempotência por eventId). Quando a integração
- * real entrar (Q-02), o adaptador mapeia o payload do Asaas para este formato.
- */
-export const asaasEventInputSchema = z.object({
-  eventId: z.string().trim().min(6, 'eventId inválido.').max(80),
-  type: z.enum(['PAYMENT_RECEIVED', 'PAYMENT_DELETED']),
-  payment: z.object({
-    charge: z.string().trim().min(1, 'Identificador da cobrança ausente.').max(80),
-    status: z.string().trim().max(40).optional(),
-    value: z.number().nonnegative().optional(),
-  }),
-});

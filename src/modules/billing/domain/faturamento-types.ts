@@ -1,12 +1,7 @@
 import type { ActivationStatus } from './activation-status-rules';
-import type {
-  ActivationConfirmedBy,
-  ChargeChannel,
-  ChargeKindType,
-  ChargeStatus,
-} from './faturamento-enums';
+import type { ChargeKindType, ChargeStatus } from './faturamento-enums';
 
-export type { ActivationConfirmedBy, ChargeChannel, ChargeKindType, ChargeStatus };
+export type { ChargeKindType, ChargeStatus };
 
 export type FaturamentoFilters = {
   readonly period?: string;

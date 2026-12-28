@@ -7,10 +7,9 @@ import { assertSupportScope } from '@/modules/billing/server/integrator-scope';
 import {
   classifyIntegrator,
   type ClosingBatchPreview,
-  type PreviewBatchEntry,
 } from './closing-batch-preview-mapper';
 
-export type { ClosingBatchPreview, PreviewBatchEntry };
+export type { ClosingBatchPreview };
 
 const previewSchema = z.object({
   period: z.string().trim().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Período inválido: use AAAA-MM.'),

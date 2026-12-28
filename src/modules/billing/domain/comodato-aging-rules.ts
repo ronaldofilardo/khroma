@@ -9,7 +9,7 @@ export type AgingBucketSummary = {
   readonly amount: number;
 };
 
-export type AgingInstallmentEntry = {
+type AgingInstallmentEntry = {
   readonly dueDate: Date;
   readonly amount: number;
 };

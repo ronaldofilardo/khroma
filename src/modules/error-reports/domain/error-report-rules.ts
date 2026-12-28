@@ -11,7 +11,7 @@ export const errorReportInputSchema = z.object({
   viewport: z.string().trim().max(40).optional(),
 });
 
-export type ErrorReportInput = z.infer<typeof errorReportInputSchema>;
+type ErrorReportInput = z.infer<typeof errorReportInputSchema>;
 
 export function sanitizeReportRoute(rawRoute: string): string {
   const withoutQuery = rawRoute.split('?')[0]?.split('#')[0] ?? '/';

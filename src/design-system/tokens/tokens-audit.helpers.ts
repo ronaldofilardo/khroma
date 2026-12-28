@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type OklchTuple = readonly [number, number, number];
+type OklchTuple = readonly [number, number, number];
 
-export function oklchToLinearSrgb([lightness, chroma, hueDeg]: OklchTuple): readonly [number, number, number] {
+function oklchToLinearSrgb([lightness, chroma, hueDeg]: OklchTuple): readonly [number, number, number] {
   const hueRad = (hueDeg * Math.PI) / 180;
   const axisA = chroma * Math.cos(hueRad);
   const axisB = chroma * Math.sin(hueRad);
@@ -52,7 +52,7 @@ export function splitThemeBlocks(cssText: string): { light: string; dark: string
   return { light: cssText.slice(0, index), dark: cssText.slice(index) };
 }
 
-export function collectUiFiles(dir: string, acc: string[] = []): string[] {
+function collectUiFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {

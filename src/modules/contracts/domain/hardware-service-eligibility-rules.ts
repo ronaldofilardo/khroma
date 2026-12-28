@@ -1,4 +1,4 @@
-export type HardwareCategory = 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' | 'OUTRO';
+type HardwareCategory = 'CAMERA' | 'CONECTIVIDADE' | 'TOTEM' | 'PAINEL' | 'OUTRO';
 
 export const APP_PERSONALIZATION_SERVICE_CODE = 'KMS-0101';
 

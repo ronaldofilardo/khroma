@@ -3,12 +3,12 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import {
   queryBatchCodesTx,
   queryBatchesPaginatedTx,
+  queryConsolidatedOverviewTx,
   queryDemandConsolidationTx,
   queryPurchaseOrdersTx,
   queryStockFormDataTx,
   querySuporteDispatchTabTx,
 } from '@/modules/equipment/server/distribution-tab-read';
-import { queryConsolidatedOverviewTx } from '@/modules/equipment/server/consolidated-overview-repository';
 import { executeStockTrackingTx } from '@/modules/equipment/server/stock-tracking-read';
 import { StockUnifiedView } from './stock-components/StockUnifiedView';
 

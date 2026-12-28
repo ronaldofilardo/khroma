@@ -28,7 +28,7 @@ export type CatalogSimulationInput = {
   readonly taxPercent: number;
 };
 
-export type CatalogSimulationPreset = {
+type CatalogSimulationPreset = {
   readonly key: ScenarioKey;
   readonly label: string;
   readonly volumeMultiplier: number;

@@ -1,6 +1,6 @@
 import type { ProjectionInput, ScenarioKey } from './executive-projection-types';
 
-export type ScenarioPreset = {
+type ScenarioPreset = {
   readonly key: ScenarioKey;
   readonly label: string;
   readonly description: string;

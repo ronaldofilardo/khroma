@@ -9,8 +9,6 @@ import {
   type PreparedAsaasCharge,
 } from './integrator-asaas-charge-draft';
 
-export type { PreparedAsaasCharge };
-
 export async function prepareIntegratorAsaasCharge(
   session: Session,
   input: {

@@ -13,7 +13,7 @@ import {
   errorReportInputSchema,
 } from '@/modules/error-reports/domain/error-report-rules';
 
-export type ErrorReportActionResult =
+type ErrorReportActionResult =
   | { readonly success: true; readonly correlationId: string }
   | { readonly success: false; readonly message: string };
 
