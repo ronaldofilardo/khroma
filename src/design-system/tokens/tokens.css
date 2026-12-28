@@ -53,7 +53,7 @@
   --accent-trust-border: oklch(0.842 0.062 72.1);
 
   /* Gradientes oficiais (exclusivos de capa/login) */
-  --brand-gradient-purple: linear-gradient(135deg, oklch(0.752 0.197 325.6), oklch(0.556 0.165 282.8));
+  --brand-gradient-purple: linear-gradient(155deg, oklch(0.450 0.165 282.8) 0%, oklch(0.556 0.165 282.8) 55%, oklch(0.560 0.197 325.6) 100%);
   --brand-gradient-gold: linear-gradient(135deg, oklch(0.842 0.062 72.1), oklch(0.493 0.082 47.4));
 
   /* Semântica de estado (destaque só quando sinaliza estado) */

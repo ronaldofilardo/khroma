@@ -46,4 +46,13 @@ describe('tokens.css — integridade e contraste WCAG AA (Onda 1)', () => {
   ] as const)('dark mode: %s sobre %s atinge >= %s:1', (fg, bg, min) => {
     expect(wcagContrast(DARK[fg]!, DARK[bg]!)).toBeGreaterThanOrEqual(min);
   });
+
+  it('todos os stops de --brand-gradient-purple atingem >= 4.5:1 com --accent-brand-contrast', () => {
+    const gradientLine = LIGHT_BLOCK.match(/--brand-gradient-purple:\s*([^;]+);/)?.[1] ?? '';
+    const stops = [...gradientLine.matchAll(/oklch\(\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s*\)/g)].map(
+      (match) => [Number(match[1]), Number(match[2]), Number(match[3])] as const,
+    );
+    expect(stops.length).toBeGreaterThanOrEqual(2);
+    expect(stops.map((stop) => wcagContrast(LIGHT['--accent-brand-contrast']!, stop) >= 4.5)).not.toContain(false);
+  });
 });
