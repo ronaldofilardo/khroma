@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   queryIntegratorRoutingTx: vi.fn().mockResolvedValue({ destination: 'SUPORTE' }),
   queryIntegratorConsumersTx: vi.fn().mockResolvedValue([]),
   queryComodatoWithdrawalsTx: vi.fn().mockResolvedValue({ withdrawals: [], withdrawableInventories: [] }),
+  queryIntegratorConsolidatedTx: vi.fn().mockResolvedValue({ rows: [], totals: {} }),
 }));
 
 vi.mock('@/server/tenant-transaction', () => ({
@@ -33,6 +34,9 @@ vi.mock('./equipment-custody-read', () => ({
 }));
 vi.mock('@/modules/billing/server/comodato-withdrawal-read-service', () => ({
   queryComodatoWithdrawalsTx: mocks.queryComodatoWithdrawalsTx,
+}));
+vi.mock('./integrator-consolidated-repository', () => ({
+  queryIntegratorConsolidatedTx: mocks.queryIntegratorConsolidatedTx,
 }));
 
 import { loadIntegratorEquipmentPageData } from './integrator-equipment-page-read';
@@ -65,6 +69,7 @@ describe('loadIntegratorEquipmentPageData', () => {
     mocks.queryIntegratorRoutingTx.mockResolvedValueOnce({ destination: 'SUPORTE' });
     mocks.queryIntegratorConsumersTx.mockResolvedValueOnce([]);
     mocks.queryComodatoWithdrawalsTx.mockResolvedValueOnce({ withdrawals: [], withdrawableInventories: [] });
+    mocks.queryIntegratorConsolidatedTx.mockResolvedValueOnce({ rows: [], totals: {} });
 
     const result = await loadIntegratorEquipmentPageData(buildSession('INTEGRADOR'), {
       page: 1,
@@ -86,6 +91,7 @@ describe('loadIntegratorEquipmentPageData', () => {
     expect(mocks.queryIntegratorRoutingTx).toHaveBeenCalledTimes(1);
     expect(mocks.queryIntegratorConsumersTx).toHaveBeenCalledTimes(1);
     expect(mocks.queryComodatoWithdrawalsTx).toHaveBeenCalledTimes(1);
+    expect(mocks.queryIntegratorConsolidatedTx).toHaveBeenCalledTimes(1);
     expect(result.initialPage.totalCount).toBe(0);
   });
 
