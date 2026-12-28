@@ -1,6 +1,7 @@
 'use client';
 
 import type { ExistingKitSummary } from './kit-existing-summary';
+import { Label } from '@/design-system/typography/label';
 
 type KitTargetSelectorProps = {
   readonly existingKits: readonly ExistingKitSummary[];
@@ -20,9 +21,9 @@ export function KitTargetSelector({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2.5 text-xs">
-      <label htmlFor="kit-target-select" className="font-semibold text-[var(--status-info-text)]">
+      <Label htmlFor="kit-target-select" weight="semibold" className="text-[var(--status-info-text)]">
         Destino na aba Kit
-      </label>
+      </Label>
       <select
         id="kit-target-select"
         disabled={disabled}

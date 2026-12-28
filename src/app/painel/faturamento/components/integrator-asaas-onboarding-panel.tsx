@@ -8,6 +8,7 @@ import { initialFormState } from '@/lib/form-state';
 import type { IntegratorAsaasAccountSummary } from '@/modules/billing/server/integrator-asaas-account-service';
 import { connectIntegratorAsaasOnboardingAction } from '@/app/painel/faturamento/integrator-asaas-onboarding-actions';
 import { IntegratorAsaasOnboardingBar } from './integrator-asaas-onboarding-bar';
+import { Heading } from '@/design-system/typography/heading';
 
 const STATUS_LABEL: Readonly<Record<string, string>> = {
   CONNECTED: 'Conectado',
@@ -44,7 +45,7 @@ export function IntegratorAsaasOnboardingPanel({
     <section className="rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Onboarding assistido — Asaas do integrador</h2>
+          <Heading as="h2" variant="card">Onboarding assistido — Asaas do integrador</Heading>
           <p className="text-[var(--text-secondary)]">
             A chave fica criptografada no banco e nunca é exibida novamente após salva.
           </p>

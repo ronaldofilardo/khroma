@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { StockInventoryItemDto } from '../stock-types';
+import { Label } from '@/design-system/typography/label';
 
 type SerialListProps = {
   readonly units: readonly StockInventoryItemDto[];
@@ -40,9 +41,9 @@ export function ManualDispatchSerialList({
     <div className="flex flex-col gap-2">
       {productOptions.length > 1 && (
         <div className="flex items-center gap-2 text-xs">
-          <label htmlFor="manualDispatchProductFilter" className="font-semibold text-[var(--color-text-secondary)]">
+          <Label htmlFor="manualDispatchProductFilter" weight="semibold" className="text-[var(--color-text-secondary)]">
             Filtrar produto:
-          </label>
+          </Label>
           <select
             id="manualDispatchProductFilter"
             value={productFilter}

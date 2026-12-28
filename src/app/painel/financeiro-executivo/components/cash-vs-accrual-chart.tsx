@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { ExecutiveCashAccrualPoint } from '@/modules/billing/server/executive-dashboard-types';
 import { formatCompactBrl, formatCurrencyBrl, formatShortPeriod } from './executive-format';
+import { Heading } from '@/design-system/typography/heading';
 
 const SVG_WIDTH = 560;
 const SVG_HEIGHT = 220;
@@ -30,7 +31,7 @@ export function CashVsAccrualChart({
     <section className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">Competência vs. caixa</h2>
+          <Heading as="h2" variant="section">Competência vs. caixa</Heading>
           <p className="text-xs text-[var(--text-muted)]">Principal faturado comparado ao que foi quitado.</p>
         </div>
         {activePoint ? (

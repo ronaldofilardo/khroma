@@ -1,5 +1,6 @@
 import type { AgingBucketSummary, AgingBucketKey } from '@/modules/billing/domain/comodato-aging-rules';
 import { formatCurrencyBrl } from './executive-format';
+import { Heading } from '@/design-system/typography/heading';
 
 const BUCKET_BAR_CLASS: Record<AgingBucketKey, string> = {
   'a-vencer': 'bg-[var(--status-active-text)]',
@@ -24,7 +25,7 @@ export function ComodatoAgingChart({
     <section className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">Aging de parcelas de comodato</h2>
+          <Heading as="h2" variant="section">Aging de parcelas de comodato</Heading>
           <p className="text-xs text-[var(--text-muted)]">Separação por faixa de atraso para priorizar cobrança.</p>
         </div>
         <div className="flex flex-wrap gap-3 font-mono text-xs tabular-nums text-[var(--text-secondary)]">

@@ -4,6 +4,7 @@ import { useActionState, useEffect } from 'react';
 import { returnEquipmentAction } from '@/modules/equipment/server/custody-actions';
 import type { StockSerialDetailDto } from '@/modules/equipment/server/stock-tracking-detail-types';
 import { initialCustodyActionState } from '../types';
+import { Heading } from '@/design-system/typography/heading';
 
 const RETURNABLE_STATUSES = new Set(['EM_TRANSITO_INTEGRADOR', 'CONSIGNADO_INTEGRADOR', 'INSTALADO']);
 
@@ -28,9 +29,9 @@ export function DistributorReturnFooter({ detail, canReturn, onSelectSerial, onR
 
   return (
     <section className="space-y-2 rounded-lg border border-[var(--status-danger-border)] bg-[var(--color-surface-subtle)] p-3">
-      <h3 className="text-xs font-semibold text-[var(--status-danger-text)]">
+      <Heading as="h3" variant="eyebrow" className="text-[var(--status-danger-text)]">
         Logística Reversa (Devolução ao Distribuidor)
-      </h3>
+      </Heading>
       {state.message && (
         <div className={`rounded p-2 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {state.message}

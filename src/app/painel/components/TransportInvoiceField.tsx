@@ -1,5 +1,6 @@
 'use client';
 
+import { Label } from '@/design-system/typography/label';
 export function TransportInvoiceField({
   id = 'transportInvoiceNumber',
   required = true,
@@ -9,9 +10,9 @@ export function TransportInvoiceField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="block text-xs font-semibold text-[var(--color-text-primary)]">
+      <Label htmlFor={id} size="xs" weight="semibold">
         NF de Transporte / Remessa:
-      </label>
+      </Label>
       <input
         id={id}
         name="transportInvoiceNumber"

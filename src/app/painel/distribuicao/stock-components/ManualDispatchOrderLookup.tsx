@@ -6,6 +6,7 @@ import { matchesEquipmentRequestSearch } from '@/modules/equipment/domain/reques
 import { initialRequestActionState, type EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import type { StockInventoryItemDto } from '../stock-types';
 import { ManualDispatchOrderForm } from './ManualDispatchOrderForm';
+import { Label } from '@/design-system/typography/label';
 
 export function ManualDispatchOrderLookup({
   requests,
@@ -49,9 +50,9 @@ export function ManualDispatchOrderLookup({
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
-          <label htmlFor="orderLookupSearch" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+          <Label htmlFor="orderLookupSearch" size="xs" weight="semibold" className="mb-1">
             Buscar Nº do Pedido (Gestor ou Integrador):
-          </label>
+          </Label>
           <input
             id="orderLookupSearch"
             type="search"
@@ -62,9 +63,9 @@ export function ManualDispatchOrderLookup({
           />
         </div>
         <div>
-          <label htmlFor="orderLookupSelect" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+          <Label htmlFor="orderLookupSelect" size="xs" weight="semibold" className="mb-1">
             Pedido Pendente no Suporte Central ({pendingOrders.length}):
-          </label>
+          </Label>
           <select
             id="orderLookupSelect"
             value={selectedOrder?.id ?? ''}

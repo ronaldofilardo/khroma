@@ -7,6 +7,7 @@ import { initialFormState } from '@/lib/form-state';
 import type { ComodatoWithdrawalsPayload } from '@/modules/billing/server/comodato-withdrawal-read-service';
 import { startComodatoWithdrawalAction } from '../comodato-withdrawal-actions';
 import { ComodatoWithdrawalRow } from './comodato-withdrawal-row';
+import { Heading } from '@/design-system/typography/heading';
 
 export function ComodatoWithdrawalsSection({
   payload,
@@ -28,9 +29,9 @@ export function ComodatoWithdrawalsSection({
   return (
     <section className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">
+        <Heading as="h2" variant="section">
           Retiradas de comodato (janela de 30 dias)
-        </h2>
+        </Heading>
         <p className="text-xs text-[var(--text-secondary)]">
           Acompanhe devoluções, reinstalações e aplicação de multa rescisória de 20% após o prazo.
         </p>

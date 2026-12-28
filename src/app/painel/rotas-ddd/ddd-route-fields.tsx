@@ -1,6 +1,7 @@
 'use client';
 
 import type { PartnerOption } from './partner-option';
+import { Label } from '@/design-system/typography/label';
 
 export function DddRouteFields({
   partners,
@@ -12,9 +13,9 @@ export function DddRouteFields({
   return (
     <>
       <div>
-        <label htmlFor="ddd" className="block text-xs font-semibold text-[var(--color-text-primary)]">
+        <Label htmlFor="ddd" size="xs" weight="semibold">
           DDD (2 dígitos)
-        </label>
+        </Label>
         <input
           id="ddd"
           type="text"
@@ -27,9 +28,9 @@ export function DddRouteFields({
       </div>
 
       <div>
-        <label htmlFor="regionName" className="block text-xs font-semibold text-[var(--color-text-primary)]">
+        <Label htmlFor="regionName" size="xs" weight="semibold">
           Nome da Região
-        </label>
+        </Label>
         <input
           id="regionName"
           type="text"
@@ -41,9 +42,9 @@ export function DddRouteFields({
       </div>
 
       <div>
-        <label htmlFor="responsibleType" className="block text-xs font-semibold text-[var(--color-text-primary)]">
+        <Label htmlFor="responsibleType" size="xs" weight="semibold">
           Tipo de Responsável
-        </label>
+        </Label>
         <select
           id="responsibleType"
           name="responsibleType"
@@ -56,9 +57,9 @@ export function DddRouteFields({
       </div>
 
       <div>
-        <label htmlFor="responsibleOrgId" className="block text-xs font-semibold text-[var(--color-text-primary)]">
+        <Label htmlFor="responsibleOrgId" size="xs" weight="semibold">
           Organização Parceira
-        </label>
+        </Label>
         <select
           id="responsibleOrgId"
           name="responsibleOrgId"
@@ -80,9 +81,9 @@ export function DddRouteFields({
           defaultChecked
           className="h-4 w-4 rounded border-[var(--border-default)]"
         />
-        <label htmlFor="active" className="text-xs text-[var(--color-text-primary)] font-medium">
+        <Label htmlFor="active" size="xs">
           Rota ativa (recebe leads automaticamente)
-        </label>
+        </Label>
       </div>
 
       <button

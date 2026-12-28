@@ -9,6 +9,7 @@ import { ConfirmBatchReceiptModal } from '@/app/painel/distribuicao/components/C
 import { KitReceiptVerificationModal } from './KitReceiptVerificationModal';
 import { ReceiptLinksConfirm } from './ReceiptLinksConfirm';
 import { IntegratorInTransitBatchGroup } from './IntegratorInTransitBatchGroup';
+import { Heading } from '@/design-system/typography/heading';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
 
@@ -39,7 +40,7 @@ export function IntegratorInTransitCard({
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4">
-        <h2 className="text-base font-bold text-[var(--color-text-primary)]">Remessas em Trânsito</h2>
+        <Heading as="h2" variant="section" className="font-bold">Remessas em Trânsito</Heading>
         <p className="text-xs text-[var(--color-text-secondary)]">Equipamentos e kits despachados aguardando conferência física antes da entrada no estoque consignado.</p>
       </div>
 

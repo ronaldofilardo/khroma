@@ -4,6 +4,7 @@ import { getCachedSession } from '@/server/authenticate';
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import { EquipamentosContent } from './components/equipamentos-content';
 import { EquipamentosSkeleton } from './components/equipamentos-skeleton';
+import { Heading } from '@/design-system/typography/heading';
 
 export const metadata = {
   title: 'Meus Equipamentos',
@@ -43,9 +44,9 @@ export default async function IntegratorEquipamentosPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
+          <Heading as="h1" variant="page">
             Gestão de Equipamentos do Integrador
-          </h1>
+          </Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Visão unificada por série: pedidos em aberto, cargas em trânsito, estoque em mãos, instalação, parcelas do comodato e licença.
           </p>

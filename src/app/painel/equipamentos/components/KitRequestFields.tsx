@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
+import { Label } from '@/design-system/typography/label';
 
 type ConsumerOption = { readonly id: string; readonly name: string };
 type ProductOption = { readonly id: string; readonly code: string; readonly name: string };
@@ -45,9 +46,9 @@ export function KitRequestFields({
       {isKit && (
         <div className="mt-3 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-3">
           <div>
-            <label htmlFor="kit-consumer" className="block font-semibold mb-1 text-[var(--text-primary)]">
+            <Label htmlFor="kit-consumer" weight="semibold" className="mb-1">
               Cliente Destinatário:
-            </label>
+            </Label>
             <select id="kit-consumer" name="consumerAccountId" required={isKit} className={INPUT_CLASS}>
               <option value="">Selecione o cliente atendido...</option>
               {consumerAccounts.map((consumer) => (
@@ -58,9 +59,9 @@ export function KitRequestFields({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="kit-cam-prod" className="block font-semibold mb-1 text-[var(--text-primary)]">
+              <Label htmlFor="kit-cam-prod" weight="semibold" className="mb-1">
                 Modelo das Câmeras:
-              </label>
+              </Label>
               <select
                 id="kit-cam-prod"
                 name="kitCameraProductId"
@@ -77,9 +78,9 @@ export function KitRequestFields({
             </div>
 
             <div>
-              <label htmlFor="kit-cams-count" className="block font-semibold mb-1 text-[var(--text-primary)]">
+              <Label htmlFor="kit-cams-count" weight="semibold" className="mb-1">
                 Qtd. Câmeras por kit (1 a 8):
-              </label>
+              </Label>
               <input
                 id="kit-cams-count"
                 type="number"

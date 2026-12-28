@@ -1,6 +1,7 @@
 'use client';
 
 import type { PendingReceivedEquipmentDto } from '@/app/painel/consumidores/received-equipment-dto';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly equipments: readonly PendingReceivedEquipmentDto[];
@@ -21,9 +22,9 @@ export function PendingReceivedEquipmentBanner({
       className="flex flex-col gap-2.5 rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3.5 text-xs"
     >
       <div className="flex flex-col gap-0.5">
-        <h3 className="font-bold text-[var(--status-info-text)]">
+        <Heading as="h3" variant="eyebrow" className="font-bold text-[var(--status-info-text)]">
           Equipamentos recebidos para este cliente aguardando vínculo ({equipments.length})
-        </h3>
+        </Heading>
         <p className="text-xs text-[var(--text-secondary)]">
           {canManage
             ? 'Vincule cada equipamento abaixo para liberar o registro de geolocalização e a ativação da licença.'

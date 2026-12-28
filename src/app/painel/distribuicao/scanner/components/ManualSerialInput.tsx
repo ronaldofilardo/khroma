@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Label } from '@/design-system/typography/label';
 
 type ManualSerialInputProps = {
   readonly onSubmitSerial: (serial: string) => void;
@@ -37,9 +38,9 @@ export function ManualSerialInput({ onSubmitSerial, isPending }: ManualSerialInp
       className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3 flex flex-col gap-2"
     >
       <div className="flex items-center justify-between">
-        <label htmlFor="manual-serial-input" className="text-xs font-bold text-[var(--color-text-primary)]">
+        <Label htmlFor="manual-serial-input" size="xs" weight="bold">
           Digitação Manual de Serial
-        </label>
+        </Label>
         <button
           type="button"
           onClick={() => setIsExpanded(false)}

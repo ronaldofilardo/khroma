@@ -12,6 +12,7 @@ import {
   disconnectIntegratorAsaasAction,
   type TestChargeActionState,
 } from '@/app/painel/financeiro/integrator-asaas-account-actions';
+import { Heading } from '@/design-system/typography/heading';
 
 const STATUS_BADGE: Readonly<Record<string, { readonly label: string; readonly tone: 'success' | 'danger' | 'warning' | 'neutral' }>> = {
   CONNECTED: { label: 'Conectado', tone: 'success' },
@@ -33,7 +34,7 @@ export function AsaasAccountCard({ account }: { readonly account: IntegratorAsaa
     <section className="rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Sua conta Asaas (recebimento direto)</h3>
+          <Heading as="h3" variant="card">Sua conta Asaas (recebimento direto)</Heading>
           <p className="text-[var(--text-secondary)]">
             Os pagamentos dos seus clientes caem 100% na sua conta Asaas. O recebedor exibido será sempre a sua empresa.
           </p>

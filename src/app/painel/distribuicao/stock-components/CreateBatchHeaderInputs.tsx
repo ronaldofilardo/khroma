@@ -1,5 +1,6 @@
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 import type { OptionDto } from '../stock-types';
+import { Label } from '@/design-system/typography/label';
 
 type HeaderInputsProps = {
   readonly suppliers: readonly OptionDto[];
@@ -15,9 +16,9 @@ export function CreateBatchHeaderInputs({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div>
-        <label htmlFor="supplierId" className="block font-semibold mb-1 text-[var(--text-primary)]">
+        <Label htmlFor="supplierId" weight="semibold" className="mb-1">
           Fornecedor / Fornecedor Fabricante:
-        </label>
+        </Label>
         <select
           id="supplierId"
           name="supplierId"
@@ -33,9 +34,9 @@ export function CreateBatchHeaderInputs({
         </select>
       </div>
       <div>
-        <label htmlFor="code" className="block font-semibold mb-1 text-[var(--text-primary)]">
+        <Label htmlFor="code" weight="semibold" className="mb-1">
           Código do Lote:
-        </label>
+        </Label>
         <input
           id="code"
           name="code"
@@ -46,9 +47,9 @@ export function CreateBatchHeaderInputs({
         />
       </div>
       <div>
-        <label htmlFor="supplierInvoiceNumber" className="block font-semibold mb-1 text-[var(--text-primary)]">
+        <Label htmlFor="supplierInvoiceNumber" weight="semibold" className="mb-1">
           NF do Fornecedor:
-        </label>
+        </Label>
         <input
           id="supplierInvoiceNumber"
           name="supplierInvoiceNumber"

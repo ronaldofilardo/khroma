@@ -8,6 +8,7 @@ import { initialFormState } from '@/lib/form-state';
 import { paySupplierGroupAction } from '@/app/painel/apuracao/supplier-actions';
 import type { SupplierGroup } from '@/modules/distribution/domain/distribution-period-grouping-types';
 import { SupplierInvoiceForm } from './supplier-invoice-form';
+import { Heading } from '@/design-system/typography/heading';
 
 const STAGE_META: Record<SupplierGroup['stage'], { readonly label: string; readonly cls: string }> = {
   'pendentes-nf': { label: 'Aguardando NF', cls: 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)]' },
@@ -40,7 +41,7 @@ export function SupplierGroupCard({ period, group }: { readonly period: string; 
     <article className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)]">{group.displayName}</h4>
+          <Heading as="h4" variant="card">{group.displayName}</Heading>
           <span className={`rounded-[var(--radius-xs)] px-2 py-0.5 text-xs font-medium ${meta.cls}`}>{meta.label}</span>
           {group.invoiceNumber ? (
             <span className="font-mono text-xs text-[var(--text-secondary)]">NF {group.invoiceNumber}</span>

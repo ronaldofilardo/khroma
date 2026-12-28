@@ -5,6 +5,7 @@ import { simulateSignalAction } from '@/modules/equipment/server/signal-simulato
 import type { SimulatorCatalogOption } from '@/modules/equipment/server/simulator-catalog-read';
 import { initialSimulatorState } from '../types';
 import { SignalPayloadViewer } from './SignalPayloadViewer';
+import { Label } from '@/design-system/typography/label';
 
 const SCENARIOS = [
   { value: 'NORMAL', label: '1. Tudo em Dia — Comodato e licença pagos' },
@@ -34,32 +35,32 @@ export function SignalSimulatorCard({ products, initialSerialNumber, initialScen
       <form action={formAction} className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="serialNumber" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+            <Label htmlFor="serialNumber" size="xs" weight="semibold" className="mb-1">
               Identificador / S/N do Equipamento:
-            </label>
+            </Label>
             <input id="serialNumber" name="serialNumber" type="text" defaultValue={initialSerialNumber ?? 'TOT-2026-0042'} required className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm font-mono text-[var(--color-text-primary)]" />
           </div>
           <div>
-            <label htmlFor="scenario" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+            <Label htmlFor="scenario" size="xs" weight="semibold" className="mb-1">
               Cenário Contratual & Financeiro:
-            </label>
+            </Label>
             <select id="scenario" name="scenario" defaultValue={initialScenario ?? 'NORMAL'} className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
               {SCENARIOS.map((sc) => <option key={sc.value} value={sc.value}>{sc.label}</option>)}
             </select>
           </div>
           <div>
-            <label htmlFor="productCode" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+            <Label htmlFor="productCode" size="xs" weight="semibold" className="mb-1">
               Produto Hardware (Catálogo):
-            </label>
+            </Label>
             <select id="productCode" name="productCode" defaultValue={hardwares[0]?.code ?? 'KME-0202'} className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
               <option value="TERCEIRO">Equipamento Terceiro (Não-Khroma)</option>
               {hardwares.map((hw) => <option key={hw.code} value={hw.code}>{hw.code} — {hw.name}</option>)}
             </select>
           </div>
           <div>
-            <label htmlFor="serviceCode" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+            <Label htmlFor="serviceCode" size="xs" weight="semibold" className="mb-1">
               Serviço XEQMATE (Catálogo):
-            </label>
+            </Label>
             <select id="serviceCode" name="serviceCode" defaultValue={services[0]?.code ?? 'KMS-0104'} className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
               {services.map((srv) => <option key={srv.code} value={srv.code}>{srv.code} — {srv.name}</option>)}
             </select>

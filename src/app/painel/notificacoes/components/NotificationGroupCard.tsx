@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Badge } from '@/design-system/primitives/badge';
 import type { NotificationCategory } from '@/modules/notifications/domain/notification-types';
 import type { NotificationDisplayGroup } from '@/modules/notifications/domain/notification-grouping-rules';
+import { Heading } from '@/design-system/typography/heading';
 
 const CATEGORY_LABELS: Record<NotificationCategory, string> = {
   ESTOQUE: 'Estoque',
@@ -35,7 +36,7 @@ export function NotificationGroupCard({ group }: NotificationGroupCardProps) {
             <Badge tone="neutral" size="xs">{CATEGORY_LABELS[group.primary.category]}</Badge>
             <Badge tone="brand" size="xs">{group.items.length} pendentes</Badge>
           </div>
-          <h3 className="text-sm font-semibold text-[var(--text-primary)]">{group.groupTitle}</h3>
+          <Heading as="h3" variant="card">{group.groupTitle}</Heading>
           <p className="text-sm text-[var(--text-secondary)]">{group.groupSummary}</p>
           <p className="text-xs text-[var(--text-muted)]">{formatDateTime(group.primary.createdAt)}</p>
         </div>

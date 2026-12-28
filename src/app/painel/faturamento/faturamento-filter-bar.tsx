@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/design-system/primitives/button';
+import { Label } from '@/design-system/typography/label';
 
 type Props = {
   readonly scope: string;
@@ -26,9 +27,7 @@ export function FaturamentoFilterBar({
       className="flex flex-wrap items-end gap-3 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3 text-xs"
     >
       <div>
-        <label htmlFor="filter-period" className="block font-medium text-[var(--text-secondary)]">
-          Período (AAAA-MM)
-        </label>
+        <Label htmlFor="filter-period" size="xs" className="text-[var(--text-secondary)]">Período (AAAA-MM)</Label>
         <input
           id="filter-period"
           name="period"
@@ -40,9 +39,7 @@ export function FaturamentoFilterBar({
       </div>
 
       <div>
-        <label htmlFor="filter-status" className="block font-medium text-[var(--text-secondary)]">
-          Status da Cobrança
-        </label>
+        <Label htmlFor="filter-status" size="xs" className="text-[var(--text-secondary)]">Status da Cobrança</Label>
         <select
           id="filter-status"
           name="status"
@@ -58,9 +55,7 @@ export function FaturamentoFilterBar({
 
       {(scope === 'SUPORTE' || scope === 'GESTOR') && integrators.length > 0 && (
         <div>
-          <label htmlFor="filter-integrator" className="block font-medium text-[var(--text-secondary)]">
-            Integrador
-          </label>
+          <Label htmlFor="filter-integrator" size="xs" className="text-[var(--text-secondary)]">Integrador</Label>
           <select
             id="filter-integrator"
             name="integratorId"
@@ -78,9 +73,7 @@ export function FaturamentoFilterBar({
       )}
 
       <div>
-        <label htmlFor="filter-consumer" className="block font-medium text-[var(--text-secondary)]">
-          Buscar Consumidor
-        </label>
+        <Label htmlFor="filter-consumer" size="xs" className="text-[var(--text-secondary)]">Buscar Consumidor</Label>
         <input
           id="filter-consumer"
           name="consumerQuery"

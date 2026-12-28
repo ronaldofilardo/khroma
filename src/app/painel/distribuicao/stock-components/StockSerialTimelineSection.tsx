@@ -1,6 +1,7 @@
 'use client';
 
 import type { StockDetailMovementDto } from '@/modules/equipment/server/stock-tracking-detail-types';
+import { Heading } from '@/design-system/typography/heading';
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
@@ -15,9 +16,9 @@ export function StockSerialTimelineSection({
 }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+      <Heading as="h3" variant="eyebrow" className="text-[var(--text-secondary)]">
         Linha do Tempo & Documentos de Envio ({movements.length})
-      </h3>
+      </Heading>
       {movements.length === 0 ? (
         <p className="rounded border border-dashed border-[var(--color-border-subtle)] p-3 text-xs text-[var(--color-text-muted)]">
           Nenhuma movimentação registrada para esta série.

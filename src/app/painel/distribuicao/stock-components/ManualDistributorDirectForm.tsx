@@ -6,6 +6,7 @@ import type { EnrichedDistributorOption } from '@/modules/equipment/domain/distr
 import { TransportInvoiceField } from '@/app/painel/components/TransportInvoiceField';
 import { initialStockActionState, type StockInventoryItemDto } from '../stock-types';
 import { ManualDispatchSerialList } from './ManualDispatchSerialList';
+import { Label } from '@/design-system/typography/label';
 
 export function ManualDistributorDirectForm({
   centralUnits,
@@ -38,9 +39,9 @@ export function ManualDistributorDirectForm({
         <input type="hidden" name="serialNumbers" value={selectedSerials.join(',')} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div>
-            <label htmlFor="distributorOrgId" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+            <Label htmlFor="distributorOrgId" size="xs" weight="semibold" className="mb-1">
               Destinatário (Gestor Distribuidor Regional):
-            </label>
+            </Label>
             <select
               id="distributorOrgId"
               name="distributorOrgId"

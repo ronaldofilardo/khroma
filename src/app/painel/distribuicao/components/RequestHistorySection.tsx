@@ -3,6 +3,7 @@
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { RequestCodeBadge } from '@/app/painel/components/RequestCodeBadge';
 import { RequestStatusBadge } from './RequestStatusBadge';
+import { Heading } from '@/design-system/typography/heading';
 
 type HistoryProps = {
   readonly requests: readonly EquipmentRequestDto[];
@@ -18,9 +19,9 @@ export function RequestHistorySection({
   return (
     <div className="mt-6 border-t border-[var(--color-border-subtle)] pt-5">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+        <Heading as="h3" variant="eyebrow" className="text-[var(--text-secondary)]">
           {title}
-        </h3>
+        </Heading>
         <span className="text-xs text-[var(--color-text-muted)]">{requests.length} registro(s)</span>
       </div>
 

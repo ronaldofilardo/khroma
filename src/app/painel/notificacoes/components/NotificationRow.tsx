@@ -8,6 +8,7 @@ import type {
   NotificationSummaryDto,
 } from '@/modules/notifications/domain/notification-types';
 import { markNotificationReadAction } from '../actions/notification-action';
+import { Heading } from '@/design-system/typography/heading';
 
 const CATEGORY_LABELS: Record<NotificationCategory, string> = {
   ESTOQUE: 'Estoque',
@@ -55,7 +56,7 @@ export function NotificationRow({ entry }: NotificationRowProps) {
             <span className="text-xs text-[var(--text-muted)]">Lido</span>
           )}
         </div>
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">{entry.title}</h3>
+        <Heading as="h3" variant="card">{entry.title}</Heading>
         <p className="text-sm text-[var(--text-secondary)]">{entry.body}</p>
         <p className="text-xs text-[var(--text-muted)]">
           {new Date(entry.createdAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}

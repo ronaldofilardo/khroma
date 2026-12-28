@@ -1,6 +1,7 @@
 'use client';
 
 import type { DistributorConsolidatedEquipmentRowDto } from '@/modules/equipment/server/partner-consolidated-types';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly rows: readonly DistributorConsolidatedEquipmentRowDto[];
@@ -24,9 +25,9 @@ export function DistributorConsolidatedEquipmentTable({
       className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-subtle)] px-4 py-3">
-        <h2 id="distributor-consolidated-equipments-heading" className="text-sm font-semibold text-[var(--color-text-primary)]">
+        <Heading as="h2" variant="card" id="distributor-consolidated-equipments-heading">
           Equipamentos ({rows.length})
-        </h2>
+        </Heading>
         <span className="text-xs text-[var(--color-text-secondary)]">
           Estoque disponível, em trânsito, demanda da carteira e pedidos ao Suporte
         </span>

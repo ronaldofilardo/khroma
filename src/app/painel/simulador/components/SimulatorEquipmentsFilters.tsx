@@ -4,6 +4,7 @@ import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-statu
 import type { ActivationStateValue, StockLocationPrecision } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import type { SimulatorEquipmentsQuery } from '../hooks/useSimulatorEquipments';
 import { ACTIVATION_STATUS_OPTIONS, EQUIPMENT_STATUS_OPTIONS, LOCATION_PRECISION_OPTIONS } from './simulator-equipment-labels';
+import { Label } from '@/design-system/typography/label';
 
 type Props = {
   readonly query: SimulatorEquipmentsQuery;
@@ -31,7 +32,7 @@ function FilterFieldSelect({ id, label, emptyLabel, value, options, onChange }: 
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-semibold text-[var(--color-text-secondary)]">{label}</label>
+      <Label htmlFor={id} size="xs" weight="semibold" className="text-[var(--color-text-secondary)]">{label}</Label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className={CONTROL_CLASS}>
         <option value="">{emptyLabel}</option>
         {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
@@ -46,9 +47,9 @@ export function SimulatorEquipmentsFilters({
   return (
     <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
       <div className="flex min-w-[200px] flex-1 flex-col gap-1">
-        <label htmlFor="sim-equip-search" className="text-xs font-semibold text-[var(--color-text-secondary)]">
+        <Label htmlFor="sim-equip-search" size="xs" weight="semibold" className="text-[var(--color-text-secondary)]">
           Buscar por série (S/N)
-        </label>
+        </Label>
         <input
           id="sim-equip-search"
           type="search"

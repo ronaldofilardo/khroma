@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { ProjectionSummary } from '@/modules/billing/domain/executive-projection-types';
 import { formatCompactBrl, formatCurrencyBrl } from './executive-format';
+import { Heading } from '@/design-system/typography/heading';
 
 const CHART_W = 680;
 const CHART_H = 240;
@@ -34,7 +35,7 @@ export function SimulatorJCurveChart({
     <section className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">Curva J — Caixa acumulado</h2>
+          <Heading as="h2" variant="section">Curva J — Caixa acumulado</Heading>
           <p className="text-xs text-[var(--text-muted)]">Mostra o vale de capital de giro antes do empate financeiro.</p>
         </div>
         {activePoint ? (

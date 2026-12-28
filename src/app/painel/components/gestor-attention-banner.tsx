@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { GestorAttentionCounts } from '@/modules/billing/server/gestor-health-read-service';
+import { Heading } from '@/design-system/typography/heading';
 
 type AttentionLink = {
   readonly key: string;
@@ -64,9 +65,9 @@ export function GestorAttentionBanner({ attention }: { readonly attention: Gesto
       aria-label="Precisa de atenção agora"
       className="rounded-[var(--radius-lg)] border border-[var(--status-pending-border)] bg-[var(--surface-card)] p-4"
     >
-      <h2 className="mb-2.5 text-xs font-semibold text-[var(--text-primary)]">
+      <Heading as="h2" variant="eyebrow" className="mb-2.5">
         Precisa de atenção agora
-      </h2>
+      </Heading>
       <div className="flex flex-wrap gap-2">
         {entries.map((entry) => (
           <Link

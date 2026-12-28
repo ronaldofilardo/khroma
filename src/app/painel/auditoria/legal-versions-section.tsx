@@ -11,6 +11,7 @@ import {
   returnLegalVersionAction,
   submitLegalVersionAction,
 } from './legal-version-actions';
+import { Heading } from '@/design-system/typography/heading';
 
 const STATUS_LABELS: Record<string, string> = {
   RASCUNHO: 'Rascunho',
@@ -46,7 +47,7 @@ export function LegalVersionsSection({ documents }: { readonly documents: readon
   return (
     <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">Versões de documentos jurídicos</h2>
+        <Heading as="h2" variant="section">Versões de documentos jurídicos</Heading>
         <p className="text-xs text-[var(--text-secondary)]">Ciclo: Rascunho → Pendente jurídico → Vigente (rebaixa anterior para Substituída).</p>
       </div>
 

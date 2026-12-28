@@ -1,5 +1,6 @@
 import type { ExecutiveRevenueSplit } from '@/modules/billing/server/executive-dashboard-types';
 import { formatCurrencyBrl } from './executive-format';
+import { Heading } from '@/design-system/typography/heading';
 
 function percentOf(part: number, total: number): number {
   if (total <= 0) return 0;
@@ -38,7 +39,7 @@ export function RevenueSplitBar({
   return (
     <section className="flex flex-col justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">Para onde vai cada R$ 100</h2>
+        <Heading as="h2" variant="section">Para onde vai cada R$ 100</Heading>
         <p className="text-xs text-[var(--text-muted)]">
           Divisão das licenças apuradas no período ({formatCurrencyBrl(total)}).
         </p>

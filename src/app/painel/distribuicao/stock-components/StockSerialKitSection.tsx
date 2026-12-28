@@ -4,6 +4,7 @@ import type {
   StockDetailKitInfoDto,
   StockDetailKitMemberDto,
 } from '@/modules/equipment/server/stock-tracking-detail-types';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly kitInfo: StockDetailKitInfoDto;
@@ -37,11 +38,11 @@ export function StockSerialKitSection({ kitInfo, onSelectSerial }: Props) {
 
   return (
     <section className="space-y-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3">
-      <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+      <Heading as="h3" variant="eyebrow" className="text-[var(--text-secondary)]">
         {kitInfo.kitRole === 'KIT_PARENT'
           ? `Composição do Kit (${kitInfo.components.length} componentes)`
           : 'Vínculo de Kit (Pai & Irmãos)'}
-      </h3>
+      </Heading>
       {kitInfo.parent && (
         <div className="space-y-1">
           <p className="text-xs font-semibold text-[var(--color-text-muted)]">Equipamento Principal (Kit Pai)</p>

@@ -8,6 +8,7 @@ import { ComodatoBoletosTable } from '@/app/painel/faturamento/comodato-boletos-
 import type { OptionDto, StockInventoryItemDto } from '../stock-types';
 import { DistributorPendingOrdersSection } from './DistributorPendingOrdersSection';
 import { ManualDistributorDispatchForm } from './ManualDistributorDispatchForm';
+import { Heading } from '@/design-system/typography/heading';
 
 export function DispatchToDistributorCard({
   inventory,
@@ -36,9 +37,9 @@ export function DispatchToDistributorCard({
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 flex flex-col gap-3.5">
       <div>
-        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+        <Heading as="h2" variant="section" className="font-bold">
           Despacho p/ Distribuidores & Boletos de Comodato
-        </h2>
+        </Heading>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Solicitações pendentes agrupadas por Gestor Distribuidor com os números de série puxados do estoque central para confirmação e envio.
         </p>

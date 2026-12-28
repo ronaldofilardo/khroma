@@ -3,6 +3,7 @@
 import type { EquipmentItemDto, IntegratorOptionDto } from '../types';
 import { AssembleKitComponentList } from './AssembleKitComponentList';
 import { AssembleKitFormFooter } from './AssembleKitFormFooter';
+import { Label } from '@/design-system/typography/label';
 
 type Props = {
   readonly formAction: (payload: FormData) => void;
@@ -46,14 +47,14 @@ export function AssembleKitSelectionForm({
       {initialRequestId && <input type="hidden" name="requestId" value={initialRequestId} />}
       {initialConsumerAccountId && <input type="hidden" name="consumerAccountId" value={initialConsumerAccountId} />}
       <div>
-        <label htmlFor="kit-integrator" className="font-semibold text-[var(--color-text-primary)] block mb-1">1. Integrador Destinatário:</label>
+        <Label htmlFor="kit-integrator" weight="semibold" className="mb-1">1. Integrador Destinatário:</Label>
         <select id="kit-integrator" name="integratorOrgId" value={selectedIntegrator} onChange={(event) => onIntegratorChange(event.target.value)} required className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-2">
           <option value="">Selecione o integrador...</option>
           {integrators.map((integrator) => (<option key={integrator.id} value={integrator.id}>{integrator.name}</option>))}
         </select>
       </div>
       <div>
-        <label htmlFor="kit-totem" className="font-semibold text-[var(--color-text-primary)] block mb-1">2. Equipamento Principal:</label>
+        <Label htmlFor="kit-totem" weight="semibold" className="mb-1">2. Equipamento Principal:</Label>
         <select id="kit-totem" value={selectedParent} onChange={(event) => onParentChange(event.target.value)} required className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-2 font-mono">
           <option value="">Selecione o equipamento...</option>
           {parents.map((equipment) => (<option key={equipment.id} value={equipment.serialNumber}>{equipment.serialNumber} — {equipment.product.name}</option>))}

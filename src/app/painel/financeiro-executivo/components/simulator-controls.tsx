@@ -2,6 +2,7 @@
 
 import { EXECUTIVE_SCENARIO_PRESETS } from '@/modules/billing/domain/executive-projection-presets';
 import type { ProjectionInput, ScenarioKey } from '@/modules/billing/domain/executive-projection-types';
+import { Label } from '@/design-system/typography/label';
 
 type NumberFieldProps = {
   readonly id: string;
@@ -14,7 +15,7 @@ type NumberFieldProps = {
 
 function NumberField({ id, label, value, min, step = 1, onChange }: NumberFieldProps) {
   return (
-    <label htmlFor={id} className="flex flex-col gap-1 text-xs font-medium text-[var(--text-secondary)]">
+    <Label htmlFor={id} size="xs" className="flex flex-col gap-1 text-[var(--text-secondary)]">
       {label}
       <input
         id={id}
@@ -25,7 +26,7 @@ function NumberField({ id, label, value, min, step = 1, onChange }: NumberFieldP
         onChange={(event) => onChange(Math.max(min, Number(event.target.value) || 0))}
         className="rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1.5 font-mono text-sm tabular-nums text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-brand)]"
       />
-    </label>
+    </Label>
   );
 }
 

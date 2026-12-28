@@ -35,10 +35,12 @@ describe('contratos críticos de UI — Onda 1 (S1)', () => {
     expect(source).not.toContain('bg-[var(--color-surface)]');
   });
 
-  it('ModalHeader marca SVG como decorativo e amplia alvo de toque do fechar', () => {
-    const source = readSrc('design-system/primitives/modal-header.tsx');
-    expect(source).toContain('aria-hidden="true"');
-    expect(source).toContain('min-h-9 min-w-9');
+  it('ModalHeader marca SVG como decorativo e amplia alvo de toque via IconButton', () => {
+    const header = readSrc('design-system/primitives/modal-header.tsx');
+    const iconButton = readSrc('design-system/primitives/icon-button.tsx');
+    expect(header).toContain('aria-hidden="true"');
+    expect(header).toContain('<IconButton');
+    expect(iconButton).toContain('min-h-9 min-w-9');
   });
 
   it('ConsumerCreateModal trava fechamento durante pending e desabilita submit pós-sucesso', () => {

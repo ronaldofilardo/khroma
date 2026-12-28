@@ -9,6 +9,7 @@ import {
 } from '@/modules/equipment/server/purchase-order-action';
 import { exportPurchaseOrderCsvAction } from '@/modules/equipment/server/purchase-order-export-action';
 import { PO_STATUS_LABELS } from './purchase-order-labels';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly orders: readonly PurchaseOrderDto[];
@@ -51,9 +52,7 @@ export function PurchaseOrderListCard({ orders, onChanged }: Props) {
 
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
-      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
-        Pedidos ao Fornecedor ({orders.length})
-      </h3>
+      <Heading as="h3" variant="card" className="mb-3">Pedidos ao Fornecedor ({orders.length})</Heading>
       {message && (
         <div role="status" className={`mb-3 rounded border p-2 text-xs ${message.ok ? 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] text-[var(--status-danger-text)]'}`}>
           {message.text}

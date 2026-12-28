@@ -7,6 +7,7 @@ import type { EquipmentRequestDto } from '../types';
 import { buildIntegratorRequestSections } from '../build-integrator-requests-sections';
 import { IntegratorRequestFilterBar } from './IntegratorRequestFilterBar';
 import { IntegratorRequestSection } from './IntegratorRequestSection';
+import { Heading } from '@/design-system/typography/heading';
 
 type CardProps = {
   readonly requests: readonly EquipmentRequestDto[];
@@ -40,7 +41,7 @@ export function IntegratorRequestsCard({
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">4. Solicitações de Remessa & Pedidos de Equipamentos</h2>
+          <Heading as="h2" variant="section" className="font-bold">4. Solicitações de Remessa & Pedidos de Equipamentos</Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Peça novos equipamentos quando seu estoque estiver baixo. Destino atual: <strong>{routingInfo.targetName}</strong>.
           </p>

@@ -10,6 +10,7 @@ import { initialFormState } from '@/lib/form-state';
 import { buildClosingReportsCsv, type ClosingCsvRowInput } from '@/modules/billing/domain/closing-csv-rules';
 import { ClosingBatchPreviewList } from './closing-batch-preview-list';
 import type { ClosingBatchPreview } from '@/modules/billing/server/closing-batch-preview-service';
+import { Label } from '@/design-system/typography/label';
 
 function downloadCsv(reports: readonly ClosingCsvRowInput[], orgNames: Readonly<Record<string, string>>, period: string) {
   const csv = buildClosingReportsCsv(reports, orgNames);
@@ -46,15 +47,15 @@ export function ClosingGenerationTab({
         </Text>
         <form action={formAction} className="flex flex-wrap items-end gap-3 text-xs">
           <div>
-            <label htmlFor="gen-period" className="block font-medium">Período</label>
+            <Label htmlFor="gen-period">Período</Label>
             <input id="gen-period" name="period" type="month" required defaultValue={period} className="mt-1 rounded border px-2 py-1.5" />
           </div>
           <div>
-            <label htmlFor="gen-day" className="block font-medium">Dia de acerto (opcional)</label>
+            <Label htmlFor="gen-day">Dia de acerto (opcional)</Label>
             <input id="gen-day" name="settlementDay" type="number" min={1} max={31} placeholder="Todos" className="mt-1 w-24 rounded border px-2 py-1.5" />
           </div>
           <div>
-            <label htmlFor="gen-org" className="block font-medium">Integrador (opcional)</label>
+            <Label htmlFor="gen-org">Integrador (opcional)</Label>
             <select id="gen-org" name="integratorOrganizationId" defaultValue="" className="mt-1 rounded border px-2 py-1.5">
               <option value="">Todos elegíveis</option>
               {integrators.map((org) => (

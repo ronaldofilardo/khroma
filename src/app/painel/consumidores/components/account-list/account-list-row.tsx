@@ -55,12 +55,18 @@ export function AccountListRow({ account }: { readonly account: AccountDto }) {
               <span className="text-xs font-normal text-[var(--text-muted)]">/mês</span>
             </div>
           </div>
-          <span
-            aria-hidden
-            className="text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
           >
-            →
-          </span>
+            <path d="M6 3.5L10.5 8L6 12.5" />
+          </svg>
         </div>
       </div>
 

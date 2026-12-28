@@ -1,5 +1,6 @@
 'use client';
 
+import { Heading } from '@/design-system/typography/heading';
 type ScannerLiveProgressProps = {
   readonly batchCode: string;
   readonly productCode: string;
@@ -26,9 +27,9 @@ export function ScannerLiveProgress({
           <span className="text-xs font-semibold text-[var(--status-info-text)]">
             Lote em Conferência
           </span>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          <Heading as="h2" variant="section" className="font-bold">
             {batchCode}
-          </h2>
+          </Heading>
           <p className="text-xs text-[var(--color-text-secondary)] font-medium">
             {productCode} — {productName}
           </p>

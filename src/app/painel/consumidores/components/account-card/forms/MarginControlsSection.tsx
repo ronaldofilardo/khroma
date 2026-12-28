@@ -1,6 +1,7 @@
 'use client';
 
 import type { ModalMarginControl } from '../hooks/useModalMarginControl';
+import { Label } from '@/design-system/typography/label';
 
 const MARGIN_PRESETS = [0, 15, 25, 35, 50] as const;
 
@@ -15,9 +16,9 @@ export function MarginControlsSection({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor="modal-margin-percent" className="text-sm font-bold text-[var(--text-primary)]">
+        <Label htmlFor="modal-margin-percent" weight="bold">
           Margem do Integrador (%)
-        </label>
+        </Label>
         <div className="flex items-center gap-2">
           <input
             id="modal-margin-percent" type="number" min={0} max={999.99} step={0.5} disabled={disabled}

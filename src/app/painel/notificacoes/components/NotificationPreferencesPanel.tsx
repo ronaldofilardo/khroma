@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import type { NotificationPreferenceDto } from '@/modules/notifications/domain/notification-types';
 import { toggleNotificationMuteAction } from '../actions/notification-action';
+import { Heading } from '@/design-system/typography/heading';
 
 type NotificationPreferencesPanelProps = {
   readonly preferences: readonly NotificationPreferenceDto[];
@@ -34,9 +35,9 @@ export function NotificationPreferencesPanel({ preferences }: NotificationPrefer
       className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4"
     >
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+        <Heading as="h2" variant="card">
           Silenciar tipos de aviso
-        </h2>
+        </Heading>
         <p className="text-xs text-[var(--text-secondary)]">
           Pendências obrigatórias não podem ser silenciadas e permanecem ativas até a resolução.
         </p>

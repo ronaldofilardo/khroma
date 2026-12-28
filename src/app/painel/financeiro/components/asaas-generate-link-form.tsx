@@ -8,6 +8,7 @@ import {
   generateIntegratorAsaasLinkAction,
   type AsaasLinkActionState,
 } from '@/app/painel/financeiro/integrator-asaas-charge-actions';
+import { Heading } from '@/design-system/typography/heading';
 
 const initialState: AsaasLinkActionState = { ok: false, message: '', invoiceUrl: null, whatsappMessage: null };
 
@@ -29,7 +30,7 @@ export function AsaasGenerateLinkForm({ accounts }: { readonly accounts: readonl
 
   return (
     <section className="rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-4 text-xs">
-      <h3 className="text-sm font-semibold text-[var(--text-primary)]">Gerar link de parcela no seu Asaas</h3>
+      <Heading as="h3" variant="card">Gerar link de parcela no seu Asaas</Heading>
       <p className="mt-0.5 text-[var(--text-secondary)]">
         Escolha o cliente e a competência (mês corrente ou atrasado). O cliente escolhe Pix, boleto ou cartão na página do Asaas.
       </p>

@@ -10,6 +10,7 @@ import { isAwaitingHardwareSerial } from './asset-action-state';
 import { AssetRow } from './AssetRow';
 import { KitSectionHeader } from './KitSectionHeader';
 import { ProductAssetGroupRow } from './ProductAssetGroupRow';
+import { Heading } from '@/design-system/typography/heading';
 
 type AssetHandlers = Pick<
   AccountAssetsListProps,
@@ -74,9 +75,9 @@ export const AccountAssetsList: FC<AccountAssetsListProps> = ({
             ))}
             {services.length > 0 && (
               <div className="flex flex-col gap-1.5 border-t border-[var(--border-subtle)] pt-2">
-                <h4 className="text-xs font-medium text-[var(--text-secondary)]">
+                <Heading as="h4" variant="eyebrow" className="font-medium text-[var(--text-secondary)]">
                   Serviços compartilhados do kit ({services.length})
-                </h4>
+                </Heading>
                 {services.map((service) => (
                   <AssetRow
                     key={service.id}

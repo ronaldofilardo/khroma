@@ -3,6 +3,7 @@
 import type { FormState } from '@/lib/form-state';
 import type { PartnerOption } from './partner-option';
 import { DddRouteFields } from './ddd-route-fields';
+import { Heading } from '@/design-system/typography/heading';
 
 export interface DddRouteFormProps {
   readonly formState: FormState;
@@ -14,9 +15,9 @@ export interface DddRouteFormProps {
 export function DddRouteForm({ formState, formAction, isPending, partners }: DddRouteFormProps) {
   return (
     <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
-      <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+      <Heading as="h2" variant="section" className="font-bold">
         Cadastrar / Atualizar Rota
-      </h2>
+      </Heading>
       <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
         Defina qual organização parceira receberá os contatos deste DDD.
       </p>

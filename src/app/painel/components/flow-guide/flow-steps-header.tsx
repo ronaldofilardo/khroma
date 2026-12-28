@@ -1,6 +1,7 @@
 'use client';
 
 import { FlowPerspectiveSwitch, type FlowPerspective } from './flow-perspective-switch';
+import { Heading } from '@/design-system/typography/heading';
 
 type FlowStepsHeaderProps = {
   readonly activePerspective: FlowPerspective;
@@ -21,7 +22,7 @@ export function FlowStepsHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-semibold text-[var(--text-primary)]">Entenda o fluxo completo</h2>
+        <Heading as="h2" variant="card">Entenda o fluxo completo</Heading>
         {referenceLabel ? (
           <FlowPerspectiveSwitch
             activePerspective={activePerspective}

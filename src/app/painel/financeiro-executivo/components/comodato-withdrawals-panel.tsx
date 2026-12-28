@@ -1,5 +1,6 @@
 import type { ExecutiveWithdrawalRow } from '@/modules/billing/server/executive-dashboard-types';
 import { formatCurrencyBrl } from './executive-format';
+import { Heading } from '@/design-system/typography/heading';
 
 function formatDatePtBr(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -13,7 +14,7 @@ export function ComodatoWithdrawalsPanel({
   return (
     <section className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">Retiradas em janela de 30 dias</h2>
+        <Heading as="h2" variant="section">Retiradas em janela de 30 dias</Heading>
         <p className="text-xs text-[var(--text-muted)]">Equipamentos retirados aguardando devolução, reinstalação ou multa.</p>
       </div>
 

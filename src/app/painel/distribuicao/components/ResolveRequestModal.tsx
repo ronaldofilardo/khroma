@@ -1,6 +1,7 @@
 'use client';
 
 import { Modal } from '@/design-system/primitives/modal';
+import { Label } from '@/design-system/typography/label';
 
 export type ResolveModalTarget = {
   readonly id: string;
@@ -48,9 +49,9 @@ export function ResolveRequestModal({ target, onClose, formAction, isPending, er
         <input type="hidden" name="status" value="RECUSADO" />
 
         <div>
-          <label htmlFor="responseNotes" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+          <Label htmlFor="responseNotes" size="xs" weight="semibold" className="mb-1">
             Motivo da Recusa (Opcional):
-          </label>
+          </Label>
           <textarea
             id="responseNotes"
             name="responseNotes"

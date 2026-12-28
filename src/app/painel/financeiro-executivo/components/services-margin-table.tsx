@@ -1,5 +1,6 @@
 import type { ExecutiveServiceMarginRow } from '@/modules/billing/server/executive-dashboard-types';
 import { formatCurrencyBrl } from './executive-format';
+import { Heading } from '@/design-system/typography/heading';
 
 export function ServicesMarginTable({
   rows,
@@ -9,7 +10,7 @@ export function ServicesMarginTable({
   return (
     <section className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">Margem líquida por serviço</h2>
+        <Heading as="h2" variant="section">Margem líquida por serviço</Heading>
         <p className="text-xs text-[var(--text-muted)]">Base apurada na distribuição do período (fornecedor e gestor descontados).</p>
       </div>
 

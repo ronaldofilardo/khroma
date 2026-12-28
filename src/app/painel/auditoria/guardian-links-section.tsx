@@ -13,6 +13,7 @@ import {
   revokeGuardianLinkAction,
   verifyGuardianLinkAction,
 } from './guardian-link-actions';
+import { Heading } from '@/design-system/typography/heading';
 
 const STAGE_LABELS: Record<string, string> = {
   PENDENTE_VERIFICACAO: 'Pendente verificação',
@@ -47,7 +48,7 @@ export function GuardianLinksSection({ links }: { readonly links: readonly Guard
   return (
     <section className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">Vínculos de responsáveis legais (menores)</h2>
+        <Heading as="h2" variant="section">Vínculos de responsáveis legais (menores)</Heading>
         <p className="text-xs text-[var(--text-secondary)]">Documentos armazenados criptografados e exibidos mascarados (LGPD).</p>
       </div>
 

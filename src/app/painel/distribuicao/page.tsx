@@ -5,6 +5,7 @@ import { getOrganizationHeaderInfo } from '@/modules/hierarchy/server/hierarchy-
 import PainelLoading from '@/app/painel/loading';
 import { GestorDistribuicaoSection } from './GestorDistribuicaoSection';
 import { SuporteDistribuicaoSection } from './SuporteDistribuicaoSection';
+import { Heading } from '@/design-system/typography/heading';
 
 export const metadata = {
   title: 'Gestão de Estoque & Distribuição',
@@ -31,9 +32,9 @@ export default async function DistribuicaoPage({
       <div className="flex flex-col gap-6">
         <div className="flex flex-col justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
+            <Heading as="h1" variant="page">
               Rastreio Unificado de Estoque & Equipamentos
-            </h1>
+            </Heading>
             <p className="text-xs text-[var(--color-text-secondary)]">
               Acompanhamento completo por série: entrada em lote, expedição, comodato, localização no cliente e licença.
             </p>
@@ -57,9 +58,9 @@ export default async function DistribuicaoPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)]">
+          <Heading as="h1" variant="page">
             Estoque de Distribuição & Custódia de Hardware
-          </h1>
+          </Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Visão unificada por série: cargas do suporte, estoque local, pedidos de integradores, campo, comodato e licença.
           </p>

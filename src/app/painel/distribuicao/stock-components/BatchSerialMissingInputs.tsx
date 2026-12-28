@@ -2,6 +2,7 @@
 
 import type { OptionDto } from '../stock-types';
 import type { SerialSlotDraft } from './useBatchSerialModalState';
+import { Label } from '@/design-system/typography/label';
 
 type MissingInputsProps = {
   readonly entries: readonly SerialSlotDraft[];
@@ -42,9 +43,9 @@ export function BatchSerialMissingInputs({
           return (
             <div key={`missing-slot-${slotIndex}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2">
               <div className="flex flex-col gap-1">
-                <label htmlFor={`missing-product-${slotIndex}`} className="text-xs font-semibold text-[var(--text-secondary)]">
+                <Label htmlFor={`missing-product-${slotIndex}`} size="xs" weight="semibold" className="text-[var(--text-secondary)]">
                   Unidade #{unitNumber} — Produto/Equipamento
-                </label>
+                </Label>
                 <select
                   id={`missing-product-${slotIndex}`}
                   value={entry.productId}
@@ -60,9 +61,9 @@ export function BatchSerialMissingInputs({
                 </select>
               </div>
               <div className="flex flex-col gap-1">
-                <label htmlFor={`missing-serial-${slotIndex}`} className="text-xs font-semibold text-[var(--text-secondary)]">
+                <Label htmlFor={`missing-serial-${slotIndex}`} size="xs" weight="semibold" className="text-[var(--text-secondary)]">
                   Unidade #{unitNumber} — Número de Série (S/N)
-                </label>
+                </Label>
                 <input
                   id={`missing-serial-${slotIndex}`}
                   type="text"

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Drawer } from '@/design-system/primitives/drawer';
 import { getConsumerEquipmentsAction } from './actions';
+import { Heading } from '@/design-system/typography/heading';
 
 type ConsumerEquipmentPayload = Awaited<ReturnType<typeof getConsumerEquipmentsAction>>;
 
@@ -55,7 +56,7 @@ export function EquipmentStatusDrawer({ consumerAccountId, onClose }: Props) {
       {state.status === 'success' && (
         <div className="flex flex-col gap-4">
           <div>
-            <h3 className="text-xs font-semibold text-[var(--text-muted)]">Serviços contratados</h3>
+            <Heading as="h3" variant="eyebrow" className="text-[var(--text-muted)]">Serviços contratados</Heading>
             <div className="mt-2 divide-y divide-[var(--border-subtle)] rounded border border-[var(--border-subtle)] text-xs">
               {state.data.services.map((service) => (
                 <div key={service.id} className="p-3">
@@ -79,7 +80,7 @@ export function EquipmentStatusDrawer({ consumerAccountId, onClose }: Props) {
 
           {state.data.blocks.length > 0 && (
             <div>
-              <h3 className="text-xs font-semibold text-[var(--text-muted)]">Histórico de bloqueios</h3>
+              <Heading as="h3" variant="eyebrow" className="text-[var(--text-muted)]">Histórico de bloqueios</Heading>
               <div className="mt-2 divide-y divide-[var(--border-subtle)] rounded border border-[var(--border-subtle)] text-xs">
                 {state.data.blocks.map((block) => (
                   <div key={block.id} className="p-2">

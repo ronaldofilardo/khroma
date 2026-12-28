@@ -13,6 +13,7 @@ import { DistributorRequestModals } from './DistributorRequestModals';
 import { DistributorRequestStatusPills, type RequestStatusTab } from './DistributorRequestStatusPills';
 import { RequestHistorySection } from './RequestHistorySection';
 import { useDistributorRequestModals } from './useDistributorRequestModals';
+import { Heading } from '@/design-system/typography/heading';
 
 type CardProps = {
   readonly requests: readonly EquipmentRequestDto[]; readonly readyStock: readonly EquipmentItemDto[];
@@ -44,7 +45,7 @@ export function DistributorRequestsCard({
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">Solicitações de Remessa & Kits dos seus Integradores</h2>
+          <Heading as="h2" variant="section" className="font-bold">Solicitações de Remessa & Kits dos seus Integradores</Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">Pedidos de hardware e kits enviados por integradores da sua carteira regional.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

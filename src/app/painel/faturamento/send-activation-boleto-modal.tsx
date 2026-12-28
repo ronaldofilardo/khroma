@@ -7,6 +7,7 @@ import { Modal } from '@/design-system/primitives/modal';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import { sendActivationBoletoAction } from './actions';
+import { Label } from '@/design-system/typography/label';
 
 type Props = {
   readonly chargeId: string | null;
@@ -47,9 +48,9 @@ export function SendActivationBoletoModal({ chargeId, onClose }: Props) {
           <input type="hidden" name="chargeId" value={chargeId} />
 
           <div>
-            <label htmlFor="dueDate" className="block text-xs font-medium text-[var(--text-secondary)]">
+            <Label htmlFor="dueDate" size="xs" className="text-[var(--text-secondary)]">
               Vencimento do boleto
-            </label>
+            </Label>
             <input
               id="dueDate"
               name="dueDate"
@@ -62,9 +63,9 @@ export function SendActivationBoletoModal({ chargeId, onClose }: Props) {
           </div>
 
           <div>
-            <label htmlFor="reference" className="block text-xs font-medium text-[var(--text-secondary)]">
+            <Label htmlFor="reference" size="xs" className="text-[var(--text-secondary)]">
               Referência do boleto (opcional)
-            </label>
+            </Label>
             <input
               id="reference"
               name="reference"

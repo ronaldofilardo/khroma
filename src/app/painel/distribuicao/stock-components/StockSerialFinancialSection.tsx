@@ -4,6 +4,7 @@ import type {
   StockDetailInstallmentDto,
   StockDetailLicenseChargeDto,
 } from '@/modules/equipment/server/stock-tracking-detail-types';
+import { Heading } from '@/design-system/typography/heading';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 const fmtMoney = (val: number) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -18,9 +19,9 @@ export function StockSerialFinancialSection({
   return (
     <div className="space-y-5">
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+        <Heading as="h3" variant="eyebrow" className="text-[var(--text-secondary)]">
           Parcelas de Comodato ({comodatoInstallments.length})
-        </h3>
+        </Heading>
         {comodatoInstallments.length === 0 ? (
           <p className="text-xs text-[var(--color-text-muted)]">Nenhuma cobrança de comodato vinculada.</p>
         ) : (
@@ -52,9 +53,9 @@ export function StockSerialFinancialSection({
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+        <Heading as="h3" variant="eyebrow" className="text-[var(--text-secondary)]">
           Cobranças de Licença & Recorrência ({licenseCharges.length})
-        </h3>
+        </Heading>
         {licenseCharges.length === 0 ? (
           <p className="text-xs text-[var(--color-text-muted)]">Nenhuma cobrança de licença encontrada.</p>
         ) : (

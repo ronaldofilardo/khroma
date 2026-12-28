@@ -7,6 +7,7 @@ import { initialCustodyActionState, type EquipmentItemDto } from '../types';
 import { ConfirmBatchReceiptModal } from './ConfirmBatchReceiptModal';
 import { InTransitBatchCard } from './InTransitBatchCard';
 import { ReceiptNextStepBanner } from './ReceiptNextStepBanner';
+import { Heading } from '@/design-system/typography/heading';
 
 type SelectedBatchState = { readonly code: string; readonly records: EquipmentItemDto[] } | null;
 
@@ -42,7 +43,7 @@ export function InTransitSection({
   return (
     <section className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-overlay)] p-6">
       <div className="mb-4">
-        <h2 className="text-base font-bold text-[var(--text-primary)]">Cargas em Trânsito (Remessas do Suporte Khroma)</h2>
+        <Heading as="h2" variant="section" className="font-bold">Cargas em Trânsito (Remessas do Suporte Khroma)</Heading>
         <p className="text-xs text-[var(--text-secondary)]">Equipamentos despachados pela Khroma aguardando conferência física e confirmação para entrada no seu estoque.</p>
       </div>
 

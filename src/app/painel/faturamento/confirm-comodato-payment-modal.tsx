@@ -7,6 +7,7 @@ import { Modal } from '@/design-system/primitives/modal';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import { confirmComodatoPaymentAction } from './comodato-actions';
+import { Label } from '@/design-system/typography/label';
 
 type Props = {
   readonly installmentId: string | null;
@@ -46,9 +47,9 @@ export function ConfirmComodatoPaymentModal({ installmentId, onClose, onSuccess 
         <form action={formAction} className="flex flex-col gap-4">
           <input type="hidden" name="installmentId" value={installmentId} />
           <div>
-            <label htmlFor="comodatoReason" className="block text-xs font-medium text-[var(--text-secondary)]">
+            <Label htmlFor="comodatoReason" size="xs" className="text-[var(--text-secondary)]">
               Motivo / Comprovante (mín. 5 caracteres)
-            </label>
+            </Label>
             <textarea
               id="comodatoReason"
               name="reason"

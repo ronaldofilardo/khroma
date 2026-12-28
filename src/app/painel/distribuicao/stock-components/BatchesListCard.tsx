@@ -13,6 +13,7 @@ import type { BatchItemDto, OptionDto } from '../stock-types';
 import { BatchListFilterBar } from './BatchListFilterBar';
 import { BatchListRow } from './BatchListRow';
 import { BatchSerialDesktopInputModal } from './BatchSerialDesktopInputModal';
+import { Heading } from '@/design-system/typography/heading';
 
 export function BatchesListCard({
   batches, products = [], onOpenCreateModal, onSerialsMutated,
@@ -41,9 +42,9 @@ export function BatchesListCard({
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          <Heading as="h2" variant="section" className="font-bold">
             Lotes de Entrada de Hardware (Fornecedores & Fornecedores)
-          </h2>
+          </Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Remessas recebidas no estoque central. Lotes abertos aceitam entrada de seriais a qualquer momento.
           </p>

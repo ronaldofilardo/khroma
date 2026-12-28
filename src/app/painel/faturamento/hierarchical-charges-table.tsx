@@ -6,6 +6,7 @@ import { SendActivationBoletoModal } from './send-activation-boleto-modal';
 import { EquipmentStatusDrawer } from './equipment-status-drawer';
 import { ConsumerChargesTable } from './consumer-charges-table';
 import type { GestorHierarchyNode } from '@/modules/billing/domain/faturamento-types';
+import { Heading } from '@/design-system/typography/heading';
 
 export function HierarchicalChargesTable({ hierarchy }: { readonly hierarchy: readonly GestorHierarchyNode[] }) {
   const [activeChargeId, setActiveChargeId] = useState<string | null>(null);
@@ -15,9 +16,9 @@ export function HierarchicalChargesTable({ hierarchy }: { readonly hierarchy: re
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
-        <h3 className="mb-4 text-base font-semibold text-[var(--text-primary)]">
+        <Heading as="h3" variant="section" className="mb-4">
           Ativações e Mensalidades por Gestão
-        </h3>
+        </Heading>
         <div className="flex flex-col gap-6">
           {hierarchy.map((gestor) => (
             <div key={gestor.gestorId} className="rounded border border-[var(--border-default)] p-3">

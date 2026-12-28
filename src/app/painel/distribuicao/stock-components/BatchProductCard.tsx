@@ -2,6 +2,7 @@
 
 import type { OptionDto } from '../stock-types';
 import { BatchSerialInputsGrid } from './BatchSerialInputsGrid';
+import { Label } from '@/design-system/typography/label';
 
 export type ProductBatchDraft = {
   readonly productId: string;
@@ -47,7 +48,7 @@ export function BatchProductCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor={`qty-${entryIndex}`} className="text-xs font-semibold text-[var(--text-primary)]">Qtd:</label>
+          <Label htmlFor={`qty-${entryIndex}`} size="xs" weight="semibold">Qtd:</Label>
           <input
             id={`qty-${entryIndex}`}
             type="number"

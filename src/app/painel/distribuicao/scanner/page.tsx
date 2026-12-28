@@ -5,6 +5,7 @@ import { listOpenBatchesForScanner } from '@/modules/equipment/server/equipment-
 import { KhromaIconCircle } from '@/design-system/primitives/khroma-icon-circle';
 import { ScannerView } from './components/ScannerView';
 import type { OpenBatchCardData } from './types';
+import { Heading } from '@/design-system/typography/heading';
 
 export default async function ScannerPage() {
   let session;
@@ -44,9 +45,9 @@ export default async function ScannerPage() {
           </svg>
         </KhromaIconCircle>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+          <Heading as="h1" variant="page">
             Leitor de Estoque (Scanner QR Code)
-          </h1>
+          </Heading>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             Conferência mobile contínua de remessas e equipamentos recebidos.
           </p>

@@ -6,6 +6,7 @@ import { Modal } from '@/design-system/primitives/modal';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialRequestActionState } from '../types';
 import { KitRequestFields } from './KitRequestFields';
+import { Label } from '@/design-system/typography/label';
 
 type OptionProduct = { readonly id: string; readonly code: string; readonly name: string; readonly description?: string | null };
 type OptionConsumer = { readonly id: string; readonly name: string };
@@ -51,7 +52,7 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
 
       <form action={formAction} className="flex flex-col gap-3.5 text-xs">
         <div>
-          <label htmlFor="req-product" className="block font-semibold mb-1 text-[var(--text-primary)]">Produto de hardware:</label>
+          <Label htmlFor="req-product" weight="semibold" className="mb-1">Produto de hardware:</Label>
           <select id="req-product" name="productId" value={selectedProductId} onChange={(event) => setSelectedProductId(event.target.value)} required className={INPUT_CLASS}>
             <option value="">Selecione o produto...</option>
             {hardwareProducts.map((prod) => (
@@ -62,9 +63,9 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
         </div>
 
         <div>
-          <label htmlFor="req-quantity" className="block font-semibold mb-1 text-[var(--text-primary)]">
+          <Label htmlFor="req-quantity" weight="semibold" className="mb-1">
             {isKit ? 'Quantidade de Kits:' : 'Quantidade:'}
-          </label>
+          </Label>
           <input id="req-quantity" type="number" name="quantity" min={1} max={100} value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} required className={INPUT_CLASS} />
         </div>
 
@@ -84,7 +85,7 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
         )}
 
         <div>
-          <label htmlFor="req-notes" className="block font-semibold mb-1 text-[var(--text-primary)]">Notas (Opcional):</label>
+          <Label htmlFor="req-notes" weight="semibold" className="mb-1">Notas (Opcional):</Label>
           <textarea id="req-notes" name="notes" rows={2} placeholder="Ex: Novos clientes, condomínio..." className={INPUT_CLASS} />
         </div>
 

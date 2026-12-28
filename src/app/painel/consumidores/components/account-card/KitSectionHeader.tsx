@@ -2,6 +2,7 @@
 
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 import { useAccountLocation } from '../location/AccountLocationContext';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly kitId: string;
@@ -31,9 +32,9 @@ export function KitSectionHeader({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+      <Heading as="h3" variant="card">
         Kit — {kitName}
-      </h3>
+      </Heading>
       <div className="flex flex-wrap items-center gap-1.5">
         {showCheckin && locationCtx && (
           <button

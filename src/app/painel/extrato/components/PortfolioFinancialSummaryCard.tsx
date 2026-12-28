@@ -1,6 +1,7 @@
 'use client';
 
 import type { GestorPortfolioFinancialSummaryDto } from '@/modules/billing/server/gestor-financial-360-read';
+import { Heading } from '@/design-system/typography/heading';
 
 function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -15,9 +16,9 @@ export function PortfolioFinancialSummaryCard({ summary }: CardProps) {
     <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[var(--color-border-subtle)] gap-2">
         <div>
-          <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+          <Heading as="h2" variant="section" className="font-bold">
             Painel Financeiro 360 da Carteira Regional
-          </h2>
+          </Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Faturamento consolidado dos integradores, inadimplência de consumidores e comissão master do gestor.
           </p>

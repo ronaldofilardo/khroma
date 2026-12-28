@@ -1,6 +1,7 @@
 'use client';
 
 import type { KitEquipmentDraft } from './KitEquipmentDraft';
+import { Label } from '@/design-system/typography/label';
 
 /** Toggle Khroma/terceiro, selo de registro direto e ação de remover do membro. */
 export function KitKindToggle({
@@ -22,10 +23,7 @@ export function KitKindToggle({
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <label
-        htmlFor={`${id}-is-khroma`}
-        className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--text-primary)]"
-      >
+      <Label htmlFor={`${id}-is-khroma`} weight="semibold" className="flex cursor-pointer items-center gap-2">
         <input
           id={`${id}-is-khroma`}
           type="checkbox"
@@ -54,7 +52,7 @@ export function KitKindToggle({
           }
         />
         É equipamento Khroma
-      </label>
+      </Label>
       {kind === 'thirdParty' && (
         <span className="rounded border border-[var(--status-pending-border)] px-2 py-1 text-xs font-semibold text-[var(--status-pending-text)]">
           Não Khroma · registro direto

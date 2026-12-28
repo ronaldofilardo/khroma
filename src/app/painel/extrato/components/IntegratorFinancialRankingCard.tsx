@@ -1,6 +1,7 @@
 'use client';
 
 import type { IntegratorFinancialCardDto } from '@/modules/billing/server/gestor-financial-360-read';
+import { Heading } from '@/design-system/typography/heading';
 
 function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -18,9 +19,9 @@ export function IntegratorFinancialRankingCard({ integrators }: RankingProps) {
   return (
     <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
       <div className="mb-4">
-        <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
+        <Heading as="h3" variant="card" className="font-bold">
           Desempenho Financeiro por Integrador
-        </h3>
+        </Heading>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Acompanhamento individual de arrecadação e nível de atraso por parceiro regional.
         </p>

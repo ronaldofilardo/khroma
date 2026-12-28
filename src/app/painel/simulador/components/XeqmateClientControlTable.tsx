@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { XeqmateSignalBadge } from '@/design-system/feedback/xeqmate-signal-badge';
 import type { SimulatorTargetAccountDto } from '@/modules/equipment/server/xeqmate-simulator-accounts-read';
 import { simulateAccountXeqmateSignalAction } from '@/modules/equipment/server/xeqmate-simulate-account-action';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = { readonly accounts: readonly SimulatorTargetAccountDto[] };
 
@@ -25,9 +26,9 @@ export function XeqmateClientControlTable({ accounts }: Props) {
     <div className="overflow-x-auto rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] p-4">
         <div>
-          <h2 className="text-sm font-bold text-[var(--color-text-primary)]">
+          <Heading as="h2" variant="card" className="font-bold">
             Controle de Sinal por Cliente Final (Simulação SUPORTE)
-          </h2>
+          </Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Libera ou corta o sinal lógico para a XEQMATE sem alterar boletos ou faturamento.
           </p>

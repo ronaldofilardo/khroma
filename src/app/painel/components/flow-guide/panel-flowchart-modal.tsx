@@ -5,6 +5,7 @@ import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
 import type { ProfileFlowchart } from '@/app/academy/content/flowchart-types';
 import { FlowchartCanvas } from '@/app/academy/components/flowchart-canvas';
 import { PanelFlowchartFooter } from './panel-flowchart-footer';
+import { Heading } from '@/design-system/typography/heading';
 
 const PANEL_FLOWCHART_THEME = {
   '--academy-bg': 'var(--surface-canvas)',
@@ -70,7 +71,7 @@ export function PanelFlowchartModal({
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-default)] px-5 py-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-semibold tracking-tight">{flowchart.title}</h2>
+            <Heading as="h2" variant="section" id={titleId} className="tracking-tight">{flowchart.title}</Heading>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{flowchart.subtitle}</p>
           </div>
           <button

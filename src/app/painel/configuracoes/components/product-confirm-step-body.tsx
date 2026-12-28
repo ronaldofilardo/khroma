@@ -2,6 +2,7 @@
 
 import type { ProductDto } from '@/app/painel/configuracoes/dto';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
+import { Label } from '@/design-system/typography/label';
 
 export type ProductLifecycleMode = 'toggle-active' | 'delete';
 
@@ -70,9 +71,7 @@ export function ProductConfirmStepBody({
           <p className="font-semibold">2ª Confirmação — Confirmação final obrigatória</p>
           {isDelete ? (
             <div className="mt-2 flex flex-col gap-1.5">
-              <label htmlFor="confirm-archive-code" className="font-medium">
-                Digite o código <span className="font-mono font-bold">{product.code}</span> para confirmar:
-              </label>
+              <Label htmlFor="confirm-archive-code">Digite o código <span className="font-mono font-bold">{product.code}</span> para confirmar:</Label>
               <input
                 id="confirm-archive-code"
                 type="text"

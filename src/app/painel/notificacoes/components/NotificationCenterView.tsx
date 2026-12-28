@@ -13,6 +13,7 @@ import { markAllAvisosReadAction, refreshNotificationsAction } from '../actions/
 import { NotificationRow } from './NotificationRow';
 import { NotificationGroupCard } from './NotificationGroupCard';
 import { NotificationPreferencesPanel } from './NotificationPreferencesPanel';
+import { Heading } from '@/design-system/typography/heading';
 
 const CATEGORY_LABELS: Record<NotificationCategory, string> = {
   ESTOQUE: 'Estoque', LICENCA: 'Licença', LEADS: 'Leads',
@@ -48,7 +49,7 @@ export function NotificationCenterView({ activeKind, activeCategory, counts, ent
     <div className="space-y-5">
       <header className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-[var(--text-primary)]">Central de Notificações</h1>
+          <Heading as="h1" variant="page" className="font-semibold">Central de Notificações</Heading>
           <p className="text-sm text-[var(--text-secondary)]">Pendências exigem ação; avisos lidos ficam visíveis por 30 dias.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

@@ -6,6 +6,7 @@ import type { DemandConsolidatedRowDto } from '@/modules/equipment/server/demand
 import { DemandProductRow } from './DemandProductRow';
 import { PrebuildPurchaseOrderModal } from './PrebuildPurchaseOrderModal';
 import { PurchaseOrderListCard } from './PurchaseOrderListCard';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly payload: {
@@ -38,7 +39,7 @@ export function DemandAndPurchasesTab({ payload, onReload }: Props) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
         <div>
-          <h2 className="text-sm font-bold text-[var(--color-text-primary)]">Demanda Consolidada &amp; Compras</h2>
+          <Heading as="h2" variant="card" className="font-bold">Demanda Consolidada &amp; Compras</Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             Aglutina pedidos no Suporte Central, descontando unidades reservadas, livres e a caminho.
           </p>

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/design-system/primitives/button';
+import { Label } from '@/design-system/typography/label';
 
 type Props = {
   readonly managers: readonly { readonly id: string; readonly name: string }[];
@@ -25,15 +26,15 @@ export function IntegratorCardsFilterBar({
     <form method="GET" action="/painel/faturamento" className="flex flex-wrap items-end gap-3 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3 text-xs">
       <input type="hidden" name="tab" value="visao-geral" />
       <div>
-        <label htmlFor="cards-period" className="block font-medium text-[var(--text-secondary)]">Período</label>
+        <Label htmlFor="cards-period" className="text-[var(--text-secondary)]">Período</Label>
         <input id="cards-period" name="period" type="month" defaultValue={currentPeriod} className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs" />
       </div>
       <div>
-        <label htmlFor="cards-search" className="block font-medium text-[var(--text-secondary)]">Integrador ou CNPJ (14 dígitos)</label>
+        <Label htmlFor="cards-search" className="text-[var(--text-secondary)]">Integrador ou CNPJ (14 dígitos)</Label>
         <input id="cards-search" name="search" type="text" placeholder="Nome ou CNPJ..." defaultValue={currentSearch ?? ''} className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs" />
       </div>
       <div>
-        <label htmlFor="cards-manager" className="block font-medium text-[var(--text-secondary)]">Gestor</label>
+        <Label htmlFor="cards-manager" className="text-[var(--text-secondary)]">Gestor</Label>
         <select id="cards-manager" name="managerId" defaultValue={currentManagerId ?? ''} className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs">
           <option value="">Todos os gestores</option>
           <option value="CUSTODY">Sem gestor (Custódia SUPORTE)</option>
@@ -43,7 +44,7 @@ export function IntegratorCardsFilterBar({
         </select>
       </div>
       <div>
-        <label htmlFor="cards-day" className="block font-medium text-[var(--text-secondary)]">Dia de acerto</label>
+        <Label htmlFor="cards-day" className="text-[var(--text-secondary)]">Dia de acerto</Label>
         <select id="cards-day" name="settlementDay" defaultValue={currentSettlementDay ?? ''} className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs">
           <option value="">Todos</option>
           <option value="TODAY">Acerto hoje</option>
@@ -54,7 +55,7 @@ export function IntegratorCardsFilterBar({
         </select>
       </div>
       <div>
-        <label htmlFor="cards-status" className="block font-medium text-[var(--text-secondary)]">Status</label>
+        <Label htmlFor="cards-status" className="text-[var(--text-secondary)]">Status</Label>
         <select id="cards-status" name="cardStatus" defaultValue={currentCardStatus ?? ''} className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs">
           <option value="">Todos</option>
           <option value="ACTIVE">Ativo</option>

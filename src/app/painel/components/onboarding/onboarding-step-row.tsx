@@ -6,6 +6,7 @@ import { useToast } from '@/design-system/feedback/toast-context';
 import { Badge } from '@/design-system/primitives/badge';
 import { completeOnboardingStepAction } from '@/app/painel/actions/onboarding-actions';
 import type { OnboardingStepDefinition } from './role-checklists';
+import { Heading } from '@/design-system/typography/heading';
 
 type OnboardingStepRowProps = {
   readonly step: OnboardingStepDefinition;
@@ -49,7 +50,7 @@ export function OnboardingStepRow({ step, isCompleted, totalSteps, quietSuccess 
           {isCompleted ? 'OK' : '•'}
         </span>
         <div>
-          <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">{step.title}</h4>
+          <Heading as="h4" variant="card">{step.title}</Heading>
           <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">{step.description}</p>
         </div>
       </div>

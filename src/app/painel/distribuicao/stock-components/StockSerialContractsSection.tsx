@@ -1,6 +1,7 @@
 'use client';
 
 import type { StockDetailContractDto } from '@/modules/equipment/server/stock-tracking-detail-types';
+import { Heading } from '@/design-system/typography/heading';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
 
@@ -11,9 +12,9 @@ export function StockSerialContractsSection({
 }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+      <Heading as="h3" variant="eyebrow" className="text-[var(--text-secondary)]">
         Instalação, Cliente & Serviços Vinculados ({contractHistory.length})
-      </h3>
+      </Heading>
       {contractHistory.length === 0 ? (
         <p className="text-xs text-[var(--color-text-muted)]">Ainda não vinculado a nenhum contrato de cliente.</p>
       ) : (

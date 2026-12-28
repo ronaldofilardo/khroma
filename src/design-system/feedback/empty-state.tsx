@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Button } from '@/design-system/primitives/button';
 import { KhromaIconCircle } from '@/design-system/primitives/khroma-icon-circle';
+import { Heading } from '@/design-system/typography/heading';
 
 export function EmptyState({
   icon,
@@ -29,7 +30,7 @@ export function EmptyState({
           </svg>
         )}
       </KhromaIconCircle>
-      <h3 className="text-sm font-bold text-[var(--text-primary)]">{title}</h3>
+      <Heading as="h3" variant="card" className="font-bold">{title}</Heading>
       {description && (
         <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--text-secondary)]">
           {description}

@@ -5,6 +5,7 @@ import type {
   SimulatorTermMonths,
 } from '@/modules/billing/domain/executive-catalog-simulation-types';
 import { formatCurrencyBrl } from './executive-format';
+import { Heading } from '@/design-system/typography/heading';
 
 export function SimulatorCatalogTable({
   catalog,
@@ -28,7 +29,7 @@ export function SimulatorCatalogTable({
   return (
     <section className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4">
       <div>
-        <h2 className="text-base font-semibold text-[var(--text-primary)]">Volume mensal por produto do catálogo</h2>
+        <Heading as="h2" variant="section">Volume mensal por produto do catálogo</Heading>
         <p className="text-xs text-[var(--text-muted)]">
           Valores carregados do catálogo ({termMonths} meses): ajuste apenas quantas unidades entram por mês.
         </p>

@@ -23,11 +23,13 @@ describe('contratos de UI — Onda 2 (S2)', () => {
     expect(source).toContain('hover:');
   });
 
-  it('saude-financeira-tabs.tsx expõe role="tablist", role="tab" e aria-selected', () => {
-    const source = readSrc('app/painel/saude-financeira/components/saude-financeira-tabs.tsx');
-    expect(source).toContain('role="tablist"');
-    expect(source).toContain('role="tab"');
-    expect(source).toContain('aria-selected=');
+  it('saude-financeira-tabs.tsx delega a Tabs com role="tablist", role="tab" e aria-selected', () => {
+    const wrapper = readSrc('app/painel/saude-financeira/components/saude-financeira-tabs.tsx');
+    const tabs = readSrc('design-system/primitives/tabs.tsx');
+    expect(wrapper).toContain('<Tabs');
+    expect(tabs).toContain('role="tablist"');
+    expect(tabs).toContain('role="tab"');
+    expect(tabs).toContain('aria-selected=');
   });
 
   it('SimulatorTabs.tsx define aria-label no tablist e role="status" nos placeholders', () => {
@@ -36,10 +38,12 @@ describe('contratos de UI — Onda 2 (S2)', () => {
     expect(source).toContain('role="status"');
   });
 
-  it('support-config-subtabs.tsx remove count hardcoded e usa --accent-brand-text', () => {
-    const source = readSrc('app/painel/configuracoes/components/support-config-subtabs.tsx');
-    expect(source).not.toContain('count: 6');
-    expect(source).toContain('--accent-brand-text');
+  it('support-config-subtabs.tsx remove count hardcoded e delega a Tabs com --accent-brand-text', () => {
+    const wrapper = readSrc('app/painel/configuracoes/components/support-config-subtabs.tsx');
+    const tabs = readSrc('design-system/primitives/tabs.tsx');
+    expect(wrapper).not.toContain('count: 6');
+    expect(wrapper).toContain('<Tabs');
+    expect(tabs).toContain('--accent-brand-text');
   });
 
   it('TableSearchInput preserva :focus-visible global', () => {
@@ -47,12 +51,14 @@ describe('contratos de UI — Onda 2 (S2)', () => {
     expect(source).not.toContain('focus:outline-none');
   });
 
-  it('saude-financeira-pagination.tsx usa nav com aria-label, flex-wrap e hover', () => {
-    const source = readSrc('app/painel/saude-financeira/components/saude-financeira-pagination.tsx');
-    expect(source).toContain('<nav');
-    expect(source).toContain('aria-label=');
-    expect(source).toContain('flex-wrap');
-    expect(source).toContain('hover:');
+  it('saude-financeira-pagination.tsx delega a Pagination com nav, aria-label, flex-wrap e hover', () => {
+    const wrapper = readSrc('app/painel/saude-financeira/components/saude-financeira-pagination.tsx');
+    const pagination = readSrc('design-system/primitives/pagination.tsx');
+    expect(wrapper).toContain('<Pagination');
+    expect(pagination).toContain('<nav');
+    expect(pagination).toContain('aria-label=');
+    expect(pagination).toContain('flex-wrap');
+    expect(pagination).toContain('hover:');
   });
 
   it('simulator-map.css não contém cores hex, box-shadow ou fonte mono literal', () => {

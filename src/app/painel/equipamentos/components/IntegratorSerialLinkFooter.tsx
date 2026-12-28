@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { resolvePreferredConsumerAccountId } from '@/modules/equipment/domain/serial-consumer-prefill-rules';
 import type { StockSerialDetailDto } from '@/modules/equipment/server/stock-tracking-detail-types';
 import type { EquipmentRequestDto } from '../types';
+import { Heading } from '@/design-system/typography/heading';
 
 type OptionConsumer = { readonly id: string; readonly name: string };
 
@@ -36,9 +37,9 @@ export function IntegratorSerialLinkFooter({ detail, consumerAccounts, requests 
 
     return (
       <section className="space-y-2.5 rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3.5 text-xs">
-        <h3 className="font-bold text-[var(--status-info-text)]">
+        <Heading as="h3" variant="eyebrow" className="font-bold text-[var(--status-info-text)]">
           Próximo passo: Vincular a um Cliente e Solicitar Ativação
-        </h3>
+        </Heading>
         {consumerAccounts.length === 0 ? (
           <p className="text-[var(--text-secondary)]">
             Cadastre um cliente em{' '}

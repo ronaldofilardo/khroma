@@ -7,6 +7,7 @@ import { Modal } from '@/design-system/primitives/modal';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import { confirmActivationPaymentAction } from './actions';
+import { Label } from '@/design-system/typography/label';
 
 type Props = {
   readonly chargeId: string | null;
@@ -44,9 +45,9 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
           <input type="hidden" name="chargeId" value={chargeId} />
 
           <div>
-            <label htmlFor="reason" className="block text-xs font-medium text-[var(--text-secondary)]">
+            <Label htmlFor="reason" size="xs" className="text-[var(--text-secondary)]">
               Motivo obrigatório (mín. 10 caracteres)
-            </label>
+            </Label>
             <textarea
               id="reason"
               name="reason"
@@ -65,9 +66,9 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
 
           {bypassEnabled && (
             <div>
-              <label htmlFor="locationBypassReason" className="block text-xs font-medium text-[var(--status-pending-text)]">
+              <Label htmlFor="locationBypassReason" size="xs" className="text-[var(--status-pending-text)]">
                 Justificativa da exceção de geolocalização (mín. 10 caracteres)
-              </label>
+              </Label>
               <textarea
                 id="locationBypassReason"
                 name="locationBypassReason"

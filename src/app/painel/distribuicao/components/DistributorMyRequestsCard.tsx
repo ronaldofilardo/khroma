@@ -6,6 +6,7 @@ import { TableSearchInput } from '@/app/painel/components/TableSearchInput';
 import type { EquipmentRequestDto } from '@/app/painel/equipamentos/types';
 import { groupEquipmentRequests } from '@/modules/equipment/domain/request-grouping-rules';
 import { DistributorMyRequestGroupRow } from './DistributorMyRequestGroupRow';
+import { Heading } from '@/design-system/typography/heading';
 
 type CardProps = {
   readonly myRequests: readonly EquipmentRequestDto[];
@@ -22,9 +23,9 @@ export function DistributorMyRequestsCard({ myRequests }: CardProps) {
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+            <Heading as="h2" variant="section" className="font-bold">
               Minhas Solicitações de Remessa ao Suporte Central Khroma
-            </h2>
+            </Heading>
             {pendingCount > 0 && (
               <span className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2 py-0.5 text-xs font-bold text-[var(--status-pending-text)]">
                 {pendingCount} Pendente(s)

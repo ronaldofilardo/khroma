@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Heading } from '@/design-system/typography/heading';
 
 type OnboardingExpandedHeaderProps = {
   readonly optional: boolean;
@@ -22,9 +23,9 @@ export function OnboardingExpandedHeader({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-[var(--color-text-primary)]">
+          <Heading as="h3" variant="section" className="font-bold">
             {optional ? 'Guia opcional de primeiros passos' : 'Primeiros Passos — Boas-vindas ao KHROMA CRM'}
-          </h3>
+          </Heading>
           <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
             {optional
               ? 'Use quando quiser. Nada aqui é obrigatório.'

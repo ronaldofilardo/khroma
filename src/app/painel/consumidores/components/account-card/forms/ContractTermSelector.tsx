@@ -4,6 +4,7 @@ import {
   CONTRACT_TERM_OPTIONS,
   type ContractTermMonths,
 } from '@/modules/catalog/domain/contract-term-rules';
+import { Label } from '@/design-system/typography/label';
 
 const DUE_DAY_VALUES = Array.from({ length: 31 }, (_, index) => index + 1);
 
@@ -60,9 +61,9 @@ export function ContractTermSelector({
           })}
         </div>
         <div className="flex items-center gap-1.5">
-          <label htmlFor="commercial-due-day" className="text-xs font-medium text-[var(--text-secondary)]">
+          <Label htmlFor="commercial-due-day" size="xs" className="text-[var(--text-secondary)]">
             Vencimento:
-          </label>
+          </Label>
           <select
             id="commercial-due-day"
             aria-label="Dia de vencimento"

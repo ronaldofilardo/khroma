@@ -8,6 +8,7 @@ import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import { formatMoney } from '@/app/painel/faturamento/amount-format';
 import { sendComodatoBoletoAction, sendComodatoBoletoBatchAction } from './comodato-actions';
+import { Label } from '@/design-system/typography/label';
 
 export type SendComodatoTarget = {
   readonly installmentIds: readonly string[];
@@ -60,11 +61,11 @@ export function SendComodatoBoletoModal({ target, onClose, onSuccess }: Props) {
             </div>
           </div>
           <div>
-            <label htmlFor="comodatoDueDate" className="block text-xs font-medium text-[var(--text-secondary)]">Vencimento do boleto</label>
+            <Label htmlFor="comodatoDueDate" size="xs" className="text-[var(--text-secondary)]">Vencimento do boleto</Label>
             <input id="comodatoDueDate" name="dueDate" type="date" required suppressHydrationWarning defaultValue={todayIsoDate()} className={`mt-1 ${INPUT_CLASS}`} />
           </div>
           <div>
-            <label htmlFor="comodatoRef" className="block text-xs font-medium text-[var(--text-secondary)]">Referência / Linha digitável (opcional)</label>
+            <Label htmlFor="comodatoRef" size="xs" className="text-[var(--text-secondary)]">Referência / Linha digitável (opcional)</Label>
             <input id="comodatoRef" name="reference" maxLength={120} placeholder="Ex.: boleto comodato #12345" className={`mt-1 ${INPUT_CLASS}`} />
           </div>
           <FormFeedback ok={state.ok} message={state.message} />

@@ -15,6 +15,7 @@ import { FulfillSuporteRequestModal } from './FulfillSuporteRequestModal';
 import { SuporteDispatchFilterBar } from './SuporteDispatchFilterBar';
 import { SuporteDispatchSummaryBar } from './SuporteDispatchSummaryBar';
 import { SuporteDispatchTable } from './SuporteDispatchTable';
+import { Heading } from '@/design-system/typography/heading';
 
 export function SuporteRequestsCard({
   requests,
@@ -62,9 +63,9 @@ export function SuporteRequestsCard({
   return (
     <section className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6">
       <div className="mb-4">
-        <h2 className="text-base font-bold text-[var(--color-text-primary)]">
+        <Heading as="h2" variant="section" className="font-bold">
           Controle Final de Solicitações e Expedição
-        </h2>
+        </Heading>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Rastreio de destino final, S/Ns enviados, NF de remessa, status de entrega e comodato (M4).
         </p>

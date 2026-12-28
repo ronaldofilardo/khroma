@@ -4,6 +4,7 @@ import type { MapPinDto } from '@/modules/equipment/domain/equipment-map-types';
 import { formatBrazilianCep } from '@/modules/equipment/domain/stock-location-rules';
 import { ACTIVATION_STATUS_BADGES, EQUIPMENT_STATUS_BADGES, NOT_APPLICABLE_BADGE } from './simulator-equipment-labels';
 import { MAP_LOCATION_KIND_LABELS } from './simulator-map-labels';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly pin: MapPinDto | null;
@@ -27,7 +28,7 @@ export function SimulatorMapPinDrawer({ pin, onClose, onSimulateSerial }: Props)
           <span className="rounded bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-text-secondary)]">
             {MAP_LOCATION_KIND_LABELS[pin.locationKind]}
           </span>
-          <h2 className="mt-1 text-sm font-semibold text-[var(--color-text-primary)]">{pin.label}</h2>
+          <Heading as="h2" variant="card" className="mt-1">{pin.label}</Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
             {pin.precision === 'GPS'
               ? `GPS: ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}${pin.accuracyMeters != null ? ` (±${Math.round(pin.accuracyMeters)}m)` : ''}`

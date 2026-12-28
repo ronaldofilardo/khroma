@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Label } from '@/design-system/typography/label';
 
 export type InitialRequestData = {
   readonly originRequestId?: string;
@@ -33,9 +34,9 @@ export function DistributorRequestSuporteForm({
         <input type="hidden" name="originRequestId" value={initialData.originRequestId} />
       )}
       <div>
-        <label htmlFor="modalProductId" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+        <Label htmlFor="modalProductId" size="xs" weight="semibold" className="mb-1">
           Modelo de Hardware:
-        </label>
+        </Label>
         <select
           id="modalProductId"
           name="productId"
@@ -57,9 +58,9 @@ export function DistributorRequestSuporteForm({
       </div>
 
       <div>
-        <label htmlFor="modalQuantity" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+        <Label htmlFor="modalQuantity" size="xs" weight="semibold" className="mb-1">
           Quantidade:
-        </label>
+        </Label>
         <input
           id="modalQuantity"
           type="number"
@@ -73,9 +74,9 @@ export function DistributorRequestSuporteForm({
       </div>
 
       <div>
-        <label htmlFor="modalNotes" className="block text-xs font-semibold text-[var(--color-text-primary)] mb-1">
+        <Label htmlFor="modalNotes" size="xs" weight="semibold" className="mb-1">
           Observações / Justificativa (Opcional):
-        </label>
+        </Label>
         <textarea
           id="modalNotes"
           name="notes"

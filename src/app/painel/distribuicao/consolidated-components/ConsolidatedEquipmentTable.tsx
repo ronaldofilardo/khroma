@@ -1,6 +1,7 @@
 'use client';
 
 import type { ConsolidatedEquipmentRowDto } from '@/modules/equipment/server/consolidated-overview-types';
+import { Heading } from '@/design-system/typography/heading';
 
 type Props = {
   readonly rows: readonly ConsolidatedEquipmentRowDto[];
@@ -16,9 +17,9 @@ export function ConsolidatedEquipmentTable({ rows, onOpenDemand, onOpenDispatch,
   return (
     <section aria-labelledby="consolidated-equipments-heading" className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-subtle)] px-4 py-3">
-        <h2 id="consolidated-equipments-heading" className="text-sm font-semibold text-[var(--color-text-primary)]">
+        <Heading as="h2" variant="card" id="consolidated-equipments-heading">
           Equipamentos ({rows.length})
-        </h2>
+        </Heading>
         <span className="text-xs text-[var(--color-text-secondary)]">
           Estoque central, demanda pendente e pedidos em fornecedor
         </span>
