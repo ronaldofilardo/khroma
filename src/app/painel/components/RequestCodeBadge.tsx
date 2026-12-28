@@ -30,16 +30,16 @@ export function RequestCodeBadge({ code, originCode, escalatedCode }: BadgeProps
         className="inline-flex items-center gap-1 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
       >
         <span>{code}</span>
-        {copied && <span className="text-[9px] text-[var(--status-active-text)]">✓</span>}
+        {copied && <span className="text-[11px] font-medium text-[var(--status-active-text)]">Copiado</span>}
       </button>
       {originCode && (
-        <span className="font-mono text-[10px] text-[var(--color-text-muted)]">
+        <span className="font-mono text-[11px] text-[var(--color-text-muted)]">
           Origem: {originCode}
         </span>
       )}
       {escalatedCode && (
-        <span className="font-mono text-[10px] text-[var(--status-pending-text)]">
-          → {escalatedCode}
+        <span className="font-mono text-[11px] text-[var(--status-pending-text)]">
+          Escalonado: {escalatedCode}
         </span>
       )}
     </div>

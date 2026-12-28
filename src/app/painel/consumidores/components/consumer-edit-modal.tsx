@@ -54,6 +54,7 @@ function ConsumerEditModalContent({
   const [documentValue, setDocumentValue] = useState(state.values?.['document'] ?? account.document);
   const isPj = documentValue.replace(/\D/g, '').length > 11;
   const effectiveState: FormState = state.values ? state : { ...state, values: initialValues };
+  const submitDisabled = pending || state.ok;
 
   useEffect(() => {
     if (!state.ok) return;
@@ -64,7 +65,7 @@ function ConsumerEditModalContent({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => !pending && onClose()}
       title="Editar dados do cliente"
       description="Atualize cadastro, CPF/CNPJ, endereço e contato. Vencimento e prazo permanecem no painel comercial."
       size="2xl"
@@ -77,7 +78,7 @@ function ConsumerEditModalContent({
         <FormFeedback ok={state.ok} message={state.message} />
         <div className="flex items-center justify-end gap-3 border-t border-[var(--border-default)] pt-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Cancelar</Button>
-          <Button type="submit" disabled={pending}>{pending ? 'Salvando…' : 'Salvar alterações'}</Button>
+          <Button type="submit" disabled={submitDisabled} aria-busy={pending}>{pending ? 'Salvando…' : state.ok ? 'Salvo' : 'Salvar alterações'}</Button>
         </div>
       </form>
     </Modal>

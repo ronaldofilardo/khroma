@@ -2,7 +2,9 @@
 
 import { useActionState, useEffect, useRef } from 'react';
 import { Button } from '@/design-system/primitives/button';
+import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { Modal } from '@/design-system/primitives/modal';
+import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import { confirmComodatoPaymentAction } from './comodato-actions';
 
@@ -17,6 +19,7 @@ export function ConfirmComodatoPaymentModal({ installmentId, onClose, onSuccess 
     confirmComodatoPaymentAction,
     initialFormState,
   );
+  const submitDisabled = isPending || state.ok;
   const handledStateRef = useRef(state);
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
@@ -32,7 +35,7 @@ export function ConfirmComodatoPaymentModal({ installmentId, onClose, onSuccess 
   return (
     <Modal
       isOpen={Boolean(installmentId)}
-      onClose={onClose}
+      onClose={() => !isPending && onClose()}
       confirmOnDismiss={false}
       role="alertdialog"
       size="md"
@@ -52,22 +55,17 @@ export function ConfirmComodatoPaymentModal({ installmentId, onClose, onSuccess 
               rows={3}
               required
               minLength={5}
-              placeholder="Ex.: Pagamento compensado e validado pelo financeiro..."
-              className="mt-1 w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] p-2 text-sm text-[var(--text-primary)]"
+              placeholder="Ex.: Pagamento compensado e validado pelo financeiro…"
+              className={`mt-1 ${INPUT_CLASS}`}
             />
           </div>
-          {!state.ok && state.message !== '' && (
-            <div className="rounded bg-[var(--status-danger-surface)] p-2 text-xs text-[var(--status-danger-text)]">{state.message}</div>
-          )}
-          {state.ok && (
-            <div className="rounded bg-[var(--status-active-surface)] p-2 text-xs text-[var(--status-active-text)]">{state.message}</div>
-          )}
+          <FormFeedback ok={state.ok} message={state.message} />
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>
               Cancelar
             </Button>
-            <Button type="submit" variant="solid" disabled={isPending}>
-              {isPending ? 'Confirmando...' : 'Confirmar Quitação'}
+            <Button type="submit" variant="solid" disabled={submitDisabled} aria-busy={isPending}>
+              {isPending ? 'Confirmando…' : state.ok ? 'Confirmado' : 'Confirmar Quitação'}
             </Button>
           </div>
         </form>

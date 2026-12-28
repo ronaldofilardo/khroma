@@ -35,6 +35,7 @@ export function LeadSupportAssignForm({
         type="submit"
         className="rounded bg-[var(--color-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:opacity-90 disabled:opacity-50 transition"
         disabled={isAssignPending}
+        aria-busy={isAssignPending}
       >
         Salvar
       </button>
@@ -60,7 +61,7 @@ export function LeadPartnerStatusForm({
         onClick={() => onOpenConvertModal(lead)}
         className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition"
       >
-        ✓ Converter em Cliente
+        Converter em Cliente
       </button>
       <form action={statusFormAction} className="inline-flex">
         <input type="hidden" name="leadId" value={lead.id} />
@@ -70,8 +71,9 @@ export function LeadPartnerStatusForm({
           value="DISCARDED"
           className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-card)] hover:text-[var(--status-danger-text)] disabled:opacity-50 transition"
           disabled={isStatusPending}
+          aria-busy={isStatusPending}
         >
-          ✕ Descartar
+          Descartar
         </button>
       </form>
     </div>

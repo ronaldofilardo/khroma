@@ -2,7 +2,9 @@
 
 import { useActionState, useEffect, useRef } from 'react';
 import { Button } from '@/design-system/primitives/button';
+import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { Modal } from '@/design-system/primitives/modal';
+import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import { formatMoney } from '@/app/painel/faturamento/amount-format';
 import { sendComodatoBoletoAction, sendComodatoBoletoBatchAction } from './comodato-actions';
@@ -22,6 +24,7 @@ export function SendComodatoBoletoModal({ target, onClose, onSuccess }: Props) {
   const isBatch = (target?.installmentIds.length ?? 0) > 1;
   const action = isBatch ? sendComodatoBoletoBatchAction : sendComodatoBoletoAction;
   const [state, formAction, isPending] = useActionState(action, initialFormState);
+  const submitDisabled = isPending || state.ok;
   const handledStateRef = useRef(state);
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
@@ -37,7 +40,7 @@ export function SendComodatoBoletoModal({ target, onClose, onSuccess }: Props) {
   return (
     <Modal
       isOpen={Boolean(target)}
-      onClose={onClose}
+      onClose={() => !isPending && onClose()}
       confirmOnDismiss={false}
       size="md"
       title={target ? `Enviar Boleto — ${target.titleLabel}` : 'Enviar Boleto'}
@@ -58,17 +61,16 @@ export function SendComodatoBoletoModal({ target, onClose, onSuccess }: Props) {
           </div>
           <div>
             <label htmlFor="comodatoDueDate" className="block text-xs font-medium text-[var(--text-secondary)]">Vencimento do boleto</label>
-            <input id="comodatoDueDate" name="dueDate" type="date" required suppressHydrationWarning defaultValue={todayIsoDate()} className="mt-1 w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] p-2 text-sm text-[var(--text-primary)]" />
+            <input id="comodatoDueDate" name="dueDate" type="date" required suppressHydrationWarning defaultValue={todayIsoDate()} className={`mt-1 ${INPUT_CLASS}`} />
           </div>
           <div>
             <label htmlFor="comodatoRef" className="block text-xs font-medium text-[var(--text-secondary)]">Referência / Linha digitável (opcional)</label>
-            <input id="comodatoRef" name="reference" maxLength={120} placeholder="Ex.: boleto comodato #12345" className="mt-1 w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] p-2 text-sm text-[var(--text-primary)]" />
+            <input id="comodatoRef" name="reference" maxLength={120} placeholder="Ex.: boleto comodato #12345" className={`mt-1 ${INPUT_CLASS}`} />
           </div>
-          {!state.ok && state.message !== '' && <div className="rounded bg-[var(--status-danger-surface)] p-2 text-xs text-[var(--status-danger-text)]">{state.message}</div>}
-          {state.ok && <div className="rounded bg-[var(--status-active-surface)] p-2 text-xs text-[var(--status-active-text)]">{state.message}</div>}
+          <FormFeedback ok={state.ok} message={state.message} />
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>Cancelar</Button>
-            <Button type="submit" variant="solid" disabled={isPending}>{isPending ? 'Enviando...' : 'Enviar Boleto'}</Button>
+            <Button type="submit" variant="solid" disabled={submitDisabled} aria-busy={isPending}>{isPending ? 'Enviando…' : state.ok ? 'Enviado' : 'Enviar Boleto'}</Button>
           </div>
         </form>
       )}

@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useModalA11y } from '@/design-system/primitives/use-modal-a11y';
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from '@/design-system/primitives/button';
+import { Drawer } from '@/design-system/primitives/drawer';
 import { useGeolocationCapture } from '@/hooks/use-geolocation-capture';
 import { enqueueOfflineCheckin } from '@/modules/locations/client/offline-checkin-queue';
 import type { GeolocationPolicyValues } from '@/modules/locations/domain/location-types';
@@ -22,8 +23,6 @@ export function LocationCheckinDrawer(props: {
   readonly scopedAssetIds?: readonly string[]; readonly initialKind?: 'REGISTER' | 'VALIDATE';
   readonly onClose: () => void; readonly onProgressNotice?: (message: string) => void; readonly onSaved: (message: string) => void;
 }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useModalA11y({ isOpen: true, containerRef: dialogRef, onEscape: props.onClose });
   const visibleAssets = resolveVisibleAssets(props.hardwareAssets, props.scopedAssetIds, props.initialSelectedIds);
   const defaults = getInitialCheckinFields(visibleAssets, props.locations, props.accountName);
   const [locationName, setLocationName] = useState(defaults.locationName);
@@ -91,16 +90,17 @@ export function LocationCheckinDrawer(props: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Registrar ou validar localização">
-      <div ref={dialogRef} tabIndex={-1} className="flex max-h-[92vh] w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-t-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 focus:outline-none sm:rounded-[var(--radius-lg)]">
-        <div className="flex items-center justify-between"><h2 className="text-sm font-semibold text-[var(--text-primary)]">Check-in de Localização</h2><button type="button" onClick={props.onClose} aria-label="Fechar" className="text-xs text-[var(--text-muted)]">Fechar</button></div>
+    <Drawer isOpen onClose={props.onClose} size="lg" title="Check-in de Localização" closeLabel="Fechar check-in de localização">
+      <div className="flex flex-col gap-3">
         <LocationCheckinModeTabs kind={kind} canValidate={canValidate} onChangeKind={setKind} />
         <LocationHierarchySelects activeLocation={activeLocation} suggestedLocationNames={suggestedLocationNames} locationName={locationName} subdivisionName={subdivisionName} pointName={pointName} isNewPoint={isNewPoint} isIndoor={isIndoor} onChangeLocationName={setLocationName} onChangeSubdivisionName={setSubdivisionName} onChangePointName={setPointName} onChangeIsIndoor={setIsIndoor} />
         <LocationCheckinGpsPanel capturing={geo.capturing} noSignal={noSignal} error={geo.error} reason={reason} displayedCoords={displayedCoords} maxRegisterAccuracyMeters={props.policy.maxRegisterAccuracyMeters} isRegisterMode={kind === 'REGISTER'} onCaptureGps={handleCaptureGps} onSimulateDevGps={() => setDevReading(buildSimulatedDevReading())} onToggleNoSignal={setNoSignal} onChangeReason={setReason} />
         <LocationCheckinAssetPicker hardwareAssets={visibleAssets} proofMethod={proofMethod} onChangeProofMethod={setProofMethod} selectedId={selectedId} savedByAsset={savedByAsset} onSelectAsset={handleSelectAsset} onMatchSerial={matchSerial} targetPointId={activePoint?.id ?? null} targetPointName={pointName} relocationReasons={relocationReasons} onChangeRelocationReason={(id, val) => setRelocationReasons((prev) => ({ ...prev, [id]: val }))} />
-        {feedback && <p className="text-xs text-[var(--status-info-text)]">{feedback}</p>}
-        <button type="button" disabled={submitting || visibleAssets.length === 0} onClick={() => void submitCheckin()} className="rounded bg-[var(--accent-brand)] py-2 text-xs font-semibold text-[var(--accent-brand-contrast)] disabled:opacity-50">{submitting ? 'Enviando...' : kind === 'REGISTER' ? 'Registrar GPS do equipamento' : 'Confirmar validação'}</button>
+        {feedback && <p role="status" className="text-xs text-[var(--status-info-text)]">{feedback}</p>}
+        <Button type="button" size="sm" disabled={submitting || visibleAssets.length === 0} aria-busy={submitting} onClick={() => void submitCheckin()} className="w-full py-2 text-xs">
+          {submitting ? 'Enviando…' : kind === 'REGISTER' ? 'Registrar GPS do equipamento' : 'Confirmar validação'}
+        </Button>
       </div>
-    </div>
+    </Drawer>
   );
 }

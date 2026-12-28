@@ -63,8 +63,8 @@ export function ManagerCard({
           onClick={() => setIsExpanded((prev) => !prev)}
         >
           {isExpanded
-            ? 'Ocultar Integradores ▲'
-            : `Ver Integradores da Carteira (${managerOrg.integrators.length}) ▼`}
+            ? 'Ocultar Integradores'
+            : `Ver Integradores da Carteira (${managerOrg.integrators.length})`}
         </Button>
 
         <div className="flex items-center gap-2">

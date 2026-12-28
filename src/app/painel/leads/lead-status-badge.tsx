@@ -17,13 +17,13 @@ export function getStatusBadge(status: string) {
     case 'CONVERTED':
       return (
         <span className="inline-flex items-center rounded bg-[var(--status-active-surface)] border border-[var(--status-active-border)] px-2 py-0.5 text-xs font-semibold text-[var(--status-active-text)]">
-          ✓ Convertido
+          Convertido
         </span>
       );
     case 'DISCARDED':
       return (
         <span className="inline-flex items-center rounded bg-[var(--surface-subtle)] border border-[var(--border-strong)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
-          ✕ Descartado
+          Descartado
         </span>
       );
     case 'DUPLICATE':

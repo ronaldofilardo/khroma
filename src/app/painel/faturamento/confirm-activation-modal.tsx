@@ -2,7 +2,9 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { Button } from '@/design-system/primitives/button';
+import { FormFeedback } from '@/design-system/primitives/form-feedback';
 import { Modal } from '@/design-system/primitives/modal';
+import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import { confirmActivationPaymentAction } from './actions';
 
@@ -18,6 +20,8 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
     initialFormState,
   );
 
+  const submitDisabled = isPending || state.ok;
+
   useEffect(() => {
     if (state.ok) {
       const timer = setTimeout(() => onClose(), 800);
@@ -28,7 +32,7 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
   return (
     <Modal
       isOpen={Boolean(chargeId)}
-      onClose={onClose}
+      onClose={() => !isPending && onClose()}
       confirmOnDismiss={false}
       role="alertdialog"
       size="md"
@@ -49,8 +53,8 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
               rows={3}
               required
               minLength={10}
-              placeholder="Ex.: Comprovante de transferência bancária validado pelo suporte..."
-              className="mt-1 w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] p-2 text-sm text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
+              placeholder="Ex.: Comprovante de transferência bancária validado pelo suporte…"
+              className={`mt-1 ${INPUT_CLASS}`}
             />
           </div>
 
@@ -70,25 +74,20 @@ export function ConfirmActivationModal({ chargeId, onClose }: Props) {
                 rows={2}
                 required
                 minLength={10}
-                placeholder="Ex.: Local em subsolo sem sinal GPS; conferência realizada via QR..."
-                className="mt-1 w-full rounded border border-[var(--status-pending-border)] bg-[var(--surface-inset)] p-2 text-sm text-[var(--text-primary)] focus:outline-none"
+                placeholder="Ex.: Local em subsolo sem sinal GPS; conferência realizada via QR…"
+                className="mt-1 w-full rounded-[var(--radius-md)] border border-[var(--status-pending-border)] bg-[var(--surface-card)] p-2 text-sm text-[var(--text-primary)]"
               />
             </div>
           )}
 
-          {!state.ok && state.message !== '' && (
-            <div className="rounded bg-[var(--status-danger-surface)] p-2 text-xs text-[var(--status-danger-text)]">{state.message}</div>
-          )}
-          {state.ok && (
-            <div className="rounded bg-[var(--status-active-surface)] p-2 text-xs text-[var(--status-active-text)]">{state.message}</div>
-          )}
+          <FormFeedback ok={state.ok} message={state.message} />
 
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>
               Cancelar
             </Button>
-            <Button type="submit" variant="solid" disabled={isPending}>
-              {isPending ? 'Ativando...' : 'Ativar Licença'}
+            <Button type="submit" variant="solid" disabled={submitDisabled} aria-busy={isPending}>
+              {isPending ? 'Ativando…' : state.ok ? 'Ativado' : 'Ativar Licença'}
             </Button>
           </div>
         </form>

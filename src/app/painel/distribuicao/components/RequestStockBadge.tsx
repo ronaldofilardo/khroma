@@ -20,8 +20,8 @@ function KitStockBadge({ breakdown }: { readonly breakdown: KitStockBreakdown })
   if (breakdown.canAssembleAtLeastOne && !breakdown.hasShortage) {
     return (
       <div className="mt-0.5">
-        <span className="inline-block rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-active-text)]">
-          ✓ Estoque p/ {breakdown.remainingKits} kit(s)
+        <span className="inline-block rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)]">
+          Estoque p/ {breakdown.remainingKits} kit(s)
         </span>
       </div>
     );
@@ -29,8 +29,8 @@ function KitStockBadge({ breakdown }: { readonly breakdown: KitStockBreakdown })
   if (breakdown.canAssembleAtLeastOne) {
     return (
       <div className="mt-0.5">
-        <span className="inline-block rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
-          ⚠ Estoque parcial ({parts})
+        <span className="inline-block rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]">
+          Estoque parcial ({parts})
         </span>
       </div>
     );
@@ -38,7 +38,7 @@ function KitStockBadge({ breakdown }: { readonly breakdown: KitStockBreakdown })
   if (!breakdown.hasShortage) {
     return (
       <div className="mt-0.5">
-        <span className="inline-block rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">
+        <span className="inline-block rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)]">
           Em trânsito do Suporte ({parts})
         </span>
       </div>
@@ -46,8 +46,8 @@ function KitStockBadge({ breakdown }: { readonly breakdown: KitStockBreakdown })
   }
   return (
     <div className="mt-0.5">
-      <span className="inline-block rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-danger-text)]">
-        ✕ Falta p/ montar ({parts})
+      <span className="inline-block rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-danger-text)]">
+        Falta p/ montar ({parts})
       </span>
     </div>
   );
@@ -61,8 +61,8 @@ export function RequestStockBadge({ isPending, matchingStockCount, quantity, kit
   if (matchingStockCount >= quantity) {
     return (
       <div className="mt-0.5">
-        <span className="inline-block rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-active-text)]">
-          ✓ {matchingStockCount} em estoque
+        <span className="inline-block rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)]">
+          {matchingStockCount} em estoque
         </span>
       </div>
     );
@@ -71,8 +71,8 @@ export function RequestStockBadge({ isPending, matchingStockCount, quantity, kit
   if (matchingStockCount > 0) {
     return (
       <div className="mt-0.5">
-        <span className="inline-block rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
-          ⚠ {matchingStockCount} de {quantity} em estoque
+        <span className="inline-block rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]">
+          {matchingStockCount} de {quantity} em estoque
         </span>
       </div>
     );
@@ -80,8 +80,8 @@ export function RequestStockBadge({ isPending, matchingStockCount, quantity, kit
 
   return (
     <div className="mt-0.5">
-      <span className="inline-block rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-danger-text)]">
-        ✕ 0 em estoque local
+      <span className="inline-block rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-danger-text)]">
+        0 em estoque local
       </span>
     </div>
   );
