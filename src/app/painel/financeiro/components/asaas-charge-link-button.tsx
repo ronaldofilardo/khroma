@@ -44,7 +44,7 @@ export function AsaasChargeLinkButton({
             href={`https://wa.me/?text=${encodeURIComponent(message)}`}
             target="_blank"
             rel="noreferrer"
-            className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand)]"
+            className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-text)]"
           >
             WhatsApp
           </a>

@@ -91,7 +91,7 @@ export function AsaasAccountCard({ account }: { readonly account: IntegratorAsaa
       {testState.invoiceUrl && (
         <a
           href={testState.invoiceUrl} target="_blank" rel="noreferrer"
-          className="mt-2 inline-block font-semibold text-[var(--accent-brand)] underline"
+          className="mt-2 inline-block font-semibold text-[var(--accent-brand-text)] underline"
         >
           Abrir link do Pix de teste (R$ 5,00) — pague de outra conta bancária
         </a>

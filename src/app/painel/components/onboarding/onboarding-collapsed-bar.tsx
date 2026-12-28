@@ -24,7 +24,7 @@ export function OnboardingCollapsedBar({
         type="button"
         onClick={onReopen}
         disabled={isPending}
-        className="font-semibold text-[var(--color-primary)] hover:underline disabled:opacity-50"
+        className="cursor-pointer font-semibold text-[var(--accent-brand-text)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
       >
         {optional ? 'Abrir guia' : 'Exibir guia de primeiros passos'}
       </button>

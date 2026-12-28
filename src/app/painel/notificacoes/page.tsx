@@ -10,6 +10,8 @@ import {
 import { loadNotificationsPageData } from '@/modules/notifications/server/notification-page-read-service';
 import { NotificationCenterView } from './components/NotificationCenterView';
 
+export const metadata = { title: 'Central de Notificações' };
+
 type NotificationsPageProps = {
   readonly searchParams: Promise<{
     readonly tab?: string;

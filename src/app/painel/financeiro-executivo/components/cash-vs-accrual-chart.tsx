@@ -17,6 +17,8 @@ export function CashVsAccrualChart({
   readonly points: readonly ExecutiveCashAccrualPoint[];
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number>(Math.max(0, points.length - 1));
+  const hasValues = points.some((entry) => entry.billedPrincipal > 0 || entry.cashReceived > 0);
+  const yTicks = hasValues ? [0, 0.5, 1] : [0];
   const maxValue = Math.max(
     1,
     ...points.flatMap((entry) => [entry.billedPrincipal, entry.cashReceived]),
@@ -44,7 +46,7 @@ export function CashVsAccrualChart({
 
       <div className="w-full overflow-x-auto">
         <svg viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`} className="h-auto w-full min-w-[360px]" role="img" aria-label="Gráfico de barras comparando faturado e caixa nos últimos meses">
-          {[0, 0.5, 1].map((ratio) => {
+          {yTicks.map((ratio) => {
             const yPos = PAD_TOP + plotHeight * (1 - ratio);
             return (
               <g key={ratio}>

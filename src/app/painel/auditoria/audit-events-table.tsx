@@ -57,7 +57,7 @@ export function AuditEventsTable({ logs }: { readonly logs: readonly AuditLogEnt
                   <td className="p-3 text-xs text-[var(--color-text-secondary)] font-mono">
                     {log.correlationId.slice(0, 8)}...
                   </td>
-                  <td className="p-3 text-xs text-[var(--color-text-secondary)] max-w-xs truncate font-mono">
+                  <td className="p-3 text-xs text-[var(--color-text-secondary)] min-w-[260px] max-w-md break-words font-mono">
                     {log.before
                       ? `antes: ${JSON.stringify(log.before)} → depois: ${log.after ? JSON.stringify(log.after) : '-'}`
                       : log.after

@@ -45,7 +45,7 @@ export function ComodatoPriceVersionRow({
               </span>
             )}
             {changed && (
-              <span className="rounded bg-[var(--color-primary)]/10 px-1.5 py-0.5 font-semibold text-[var(--color-primary)]">
+              <span className="rounded bg-[var(--accent-brand-subtle)] px-1.5 py-0.5 font-semibold text-[var(--accent-brand-text)]">
                 Alterado
               </span>
             )}

@@ -49,9 +49,9 @@ function SummaryCard({
     value: CARD_VALUE,
   };
   return (
-    <div className={`rounded-[var(--radius-md)] border p-3 ${tone.border} ${tone.surface}`}>
-      <div className={`text-xs ${tone.label}`}>{label}</div>
-      <div className={`text-lg font-bold ${tone.value}`}>{value}</div>
+    <div className={`min-w-0 rounded-[var(--radius-md)] border p-3 ${tone.border} ${tone.surface}`}>
+      <div className={`text-xs leading-snug ${tone.label}`}>{label}</div>
+      <div className={`mt-0.5 whitespace-nowrap text-base font-bold tabular-nums leading-tight ${tone.value}`}>{value}</div>
     </div>
   );
 }
@@ -62,7 +62,7 @@ export function HealthSummaryCards({ summary }: { readonly summary: FaturamentoH
       <Heading as="h2" variant="h3">
         Saúde Financeira & Ativações
       </Heading>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7">
         <SummaryCard label="Total Faturado" value={formatMoney(summary.totalBilled)} />
         <SummaryCard
           label="Total Recebido"

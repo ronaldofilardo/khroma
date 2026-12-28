@@ -35,7 +35,7 @@ export function ProductRow({
   return (
     <>
       <tr className="hover:bg-[var(--color-surface-subtle)]/70 text-xs transition-colors border-b border-[var(--color-border-subtle)]">
-        <td className="py-3 px-3 font-mono font-bold text-[var(--status-info-text)]">
+        <td className="py-3 px-3 font-mono font-bold text-[var(--status-info-text)] whitespace-nowrap">
           {product.code}
         </td>
         <ProductIdentityCell product={product} />

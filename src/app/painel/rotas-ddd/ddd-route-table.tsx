@@ -26,7 +26,7 @@ function RouteRow({
   const partner = partners.find((candidate) => candidate.id === route.responsibleOrgId);
   return (
     <tr className="hover:bg-[var(--color-surface-subtle)]">
-      <td className="p-3 font-mono font-bold text-sm text-[var(--color-primary)]">
+      <td className="p-3 font-mono font-bold text-sm text-[var(--accent-brand-text)]">
         {route.ddd}
       </td>
       <td className="p-3 font-medium text-[var(--color-text-primary)]">

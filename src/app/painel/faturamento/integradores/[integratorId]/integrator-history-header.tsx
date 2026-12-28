@@ -13,7 +13,7 @@ const STATUS_TEXT: Readonly<Record<string, string>> = {
 export function IntegratorHistoryHeaderCard({ header }: { readonly header: IntegratorHistoryHeader }) {
   return (
     <div className="flex flex-col gap-3">
-      <Link href="/painel/faturamento?tab=visao-geral" className="text-xs text-[var(--color-primary)] underline">
+      <Link href="/painel/faturamento?tab=visao-geral" className="text-xs text-[var(--accent-brand-text)] underline">
         Voltar para Central de Faturamento
       </Link>
       <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-5">

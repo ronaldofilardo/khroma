@@ -48,7 +48,7 @@ export function IntegratorAsaasOnboardingBar({
           href={testState.invoiceUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-2 inline-block font-semibold text-[var(--accent-brand)] underline"
+          className="mt-2 inline-block font-semibold text-[var(--accent-brand-text)] underline"
         >
           Abrir Pix teste (R$ 5,00)
         </a>

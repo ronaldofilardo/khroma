@@ -52,7 +52,7 @@ export function AsaasGenerateLinkForm({ accounts }: { readonly accounts: readonl
       {state.invoiceUrl && state.whatsappMessage && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button type="button" size="sm" variant="outline" onClick={handleCopy}>{copied ? 'Copiado!' : 'Copiar mensagem'}</Button>
-          <a href={`https://wa.me/?text=${encodeURIComponent(state.whatsappMessage)}`} target="_blank" rel="noreferrer" className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-3 py-1.5 font-semibold text-[var(--accent-brand)]">
+          <a href={`https://wa.me/?text=${encodeURIComponent(state.whatsappMessage)}`} target="_blank" rel="noreferrer" className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-3 py-1.5 font-semibold text-[var(--accent-brand-text)]">
             Enviar no WhatsApp
           </a>
           <a href={state.invoiceUrl} target="_blank" rel="noreferrer" className="underline">Abrir link</a>

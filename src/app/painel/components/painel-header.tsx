@@ -58,7 +58,7 @@ export function PainelHeader({
           {organizationName ?? 'KHROMA CRM'}
         </span>
 
-        <span className="pointer-fine:lg:hidden inline-flex shrink-0 items-center gap-1.5">
+        <span className="hidden sm:inline-flex pointer-fine:lg:hidden shrink-0 items-center gap-1.5">
           <Badge tone="neutral">{roleLabel}</Badge>
           {isDistributor && (
             <Badge tone="notice" size="xs">

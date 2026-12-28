@@ -61,7 +61,7 @@ export function ServiceCategoryAccordion({
               {selectableIds.length === 0 ? `0 de ${services.length} disponíveis` : `[${selectedInCategory.length}/${services.length}]`}
             </span>
             {showPrice && subtotal > 0 && (
-              <span className="font-semibold text-[var(--color-primary)]">{formatMoney(subtotal)}/mês</span>
+              <span className="font-semibold text-[var(--accent-brand-text)]">{formatMoney(subtotal)}/mês</span>
             )}
           </span>
         </button>

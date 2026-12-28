@@ -26,7 +26,7 @@ export function ManagersSection({
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <Heading as="h2" variant="h3" className="mb-1">
-            Gestores (Masters)
+            Carteira de Gestores
           </Heading>
           <Text tone="secondary">
             Empresas parceiras responsáveis pela gestão regional e distribuição.
