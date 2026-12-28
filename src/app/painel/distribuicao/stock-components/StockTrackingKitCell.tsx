@@ -18,7 +18,7 @@ export function StockTrackingKitCell({
   const meta = STOCK_KIT_ROLE_LABELS[kitRole];
 
   return (
-    <td className="py-3 pr-3">
+    <td className="py-2.5 pr-2">
       <Badge tone={toStockBadgeTone(meta.tone)}>{meta.shortLabel}</Badge>
       {kitRole === 'KIT_COMPONENT' && parentSerialNumber && (
         <div className="mt-1">

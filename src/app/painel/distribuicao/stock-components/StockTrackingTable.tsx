@@ -38,13 +38,13 @@ export function StockTrackingTable({
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
               <tr>
-                <th className="py-2 pr-3 font-semibold">Série / Produto / Lote</th>
-                <th className="py-2 pr-3 font-semibold">Tipo / Kit</th>
-                <th className="py-2 pr-3 font-semibold">Etapa do Ciclo</th>
-                <th className="py-2 pr-3 font-semibold">Localização & Envio</th>
-                <th className="py-2 pr-3 font-semibold">Comodato</th>
-                <th className="py-2 pr-3 font-semibold">Licença / Recorrência</th>
-                <th className="py-2 font-semibold text-right">Jornada</th>
+                <th className="py-2 pr-2 font-semibold">Série / Produto</th>
+                <th className="py-2 pr-2 font-semibold">Tipo / Kit</th>
+                <th className="py-2 pr-2 font-semibold">Etapa</th>
+                <th className="py-2 pr-2 font-semibold">Localização & Envio</th>
+                <th className="py-2 pr-2 font-semibold">Comodato</th>
+                <th className="py-2 pr-2 font-semibold">Licença</th>
+                <th className="py-2 font-semibold text-right whitespace-nowrap">Jornada</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">

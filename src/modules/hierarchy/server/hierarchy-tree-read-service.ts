@@ -3,6 +3,7 @@ import { assertAuthorized } from '@/server/authorize';
 import type { Session } from '@/server/session';
 import {
   queryBlockedIntegratorIds,
+  queryConsumerCountsByOrgIds,
   queryGestorHierarchyData,
   querySuporteHierarchyData,
   queryTeamMembers,
@@ -61,5 +62,16 @@ export async function listHierarchy(session: Session) {
   assertAuthorized(session, 'organization:read');
   return executeTenantTransaction(session, 'organization:read', (tx) =>
     queryHierarchyInTx(tx, session),
+  );
+}
+
+export async function listConsumerCountsByIntegrator(
+  session: Session,
+  integratorIds: readonly string[],
+): Promise<Record<string, number>> {
+  assertAuthorized(session, 'conta:read');
+  if (integratorIds.length === 0) return {};
+  return executeTenantTransaction(session, 'conta:read', (tx) =>
+    queryConsumerCountsByOrgIds(tx, integratorIds),
   );
 }

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   queryGestor: vi.fn(),
   queryTeam: vi.fn(),
   queryBlocked: vi.fn(),
+  queryConsumerCounts: vi.fn(),
 }));
 
 vi.mock('@/server/authorize', () => ({ assertAuthorized: vi.fn() }));
@@ -19,9 +20,10 @@ vi.mock('./hierarchy-tree-repository', () => ({
   queryGestorHierarchyData: mocks.queryGestor,
   queryTeamMembers: mocks.queryTeam,
   queryBlockedIntegratorIds: mocks.queryBlocked,
+  queryConsumerCountsByOrgIds: mocks.queryConsumerCounts,
 }));
 
-import { listHierarchy } from './hierarchy-tree-read-service';
+import { listConsumerCountsByIntegrator, listHierarchy } from './hierarchy-tree-read-service';
 
 const baseSession: Session = {
   sessionId: 'sess-1',
@@ -58,5 +60,15 @@ describe('listHierarchy', () => {
     mocks.queryTeam.mockResolvedValueOnce([{ id: 'u-3' }]);
     const intRes = await listHierarchy({ ...baseSession, role: 'INTEGRADOR', scope: 'INTEGRADOR' });
     expect(intRes).toEqual({ team: [{ id: 'u-3' }] });
+  });
+
+  it('retorna contagem real de clientes por integrador para SUPORTE e objeto vazio sem ids', async () => {
+    mocks.queryConsumerCounts.mockResolvedValueOnce({ 'int-1': 5, 'int-2': 1 });
+    const counts = await listConsumerCountsByIntegrator(baseSession, ['int-1', 'int-2']);
+    expect(counts).toEqual({ 'int-1': 5, 'int-2': 1 });
+
+    const empty = await listConsumerCountsByIntegrator(baseSession, []);
+    expect(empty).toEqual({});
+    expect(mocks.queryConsumerCounts).toHaveBeenCalledTimes(1);
   });
 });

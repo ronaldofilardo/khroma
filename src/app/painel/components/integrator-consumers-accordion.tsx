@@ -36,8 +36,8 @@ export function IntegratorConsumersAccordion({
 
   if (consumers.length === 0) {
     return (
-      <span className="text-xs text-[var(--color-text-secondary)]">
-        {realTotal} cliente{realTotal === 1 ? '' : 's'} atendido{realTotal === 1 ? '' : 's'} (em outra página)
+      <span className="text-xs text-[var(--color-text-secondary)] tabular-nums">
+        {realTotal} cliente{realTotal === 1 ? '' : 's'} atendido{realTotal === 1 ? '' : 's'}
       </span>
     );
   }

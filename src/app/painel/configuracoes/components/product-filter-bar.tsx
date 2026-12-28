@@ -25,8 +25,10 @@ export function ProductFilterBar({
   return (
     <div className="mb-4 flex flex-col gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
-        <div className="w-full sm:w-48">
+        <div className="w-full sm:w-56">
           <input
+            id="catalog-filter-code"
+            name="codeQuery"
             type="search"
             placeholder="Filtrar código... (ex: KME)"
             value={filters.codeQuery}
@@ -38,6 +40,8 @@ export function ProductFilterBar({
 
         <div className="flex-1">
           <input
+            id="catalog-filter-name"
+            name="nameQuery"
             type="search"
             placeholder="Filtrar produto / serviço... (ex: Totem, Portaria, LPR)"
             value={filters.nameQuery}

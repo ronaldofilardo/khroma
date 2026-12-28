@@ -68,11 +68,14 @@ export function IntegratorsSection({
 
       <div className="mb-4">
         <input
-          type="text"
+          id="integrators-search"
+          name="integratorsSearch"
+          type="search"
+          aria-label="Buscar por integrador, cliente final ou número de série"
           placeholder="Buscar por integrador, cliente final ou número de série..."
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
-          className="w-full rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--status-info-text)]"
+          className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
         />
       </div>
 

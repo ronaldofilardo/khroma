@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
-import { listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
+import { listConsumerCountsByIntegrator, listHierarchy } from '@/modules/hierarchy/server/hierarchy-tree-read-service';
 import { listGestorPortfolioConsumers } from '@/modules/hierarchy/server/gestor-portfolio-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
@@ -11,11 +11,7 @@ import { PortfolioSearchBar } from './components/portfolio-search-bar';
 
 export const metadata = { title: 'Integradores & Clientes da Rede' };
 
-type IntegradoresSearchParams = {
-  readonly pagina?: string;
-  readonly busca?: string;
-  readonly integrador?: string;
-};
+type IntegradoresSearchParams = { readonly pagina?: string; readonly busca?: string; readonly integrador?: string };
 
 function parsePageParam(rawPage: string | undefined): number {
   const parsed = Number(rawPage);
@@ -28,14 +24,8 @@ function normalizeParam(raw: string | undefined): string | undefined {
 }
 
 const EMPTY_PORTFOLIO = {
-  consumers: [],
-  integrators: [],
-  consumerCountsByIntegrator: {} as Record<string, number>,
-  hasMore: false,
-  totalCount: 0,
-  page: 1,
-  pageSize: 50,
-  totalPages: 1,
+  consumers: [], integrators: [], consumerCountsByIntegrator: {} as Record<string, number>,
+  hasMore: false, totalCount: 0, page: 1, pageSize: 50, totalPages: 1,
 };
 
 function extractHierarchyLists(hierarchyData: Awaited<ReturnType<typeof listHierarchy>>) {
@@ -76,6 +66,12 @@ export default async function IntegradoresPage({
       : Promise.resolve(EMPTY_PORTFOLIO),
   ]);
   const { managers, combinedIntegrators } = extractHierarchyLists(hierarchyData);
+  const canReadSupportCounts = session.role === 'SUPORTE' && hasRolePermission(session.role, 'conta:read');
+  const consumerCountsByIntegrator = canReadPortfolio
+    ? portfolioData.consumerCountsByIntegrator
+    : canReadSupportCounts
+      ? await listConsumerCountsByIntegrator(session, combinedIntegrators.map((integ) => integ.id))
+      : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -96,7 +92,7 @@ export default async function IntegradoresPage({
         isSupport={session.role === 'SUPORTE'}
         canCreate={hasRolePermission(session.role, 'organization:create')}
         consumers={portfolioData.consumers}
-        consumerCountsByIntegrator={canReadPortfolio ? portfolioData.consumerCountsByIntegrator : undefined}
+        consumerCountsByIntegrator={consumerCountsByIntegrator}
       />
 
       {canReadPortfolio ? (

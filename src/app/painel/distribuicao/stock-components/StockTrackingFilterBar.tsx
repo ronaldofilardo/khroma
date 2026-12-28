@@ -43,12 +43,14 @@ export function StockTrackingFilterBar({
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3">
       <input
+        id="stock-tracking-search"
+        name="stockTrackingSearch"
         type="search"
         value={searchDraft}
         onChange={(ev) => onSearchChange(ev.target.value)}
         placeholder={getSearchPlaceholderForScope(scope)}
         aria-label="Buscar equipamento por número de série, kit, pedido, lote, nota fiscal ou cliente"
-        className="min-w-[240px] flex-1 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1.5 text-xs text-[var(--color-text-primary)]"
+        className="min-w-[200px] flex-1 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1.5 text-xs text-[var(--color-text-primary)]"
       />
       <StockFilterSelect label="Filtrar por etapa do ciclo" value={query.stage ?? ''} placeholder="Todas as etapas" options={getStageOptionsForScope(scope)} onChange={(val) => onUpdateQuery({ stage: optVal<StockLifecycleStage>(val) })} />
       <StockFilterSelect label="Filtrar por tipo de kit" value={query.kitRole ?? ''} placeholder="Todos os tipos" options={KIT_ROLE_FILTER_OPTIONS} onChange={(val) => onUpdateQuery({ kitRole: optVal<StockKitRole>(val) })} />

@@ -27,7 +27,7 @@ export function StockTrackingRow({ record, onSelectSerial, onSelectRequestCode }
       onClick={() => onSelectSerial(record.serialNumber)}
       className="cursor-pointer hover:bg-[var(--color-surface-subtle)] transition-colors"
     >
-      <td className="py-3 pr-3">
+      <td className="py-2.5 pr-2">
         <div className="font-mono text-xs font-bold text-[var(--color-text-primary)]">{record.serialNumber}</div>
         <div className="text-xs text-[var(--color-text-secondary)]">{record.productCode} — {record.productName}</div>
         <div className="text-xs text-[var(--color-text-muted)]">
@@ -40,25 +40,25 @@ export function StockTrackingRow({ record, onSelectSerial, onSelectRequestCode }
         bundleComponentCount={record.bundleComponentCount}
         onSelectSerial={onSelectSerial}
       />
-      <td className="py-3 pr-3">
+      <td className="py-2.5 pr-2">
         <Badge tone={toStockBadgeTone(stageMeta.tone)}>{stageMeta.label}</Badge>
         <div className="mt-1.5 flex items-center gap-1" aria-label={`Etapa ${stageMeta.stepIndex} de 6`}>
           {[1, 2, 3, 4, 5, 6].map((step) => (
             <span
               key={step}
-              className={`h-1.5 w-4 rounded-full ${
+              className={`h-1.5 w-2.5 rounded-full ${
                 step <= stageMeta.stepIndex ? 'bg-[var(--accent-brand)]' : 'bg-[var(--color-border-subtle)]'
               }`}
             />
           ))}
         </div>
       </td>
-      <td className="py-3 pr-3">
+      <td className="py-2.5 pr-2">
         <div className="text-xs font-medium text-[var(--color-text-primary)]">
           {LOCATION_PREFIX[record.locationKind]}: {record.locationLabel}
         </div>
         {record.locationAddress && (
-          <div className="max-w-[220px] truncate text-xs text-[var(--color-text-muted)]" title={record.locationAddress}>
+          <div className="max-w-[165px] truncate text-xs text-[var(--color-text-muted)]" title={record.locationAddress}>
             {record.locationAddress}
           </div>
         )}
@@ -79,20 +79,20 @@ export function StockTrackingRow({ record, onSelectSerial, onSelectRequestCode }
           {record.lastDispatchDocNumber && <span>Remessa {record.lastDispatchDocNumber}</span>}
         </div>
       </td>
-      <td className="py-3 pr-3">
+      <td className="py-2.5 pr-2">
         <Badge tone={toStockBadgeTone(comodatoChip.tone)}>{comodatoChip.label}</Badge>
       </td>
-      <td className="py-3 pr-3">
+      <td className="py-2.5 pr-2">
         <Badge tone={toStockBadgeTone(licenseChip.tone)}>{licenseChip.label}</Badge>
         {record.license.latestPeriod && (
           <div className="mt-0.5 text-xs text-[var(--color-text-muted)]">Ref. {record.license.latestPeriod}</div>
         )}
       </td>
-      <td className="py-3 text-right">
+      <td className="py-2.5 text-right whitespace-nowrap">
         <button
           type="button"
           onClick={(ev) => { ev.stopPropagation(); onSelectSerial(record.serialNumber); }}
-          className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]"
+          className="whitespace-nowrap rounded border border-[var(--color-border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]"
         >
           Rastrear
         </button>

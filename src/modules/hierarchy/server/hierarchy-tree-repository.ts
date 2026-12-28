@@ -75,3 +75,16 @@ export async function queryBlockedIntegratorIds(
   });
   return new Set(blocks.map((block) => block.organizationId));
 }
+
+export async function queryConsumerCountsByOrgIds(
+  tx: TenantTransaction,
+  organizationIds: readonly string[],
+): Promise<Record<string, number>> {
+  if (organizationIds.length === 0) return {};
+  const grouped = await tx.consumerAccount.groupBy({
+    by: ['organizationId'],
+    where: { organizationId: { in: [...organizationIds] }, deletedAt: null },
+    _count: { _all: true },
+  });
+  return Object.fromEntries(grouped.map((row) => [row.organizationId, row._count._all]));
+}
