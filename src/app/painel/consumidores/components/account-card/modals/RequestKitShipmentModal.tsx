@@ -90,7 +90,7 @@ const RequestKitShipmentContent: FC<RequestKitShipmentModalProps> = ({
 
         <div className="flex items-center justify-end gap-2 border-t border-[var(--border-default)] pt-3">
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Cancelar</Button>
-          <Button type="submit" disabled={pending || selectedIds.length === 0 || hasUnsavedTerms} className="bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]">
+          <Button type="submit" disabled={pending || selectedIds.length === 0 || hasUnsavedTerms} aria-busy={pending}>
             {pending ? 'Enviando…' : `Solicitar ${selectedIds.length} equipamento(s)`}
           </Button>
         </div>

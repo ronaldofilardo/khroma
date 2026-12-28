@@ -25,7 +25,7 @@ export function ArticleView({
         ) : null}
         {page.kind === 'profile' && page.sections.length > 1 ? (
           <nav aria-label="Sumário do manual">
-            <p className="mb-2 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--academy-text-3)]">
+            <p className="mb-2 text-xs font-semibold text-[var(--academy-text-3)]">
               Nesta página
             </p>
             <ul className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">

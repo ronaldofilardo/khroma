@@ -82,7 +82,7 @@ export function CheckList({ title, items }: { title?: string; items: readonly st
   return (
     <div>
       {title ? (
-        <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-[var(--academy-text-3)]">{title}</p>
+        <p className="mb-3 text-sm font-semibold text-[var(--academy-text-3)]">{title}</p>
       ) : null}
       <ul className="space-y-2">
         {items.map((entry, index) => (

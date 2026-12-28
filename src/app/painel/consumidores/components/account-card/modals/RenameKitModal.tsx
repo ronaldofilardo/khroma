@@ -49,7 +49,7 @@ const RenameKitModalContent: FC<RenameKitModalProps & { readonly kit: { readonly
         <FormFeedback ok={state.ok} message={state.message} />
         <div className="flex justify-end gap-2 border-t border-[var(--border-default)] pt-3">
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Cancelar</Button>
-          <Button type="submit" disabled={pending} className="bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]">
+          <Button type="submit" disabled={pending} aria-busy={pending}>
             {pending ? 'Salvando…' : 'Salvar nome'}
           </Button>
         </div>

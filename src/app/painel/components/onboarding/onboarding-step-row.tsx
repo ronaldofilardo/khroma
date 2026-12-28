@@ -46,7 +46,7 @@ export function OnboardingStepRow({ step, isCompleted, totalSteps, quietSuccess 
               : 'border border-[var(--color-border-strong)] text-[var(--color-text-secondary)]'
           }`}
         >
-          {isCompleted ? '✓' : '•'}
+          {isCompleted ? 'OK' : '•'}
         </span>
         <div>
           <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">{step.title}</h4>

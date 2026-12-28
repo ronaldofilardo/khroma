@@ -66,7 +66,7 @@ export function CreateProductIdentityFields({
               id="create-company"
               name="companyId"
               defaultValue={values?.['companyId'] ?? ''}
-              className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--status-info-border)] focus:outline-none cursor-pointer"
+              className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--status-info-border)] cursor-pointer"
             >
               <option value="" className="bg-[var(--surface-card)] text-[var(--text-primary)]">Selecione o fabricante...</option>
               {companies.map((company) => (

@@ -55,7 +55,7 @@ export function ConsumerAssetGroup({
             <strong>{totalServicesCount}</strong> serviço(s)
           </span>
           <span className="text-[var(--color-text-muted)] text-[11px]">
-            {isExpanded ? '▲ Recolher' : '▼ Expandir'}
+            {isExpanded ? 'Recolher' : 'Expandir'}
           </span>
         </div>
       </div>

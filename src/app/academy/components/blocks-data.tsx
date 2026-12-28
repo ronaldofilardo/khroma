@@ -7,7 +7,7 @@ export function DefGrid({ title, items }: { title?: string; items: readonly Defi
   return (
     <div>
       {title ? (
-        <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-[var(--academy-text-3)]">{title}</p>
+        <p className="mb-3 text-sm font-semibold text-[var(--academy-text-3)]">{title}</p>
       ) : null}
       <dl className="grid gap-3 sm:grid-cols-2">
         {items.map((entry, index) => (

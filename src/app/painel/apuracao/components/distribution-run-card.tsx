@@ -89,7 +89,7 @@ export function RunCard({ run }: { readonly run: DistributionRunDto }) {
       <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
         <span>
           Soma das linhas: {formatMoney(lineTotal)}
-          {Math.abs(lineTotal - run.baseAmount) < 0.005 && ' ✓ confere com a base apurada'}
+          {Math.abs(lineTotal - run.baseAmount) < 0.005 && ' (confere com a base apurada)'}
         </span>
         <span>
           Gerado em {formatDate(run.generatedAt)}

@@ -48,7 +48,7 @@ export function DistributorOrderSerialListForm({
               className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-mono font-semibold transition-colors ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${resolveChipTone(checked, claimedElsewhere, isReservedHere)}`}
             >
               <input type="checkbox" checked={checked} disabled={isDisabled} onChange={() => onToggleSerial(stockUnit.serialNumber)} className="h-3 w-3 rounded text-[var(--status-info-text)]" />
-              {isReservedHere && <span aria-hidden="true" className="text-[10px]">★</span>}
+              {isReservedHere && <span className="text-[11px] font-bold">Reservado</span>}
               <span>{stockUnit.serialNumber}</span>
             </label>
           );

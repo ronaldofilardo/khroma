@@ -19,7 +19,7 @@ export function PageHero({ kicker, title, description, pills, children }: PageHe
         {kicker ? (
           <Link
             href="/academy"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--academy-accent-text)] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--academy-accent-text)] hover:underline"
           >
             <AcademyIcon name="arrow-left" className="h-3.5 w-3.5" />
             {kicker}

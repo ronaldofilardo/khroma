@@ -97,8 +97,8 @@ export function ConfirmBatchReceiptModal({
         <button type="button" onClick={onClose} className="rounded border border-[var(--border-default)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]">
           Cancelar
         </button>
-        <button type="submit" disabled={isPending || selectedSerials.length === 0} className="rounded bg-[var(--accent-brand)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 transition-colors">
-          {isPending ? 'Confirmando Entrada...' : `Conferi ${selectedSerials.length} Serial(is) e Aceito`}
+        <button type="submit" disabled={isPending || selectedSerials.length === 0} aria-busy={isPending} className="rounded bg-[var(--accent-brand)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 transition-colors">
+          {isPending ? 'Confirmando Entrada…' : `Conferi ${selectedSerials.length} Serial(is) e Aceito`}
         </button>
       </form>
     </Modal>

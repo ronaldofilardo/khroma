@@ -58,7 +58,7 @@ export function FlowchartCanvas({
             tabIndex={0}
             aria-pressed={isSelected}
             aria-label={node.sublabel ? `${node.label} — ${node.sublabel}` : node.label}
-            className="cursor-pointer focus:outline-none"
+            className="cursor-pointer"
             onClick={() => onSelectNode(node.id)}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {

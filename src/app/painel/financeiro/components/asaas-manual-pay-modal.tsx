@@ -52,7 +52,7 @@ export function AsaasManualPayModal({ chargeId }: { readonly chargeId: string })
         />
         Forçar se Asaas indisponível
       </label>
-      <Button type="submit" size="sm" disabled={pending}>{pending ? 'Salvando…' : 'Confirmar'}</Button>
+      <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>{pending ? 'Salvando…' : 'Confirmar'}</Button>
       <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>Fechar</Button>
       <FormFeedback ok={state.ok} message={state.message} />
     </form>

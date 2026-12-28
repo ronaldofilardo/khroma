@@ -68,7 +68,7 @@ export function CatalogProductSelect({
       </select>
       {!hasInstalledEquipments && !isHardwareSelected && (
         <div className="mt-2 rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2.5 text-xs text-[var(--status-info-text)]">
-          ℹ️ <strong>Equipamento Necessário:</strong> Este consumidor ainda não possui equipamentos instalados. Para vincular serviços e licenças Khroma, instale primeiro um equipamento físico homologado ou cadastre um equipamento Não-Khroma.
+          <strong>Equipamento Necessário:</strong> Este consumidor ainda não possui equipamentos instalados. Para vincular serviços e licenças Khroma, instale primeiro um equipamento físico homologado ou cadastre um equipamento Não-Khroma.
         </div>
       )}
       {availableHardwareProducts.length === 0 && (

@@ -70,7 +70,7 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
       <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
         <span>
           Soma das linhas faturáveis: {formatMoney(lineTotal)}
-          {Math.abs(lineTotal - report.total) < 0.005 && ' ✓ confere com o total'}
+          {Math.abs(lineTotal - report.total) < 0.005 && ' (confere com o total)'}
         </span>
         <span>
           Gerado em {formatDate(report.generatedAt)}

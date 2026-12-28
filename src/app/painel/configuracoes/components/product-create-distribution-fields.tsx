@@ -57,9 +57,9 @@ export function ProductCreateDistributionFields({
               placeholder="0,00"
               value={values[actor.key]}
               onChange={(event) => onValueChange(actor.key, event.target.value)}
-              className="w-full rounded border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2 py-1 text-right font-bold text-xs text-[var(--color-text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
+              className="w-full rounded border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2 py-1 text-right font-bold text-xs text-[var(--color-text-primary)] focus:border-[var(--color-primary)]"
             />
-            <span className="text-[9px] text-[var(--color-text-secondary)] truncate">{actor.subtitle}</span>
+            <span className="text-[11px] text-[var(--color-text-secondary)] truncate">{actor.subtitle}</span>
           </div>
         ))}
       </div>

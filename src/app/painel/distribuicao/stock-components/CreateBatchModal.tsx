@@ -40,7 +40,7 @@ export function CreateBatchModal({
         </div>
       )}
 
-      <form action={modal.immediateFormAction} onSubmit={handleSubmit} className="flex flex-col gap-4 text-xs">
+      <form action={modal.immediateFormAction} onSubmit={handleSubmit} aria-busy={modal.isPending} className="flex flex-col gap-4 text-xs">
         <input type="hidden" name="productEntriesJson" value={JSON.stringify(modal.draft.entries)} />
         <CreateBatchHeaderInputs
           suppliers={suppliers}

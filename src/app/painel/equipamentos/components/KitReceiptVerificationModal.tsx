@@ -86,8 +86,8 @@ export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, onLink
             </div>
             <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border-subtle)]">
               <button type="button" onClick={onClose} className="px-3 py-1.5 rounded border border-[var(--color-border-subtle)] font-semibold">Cancelar</button>
-              <button type="submit" disabled={isPending || !allConfirmed} className="px-4 py-1.5 rounded bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)] font-semibold hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">
-                {isPending ? 'Verificando e Consignando...' : 'Concluir Conferência & Consignar'}
+              <button type="submit" disabled={isPending || !allConfirmed} aria-busy={isPending} className="px-4 py-1.5 rounded bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)] font-semibold hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">
+                {isPending ? 'Verificando e Consignando…' : 'Concluir Conferência & Consignar'}
               </button>
             </div>
           </form>

@@ -45,7 +45,7 @@ export function ManualSerialInput({ onSubmitSerial, isPending }: ManualSerialInp
           onClick={() => setIsExpanded(false)}
           className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
         >
-          ✕ Fechar
+          Fechar
         </button>
       </div>
 
@@ -57,7 +57,7 @@ export function ManualSerialInput({ onSubmitSerial, isPending }: ManualSerialInp
           onChange={(event) => setManualValue(event.target.value)}
           placeholder="Ex: XT01-2026-0001"
           required
-          className="flex-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-xs font-mono text-[var(--color-text-primary)] focus:border-[var(--status-info-border)] focus:outline-none"
+          className="flex-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-xs font-mono text-[var(--color-text-primary)] focus:border-[var(--status-info-border)]"
         />
         <button
           type="submit"

@@ -21,7 +21,7 @@ export function BatchSerialMissingInputs({
   if (entries.length === 0) {
     return (
       <div className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3 text-center text-xs font-semibold text-[var(--status-active-text)]">
-        ✓ Todas as unidades previstas deste lote já foram conferidas!
+        Todas as unidades previstas deste lote já foram conferidas.
       </div>
     );
   }
@@ -49,7 +49,7 @@ export function BatchSerialMissingInputs({
                   id={`missing-product-${slotIndex}`}
                   value={entry.productId}
                   onChange={(event) => onChangeProduct(slotIndex, event.target.value)}
-                  className="w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--status-info-border)] focus:outline-none"
+                  className="w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--status-info-border)]"
                 >
                   <option value="">Selecione o produto...</option>
                   {products.map((prod) => (
@@ -69,7 +69,7 @@ export function BatchSerialMissingInputs({
                   value={entry.serialNumber}
                   placeholder={`S/N da unidade #${unitNumber}`}
                   onChange={(event) => onChangeSerial(slotIndex, event.target.value)}
-                  className={`w-full rounded border px-2.5 py-1.5 text-xs font-mono transition-colors focus:border-[var(--status-info-border)] focus:outline-none ${serialInputClass}`}
+                  className={`w-full rounded border px-2.5 py-1.5 text-xs font-mono transition-colors focus:border-[var(--status-info-border)] ${serialInputClass}`}
                 />
               </div>
             </div>

@@ -62,7 +62,7 @@ export function SidebarContent({
 
         {NAV_GROUPS.map((group) => (
           <div key={group.id} className="mb-5">
-            <p className="px-3 pb-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[var(--academy-text-3)]">
+            <p className="px-3 pb-1.5 text-xs font-semibold text-[var(--academy-text-3)]">
               {group.label}
             </p>
             <ul className="space-y-0.5">

@@ -72,9 +72,10 @@ export function ResolveRequestModal({ target, onClose, formAction, isPending, er
           <button
             type="submit"
             disabled={isPending}
-            className="rounded bg-[var(--status-danger-text)] px-4 py-1.5 text-xs font-semibold text-[var(--text-inverse)] transition-colors hover:bg-[var(--status-danger-text)]"
+            aria-busy={isPending}
+            className="rounded bg-[var(--status-danger-text)] px-4 py-1.5 text-xs font-semibold text-[var(--text-inverse)] transition-colors hover:opacity-90"
           >
-            {isPending ? 'Salvando...' : 'Confirmar Recusa'}
+            {isPending ? 'Salvando…' : 'Confirmar Recusa'}
           </button>
         </div>
       </form>

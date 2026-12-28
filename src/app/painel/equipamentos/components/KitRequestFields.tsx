@@ -98,7 +98,7 @@ export function KitRequestFields({
             Total do pedido: <strong>{safeQuantity} {safeQuantity === 1 ? 'kit' : 'kits'}</strong> = {safeQuantity}× {selectedProduct?.code ?? 'equipamento'} + {safeQuantity * safeCameras}× {selectedCamera?.code ?? 'câmera(s)'}
           </div>
           <p className="text-[11px] text-[var(--text-secondary)] italic">
-            ℹ️ O Gestor Distribuidor fará o pareamento e montagem física das câmeras no equipamento antes do despacho.
+            O Gestor Distribuidor fará o pareamento e montagem física das câmeras no equipamento antes do despacho.
           </p>
         </div>
       )}

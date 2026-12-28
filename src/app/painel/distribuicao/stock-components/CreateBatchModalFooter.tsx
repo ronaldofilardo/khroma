@@ -35,6 +35,7 @@ export function CreateBatchModalFooter({
           formNoValidate
           formAction={openBatchAction}
           disabled={isPending || !canSaveOpenBatch || hasDuplicates}
+          aria-busy={isPending}
           title={duplicateTitle ?? (!canSaveOpenBatch ? 'Todos os seriais foram preenchidos. Grave no Estoque Central.' : undefined)}
           className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3.5 py-1.5 font-semibold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
@@ -44,10 +45,11 @@ export function CreateBatchModalFooter({
           type="submit"
           formNoValidate
           disabled={isPending || hasDuplicates}
+          aria-busy={isPending}
           title={duplicateTitle}
           className="rounded bg-[var(--accent-brand)] px-3.5 py-1.5 font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          {isPending ? 'Gravando...' : 'Gravar no Estoque Central'}
+          {isPending ? 'Gravando…' : 'Gravar no Estoque Central'}
         </button>
       </div>
     </div>

@@ -87,7 +87,7 @@ function ReplaceEquipmentModalContent({
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} aria-busy={pending}>
             {pending ? 'Substituindo…' : 'Confirmar substituição'}
           </Button>
         </div>

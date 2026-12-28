@@ -38,7 +38,7 @@ export function BatchSerialExistingList({ inventories, totalExpected }: Existing
               key={inventory.id}
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--status-active-surface)] text-[var(--status-active-text)] border border-[var(--status-active-border)]"
             >
-              <span>✓</span>
+              <span>OK</span>
               <span>{inventory.serialNumber}</span>
               {productLabel && (
                 <span className="font-sans text-[10px] opacity-80">({productLabel})</span>

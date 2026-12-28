@@ -32,7 +32,7 @@ export function BatchDispatchGroupCard({
           type="button" onClick={() => setExpanded((prev) => !prev)} aria-expanded={expanded}
           className="flex items-center gap-2 text-left text-sm font-bold text-[var(--color-text-primary)] hover:underline"
         >
-          <span aria-hidden="true" className="text-[10px] text-[var(--color-text-muted)]">{expanded ? '▼' : '▶'}</span>
+          <svg className={`h-3 w-3 shrink-0 text-[var(--color-text-muted)] transition-transform ${expanded ? 'rotate-90' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
           <span>{group.distributorName}</span>
         </button>
         <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-info-text)]">

@@ -44,7 +44,7 @@ export function BatchSerialInputsGrid({
                 aria-label={`Produto ${entryIndex + 1}, Número de Série ${serialIndex + 1}`}
                 aria-invalid={isDuplicate}
                 onChange={(event) => onUpdateSerial(serialIndex, event.target.value)}
-                className={`w-full rounded border px-2 py-1 text-xs font-mono font-medium uppercase transition-colors focus:outline-none ${inputClass}`}
+                className={`w-full rounded border px-2 py-1 text-xs font-mono font-medium uppercase transition-colors ${inputClass}`}
               />
               {isDuplicate && <span className="text-[10px] font-semibold text-[var(--status-danger-text)]">S/N duplicado</span>}
             </div>

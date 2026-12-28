@@ -22,7 +22,7 @@ export function BatchProductFallbackSelect({
         id="batch-product-select"
         value={selectedProductId}
         onChange={(event) => onSelectProduct(event.target.value)}
-        className="w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--status-info-border)] focus:outline-none"
+        className="w-full rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--status-info-border)]"
       >
         <option value="">Selecione o produto de hardware...</option>
         {products.map((prod) => (

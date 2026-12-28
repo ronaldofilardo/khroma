@@ -35,7 +35,7 @@ export function FaturamentoFilterBar({
           type="text"
           placeholder="Ex.: 2026-11"
           defaultValue={currentPeriod ?? ''}
-          className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
+          className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)]"
         />
       </div>
 
@@ -47,7 +47,7 @@ export function FaturamentoFilterBar({
           id="filter-status"
           name="status"
           defaultValue={currentStatus ?? ''}
-          className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
+          className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)]"
         >
           <option value="">Todos os status</option>
           <option value="EMITIDA">EMITIDA</option>
@@ -65,7 +65,7 @@ export function FaturamentoFilterBar({
             id="filter-integrator"
             name="integratorId"
             defaultValue={currentIntegratorId ?? ''}
-            className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
+            className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)]"
           >
             <option value="">Todos os integradores</option>
             {integrators.map((integrator) => (
@@ -87,7 +87,7 @@ export function FaturamentoFilterBar({
           type="text"
           placeholder="Nome do cliente..."
           defaultValue={currentConsumerQuery ?? ''}
-          className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
+          className="mt-1 h-8 rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-2 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)]"
         />
       </div>
 

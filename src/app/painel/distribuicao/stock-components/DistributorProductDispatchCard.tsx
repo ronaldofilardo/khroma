@@ -68,7 +68,7 @@ export function DistributorProductDispatchCard({
                   <input type="checkbox" aria-label={`Incluir ${order.request.requestCode}`} checked={Boolean(checkedIds[order.request.id])} disabled={order.availableStock.length === 0} onChange={() => onToggleBatch(order.request.id)} className="h-3 w-3 shrink-0 rounded" />
                   <RequestCodeBadge code={order.request.requestCode} originCode={order.request.originRequest?.requestCode} />
                 </span>
-                <span className="truncate font-mono text-[10px] font-semibold text-[var(--status-active-text)]">{serials.length > 0 ? serials.map((sn) => `★ ${sn}`).join(', ') : `${order.remaining} un pendente`}</span>
+                <span className="truncate font-mono text-[10px] font-semibold text-[var(--status-active-text)]">{serials.length > 0 ? serials.map((sn) => ` ${sn}`).join(', ') : `${order.remaining} un pendente`}</span>
               </div>
             );
           })}

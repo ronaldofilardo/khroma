@@ -78,7 +78,7 @@ export function ReceiptLinksModal({
               href={`/painel/consumidores/${account.accountId}`}
               className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]"
             >
-              Abrir {account.accountName} e Solicitar 1º Boleto →
+              Abrir {account.accountName} e Solicitar 1º Boleto
             </Link>
           ))}
         </div>
@@ -88,7 +88,7 @@ export function ReceiptLinksModal({
           <button type="button" onClick={onClose} disabled={isPending} className="rounded border border-[var(--color-border-subtle)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--surface-inset)]">
             Agora não
           </button>
-          <button type="submit" disabled={isPending} className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">
+          <button type="submit" disabled={isPending} aria-busy={isPending} className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">
             {isPending ? 'Vinculando…' : `Confirmar ${links.length} vínculo(s)`}
           </button>
         </form>

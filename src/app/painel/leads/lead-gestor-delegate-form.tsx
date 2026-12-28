@@ -34,7 +34,7 @@ export function LeadGestorDelegateForm({
         name="integratorOrgId"
         defaultValue={isDirectlyWithGestor ? '' : (currentAssignedOrgId ?? '')}
         aria-label="Vincular integrador ao lead"
-        className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:outline-none max-w-[160px]"
+        className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--color-primary)] max-w-[160px]"
         disabled={isDelegatePending}
       >
         <option value="" disabled>

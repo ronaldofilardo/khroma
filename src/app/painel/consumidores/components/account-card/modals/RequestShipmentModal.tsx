@@ -75,7 +75,7 @@ const RequestShipmentModalContent: FC<RequestShipmentModalProps> = ({
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={pending || hasUnsavedTerms} className="bg-[var(--color-primary)] text-[var(--accent-brand-contrast)]">
+          <Button type="submit" disabled={pending || hasUnsavedTerms} aria-busy={pending}>
             {pending ? 'Enviando…' : 'Solicitar 1 unidade'}
           </Button>
         </div>

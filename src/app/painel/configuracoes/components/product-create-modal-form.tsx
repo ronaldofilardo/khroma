@@ -66,7 +66,7 @@ export function ProductCreateModalForm({
 
       <FormFeedback ok={state.ok} message={state.message} />
 
-      <Button type="submit" size="sm" disabled={pending} className="self-start mt-2">
+      <Button type="submit" size="sm" disabled={pending} aria-busy={pending} className="self-start mt-2">
         {pending ? 'Salvando…' : 'Cadastrar Produto Completo'}
       </Button>
     </form>

@@ -51,7 +51,7 @@ export function FlowStepPopover({ step, manualBaseHref, hidePanelLinks = false, 
           aria-label="Fechar detalhes da etapa"
           className="rounded-[var(--radius-md)] px-2 py-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-inset)] hover:text-[var(--text-primary)]"
         >
-          ✕
+          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
     </div>

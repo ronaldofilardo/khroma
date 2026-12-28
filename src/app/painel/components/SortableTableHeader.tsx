@@ -17,7 +17,7 @@ export function SortableTableHeader<TColumn extends string>({
 }) {
   const isActive = activeColumn === column;
   const ariaSort = isActive ? (direction === 'asc' ? 'ascending' : 'descending') : 'none';
-  const indicator = isActive ? (direction === 'asc' ? '▲' : '▼') : '↕';
+  const indicator = isActive ? (direction === 'asc' ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7') : 'M8 9l4-4 4 4m0 6l-4 4-4-4';
 
   return (
     <th scope="col" aria-sort={ariaSort} className={`py-2 font-medium ${align === 'right' ? 'text-right' : 'text-left'}`}>
@@ -29,7 +29,7 @@ export function SortableTableHeader<TColumn extends string>({
         }`}
       >
         <span>{label}</span>
-        <span aria-hidden="true" className="text-[10px] leading-none">{indicator}</span>
+        <svg aria-hidden="true" className="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d={indicator} /></svg>
       </button>
     </th>
   );

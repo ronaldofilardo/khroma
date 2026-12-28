@@ -44,7 +44,7 @@ export function OnboardingExpandedHeader({
             disabled={isPending}
             className="text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
           >
-            Ocultar guia ✕
+            Ocultar guia
           </button>
         </div>
       </div>

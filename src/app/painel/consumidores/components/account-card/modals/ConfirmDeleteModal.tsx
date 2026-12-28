@@ -31,6 +31,8 @@ const ConfirmDeleteModalContent: FC<ConfirmDeleteModalProps> = ({
   return (
     <ModalBase
       isOpen={isOpen}
+      role="alertdialog"
+      confirmOnDismiss={false}
       onClose={() => !pending && onClose()}
       title="Confirmar Remoção do Ativo"
       description="Esta ação remove definitivamente o item e seus serviços associados deste consumidor."
@@ -69,8 +71,9 @@ const ConfirmDeleteModalContent: FC<ConfirmDeleteModalProps> = ({
               </Button>
               <Button
                 type="submit"
+                variant="danger"
                 disabled={pending}
-                className="bg-[var(--status-danger-text)] hover:bg-[var(--status-danger-text)] text-[var(--text-inverse)] font-medium"
+                aria-busy={pending}
               >
                 {pending ? 'Removendo…' : 'Sim, Remover Definitivamente'}
               </Button>

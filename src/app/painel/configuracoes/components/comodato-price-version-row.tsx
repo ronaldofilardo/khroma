@@ -69,7 +69,7 @@ export function ComodatoPriceVersionRow({
             value={row?.[col.key] ?? ''}
             onChange={(event) => onUpdateCell(product.id, col.key, event.target.value)}
             placeholder="0,00"
-            className="w-24 rounded border border-[var(--border-default)] bg-[var(--color-surface)] px-2 py-1 text-right font-mono font-semibold text-[var(--color-text-primary)] focus:border-[var(--color-primary)] focus:outline-none"
+            className="w-24 rounded border border-[var(--border-default)] bg-[var(--color-surface)] px-2 py-1 text-right font-mono font-semibold text-[var(--color-text-primary)] focus:border-[var(--color-primary)]"
           />
         </td>
       ))}

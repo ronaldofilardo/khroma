@@ -23,9 +23,7 @@ export function DemandProductRow({ row }: Props) {
             aria-expanded={expanded}
             className="flex items-center gap-2 text-left font-semibold text-[var(--color-text-primary)] hover:underline"
           >
-            <span aria-hidden="true" className="text-[10px] text-[var(--color-text-muted)]">
-              {expanded ? '▼' : '▶'}
-            </span>
+            <svg className={`h-3 w-3 shrink-0 text-[var(--color-text-muted)] transition-transform ${expanded ? 'rotate-90' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
             <span>{row.productCode} — {row.productName}</span>
           </button>
           <div className="pl-4 text-[11px] text-[var(--color-text-muted)]">
@@ -50,7 +48,7 @@ export function DemandProductRow({ row }: Props) {
               </p>
             ) : (
               <div className="flex flex-col gap-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
+                <p className="text-[11px] font-semibold text-[var(--color-text-secondary)]">
                   Rastreio de demanda (Gestor → Integrador → Cliente → Pedido → Data)
                 </p>
                 {row.traces.map((trace) => (

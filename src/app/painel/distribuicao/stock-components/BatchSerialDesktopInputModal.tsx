@@ -59,8 +59,8 @@ export function BatchSerialDesktopInputModal({
               <button type="button" onClick={onClose} className="rounded border border-[var(--border-default)] px-3 py-1.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-colors">
                 Cancelar
               </button>
-              <button type="submit" disabled={modal.isPending || modal.filledEntries.length === 0} className="rounded bg-[var(--accent-brand)] px-4 py-1.5 font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                {modal.isPending ? 'Gravando...' : `Dar Entrada dos Seriais (${modal.filledEntries.length})`}
+              <button type="submit" disabled={modal.isPending || modal.filledEntries.length === 0} aria-busy={modal.isPending} className="rounded bg-[var(--accent-brand)] px-4 py-1.5 font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                {modal.isPending ? 'Gravando…' : `Dar Entrada dos Seriais (${modal.filledEntries.length})`}
               </button>
             </div>
           </form>

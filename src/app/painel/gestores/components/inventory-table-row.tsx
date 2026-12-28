@@ -66,7 +66,7 @@ export function InventoryTableRow({
                 }`}
               >
                 <span>{serviceEntry.productName}</span>
-                <span className="text-[8px] opacity-75 font-mono">({serviceEntry.status})</span>
+                <span className="text-[11px] opacity-75 font-mono">({serviceEntry.status})</span>
               </span>
             ))}
           </div>

@@ -90,7 +90,7 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
 
         <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
           <button type="button" onClick={onClose} disabled={isPending} className="px-3 py-1.5 rounded border border-[var(--border-default)] font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]">Cancelar</button>
-          <button type="submit" disabled={isPending} className="px-4 py-1.5 rounded bg-[var(--accent-brand)] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">{isPending ? 'Enviando...' : 'Confirmar Pedido'}</button>
+          <button type="submit" disabled={isPending} aria-busy={isPending} className="px-4 py-1.5 rounded bg-[var(--accent-brand)] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50">{isPending ? 'Enviando…' : 'Confirmar Pedido'}</button>
         </div>
       </form>
     </Modal>
