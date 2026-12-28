@@ -31,7 +31,7 @@ export function ContractTermSelector({
         <span className="font-semibold text-[var(--text-primary)]">
           Plano de Comodato &amp; Vencimento
         </span>
-        <p className="text-[11px] text-[var(--text-muted)]">
+        <p className="text-xs text-[var(--text-muted)]">
           {isLocked
             ? `Condições travadas após solicitação de equipamento ou boleto de ativação (${contractTermMonths}x, venc. dia ${dueDay}).`
             : 'Editável até solicitar equipamentos ao Gestor/Suporte ou solicitar o boleto de ativação da 1ª licença.'}
@@ -60,7 +60,7 @@ export function ContractTermSelector({
           })}
         </div>
         <div className="flex items-center gap-1.5">
-          <label htmlFor="commercial-due-day" className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label htmlFor="commercial-due-day" className="text-xs font-medium text-[var(--text-secondary)]">
             Vencimento:
           </label>
           <select

@@ -38,7 +38,7 @@ export function AsaasSyncBar({
           </form>
         )}
       </div>
-      <div className="mt-2 flex flex-wrap justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+      <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-[var(--text-muted)]">
         <span>
           Última atualização:{' '}
           <strong>{lastSyncAt ? new Date(lastSyncAt).toLocaleString('pt-BR') : 'ainda não realizada'}</strong>

@@ -29,8 +29,8 @@ export function StockTrackingRow({ record, onSelectSerial, onSelectRequestCode }
     >
       <td className="py-3 pr-3">
         <div className="font-mono text-xs font-bold text-[var(--color-text-primary)]">{record.serialNumber}</div>
-        <div className="text-[11px] text-[var(--color-text-secondary)]">{record.productCode} — {record.productName}</div>
-        <div className="text-[10px] text-[var(--color-text-muted)]">
+        <div className="text-xs text-[var(--color-text-secondary)]">{record.productCode} — {record.productName}</div>
+        <div className="text-xs text-[var(--color-text-muted)]">
           Lote {record.batchCode ?? '—'}{record.supplierInvoiceNumber ? ` · NF ${record.supplierInvoiceNumber}` : ''}
         </div>
       </td>
@@ -58,11 +58,11 @@ export function StockTrackingRow({ record, onSelectSerial, onSelectRequestCode }
           {LOCATION_PREFIX[record.locationKind]}: {record.locationLabel}
         </div>
         {record.locationAddress && (
-          <div className="max-w-[220px] truncate text-[10px] text-[var(--color-text-muted)]" title={record.locationAddress}>
+          <div className="max-w-[220px] truncate text-xs text-[var(--color-text-muted)]" title={record.locationAddress}>
             {record.locationAddress}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--color-text-secondary)]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
           {record.activeRequestCode && (
             onSelectRequestCode ? (
               <button
@@ -85,14 +85,14 @@ export function StockTrackingRow({ record, onSelectSerial, onSelectRequestCode }
       <td className="py-3 pr-3">
         <Badge tone={toStockBadgeTone(licenseChip.tone)}>{licenseChip.label}</Badge>
         {record.license.latestPeriod && (
-          <div className="mt-0.5 text-[10px] text-[var(--color-text-muted)]">Ref. {record.license.latestPeriod}</div>
+          <div className="mt-0.5 text-xs text-[var(--color-text-muted)]">Ref. {record.license.latestPeriod}</div>
         )}
       </td>
       <td className="py-3 text-right">
         <button
           type="button"
           onClick={(ev) => { ev.stopPropagation(); onSelectSerial(record.serialNumber); }}
-          className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]"
+          className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]"
         >
           Rastrear
         </button>

@@ -49,9 +49,9 @@ export function DestinationCell({ primary }: { readonly primary: EquipmentReques
   return (
     <td className="py-3">
       <div className="font-semibold text-[var(--color-text-primary)]">{primary.requesterOrg?.name ?? 'Integrador'}</div>
-      {finalIntegrator && <div className="text-[11px] text-[var(--status-info-text)]">→ Integrador: {finalIntegrator}</div>}
+      {finalIntegrator && <div className="text-xs text-[var(--status-info-text)]">Integrador: {finalIntegrator}</div>}
       {primary.consumerAccount && (
-        <div className="text-[11px] text-[var(--color-text-secondary)]">Cliente: {primary.consumerAccount.name}</div>
+        <div className="text-xs text-[var(--color-text-secondary)]">Cliente: {primary.consumerAccount.name}</div>
       )}
     </td>
   );

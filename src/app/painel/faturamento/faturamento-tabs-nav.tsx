@@ -40,7 +40,7 @@ export function FaturamentoTabsNav({
           >
             {tab.label}
             {tab.count !== undefined && tab.count > 0 && (
-              <span className="ml-1.5 rounded-full bg-black/15 px-1.5 py-0.5 text-[10px]">{tab.count}</span>
+              <span className="ml-1.5 rounded-full bg-black/15 px-1.5 py-0.5 text-xs">{tab.count}</span>
             )}
           </Link>
         );

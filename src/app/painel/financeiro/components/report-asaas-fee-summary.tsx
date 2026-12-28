@@ -37,11 +37,11 @@ export function ReportAsaasFeeSummary({
         <span className="font-semibold text-[var(--text-primary)]">
           Taxas operacionais Asaas: {feeLines.length} parcela(s) paga(s) × R$ 2,00 = {formatMoney(totalFees)}
         </span>
-        <span className="text-[11px] text-[var(--text-secondary)]">
+        <span className="text-xs text-[var(--text-secondary)]">
           Taxas operacionais não são contestáveis nem estornáveis.
         </span>
       </div>
-      <ul className="mt-2 space-y-1 border-t border-[var(--color-border-subtle)] pt-2 text-[11px] text-[var(--text-secondary)]">
+      <ul className="mt-2 space-y-1 border-t border-[var(--color-border-subtle)] pt-2 text-xs text-[var(--text-secondary)]">
         {feeLines.map((line, index) => (
           <li key={line.id ?? `fee-${index}`} className="flex flex-wrap justify-between gap-2">
             <span>{line.installmentLabel ?? line.description}</span>

@@ -67,7 +67,7 @@ export function LocationCheckinQrScanner({
           type="button"
           onClick={() => setCameraEnabled(false)}
           aria-label="Desativar câmera QR"
-          className="absolute left-2 top-2 rounded bg-[var(--surface-card)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)]"
+          className="absolute left-2 top-2 rounded bg-[var(--surface-card)] px-2 py-1 text-xs font-medium text-[var(--text-primary)]"
         >
           Desativar câmera
         </button>
@@ -76,14 +76,14 @@ export function LocationCheckinQrScanner({
             type="button"
             onClick={() => void scanner.toggleTorch()}
             aria-label="Alternar lanterna"
-            className="absolute right-2 top-2 rounded bg-[var(--surface-card)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)]"
+            className="absolute right-2 top-2 rounded bg-[var(--surface-card)] px-2 py-1 text-xs font-medium text-[var(--text-primary)]"
           >
             {scanner.torchActive ? 'Desligar luz' : 'Lanterna'}
           </button>
         )}
       </div>
       {scanner.usingJsFallback && (
-        <p className="text-[11px] text-[var(--text-muted)]">Leitura JS local ativa (nenhuma imagem é enviada ou salva).</p>
+        <p className="text-xs text-[var(--text-muted)]">Leitura JS local ativa (nenhuma imagem é enviada ou salva).</p>
       )}
       {scanner.cameraError && (
         <p className="text-xs text-[var(--status-danger-text)]">{scanner.cameraError}</p>

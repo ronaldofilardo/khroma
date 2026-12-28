@@ -44,7 +44,7 @@ export function ProductEditCommercialFields({
             />
           </div>
           {currentPrice && (
-            <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">
+            <span className="text-xs text-[var(--text-muted)] mt-0.5 block">
               Vigente: {formatMoney(currentPrice.amount)}/mês
             </span>
           )}
@@ -81,7 +81,7 @@ export function ProductEditCommercialFields({
             placeholder="0,00"
             className="w-28 rounded border border-[var(--border-default)] bg-[var(--surface-canvas)] px-2 py-1 text-xs font-semibold text-[var(--text-primary)]"
           />
-          <span className="text-[10px] text-[var(--text-muted)] ml-1.5">
+          <span className="text-xs text-[var(--text-muted)] ml-1.5">
             (Pago ao Fornecedor pelo comodato físico do hardware)
           </span>
         </div>

@@ -61,7 +61,7 @@ export function ConsumerChargesTable({
                     {charge.status}
                   </span>
                   {charge.activationStep === 'PAGO_INFORMADO' && (
-                    <span className="ml-1 rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
+                    <span className="ml-1 rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
                       Pagamento informado
                     </span>
                   )}

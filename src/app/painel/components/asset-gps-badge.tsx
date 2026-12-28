@@ -26,13 +26,13 @@ export function AssetGpsBadge({
         >
           {latitude.toFixed(5)}, {longitude.toFixed(5)}
           {accuracyMeters && (
-            <span className="text-[10px] text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               (±{Math.round(accuracyMeters)}m)
             </span>
           )}
         </a>
         {addressSnapshot && (
-          <span className="text-[11px] text-[var(--color-text-secondary)] line-clamp-1">
+          <span className="text-xs text-[var(--color-text-secondary)] line-clamp-1">
             {addressSnapshot}
           </span>
         )}

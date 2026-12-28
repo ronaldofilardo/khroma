@@ -29,7 +29,7 @@ export function CompanyIdentityFields({
           value={company.documentMasked ?? '***'}
           className={`${INPUT_CLASS} opacity-75 font-mono cursor-not-allowed`}
         />
-        <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Chave fiscal protegida com hash e criptografia.</span>
+        <span className="text-xs text-[var(--text-muted)] mt-0.5 block">Chave fiscal protegida com hash e criptografia.</span>
       </div>
     </div>
   );

@@ -17,23 +17,23 @@ function UnitServiceRow({
 }: RowProps) {
   const hasOptional = selectedIds.length > 0;
   const badgeClass = hasOptional
-    ? 'rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]'
-    : 'rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]';
+    ? 'rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-info-text)]'
+    : 'rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-1.5 py-0.5 text-xs text-[var(--text-muted)]';
 
   return (
     <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-inset)]/60 p-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-[var(--text-primary)]">Unidade {unitIndex + 1} ({unitLabel})</span>
           <span className={badgeClass}>{hasOptional ? `+ ${selectedIds.length} opcional(is)` : 'Somente obrigatórios'}</span>
         </div>
         <div className="flex items-center gap-1.5">
           {hasOptional && (
-            <button type="button" disabled={disabled} onClick={onApplyToAll} className="rounded border border-[var(--border-default)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50">
+            <button type="button" disabled={disabled} onClick={onApplyToAll} className="rounded border border-[var(--border-default)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50">
               Aplicar a todas
             </button>
           )}
-          <button type="button" disabled={disabled} aria-expanded={expanded} onClick={onToggleExpand} className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)] disabled:opacity-50">
+          <button type="button" disabled={disabled} aria-expanded={expanded} onClick={onToggleExpand} className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-info-text)] disabled:opacity-50">
             {expanded ? 'Ocultar' : hasOptional ? 'Editar' : 'Adicionar opcionais'}
           </button>
         </div>

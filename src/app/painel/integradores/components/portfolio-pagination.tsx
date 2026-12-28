@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Pagination } from '@/design-system/primitives/pagination';
 
 type PortfolioPaginationProps = {
   readonly page: number;
@@ -24,43 +24,14 @@ export function PortfolioPagination({
   search,
   integratorId,
 }: PortfolioPaginationProps) {
-  if (totalPages <= 1) return null;
-
-  const hasPrev = page > 1;
-  const hasNext = page < totalPages;
-  const btnClass =
-    'rounded border border-[var(--border-subtle)] px-2.5 py-1 text-xs transition-colors hover:bg-[var(--surface-subtle)]';
-  const disabledClass =
-    'rounded border border-[var(--border-subtle)] px-2.5 py-1 text-xs opacity-40 pointer-events-none';
-
   return (
-    <nav
-      aria-label="Paginação de clientes finais da carteira"
-      className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]"
-    >
-      <span className="tabular-nums">
-        Página {page} de {totalPages} ({totalCount} clientes finais)
-      </span>
-      <div className="flex gap-2">
-        {hasPrev ? (
-          <Link href={buildPageHref(page - 1, search, integratorId)} className={btnClass}>
-            Anterior
-          </Link>
-        ) : (
-          <span aria-disabled="true" className={disabledClass}>
-            Anterior
-          </span>
-        )}
-        {hasNext ? (
-          <Link href={buildPageHref(page + 1, search, integratorId)} className={btnClass}>
-            Próxima
-          </Link>
-        ) : (
-          <span aria-disabled="true" className={disabledClass}>
-            Próxima
-          </span>
-        )}
-      </div>
-    </nav>
+    <Pagination
+      ariaLabel="Paginação de clientes finais da carteira"
+      page={page}
+      totalPages={totalPages}
+      totalCount={totalCount}
+      itemLabel="clientes finais"
+      getHref={(targetPage) => buildPageHref(targetPage, search, integratorId)}
+    />
   );
 }

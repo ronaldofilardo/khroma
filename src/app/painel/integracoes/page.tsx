@@ -82,7 +82,7 @@ export default async function IntegracoesPage() {
                   <td className="p-3 font-semibold text-[var(--color-text-primary)]">{evt.eventType}</td>
                   <td className="p-3 text-[var(--status-info-text)] font-medium">{evt.targetSystem}</td>
                   <td className="p-3">
-                    <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]">
+                    <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
                       {evt.status}
                     </span>
                   </td>

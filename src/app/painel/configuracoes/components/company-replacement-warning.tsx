@@ -14,7 +14,7 @@ export function CompanyProductReplacementWarning({
   return (
     <div className="rounded-lg border-2 border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-3.5 text-xs text-[var(--text-primary)] flex flex-col gap-2.5">
       <div className="flex items-center gap-2 text-xs font-semibold text-[var(--status-pending-text)]">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--status-pending-surface)] text-[var(--status-pending-text)] font-black text-[11px]">!</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--status-pending-surface)] text-[var(--status-pending-text)] font-black text-xs">!</span>
         <span>Trava de Segurança: Troca de Concessionária / Vigência</span>
       </div>
       <div className="space-y-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -24,7 +24,7 @@ export function CompanyProductReplacementWarning({
           <strong className="text-[var(--text-primary)]">{formatMoney(existingLink.repassAmount)}</strong>).
         </p>
         <p className="m-0 font-medium text-[var(--text-primary)]">Ao confirmar esta operação:</p>
-        <ul className="list-disc list-inside space-y-0.5 text-[11px] pl-1 text-[var(--text-secondary)]">
+        <ul className="list-disc list-inside space-y-0.5 text-xs pl-1 text-[var(--text-secondary)]">
           <li>O vínculo anterior com <strong className="text-[var(--text-primary)]">{existingLink.companyName}</strong> será <strong className="text-[var(--status-pending-text)]">encerrado na data de hoje</strong> no catálogo.</li>
           <li>Esta concessionária assumirá a vigência imediata como fornecedora responsável.</li>
           <li>O histórico anterior permanece salvo para auditoria, relatórios e prestação de contas.</li>

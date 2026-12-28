@@ -66,7 +66,7 @@ export function AcceptanceAuditTable({ records }: { readonly records: readonly A
                   <td className="p-3 font-mono text-xs">
                     {record.proofHmacShort ? `HMAC ${record.proofHmacShort}…` : 'Sem selo'}
                     {record.hasCommercialSnapshot ? (
-                      <div className="font-sans text-[11px] text-[var(--status-active-text)]">
+                      <div className="font-sans text-xs text-[var(--status-active-text)]">
                         Snapshot comercial congelado
                       </div>
                     ) : null}

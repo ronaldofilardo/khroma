@@ -26,7 +26,7 @@ export function DistributorMyRequestsCard({ myRequests }: CardProps) {
               Minhas Solicitações de Remessa ao Suporte Central Khroma
             </h2>
             {pendingCount > 0 && (
-              <span className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-pending-text)]">
+              <span className="rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2 py-0.5 text-xs font-bold text-[var(--status-pending-text)]">
                 {pendingCount} Pendente(s)
               </span>
             )}

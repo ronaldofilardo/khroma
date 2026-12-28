@@ -77,7 +77,7 @@ export function CatalogEquipmentFields({
             type="button"
             disabled={disabled}
             onClick={onExpandUnits}
-            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] disabled:opacity-50"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] disabled:opacity-50"
           >
             Separar locais individuais
           </button>

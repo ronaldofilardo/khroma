@@ -30,23 +30,23 @@ export function StockSerialTimelineSection({
                 <span className="font-semibold text-[var(--color-text-primary)]">
                   {mov.fromStatus ? `${mov.fromStatus} → ${mov.toStatus}` : mov.toStatus}
                 </span>
-                <span className="text-[11px] text-[var(--color-text-muted)]">
+                <span className="text-xs text-[var(--color-text-muted)]">
                   {formatDateTime(mov.occurredAtIso)}
                 </span>
               </div>
               {(mov.fromOrgName || mov.toOrgName) && (
-                <div className="mt-1 text-[11px] text-[var(--color-text-secondary)]">
+                <div className="mt-1 text-xs text-[var(--color-text-secondary)]">
                   {mov.fromOrgName ?? 'Central'} → {mov.toOrgName ?? 'Central'}
                 </div>
               )}
               {(mov.requestCode || mov.dispatchDocNumber) && (
-                <div className="mt-1 flex flex-wrap gap-2 text-[11px] font-medium text-[var(--color-text-primary)]">
+                <div className="mt-1 flex flex-wrap gap-2 text-xs font-medium text-[var(--color-text-primary)]">
                   {mov.requestCode && <span>Pedido: {mov.requestCode}</span>}
                   {mov.dispatchDocNumber && <span>NF/Doc Remessa: {mov.dispatchDocNumber}</span>}
                 </div>
               )}
               {mov.reason && (
-                <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">{mov.reason}</p>
+                <p className="mt-1 text-xs text-[var(--color-text-muted)]">{mov.reason}</p>
               )}
             </li>
           ))}

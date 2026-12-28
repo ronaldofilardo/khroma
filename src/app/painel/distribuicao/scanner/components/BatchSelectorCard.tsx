@@ -47,14 +47,14 @@ export function BatchSelectorCard({
                 <span className="font-bold text-sm text-[var(--text-primary)]">
                   {batch.code}
                 </span>
-                <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
+                <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-bold text-[var(--status-info-text)]">
                   {currentCount} / {batch.expectedQuantity} un ({percent}%)
                 </span>
               </div>
               <p className="text-xs text-[var(--color-text-secondary)] font-medium">
                 {batch.productCode} — {batch.productName}
               </p>
-              <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                 Fornecedor: {batch.supplierName} • Status: {batch.status}
               </p>
             </button>

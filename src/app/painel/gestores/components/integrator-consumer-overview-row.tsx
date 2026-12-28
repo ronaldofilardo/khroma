@@ -24,13 +24,13 @@ export function IntegratorConsumerOverviewRow({
         >
           {consumer.name}
         </Link>
-        <div className="text-[11px] text-[var(--color-text-secondary)]">{consumer.documentMasked}</div>
+        <div className="text-xs text-[var(--color-text-secondary)]">{consumer.documentMasked}</div>
       </td>
       <td className="py-2 pr-3">{consumer.ddd ?? '—'}</td>
       <td className="py-2 pr-3">
         <div>{consumer.products.join(', ') || '—'}</div>
         {consumer.equipmentSerials.length > 0 && (
-          <div className="text-[11px] text-[var(--color-text-secondary)]">
+          <div className="text-xs text-[var(--color-text-secondary)]">
             S/N: {consumer.equipmentSerials.join(', ')}
           </div>
         )}
@@ -46,7 +46,7 @@ export function IntegratorConsumerOverviewRow({
           {' · '}
           {consumer.latestChargeStatus ?? 'Sem parcela'}
         </div>
-        <div className="text-[11px] text-[var(--color-text-secondary)]">
+        <div className="text-xs text-[var(--color-text-secondary)]">
           {isOverdue ? `${consumer.daysOverdue}d atraso · ` : ''}
           {consumer.paymentOrigin}
         </div>

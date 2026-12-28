@@ -22,7 +22,7 @@ export function ReportComodatoPaymentButton({
         {pending ? 'Informando...' : state.ok ? 'Informado' : 'Informar Pagamento'}
       </Button>
       {!state.ok && state.message !== '' && (
-        <span className="text-[11px] text-[var(--status-danger-text)]">{state.message}</span>
+        <span className="text-xs text-[var(--status-danger-text)]">{state.message}</span>
       )}
     </form>
   );

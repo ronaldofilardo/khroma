@@ -33,7 +33,7 @@ export function FulfillSuporteSerialPicker({
               />
               <span className="font-mono font-bold text-[var(--color-text-primary)]">{stockRecord.serialNumber}</span>
             </span>
-            <span className="text-[11px] text-[var(--color-text-secondary)]">
+            <span className="text-xs text-[var(--color-text-secondary)]">
               Lote: {stockRecord.batch?.code ?? 'Avulso'}
               {stockRecord.batch?.supplierInvoiceNumber ? ` · NF ${stockRecord.batch.supplierInvoiceNumber}` : ''}
             </span>

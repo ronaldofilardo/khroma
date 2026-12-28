@@ -65,7 +65,7 @@ export function IntegratorSerialLinkFooter({ detail, consumerAccounts, requests 
               disabled={!selectedAccountId}
               className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-50"
             >
-              Vincular ao Cliente →
+              Vincular ao Cliente
             </button>
           </div>
         )}
@@ -85,7 +85,7 @@ export function IntegratorSerialLinkFooter({ detail, consumerAccounts, requests 
           onClick={onClose}
           className="rounded bg-[var(--accent-brand)] px-3 py-1.5 font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]"
         >
-          Abrir Conta do Cliente →
+          Abrir Conta do Cliente
         </Link>
       </section>
     );

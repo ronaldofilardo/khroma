@@ -31,7 +31,7 @@ function FilterFieldSelect({ id, label, emptyLabel, value, options, onChange }: 
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[11px] font-semibold text-[var(--color-text-secondary)]">{label}</label>
+      <label htmlFor={id} className="text-xs font-semibold text-[var(--color-text-secondary)]">{label}</label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className={CONTROL_CLASS}>
         <option value="">{emptyLabel}</option>
         {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
@@ -46,7 +46,7 @@ export function SimulatorEquipmentsFilters({
   return (
     <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
       <div className="flex min-w-[200px] flex-1 flex-col gap-1">
-        <label htmlFor="sim-equip-search" className="text-[11px] font-semibold text-[var(--color-text-secondary)]">
+        <label htmlFor="sim-equip-search" className="text-xs font-semibold text-[var(--color-text-secondary)]">
           Buscar por série (S/N)
         </label>
         <input

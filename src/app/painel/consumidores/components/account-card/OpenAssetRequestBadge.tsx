@@ -25,12 +25,12 @@ export function OpenAssetRequestBadge({
         <Link
           href={buildEquipmentRequestHref(openRequest.requestCode)}
           title="Abrir pedido em Equipamentos"
-          className={`rounded border px-2 py-1 text-[10px] font-semibold hover:brightness-110 ${display.badgeClass}`}
+          className={`rounded border px-2 py-1 text-xs font-semibold hover:brightness-110 ${display.badgeClass}`}
         >
           {label}
         </Link>
       ) : (
-        <span className={`rounded border px-2 py-1 text-[10px] font-semibold ${display.badgeClass}`}>
+        <span className={`rounded border px-2 py-1 text-xs font-semibold ${display.badgeClass}`}>
           {label}
         </span>
       )}

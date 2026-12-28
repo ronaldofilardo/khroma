@@ -21,7 +21,7 @@ export function LeadGestorDelegateForm({
 
   if (partners.length === 0) {
     return (
-      <div className="text-[11px] text-[var(--text-muted)] italic">
+      <div className="text-xs text-[var(--text-muted)] italic">
         Nenhum integrador na sua carteira
       </div>
     );

@@ -58,7 +58,7 @@ const ConfirmDeleteModalContent: FC<ConfirmDeleteModalProps> = ({
                   desvinculados/removidos em conjunto.
                 </div>
               )}
-              <p className="mt-2 text-[11px] text-[var(--status-danger-text)]">
+              <p className="mt-2 text-xs text-[var(--status-danger-text)]">
                 Esta ação é definitiva. As mensalidades e o total a pagar deste consumidor serão recalculados imediatamente.
               </p>
             </div>

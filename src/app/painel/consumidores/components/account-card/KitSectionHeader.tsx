@@ -39,7 +39,7 @@ export function KitSectionHeader({
           <button
             type="button"
             onClick={() => locationCtx.openCheckin({ assetIds: hardwareAssetIds, kind: hasPendingLocation ? 'REGISTER' : 'VALIDATE' })}
-            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] transition-opacity hover:opacity-85"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-info-text)] transition-opacity hover:opacity-85"
           >
             {hasPendingLocation ? 'Check-in GPS do kit' : 'Validar GPS do kit'}
           </button>
@@ -48,7 +48,7 @@ export function KitSectionHeader({
           <button
             type="button"
             onClick={() => onRequestKitShipment(kitName, requestableAssets)}
-            className="rounded border border-[var(--accent-brand)] bg-[var(--accent-brand)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-brand-contrast)] transition-colors hover:bg-[var(--accent-brand-hover)]"
+            className="rounded border border-[var(--accent-brand)] bg-[var(--accent-brand)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-brand-contrast)] transition-colors hover:bg-[var(--accent-brand-hover)]"
           >
             Solicitar equipamentos ({requestableAssets.length})
           </button>
@@ -57,7 +57,7 @@ export function KitSectionHeader({
           <button
             type="button"
             onClick={() => onRenameKit({ id: kitId, name: kitName })}
-            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
             Renomear
           </button>
@@ -66,7 +66,7 @@ export function KitSectionHeader({
           <button
             type="button"
             onClick={() => onAddToKit(kitId)}
-            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
             + Adicionar a este kit
           </button>

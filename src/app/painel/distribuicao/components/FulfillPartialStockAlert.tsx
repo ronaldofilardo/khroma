@@ -26,9 +26,9 @@ export function FulfillPartialStockAlert({
         <button
           type="button"
           onClick={onRequestSuporte}
-          className="self-start rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)] transition-colors"
+          className="self-start rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-2.5 py-1 text-xs font-semibold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)] transition-colors"
         >
-          Solicitar {missingCount} faltante(s) ao Suporte Central →
+          Solicitar {missingCount} faltante(s) ao Suporte Central
         </button>
       )}
     </div>

@@ -17,14 +17,14 @@ function CepStatusFeedback({
   readonly data: { street: string; neighborhood: string; city: string; state: string } | null;
 }) {
   if (loading) {
-    return <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Buscando CEP...</span>;
+    return <span className="mt-1 block text-xs text-[var(--text-muted)]">Buscando CEP...</span>;
   }
   if (error) {
-    return <span className="mt-1 block text-[11px] text-[var(--status-pending-text)]">{error}</span>;
+    return <span className="mt-1 block text-xs text-[var(--status-pending-text)]">{error}</span>;
   }
   if (!data) return null;
   const summary = [data.street, data.neighborhood, `${data.city}/${data.state}`].filter(Boolean).join(' — ');
-  return <span className="mt-1 block text-[11px] text-[var(--status-active-text)]">{summary}</span>;
+  return <span className="mt-1 block text-xs text-[var(--status-active-text)]">{summary}</span>;
 }
 
 /** Campos de endereço (CEP com lookup ViaCEP/BrasilAPI + número) e contato do consumidor. */

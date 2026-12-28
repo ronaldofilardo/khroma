@@ -27,9 +27,9 @@ export function AccountOpenRequestsBanner({
       {canManage && (
         <Link
           href={buildEquipmentRequestHref(requests[0]?.requestCode)}
-          className="shrink-0 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-1.5 text-[11px] font-bold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)]"
+          className="shrink-0 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-1.5 text-xs font-bold text-[var(--status-pending-text)] hover:bg-[var(--status-pending-surface)]"
         >
-          Acompanhar em Equipamentos →
+          Acompanhar em Equipamentos
         </Link>
       )}
     </div>

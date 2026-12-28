@@ -37,7 +37,7 @@ export function InlinePriceUpdateForm({
         {pending ? 'Salvando…' : 'Atualizar Preço'}
       </Button>
       {state.message && (
-        <span className={`text-[11px] font-medium ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
+        <span className={`text-xs font-medium ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
           {state.message}
         </span>
       )}

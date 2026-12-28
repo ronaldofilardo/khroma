@@ -56,7 +56,7 @@ export function KitKindToggle({
         É equipamento Khroma
       </label>
       {kind === 'thirdParty' && (
-        <span className="rounded border border-[var(--status-pending-border)] px-2 py-1 text-[10px] font-semibold text-[var(--status-pending-text)]">
+        <span className="rounded border border-[var(--status-pending-border)] px-2 py-1 text-xs font-semibold text-[var(--status-pending-text)]">
           Não Khroma · registro direto
         </span>
       )}

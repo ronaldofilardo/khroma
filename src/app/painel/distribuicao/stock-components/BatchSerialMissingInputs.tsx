@@ -30,7 +30,7 @@ export function BatchSerialMissingInputs({
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-primary)]">
         <span>Vincule produto e número de série ({entries.length} faltante(s)):</span>
-        <span className="text-[11px] text-[var(--text-muted)]">Preencha ou bipe cada S/N</span>
+        <span className="text-xs text-[var(--text-muted)]">Preencha ou bipe cada S/N</span>
       </div>
       <div className="flex flex-col gap-2 max-h-60 overflow-y-auto p-2 rounded border border-[var(--border-subtle)] bg-[var(--surface-inset)]">
         {entries.map((entry, slotIndex) => {
@@ -42,7 +42,7 @@ export function BatchSerialMissingInputs({
           return (
             <div key={`missing-slot-${slotIndex}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2">
               <div className="flex flex-col gap-1">
-                <label htmlFor={`missing-product-${slotIndex}`} className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                <label htmlFor={`missing-product-${slotIndex}`} className="text-xs font-semibold text-[var(--text-secondary)]">
                   Unidade #{unitNumber} — Produto/Equipamento
                 </label>
                 <select
@@ -60,7 +60,7 @@ export function BatchSerialMissingInputs({
                 </select>
               </div>
               <div className="flex flex-col gap-1">
-                <label htmlFor={`missing-serial-${slotIndex}`} className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                <label htmlFor={`missing-serial-${slotIndex}`} className="text-xs font-semibold text-[var(--text-secondary)]">
                   Unidade #{unitNumber} — Número de Série (S/N)
                 </label>
                 <input

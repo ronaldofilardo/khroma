@@ -46,14 +46,14 @@ export function DistributorProductDispatchCard({
             <input type="checkbox" aria-label={`Selecionar todos de ${cluster.productName}`} checked={allSelected} disabled={selectable.length === 0} onChange={toggleAll} className="mt-0.5 shrink-0 rounded text-[var(--status-info-text)]" />
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-[var(--color-text-primary)]" title={`${cluster.productCode} — ${cluster.productName}`}>{cluster.productCode} — {cluster.productName}</p>
-              <p className="text-[10px] text-[var(--color-text-secondary)] tabular-nums">{cluster.totalReservedForCluster} res. · {freeCount} livre(s) · {selectedCount}/{cluster.orders.length} sel.</p>
+              <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">{cluster.totalReservedForCluster} res. · {freeCount} livre(s) · {selectedCount}/{cluster.orders.length} sel.</p>
             </div>
           </div>
-          <span className="shrink-0 rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-info-text)] tabular-nums">{cluster.orders.length} ped. · {cluster.totalRemaining} un</span>
+          <span className="shrink-0 rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-info-text)] tabular-nums">{cluster.orders.length} ped. · {cluster.totalRemaining} un</span>
         </div>
 
         {cluster.availablePool.length === 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2.5 py-1.5 text-[11px] text-[var(--status-pending-text)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2.5 py-1.5 text-xs text-[var(--status-pending-text)]">
             <span>{resolveEmptyNotice(cluster.reservedElsewhereCount, incomingCount)}</span>
             {onOpenDemandTab && <button type="button" onClick={onOpenDemandTab} className="shrink-0 font-bold underline hover:opacity-80">Ver em Demanda &amp; Compras</button>}
           </div>
@@ -63,12 +63,12 @@ export function DistributorProductDispatchCard({
           {cluster.orders.map((order) => {
             const serials = serialsByRequest[order.request.id] ?? order.suggestedSerials;
             return (
-              <div key={order.request.id} className="flex items-center justify-between gap-2 text-[11px]">
+              <div key={order.request.id} className="flex items-center justify-between gap-2 text-xs">
                 <span className="flex items-center gap-1.5 min-w-0">
                   <input type="checkbox" aria-label={`Incluir ${order.request.requestCode}`} checked={Boolean(checkedIds[order.request.id])} disabled={order.availableStock.length === 0} onChange={() => onToggleBatch(order.request.id)} className="h-3 w-3 shrink-0 rounded" />
                   <RequestCodeBadge code={order.request.requestCode} originCode={order.request.originRequest?.requestCode} />
                 </span>
-                <span className="truncate font-mono text-[10px] font-semibold text-[var(--status-active-text)]">{serials.length > 0 ? serials.map((sn) => ` ${sn}`).join(', ') : `${order.remaining} un pendente`}</span>
+                <span className="truncate font-mono text-xs font-semibold text-[var(--status-active-text)]">{serials.length > 0 ? serials.map((sn) => ` ${sn}`).join(', ') : `${order.remaining} un pendente`}</span>
               </div>
             );
           })}
@@ -89,7 +89,7 @@ export function DistributorProductDispatchCard({
         )}
       </div>
 
-      <button type="button" onClick={() => setExpandedAdjust((prev) => !prev)} aria-expanded={expandedAdjust} className="self-start text-[11px] font-semibold text-[var(--status-info-text)] hover:underline">
+      <button type="button" onClick={() => setExpandedAdjust((prev) => !prev)} aria-expanded={expandedAdjust} className="self-start text-xs font-semibold text-[var(--status-info-text)] hover:underline">
         {expandedAdjust ? 'Ocultar ajustes' : 'Ajustar seriais / recusar'}
       </button>
     </div>

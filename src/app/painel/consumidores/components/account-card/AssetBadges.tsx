@@ -30,7 +30,7 @@ export function AssetBadges({
       />
       <span className="font-semibold text-[var(--text-primary)]">{asset.description}</span>
       {isChild && (
-        <span className="font-mono text-[11px] text-[var(--text-muted)]">({asset.productCode})</span>
+        <span className="font-mono text-xs text-[var(--text-muted)]">({asset.productCode})</span>
       )}
       {asset.serialNumber && (
         <span className="rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 font-mono text-xs font-semibold tracking-wide text-[var(--status-info-text)]">
@@ -38,7 +38,7 @@ export function AssetBadges({
         </span>
       )}
       {asset.bundleComponentSerials && asset.bundleComponentSerials.length > 0 && (
-        <span className="rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--status-active-text)]">
+        <span className="rounded-md border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--status-active-text)]">
           +{asset.bundleComponentSerials.length} câmera(s): {asset.bundleComponentSerials.join(', ')}
         </span>
       )}
@@ -49,12 +49,12 @@ export function AssetBadges({
         <span className="text-xs text-[var(--text-secondary)]">{asset.productLabel}</span>
       )}
       {asset.replacedByItemId !== null && (
-        <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
+        <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
           Substituído
         </span>
       )}
       {isChild && !asset.parentIsActive && (
-        <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] text-[var(--status-pending-text)]">
+        <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs text-[var(--status-pending-text)]">
           Aguardando S/N do equipamento
         </span>
       )}

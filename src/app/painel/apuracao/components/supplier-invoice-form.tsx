@@ -82,7 +82,7 @@ export function SupplierInvoiceForm({
             {pending ? 'Salvando…' : 'Confirmar NF'}
           </Button>
           {hasDivergence ? (
-            <span className="rounded-[var(--radius-xs)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 font-mono text-[11px] tabular-nums text-[var(--status-pending-text)]">
+            <span className="rounded-[var(--radius-xs)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 font-mono text-xs tabular-nums text-[var(--status-pending-text)]">
               Divergência: {liveDiff > 0 ? '+' : ''}{formatMoney(liveDiff)}
             </span>
           ) : null}

@@ -21,7 +21,7 @@ export function RequestHistorySection({
         <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
           {title}
         </h3>
-        <span className="text-[11px] text-[var(--color-text-muted)]">{requests.length} registro(s)</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{requests.length} registro(s)</span>
       </div>
 
       {requests.length === 0 ? (
@@ -57,7 +57,7 @@ export function RequestHistorySection({
                   <td className="py-2.5 font-semibold text-[var(--color-text-primary)]">
                     {requestRecord.requesterOrg?.name ?? 'Integrador'}
                     {requestRecord.isKit && requestRecord.consumerAccount && (
-                      <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
+                      <span className="block text-xs font-normal text-[var(--status-info-text)]">
                         Cliente: <strong>{requestRecord.consumerAccount.name}</strong>
                       </span>
                     )}

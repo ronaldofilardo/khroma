@@ -78,8 +78,8 @@ export function ProductLinksCard({
                     <span
                       className={
                         link.vigent
-                          ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)]'
-                          : 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-primary)]'
+                          ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)]'
+                          : 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs text-[var(--color-text-primary)]'
                       }
                     >
                       {link.vigent ? 'Vigente' : 'Encerrado'}

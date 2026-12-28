@@ -23,12 +23,12 @@ export function InTransitEquipmentRow({ equipment, onOpenKitModal, formAction, i
         <span className="text-xs text-[var(--text-secondary)]">— {equipment.product.name}</span>
         {activeRequestCode && <RequestCodeBadge code={activeRequestCode} />}
         {transportInvoice && (
-          <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-info-text)]">
+          <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--status-info-text)]">
             NF Remessa: {transportInvoice}
           </span>
         )}
         {isKit && (
-          <span className="rounded bg-[var(--status-info-surface)] text-[var(--status-info-text)] text-[10px] font-bold px-1.5 py-0.5">
+          <span className="rounded bg-[var(--status-info-surface)] text-[var(--status-info-text)] text-xs font-bold px-1.5 py-0.5">
             Kit ({equipment.bundleComponents?.length} câmeras)
           </span>
         )}

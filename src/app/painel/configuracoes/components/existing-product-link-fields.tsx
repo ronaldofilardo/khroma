@@ -28,7 +28,7 @@ export function ExistingProductLinkFields({
         <span className="block text-xs font-semibold text-[var(--text-primary)]">
           Vincular Produto Já Existente no Catálogo
         </span>
-        <span className="text-[11px] text-[var(--text-secondary)]">
+        <span className="text-xs text-[var(--text-secondary)]">
           Selecione o produto que esta concessionária irá operar e defina os repasses de comodato e licença.
         </span>
       </div>
@@ -48,7 +48,7 @@ export function ExistingProductLinkFields({
           ))}
         </select>
         {selectedProduct && (
-          <div className="mt-1 flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+          <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             <span className="font-medium text-[var(--text-primary)]">Classificação:</span>
             <span>{selectedProduct.isHardware ? 'Hardware Khroma' : 'Serviço Plataforma'}</span>
             {selectedProduct.hasComodato && <span className="text-[var(--status-pending-text)] font-semibold">• Comodato Ativo</span>}
@@ -61,7 +61,7 @@ export function ExistingProductLinkFields({
       )}
 
       {selectedProductId !== '' && !existingLink && (
-        <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2 text-[11px] text-[var(--status-info-text)]">
+        <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2 text-xs text-[var(--status-info-text)]">
           Primeira concessão: este produto ainda não possui concessionária vinculada. Esta empresa assumirá a vigência inicial.
         </div>
       )}

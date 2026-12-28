@@ -37,7 +37,7 @@ export function IntegratorInTransitBatchGroup({
           {invoiceNumbers.map((invoice) => (
             <span
               key={invoice}
-              className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-info-text)]"
+              className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--status-info-text)]"
             >
               NF Remessa: {invoice}
             </span>

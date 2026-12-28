@@ -39,7 +39,7 @@ export function IntegratorRequestRow({
       <tr ref={rowRef} className={rowTone}>
         <td className={isChild ? 'py-3 pl-6 border-l-2 border-[var(--status-info-border)]' : 'py-3'}>
           <RequestCodeBadge code={requestRecord.requestCode} />
-          <span className="mt-1 block text-[11px] text-[var(--color-text-secondary)]">
+          <span className="mt-1 block text-xs text-[var(--color-text-secondary)]">
             {new Date(requestRecord.createdAt).toLocaleDateString('pt-BR')}
           </span>
         </td>

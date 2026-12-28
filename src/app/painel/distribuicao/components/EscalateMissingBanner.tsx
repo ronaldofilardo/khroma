@@ -48,7 +48,7 @@ export function EscalateMissingBanner({
             <p className="font-bold text-[var(--status-pending-text)]">
               Falta em estoque local: {totalMissingUnits} unidade(s) em {missingOrders.length} pedido(s)
             </p>
-            <p className="text-[11px] text-[var(--color-text-secondary)]">
+            <p className="text-xs text-[var(--color-text-secondary)]">
               Encaminhe tudo ao Suporte Central de uma vez. Os pedidos reabrem automaticamente após o recebimento físico confirmado pelo Gestor.
             </p>
           </div>
@@ -75,7 +75,7 @@ export function EscalateMissingBanner({
             <div key={order.request.id} className="py-2 flex items-center justify-between gap-2 text-xs">
               <div>
                 <p className="font-semibold text-[var(--color-text-primary)]">{order.request.product.code} — {order.request.product.name}</p>
-                <p className="text-[11px] text-[var(--color-text-secondary)]">{order.request.requesterOrg?.name ?? 'Integrador'}</p>
+                <p className="text-xs text-[var(--color-text-secondary)]">{order.request.requesterOrg?.name ?? 'Integrador'}</p>
               </div>
               <span className="font-mono font-bold text-[var(--status-pending-text)]">{order.missingQuantity} un</span>
             </div>

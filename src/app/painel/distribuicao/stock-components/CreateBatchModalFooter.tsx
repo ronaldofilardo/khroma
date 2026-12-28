@@ -19,7 +19,7 @@ export function CreateBatchModalFooter({
 
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
-      <div className="text-[11px] text-[var(--text-secondary)] italic">
+      <div className="text-xs text-[var(--text-secondary)] italic">
         * Lotes abertos podem ser bipados no galpão via mobile pelo estoquista.
       </div>
       <div className="flex items-center gap-2 w-full sm:w-auto justify-end">

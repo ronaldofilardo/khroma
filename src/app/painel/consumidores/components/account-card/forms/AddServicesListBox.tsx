@@ -33,7 +33,7 @@ export function AddServicesListBox({
     <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 text-xs">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <span className="font-semibold text-[var(--text-primary)]">Serviços Disponíveis para Vincular</span>
-        <span className="text-[10px] text-[var(--text-muted)]">
+        <span className="text-xs text-[var(--text-muted)]">
           {selectedServiceIds.length} tipo(s) · {totalNewLicenses} licença(s) · {formatMoney(totalMonthly)}/mês
         </span>
       </div>
@@ -45,12 +45,12 @@ export function AddServicesListBox({
         disabled={pending}
       />
       {candidateCount > availableServices.length && (
-        <p className="mt-2 text-[11px] text-[var(--text-muted)]">
+        <p className="mt-2 text-xs text-[var(--text-muted)]">
           Serviços que já estão em todos os equipamentos selecionados foram ocultados.
         </p>
       )}
       {hasPartialDuplicates && (
-        <p className="mt-1 text-[11px] text-[var(--status-pending-text)]">
+        <p className="mt-1 text-xs text-[var(--status-pending-text)]">
           Equipamentos que já possuem o serviço selecionado serão ignorados automaticamente (sem duplicar cobrança).
         </p>
       )}

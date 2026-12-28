@@ -20,7 +20,7 @@ export function ManagerRoutesBadge({
       {routes.map((route) => (
         <span
           key={route.ddd}
-          className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--status-info-text)]"
+          className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 font-mono text-xs font-bold text-[var(--status-info-text)]"
         >
           DDD {route.ddd}
         </span>

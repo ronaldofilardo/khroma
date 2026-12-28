@@ -24,7 +24,7 @@ export function ConfirmBatchReceiptList({
         <button
           type="button"
           onClick={onToggleAll}
-          className="text-[11px] font-semibold text-[var(--status-info-text)] hover:underline"
+          className="text-xs font-semibold text-[var(--status-info-text)] hover:underline"
         >
           {allSelected ? 'Desmarcar todos' : 'Marcar todos'}
         </button>
@@ -35,7 +35,7 @@ export function ConfirmBatchReceiptList({
           return (
             <label
               key={equipment.id}
-              className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[var(--text-primary)] cursor-pointer select-none"
+              className="flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--text-primary)] cursor-pointer select-none"
             >
               <input
                 type="checkbox"

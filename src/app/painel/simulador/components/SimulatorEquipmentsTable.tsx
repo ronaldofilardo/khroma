@@ -23,21 +23,21 @@ function EquipmentRow({ row, onSimulateSerial }: {
     <tr className="border-b border-[var(--color-border-subtle)] last:border-b-0">
       <td className="px-4 py-3">
         <div className="font-mono font-semibold text-[var(--color-text-primary)]">{row.serialNumber}</div>
-        <div className="text-[11px] text-[var(--color-text-secondary)]">{row.productCode} — {row.productName}</div>
+        <div className="text-xs text-[var(--color-text-secondary)]">{row.productCode} — {row.productName}</div>
       </td>
       <td className="px-4 py-3">
-        <span className={`inline-flex rounded border px-2 py-0.5 text-[11px] font-semibold ${equipmentBadge.className}`}>
+        <span className={`inline-flex rounded border px-2 py-0.5 text-xs font-semibold ${equipmentBadge.className}`}>
           {equipmentBadge.label}
         </span>
       </td>
       <td className="px-4 py-3">
-        <span className={`inline-flex rounded border px-2 py-0.5 text-[11px] font-semibold ${activationBadge.className}`}>
+        <span className={`inline-flex rounded border px-2 py-0.5 text-xs font-semibold ${activationBadge.className}`}>
           {activationBadge.label}
         </span>
       </td>
       <td className="px-4 py-3">
         <div className="text-[var(--color-text-primary)]">{row.consumerName ?? '—'}</div>
-        <div className="text-[11px] text-[var(--color-text-secondary)]">{row.integratorName ?? '—'}</div>
+        <div className="text-xs text-[var(--color-text-secondary)]">{row.integratorName ?? '—'}</div>
       </td>
       <td className="px-4 py-3">
         <EquipmentLocationCell gps={row.gps} consumerCep={row.consumerCep} locationPrecision={row.locationPrecision} />
@@ -45,7 +45,7 @@ function EquipmentRow({ row, onSimulateSerial }: {
       <td className="px-4 py-3 text-right">
         <button
           type="button" onClick={() => onSimulateSerial(row.serialNumber)}
-          className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]"
+          className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]"
         >
           Simular esta série
         </button>
@@ -60,7 +60,7 @@ export function SimulatorEquipmentsTable({ pageData, isLoading, onPageChange, on
       <div className="overflow-x-auto">
         <table className="w-full min-w-[780px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-[11px] font-semibold text-[var(--color-text-secondary)]">
+            <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text-secondary)]">
               <th scope="col" className="px-4 py-2.5">Série (S/N) e Produto</th>
               <th scope="col" className="px-4 py-2.5">Status do equipamento</th>
               <th scope="col" className="px-4 py-2.5">Status da licença</th>

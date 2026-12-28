@@ -57,7 +57,7 @@ export function LocationPointForm(props: {
           <label className="flex flex-col gap-1">Término (obra/temporário)<input type="date" value={expiresAt} onChange={(ev) => setExpiresAt(ev.target.value)} className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5 text-xs" /></label>
         </div>
       )}
-      {props.mode === 'location' && radiusMeters >= props.largeRadiusWarningMeters && <p className="text-[11px] text-[var(--status-pending-text)]">Raio amplo: será sinalizado para auditoria do SUPORTE.</p>}
+      {props.mode === 'location' && radiusMeters >= props.largeRadiusWarningMeters && <p className="text-xs text-[var(--status-pending-text)]">Raio amplo: será sinalizado para auditoria do SUPORTE.</p>}
       {props.mode === 'subdivision' && (
         <label className="flex flex-col gap-1">Tipo<select value={kind} onChange={(ev) => setKind(ev.target.value)} className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] px-2 py-1.5 text-xs"><option value="TORRE">Torre</option><option value="BLOCO">Bloco</option><option value="ANDAR">Andar</option><option value="SUBSOLO">Subsolo</option><option value="SETOR">Setor</option><option value="OUTRO">Outro</option></select></label>
       )}

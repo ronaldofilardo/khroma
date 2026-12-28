@@ -39,7 +39,7 @@ export function IntegratorRequestSection({
         <span>
           {isExpanded ? '▾' : '▸'} {title}
         </span>
-        <span className="rounded-full bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)]">
+        <span className="rounded-full bg-[var(--color-surface-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--color-text-secondary)]">
           {count}
         </span>
       </button>

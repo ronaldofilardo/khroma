@@ -39,12 +39,12 @@ export function BatchListRow({
           <button
             type="button"
             onClick={() => onSelect(batch)}
-            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-1 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-1 text-xs font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)] transition-colors"
           >
             + Inserir Seriais
           </button>
         ) : (
-          <span className="text-[11px] text-[var(--color-text-muted)] italic">Finalizado</span>
+          <span className="text-xs text-[var(--color-text-muted)] italic">Finalizado</span>
         )}
       </td>
     </tr>

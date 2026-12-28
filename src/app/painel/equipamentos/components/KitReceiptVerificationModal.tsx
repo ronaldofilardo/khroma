@@ -58,7 +58,7 @@ export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, onLink
             <input type="hidden" name="parentSerial" value={parentEquipment.serialNumber} />
             <input type="hidden" name="scannedSerialsJson" value={JSON.stringify(confirmedSerials)} />
             <div className="rounded-lg border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-3">
-              <span className="block text-[11px] font-semibold text-[var(--status-info-text)]">Equipamento Principal Identificado</span>
+              <span className="block text-xs font-semibold text-[var(--status-info-text)]">Equipamento Principal Identificado</span>
               <span className="text-sm font-mono font-bold text-[var(--color-text-primary)]">{parentEquipment.serialNumber}</span>
               <span className="text-xs text-[var(--color-text-secondary)] block">— {parentEquipment.product.name}</span>
               {targetConsumer && (
@@ -68,7 +68,7 @@ export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, onLink
             <div>
               <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="font-semibold text-[var(--color-text-primary)]">Marque as câmeras recebidas ({confirmedSerials.length}/{expectedComponents.length}):</span>
-                <button type="button" onClick={toggleAll} className="text-[11px] font-semibold text-[var(--status-info-text)] hover:underline">
+                <button type="button" onClick={toggleAll} className="text-xs font-semibold text-[var(--status-info-text)] hover:underline">
                   {allConfirmed ? 'Desmarcar todas' : `Marcar todas (${expectedComponents.length})`}
                 </button>
               </div>
@@ -78,7 +78,7 @@ export function KitReceiptVerificationModal({ isOpen, onClose, onSuccess, onLink
                   return (
                     <label key={comp.id} className="flex items-center justify-between p-1.5 rounded hover:bg-[var(--color-surface)] cursor-pointer">
                       <span className="flex items-center gap-2"><input type="checkbox" checked={isChecked} onChange={() => toggleSerial(comp.serialNumber)} /><span className="font-mono font-bold text-xs">{comp.serialNumber}</span></span>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${isChecked ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>{isChecked ? 'Conferido' : 'Pendente'}</span>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded ${isChecked ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]'}`}>{isChecked ? 'Conferido' : 'Pendente'}</span>
                     </label>
                   );
                 })}

@@ -35,7 +35,7 @@ export function StockTopActionBar({
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="text-[11px] text-[var(--color-text-muted)]">
+        <span className="text-xs text-[var(--color-text-muted)]">
           Atualizado às {formatTimeLabel(fetchedAtIso)}
         </span>
         <button

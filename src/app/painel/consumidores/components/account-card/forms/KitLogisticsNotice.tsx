@@ -20,12 +20,12 @@ export function KitLogisticsNotice({
       <p className="font-bold">
         Prévia Logística: {toRequestCount} equipamento(s) serão salvos no kit aguardando solicitação
       </p>
-      <p className="text-[11px]">
+      <p className="text-xs">
         {inStockCount > 0 ? `${inStockCount} do estoque consignado` : 'Nenhum do estoque consignado'}
         {thirdPartyCount > 0 ? ` · ${thirdPartyCount} de terceiro(s)` : ''}
         {` · ${toRequestCount} equipamento(s) para revisão antes de pedir ao Gestor/Suporte.`}
       </p>
-      <p className="text-[11px]">
+      <p className="text-xs">
         Após salvar o kit, revise ou edite os equipamentos e clique em &quot;Solicitar equipamentos&quot; quando estiver pronto.
       </p>
     </div>

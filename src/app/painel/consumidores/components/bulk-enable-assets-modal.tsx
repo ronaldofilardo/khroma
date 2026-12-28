@@ -63,7 +63,7 @@ export function BulkEnableAssetsModal({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {preview.comodatoHardwares.map((hw) => (
-                  <span key={hw.id} className="rounded bg-[var(--surface-card)] border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+                  <span key={hw.id} className="rounded bg-[var(--surface-card)] border border-[var(--border-subtle)] px-2 py-0.5 font-mono text-xs text-[var(--text-primary)]">
                     {hw.description} ({hw.serialNumber}){hw.installmentAmount ? ` · ${formatMoney(hw.installmentAmount)}` : ''}
                   </span>
                 ))}
@@ -87,7 +87,7 @@ export function BulkEnableAssetsModal({
               <p>1ª Parcela Comodato ({preview.comodatoHardwares.length} equipamento(s)): <strong>{formatMoney(preview.comodatoTotal)}</strong></p>
             )}
             <p className="pt-1 font-bold">Total estimado do 1º boleto: {formatMoney(preview.estimatedTotal)}</p>
-            <p className="text-[11px]">O SUPORTE liberará o boleto; a ativação ocorre após você informar o pagamento e o SUPORTE confirmar.</p>
+            <p className="text-xs">O SUPORTE liberará o boleto; a ativação ocorre após você informar o pagamento e o SUPORTE confirmar.</p>
           </div>
           <FormFeedback ok={state.ok} message={state.message} />
           <div className="flex items-center justify-end gap-3 border-t border-[var(--border-default)] pt-3">

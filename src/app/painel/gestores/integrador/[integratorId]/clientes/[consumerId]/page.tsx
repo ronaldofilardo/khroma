@@ -45,7 +45,7 @@ export default async function GestorConsumerSheetPage({
             href={`/painel/gestores/integrador/${integratorId}?aba=clientes`}
             className="text-xs font-semibold text-[var(--accent-brand-text)] hover:underline"
           >
-            ← Voltar para clientes de {sheet.integratorName}
+            Voltar para clientes de {sheet.integratorName}
           </Link>
           <Heading as="h1" variant="h2" className="mt-1">
             {consumer.name}

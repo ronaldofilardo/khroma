@@ -35,7 +35,7 @@ export function InventoryHeader({
           href="/painel/gestores"
           className="inline-flex items-center gap-1 rounded-md border border-[var(--color-border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--surface-inset)] transition-colors"
         >
-          ← Voltar para Gestores
+          Voltar para Gestores
         </Link>
       </div>
 

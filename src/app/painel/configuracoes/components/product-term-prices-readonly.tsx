@@ -21,11 +21,11 @@ export function ProductTermPricesReadonly({
         <span className="font-bold text-sm text-[var(--color-text-primary)]">
           Valores Mensais de Comodato (Somente Visualização)
         </span>
-        <span className="rounded bg-[var(--color-surface)] border border-[var(--color-border-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-text-secondary)]">
+        <span className="rounded bg-[var(--color-surface)] border border-[var(--color-border-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--color-text-secondary)]">
           Edição via &quot;Alterar Comodato&quot;
         </span>
       </div>
-      <p className="text-[11px] text-[var(--color-text-secondary)] mb-2.5">
+      <p className="text-xs text-[var(--color-text-secondary)] mb-2.5">
         Os valores de 24x, 36x e 48x são versionados globalmente. Para corrigir valores, utilize o botão &quot;Alterar Comodato&quot; na aba Produtos &amp; Serviços.
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

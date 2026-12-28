@@ -25,7 +25,7 @@ export function StockSerialFinancialSection({
           <p className="text-xs text-[var(--color-text-muted)]">Nenhuma cobrança de comodato vinculada.</p>
         ) : (
           <div className="max-h-48 overflow-y-auto rounded border border-[var(--color-border-subtle)]">
-            <table className="w-full text-left text-[11px]">
+            <table className="w-full text-left text-xs">
               <thead className="bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
                 <tr>
                   <th className="px-2 py-1.5">Parc.</th>
@@ -59,7 +59,7 @@ export function StockSerialFinancialSection({
           <p className="text-xs text-[var(--color-text-muted)]">Nenhuma cobrança de licença encontrada.</p>
         ) : (
           <div className="max-h-44 overflow-y-auto rounded border border-[var(--color-border-subtle)]">
-            <table className="w-full text-left text-[11px]">
+            <table className="w-full text-left text-xs">
               <thead className="bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]">
                 <tr>
                   <th className="px-2 py-1.5">Período</th>

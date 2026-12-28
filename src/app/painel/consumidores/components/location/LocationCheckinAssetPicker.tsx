@@ -4,8 +4,8 @@ import type { AssetDto } from '@/app/painel/consumidores/dto';
 import { hasAssetGps } from './location-checkin-defaults';
 import { LocationCheckinQrScanner } from './LocationCheckinQrScanner';
 
-const REGISTERED_BADGE = 'rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-active-text)]';
-const PENDING_BADGE = 'rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-pending-text)]';
+const REGISTERED_BADGE = 'rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-active-text)]';
+const PENDING_BADGE = 'rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-pending-text)]';
 
 export function LocationCheckinAssetPicker({
   hardwareAssets,
@@ -56,7 +56,7 @@ export function LocationCheckinAssetPicker({
       </div>
       <LocationCheckinQrScanner proofMode={proofMethod} onCodeDetected={onMatchSerial} />
       {needsExplicitChoice && (
-        <p className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--status-pending-text)]">
+        <p className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--status-pending-text)]">
           Selecione qual equipamento você está registrando/validando (1 por vez).
         </p>
       )}
@@ -78,7 +78,7 @@ export function LocationCheckinAssetPicker({
                 <span className="flex items-center gap-2">
                   <input type="radio" name="checkin-target-asset" checked={checked} onChange={() => onSelectAsset(asset.id)} />
                   <span className="font-medium text-[var(--text-primary)]">{asset.description}</span>
-                  {asset.serialNumber && <span className="font-mono text-[10px] text-[var(--text-muted)]">{asset.serialNumber}</span>}
+                  {asset.serialNumber && <span className="font-mono text-xs text-[var(--text-muted)]">{asset.serialNumber}</span>}
                 </span>
                 <span className={isLocated ? REGISTERED_BADGE : PENDING_BADGE}>{isLocated ? 'GPS registrado' : 'Sem GPS'}</span>
               </label>
@@ -87,7 +87,7 @@ export function LocationCheckinAssetPicker({
                   value={relocationReasons[asset.id] ?? ''}
                   onChange={(ev) => onChangeRelocationReason(asset.id, ev.target.value)}
                   placeholder="Motivo da relocação deste equipamento (mín. 5 chars)"
-                  className="rounded border border-[var(--status-pending-border)] bg-[var(--surface-card)] px-2 py-1 text-[11px]"
+                  className="rounded border border-[var(--status-pending-border)] bg-[var(--surface-card)] px-2 py-1 text-xs"
                 />
               )}
             </div>

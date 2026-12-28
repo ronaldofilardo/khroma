@@ -25,7 +25,7 @@ export function ReceiptNextStepBanner({ reopenedRequests, onDispatchNow }: Props
               <span className="font-semibold text-[var(--text-primary)]">
                 {summary.requestCode} — {summary.integratorName}
               </span>
-              <span className="text-[11px] text-[var(--text-secondary)]">
+              <span className="text-xs text-[var(--text-secondary)]">
                 {summary.productName} · {summary.receivedSerials.length} serial(is) recebido(s):{' '}
                 <span className="font-mono">{summary.receivedSerials.join(', ')}</span>
               </span>
@@ -36,7 +36,7 @@ export function ReceiptNextStepBanner({ reopenedRequests, onDispatchNow }: Props
                 onClick={() => onDispatchNow(summary)}
                 className="rounded bg-[var(--accent-brand)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition-colors"
               >
-                Despachar agora →
+                Despachar agora
               </button>
             )}
           </div>

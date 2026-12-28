@@ -5,15 +5,15 @@ import type { PortfolioConsumerDto } from '@/modules/hierarchy/server/gestor-por
 
 function formatChargeBadge(chargeStatus: string | null) {
   if (!chargeStatus) {
-    return <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-secondary)]">Sem cobrança</span>;
+    return <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-xs text-[var(--color-text-secondary)]">Sem cobrança</span>;
   }
   if (chargeStatus === 'PAGA') {
-    return <span className="rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--status-active-text)]">Em dia</span>;
+    return <span className="rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-active-text)]">Em dia</span>;
   }
   if (chargeStatus === 'VENCIDA') {
-    return <span className="rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--status-danger-text)]">Inadimplente</span>;
+    return <span className="rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-danger-text)]">Inadimplente</span>;
   }
-  return <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--status-pending-text)]">{chargeStatus}</span>;
+  return <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-pending-text)]">{chargeStatus}</span>;
 }
 
 export function IntegratorConsumersAccordion({
@@ -28,7 +28,7 @@ export function IntegratorConsumersAccordion({
 
   if (realTotal === 0) {
     return (
-      <span className="text-[11px] text-[var(--color-text-muted)] italic">
+      <span className="text-xs text-[var(--color-text-muted)] italic">
         0 clientes atendidos
       </span>
     );
@@ -36,7 +36,7 @@ export function IntegratorConsumersAccordion({
 
   if (consumers.length === 0) {
     return (
-      <span className="text-[11px] text-[var(--color-text-secondary)]">
+      <span className="text-xs text-[var(--color-text-secondary)]">
         {realTotal} cliente{realTotal === 1 ? '' : 's'} atendido{realTotal === 1 ? '' : 's'} (em outra página)
       </span>
     );
@@ -74,20 +74,20 @@ export function IntegratorConsumersAccordion({
                 <tr key={consumer.id} className="hover:bg-[var(--color-surface-subtle)]">
                   <td className="px-3 py-2">
                     <div className="font-medium text-[var(--color-text-primary)]">{consumer.name}</div>
-                    <div className="text-[11px] text-[var(--color-text-muted)]">{consumer.documentMasked}</div>
+                    <div className="text-xs text-[var(--color-text-muted)]">{consumer.documentMasked}</div>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-text-primary)]">
+                    <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-text-primary)]">
                       {consumer.activeContractsCount} ativo(s)
                     </span>
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap gap-1 max-w-xs">
                       {consumer.equipmentSerials.length === 0 ? (
-                        <span className="text-[11px] text-[var(--color-text-muted)]">—</span>
+                        <span className="text-xs text-[var(--color-text-muted)]">—</span>
                       ) : (
                         consumer.equipmentSerials.map((serial) => (
-                          <span key={serial} className="rounded bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-[11px] text-[var(--color-text-primary)]">
+                          <span key={serial} className="rounded bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-xs text-[var(--color-text-primary)]">
                             {serial}
                           </span>
                         ))

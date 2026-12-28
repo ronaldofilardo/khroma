@@ -89,7 +89,7 @@ export function AcademyWelcomeModal({ userId, userRole }: AcademyWelcomeModalPro
             onClick={closeModal}
             className="inline-flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-[var(--space-4)] py-[var(--space-2)] text-sm font-medium text-[var(--color-primary-contrast)] transition-colors hover:bg-[var(--color-primary-hover)]"
           >
-            Ir para o Academy →
+            Ir para o Academy
           </Link>
         </div>
       </div>

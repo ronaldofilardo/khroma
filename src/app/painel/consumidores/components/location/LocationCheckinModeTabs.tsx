@@ -37,7 +37,7 @@ export function LocationCheckinModeTabs({
           Validar localização
         </button>
       </div>
-      <p className="rounded bg-[var(--surface-subtle)] px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)]">
+      <p className="rounded bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
         {MODE_DESCRIPTIONS[kind]}
       </p>
     </div>

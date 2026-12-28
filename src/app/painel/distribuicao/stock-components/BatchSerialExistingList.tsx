@@ -24,7 +24,7 @@ export function BatchSerialExistingList({ inventories, totalExpected }: Existing
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between text-xs font-semibold">
         <span className="text-[var(--text-secondary)]">Seriais já conferidos no lote:</span>
-        <span className="text-[var(--status-active-text)] font-mono text-[11px]">
+        <span className="text-[var(--status-active-text)] font-mono text-xs">
           {inventories.length} de {totalExpected} conferidos
         </span>
       </div>
@@ -36,12 +36,12 @@ export function BatchSerialExistingList({ inventories, totalExpected }: Existing
           return (
             <span
               key={inventory.id}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[var(--status-active-surface)] text-[var(--status-active-text)] border border-[var(--status-active-border)]"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-medium bg-[var(--status-active-surface)] text-[var(--status-active-text)] border border-[var(--status-active-border)]"
             >
               <span>OK</span>
               <span>{inventory.serialNumber}</span>
               {productLabel && (
-                <span className="font-sans text-[10px] opacity-80">({productLabel})</span>
+                <span className="font-sans text-xs opacity-80">({productLabel})</span>
               )}
             </span>
           );

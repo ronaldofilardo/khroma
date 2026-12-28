@@ -89,11 +89,11 @@ export function KitSharedServicesPicker({
 
   return (
     <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 p-2.5">
-      <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+      <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-[var(--text-primary)]">
           Serviços compartilhados do kit (opcional)
         </span>
-        <span className="text-[10px] text-[var(--text-muted)]">
+        <span className="text-xs text-[var(--text-muted)]">
           Até {MAX_SHARED_SERVICES} serviço(s) no nível do kit
         </span>
       </div>

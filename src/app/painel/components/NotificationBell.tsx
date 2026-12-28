@@ -38,7 +38,7 @@ export function NotificationBell({ initialCount }: NotificationBellProps) {
       {totalCount > 0 && (
         <span
           aria-hidden="true"
-          className="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full border border-[var(--surface-card)] bg-[var(--accent-brand)] px-1 text-[10px] font-bold leading-[16px] text-[var(--accent-brand-contrast)]"
+          className="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full border border-[var(--surface-card)] bg-[var(--accent-brand)] px-1 text-xs font-bold leading-[16px] text-[var(--accent-brand-contrast)]"
         >
           {badgeText}
         </span>

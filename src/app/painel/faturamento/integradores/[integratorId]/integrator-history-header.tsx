@@ -14,7 +14,7 @@ export function IntegratorHistoryHeaderCard({ header }: { readonly header: Integ
   return (
     <div className="flex flex-col gap-3">
       <Link href="/painel/faturamento?tab=visao-geral" className="text-xs text-[var(--color-primary)] underline">
-        ← Voltar para Central de Faturamento
+        Voltar para Central de Faturamento
       </Link>
       <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

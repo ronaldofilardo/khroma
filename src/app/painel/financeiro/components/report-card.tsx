@@ -56,7 +56,7 @@ export function ReportCard({ report, canManage }: { readonly report: ReportDto; 
             {formatMoney(report.heldAmount > 0 ? Math.max(report.total - report.heldAmount, 0) : report.total)}
           </span>
           {report.heldAmount > 0 && (
-            <span className="text-[11px] text-[var(--status-pending-text)]">
+            <span className="text-xs text-[var(--status-pending-text)]">
               Bruto: {formatMoney(report.total)} · Retido: {formatMoney(report.heldAmount)}
             </span>
           )}

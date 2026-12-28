@@ -48,7 +48,7 @@ export function LogicalSignalBadge({
   return (
     <span
       title={titleParts.join(' · ')}
-      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${config.className}`}
+      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${config.className}`}
     >
       {config.label}
     </span>

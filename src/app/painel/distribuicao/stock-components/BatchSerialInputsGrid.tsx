@@ -18,10 +18,10 @@ export function BatchSerialInputsGrid({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+        <span className="text-xs font-semibold text-[var(--text-secondary)]">
           Números de Série ({serialNumbers.length} unidades previstas):
         </span>
-        <span className="text-[10px] text-[var(--text-muted)]">Campos em branco ficam pendentes · salvos em MAIÚSCULAS</span>
+        <span className="text-xs text-[var(--text-muted)]">Campos em branco ficam pendentes · salvos em MAIÚSCULAS</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-1.5 border border-[var(--border-subtle)] rounded bg-[var(--surface-card)]">
@@ -46,7 +46,7 @@ export function BatchSerialInputsGrid({
                 onChange={(event) => onUpdateSerial(serialIndex, event.target.value)}
                 className={`w-full rounded border px-2 py-1 text-xs font-mono font-medium uppercase transition-colors ${inputClass}`}
               />
-              {isDuplicate && <span className="text-[10px] font-semibold text-[var(--status-danger-text)]">S/N duplicado</span>}
+              {isDuplicate && <span className="text-xs font-semibold text-[var(--status-danger-text)]">S/N duplicado</span>}
             </div>
           );
         })}

@@ -52,7 +52,7 @@ export function ProductAssociatedServices({
         <span className="text-xs font-semibold text-[var(--status-info-text)]">
           3. Serviços Obrigatórios (BÁSICA) e Opcionais (PLUS) para Kits
         </span>
-        <span className="text-[11px] text-[var(--color-text-secondary)]">
+        <span className="text-xs text-[var(--color-text-secondary)]">
           Serviços obrigatórios são incluídos automaticamente quando o integrador/instalador inserir este equipamento em um kit.
         </span>
       </div>

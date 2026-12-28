@@ -52,7 +52,7 @@ export function SuporteDispatchRow({
       <tr className="hover:bg-[var(--color-surface-subtle)]">
         <td className="py-3">
           <RequestCodeBadge code={primary.requestCode} originCode={primary.originRequest?.requestCode} escalatedCode={primary.escalatedRequests?.[0]?.requestCode} />
-          <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">
+          <div className="text-xs text-[var(--color-text-secondary)] mt-0.5">
             {new Date(primary.createdAt).toLocaleDateString('pt-BR')}
             {group.requests.length > 1 ? ` · ${group.requests.length} pedidos` : ''}
           </div>
@@ -60,30 +60,30 @@ export function SuporteDispatchRow({
         <DestinationCell primary={primary} />
         <td className="py-3">
           <div className="font-medium text-[var(--color-text-primary)]">{group.title}</div>
-          <div className="text-[11px] font-mono text-[var(--color-text-secondary)]">{group.fulfilledUnits}/{group.totalUnits} un</div>
+          <div className="text-xs font-mono text-[var(--color-text-secondary)]">{group.fulfilledUnits}/{group.totalUnits} un</div>
         </td>
-        <td className="py-3 font-mono text-[11px]"><SerialsSummaryCell serialNumbers={group.serialNumbers} /></td>
-        <td className="py-3 font-mono text-[11px]"><InvoiceBadgeCell invoices={invoices} isMissingInvoice={isMissingInvoice} /></td>
+        <td className="py-3 font-mono text-xs"><SerialsSummaryCell serialNumbers={group.serialNumbers} /></td>
+        <td className="py-3 font-mono text-xs"><InvoiceBadgeCell invoices={invoices} isMissingInvoice={isMissingInvoice} /></td>
         <td className="py-3 space-y-1">
-          <span className={`inline-block rounded border px-2 py-0.5 text-[10px] font-bold ${STATUS_BADGE[shipmentStatus]}`}>
+          <span className={`inline-block rounded border px-2 py-0.5 text-xs font-bold ${STATUS_BADGE[shipmentStatus]}`}>
             {SHIPMENT_STATUS_LABEL[shipmentStatus]}
           </span>
-          <div className="text-[10px] text-[var(--status-info-text)]">{resolveM4Badge(primary)}</div>
+          <div className="text-xs text-[var(--status-info-text)]">{resolveM4Badge(primary)}</div>
         </td>
         <td className="py-3 text-right">
           <div className="inline-flex items-center gap-1.5">
             {canActInline && (
               <>
-                <button type="button" disabled={Boolean(primary.isKit)} onClick={() => onFulfill(primary)} className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-40">Atender</button>
-                <button type="button" onClick={() => onReject(primary)} className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-[11px] font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]">Recusar</button>
+                <button type="button" disabled={Boolean(primary.isKit)} onClick={() => onFulfill(primary)} className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] disabled:opacity-40">Atender</button>
+                <button type="button" onClick={() => onReject(primary)} className="rounded border border-[var(--status-danger-border)] px-2 py-1 text-xs font-semibold text-[var(--status-danger-text)] hover:bg-[var(--status-danger-surface)]">Recusar</button>
               </>
             )}
             {hasGroupPending && !expanded && (
-              <button type="button" onClick={() => setExpanded(true)} className="rounded bg-[var(--status-pending-text)] px-2 py-1 text-[11px] font-semibold text-[var(--text-inverse)] hover:bg-[var(--status-pending-text)]">
+              <button type="button" onClick={() => setExpanded(true)} className="rounded bg-[var(--status-pending-text)] px-2 py-1 text-xs font-semibold text-[var(--text-inverse)] hover:bg-[var(--status-pending-text)]">
                 Pendentes
               </button>
             )}
-            <button type="button" onClick={() => setExpanded((prev) => !prev)} aria-expanded={expanded} className="rounded border border-[var(--color-border-subtle)] px-2 py-1 text-[11px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+            <button type="button" onClick={() => setExpanded((prev) => !prev)} aria-expanded={expanded} className="rounded border border-[var(--color-border-subtle)] px-2 py-1 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
               {expanded ? 'Ocultar' : 'Detalhes'}
             </button>
           </div>

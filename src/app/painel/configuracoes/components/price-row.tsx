@@ -30,7 +30,7 @@ export function InlinePriceRow({
         <td className="py-3 px-3 font-mono text-xs font-bold text-[var(--status-info-text)]">{product.code}</td>
         <td className="py-3 px-3 font-medium text-[var(--color-text-primary)]">
           <div>{product.name}</div>
-          <div className="mt-0.5 flex items-center gap-1 text-[10px]">
+          <div className="mt-0.5 flex items-center gap-1 text-xs">
             <span className={`rounded px-1 font-semibold ${product.isHardware ? 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]' : 'bg-[var(--status-info-surface)] text-[var(--status-info-text)]'}`}>
               {product.isHardware ? 'Hardware Khroma' : 'Serviço Plataforma'}
             </span>

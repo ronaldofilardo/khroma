@@ -29,7 +29,7 @@ function MapSelectField({ id, label, emptyLabel, value, options, onChange }: {
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[11px] font-semibold text-[var(--color-text-secondary)]">{label}</label>
+      <label htmlFor={id} className="text-xs font-semibold text-[var(--color-text-secondary)]">{label}</label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className={FIELD_CLASS}>
         <option value="">{emptyLabel}</option>
         {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
@@ -50,7 +50,7 @@ export function SimulatorMapFilters({
     <div className="flex flex-col gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-[200px] flex-1 flex-col gap-1">
-          <label htmlFor="sim-map-search" className="text-[11px] font-semibold text-[var(--color-text-secondary)]">Buscar série, cliente ou parceiro</label>
+          <label htmlFor="sim-map-search" className="text-xs font-semibold text-[var(--color-text-secondary)]">Buscar série, cliente ou parceiro</label>
           <input
             id="sim-map-search" type="search" value={searchDraft} onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Ex.: TOT-2026 ou nome" className={`${FIELD_CLASS} font-mono`}

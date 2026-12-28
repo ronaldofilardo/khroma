@@ -69,7 +69,7 @@ export function ComodatoPriceVersionModal({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-3">
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+            <span className="text-xs font-medium text-[var(--color-text-secondary)]">
               {draftState.changedCount} produto(s) com alteração pendente nesta versão.
             </span>
             <FormFeedback ok={state.ok} message={state.message} />

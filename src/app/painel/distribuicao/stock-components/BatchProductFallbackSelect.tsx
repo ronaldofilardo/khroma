@@ -15,7 +15,7 @@ export function BatchProductFallbackSelect({
 }: FallbackSelectProps) {
   return (
     <div className="flex flex-col gap-1 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] p-2.5">
-      <label htmlFor="batch-product-select" className="text-[11px] font-semibold text-[var(--status-info-text)]">
+      <label htmlFor="batch-product-select" className="text-xs font-semibold text-[var(--status-info-text)]">
         Produto/Equipamento padrão para os novos seriais (você pode ajustar por unidade abaixo):
       </label>
       <select

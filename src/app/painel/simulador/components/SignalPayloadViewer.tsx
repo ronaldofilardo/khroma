@@ -55,7 +55,7 @@ export function SignalPayloadViewer({ result }: Props) {
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-xs font-semibold text-[var(--color-text-secondary)]">Envelope Técnico Assinado (XEQMATE):</span>
-          <span className="text-[11px] font-mono text-[var(--color-text-secondary)]">{sigLabel}</span>
+          <span className="text-xs font-mono text-[var(--color-text-secondary)]">{sigLabel}</span>
         </div>
         <pre className="overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4 font-mono text-xs text-[var(--text-primary)] leading-relaxed max-h-72">
           {JSON.stringify(envelope, null, 2)}

@@ -44,7 +44,7 @@ export function KitMemberServicesPicker({ member, products, disabled, onChange, 
 
   if (serviceGroups === null) {
     return (
-      <div className="rounded border border-dashed border-[var(--border-subtle)] px-2.5 py-1.5 text-[11px] text-[var(--text-muted)]">
+      <div className="rounded border border-dashed border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)]">
         Selecione o modelo acima para vincular serviços a este equipamento.
       </div>
     );
@@ -57,15 +57,15 @@ export function KitMemberServicesPicker({ member, products, disabled, onChange, 
     <div className="mt-1 flex flex-col gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 p-2.5">
       {baseServices.length > 0 && (
         <div className="flex flex-col gap-1 rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-2">
-          <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[var(--status-active-text)]">Serviços obrigatórios deste equipamento</span>
-            <span className="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--status-active-text)]">
+            <span className="rounded px-1.5 py-0.5 text-xs font-bold uppercase text-[var(--status-active-text)]">
               {isMultiUnit ? `BÁSICA · Aplicado em todas as ${member.quantity} unidades` : 'BÁSICA · Obrigatório no kit'}
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {baseServices.map((srv) => (
-              <span key={srv.id} className="rounded border border-[var(--status-active-border)] bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)]">
+              <span key={srv.id} className="rounded border border-[var(--status-active-border)] bg-[var(--surface-card)] px-2 py-0.5 text-xs font-medium text-[var(--text-primary)]">
                 {srv.code} — {srv.name}
               </span>
             ))}
@@ -74,9 +74,9 @@ export function KitMemberServicesPicker({ member, products, disabled, onChange, 
       )}
       {eligible.length > 0 && (
         <div>
-          <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[var(--text-primary)]">Serviços opcionais deste equipamento</span>
-            {isMultiUnit && <span className="text-[10px] text-[var(--text-muted)]">Configuração independente por unidade</span>}
+            {isMultiUnit && <span className="text-xs text-[var(--text-muted)]">Configuração independente por unidade</span>}
           </div>
           {isMultiUnit && onUnitServicesChange ? (
             <KitUnitServicesSublist member={member} productName={productName} eligible={eligible} disabled={disabled} onChangeUnitServices={onUnitServicesChange} />

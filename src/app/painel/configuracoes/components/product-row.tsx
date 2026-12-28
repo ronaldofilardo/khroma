@@ -48,7 +48,7 @@ export function ProductRow({
         />
         <td className="py-3 px-3">
           <span
-            className={`rounded px-1.5 py-0.5 text-[11px] font-semibold border ${
+            className={`rounded px-1.5 py-0.5 text-xs font-semibold border ${
               product.active
                 ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)] border-[var(--status-active-border)]'
                 : 'bg-[var(--surface-subtle)] text-[var(--color-text-primary)] border-[var(--border-strong)]'

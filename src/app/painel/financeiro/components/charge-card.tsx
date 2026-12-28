@@ -68,13 +68,13 @@ export function ChargeCard({ charge, canManage }: { readonly charge: ChargeDto; 
           <StatusBadge status={charge.status} />
           <ChannelBadge channel={charge.channel} />
           {charge.isSandbox && (
-            <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
+            <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
               SANDBOX
             </span>
           )}
           <ActivationStepBadge step={charge.activationStep} />
           {charge.hasComodato && (
-            <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">
+            <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-info-text)]">
               Licença + Comodato
             </span>
           )}

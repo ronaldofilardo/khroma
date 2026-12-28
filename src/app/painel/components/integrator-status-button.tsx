@@ -31,7 +31,7 @@ export function IntegratorStatusButton({
         {isPending ? 'Alterando…' : isActive ? 'Inativar' : 'Reativar'}
       </Button>
       {state.message && (
-        <span className={`text-[10px] ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
+        <span className={`text-xs ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
           {state.message}
         </span>
       )}

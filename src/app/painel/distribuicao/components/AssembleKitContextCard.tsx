@@ -48,13 +48,13 @@ export function AssembleKitContextCard({ kitTarget, consumerName, requiredCamera
         </div>
       )}
       {equipmentSummary && (
-        <div className="text-[11px] text-[var(--text-primary)]">
+        <div className="text-xs text-[var(--text-primary)]">
           <span className="font-semibold text-[var(--status-info-text)]">Equipamento Principal: </span>
           {equipmentSummary}
         </div>
       )}
       {cameraSummary && (
-        <div className="text-[11px] text-[var(--text-primary)]">
+        <div className="text-xs text-[var(--text-primary)]">
           <span className="font-semibold text-[var(--status-info-text)]">Câmeras do Kit: </span>
           {cameraSummary}
         </div>

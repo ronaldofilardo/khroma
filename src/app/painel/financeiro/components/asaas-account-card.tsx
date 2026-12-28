@@ -50,7 +50,7 @@ export function AsaasAccountCard({ account }: { readonly account: IntegratorAsaa
         <li>Se desejar, clique em <strong>Testar conexão (Pix R$ 5,00)</strong> e pague de outra conta para confirmar o recebimento.</li>
       </ol>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[var(--text-muted)]">
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
         <span>Chave salva: <strong>{account.apiKeyLast4 ? `••••${account.apiKeyLast4}` : 'Nenhuma'}</strong></span>
         <span>Webhook: <strong>{account.webhookConfigured ? 'Ativo' : 'Pendente'}</strong></span>
         {account.lastTestConfirmedAt && (

@@ -37,10 +37,10 @@ export function ManualDispatchOrderForm({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
         <div className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs">
           <span className="font-bold text-[var(--color-text-primary)]">{order.requesterOrg?.name ?? 'Parceiro'}</span>
-          <span className="ml-2 rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
+          <span className="ml-2 rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-info-text)]">
             {order.requesterOrg?.isDistributor ? 'Gestor' : 'Integrador Direto'}
           </span>
-          <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{order.product.code} — Saldo: {remaining} un</p>
+          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{order.product.code} — Saldo: {remaining} un</p>
         </div>
         <TransportInvoiceField id="lookupTransportInvoice" />
         <button

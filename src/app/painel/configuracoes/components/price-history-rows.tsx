@@ -33,8 +33,8 @@ export function PriceHistoryRows({
               <span
                 className={
                   historyPrice.vigent
-                    ? 'rounded bg-[var(--status-active-surface)] px-1.5 text-[10px] text-[var(--status-active-text)]'
-                    : 'rounded bg-[var(--surface-inset)] px-1.5 text-[10px] text-[var(--color-text-primary)]'
+                    ? 'rounded bg-[var(--status-active-surface)] px-1.5 text-xs text-[var(--status-active-text)]'
+                    : 'rounded bg-[var(--surface-inset)] px-1.5 text-xs text-[var(--color-text-primary)]'
                 }
               >
                 {historyPrice.vigent ? 'Vigente' : 'Encerrado'}

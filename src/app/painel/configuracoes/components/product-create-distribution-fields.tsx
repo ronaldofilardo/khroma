@@ -33,7 +33,7 @@ export function ProductCreateDistributionFields({
         <span className="text-xs font-semibold text-[var(--color-text-primary)]">
           2. Repasses Absolutos por Fornecedor / Empresa (R$)
         </span>
-        <span className="text-[10px] text-[var(--color-text-secondary)] font-medium">
+        <span className="text-xs text-[var(--color-text-secondary)] font-medium">
           Gestor (% da carteira) e Khroma (saldo) são calculados sobre o comodato vigente
         </span>
       </div>
@@ -48,7 +48,7 @@ export function ProductCreateDistributionFields({
               <Label htmlFor={`dist-${actor.key}`} className="font-bold text-xs text-[var(--color-text-primary)]">
                 {actor.label}
               </Label>
-              <span className="text-[10px] text-[var(--color-text-secondary)] font-mono">R$</span>
+              <span className="text-xs text-[var(--color-text-secondary)] font-mono">R$</span>
             </div>
             <input
               id={`dist-${actor.key}`}
@@ -59,7 +59,7 @@ export function ProductCreateDistributionFields({
               onChange={(event) => onValueChange(actor.key, event.target.value)}
               className="w-full rounded border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2 py-1 text-right font-bold text-xs text-[var(--color-text-primary)] focus:border-[var(--color-primary)]"
             />
-            <span className="text-[11px] text-[var(--color-text-secondary)] truncate">{actor.subtitle}</span>
+            <span className="text-xs text-[var(--color-text-secondary)] truncate">{actor.subtitle}</span>
           </div>
         ))}
       </div>
@@ -69,7 +69,7 @@ export function ProductCreateDistributionFields({
           <span className="text-xs font-semibold text-[var(--color-text-primary)]">
             Total de Repasses Absolutos
           </span>
-          <span className="text-[10px] text-[var(--color-text-secondary)]">
+          <span className="text-xs text-[var(--color-text-secondary)]">
             Valores fixos por licença na versão vigente do comodato
           </span>
         </div>

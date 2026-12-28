@@ -32,7 +32,7 @@ function OpenDisputeForm({ lineId }: { readonly lineId: string }) {
         </Button>
       </div>
       <details className="text-left">
-        <summary className="cursor-pointer text-[11px] text-[var(--text-muted)] underline">
+        <summary className="cursor-pointer text-xs text-[var(--text-muted)] underline">
           Alterar motivo
         </summary>
         <div className="mt-1 flex flex-col gap-1">

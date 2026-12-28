@@ -76,7 +76,7 @@ export function AsaasEventsTable({
                     {new Date(eventRow.receivedAt).toLocaleString('pt-BR')}
                   </td>
                   <td className="py-2 pr-3 font-medium text-[var(--text-primary)]">{eventRow.type}</td>
-                  <td className="py-2 pr-3 font-mono text-[11px] text-[var(--text-secondary)]">{eventRow.eventId}</td>
+                  <td className="py-2 pr-3 font-mono text-xs text-[var(--text-secondary)]">{eventRow.eventId}</td>
                   <td className="py-2 pr-3 text-[var(--text-secondary)]">{eventRow.environment ?? 'GLOBAL'}</td>
                   <td className="py-2">
                     <Badge tone={OUTCOME_TONE[eventRow.outcome ?? ''] ?? 'neutral'}>

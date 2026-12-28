@@ -25,7 +25,7 @@ export function ProductEditRepassesFields({
         <div className="flex items-center justify-between gap-2 p-2 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)]">
           <div>
             <span className="font-bold text-[var(--color-text-primary)] block">Gestor de Carteira</span>
-            <span className="text-[10px] text-[var(--color-text-secondary)]">Comissão fixa do distribuidor regional</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">Comissão fixa do distribuidor regional</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="font-bold text-[var(--color-text-secondary)] text-xs">R$</span>
@@ -43,7 +43,7 @@ export function ProductEditRepassesFields({
         <div className="flex items-center justify-between gap-2 p-2 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)]">
           <div>
             <span className="font-bold text-[var(--color-text-primary)] block">Fornecedor Concessionária</span>
-            <span className="text-[10px] text-[var(--color-text-secondary)]">Repasse operacional da licença à concessionária</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">Repasse operacional da licença à concessionária</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="font-bold text-[var(--color-text-secondary)] text-xs">R$</span>
@@ -61,7 +61,7 @@ export function ProductEditRepassesFields({
         <div className="flex items-center justify-between gap-2 p-2 rounded bg-[var(--surface-card)] border border-[var(--border-subtle)]">
           <div>
             <span className="font-bold text-[var(--color-text-primary)] block">Operadora Suporte (KHROMA)</span>
-            <span className="text-[10px] text-[var(--color-text-secondary)]">Custo operacional de infraestrutura do sistema</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">Custo operacional de infraestrutura do sistema</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="font-bold text-[var(--color-text-secondary)] text-xs">R$</span>

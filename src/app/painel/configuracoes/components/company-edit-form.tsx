@@ -60,7 +60,7 @@ export function CompanyEditForm({
 
         {companyLinks.length === 0 && !showAddProduct && (
           <div className="flex flex-col gap-2 py-2 text-center items-center">
-            <span className="text-[11px] text-[var(--text-secondary)]">Nenhum produto vinculado no momento.</span>
+            <span className="text-xs text-[var(--text-secondary)]">Nenhum produto vinculado no momento.</span>
             <Button type="button" size="sm" variant="outline" onClick={() => setShowAddProduct(true)} className="text-xs">
               + Adicionar Primeiro Produto
             </Button>

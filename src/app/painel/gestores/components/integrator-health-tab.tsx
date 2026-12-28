@@ -39,7 +39,7 @@ export function IntegratorHealthTab({
                 href={`/painel/faturamento/integradores/${integrator.integratorId}/asaas`}
                 className="text-xs font-semibold text-[var(--accent-brand-text)] hover:underline"
               >
-                Abrir onboarding assistido Asaas →
+                Abrir onboarding assistido Asaas
               </Link>
             </div>
           )}

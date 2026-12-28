@@ -66,13 +66,13 @@ export function XeqmateClientControlTable({ accounts }: Props) {
                   </td>
                   <td className="p-3 text-right">
                     {!hasPaidLicenses ? (
-                      <span className="text-[11px] text-[var(--color-text-muted)]">Sem licenças pagas</span>
+                      <span className="text-xs text-[var(--color-text-muted)]">Sem licenças pagas</span>
                     ) : isSignalReleased ? (
-                      <button type="button" disabled={isPending} onClick={() => triggerSignal(acc.id, 'CUT')} className="rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--status-danger-text)] hover:opacity-90 disabled:opacity-50">
+                      <button type="button" disabled={isPending} onClick={() => triggerSignal(acc.id, 'CUT')} className="rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--status-danger-text)] hover:opacity-90 disabled:opacity-50">
                         Simular Corte
                       </button>
                     ) : (
-                      <button type="button" disabled={isPending} onClick={() => triggerSignal(acc.id, 'RELEASE')} className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--status-active-text)] hover:opacity-90 disabled:opacity-50">
+                      <button type="button" disabled={isPending} onClick={() => triggerSignal(acc.id, 'RELEASE')} className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--status-active-text)] hover:opacity-90 disabled:opacity-50">
                         Liberar Sinal
                       </button>
                     )}

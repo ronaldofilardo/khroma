@@ -40,24 +40,24 @@ function GroupSummaryRow({
   return (
     <tr className="hover:bg-[var(--color-surface-subtle)] bg-[var(--surface-subtle)]/40">
       <td className="py-3">
-        <button type="button" onClick={onToggleExpand} className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)]">
+        <button type="button" onClick={onToggleExpand} className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-info-text)]">
           {expanded ? '▾' : '▸'} {group.requests.length} pedidos
         </button>
       </td>
       <td className="py-3 text-[var(--color-text-secondary)]">{new Date(first.createdAt).toLocaleDateString('pt-BR')}</td>
       <td className="py-3 font-semibold text-[var(--color-text-primary)]">
         {first.requesterOrg?.name ?? 'Integrador'}
-        {first.consumerAccount && <span className="block text-[11px] font-normal text-[var(--status-info-text)]">Cliente: <strong>{first.consumerAccount.name}</strong></span>}
+        {first.consumerAccount && <span className="block text-xs font-normal text-[var(--status-info-text)]">Cliente: <strong>{first.consumerAccount.name}</strong></span>}
       </td>
       <td className="py-3 font-semibold text-[var(--color-text-primary)]">{group.title}</td>
       <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">{group.fulfilledUnits > 0 ? `${group.pendingUnits}/${group.totalUnits} un` : `${group.totalUnits} un`}</td>
-      <td className="py-3 text-[11px] text-[var(--color-text-secondary)] max-w-xs truncate">{group.serialNumbers.length > 0 ? `S/N: ${group.serialNumbers.join(', ')}` : (first.notes ?? '—')}</td>
+      <td className="py-3 text-xs text-[var(--color-text-secondary)] max-w-xs truncate">{group.serialNumbers.length > 0 ? `S/N: ${group.serialNumbers.join(', ')}` : (first.notes ?? '—')}</td>
       <td className="py-3 text-right">
         <div className="inline-flex items-center gap-1.5">
           {canBatchFulfill && onFulfillGroup && (
-            <button type="button" onClick={() => onFulfillGroup(group)} className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]">Atender Kit</button>
+            <button type="button" onClick={() => onFulfillGroup(group)} className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]">Atender Kit</button>
           )}
-          <button type="button" onClick={onToggleExpand} className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]">{expanded ? 'Recolher' : 'Ver itens do pedido'}</button>
+          <button type="button" onClick={onToggleExpand} className="rounded border border-[var(--color-border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface)]">{expanded ? 'Recolher' : 'Ver itens do pedido'}</button>
         </div>
       </td>
     </tr>

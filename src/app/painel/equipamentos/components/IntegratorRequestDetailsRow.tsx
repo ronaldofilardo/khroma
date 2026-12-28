@@ -21,7 +21,7 @@ export function IntegratorRequestDetailsRow({
     <tr className="bg-[var(--surface-inset)]/60">
       <td
         colSpan={5}
-        className={`py-2.5 pr-3 text-[11px] text-[var(--color-text-secondary)] ${
+        className={`py-2.5 pr-3 text-xs text-[var(--color-text-secondary)] ${
           isChild ? 'pl-8 border-l-2 border-[var(--status-info-border)]' : 'pl-3'
         }`}
       >

@@ -25,7 +25,7 @@ export function GestorHealthTableRow({ row }: { readonly row: GestorIntegratorHe
           {row.integratorName}
         </Link>
         {row.isSyncStale && (
-          <div className="mt-0.5 text-[11px] font-medium text-[var(--status-pending-text)]">
+          <div className="mt-0.5 text-xs font-medium text-[var(--status-pending-text)]">
             Revisão pendente &gt; 7 dias
           </div>
         )}

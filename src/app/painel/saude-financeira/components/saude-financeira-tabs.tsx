@@ -6,6 +6,7 @@ import type {
   GestorHealthPageDto,
   GestorHealthTab,
 } from '@/modules/billing/server/gestor-health-paged-read';
+import { Tabs } from '@/design-system/primitives/tabs';
 import { GestorHealthTable } from '@/app/painel/components/gestor-health-table';
 import { formatUpdatedAtPtBr } from '@/app/painel/components/gestor-health-semaphore-badge';
 import { SaudeClientesTable } from './saude-clientes-table';
@@ -56,16 +57,15 @@ export function SaudeFinanceiraTabs({
         </strong>
       </div>
 
-      <div role="tablist" aria-label="Visões de saúde financeira" className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-2">
-        <button type="button" role="tab" aria-selected={pageData.tab === 'integradores'} onClick={() => void loadPage('integradores', 1)}
-          className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${pageData.tab === 'integradores' ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]' : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'}`}>
-          Integradores
-        </button>
-        <button type="button" role="tab" aria-selected={pageData.tab === 'clientes'} onClick={() => void loadPage('clientes', 1)}
-          className={`rounded-md px-3.5 py-1.5 text-xs font-bold transition-colors ${pageData.tab === 'clientes' ? 'bg-[var(--accent-brand)] text-[var(--accent-brand-contrast)]' : 'border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'}`}>
-          Clientes em atenção
-        </button>
-      </div>
+      <Tabs
+        ariaLabel="Visões de saúde financeira"
+        activeId={pageData.tab}
+        onChange={(nextTab) => void loadPage(nextTab, 1)}
+        options={[
+          { id: 'integradores', label: 'Integradores' },
+          { id: 'clientes', label: 'Clientes em atenção' },
+        ]}
+      />
 
       {errorMessage && (
         <div role="alert" className="rounded border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 text-xs text-[var(--status-danger-text)]">

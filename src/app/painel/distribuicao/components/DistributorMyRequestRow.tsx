@@ -22,7 +22,7 @@ export function DistributorMyRequestRow({ requestRecord }: { readonly requestRec
       <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">
         {requestRecord.quantity} un
       </td>
-      <td className="py-3 text-[var(--color-text-secondary)] text-[11px] max-w-xs truncate">
+      <td className="py-3 text-[var(--color-text-secondary)] text-xs max-w-xs truncate">
         {requestRecord.notes ?? '—'}
       </td>
       <td className="py-3 text-right">

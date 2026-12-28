@@ -55,7 +55,7 @@ export function IntegratorAsaasOnboardingPanel({
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-[var(--text-muted)]">
+      <div className="mt-2 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
         <span>Chave: <strong>{account.apiKeyLast4 ? `••••${account.apiKeyLast4}` : 'Nenhuma'}</strong></span>
         <span>Webhook: <strong>{account.webhookConfigured ? 'Ativo' : 'Pendente'}</strong></span>
         {account.lastTestConfirmedAt && (

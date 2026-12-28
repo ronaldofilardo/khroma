@@ -47,7 +47,7 @@ export function ComodatoClientGroupCard({ integratorName, group, onSendTarget, o
         </div>
         {eligibleRows.length > 0 && (
           <div className="flex items-center gap-2">
-            <button type="button" onClick={toggleAll} className="text-[11px] font-medium text-[var(--text-secondary)] underline hover:text-[var(--text-primary)]">
+            <button type="button" onClick={toggleAll} className="text-xs font-medium text-[var(--text-secondary)] underline hover:text-[var(--text-primary)]">
               {allSelected ? 'Limpar seleção' : 'Selecionar todos'}
             </button>
             <Button variant="solid" size="sm" disabled={selectedRows.length === 0} onClick={handleSendGroup}>

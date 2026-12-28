@@ -26,7 +26,7 @@ export function AddServicesParentSelect({
           <button
             type="button" disabled={disabled}
             onClick={() => onChange(allSelected ? [] : parentEquipments.map((eq) => eq.id))}
-            className="text-[11px] font-medium text-[var(--status-info-text)] hover:text-[var(--status-info-text)] disabled:opacity-50"
+            className="text-xs font-medium text-[var(--status-info-text)] hover:text-[var(--status-info-text)] disabled:opacity-50"
           >
             {allSelected ? 'Desmarcar todos' : `Selecionar todos (${parentEquipments.length})`}
           </button>
@@ -49,10 +49,10 @@ export function AddServicesParentSelect({
               <span className="flex flex-wrap items-center gap-2 font-medium text-[var(--text-primary)]">
                 <input type="checkbox" disabled={disabled} checked={checked} onChange={() => toggleEquipment(parent.id)} className="h-3.5 w-3.5 accent-[var(--status-info-text)]" />
                 <span>{parent.description} ({parent.productLabel}){parent.serialNumber ? ` — S/N: ${parent.serialNumber}` : ''}</span>
-                {parent.equipmentKitName && <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] text-[var(--status-info-text)]">Kit: {parent.equipmentKitName}</span>}
-                {!parent.hasComodato && <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] text-[var(--status-pending-text)]">Não Khroma</span>}
+                {parent.equipmentKitName && <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs text-[var(--status-info-text)]">Kit: {parent.equipmentKitName}</span>}
+                {!parent.hasComodato && <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs text-[var(--status-pending-text)]">Não Khroma</span>}
               </span>
-              <span className="pl-5 text-[11px] text-[var(--text-muted)]">Vinculados: {linkedSummary}</span>
+              <span className="pl-5 text-xs text-[var(--text-muted)]">Vinculados: {linkedSummary}</span>
             </label>
           );
         })}

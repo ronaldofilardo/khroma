@@ -13,7 +13,7 @@ export function TimelineMovementsList({ movements }: { readonly movements: reado
         <li key={mov.id} className="rounded border border-[var(--border-subtle)] p-2.5">
           <div className="flex items-center justify-between gap-2 font-semibold text-[var(--text-primary)]">
             <span>{mov.fromStatus ?? 'INÍCIO'} → {mov.toStatus}</span>
-            <span className="text-[11px] font-normal text-[var(--text-muted)]">
+            <span className="text-xs font-normal text-[var(--text-muted)]">
               {new Date(mov.occurredAt).toLocaleString('pt-BR')}
             </span>
           </div>
@@ -23,12 +23,12 @@ export function TimelineMovementsList({ movements }: { readonly movements: reado
             </div>
           )}
           {mov.requestCode && (
-            <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
               <span>Pedido:</span>
               <RequestCodeBadge code={mov.requestCode} />
             </div>
           )}
-          {mov.reason && <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{mov.reason}</div>}
+          {mov.reason && <div className="mt-0.5 text-xs text-[var(--text-muted)]">{mov.reason}</div>}
         </li>
       ))}
     </ol>

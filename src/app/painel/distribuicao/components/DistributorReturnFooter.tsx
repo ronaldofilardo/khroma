@@ -52,7 +52,7 @@ export function DistributorReturnFooter({ detail, canReturn, onSelectSerial, onR
       ) : (
         <form action={formAction} className="flex flex-wrap items-center justify-between gap-2">
           <input type="hidden" name="serialNumber" value={detail.serialNumber} />
-          <p className="text-[11px] text-[var(--color-text-secondary)]">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             A devolução encerra o comodato e as soluções vinculadas a este equipamento.
           </p>
           <button

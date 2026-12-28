@@ -72,14 +72,14 @@ export function DistributorOrderDispatchRow({
             )}
             <RequestCodeBadge code={request.requestCode} originCode={request.originRequest?.requestCode} />
           </div>
-          <span className="shrink-0 rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-pending-text)]">Saldo: {remaining} un</span>
+          <span className="shrink-0 rounded bg-[var(--status-pending-surface)] border border-[var(--status-pending-border)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-pending-text)]">Saldo: {remaining} un</span>
         </div>
         <p className="truncate text-xs font-bold text-[var(--color-text-primary)]" title={productLabel}>{productLabel}</p>
-        {kitLabel && <p className="truncate text-[10px] font-semibold text-[var(--status-info-text)]" title={kitLabel}>{kitLabel}</p>}
-        <p className="truncate text-[10px] text-[var(--color-text-secondary)]" title={metaLabel}>{metaLabel}</p>
-        {state.message && <div className={`rounded px-2 py-1 text-[11px] font-semibold ${formatFeedbackClass(state.ok)}`}>{state.message}</div>}
+        {kitLabel && <p className="truncate text-xs font-semibold text-[var(--status-info-text)]" title={kitLabel}>{kitLabel}</p>}
+        <p className="truncate text-xs text-[var(--color-text-secondary)]" title={metaLabel}>{metaLabel}</p>
+        {state.message && <div className={`rounded px-2 py-1 text-xs font-semibold ${formatFeedbackClass(state.ok)}`}>{state.message}</div>}
         {availableStock.length === 0 ? (
-          <div className="flex items-center justify-between gap-2 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-2 text-[11px] text-[var(--status-pending-text)]">
+          <div className="flex items-center justify-between gap-2 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] p-2 text-xs text-[var(--status-pending-text)]">
             <span>Sem unidades em EM_ESTOQUE.</span>
             {onOpenDemandTab && <button type="button" onClick={onOpenDemandTab} className="shrink-0 font-bold underline hover:opacity-80">Ver em Demanda &amp; Compras</button>}
           </div>

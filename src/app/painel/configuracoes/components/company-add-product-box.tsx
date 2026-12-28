@@ -33,7 +33,7 @@ export function CompanyAddProductBox({
           <button
             type="button"
             onClick={() => setAddMode('existing')}
-            className={`text-[11px] px-2 py-0.5 rounded font-semibold transition-colors ${
+            className={`text-xs px-2 py-0.5 rounded font-semibold transition-colors ${
               addMode === 'existing'
                 ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-bold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -44,7 +44,7 @@ export function CompanyAddProductBox({
           <button
             type="button"
             onClick={() => setAddMode('new')}
-            className={`text-[11px] px-2 py-0.5 rounded font-semibold transition-colors ${
+            className={`text-xs px-2 py-0.5 rounded font-semibold transition-colors ${
               addMode === 'new'
                 ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] font-bold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -67,7 +67,7 @@ export function CompanyAddProductBox({
         <InlineProductCreateFields values={values} fieldErrors={fieldErrors} />
       )}
 
-      <span className="text-[10px] text-[var(--text-muted)] italic">
+      <span className="text-xs text-[var(--text-muted)] italic">
         * Ao salvar, a associação é refletida automaticamente na aba &quot;Produtos &amp; Serviços&quot; e no catálogo geral.
       </span>
     </div>

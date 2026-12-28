@@ -25,14 +25,14 @@ export function StockTrackingKitCell({
           <button
             type="button"
             onClick={(ev) => { ev.stopPropagation(); onSelectSerial(parentSerialNumber); }}
-            className="font-mono text-[10px] font-semibold text-[var(--status-info-text)] underline hover:opacity-80"
+            className="font-mono text-xs font-semibold text-[var(--status-info-text)] underline hover:opacity-80"
           >
             Kit {parentSerialNumber}
           </button>
         </div>
       )}
       {kitRole === 'KIT_PARENT' && bundleComponentCount > 0 && (
-        <div className="mt-1 text-[10px] text-[var(--color-text-muted)]">
+        <div className="mt-1 text-xs text-[var(--color-text-muted)]">
           +{bundleComponentCount} comp.
         </div>
       )}

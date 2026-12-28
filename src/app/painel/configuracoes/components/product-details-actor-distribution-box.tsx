@@ -42,19 +42,19 @@ export function ProductDetailsActorDistributionBox({
     <div className="flex flex-col gap-2.5 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-2.5">
       <div>
         <div className="mb-1.5 flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-1">
-          <span className="text-[11px] font-semibold text-[var(--color-text-primary)]">
+          <span className="text-xs font-semibold text-[var(--color-text-primary)]">
             Fornecedor Fornecedor Vigente:
           </span>
           {closedCount > 0 && (
-            <span className="text-[10px] text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               +{closedCount} encerrado(s)
             </span>
           )}
         </div>
         {vigentLinks.length === 0 ? (
-          <span className="text-[11px] text-[var(--color-text-muted)]">Nenhumo Fornecedor vigente.</span>
+          <span className="text-xs text-[var(--color-text-muted)]">Nenhumo Fornecedor vigente.</span>
         ) : (
-          <div className="flex flex-col gap-1 text-[11px]">
+          <div className="flex flex-col gap-1 text-xs">
             {vigentLinks.map((link) => (
               <div key={link.id} className="flex items-center justify-between">
                 <span className="font-medium text-[var(--color-text-primary)]">{link.companyName}</span>
@@ -73,10 +73,10 @@ export function ProductDetailsActorDistributionBox({
       </div>
 
       <div>
-        <span className="mb-1.5 block border-b border-[var(--color-border-subtle)] pb-1 text-[11px] font-semibold text-[var(--color-text-primary)]">
+        <span className="mb-1.5 block border-b border-[var(--color-border-subtle)] pb-1 text-xs font-semibold text-[var(--color-text-primary)]">
           Distribuição por Ator:
         </span>
-        <div className="flex flex-col gap-1 text-[11px]">
+        <div className="flex flex-col gap-1 text-xs">
           {roles.map((role) => {
             const rule = pickRuleForRole(productParticipations, role);
             const statusLabel = rule ? (rule.usable ? 'Em uso' : rule.status) : '—';
@@ -96,7 +96,7 @@ export function ProductDetailsActorDistributionBox({
                   <span className="font-mono font-semibold text-[var(--color-text-primary)]">
                     {formatRoleAmount(rule, role)}
                   </span>
-                  <span className={`min-w-12 text-right text-[10px] ${statusCls}`}>{statusLabel}</span>
+                  <span className={`min-w-12 text-right text-xs ${statusCls}`}>{statusLabel}</span>
                 </div>
               </div>
             );

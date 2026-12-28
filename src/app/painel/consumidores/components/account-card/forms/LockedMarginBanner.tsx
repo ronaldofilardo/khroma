@@ -9,7 +9,7 @@ export function LockedMarginBanner({ marginControl }: { readonly marginControl: 
       <div className="text-sm font-bold text-[var(--status-active-text)]">
         Condições comerciais travadas (aplicadas automaticamente)
       </div>
-      <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
         Travadas após solicitação de equipamento ao Gestor/Suporte ou ativação da conta.
       </p>
       <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[var(--text-secondary)]">

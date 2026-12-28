@@ -25,7 +25,7 @@ export function DistributorMyRequestGroupRow({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
           >
             {expanded ? '▾' : '▸'} {group.requests.length} pedidos
           </button>
@@ -35,7 +35,7 @@ export function DistributorMyRequestGroupRow({
         </td>
         <td className="py-3 font-semibold text-[var(--color-text-primary)]">{group.title}</td>
         <td className="py-3 font-mono font-bold text-[var(--color-text-primary)]">{group.totalUnits} un</td>
-        <td className="py-3 text-[var(--color-text-secondary)] text-[11px] max-w-xs truncate">
+        <td className="py-3 text-[var(--color-text-secondary)] text-xs max-w-xs truncate">
           {group.serialNumbers.length > 0 ? `S/N: ${group.serialNumbers.join(', ')}` : (first.notes ?? '—')}
         </td>
         <td className="py-3 text-right">

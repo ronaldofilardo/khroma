@@ -29,7 +29,7 @@ export function EquipmentTimelineButton({ serialNumber }: { readonly serialNumbe
         type="button"
         onClick={handleOpen}
         disabled={isPending}
-        className="rounded border border-[var(--border-default)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50"
+        className="rounded border border-[var(--border-default)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50"
       >
         {isPending ? '...' : 'Histórico'}
       </button>

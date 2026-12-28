@@ -35,7 +35,7 @@ export function BatchDispatchGroupCard({
           <svg className={`h-3 w-3 shrink-0 text-[var(--color-text-muted)] transition-transform ${expanded ? 'rotate-90' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
           <span>{group.distributorName}</span>
         </button>
-        <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-info-text)]">
+        <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-2 py-0.5 text-xs font-bold text-[var(--status-info-text)]">
           {productClusters.length} produto(s) · {group.orders.length} pedido(s) · {group.totalUnits} un
         </span>
       </div>

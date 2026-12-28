@@ -46,7 +46,7 @@ export function SupplierGroupCard({ period, group }: { readonly period: string; 
             <span className="font-mono text-xs text-[var(--text-secondary)]">NF {group.invoiceNumber}</span>
           ) : null}
           {group.invoiceDifference !== null ? (
-            <span className="rounded-[var(--radius-xs)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[var(--status-pending-text)]">
+            <span className="rounded-[var(--radius-xs)] border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 font-mono text-xs tabular-nums text-[var(--status-pending-text)]">
               Δ {group.invoiceDifference > 0 ? '+' : ''}{formatMoney(group.invoiceDifference)}
             </span>
           ) : null}

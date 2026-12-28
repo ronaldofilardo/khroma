@@ -1,5 +1,6 @@
 'use client';
 
+import { IconButton } from '@/design-system/primitives/icon-button';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 
@@ -27,11 +28,11 @@ export function ModalHeader({
           </Text>
         )}
       </div>
-      <button
+      <IconButton
         type="button"
         onClick={onClose}
         aria-label="Fechar modal"
-        className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] p-1 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--color-text-primary)]"
+        className="rounded-[var(--radius-sm)] p-1"
       >
         <svg
           aria-hidden="true"
@@ -43,7 +44,7 @@ export function ModalHeader({
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
-      </button>
+      </IconButton>
     </div>
   );
 }

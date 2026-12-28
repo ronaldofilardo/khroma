@@ -54,7 +54,7 @@ export function AccountStatusBadges({
       {badges.map((badge) => (
         <span
           key={badge.id}
-          className={`rounded border px-2 py-0.5 text-[11px] font-medium ${BADGE_TONE_CLASS[badge.tone]}`}
+          className={`rounded border px-2 py-0.5 text-xs font-medium ${BADGE_TONE_CLASS[badge.tone]}`}
         >
           {badge.label}
         </span>

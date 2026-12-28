@@ -31,7 +31,7 @@ export function GestorKpiGrid({ kpis }: { readonly kpis: GestorPortfolioKpis }) 
         <div className="mt-2 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
           {kpis.overdueTotalCount}
         </div>
-        <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
+        <div className="mt-1 text-xs text-[var(--text-secondary)]">
           1–30d: {kpis.overdue1to30Count} · 31–60d: {kpis.overdue31to60Count} · &gt;60d: {kpis.overdue60PlusCount}
         </div>
       </div>

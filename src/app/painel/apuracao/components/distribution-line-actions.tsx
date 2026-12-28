@@ -51,7 +51,7 @@ export function DistributionLineActions({ line }: { readonly line: DistributionL
   if (line.status === 'PAGO' || line.status === 'CONCILIADO') {
     const label = line.status === 'CONCILIADO' ? 'Conciliado' : 'Pago';
     const nfInfo = line.invoiceNumber ? ` · NF ${line.invoiceNumber}` : '';
-    return <span className="text-[11px] text-[var(--color-text-secondary)]">{label}{nfInfo}</span>;
+    return <span className="text-xs text-[var(--color-text-secondary)]">{label}{nfInfo}</span>;
   }
   const needsInvoice = line.actor !== 'SUPORTE' && line.invoiceStatus !== 'NF_VALIDADA';
   if (needsInvoice) {
@@ -60,10 +60,10 @@ export function DistributionLineActions({ line }: { readonly line: DistributionL
   return (
     <div className="inline-flex flex-col items-end gap-1">
       {line.invoiceStatus === 'NF_VALIDADA' && line.invoiceNumber && (
-        <span className="text-[11px] text-[var(--color-text-secondary)]">NF {line.invoiceNumber}</span>
+        <span className="text-xs text-[var(--color-text-secondary)]">NF {line.invoiceNumber}</span>
       )}
       {line.actor === 'SUPORTE' && (
-        <span className="text-[11px] text-[var(--color-text-secondary)]">NF dispensada</span>
+        <span className="text-xs text-[var(--color-text-secondary)]">NF dispensada</span>
       )}
       <PayLineButton lineId={line.id} />
     </div>

@@ -66,7 +66,7 @@ export function NotificationGroupCard({ group }: NotificationGroupCardProps) {
                 <p className="truncate text-xs font-medium text-[var(--text-primary)]">{entry.title}</p>
                 <p className="text-xs text-[var(--text-secondary)]">{entry.body}</p>
               </div>
-              <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{formatDateTime(entry.createdAt)}</span>
+              <span className="shrink-0 text-xs text-[var(--text-muted)]">{formatDateTime(entry.createdAt)}</span>
             </li>
           ))}
         </ul>

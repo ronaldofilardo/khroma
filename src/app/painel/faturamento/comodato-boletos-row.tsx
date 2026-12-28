@@ -41,7 +41,7 @@ export function ComodatoBoletosRow({
         {row.linkedSerials.length > 0 && (
           <div className="mt-0.5 flex flex-wrap gap-1">
             {row.linkedSerials.map((sn) => (
-              <span key={sn.serialNumber} className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-info-text)]">
+              <span key={sn.serialNumber} className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--status-info-text)]">
                 {sn.serialNumber} ({sn.linkStatus === 'RESERVED' ? 'Reservado' : 'Ativo'})
               </span>
             ))}
@@ -52,11 +52,11 @@ export function ComodatoBoletosRow({
       <td className="py-2 font-mono">{formatActiveInstallment(active)}</td>
       <td className="py-2">
         <span className="rounded bg-[var(--surface-inset)] px-2 py-0.5 font-semibold text-[var(--text-secondary)]">{stepLabel}</span>
-        {active?.boletoReference && <span className="ml-1.5 font-mono text-[10px] text-[var(--text-muted)]">Ref: {active.boletoReference}</span>}
+        {active?.boletoReference && <span className="ml-1.5 font-mono text-xs text-[var(--text-muted)]">Ref: {active.boletoReference}</span>}
       </td>
       <td className="py-2 text-right">
         {active?.isUnifiedWithActivation && (
-          <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">
+          <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-info-text)]">
             Via ativação (1ª licença)
           </span>
         )}

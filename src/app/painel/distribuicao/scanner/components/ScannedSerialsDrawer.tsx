@@ -27,7 +27,7 @@ export function ScannedSerialsDrawer({
           <span className="text-xs font-bold text-[var(--color-text-primary)]">
             Seriais Bipados ({serials.length})
           </span>
-          <span className="text-[10px] rounded bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[var(--color-text-secondary)] font-semibold">
+          <span className="text-xs rounded bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[var(--color-text-secondary)] font-semibold">
             {isOpen ? 'Ocultar' : 'Ver lista'}
           </span>
         </div>
@@ -49,7 +49,7 @@ export function ScannedSerialsDrawer({
                 className="flex items-center justify-between rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-xs"
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-[var(--color-text-muted)] text-[10px] w-6">
+                  <span className="font-bold text-[var(--color-text-muted)] text-xs w-6">
                     #{serials.length - index}
                   </span>
                   <span className="font-mono font-semibold text-[var(--color-text-primary)]">
@@ -60,7 +60,7 @@ export function ScannedSerialsDrawer({
                   type="button"
                   disabled={isPending}
                   onClick={() => onRemoveSerial(entry.serialNumber)}
-                  className="text-[11px] text-[var(--status-danger-text)] hover:text-[var(--status-danger-text)] font-semibold disabled:opacity-50 transition-colors px-1.5 py-0.5 rounded hover:bg-[var(--status-danger-surface)]"
+                  className="text-xs text-[var(--status-danger-text)] hover:text-[var(--status-danger-text)] font-semibold disabled:opacity-50 transition-colors px-1.5 py-0.5 rounded hover:bg-[var(--status-danger-surface)]"
                 >
                   Estornar
                 </button>

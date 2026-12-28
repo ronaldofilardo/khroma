@@ -38,7 +38,7 @@ export function MarginControlsSection({
             <button
               key={preset} type="button" disabled={disabled}
               onClick={() => marginControl.onMarginPercentChange(preset)}
-              className={`rounded-md border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors disabled:opacity-60 ${
+              className={`rounded-md border px-2 py-1 text-xs font-semibold tabular-nums transition-colors disabled:opacity-60 ${
                 active
                   ? 'border-[var(--status-active-text)] bg-[var(--status-active-text)] text-[var(--surface-card)]'
                   : 'border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -67,7 +67,7 @@ export function MarginControlsSection({
               <button
                 key={String(option.value)} type="button" disabled={disabled} aria-pressed={active}
                 onClick={() => marginControl.onIncludeProductsChange(option.value)}
-                className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-60 ${
+                className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-60 ${
                   active
                     ? 'border-[var(--status-active-text)] bg-[var(--status-active-text)] text-[var(--surface-card)]'
                     : 'border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -79,7 +79,7 @@ export function MarginControlsSection({
           })}
         </div>
       </div>
-      <p className="text-[11px] text-[var(--text-secondary)]">A Licença básica CRM nunca recebe margem.</p>
+      <p className="text-xs text-[var(--text-secondary)]">A Licença básica CRM nunca recebe margem.</p>
     </div>
   );
 }

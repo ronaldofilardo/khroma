@@ -38,7 +38,7 @@ export function ComodatoPriceVersionRow({
       <td className="py-2 px-3">
         <div className="flex flex-col gap-0.5">
           <span className="font-semibold text-[var(--color-text-primary)]">{product.name}</span>
-          <div className="flex flex-wrap gap-1.5 text-[10px]">
+          <div className="flex flex-wrap gap-1.5 text-xs">
             {!product.hasCurrentPrice && (
               <span className="rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 font-semibold text-[var(--status-pending-text)]">
                 Sem comodato

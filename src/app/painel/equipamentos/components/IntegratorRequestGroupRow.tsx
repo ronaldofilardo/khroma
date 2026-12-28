@@ -49,11 +49,11 @@ export function IntegratorRequestGroupRow({
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
+            className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-info-text)] hover:bg-[var(--status-info-surface)]"
           >
             {expanded ? '▾' : '▸'} {group.requests.length} pedidos
           </button>
-          <span className="mt-1 block text-[11px] text-[var(--color-text-secondary)]">
+          <span className="mt-1 block text-xs text-[var(--color-text-secondary)]">
             {new Date(first.createdAt).toLocaleDateString('pt-BR')}
           </span>
         </td>
@@ -61,17 +61,17 @@ export function IntegratorRequestGroupRow({
           <div className="flex flex-wrap items-center gap-1.5">
             <span>{first.product.code} — {first.product.name}</span>
             {first.isKit && (
-              <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
+              <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-info-text)]">
                 KIT
               </span>
             )}
           </div>
           {first.consumerAccount ? (
-            <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
+            <span className="block text-xs font-normal text-[var(--status-info-text)]">
               Atendimento: <strong>{first.consumerAccount.name}</strong>
             </span>
           ) : (
-            <span className="block text-[11px] font-normal text-[var(--color-text-muted)]">Estoque próprio</span>
+            <span className="block text-xs font-normal text-[var(--color-text-muted)]">Estoque próprio</span>
           )}
         </td>
         <td className="py-3">
@@ -83,7 +83,7 @@ export function IntegratorRequestGroupRow({
             customLabel={first.status === 'PENDENTE' ? 'Aguardando Atendimento' : undefined}
           />
         </td>
-        <td className="py-3 text-right text-[11px] text-[var(--color-text-muted)]">Expandir p/ ações</td>
+        <td className="py-3 text-right text-xs text-[var(--color-text-muted)]">Expandir p/ ações</td>
       </tr>
       {expanded &&
         group.requests.map((req) => (

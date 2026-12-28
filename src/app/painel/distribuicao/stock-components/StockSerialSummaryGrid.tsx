@@ -40,7 +40,7 @@ export function StockSerialSummaryGrid({ detail }: { readonly detail: StockSeria
         <Badge tone={toStockBadgeTone(licenseChip.tone)}>{licenseChip.label}</Badge>
       </div>
       {(detail.replacesSerial || detail.replacedBySerial) && (
-        <div className="sm:col-span-2 text-[11px] text-[var(--color-text-secondary)]">
+        <div className="sm:col-span-2 text-xs text-[var(--color-text-secondary)]">
           {detail.replacesSerial && <span>Substituiu: {detail.replacesSerial} </span>}
           {detail.replacedBySerial && <span>Substituído por: {detail.replacedBySerial}</span>}
         </div>

@@ -21,7 +21,7 @@ export function ManagerIntegratorRow({
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-bold text-[var(--color-text-primary)]">{integrator.name}</span>
           <span
-            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+            className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
               isActive
                 ? 'border border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
                 : 'border border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
@@ -30,12 +30,12 @@ export function ManagerIntegratorRow({
             {isActive ? 'Ativo' : 'Inativo'}
           </span>
           <span
-            className={`rounded border border-[var(--color-border-subtle)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--color-text-secondary)]`}
+            className={`rounded border border-[var(--color-border-subtle)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-text-secondary)]`}
           >
             {integrator.paymentFlow === 'DIRETO' ? 'Asaas (R$ 2,00)' : 'Cobrança Própria'}
           </span>
         </div>
-        <div className="text-[11px] text-[var(--color-text-muted)]">
+        <div className="text-xs text-[var(--color-text-muted)]">
           Titular: {titularUser?.fullName ?? 'Sem titular'} ({titularUser?.email ?? '-'})
         </div>
       </div>

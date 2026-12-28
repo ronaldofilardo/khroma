@@ -13,7 +13,7 @@ export const ServiceCheckboxList: FC<ServiceCheckboxListProps> = ({
 }) => {
   if (services.length === 0) {
     return (
-      <span className="text-[11px] text-[var(--text-muted)] italic">
+      <span className="text-xs text-[var(--text-muted)] italic">
         Nenhum serviço avulso ativo no catálogo no momento.
       </span>
     );

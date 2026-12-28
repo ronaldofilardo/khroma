@@ -56,7 +56,7 @@ export function ServiceCategoryAccordion({
           className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-xs font-semibold text-[var(--text-primary)]"
         >
           <span className="truncate">{isExpanded ? '▾' : '▸'} {label}</span>
-          <span className="flex shrink-0 items-center gap-2 text-[11px] font-normal tabular-nums text-[var(--text-secondary)]">
+          <span className="flex shrink-0 items-center gap-2 text-xs font-normal tabular-nums text-[var(--text-secondary)]">
             <span>
               {selectableIds.length === 0 ? `0 de ${services.length} disponíveis` : `[${selectedInCategory.length}/${services.length}]`}
             </span>

@@ -58,7 +58,7 @@ export function ScannerLiveProgress({
           Lote completo! Todas as {expectedQuantity} unidades foram conferidas.
         </div>
       ) : (
-        <div className="flex items-center justify-between text-[11px] text-[var(--color-text-muted)] font-medium">
+        <div className="flex items-center justify-between text-xs text-[var(--color-text-muted)] font-medium">
           <span>Progresso da remessa</span>
           <span>{percent}% conferido</span>
         </div>

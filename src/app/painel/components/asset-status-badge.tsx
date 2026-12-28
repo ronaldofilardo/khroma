@@ -34,7 +34,7 @@ export function AssetStatusBadge({ status, enabledAt, disabledAt }: Props) {
         />
         {isLigado ? 'Ativo (Ligado)' : 'Inativo (Desligado)'}
       </span>
-      <span className="text-[11px] text-[var(--color-text-muted)]">
+      <span className="text-xs text-[var(--color-text-muted)]">
         {isLigado
           ? enabledAt
             ? `Ativado em ${formatDate(enabledAt)}`

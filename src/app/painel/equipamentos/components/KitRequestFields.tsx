@@ -94,10 +94,10 @@ export function KitRequestFields({
             </div>
           </div>
 
-          <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--status-info-text)]">
+          <div className="rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--status-info-text)]">
             Total do pedido: <strong>{safeQuantity} {safeQuantity === 1 ? 'kit' : 'kits'}</strong> = {safeQuantity}× {selectedProduct?.code ?? 'equipamento'} + {safeQuantity * safeCameras}× {selectedCamera?.code ?? 'câmera(s)'}
           </div>
-          <p className="text-[11px] text-[var(--text-secondary)] italic">
+          <p className="text-xs text-[var(--text-secondary)] italic">
             O Gestor Distribuidor fará o pareamento e montagem física das câmeras no equipamento antes do despacho.
           </p>
         </div>

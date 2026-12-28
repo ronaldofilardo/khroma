@@ -38,7 +38,7 @@ export function AuditoriaTabs({
       >
         Situação e histórico de aceites
         {pendingAcceptanceCount > 0 ? (
-          <span className="rounded-full bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]">
+          <span className="rounded-full bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
             {pendingAcceptanceCount} pendente{pendingAcceptanceCount > 1 ? 's' : ''}
           </span>
         ) : null}

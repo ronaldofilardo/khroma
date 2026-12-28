@@ -78,7 +78,7 @@ export function CatalogProductSelect({
             href="/painel/equipamentos"
             className="font-bold underline hover:text-[var(--status-pending-text)] transition-colors self-start sm:self-auto"
           >
-            Pedir Remessa ao Gestor / Suporte →
+            Pedir Remessa ao Gestor / Suporte
           </a>
         </div>
       )}

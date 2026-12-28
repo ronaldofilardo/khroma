@@ -15,7 +15,7 @@ export function InlineProductMarginBox({
     <div className="rounded border border-[var(--border-default)] bg-[var(--surface-card)] p-2.5 flex justify-between items-center text-xs">
       <div className="flex flex-col">
         <span className="font-semibold text-[var(--text-primary)]">Margem Residual Khroma (Estimada):</span>
-        <span className="text-[10px] text-[var(--text-secondary)]">
+        <span className="text-xs text-[var(--text-secondary)]">
           Preço ({formatMoney(price)}) - Deduções ({formatMoney(totalDeducoes)})
         </span>
       </div>

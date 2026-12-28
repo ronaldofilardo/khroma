@@ -61,13 +61,13 @@ export function EquipmentStatusDrawer({ consumerAccountId, onClose }: Props) {
                 <div key={service.id} className="p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-[var(--text-primary)]">{service.productName}</span>
-                    <span className="rounded bg-[var(--surface-inset)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+                    <span className="rounded bg-[var(--surface-inset)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
                       {service.activationStatus}
                     </span>
                   </div>
                   <div className="mt-1 text-[var(--text-muted)]">Serial: {service.serialNumber ?? '—'}</div>
                   {service.confirmedBy && (
-                    <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                    <div className="mt-1 text-xs text-[var(--text-secondary)]">
                       Confirmado por: <span className="font-semibold">{service.confirmedBy}</span>
                       {service.confirmationReason ? ` — "${service.confirmationReason}"` : ''}
                     </div>
@@ -84,7 +84,7 @@ export function EquipmentStatusDrawer({ consumerAccountId, onClose }: Props) {
                 {state.data.blocks.map((block) => (
                   <div key={block.id} className="p-2">
                     <div className="font-medium text-[var(--status-danger-text)]">{block.reason}</div>
-                    <div className="text-[11px] text-[var(--text-muted)]">
+                    <div className="text-xs text-[var(--text-muted)]">
                       Bloqueado em {new Date(block.startedAt).toLocaleDateString('pt-BR')}
                       {block.endedAt ? ` | Liberado em ${new Date(block.endedAt).toLocaleDateString('pt-BR')}` : ' (Ativo)'}
                     </div>

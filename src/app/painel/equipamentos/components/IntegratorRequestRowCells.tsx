@@ -9,17 +9,17 @@ export function RequestModelClientCell({ requestRecord }: { readonly requestReco
       <div className="flex flex-wrap items-center gap-1.5">
         <span>{requestRecord.product.code} — {requestRecord.product.name}</span>
         {requestRecord.isKit && (
-          <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
+          <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-info-text)]">
             KIT (+{requestRecord.kitCamerasCount ?? 4} Câms)
           </span>
         )}
       </div>
       {requestRecord.consumerAccount ? (
-        <span className="block text-[11px] font-normal text-[var(--status-info-text)]">
+        <span className="block text-xs font-normal text-[var(--status-info-text)]">
           Atendimento: <strong>{requestRecord.consumerAccount.name}</strong>
         </span>
       ) : (
-        <span className="block text-[11px] font-normal text-[var(--color-text-muted)]">Estoque próprio</span>
+        <span className="block text-xs font-normal text-[var(--color-text-muted)]">Estoque próprio</span>
       )}
     </td>
   );
@@ -46,7 +46,7 @@ export function RequestRowActionsCell({
             type="button"
             aria-expanded={showDetails}
             onClick={onToggleDetails}
-            className="rounded border border-[var(--color-border-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text-primary)]"
+            className="rounded border border-[var(--color-border-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text-primary)]"
           >
             {showDetails ? '▴ Detalhes' : '▾ Detalhes'}
           </button>

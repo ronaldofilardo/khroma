@@ -70,7 +70,7 @@ export function RequestTableRow({
           kitBreakdown={kitBreakdown}
         />
       </td>
-      <td className="py-3 text-[var(--color-text-secondary)] text-[11px] max-w-xs truncate">{requestRecord.notes ?? '—'}</td>
+      <td className="py-3 text-[var(--color-text-secondary)] text-xs max-w-xs truncate">{requestRecord.notes ?? '—'}</td>
       <td className="py-3 text-right">
         <RequestRowAction
           requestRecord={requestRecord}

@@ -59,12 +59,12 @@ export function SimulatorMapTab({ onSimulateSerial }: Props) {
           <span><strong className="text-[var(--color-text-primary)]">{payload.plottedCount}</strong> plotado(s) em <strong className="text-[var(--color-text-primary)]">{payload.pins.length}</strong> local(is)</span>
           <span><strong className="text-[var(--color-text-primary)]">{payload.unplottedCount}</strong> sem localização</span>
           {payload.pendingGeocodeCount > 0 && (
-            <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]">
+            <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
               {payload.pendingGeocodeCount} CEP(s) pendentes — clique em Atualizar para continuar
             </span>
           )}
           {payload.truncated && (
-            <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]">
+            <span className="rounded bg-[var(--status-pending-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
               Exibição limitada aos primeiros 5.000 equipamentos. Aplique filtros.
             </span>
           )}

@@ -24,11 +24,11 @@ export function SimulatorMapPinDrawer({ pin, onClose, onSimulateSerial }: Props)
     <aside className="flex h-[520px] flex-col gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4">
       <div className="flex items-start justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-3">
         <div>
-          <span className="rounded bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-text-secondary)]">
+          <span className="rounded bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-text-secondary)]">
             {MAP_LOCATION_KIND_LABELS[pin.locationKind]}
           </span>
           <h2 className="mt-1 text-sm font-semibold text-[var(--color-text-primary)]">{pin.label}</h2>
-          <p className="text-[11px] text-[var(--color-text-secondary)]">
+          <p className="text-xs text-[var(--color-text-secondary)]">
             {pin.precision === 'GPS'
               ? `GPS: ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}${pin.accuracyMeters != null ? ` (±${Math.round(pin.accuracyMeters)}m)` : ''}`
               : `CEP aproximado: ${pin.cep ? formatBrazilianCep(pin.cep) : '—'}${pin.city ? ` — ${pin.city}/${pin.state ?? ''}` : ''}`}
@@ -39,7 +39,7 @@ export function SimulatorMapPinDrawer({ pin, onClose, onSimulateSerial }: Props)
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-[11px] text-[var(--color-text-secondary)]">
+      <div className="grid grid-cols-2 gap-2 text-xs text-[var(--color-text-secondary)]">
         <div><strong className="text-[var(--color-text-primary)]">Gestor:</strong> {pin.distributorName ?? '—'}</div>
         <div><strong className="text-[var(--color-text-primary)]">Integrador:</strong> {pin.integratorName ?? '—'}</div>
       </div>
@@ -53,15 +53,15 @@ export function SimulatorMapPinDrawer({ pin, onClose, onSimulateSerial }: Props)
               <li key={entry.id} className="flex flex-col gap-2 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] p-2.5 text-xs">
                 <div>
                   <div className="font-mono font-semibold text-[var(--color-text-primary)]">{entry.serialNumber}</div>
-                  <div className="text-[11px] text-[var(--color-text-secondary)]">{entry.productCode} — {entry.productName}</div>
+                  <div className="text-xs text-[var(--color-text-secondary)]">{entry.productCode} — {entry.productName}</div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${equipBadge.className}`}>{equipBadge.label}</span>
-                  <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${licenseBadge.className}`}>{licenseBadge.label}</span>
+                  <span className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${equipBadge.className}`}>{equipBadge.label}</span>
+                  <span className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${licenseBadge.className}`}>{licenseBadge.label}</span>
                 </div>
                 <button
                   type="button" onClick={() => onSimulateSerial(entry.serialNumber)}
-                  className="w-fit rounded bg-[var(--accent-brand)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]"
+                  className="w-fit rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]"
                 >
                   Simular esta série
                 </button>
@@ -70,7 +70,7 @@ export function SimulatorMapPinDrawer({ pin, onClose, onSimulateSerial }: Props)
           })}
         </ul>
         {pin.remainingCount > 0 && (
-          <p className="mt-2 text-center text-[11px] text-[var(--color-text-secondary)]">
+          <p className="mt-2 text-center text-xs text-[var(--color-text-secondary)]">
             +{pin.remainingCount} equipamento(s) adicionais neste local. Refine os filtros para visualizar.
           </p>
         )}

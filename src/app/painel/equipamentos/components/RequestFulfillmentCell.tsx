@@ -38,7 +38,7 @@ export function RequestFulfillmentCell({ summary, requestCode, onNavigateToStock
         <span className="font-mono font-bold text-[var(--color-text-primary)]">
           {summary.receivedCount}/{summary.requestedQuantity} {unitLabel}
         </span>
-        <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${badge.tone}`}>
+        <span className={`rounded border px-1.5 py-0.5 text-xs font-semibold ${badge.tone}`}>
           {badge.label}
           {summary.inTransitCount > 0 && summary.coverageStatus !== 'COMPLETO' ? ` (${summary.inTransitCount} tr.)` : ''}
         </span>
@@ -49,7 +49,7 @@ export function RequestFulfillmentCell({ summary, requestCode, onNavigateToStock
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="text-[10px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+            className="text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
           >
             {expanded ? '▾' : '▸'} {summary.serials.length} S/N(s)
           </button>
@@ -58,7 +58,7 @@ export function RequestFulfillmentCell({ summary, requestCode, onNavigateToStock
           <button
             type="button"
             onClick={() => onNavigateToStock(requestCode)}
-            className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-active-text)] hover:bg-[var(--status-active-surface)]"
+            className="rounded border border-[var(--status-active-border)] bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)] hover:bg-[var(--status-active-surface)]"
           >
             Ver em mãos ({summary.inHandsCount})
           </button>
@@ -66,7 +66,7 @@ export function RequestFulfillmentCell({ summary, requestCode, onNavigateToStock
       </div>
 
       {expanded && summary.serials.length > 0 && (
-        <ul className="flex max-h-28 flex-col gap-0.5 overflow-y-auto rounded border border-[var(--color-border-subtle)] bg-[var(--surface-inset)] p-1.5 text-[10px]">
+        <ul className="flex max-h-28 flex-col gap-0.5 overflow-y-auto rounded border border-[var(--color-border-subtle)] bg-[var(--surface-inset)] p-1.5 text-xs">
           {summary.serials.map((serialEntry) => (
             <li key={serialEntry.serialNumber} className="flex items-center justify-between gap-2 font-mono">
               <span className="text-[var(--color-text-primary)]">{serialEntry.serialNumber}</span>

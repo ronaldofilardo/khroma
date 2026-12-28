@@ -25,7 +25,7 @@ export function ProductsSectionHeader({
           <Heading as="h2" variant="h3">
             Catálogo Unificado de Produtos, Equipamentos & Serviços
           </Heading>
-          <span className="rounded-full bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)]">
+          <span className="rounded-full bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-text-secondary)]">
             {currentComodatoVersion
               ? `Comodato v${currentComodatoVersion.version} · vigente desde ${formatVersionDate(currentComodatoVersion.effectiveFrom)}`
               : 'Comodato sem versão publicada'}

@@ -29,14 +29,14 @@ export function RequestStatusBadge({ status, resolvedAt, responseNotes, customLa
 
   return (
     <div className="flex flex-col items-end gap-0.5">
-      <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold ${TONE_CLASSES[display.tone]}`}>
+      <span className={`inline-block rounded px-2 py-0.5 text-xs font-bold ${TONE_CLASSES[display.tone]}`}>
         {customLabel ?? display.label}
       </span>
       {formattedDate && (
-        <span className="text-[10px] text-[var(--color-text-muted)]">em {formattedDate}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">em {formattedDate}</span>
       )}
       {responseNotes && (
-        <span title={responseNotes} className="max-w-[200px] truncate text-[10px] text-[var(--color-text-secondary)] italic">
+        <span title={responseNotes} className="max-w-[200px] truncate text-xs text-[var(--color-text-secondary)] italic">
           {responseNotes}
         </span>
       )}

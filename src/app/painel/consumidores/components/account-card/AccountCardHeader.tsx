@@ -30,12 +30,12 @@ function GroupBadge({ group }: { readonly group: ActivationGroupDto }) {
         <span className="font-mono text-[var(--text-primary)]">· {formatMoney(group.totalAmount)}</span>
       )}
       {showBoletoMeta && group.dueDate && (
-        <span className="text-[11px] font-normal text-[var(--text-secondary)]">
+        <span className="text-xs font-normal text-[var(--text-secondary)]">
           · Venc. {new Date(group.dueDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
         </span>
       )}
       {showBoletoMeta && group.boletoReference && (
-        <span className="rounded bg-[var(--surface-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-primary)]">
+        <span className="rounded bg-[var(--surface-card)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-primary)]">
           Ref: {group.boletoReference}
         </span>
       )}

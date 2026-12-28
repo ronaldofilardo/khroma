@@ -44,7 +44,7 @@ export function IntegratorBillingCards({
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-sm font-semibold text-[var(--text-primary)]">{card.name}</span>
-                  <span className="rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-[11px] font-medium">
+                  <span className="rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs font-medium">
                     {OP_LABEL[card.operationalStatus] ?? card.operationalStatus}
                   </span>
                 </div>
@@ -52,7 +52,7 @@ export function IntegratorBillingCards({
                   Gestor: <strong>{card.managerName ?? 'Custódia Direta SUPORTE'}</strong>
                 </div>
                 {card.isBlocked && (
-                  <div className="mt-1.5 inline-block rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-danger-text)]">
+                  <div className="mt-1.5 inline-block rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-danger-text)]">
                     Bloqueado por inadimplência
                   </div>
                 )}
@@ -74,11 +74,11 @@ export function IntegratorBillingCards({
                   {card.closing && <span className="font-semibold">{formatMoney(card.closing.netAmount)}</span>}
                 </div>
                 {card.closing && card.closing.openDisputesCount > 0 && (
-                  <div className="text-[11px] font-semibold text-[var(--status-pending-text)]">
+                  <div className="text-xs font-semibold text-[var(--status-pending-text)]">
                     {card.closing.openDisputesCount} contestação(ões) aberta(s)
                   </div>
                 )}
-                <div className="flex items-center justify-between border-t border-dashed border-[var(--color-border-subtle)] pt-2 text-[11px]">
+                <div className="flex items-center justify-between border-t border-dashed border-[var(--color-border-subtle)] pt-2 text-xs">
                   <span className="text-[var(--text-muted)]">1ªs Licenças (Sob demanda)</span>
                   <span className="font-medium">
                     {card.awaitingBoletoCount} p/ boleto · {card.awaitingConfirmationCount} p/ ativar

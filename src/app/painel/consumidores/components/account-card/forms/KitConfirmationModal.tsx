@@ -41,7 +41,7 @@ export function KitConfirmationModal({
           <div className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-inset)] p-3 space-y-1">
             <span className="font-bold text-[var(--text-primary)]">Pago ao Suporte ({summary.termMonths}x)</span>
             {summary.crmAmount > 0 && (
-              <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
+              <div className="flex justify-between text-xs text-[var(--text-secondary)]">
                 <span>Licença CRM (KMC-0101):</span>
                 <span className="tabular-nums">{formatMoney(summary.crmAmount)}/mês</span>
               </div>
@@ -54,7 +54,7 @@ export function KitConfirmationModal({
 
           <div className="rounded-lg border border-[var(--status-active-border)] bg-[var(--status-active-surface)] p-3 space-y-1">
             <span className="font-bold text-[var(--status-active-text)]">Cobrado do Cliente Final ({summary.termMonths}x)</span>
-            <div className="flex justify-between text-[11px] text-[var(--status-active-text)]">
+            <div className="flex justify-between text-xs text-[var(--status-active-text)]">
               <span>Margem ({summary.marginPercent.toFixed(2)}%):</span>
               <span className="tabular-nums">+ {formatMoney(summary.marginAmount)}/mês</span>
             </div>

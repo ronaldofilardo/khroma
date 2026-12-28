@@ -4,9 +4,9 @@ import type { AssetLocationSummaryDto } from '@/app/painel/consumidores/location
 import { useAccountLocation } from './AccountLocationContext';
 
 const INFO_CLASS =
-  'inline-flex items-center gap-1 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-info-text)]';
+  'inline-flex items-center gap-1 rounded border border-[var(--status-info-border)] bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-info-text)]';
 const PENDING_CLASS =
-  'inline-flex items-center gap-1 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-pending-text)]';
+  'inline-flex items-center gap-1 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--status-pending-text)]';
 
 const formatPillCoords = (location: AssetLocationSummaryDto | null | undefined): string =>
   location?.latitude != null && location?.longitude != null

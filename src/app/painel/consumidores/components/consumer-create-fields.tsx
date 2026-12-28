@@ -58,10 +58,10 @@ export function ConsumerIdentityFields({
           placeholder="000.000.000-00 ou CNPJ"
           className={`${INPUT_CLASS} font-mono`}
         />
-        {cnpjLoading && <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Consultando CNPJ...</span>}
-        {cnpjLoading && <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Consultando CNPJ...</span>}
+        {cnpjLoading && <span className="mt-1 block text-xs text-[var(--text-muted)]">Consultando CNPJ...</span>}
+        {cnpjLoading && <span className="mt-1 block text-xs text-[var(--text-muted)]">Consultando CNPJ...</span>}
         {personBadge && (
-          <span className="mt-1 inline-block text-[10px] font-semibold text-[var(--status-info-text)]">
+          <span className="mt-1 inline-block text-xs font-semibold text-[var(--status-info-text)]">
             {personBadge}
           </span>
         )}

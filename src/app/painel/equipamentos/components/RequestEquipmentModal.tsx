@@ -58,7 +58,7 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
               <option key={prod.id} value={prod.id}>{prod.code} — {prod.name}</option>
             ))}
           </select>
-          {selectedProduct?.description && <p className="mt-1 text-[11px] text-[var(--text-secondary)] italic">{selectedProduct.description}</p>}
+          {selectedProduct?.description && <p className="mt-1 text-xs text-[var(--text-secondary)] italic">{selectedProduct.description}</p>}
         </div>
 
         <div>
@@ -78,7 +78,7 @@ export function RequestEquipmentModal({ isOpen, onClose, onSuccess, hardwareProd
             cameraProducts={cameraProducts.length > 0 ? cameraProducts : candidateCameras}
           />
         ) : (
-          <p className="rounded border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+          <p className="rounded border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2.5 text-xs text-[var(--text-secondary)]">
             Solicitações de kit estão disponíveis apenas via Gestor Distribuidor. Para pedidos diretos ao Suporte Central, solicite cada item individualmente.
           </p>
         )}

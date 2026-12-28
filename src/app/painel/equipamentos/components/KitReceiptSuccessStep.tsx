@@ -38,7 +38,7 @@ export function KitReceiptSuccessStep({ message, nextConsumer, onClose }: Props)
           onClick={onClose}
           className="rounded bg-[var(--accent-brand)] px-4 py-1.5 font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)]"
         >
-          Vincular Kit em {nextConsumer.accountName} →
+          Vincular Kit em {nextConsumer.accountName}
         </Link>
       </div>
     </div>

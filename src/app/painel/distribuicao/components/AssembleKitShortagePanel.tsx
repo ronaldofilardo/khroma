@@ -17,7 +17,7 @@ type Props = {
 
 function ShortageLineRow({ line }: { readonly line: KitShortageLine }) {
   return (
-    <tr className="border-t border-[var(--border-subtle)] text-[11px]">
+    <tr className="border-t border-[var(--border-subtle)] text-xs">
       <td className="py-1.5 pr-2 font-medium text-[var(--text-primary)]">{line.productCode} — {line.productName}</td>
       <td className="py-1.5 px-2 text-right font-mono">{line.required}</td>
       <td className="py-1.5 px-2 text-right font-mono">{line.inStock}</td>
@@ -44,7 +44,7 @@ export function AssembleKitShortagePanel({ requestId, breakdown, canEscalate, co
     <div className="rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] p-3 flex flex-col gap-3">
       <div className="text-[var(--status-danger-text)]">
         <p className="font-bold text-xs">{compact ? 'Faltam equipamentos para os demais kits deste pedido' : 'Estoque insuficiente para montar este kit'}</p>
-        <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+        <p className="text-xs text-[var(--text-secondary)] mt-0.5">
           {!breakdown.hasShortage
             ? 'Os itens necessários para este kit já estão em trânsito do Suporte Central.'
             : compact
@@ -53,13 +53,13 @@ export function AssembleKitShortagePanel({ requestId, breakdown, canEscalate, co
         </p>
       </div>
       {state.message && (
-        <div className={`rounded p-2 text-[11px] font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)] border border-[var(--status-danger-border)]'}`}>
+        <div className={`rounded p-2 text-xs font-semibold ${state.ok ? 'bg-[var(--status-active-surface)] text-[var(--status-active-text)]' : 'bg-[var(--status-danger-surface)] text-[var(--status-danger-text)] border border-[var(--status-danger-border)]'}`}>
           {state.message}
         </div>
       )}
       <div className="overflow-x-auto rounded bg-[var(--color-surface)] p-2 border border-[var(--border-subtle)]">
         <table className="w-full text-left">
-          <thead className="text-[10px] text-[var(--text-secondary)] uppercase">
+          <thead className="text-xs text-[var(--text-secondary)] uppercase">
             <tr>
               <th className="py-1 pr-2">Equipamento</th>
               <th className="py-1 px-2 text-right">Pedido</th>

@@ -3,8 +3,9 @@
 import { useActionState } from 'react';
 import { Button } from '@/design-system/primitives/button';
 import { FormFeedback } from '@/design-system/primitives/form-feedback';
+import { Input } from '@/design-system/primitives/input';
+import { Select } from '@/design-system/primitives/select';
 import { Label } from '@/design-system/typography/label';
-import { INPUT_CLASS } from '@/design-system/tokens/input';
 import { initialFormState } from '@/lib/form-state';
 import type { GuardianLinkDto } from '@/modules/compliance/server/guardian-link-read-service';
 import {
@@ -53,27 +54,27 @@ export function GuardianLinksSection({ links }: { readonly links: readonly Guard
       <form action={createAction} className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] p-3 md:grid-cols-3">
         <div className="flex flex-col gap-1">
           <Label htmlFor="guardian-minor-name" className="text-xs">Nome do menor</Label>
-          <input id="guardian-minor-name" name="minorFullName" required placeholder="Nome completo" className={INPUT_CLASS} />
+          <Input id="guardian-minor-name" name="minorFullName" required placeholder="Nome completo" />
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="guardian-minor-doc" className="text-xs">CPF do menor</Label>
-          <input id="guardian-minor-doc" name="minorDocument" required placeholder="000.000.000-00" className={INPUT_CLASS} />
+          <Input id="guardian-minor-doc" name="minorDocument" required placeholder="000.000.000-00" />
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="guardian-relation" className="text-xs">Vínculo legal</Label>
-          <select id="guardian-relation" name="relation" required className={INPUT_CLASS}>
+          <Select id="guardian-relation" name="relation" required>
             <option value="PAI">Pai</option>
             <option value="MAE">Mãe</option>
             <option value="TUTOR_LEGAL">Tutor legal</option>
-          </select>
+          </Select>
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="guardian-full-name" className="text-xs">Nome do responsável</Label>
-          <input id="guardian-full-name" name="guardianFullName" required placeholder="Nome completo" className={INPUT_CLASS} />
+          <Input id="guardian-full-name" name="guardianFullName" required placeholder="Nome completo" />
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="guardian-doc" className="text-xs">CPF do responsável</Label>
-          <input id="guardian-doc" name="guardianDocument" required placeholder="000.000.000-00" className={INPUT_CLASS} />
+          <Input id="guardian-doc" name="guardianDocument" required placeholder="000.000.000-00" />
         </div>
         <div className="flex items-end">
           <Button type="submit" size="sm" disabled={creating} aria-busy={creating} className="w-full">{creating ? 'Salvando…' : 'Registrar vínculo'}</Button>

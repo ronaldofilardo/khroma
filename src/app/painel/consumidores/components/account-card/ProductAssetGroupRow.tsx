@@ -32,9 +32,9 @@ export function ProductAssetGroupRow({
     <details open={hasOpenRequests} className={`rounded-md border p-2 ${containerTone}`}>
       <summary className="flex cursor-pointer select-none flex-wrap items-center justify-between gap-2 px-1 py-0.5 text-xs">
         <span className="font-semibold text-[var(--text-primary)]">▾ {group.label}</span>
-        <span className="flex flex-wrap items-center gap-2 text-[11px]">
+        <span className="flex flex-wrap items-center gap-2 text-xs">
           {hasOpenRequests && (
-            <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-pending-text)]">
+            <span className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]">
               {group.openRequestAssetCount} remessa(s)
             </span>
           )}

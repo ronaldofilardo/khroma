@@ -77,7 +77,7 @@ export function LocationHierarchySelects({
         </label>
       </div>
       {isNewPoint && (
-        <label className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+        <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
           <input type="checkbox" checked={isIndoor} onChange={(ev) => onChangeIsIndoor(ev.target.checked)} />
           Ambiente interno (subsolo/galpão — exige QR com GPS fraco)
         </label>

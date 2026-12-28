@@ -67,7 +67,7 @@ export function XeqmateSignalFeed({ signals }: Props) {
                     {authorized ? 'Imagens Liberadas' : 'Feed Cortado'}
                   </span>
                 </td>
-                <td className="p-3 font-mono text-[11px] text-[var(--color-text-secondary)]">
+                <td className="p-3 font-mono text-xs text-[var(--color-text-secondary)]">
                   {env?.signatureMode === 'HMAC_SHA256' ? 'HMAC-SHA256' : 'Simulada (Dev)'}
                 </td>
               </tr>

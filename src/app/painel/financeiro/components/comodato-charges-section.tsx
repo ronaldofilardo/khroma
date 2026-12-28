@@ -44,7 +44,7 @@ export function ComodatoChargesSection({
                 <span className="font-semibold text-[var(--text-primary)]">
                   {entry.productCode} — {entry.productName} ({entry.quantity} un.)
                   {entry.linkedSerials.length > 0 && (
-                    <span className="ml-2 font-mono text-[10px] text-[var(--status-info-text)]">
+                    <span className="ml-2 font-mono text-xs text-[var(--status-info-text)]">
                       S/N: {entry.linkedSerials.map((sn) => sn.serialNumber).join(', ')}
                     </span>
                   )}
@@ -53,7 +53,7 @@ export function ComodatoChargesSection({
                   <span className="font-mono font-bold text-[var(--text-primary)]">
                     {formatMoney(entry.totalAmount)} ({entry.paidInstallmentsCount}/{entry.installmentsCount} pagas)
                   </span>
-                  <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-info-text)]">
+                  <span className="rounded bg-[var(--status-info-surface)] px-2 py-0.5 text-xs font-bold text-[var(--status-info-text)]">
                     {entry.status}
                   </span>
                 </span>
@@ -67,18 +67,18 @@ export function ComodatoChargesSection({
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
                       {inst.boletoReference && (
-                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                        <span className="font-mono text-xs text-[var(--text-muted)]">
                           Ref: {inst.boletoReference}
                         </span>
                       )}
                       <span className="font-mono font-semibold text-[var(--text-primary)]">
                         {formatMoney(inst.amount)}
                       </span>
-                      <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--text-secondary)]">
+                      <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-xs font-bold text-[var(--text-secondary)]">
                         {inst.step ? (STEP_LABEL[inst.step] ?? inst.status) : inst.status}
                       </span>
                       {inst.isUnifiedWithActivation && (
-                        <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-info-text)]">
+                        <span className="rounded bg-[var(--status-info-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-info-text)]">
                           Unificada na 1ª licença
                         </span>
                       )}

@@ -54,11 +54,11 @@ export function IntegratorFinancialRankingCard({ integrators }: RankingProps) {
                 </td>
                 <td className="py-2.5 text-center">
                   {integ.overdueChargesCount > 0 ? (
-                    <span className="rounded bg-[var(--status-danger-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--status-danger-text)]">
+                    <span className="rounded bg-[var(--status-danger-surface)] px-2 py-0.5 text-xs font-bold text-[var(--status-danger-text)]">
                       {integ.overdueChargesCount} atrasada(s)
                     </span>
                   ) : (
-                    <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-active-text)]">
+                    <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-active-text)]">
                       100% em dia
                     </span>
                   )}

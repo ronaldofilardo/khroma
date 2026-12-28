@@ -43,11 +43,11 @@ export function InTransitBatchCard({
                 <span className="text-xs text-[var(--text-secondary)] font-medium">— {equipment.product.name}</span>
                 {activeRequestCode && <RequestCodeBadge code={activeRequestCode} originCode={originRequestCode} />}
                 {transportInvoice && (
-                  <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-info-text)]">
+                  <span className="rounded bg-[var(--status-info-surface)] border border-[var(--status-info-border)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--status-info-text)]">
                     NF Remessa: {transportInvoice}
                   </span>
                 )}
-                <span className="rounded bg-[var(--surface-inset)] border border-[var(--border-default)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                <span className="rounded bg-[var(--surface-inset)] border border-[var(--border-default)] px-1.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
                   Comodato faturado na ativação da 1ª licença
                 </span>
               </div>

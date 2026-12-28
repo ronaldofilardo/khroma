@@ -23,7 +23,7 @@ export function BulkEnableAssetsList({
           >
             <div className="flex flex-col gap-1 min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
+                <span className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-xs font-semibold uppercase text-[var(--text-secondary)]">
                   {asset.isHardware ? 'Equipamento' : 'Serviço'}
                 </span>
                 <span className="font-semibold text-[var(--text-primary)] truncate">

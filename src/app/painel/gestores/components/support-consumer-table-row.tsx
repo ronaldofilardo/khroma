@@ -15,13 +15,13 @@ export function SupportConsumerTableRow({ row }: { readonly row: SupportConsumer
       <td className="py-2 pr-3 font-medium">{row.consumerName}</td>
       <td className="py-2 pr-3">
         <div>{row.integratorName}</div>
-        <div className="text-[11px] text-[var(--color-text-secondary)]">{row.gestorName}</div>
+        <div className="text-xs text-[var(--color-text-secondary)]">{row.gestorName}</div>
       </td>
       <td className="py-2 pr-3">{row.ddd ?? '—'}</td>
       <td className="py-2 pr-3">
         <div>{row.products.join(', ') || '—'}</div>
         {row.equipmentSerials.length > 0 && (
-          <div className="text-[11px] text-[var(--color-text-secondary)]">
+          <div className="text-xs text-[var(--color-text-secondary)]">
             S/N: {row.equipmentSerials.join(', ')}
           </div>
         )}
@@ -40,7 +40,7 @@ export function SupportConsumerTableRow({ row }: { readonly row: SupportConsumer
       </td>
       <td className="py-2 pr-3">
         <div className="font-semibold">{formatMoney(row.latestChargeAmount)}</div>
-        <div className="text-[11px] text-[var(--color-text-secondary)]">
+        <div className="text-xs text-[var(--color-text-secondary)]">
           {row.latestChargeStatus ?? 'Sem cobrança'}
         </div>
       </td>

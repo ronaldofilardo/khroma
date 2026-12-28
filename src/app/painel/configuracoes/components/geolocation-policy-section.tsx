@@ -48,7 +48,7 @@ export function GeolocationPolicySection({ policy }: { readonly policy: Geolocat
               required
               className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-inset)] px-3 py-2 text-sm text-[var(--text-primary)]"
             />
-            <span className="text-[11px] font-normal text-[var(--text-muted)]">{field.hint}</span>
+            <span className="text-xs font-normal text-[var(--text-muted)]">{field.hint}</span>
           </label>
         ))}
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">

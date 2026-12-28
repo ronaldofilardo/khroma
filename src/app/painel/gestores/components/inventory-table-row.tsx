@@ -17,20 +17,20 @@ export function InventoryTableRow({
             <span className="font-bold text-[var(--color-text-primary)] text-xs">
               {asset.productName}
             </span>
-            <span className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-1.5 py-0.2 font-mono text-[10px] text-[var(--color-text-secondary)]">
+            <span className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-1.5 py-0.2 font-mono text-xs text-[var(--color-text-secondary)]">
               {asset.productCode}
             </span>
           </div>
 
           {asset.serialNumber ? (
-            <div className="text-[11px] text-[var(--color-text-secondary)]">
+            <div className="text-xs text-[var(--color-text-secondary)]">
               S/N:{' '}
               <span className="font-mono font-semibold text-[var(--status-pending-text)]">
                 {asset.serialNumber}
               </span>
             </div>
           ) : (
-            <span className="text-[10px] text-[var(--color-text-muted)] italic">Sem serial</span>
+            <span className="text-xs text-[var(--color-text-muted)] italic">Sem serial</span>
           )}
         </div>
       </td>
@@ -59,19 +59,19 @@ export function InventoryTableRow({
             {asset.childServices.map((serviceEntry) => (
               <span
                 key={serviceEntry.id}
-                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium border ${
+                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium border ${
                   serviceEntry.status === 'LIGADO'
                     ? 'border-[var(--status-active-border)] bg-[var(--status-active-surface)] text-[var(--status-active-text)]'
                     : 'border-[var(--border-strong)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
                 <span>{serviceEntry.productName}</span>
-                <span className="text-[11px] opacity-75 font-mono">({serviceEntry.status})</span>
+                <span className="text-xs opacity-75 font-mono">({serviceEntry.status})</span>
               </span>
             ))}
           </div>
         ) : (
-          <span className="text-[11px] text-[var(--color-text-muted)]">—</span>
+          <span className="text-xs text-[var(--color-text-muted)]">—</span>
         )}
       </td>
     </tr>

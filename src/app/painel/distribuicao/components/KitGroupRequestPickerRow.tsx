@@ -22,12 +22,12 @@ export function KitGroupRequestPickerRow({
         <span className="font-semibold text-[var(--color-text-primary)]">
           {requestRecord.requestCode} — {requestRecord.product.code} {requestRecord.product.name}
         </span>
-        <span className="font-mono text-[11px] text-[var(--color-text-secondary)]">
+        <span className="font-mono text-xs text-[var(--color-text-secondary)]">
           {selectedSerials.length}/{remaining} un.
         </span>
       </div>
       {matchingStock.length === 0 ? (
-        <p className="text-[11px] text-[var(--status-pending-text)]">Sem estoque local disponível para este modelo.</p>
+        <p className="text-xs text-[var(--status-pending-text)]">Sem estoque local disponível para este modelo.</p>
       ) : (
         <FulfillStockSelection
           equipment={matchingStock}

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Button } from '@/design-system/primitives/button';
 import { Modal } from '@/design-system/primitives/modal';
 import { Label } from '@/design-system/typography/label';
-import { INPUT_CLASS } from '@/design-system/tokens/input';
+import { Textarea } from '@/design-system/primitives/textarea';
 import { useToast } from '@/design-system/feedback/toast-context';
 import { submitErrorReportAction } from '@/modules/error-reports/server/error-report-action';
 
@@ -74,7 +74,7 @@ export function ReportErrorButton() {
           <p className="text-xs text-[var(--text-secondary)]">Tela atual: {pathname}</p>
           <div className="flex flex-col gap-1">
             <Label htmlFor="error-report-description">Descrição do erro</Label>
-            <textarea
+            <Textarea
               id="error-report-description"
               required
               minLength={5}
@@ -83,7 +83,6 @@ export function ReportErrorButton() {
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               placeholder="Descreva o que você tentava fazer e o que aconteceu…"
-              className={INPUT_CLASS}
             />
           </div>
           {feedback !== null && (

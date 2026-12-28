@@ -19,7 +19,7 @@ export function SuporteDispatchRowDetails({
   );
 
   return (
-    <tr className="bg-[var(--color-surface-subtle)]/50 text-[11px]">
+    <tr className="bg-[var(--color-surface-subtle)]/50 text-xs">
       <td colSpan={7} className="px-4 py-3 space-y-2">
         {requests.length > 1 && (
           <div className="space-y-1">

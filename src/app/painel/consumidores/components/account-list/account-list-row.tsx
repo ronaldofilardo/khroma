@@ -19,7 +19,7 @@ export function AccountListRow({ account }: { readonly account: AccountDto }) {
             <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
               {account.name}
             </span>
-            <span className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span className="rounded border border-[var(--border-default)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
               {account.kindLabel}
             </span>
           </div>
@@ -32,16 +32,16 @@ export function AccountListRow({ account }: { readonly account: AccountDto }) {
 
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="text-right">
-            <div className="text-[11px] font-medium text-[var(--text-muted)]">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
               Contratado
             </div>
             <div className="text-sm font-semibold text-[var(--text-primary)]">
               {formatMoney(account.contractedTotal)}
-              <span className="text-[10px] font-normal text-[var(--text-muted)]">/mês</span>
+              <span className="text-xs font-normal text-[var(--text-muted)]">/mês</span>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[11px] font-medium text-[var(--text-muted)]">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
               Faturando
             </div>
             <div
@@ -52,7 +52,7 @@ export function AccountListRow({ account }: { readonly account: AccountDto }) {
               }
             >
               {formatMoney(account.monthlyTotal)}
-              <span className="text-[10px] font-normal text-[var(--text-muted)]">/mês</span>
+              <span className="text-xs font-normal text-[var(--text-muted)]">/mês</span>
             </div>
           </div>
           <span

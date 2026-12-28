@@ -39,7 +39,7 @@ export function InlineProductFinancialFields({
             onChange={(event) => setPrice(Number(event.target.value.replace(',', '.')) || 0)}
             className={`${INPUT_CLASS} font-bold`}
           />
-          <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Preço faturado ao cliente</span>
+          <span className="text-xs text-[var(--text-muted)] mt-0.5 block">Preço faturado ao cliente</span>
         </div>
         <div>
           <Label htmlFor="inline-repass">Custo Comodato Fornecedor (Hardware)</Label>
@@ -51,7 +51,7 @@ export function InlineProductFinancialFields({
             onChange={(event) => setSupplierComodato(Number(event.target.value.replace(',', '.')) || 0)}
             className={`${INPUT_CLASS} font-semibold`}
           />
-          <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Pago ao Fornecedor pelo equipamento</span>
+          <span className="text-xs text-[var(--text-muted)] mt-0.5 block">Pago ao Fornecedor pelo equipamento</span>
         </div>
         <div>
           <Label htmlFor="inline-spe-share">Repasse Operação Fornecedor (Licença)</Label>
@@ -63,7 +63,7 @@ export function InlineProductFinancialFields({
             onChange={(event) => setSupplierRepass(Number(event.target.value.replace(',', '.')) || 0)}
             className={`${INPUT_CLASS} font-semibold`}
           />
-          <span className="text-[10px] text-[var(--text-muted)] mt-0.5 block">Fatia do Fornecedor na licença</span>
+          <span className="text-xs text-[var(--text-muted)] mt-0.5 block">Fatia do Fornecedor na licença</span>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1 border-t border-[var(--border-subtle)]">

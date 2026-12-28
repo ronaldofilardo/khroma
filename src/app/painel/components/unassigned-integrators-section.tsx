@@ -23,7 +23,7 @@ export function UnassignedIntegratorsSection({
           <Heading as="h3" variant="h3" className="text-[var(--text-primary)]">
             Integradores Sem Gestor / Aguardando Atribuição ({unassignedIntegrators.length})
           </Heading>
-          <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-active-text)] border border-[var(--status-active-border)]">
+          <span className="rounded bg-[var(--status-active-surface)] px-2 py-0.5 text-xs font-bold text-[var(--status-active-text)] border border-[var(--status-active-border)]">
             100% Operacionais
           </span>
         </div>

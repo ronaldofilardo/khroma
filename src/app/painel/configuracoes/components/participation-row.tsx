@@ -42,12 +42,12 @@ export function InlineParticipationRow({
             size="sm"
             variant="outline"
             disabled={pending}
-            className="text-[11px] px-2 py-0.5"
+            className="text-xs px-2 py-0.5"
           >
             {pending ? '…' : 'Salvar'}
           </Button>
           {state.message && (
-            <span className={`text-[10px] ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
+            <span className={`text-xs ${state.ok ? 'text-[var(--status-active-text)]' : 'text-[var(--status-danger-text)]'}`}>
               {state.message}
             </span>
           )}
@@ -61,10 +61,10 @@ export function InlineParticipationRow({
         <span
           className={
             participation.usable
-              ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-active-text)]'
+              ? 'rounded bg-[var(--status-active-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-active-text)]'
               : participation.status === 'APROVADA'
-                ? 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-primary)]'
-                : 'rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)]'
+                ? 'rounded bg-[var(--surface-inset)] px-1.5 py-0.5 text-xs text-[var(--color-text-primary)]'
+                : 'rounded bg-[var(--status-pending-surface)] px-1.5 py-0.5 text-xs font-semibold text-[var(--status-pending-text)]'
           }
         >
           {participation.usable

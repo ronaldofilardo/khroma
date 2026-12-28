@@ -49,7 +49,7 @@ export function IntegratorOpenRequestsPanel({
           className="flex flex-wrap items-center gap-2 text-left text-xs font-bold text-[var(--color-text-primary)]"
         >
           <span>{isExpanded ? '▾' : '▸'} Pedidos de Remessa</span>
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
             openRequests.length > 0
               ? 'bg-[var(--status-pending-surface)] text-[var(--status-pending-text)] border border-[var(--status-pending-border)]'
               : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)]'
@@ -57,7 +57,7 @@ export function IntegratorOpenRequestsPanel({
             {openRequests.length} em aberto · {requests.length} total
           </span>
           {!isExpanded && pendingProducts.length > 0 && (
-            <span className="flex flex-wrap gap-1.5 font-normal text-[11px] text-[var(--color-text-secondary)]">
+            <span className="flex flex-wrap gap-1.5 font-normal text-xs text-[var(--color-text-secondary)]">
               {pendingProducts.slice(0, 4).map((prod) => (
                 <span key={prod.key} className="rounded bg-[var(--color-surface-subtle)] px-2 py-0.5">
                   {prod.pendingQty}× {prod.label}
@@ -69,7 +69,7 @@ export function IntegratorOpenRequestsPanel({
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="text-[11px] font-semibold text-[var(--status-info-text)] hover:underline"
+          className="text-xs font-semibold text-[var(--status-info-text)] hover:underline"
         >
           {isExpanded ? 'Recolher pedidos' : 'Ver pedidos'}
         </button>

@@ -26,7 +26,7 @@ export function DemandProductRow({ row }: Props) {
             <svg className={`h-3 w-3 shrink-0 text-[var(--color-text-muted)] transition-transform ${expanded ? 'rotate-90' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
             <span>{row.productCode} — {row.productName}</span>
           </button>
-          <div className="pl-4 text-[11px] text-[var(--color-text-muted)]">
+          <div className="pl-4 text-xs text-[var(--color-text-muted)]">
             {row.supplierName ?? 'Sem fornecedor vinculado'}
           </div>
         </td>
@@ -43,18 +43,18 @@ export function DemandProductRow({ row }: Props) {
         <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)]">
           <td colSpan={7} className="px-6 py-3">
             {row.traces.length === 0 ? (
-              <p className="text-[11px] text-[var(--color-text-muted)]">
+              <p className="text-xs text-[var(--color-text-muted)]">
                 Nenhum pedido pendente no Suporte Central para este produto.
               </p>
             ) : (
               <div className="flex flex-col gap-1.5">
-                <p className="text-[11px] font-semibold text-[var(--color-text-secondary)]">
+                <p className="text-xs font-semibold text-[var(--color-text-secondary)]">
                   Rastreio de demanda (Gestor → Integrador → Cliente → Pedido → Data)
                 </p>
                 {row.traces.map((trace) => (
                   <div
                     key={trace.requestId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1.5 text-[11px]"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-1.5 text-xs"
                   >
                     <span className="text-[var(--color-text-primary)]">
                       <strong>{trace.managerName}</strong>

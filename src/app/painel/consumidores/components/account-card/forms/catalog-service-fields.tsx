@@ -52,7 +52,7 @@ export function CatalogServiceFields({
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+          <p className="mt-1.5 text-xs text-[var(--text-muted)]">
             Permite acoplar a licença deste serviço Khroma diretamente a um Totem Khroma ou Equipamento de Terceiros existente.
           </p>
         </div>
@@ -64,7 +64,7 @@ export function CatalogServiceFields({
             <span className="font-semibold text-[var(--text-primary)]">
               Cardápio de Serviços Adicionais Homologados (Opcional):
             </span>
-            <span className="text-[10px] text-[var(--text-muted)] font-medium">
+            <span className="text-xs text-[var(--text-muted)] font-medium">
               {selectedServiceIds.length} selecionado(s)
             </span>
           </div>

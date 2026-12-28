@@ -52,7 +52,7 @@ export function ReceiptLinksModal({
           <div key={link.itemId} className="rounded border border-[var(--color-border-subtle)] bg-[var(--surface-subtle)] p-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono font-bold text-[var(--status-info-text)]">{link.serialNumber}</span>
-              <span className="text-[var(--status-active-text)]">→ {link.accountName}</span>
+              <span className="text-[var(--status-active-text)]">{link.accountName}</span>
             </div>
             <div className="mt-1 text-[var(--text-secondary)]">
               {link.itemDescription} — {link.productLabel}

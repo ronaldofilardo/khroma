@@ -35,7 +35,7 @@ export function OnboardingExpandedHeader({
           <span className="text-xs font-bold text-[var(--color-text-primary)]">{progressPercent}% concluído</span>
           {academyHref ? (
             <Link href={academyHref} className="text-xs font-medium text-[var(--accent-brand-text)] hover:underline">
-              Manual do perfil →
+              Manual do perfil
             </Link>
           ) : null}
           <button

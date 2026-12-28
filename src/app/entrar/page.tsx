@@ -1,3 +1,4 @@
+import { Card } from '@/design-system/primitives/card';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { KhromaBrandMark } from '@/design-system/primitives/khroma-brand-mark';
@@ -53,7 +54,7 @@ export default function LoginPage() {
         <div className="absolute right-4 top-4">
           <ThemeToggle />
         </div>
-        <div className="w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-card)] p-6 sm:p-8">
+        <Card className="w-full max-w-md p-6 sm:p-8">
           <KhromaBrandMark size="md" className="mb-6 lg:hidden" />
 
           <Heading as="h1" variant="h1">
@@ -64,7 +65,7 @@ export default function LoginPage() {
           </Text>
 
           <LoginForm />
-        </div>
+        </Card>
       </section>
     </main>
   );

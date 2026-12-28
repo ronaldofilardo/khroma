@@ -56,7 +56,7 @@ export function LocationCheckinGpsPanel({
           <button
             type="button"
             onClick={onSimulateDevGps}
-            className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--status-pending-text)]"
+            className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--status-pending-text)]"
           >
             Simular GPS (DEV)
           </button>
@@ -69,7 +69,7 @@ export function LocationCheckinGpsPanel({
         sourceLabel={displayedCoords.sourceLabel}
       />
       {accuracyTooLow && (
-        <p className="text-[11px] text-[var(--status-pending-text)]">
+        <p className="text-xs text-[var(--status-pending-text)]">
           Precisão atual (±{Math.round(displayedCoords.accuracyMeters ?? 0)}m) acima do limite de {maxRegisterAccuracyMeters}m. Vá para área aberta ou marque Ambiente interno + QR Code.
         </p>
       )}

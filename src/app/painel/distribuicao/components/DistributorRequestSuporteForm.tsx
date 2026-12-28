@@ -50,7 +50,7 @@ export function DistributorRequestSuporteForm({
           ))}
         </select>
         {selectedProduct?.description && (
-          <p className="mt-1 text-[11px] text-[var(--color-text-secondary)] italic">
+          <p className="mt-1 text-xs text-[var(--color-text-secondary)] italic">
             {selectedProduct.description}
           </p>
         )}

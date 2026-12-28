@@ -30,7 +30,7 @@ export function InlineProductCreateFields({
         <span className="block text-xs font-semibold text-[var(--text-primary)]">
           Adiantar & Cadastrar Novo Produto/Serviço no Catálogo
         </span>
-        <span className="text-[11px] text-[var(--text-secondary)]">
+        <span className="text-xs text-[var(--text-secondary)]">
           Crie o produto e vincule-o imediatamente a esta concessionária, definindo custos de comodato, preço e repasses.
         </span>
       </div>

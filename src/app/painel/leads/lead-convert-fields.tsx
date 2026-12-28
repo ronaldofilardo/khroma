@@ -56,7 +56,7 @@ export function LeadConvertFields({
             placeholder="000.000.000-00 ou 00.000.000/0001-00"
             className={`${INPUT_CLASS} font-mono`}
           />
-          {cnpjLoading && <span className="mt-1 block text-[11px] text-[var(--text-muted)]">Consultando CNPJ...</span>}
+          {cnpjLoading && <span className="mt-1 block text-xs text-[var(--text-muted)]">Consultando CNPJ...</span>}
           <FieldError message={state.fieldErrors?.['document']?.[0]} />
         </div>
       </div>

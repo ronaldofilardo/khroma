@@ -24,7 +24,7 @@ export function NonKhromaServiceSelector({
         <span className="font-semibold text-[var(--text-primary)]">
           Serviços Khroma Contratados para este Equipamento (Obrigatório)
         </span>
-        <span className="font-medium text-[10px] text-[var(--text-muted)]">
+        <span className="font-medium text-xs text-[var(--text-muted)]">
           {selectedIds.length} selecionado(s)
         </span>
       </div>

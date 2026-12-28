@@ -42,7 +42,7 @@ export function AsaasManualPayModal({ chargeId }: { readonly chargeId: string })
         placeholder={forceOverride ? 'Justificativa override (mín. 10 carac.)' : 'Motivo (ex.: pago em mãos)'}
         className="rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] px-2 py-1 text-xs"
       />
-      <label className="flex items-center gap-1 text-[11px] text-[var(--color-text-secondary)]">
+      <label className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
         <input
           type="checkbox"
           name="forceManualOverride"
