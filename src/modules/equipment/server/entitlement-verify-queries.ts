@@ -16,6 +16,7 @@ export async function loadContractSnapshot(
 
   return tx.contractItem.findFirst({
     where: { deletedAt: null, ...filter },
+    orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
     select: {
       id: true,
       organizationId: true,

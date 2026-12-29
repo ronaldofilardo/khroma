@@ -3,6 +3,7 @@ import {
   resolveXeqmateAccountSignal,
   type XeqmateAccountSignalSummary,
 } from '../domain/xeqmate-account-status-rules';
+import { indexAccountPulses, type OutboxPulseRow } from './xeqmate-pulse-indexer';
 
 type AccountSignalTarget = {
   readonly id: string;
@@ -10,42 +11,11 @@ type AccountSignalTarget = {
   readonly activeLicenseCount: number;
 };
 
-type LatestPulse = {
-  readonly eventType: string;
-  readonly createdAt: string;
-  readonly trigger: string | null;
+type RawOutboxRow = {
+  readonly event_type: string;
+  readonly payload: unknown;
+  readonly created_at: Date;
 };
-
-function readConsumerAccountId(payload: unknown): string | null {
-  if (!payload || typeof payload !== 'object') return null;
-  const target = (payload as { target?: unknown }).target;
-  if (!target || typeof target !== 'object') return null;
-  const accountId = (target as { consumerAccountId?: unknown }).consumerAccountId;
-  return typeof accountId === 'string' && accountId.length > 0 ? accountId : null;
-}
-
-function readTrigger(payload: unknown): string | null {
-  if (!payload || typeof payload !== 'object') return null;
-  const trigger = (payload as { trigger?: unknown }).trigger;
-  return typeof trigger === 'string' ? trigger : null;
-}
-
-function indexLatestPulses(
-  events: readonly { readonly eventType: string; readonly payload: unknown; readonly createdAt: Date }[],
-  accountIds: ReadonlySet<string>,
-): Map<string, LatestPulse> {
-  const pulseMap = new Map<string, LatestPulse>();
-  for (const evt of events) {
-    const accountId = readConsumerAccountId(evt.payload);
-    if (!accountId || !accountIds.has(accountId) || pulseMap.has(accountId)) continue;
-    pulseMap.set(accountId, {
-      eventType: evt.eventType,
-      createdAt: evt.createdAt.toISOString(),
-      trigger: readTrigger(evt.payload),
-    });
-  }
-  return pulseMap;
-}
 
 function buildBlockedSets(
   blocks: readonly { readonly organizationId: string; readonly scope: string; readonly consumerAccountId: string | null }[],
@@ -59,6 +29,32 @@ function buildBlockedSets(
   return { blockedOrgs, blockedAccounts };
 }
 
+async function fetchAccountOutboxEvents(
+  tx: TenantTransaction,
+  accountIds: readonly string[],
+): Promise<readonly OutboxPulseRow[]> {
+  if (typeof tx.$queryRaw === 'function') {
+    const rows = await tx.$queryRaw<RawOutboxRow[]>`
+      SELECT "event_type", "payload", "created_at"
+      FROM "outbox_events"
+      WHERE "target_system" = 'XEQMATE'
+        AND "payload"->'target'->>'consumerAccountId' = ANY(${accountIds}::text[])
+      ORDER BY "created_at" DESC, "id" DESC
+    `;
+    return rows.map((row) => ({ eventType: row.event_type, payload: row.payload, createdAt: row.created_at }));
+  }
+  if (tx.outboxEvent && typeof tx.outboxEvent.findMany === 'function') {
+    const found = await tx.outboxEvent.findMany({
+      where: { targetSystem: 'XEQMATE' },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+      select: { eventType: true, payload: true, createdAt: true },
+    });
+    return Array.isArray(found) ? found : [];
+  }
+  return [];
+}
+
 export async function loadXeqmateSignalsByAccounts(
   tx: TenantTransaction,
   accounts: readonly AccountSignalTarget[],
@@ -67,7 +63,8 @@ export async function loadXeqmateSignalsByAccounts(
   if (accounts.length === 0) return result;
 
   const orgIds = [...new Set(accounts.map((acc) => acc.organizationId))];
-  const accountIds = new Set(accounts.map((acc) => acc.id));
+  const accountIdList = accounts.map((acc) => acc.id);
+  const accountIdSet = new Set(accountIdList);
 
   const [blocks, events] = await Promise.all([
     tx.accessBlock && typeof tx.accessBlock.findMany === 'function'
@@ -76,18 +73,11 @@ export async function loadXeqmateSignalsByAccounts(
           select: { organizationId: true, scope: true, consumerAccountId: true },
         })
       : Promise.resolve([]),
-    tx.outboxEvent && typeof tx.outboxEvent.findMany === 'function'
-      ? tx.outboxEvent.findMany({
-          where: { targetSystem: 'XEQMATE' },
-          orderBy: { createdAt: 'desc' },
-          take: 500,
-          select: { eventType: true, payload: true, createdAt: true },
-        })
-      : Promise.resolve([]),
+    fetchAccountOutboxEvents(tx, accountIdList),
   ]);
 
   const { blockedOrgs, blockedAccounts } = buildBlockedSets(Array.isArray(blocks) ? blocks : []);
-  const pulseMap = indexLatestPulses(Array.isArray(events) ? events : [], accountIds);
+  const pulseMap = indexAccountPulses(events, accountIdSet);
 
   for (const acc of accounts) {
     const pulse = pulseMap.get(acc.id);
@@ -97,9 +87,11 @@ export async function loadXeqmateSignalsByAccounts(
       resolveXeqmateAccountSignal({
         activeLicenseCount: acc.activeLicenseCount,
         hasOpenBlock,
-        latestEventType: pulse ? pulse.eventType : null,
-        latestPulseAt: pulse ? pulse.createdAt : null,
-        latestTrigger: pulse ? pulse.trigger : null,
+        latestEventType: pulse ? pulse.latestEventType : null,
+        latestPulseAt: pulse ? pulse.latestPulseAt : null,
+        latestTrigger: pulse ? pulse.latestTrigger : null,
+        hasProcessorReleaseSinceLastRevoke: pulse ? pulse.hasProcessorReleaseSinceLastRevoke : false,
+        hasFinancialOkSinceLastRevoke: pulse ? pulse.hasFinancialOkSinceLastRevoke : false,
       }),
     );
   }

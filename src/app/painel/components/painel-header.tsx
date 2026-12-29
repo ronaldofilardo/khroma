@@ -21,6 +21,7 @@ export function formatRoleBadge(role: string): string {
   if (role === 'INTEGRADOR') return 'Integrador';
   if (role === 'FUNCIONARIO') return 'Funcionário';
   if (role === 'ESTOQUISTA') return 'Estoquista';
+  if (role === 'PROCESSADOR') return 'Processador';
   return role;
 }
 

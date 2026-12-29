@@ -25,7 +25,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'equipment:catalog-min',
     'equipment:stock-read', 'equipment:request', 'equipment:request:manage',
     'equipment:dispatch', 'equipment:receive', 'equipment:return', 'equipment:signal:simulate',
-    'equipment:purchase-order:manage',
+    'equipment:purchase-order:manage', 'processor:user:manage',
     'closing:generate', 'closing:emit', 'closing:dispute:resolve',
     'location:read', 'location:create', 'location:manage',
     'notification:read', 'notification:manage',
@@ -33,6 +33,10 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ESTOQUISTA: [
     'organization:read', 'session:read-own', 'session:revoke',
     'equipment:stock-entry', 'equipment:catalog-min',
+  ],
+  PROCESSADOR: [
+    'organization:read', 'session:read-own', 'session:revoke',
+    'processor:signal:read', 'processor:signal:toggle',
   ],
   GESTOR: [
     'organization:read', 'organization:create', 'organization:update',

@@ -5,6 +5,7 @@ const ACADEMY_MANUAL_BY_ROLE: Readonly<Record<string, string>> = {
   INTEGRADOR: '/academy/integrador',
   FUNCIONARIO: '/academy/funcionario',
   ESTOQUISTA: '/academy/estoquista',
+  PROCESSADOR: '/academy',
 };
 
 function isSafePanelPath(candidate: string): boolean {

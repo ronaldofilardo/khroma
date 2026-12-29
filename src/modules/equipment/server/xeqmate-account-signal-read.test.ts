@@ -8,31 +8,28 @@ describe('loadXeqmateSignalsByAccounts', () => {
     expect(res.size).toBe(0);
   });
 
-  it('resolve sinais com bloqueios de org/conta e pulsos XEQMATE', async () => {
+  it('distingue OK financeiro (readyToRelease) de sinal já liberado e corte prévio', async () => {
     const tx = {
-      accessBlock: {
-        findMany: vi.fn().mockResolvedValueOnce([
-          { organizationId: 'o-1', scope: 'INTEGRADOR', consumerAccountId: null },
-          { organizationId: 'o-2', scope: 'CONTA', consumerAccountId: 'ca-2' },
-        ]),
-      },
+      accessBlock: { findMany: vi.fn().mockResolvedValueOnce([]) },
       outboxEvent: {
         findMany: vi.fn().mockResolvedValueOnce([
-          { eventType: 'SIGNAL_AUTHORIZED', payload: { trigger: 'PAYMENT', target: { consumerAccountId: 'ca-3' } }, createdAt: new Date('2026-12-01T00:00:00Z') },
-          { eventType: 'IGNORED_DUP', payload: { target: { consumerAccountId: 'ca-3' } }, createdAt: new Date('2026-11-01T00:00:00Z') },
-          { eventType: 'MALFORMED', payload: null, createdAt: new Date('2026-11-01T00:00:00Z') },
-          { eventType: 'NO_TARGET', payload: { trigger: 'X' }, createdAt: new Date('2026-11-01T00:00:00Z') },
-          { eventType: 'EMPTY_ACC', payload: { target: { consumerAccountId: '' } }, createdAt: new Date('2026-11-01T00:00:00Z') },
+          { eventType: 'LICENSE_GRANTED', payload: { trigger: 'CLOSING_SETTLED', target: { consumerAccountId: 'ca-ativo' } }, createdAt: new Date('2026-12-20T00:00:00Z') },
+          { eventType: 'LICENSE_GRANTED', payload: { trigger: 'PROCESSOR_SIMULATED_RELEASE', target: { consumerAccountId: 'ca-ativo' } }, createdAt: new Date('2026-12-10T00:00:00Z') },
+          { eventType: 'LICENSE_GRANTED', payload: { trigger: 'ACCESS_RELEASED', target: { consumerAccountId: 'ca-religar' } }, createdAt: new Date('2026-12-20T00:00:00Z') },
+          { eventType: 'LICENSE_REVOKED', payload: { trigger: 'ACCESS_BLOCKED', target: { consumerAccountId: 'ca-religar' } }, createdAt: new Date('2026-12-15T00:00:00Z') },
+          { eventType: 'LICENSE_GRANTED', payload: { trigger: 'PROCESSOR_SIMULATED_RELEASE', target: { consumerAccountId: 'ca-religar' } }, createdAt: new Date('2026-12-01T00:00:00Z') },
         ]),
       },
     } as unknown as TenantTransaction;
 
     const map = await loadXeqmateSignalsByAccounts(tx, [
-      { id: 'ca-1', organizationId: 'o-1', activeLicenseCount: 1 },
-      { id: 'ca-2', organizationId: 'o-2', activeLicenseCount: 1 },
-      { id: 'ca-3', organizationId: 'o-3', activeLicenseCount: 2 },
+      { id: 'ca-ativo', organizationId: 'o-1', activeLicenseCount: 2 },
+      { id: 'ca-religar', organizationId: 'o-1', activeLicenseCount: 2 },
     ]);
-    expect(map.size).toBe(3);
+
+    expect(map.get('ca-ativo')?.status).toBe('ATIVO');
+    expect(map.get('ca-religar')?.status).toBe('AGUARDANDO_SINAL');
+    expect(map.get('ca-religar')?.readyToRelease).toBe(true);
   });
 
   it('tolera tx sem accessBlock/outboxEvent (fallback defensivo)', async () => {
@@ -40,6 +37,6 @@ describe('loadXeqmateSignalsByAccounts', () => {
       {} as unknown as TenantTransaction,
       [{ id: 'ca-1', organizationId: 'o-1', activeLicenseCount: 0 }],
     );
-    expect(map.size).toBe(1);
+    expect(map.get('ca-1')?.status).toBe('INATIVO');
   });
 });

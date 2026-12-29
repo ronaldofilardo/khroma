@@ -78,7 +78,7 @@ A visibilidade opera em **dois eixos**: tenant (`organization_id`) e carteira (`
 |---|---|
 | `app.current_organization_id` | UUID da organização do ator (vazio em `AUTH`) |
 | `app.current_actor_id` | UUID do usuário autenticado (vazio em `AUTH`) |
-| `app.current_scope` | `SUPORTE` \| `GESTOR` \| `INTEGRADOR` \| `CONSUMIDOR` \| `AUTH` \| `SYSTEM` |
+| `app.current_scope` | `SUPORTE` \| `GESTOR` \| `INTEGRADOR` \| `CONSUMIDOR` \| `PROCESSADOR` \| `AUTH` \| `SYSTEM` |
 | `app.current_manager_id` | UUID do `manager_id` da organização (preenchido quando `scope === 'INTEGRADOR'`; vazio nos demais) |
 
 Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem isso, contexto vazio levantaria erro de cast e abortaria a query; com `NULLIF`, a comparação resulta `NULL`, que é falsa — negação silenciosa em vez de falha de servidor.
@@ -92,6 +92,7 @@ Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem is
 5. **Catálogo do SUPORTE** — tabelas de configuração globais (`products`, `responsible_companies`, `product_company_links`, `license_prices`, `product_participations`, `delinquency_policies`): escrita somente em `SUPORTE`; `products` tem `SELECT` para parceiros autenticados (`config:read`, Sprint B §6.1) e `license_prices` tem `SELECT` adicional para `INTEGRADOR` (o integrador paga esse valor ao SUPORTE e apura o faturamento do seu painel — Sprints C/D). As demais não são lidas por parceiros.
 6. **SYSTEM** — `app.current_scope = 'SYSTEM'` (sem sessão, `executeSystemTransaction`): webhook Asaas e rotinas preguiçosas de bloqueio/liberação de acesso (Sprint F). Alcança `charges`, `charge_items`, `closing_reports`, `closing_report_lines`, `asaas_events`, `operational_fee_entries`, `access_blocks` (políticas `*_system_all`) e leitura de `delinquency_policies` (prazo do bloqueio). O ator é o SISTEMA: `AuditLog.actorId` nulo. `distribution_runs` e `distribution_lines` têm as mesmas políticas `*_system_all` por simetria com as demais tabelas de negócio, mas hoje a apuração é sempre disparada pelo SUPORTE.
 7. **Extrato do Gestor (ator de distribuição)** — `actor_org_id = app.current_organization_id` em `distribution_lines`, com `SELECT` nos `distribution_runs` que contêm alguma linha própria (subconsulta `EXISTS`). É o único caminho de leitura do parceiro nessas tabelas: o Gestor vê só as parcelas da sua carteira regional; o SUPORTE tem `ALL` pela via global e o integrador nenhuma política (não é ator de distribuição, §6.7 do escopo).
+8. **Processador (XEQMATE — `20261229011000_add_processador_role_rls`)** — escopo `PROCESSADOR` sem `SELECT` direto em `consumer_accounts`, `contract_items`, `charges`, `comodato_charges` ou `comodato_installments`. Lê apenas projeções operacionais não-sensíveis via funções SQL controladas (`list_processor_signal_accounts`, `list_processor_account_active_items`, `list_processor_outbox_signals`) e possui `INSERT` restrito em `outbox_events` (`target_system = 'XEQMATE'`) e `audit_logs`.
 
 **Escopo `AUTH`** — caminho estreito usado por login, logout e validação de sessão, quando ainda não existe ator. Alcança somente:
 

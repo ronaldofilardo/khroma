@@ -14,6 +14,9 @@ import { getAcademyHrefForRole } from '@/app/painel/components/academy-links';
 function resolveRoleSections(role: string, isDistributor?: boolean): readonly NavSection[] {
   if (role === 'SUPORTE') return getSupportNavSections();
   if (role === 'ESTOQUISTA') return getEstoquistaNavSections();
+  if (role === 'PROCESSADOR') {
+    return [{ sectionTitle: 'Processador', items: [{ label: 'Simulador de Sinal', href: '/painel/processador' }] }];
+  }
   if (role === 'GESTOR') return getGestorNavSections(isDistributor);
   if (role === 'COORDENADOR') return getCoordenadorNavSections();
   if (role === 'INTEGRADOR') return getIntegratorNavSections();

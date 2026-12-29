@@ -17,6 +17,9 @@ export default async function OverviewPage() {
   if (session.role === 'ESTOQUISTA') {
     redirect('/painel/distribuicao/scanner');
   }
+  if (session.role === 'PROCESSADOR') {
+    redirect('/painel/processador');
+  }
 
   return (
     <Suspense fallback={<PainelLoading />}>

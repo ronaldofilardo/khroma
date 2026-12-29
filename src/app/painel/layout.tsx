@@ -8,6 +8,8 @@ import { PainelShellContent } from '@/app/painel/components/painel-shell-content
 import { NavDrawerProvider } from '@/app/painel/components/nav-drawer-context';
 import { EstoquistaHeader } from '@/app/painel/components/EstoquistaHeader';
 import { EstoquistaFooter } from '@/app/painel/components/EstoquistaFooter';
+import { ProcessadorHeader } from '@/app/painel/components/ProcessadorHeader';
+import { OperationalShell } from '@/app/painel/components/OperationalShell';
 import { ToastProvider } from '@/design-system/feedback/toast-context';
 import { ToastContainer } from '@/design-system/feedback/toast-container';
 import { AcceptanceGate } from '@/app/painel/components/acceptance-gate';
@@ -33,18 +35,24 @@ export default async function PainelLayout({
 
   if (session.role === 'ESTOQUISTA') {
     return (
-      <ToastProvider>
-        <div className="flex min-h-dvh flex-col bg-[var(--surface-canvas)]">
-          <EstoquistaHeader
-            organizationName={organization?.name}
-            userEmail={session.email}
-          />
-          <main className="mx-auto w-full max-w-4xl flex-1 p-4 md:p-6">{children}</main>
-          <EstoquistaFooter />
-        </div>
-        <AcademyWelcomeModal userId={session.userId} userRole={session.role} />
-        <ToastContainer />
-      </ToastProvider>
+      <OperationalShell
+        header={<EstoquistaHeader organizationName={organization?.name} userEmail={session.email} />}
+        footer={<EstoquistaFooter />}
+        modal={<AcademyWelcomeModal userId={session.userId} userRole={session.role} />}
+      >
+        {children}
+      </OperationalShell>
+    );
+  }
+
+  if (session.role === 'PROCESSADOR') {
+    return (
+      <OperationalShell
+        maxWidthClass="max-w-6xl"
+        header={<ProcessadorHeader organizationName={organization?.name} userEmail={session.email} />}
+      >
+        {children}
+      </OperationalShell>
     );
   }
 

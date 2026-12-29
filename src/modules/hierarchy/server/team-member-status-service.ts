@@ -15,7 +15,9 @@ function canManageMember(
   target: { readonly id: string; readonly role: string; readonly organizationId: string },
 ): boolean {
   if (target.id === session.userId) return false;
-  if (session.role === 'SUPORTE') return target.role === 'SUPORTE' || target.role === 'ESTOQUISTA';
+  if (session.role === 'SUPORTE') {
+    return target.role === 'SUPORTE' || target.role === 'ESTOQUISTA' || target.role === 'PROCESSADOR';
+  }
   if (session.role === 'GESTOR') {
     return target.role === 'COORDENADOR' && target.organizationId === session.organizationId;
   }

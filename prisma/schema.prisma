@@ -76,6 +76,7 @@ model Organization {
 enum UserRole {
   SUPORTE
   ESTOQUISTA
+  PROCESSADOR
   GESTOR
   COORDENADOR
   INTEGRADOR

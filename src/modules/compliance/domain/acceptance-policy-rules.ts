@@ -32,9 +32,9 @@ const BASE_PARTNER_TYPES: readonly LegalDocumentType[] = [
   'POLITICA_PRIVACIDADE',
 ];
 
-/** Estoquista é dispensado de aceite individual na plataforma. */
+/** Estoquista e Processador são dispensados de aceite individual na plataforma. */
 export function requiresAcceptance(role: UserRole): boolean {
-  return role !== 'ESTOQUISTA';
+  return role !== 'ESTOQUISTA' && role !== 'PROCESSADOR';
 }
 
 /** Tipos de documentos vigentes obrigatórios para o perfil e vínculo do usuário. */
@@ -43,22 +43,12 @@ export function getRequiredDocumentTypesForUser(
   hasManager: boolean,
 ): readonly LegalDocumentType[] {
   switch (role) {
-    case 'SUPORTE':
-      return ['POLITICA_INTERNA_SUPORTE'];
-    case 'GESTOR':
-      return [...BASE_PARTNER_TYPES, 'TERMOS_ANEXO_GESTOR', 'CONTRATO_GESTOR'];
-    case 'COORDENADOR':
-      return [...BASE_PARTNER_TYPES, 'TERMOS_ANEXO_COORDENADOR'];
-    case 'INTEGRADOR':
-      return [
-        ...BASE_PARTNER_TYPES,
-        'TERMOS_ANEXO_INTEGRADOR',
-        'CONTRATO_INTEGRADOR',
-        ...(hasManager ? (['CONTRATO_GESTOR_INTEGRADOR'] as const) : []),
-      ];
-    case 'FUNCIONARIO':
-      return [...BASE_PARTNER_TYPES, 'TERMOS_ANEXO_FUNCIONARIO'];
+    case 'SUPORTE': return ['POLITICA_INTERNA_SUPORTE'];
+    case 'GESTOR': return [...BASE_PARTNER_TYPES, 'TERMOS_ANEXO_GESTOR', 'CONTRATO_GESTOR'];
+    case 'COORDENADOR': return [...BASE_PARTNER_TYPES, 'TERMOS_ANEXO_COORDENADOR'];
+    case 'INTEGRADOR': return [...BASE_PARTNER_TYPES, 'TERMOS_ANEXO_INTEGRADOR', 'CONTRATO_INTEGRADOR', ...(hasManager ? (['CONTRATO_GESTOR_INTEGRADOR'] as const) : [])];
+    case 'FUNCIONARIO': return [...BASE_PARTNER_TYPES, 'TERMOS_ANEXO_FUNCIONARIO'];
     case 'ESTOQUISTA':
-      return [];
+    case 'PROCESSADOR': return [];
   }
 }

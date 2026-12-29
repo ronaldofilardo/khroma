@@ -25,6 +25,8 @@ const TRIGGER_LABEL: Record<string, string> = {
   SANDBOX_SIMULATION: 'Simulação Sandbox',
   SUPPORT_SIMULATED_RELEASE: 'Liberação Simulada (SUPORTE)',
   SUPPORT_SIMULATED_CUT: 'Corte Simulado (SUPORTE)',
+  PROCESSOR_SIMULATED_RELEASE: 'Liberação Manual (Processador)',
+  PROCESSOR_SIMULATED_CUT: 'Corte Manual (Processador)',
 };
 
 export function XeqmateSignalFeed({ signals }: Props) {

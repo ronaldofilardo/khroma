@@ -12,7 +12,9 @@ export type EntitlementTrigger =
   | 'VERIFY_POLL'
   | 'SANDBOX_SIMULATION'
   | 'SUPPORT_SIMULATED_RELEASE'
-  | 'SUPPORT_SIMULATED_CUT';
+  | 'SUPPORT_SIMULATED_CUT'
+  | 'PROCESSOR_SIMULATED_RELEASE'
+  | 'PROCESSOR_SIMULATED_CUT';
 
 export type EntitlementSignalStatus =
   | 'ACTIVE'

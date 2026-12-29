@@ -17,6 +17,7 @@ type SidebarProps = {
 const ROLE_LABELS: Readonly<Record<string, string>> = {
   SUPORTE: 'Suporte Global',
   ESTOQUISTA: 'Estoquista',
+  PROCESSADOR: 'Processador',
   GESTOR: 'Gestor Regional',
   COORDENADOR: 'Coordenador',
   INTEGRADOR: 'Integrador',

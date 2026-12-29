@@ -5,8 +5,10 @@ import { Text } from '@/design-system/typography/text';
 import { listSimulatorCatalogOptions } from '@/modules/equipment/server/simulator-catalog-read';
 import { listSimulatorTargetAccounts } from '@/modules/equipment/server/xeqmate-simulator-accounts-read';
 import { listXeqmateOutboxSignals } from '@/modules/outbox/server/outbox-service';
+import { listProcessorUsers } from '@/modules/hierarchy/server/processor-user-service';
 import type { XeqmateSignalEnvelope } from '@/modules/equipment/domain/xeqmate-envelope-types';
 import { SimulatorTabs } from './components/SimulatorTabs';
+import { ProcessorUsersCard } from './components/ProcessorUsersCard';
 import type { XeqmateFeedEntry } from './components/XeqmateSignalFeed';
 
 export const metadata = {
@@ -25,10 +27,11 @@ export default async function SimuladorPage() {
     redirect('/painel');
   }
 
-  const [products, rawSignals, targetAccounts] = await Promise.all([
+  const [products, rawSignals, targetAccounts, processorUsers] = await Promise.all([
     listSimulatorCatalogOptions(session),
     listXeqmateOutboxSignals(session),
     listSimulatorTargetAccounts(session),
+    listProcessorUsers(session),
   ]);
 
   const signals: XeqmateFeedEntry[] = rawSignals.map((evt) => ({
@@ -53,6 +56,7 @@ export default async function SimuladorPage() {
         <strong className="text-[var(--status-pending-text)]">Arquitetura Híbrida (Push + Pull):</strong> Ao ativar licença, liberar pelo simulador, quitar fechamento (total ou parcial) ou bloquear conta/integrador, o CRM grava o sinal assinado no Outbox para a XEQMATE e disponibiliza o endpoint <code>GET /api/v1/entitlements/verify</code> com janela TTL.
       </div>
       <SimulatorTabs products={products} signals={signals} targetAccounts={targetAccounts} canViewFeed />
+      <ProcessorUsersCard users={processorUsers} />
     </div>
   );
 }
