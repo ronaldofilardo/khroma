@@ -30,7 +30,7 @@ export function getSupportNavSections(): readonly NavSection[] {
     {
       sectionTitle: 'Plataforma',
       items: [
-        { label: 'Configurações do SUPORTE', href: '/painel/configuracoes' },
+        { label: 'Setup', href: '/painel/configuracoes' },
         { label: 'Gestão de Estoque', href: '/painel/distribuicao' },
         { label: 'Integrações Externas', href: '/painel/integracoes' },
         { label: 'Simulador de Sinal', href: '/painel/simulador' },
