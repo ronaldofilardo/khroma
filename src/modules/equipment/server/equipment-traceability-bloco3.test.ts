@@ -15,6 +15,7 @@ function buildSession(role: 'SUPORTE' | 'INTEGRADOR', orgId: string): Session {
 let activeMockTx: unknown = null;
 
 vi.mock('@/server/tenant-transaction', () => ({
+  setEquipmentBatchContext: vi.fn(),
   executeTenantTransaction: vi.fn((_session, _perm, callback: (tx: unknown) => unknown) => callback(activeMockTx)),
 }));
 

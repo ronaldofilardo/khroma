@@ -45,6 +45,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P1
 **Dependência:** decisão de produto e mecanismo de MFA
+**Status:** Adiada por solicitação do usuário; MFA não foi implementado e esta fase continua pendente.
 
 1. Escolher método de MFA para contas SUPORTE e definir recuperação segura.
 2. Implementar enrollment, verificação, desafios de login, rotação e recuperação.
@@ -58,6 +59,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P2
 **Dependência:** decisão de disponibilidade versus fail-closed
+**Status:** Concluída para os fluxos críticos: PostgreSQL atômico compartilhado, HMAC-SHA256 das chaves com `RATE_LIMIT_KEY_SECRET`, fail-closed (`503`), cobertura de login, leads, reporte de erro, webhooks, entitlement, lookups e atualização de notificações. Teste de integração confirma concorrência entre dois clientes PostgreSQL.
 
 1. Definir comportamento quando PostgreSQL está indisponível para login e endpoints críticos.
 2. Remover fallback local silencioso para operações em que o limite distribuído é requisito, ou documentar e monitorar exceção aprovada.
@@ -107,6 +109,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P1 antes de produção
 **Dependência:** acesso autorizado a Vercel, Neon e GitHub
+**Status:** Pendente de evidências e autorização operacional nos provedores; não foram feitos restore, rollback nem alterações de configuração externa.
 
 1. Verificar proteção de branch, revisores obrigatórios e gates efetivamente exigidos.
 2. Confirmar WAF e limites de borda implantados.

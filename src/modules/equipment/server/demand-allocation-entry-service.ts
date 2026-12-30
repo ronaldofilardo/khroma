@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type { Session } from '@/server/session';
+import { hasRolePermission } from '@/server/role-permissions';
+import { updatePurchaseOrderProgress } from './demand-allocation-purchase-order-service';
 import {
   buildScanAllocationFeedback,
   type ScanAllocationFeedback,
@@ -23,35 +25,43 @@ export async function reserveDemandAllocationOnScan(
   batch: BatchRef,
   inventoryId: string,
 ): Promise<ScanAllocationFeedback | null> {
-  if (!batch.purchaseOrderLineId || typeof tx.demandAllocation?.findFirst !== 'function') {
-    return null;
-  }
+  if (!batch.purchaseOrderLineId || typeof tx.demandAllocation?.findFirst !== 'function') return null;
 
   const candidateId = await lockNextPlannedAllocationId(tx, batch.purchaseOrderLineId);
   await updatePurchaseOrderProgress(tx, batch.purchaseOrderId, batch.purchaseOrderLineId);
   if (!candidateId) return null;
 
-  const updated = await tx.demandAllocation.update({
-    where: { id: candidateId },
-    data: { status: 'RESERVADA', inventoryId, updatedBy: session.userId },
-    select: {
-      id: true,
-      equipmentRequest: {
-        select: {
-          requestCode: true,
-          requesterOrg: { select: { name: true, isDistributor: true, manager: { select: { name: true } } } },
-          consumerAccount: { select: { name: true } },
-          originRequest: {
-            select: {
-              requesterOrg: { select: { name: true, manager: { select: { name: true } } } },
-              consumerAccount: { select: { name: true } },
+  const where = { id: candidateId };
+  const data = { status: 'RESERVADA' as const, inventoryId, updatedBy: session.userId };
+  if (hasRolePermission(session.role, 'equipment:stock-read')) {
+    const updated = await tx.demandAllocation.update({
+      where,
+      data,
+      select: {
+        id: true,
+        equipmentRequest: {
+          select: {
+            requestCode: true,
+            requesterOrg: { select: { name: true, isDistributor: true, manager: { select: { name: true } } } },
+            consumerAccount: { select: { name: true } },
+            originRequest: {
+              select: {
+                requesterOrg: { select: { name: true, manager: { select: { name: true } } } },
+                consumerAccount: { select: { name: true } },
+              },
             },
           },
         },
       },
-    },
-  });
+    });
+    return buildScanAllocationFeedback(session, updated.id, updated.equipmentRequest);
+  }
 
+  const updated = await tx.demandAllocation.update({
+    where,
+    data,
+    select: { id: true, equipmentRequest: { select: { requestCode: true } } },
+  });
   return buildScanAllocationFeedback(session, updated.id, updated.equipmentRequest);
 }
 
@@ -76,37 +86,4 @@ async function lockNextPlannedAllocationId(
     select: { id: true },
   });
   return fallback?.id ?? null;
-}
-
-async function updatePurchaseOrderProgress(
-  tx: Prisma.TransactionClient,
-  purchaseOrderId: string | null,
-  purchaseOrderLineId: string,
-): Promise<void> {
-  if (typeof tx.purchaseOrderLine?.update !== 'function') return;
-  const updatedLine = await tx.purchaseOrderLine.update({
-    where: { id: purchaseOrderLineId },
-    data: { receivedQuantity: { increment: 1 } },
-    select: { quantity: true, receivedQuantity: true },
-  });
-  if (!purchaseOrderId) return;
-  if (updatedLine && updatedLine.receivedQuantity < updatedLine.quantity) {
-    const partialData = { status: 'RECEBIMENTO_PARCIAL' as const };
-    if (typeof tx.purchaseOrder?.updateMany === 'function') {
-      await tx.purchaseOrder.updateMany({ where: { id: purchaseOrderId, status: { not: 'RECEBIMENTO_PARCIAL' } }, data: partialData });
-      return;
-    }
-    await tx.purchaseOrder.update({ where: { id: purchaseOrderId }, data: partialData });
-    return;
-  }
-  if (typeof tx.purchaseOrderLine?.findMany !== 'function') return;
-  const lines = await tx.purchaseOrderLine.findMany({
-    where: { purchaseOrderId },
-    select: { quantity: true, receivedQuantity: true },
-  });
-  const allReceived = lines.length > 0 && lines.every((line) => line.receivedQuantity >= line.quantity);
-  await tx.purchaseOrder.update({
-    where: { id: purchaseOrderId },
-    data: { status: allReceived ? 'RECEBIDO' : 'RECEBIMENTO_PARCIAL' },
-  });
 }

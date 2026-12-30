@@ -4,7 +4,7 @@ Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP 
 
 > **Adendo 2026-12-25 → 2026-12-26 (CI gate, rate limit PostgreSQL, reporte de erro e fontes locais):**
 > - **CI Gate (`.github/workflows/ci.yml`, `0b3697a`):** pipeline automatizado executando `pnpm db:generate`, `pnpm deps:check`, `pnpm audit:security` e `bash scripts/verificar.sh --trilha sistema` (que inclui `deadcode` como etapa interna).
-> - **Rate limit persistente em PostgreSQL (`0b3697a`, `fff0cd5`):** nova tabela global `rate_limit_buckets` e função atômica `consume_rate_limit_bucket` (`20261225222500_rate_limit_buckets`, sem PII e com casts explícitos para Prisma) em `src/server/rate-limit-pg.ts`, protegendo rotas críticas em ambiente serverless multi-instância (`/entrar`, `/api/leads/ingest`, reporte de erro).
+> - **Rate limit persistente em PostgreSQL (`0b3697a`, `fff0cd5`):** tabela global `rate_limit_buckets` e função atômica `consume_rate_limit_bucket` (`20261225222500_rate_limit_buckets`); as chaves atuais são HMAC-SHA256 com `RATE_LIMIT_KEY_SECRET` (pseudonimizadas, não anônimas), com casts explícitos para Prisma em `src/server/rate-limit-pg.ts`.
 > - **Reporte de erro Zero Imagem (`0b3697a`):** `src/app/global-error.tsx`, `ReportErrorButton` no cabeçalho (`painel-header.tsx` e `EstoquistaHeader.tsx`) e `submitErrorReportAction` com `sanitizeReportRoute` + `redactFields` recursivo em `src/lib/logger.ts`, gravando em `outbox_events` (`USER_ERROR_REPORT`).
 > - **Fontes locais self-hosted (`4c6dc54`):** fontes variáveis hospedadas localmente (sem dependência externa em runtime), mantendo `font-src 'self'` estrito.
 
@@ -35,12 +35,12 @@ Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP 
 | 6 | **Hardcoded Credentials** | ✅ PASS | Zero credenciais no código; `prisma/seed.ts` usa env; senhas geradas runtime | Dev |
 | 7 | **Authentication Bypass** | ✅ PASS | Sessão validada em `src/app/painel/layout.tsx` (`getCachedSession()`); `AUTH` scope restrito; lockout 5×/15min | Dev |
 | 8 | **Supply Chain Attack** | ✅ ACTIVE | `.github/workflows/ci.yml` executa `pnpm db:generate`, `pnpm deps:check`, `pnpm audit:security` e `bash scripts/verificar.sh --trilha sistema` | CI/CD |
-| 9 | **Rate Limit** | ✅ ACTIVE | Híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + persistência PostgreSQL (`rate_limit_buckets`) em rotas críticas (`/entrar`, `/api/leads/ingest`, reporte de erro) | DevOps |
+| 9 | **Rate Limit** | ✅ ACTIVE | PostgreSQL atômico compartilhado (`rate_limit_buckets`) em login, leads, reporte de erro, webhooks, entitlement e lookups; fail-closed (`503`) se o armazenamento falhar | DevOps |
 | 10 | **Middleware Bypass** | ✅ PASS | `src/middleware.ts` roda em Edge; CORS allowlist; headers CSP/HSTS; rejeita escrita `Origin` não listada | Dev |
 | 11 | **Unauthenticated API** | ✅ PASS | Todas `/api/*` e Server Actions exigem `assertAuthorized`; `/api/leads/ingest` usa segredo + rate limit; `/api/asaas/webhook` valida HMAC | Dev |
 | 12 | **Cache Auth Bypass** | ✅ PASS | `no-store` em dados sensíveis; `revalidatePath('layout')` + tags; sem cache de sessão/permissão | Dev |
 | 13 | **Permissive RLS** | ✅ PASS | Policies restritivas por caminho; `NULLIF(current_setting(...), '')::uuid` nega silenciosamente contexto vazio | Tech Lead |
-| 14 | **DDoS** | ⚠️ MITIGATED | Deploy em Vercel Hobby (sem WAF pago configurado no repo); mitigado por rate limit híbrido (memória FIFO + PostgreSQL em rotas críticas) | DevOps |
+| 14 | **DDoS** | ⚠️ MITIGATED | Rate limit PostgreSQL compartilhado nas rotas críticas; não substitui WAF/mitigação volumétrica, ainda pendentes de validação operacional | DevOps |
 | 15 | **Unvalidated Hallucination** | ⚠️ N/A | Sem IA generativa no produto | — |
 
 ---
@@ -261,20 +261,16 @@ cat prisma/seed.ts | rg "khroma123|senha123|password123"  # Deve ser vazio
 
 **Objetivo:** Proteger contra brute force, enumeração, DoS em APIs.
 
-**Status Atual:** ✅ **ACTIVE — Híbrido (memória FIFO + PostgreSQL em rotas críticas)**
+**Status Atual:** ✅ **ACTIVE — PostgreSQL compartilhado nas rotas críticas; fail-closed se indisponível**
 
-**Implementação Atual (`src/server/rate-limit.ts`):**
+**Implementação Atual (`src/server/rate-limit-pg.ts` em produção):**
 ```typescript
-// Janela deslizante Map<key, { count, resetAt }>
-const LIMITS = {
-  login: { max: 10, windowMs: 60_000 },      // 10/min
-  sensitive: { max: 10, windowMs: 60_000 },  // 10/min (cadastro, reset senha)
-  global: { max: 100, windowMs: 60_000 },    // 100/min
-}
+// consume_rate_limit_bucket é atômico e compartilha contadores entre instâncias.
+// Falha do PostgreSQL ou resultado inválido => RATE_LIMIT_UNAVAILABLE (503).
 ```
 
-**Gaps para Produção (Serverless Multi-Instância):**
-- [x] **Rate limiter em memória com evicção FIFO** (`MAX_BUCKETS = 1_000`, `src/server/rate-limit.ts`)
+**Revisões pendentes para Produção:**
+- [x] **Rate limiter PostgreSQL compartilhado** para fluxos críticos; `src/server/rate-limit.ts` permanece como utilitário local/teste.
 - [ ] Rate limit por **IP + User Agent** (não só IP — IPv6 / NAT)
 - [ ] Rate limit diferenciado por **endpoint** (`/api/leads/ingest` mais restritivo)
 - [ ] **Headers padrão:** `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
@@ -438,13 +434,13 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 
 **Camadas Implementadas:**
 - [x] **Vercel Edge Network** — WAF básico, rate limit por IP nativo, absorve volumetric attacks
-- [x] **Middleware Rate Limit** — login/sensitive 10/min, global 100/min (Map memória)
+- [x] **Rate Limit distribuído** — janelas de 10/min e 100/min em PostgreSQL nos fluxos críticos; falha central retorna `503`
 - [x] **Next.js** — body parser limit padrão (1MB), timeout 60s serverless
 - [x] **PostgreSQL** — `statement_timeout` + `idle_in_transaction_session_timeout` (configurar no managed DB)
 - [x] **Prisma** — connection pool (PgBouncer via `DATABASE_URL` pooler)
 
 **Gaps para Produção:**
-- [x] **Rate limiter híbrido (memória FIFO + PostgreSQL)** (`src/server/rate-limit.ts` + `src/server/rate-limit-pg.ts`, SB-14) — persistência atômica nas rotas críticas (`/entrar`, `/api/leads/ingest`, reporte de erro)
+- [x] **Rate limiter PostgreSQL fail-closed** (`src/server/rate-limit-pg.ts`, SB-14) — persistência atômica nas rotas críticas (login, leads, reporte de erro, webhooks, entitlement e lookups); memória usada apenas localmente/em testes
 - [ ] **WAF gerenciado** (Cloudflare/AWS Shield/Vercel Firewall) — regras OWASP Top 10, geo-blocking se necessário
 - [ ] **Timeouts agressivos:** `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` no PG
 - [ ] **Connection pooling** configurado (PgBouncer `max_client_conn`, `default_pool_size`)
@@ -484,7 +480,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 | 6. Hardcoded Credentials | ✅ | — | — | — | CI (trufflehog) |
 | 7. Auth Bypass | ✅ | ✅ | — | — | Cada PR + pen test semestral |
 | 8. Supply Chain | — | ✅ | ✅ (CI) | — | CI + semanal (dependabot) |
-| 9. Rate Limit | ✅ | — | ✅ (híbrido: memória FIFO + PostgreSQL) | — | Load test pré-Prod |
+| 9. Rate Limit | ✅ | — | ✅ (PostgreSQL compartilhado, fail-closed) | — | Load test pré-Prod |
 | 10. Middleware Bypass | ✅ | ✅ | — | — | Cada alteração middleware |
 | 11. Unauthenticated API | ✅ | ✅ (script) | — | — | CI (script automatizado) |
 | 12. Cache Auth Bypass | ✅ | — | — | — | Cada feature cache |
@@ -526,7 +522,7 @@ SELECT * FROM consumer_accounts;  -- 0 linhas (não erro cast)
 | 6. Hardcoded Credentials | ✅ PASS |
 | 7. Auth Bypass | ✅ PASS |
 | 8. Supply Chain | ✅ PASS (CI verde + dependabot) |
-| 9. Rate Limit | ✅ **Híbrido: memória FIFO + PostgreSQL (`rate_limit_buckets`) em rotas críticas** |
+| 9. Rate Limit | ✅ **PostgreSQL compartilhado (`rate_limit_buckets`), fail-closed em rotas críticas** |
 | 10. Middleware Bypass | ✅ PASS |
 | 11. Unauthenticated API | ✅ PASS |
 | 12. Cache Auth Bypass | ✅ PASS |

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { createCorrelationId } from '@/lib/logger';
-import { successResponse } from '@/server/respond';
+import { createCorrelationId, logger } from '@/lib/logger';
+import { successResponse, toHttpResponse } from '@/server/respond';
 import { corsHeaders } from '@/server/cors';
 import { SESSION_COOKIE_NAME, hashSessionToken } from '@/server/session-token';
 import { revokeSessionByTokenHash } from '@/server/session-store';
@@ -20,13 +20,25 @@ export async function POST(request: Request): Promise<Response> {
     try {
       await revokeSessionByTokenHash(hashSessionToken(token));
     } catch (error) {
-      console.error(JSON.stringify({ event: 'logout_revoke_failed', correlationId, message: error instanceof Error ? error.message : 'unknown' }));
+      logger.error('logout_revoke_failed', {
+        correlationId,
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+      });
+      const response = toHttpResponse(error, correlationId);
+      for (const [name, value] of new Headers(corsHeaders(origin))) {
+        response.headers.set(name, value);
+      }
+      return response;
     }
   }
 
   const response = NextResponse.json(successResponse({ revoked: true }), {
     status: 200,
-    headers: { 'x-correlation-id': correlationId, ...corsHeaders(origin) },
+    headers: {
+      'x-correlation-id': correlationId,
+      'cache-control': 'no-store',
+      ...corsHeaders(origin),
+    },
   });
 
   response.cookies.set(SESSION_COOKIE_NAME, '', {

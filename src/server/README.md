@@ -8,7 +8,7 @@ Infraestrutura de segurança, transação, auditoria e borda compartilhada por *
 - **Autenticação e sessão:** `authenticate.ts`, `password.ts` (argon2id), `session.ts` (`getCachedSession`), `session-store.ts`, `session-token.ts`
 - **Autorização (RBAC):** `authorize.ts` (`assertAuthorized`), `permissions.ts`, `role-permissions.ts`
 - **Aceites obrigatórios:** `acceptance-guard.ts`, `request-acceptance-cache.ts`
-- **Rate limiting híbrido:** `rate-limit.ts` (memória FIFO, `MAX_BUCKETS = 1_000`) e `rate-limit-pg.ts` (PostgreSQL `rate_limit_buckets`)
+- **Rate limiting:** `rate-limit.ts` (memória FIFO para uso local/teste) e `rate-limit-pg.ts` (PostgreSQL `rate_limit_buckets`, chave HMAC com `RATE_LIMIT_KEY_SECRET`, fail-closed nos fluxos críticos; falha retorna `503`)
 - **Auditoria e erros:** `audit.ts` (`recordAudit`), `persistence-errors.ts` (ex.: `P2002 → conflito`), `errors.ts`, `respond.ts`
 - **Borda HTTP:** `client-ip.ts`, `cors.ts`
 

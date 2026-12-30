@@ -370,7 +370,7 @@ F1 → F2 → F2b
 | **Pooler transação quebra `SET` de sessão** | Médio | Média | Apenas `set_config(..., true)` (escopo transação); nunca `SET SESSION` |
 | **Integração sistemas externos sem contrato** | Médio | Média | Outbox desacoplado (`OutboxEvent`); contrato por alvo (Q-09) antes da F7 |
 | **Estrutura de menores antes da validação jurídica** | Alto | Média | Serviço para menor bloqueado sem `GuardianLink` ativo; regras em `ConfigParameter` (Q-10) |
-| **Rate limiter em memória (Map) em serverless** | Baixo | Média | Mitigado com modo híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + persistência atômica em PostgreSQL (`rate_limit_buckets`) nas rotas críticas (`/entrar`, `/api/leads/ingest`, reporte de erro) |
+| **Rate limiter em memória (Map) em serverless** | Baixo | Média | Mitigado nas rotas críticas com persistência atômica compartilhada em PostgreSQL (`rate_limit_buckets`), fail-closed se indisponível; WAF/mitigação volumétrica continuam como controles operacionais externos |
 | **Identidade visual tardia gerar retrabalho** | Baixo | Alta | Tokens semânticos desde F1; troca de valores, não de componentes (D1) |
 
 ---

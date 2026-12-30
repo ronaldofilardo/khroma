@@ -9,29 +9,36 @@ export type ScanAllocationFeedback = {
 
 type AllocationRequestTarget = {
   readonly requestCode: string;
-  readonly requesterOrg: { readonly name: string; readonly isDistributor: boolean; readonly manager: { readonly name: string } | null };
-  readonly consumerAccount: { readonly name: string } | null;
-  readonly originRequest: {
+  readonly requesterOrg?: { readonly name: string; readonly isDistributor: boolean; readonly manager: { readonly name: string } | null };
+  readonly consumerAccount?: { readonly name: string } | null;
+  readonly originRequest?: {
     readonly requesterOrg: { readonly name: string; readonly manager: { readonly name: string } | null };
     readonly consumerAccount: { readonly name: string } | null;
   } | null;
 };
 
-function resolveDestinationNames(req: AllocationRequestTarget): { gestor: string; integrador: string; cliente: string } {
-  const origin = req.originRequest;
-  if (origin) {
-    return {
-      gestor: origin.requesterOrg.manager?.name ?? 'Suporte',
-      integrador: origin.requesterOrg.name,
-      cliente: origin.consumerAccount?.name ?? req.consumerAccount?.name ?? 'Estoque',
-    };
-  }
-  const gestor = req.requesterOrg.isDistributor
-    ? req.requesterOrg.name
-    : (req.requesterOrg.manager?.name ?? 'Suporte');
-  const integrador = req.requesterOrg.isDistributor ? 'Estoque do Gestor' : req.requesterOrg.name;
-  const cliente = req.consumerAccount?.name ?? 'Estoque';
-  return { gestor, integrador, cliente };
+type DestinationNames = { readonly gestor: string; readonly integrador: string; readonly cliente: string };
+
+function resolveOriginNames(req: AllocationRequestTarget, origin: NonNullable<AllocationRequestTarget['originRequest']>): DestinationNames {
+  return {
+    gestor: origin.requesterOrg.manager?.name ?? 'Suporte',
+    integrador: origin.requesterOrg.name,
+    cliente: origin.consumerAccount?.name ?? req.consumerAccount?.name ?? 'Estoque',
+  };
+}
+
+function resolveRequesterNames(req: AllocationRequestTarget): DestinationNames {
+  const requester = req.requesterOrg;
+  const managerName = requester?.manager?.name;
+  const gestor = requester?.isDistributor ? requester.name : managerName ?? 'Suporte';
+  const integrador = requester?.isDistributor ? 'Estoque do Gestor' : requester?.name ?? 'Estoque';
+  return { gestor, integrador, cliente: req.consumerAccount?.name ?? 'Estoque' };
+}
+
+function resolveDestinationNames(req: AllocationRequestTarget): DestinationNames {
+  return req.originRequest
+    ? resolveOriginNames(req, req.originRequest)
+    : resolveRequesterNames(req);
 }
 
 /**

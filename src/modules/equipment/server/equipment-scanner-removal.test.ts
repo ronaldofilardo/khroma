@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { removeScannedSerialFromBatch } from './equipment-scanner-remove-service';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 
 function buildEstoquistaSession(): Session {
   return {
@@ -8,7 +8,7 @@ function buildEstoquistaSession(): Session {
     userId: 'user-estoquista',
     organizationId: 'org-suporte',
     role: 'ESTOQUISTA',
-    scope: 'SUPORTE',
+    scope: scopeFromRole('ESTOQUISTA'),
     email: 'estoquista@khroma.com',
     expiresAt: new Date(Date.now() + 3600000),
   };
@@ -17,6 +17,7 @@ function buildEstoquistaSession(): Session {
 let activeMockTx: unknown = null;
 
 vi.mock('@/server/tenant-transaction', () => ({
+  setEquipmentBatchContext: vi.fn(),
   executeTenantTransaction: vi.fn((_session, _perm, callback: (tx: unknown) => unknown) => callback(activeMockTx)),
 }));
 
@@ -27,6 +28,12 @@ describe('Equipment Scanner removal', () => {
         deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
       equipmentBatch: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'batch-01',
+          status: 'EM_RECEBIMENTO',
+          purchaseOrderId: null,
+          purchaseOrderLineId: null,
+        }),
         update: vi.fn().mockResolvedValue({}),
       },
     };

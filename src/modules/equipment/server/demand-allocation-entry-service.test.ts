@@ -38,6 +38,28 @@ describe('reserveDemandAllocationOnScan', () => {
     expect(tx.purchaseOrder.updateMany).toHaveBeenCalledTimes(1);
   });
 
+  it('não carrega nomes de clientes ou organizações para ESTOQUISTA', async () => {
+    const update = vi.fn().mockResolvedValueOnce({
+      id: 'al-1',
+      equipmentRequest: { requestCode: 'REQ-1' },
+    });
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValueOnce([{ id: 'al-1' }]),
+      purchaseOrderLine: { update: vi.fn().mockResolvedValueOnce({ quantity: 5, receivedQuantity: 2 }) },
+      purchaseOrder: { updateMany: vi.fn().mockResolvedValueOnce({ count: 1 }) },
+      demandAllocation: { findFirst: vi.fn(), update },
+    } as unknown as Prisma.TransactionClient;
+    const estoquista = { ...SESSION, role: 'ESTOQUISTA', scope: 'ESTOQUISTA' } satisfies Session;
+
+    await reserveDemandAllocationOnScan(
+      tx, estoquista, { id: 'b-1', purchaseOrderId: 'po-1', purchaseOrderLineId: 'pol-1' }, 'inv-1',
+    );
+
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({
+      select: { id: true, equipmentRequest: { select: { requestCode: true } } },
+    }));
+  });
+
   it('usa fallback findFirst sem $queryRaw e marca PO como RECEBIDO quando todas as linhas concluem', async () => {
     const tx = {
       purchaseOrderLine: {

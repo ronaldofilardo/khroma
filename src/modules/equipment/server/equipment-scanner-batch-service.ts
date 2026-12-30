@@ -1,4 +1,4 @@
-import { executeTenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, setEquipmentBatchContext } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import type { Session } from '@/server/session';
@@ -32,6 +32,7 @@ export async function scanEquipmentSerialsAtomically(
         FOR UPDATE
       `;
     }
+    await setEquipmentBatchContext(tx, batchId);
     const batchRecord = await tx.equipmentBatch.findUnique({
       where: { id: batchId },
       include: { _count: { select: { inventories: true } } },

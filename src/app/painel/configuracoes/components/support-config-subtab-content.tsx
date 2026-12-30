@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import type { CatalogDto } from '@/app/painel/configuracoes/dto';
 import type { DeadlineConfigDto } from '@/modules/billing/server/closing-deadline-config-read';
 import type { GeolocationPolicyValues } from '@/modules/locations/domain/location-types';
+import type { SupportUserManagementDto } from '@/modules/hierarchy/server/support-user-management-read';
 import { ProductsSection } from '@/app/painel/configuracoes/components/products-section';
 
 const SectionSkeleton = () => (
@@ -25,19 +26,25 @@ const GeolocationPolicySection = dynamic(
   () => import('@/app/painel/configuracoes/components/geolocation-policy-section').then((mod) => mod.GeolocationPolicySection),
   { loading: SectionSkeleton },
 );
+const SupportUsersSection = dynamic(
+  () => import('@/app/painel/configuracoes/components/support-users-section').then((mod) => mod.SupportUsersSection),
+  { loading: SectionSkeleton },
+);
 
-export type SupportConfigTabKey = 'produtos' | 'empresas' | 'inadimplencia' | 'prazos' | 'geolocalizacao';
+export type SupportConfigTabKey = 'produtos' | 'empresas' | 'inadimplencia' | 'prazos' | 'geolocalizacao' | 'usuarios';
 
 export function SupportConfigSubtabContent({
   activeTab,
   catalog,
   deadlines,
   geolocationPolicy,
+  userManagement,
 }: {
   readonly activeTab: SupportConfigTabKey;
   readonly catalog: CatalogDto;
   readonly deadlines: readonly DeadlineConfigDto[];
   readonly geolocationPolicy: GeolocationPolicyValues;
+  readonly userManagement: SupportUserManagementDto;
 }) {
   if (activeTab === 'produtos') {
     return (
@@ -66,6 +73,9 @@ export function SupportConfigSubtabContent({
   }
   if (activeTab === 'geolocalizacao') {
     return <GeolocationPolicySection policy={geolocationPolicy} />;
+  }
+  if (activeTab === 'usuarios') {
+    return <SupportUsersSection data={userManagement} />;
   }
   return <PolicySection policies={catalog.policies} />;
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 
 const mockTx = {
@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({ persistScanned: vi.fn() }));
 
 vi.mock('@/server/authorize', () => ({ assertAuthorized: vi.fn() }));
 vi.mock('@/server/tenant-transaction', () => ({
+  setEquipmentBatchContext: vi.fn(),
   executeTenantTransaction: vi.fn(
     async (_session: Session, _perm: string, callback: (tx: typeof mockTx) => Promise<unknown>) =>
       callback(mockTx),
@@ -24,7 +25,7 @@ import { scanEquipmentSerialsAtomically } from './equipment-scanner-batch-servic
 const session: Session = {
   sessionId: 'sess-1',
   expiresAt: new Date('2099-01-01T00:00:00.000Z'),
-  userId: 'u-1', organizationId: 'org-1', email: 'e@khroma.local', role: 'ESTOQUISTA', scope: 'SUPORTE',
+  userId: 'u-1', organizationId: 'org-1', email: 'e@khroma.local', role: 'ESTOQUISTA', scope: scopeFromRole('ESTOQUISTA'),
 };
 
 describe('scanEquipmentSerialsAtomically extra', () => {

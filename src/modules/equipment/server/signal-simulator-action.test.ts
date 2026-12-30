@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { simulateSignalAction } from './signal-simulator-action';
 import { authenticateRequest } from '@/server/authenticate';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
-import type { Session, UserRole } from '@/server/session';
+import { scopeFromRole, type Session, type UserRole } from '@/server/session';
 
 vi.mock('@/server/authenticate', () => ({
   authenticateRequest: vi.fn(),
@@ -18,7 +18,7 @@ function buildSession(role: UserRole): Session {
     userId: 'user-01',
     organizationId: 'org-01',
     role,
-    scope: role === 'ESTOQUISTA' ? 'SUPORTE' : (role === 'COORDENADOR' ? 'GESTOR' : (role === 'FUNCIONARIO' ? 'INTEGRADOR' : role)),
+    scope: scopeFromRole(role),
     email: 'user@khroma.com',
     expiresAt: new Date(Date.now() + 3600000),
   };

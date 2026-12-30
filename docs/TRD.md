@@ -162,8 +162,8 @@ src/modules/
 | **Soft delete** | `deletedAt` + `archive` action; `DELETE` físico só anonimização aprovada |
 | **Dinheiro** | `Decimal(12,2)` no Prisma + `Prisma.Decimal` no código; **nunca `float`** |
 | **Datas** | UTC no banco (`Timestamptz`); conversão `America/Sao_Paulo` só na apresentação |
-| **Erros** | Envelope `{ success: false, error: { code, message } }` — códigos estáveis (`CONFLICT`, `NOT_FOUND`, `UNAUTHORIZED`, `VALIDATION_ERROR`, `RATE_LIMITED`, `INTERNAL`) |
-| **Rate Limit** | Híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + PostgreSQL (`rate_limit_buckets` / `consume_rate_limit_bucket`) em rotas críticas (SB-14) |
+| **Erros** | Envelope `{ success: false, error: { code, message } }` — códigos estáveis (`CONFLICT`, `NOT_FOUND`, `UNAUTHORIZED`, `VALIDATION_ERROR`, `RATE_LIMITED`, `RATE_LIMIT_UNAVAILABLE`, `INTERNAL`) |
+| **Rate Limit** | PostgreSQL compartilhado (`rate_limit_buckets` / `consume_rate_limit_bucket`) nas rotas críticas; fail-closed (`503`) quando indisponível (SB-14) |
 | **Idempotência** | `AsaasEvent.eventId` único; `OutboxEvent` + HMAC + retry exponencial + dead-letter |
 
 ### 4.3 Módulos Críticos & Regras
@@ -226,7 +226,7 @@ src/modules/
 | SB-05 Logout revoga | ✅ | `revokedAt` no servidor antes de limpar cookie |
 | SB-06 RLS multitenant | ✅ | 7 políticas por caminho, `FORCE ROW LEVEL SECURITY` |
 | SB-13 CORS | ✅ | Allowlist `CORS_ALLOWED_ORIGINS`; middleware rejeita escrita `Origin` não listada |
-| SB-14 Rate limit | ✅ | Híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + PostgreSQL (`rate_limit_buckets`) em rotas críticas |
+| SB-14 Rate limit | ✅ | PostgreSQL compartilhado e atômico em rotas críticas; fail-closed (`503`) se o banco/função falhar |
 | SB-19 Audit trail | ✅ | `AuditLog` append-only, `before`/`after`, `correlationId`, `REVOKE UPDATE,DELETE` |
 | SB-22 Segredos | ✅ | `.env.example` só nomes; nenhum literal no código |
 | SB-24 SCA | ✅ | `pnpm audit --audit-level=high` no CI |
@@ -482,7 +482,7 @@ jobs:
 | A3 | Identidade visual provisória | Quando marca entregue |
 | A4 | Seed não roda em pipeline automatizado | F7 |
 | A5 | Textos legais são rascunho | Revisão jurídica pré-Prod |
-| A6 | Rate limiter híbrido: memória FIFO (`MAX_BUCKETS = 1_000`) + PostgreSQL (`rate_limit_buckets`) | ✅ Evoluído em 2026-12-25 (`0b3697a`, `fff0cd5`) |
+| A6 | Rate limiter PostgreSQL compartilhado; memória local apenas para testes | ✅ Evoluído em 2026-12-25 e endurecido para fail-closed em 2026-12-30 |
 
 ---
 

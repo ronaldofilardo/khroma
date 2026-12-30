@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   scanEquipmentSerialToBatch,
 } from './equipment-scanner-service';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 
 function buildEstoquistaSession(): Session {
   return {
@@ -10,7 +10,7 @@ function buildEstoquistaSession(): Session {
     userId: 'user-estoquista',
     organizationId: 'org-suporte',
     role: 'ESTOQUISTA',
-    scope: 'SUPORTE',
+    scope: scopeFromRole('ESTOQUISTA'),
     email: 'estoquista@khroma.com',
     expiresAt: new Date(Date.now() + 3600000),
   };
@@ -19,6 +19,7 @@ function buildEstoquistaSession(): Session {
 let activeMockTx: unknown = null;
 
 vi.mock('@/server/tenant-transaction', () => ({
+  setEquipmentBatchContext: vi.fn(),
   executeTenantTransaction: vi.fn((_session, _perm, callback: (tx: unknown) => unknown) => callback(activeMockTx)),
 }));
 

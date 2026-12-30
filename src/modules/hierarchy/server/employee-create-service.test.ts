@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 import { createEmployee } from './employee-create-service';
 
 const INT_ID = '22222222-2222-4222-8222-222222222222';
@@ -30,7 +30,7 @@ const VALID_INPUT = {
 
 describe('createEmployee', () => {
   it('bloqueia COORDENADOR', async () => {
-    const coord: Session = { ...INTEGRADOR, role: 'COORDENADOR', scope: 'GESTOR' };
+    const coord: Session = { ...INTEGRADOR, role: 'COORDENADOR', scope: scopeFromRole('COORDENADOR') };
     await expect(createEmployee(coord, VALID_INPUT)).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 

@@ -1,13 +1,15 @@
+import { createHmac } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { RateLimitUnavailableError } from '@/server/errors';
 import { consume, type RateLimitResult, type RateLimitRule } from '@/server/rate-limit';
 
 /**
  * Rate limit persistido no PostgreSQL para rotas críticas em serverless (multi-instância).
  * Zero serviço externo: usa o próprio Neon/PostgreSQL com upsert atômico.
  *
- * Em ambiente de teste ou se o banco falhar momentaneamente, cai de forma segura
- * para o limiter em memória para não derrubar o serviço nem quebrar testes unitários.
+ * Em ambiente de teste usa o limiter local. Em produção, falha fechado se o
+ * PostgreSQL não responder ou não retornar o resultado atômico esperado.
  */
 
 type BucketRow = {
@@ -16,10 +18,18 @@ type BucketRow = {
   readonly retry_after_seconds: number;
 };
 
-const MAX_KEY_LENGTH = 180;
-
-function normalizeKey(rawKey: string): string {
-  return rawKey.trim().slice(0, MAX_KEY_LENGTH);
+function hashKey(rawKey: string): string {
+  const secret = process.env.RATE_LIMIT_KEY_SECRET?.trim();
+  if (!secret || Buffer.byteLength(secret) < 32) {
+    logger.error('rate_limit_key_secret_missing_or_weak');
+    throw new RateLimitUnavailableError();
+  }
+  const normalized = rawKey.trim();
+  if (!normalized) {
+    logger.error('rate_limit_key_invalid');
+    throw new RateLimitUnavailableError();
+  }
+  return createHmac('sha256', secret).update(normalized).digest('hex');
 }
 
 export async function consumePersistent(rule: RateLimitRule): Promise<RateLimitResult> {
@@ -27,9 +37,10 @@ export async function consumePersistent(rule: RateLimitRule): Promise<RateLimitR
     return consume(rule);
   }
 
-  const key = normalizeKey(rule.key);
+  const key = hashKey(rule.key);
+  let rows: BucketRow[];
   try {
-    const rows = await prisma.$queryRaw<BucketRow[]>`
+    rows = await prisma.$queryRaw<BucketRow[]>`
       SELECT allowed, remaining, retry_after_seconds
       FROM public.consume_rate_limit_bucket(
         ${key}::varchar(180),
@@ -37,20 +48,21 @@ export async function consumePersistent(rule: RateLimitRule): Promise<RateLimitR
         ${rule.windowMs}::integer
       )
     `;
-    const row = rows[0];
-    if (!row) {
-      return consume(rule);
-    }
-    return {
-      allowed: Boolean(row.allowed),
-      remaining: Number(row.remaining),
-      retryAfterSeconds: Number(row.retry_after_seconds),
-    };
   } catch (error) {
-    logger.warn('Fallback de rate limit para memória.', {
-      key,
-      error: error instanceof Error ? error.message : String(error),
+    logger.error('rate_limit_store_unavailable', {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
     });
-    return consume(rule);
+    throw new RateLimitUnavailableError();
   }
+
+  const row = rows[0];
+  if (!row) {
+    logger.error('rate_limit_store_invalid_result');
+    throw new RateLimitUnavailableError();
+  }
+  return {
+    allowed: Boolean(row.allowed),
+    remaining: Number(row.remaining),
+    retryAfterSeconds: Number(row.retry_after_seconds),
+  };
 }

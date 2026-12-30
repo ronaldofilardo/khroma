@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
-import { createCorrelationId } from '@/lib/logger';
+import { createCorrelationId, logger } from '@/lib/logger';
 import { extractTrustedClientIp } from '@/server/client-ip';
-import { consume, RATE_LIMITS } from '@/server/rate-limit';
+import { RATE_LIMITS } from '@/server/rate-limit';
+import { consumePersistent } from '@/server/rate-limit-pg';
 import { applyAsaasEvent } from '@/modules/billing/server/asaas-webhook-service';
 import { isAsaasWebhookAuthorized } from '@/modules/billing/server/asaas-webhook-auth';
 import { AppError } from '@/server/errors';
+import { toHttpResponse } from '@/server/respond';
 
 /**
  * Webhook Asaas (R-30, R-31):
@@ -13,11 +15,16 @@ import { AppError } from '@/server/errors';
  * - Idempotência por event_id (AsaasEvent).
  * - Consulta ativa (fetch-back) no serviço antes de efetuar mutação contábil.
  */
-export async function POST(request: Request): Promise<NextResponse> {
+export async function POST(request: Request): Promise<Response> {
   const correlationId = createCorrelationId();
   const baseHeaders = { 'x-correlation-id': correlationId };
   const { ip: clientIp } = extractTrustedClientIp(request.headers);
-  const rate = consume({ key: `webhook:asaas:${clientIp ?? 'unknown'}`, ...RATE_LIMITS.global });
+  let rate;
+  try {
+    rate = await consumePersistent({ key: `webhook:asaas:${clientIp ?? 'unknown'}`, ...RATE_LIMITS.global });
+  } catch (error) {
+    return toHttpResponse(error, correlationId);
+  }
   if (!rate.allowed) {
     return NextResponse.json({ error: 'rate_limit_exceeded' }, { status: 429, headers: { ...baseHeaders, 'Retry-After': String(rate.retryAfterSeconds) } });
   }
@@ -51,7 +58,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (error instanceof AppError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: error.status, headers: baseHeaders });
     }
-    console.error(JSON.stringify({ event: 'asaas_webhook_failed', correlationId, message: error instanceof Error ? error.message : 'unknown' }));
+    logger.error('asaas_webhook_failed', {
+      correlationId,
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    });
     return NextResponse.json({ error: 'processing_failed' }, { status: 500, headers: baseHeaders });
   }
 }

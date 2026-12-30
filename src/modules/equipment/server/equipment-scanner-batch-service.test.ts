@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 import { scanEquipmentSerialsAtomically } from './equipment-scanner-batch-service';
 
 const persistMock = vi.hoisted(() => vi.fn());
@@ -12,13 +12,14 @@ const { mockTx } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/server/tenant-transaction', () => ({
+  setEquipmentBatchContext: vi.fn(),
   executeTenantTransaction: vi.fn((_s, _p, cb: (tx: unknown) => unknown) => cb(mockTx)),
 }));
 vi.mock('./equipment-scanner-persist', () => ({ persistScannedInventoryAndProgress: persistMock }));
 
 const ESTOQUISTA: Session = {
   sessionId: 's-1', userId: 'u-1', organizationId: 'o-1',
-  role: 'ESTOQUISTA', scope: 'SUPORTE', email: 'e@khroma.com', expiresAt: new Date(),
+  role: 'ESTOQUISTA', scope: scopeFromRole('ESTOQUISTA'), email: 'e@khroma.com', expiresAt: new Date(),
 };
 
 const BASE_BATCH = {

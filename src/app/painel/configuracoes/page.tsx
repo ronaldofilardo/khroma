@@ -3,6 +3,7 @@ import { getCachedSession } from '@/server/authenticate';
 import { listCatalog, listIntegratorOptions } from '@/modules/catalog/server/catalog-read';
 import { listSupportDeadlineConfigs } from '@/modules/billing/server/closing-deadline-config-read';
 import { getSupportGeolocationPolicy } from '@/modules/locations/server/geolocation-policy-read';
+import { getSupportUserManagement } from '@/modules/hierarchy/server/support-user-management-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { toCatalogDto } from '@/app/painel/configuracoes/catalog-serialization';
@@ -26,11 +27,12 @@ export default async function ConfiguracoesPage() {
     redirect('/painel');
   }
 
-  const [rawCatalog, integrators, deadlines, geolocationPolicy] = await Promise.all([
+  const [rawCatalog, integrators, deadlines, geolocationPolicy, userManagement] = await Promise.all([
     listCatalog(session),
     listIntegratorOptions(session),
     listSupportDeadlineConfigs(session),
     getSupportGeolocationPolicy(session),
+    getSupportUserManagement(session),
   ]);
 
   const catalog = toCatalogDto({ ...rawCatalog, integrators }, new Date());
@@ -51,6 +53,7 @@ export default async function ConfiguracoesPage() {
         catalog={catalog}
         deadlines={deadlines}
         geolocationPolicy={geolocationPolicy}
+        userManagement={userManagement}
       />
     </div>
   );

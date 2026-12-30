@@ -3,7 +3,14 @@
  * A sessão é a única fonte de identidade. Nenhum identificador vem do cliente.
  */
 
-export type ActorScope = 'SUPORTE' | 'GESTOR' | 'INTEGRADOR' | 'CONSUMIDOR' | 'PROCESSADOR';
+export type ActorScope =
+  | 'SUPORTE'
+  | 'ESTOQUISTA'
+  | 'GESTOR'
+  | 'COORDENADOR'
+  | 'INTEGRADOR'
+  | 'CONSUMIDOR'
+  | 'PROCESSADOR';
 
 export const USER_ROLES = [
   'SUPORTE',
@@ -29,9 +36,11 @@ export type Session = {
 
 /** Deriva o escopo RLS a partir do papel. Coordenador e Funcionário herdam o tenant. */
 export function scopeFromRole(role: UserRole): ActorScope {
-  if (role === 'SUPORTE' || role === 'ESTOQUISTA') return 'SUPORTE';
+  if (role === 'SUPORTE') return 'SUPORTE';
+  if (role === 'ESTOQUISTA') return 'ESTOQUISTA';
   if (role === 'PROCESSADOR') return 'PROCESSADOR';
-  if (role === 'GESTOR' || role === 'COORDENADOR') return 'GESTOR';
+  if (role === 'GESTOR') return 'GESTOR';
+  if (role === 'COORDENADOR') return 'COORDENADOR';
   if (role === 'INTEGRADOR' || role === 'FUNCIONARIO') return 'INTEGRADOR';
   return 'CONSUMIDOR';
 }

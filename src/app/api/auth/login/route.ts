@@ -36,7 +36,11 @@ export async function POST(request: Request): Promise<Response> {
 
     const response = NextResponse.json(successResponse(payload), {
       status: 200,
-      headers: { 'x-correlation-id': correlationId, ...corsHeaders(origin) },
+      headers: {
+        'x-correlation-id': correlationId,
+        'cache-control': 'no-store',
+        ...corsHeaders(origin),
+      },
     });
 
     response.cookies.set(SESSION_COOKIE_NAME, result.token, {

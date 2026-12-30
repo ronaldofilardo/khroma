@@ -10,6 +10,7 @@ type ErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'RATE_LIMITED'
+  | 'RATE_LIMIT_UNAVAILABLE'
   | 'PAYLOAD_TOO_LARGE'
   | 'INTERNAL_SERVER_ERROR';
 
@@ -72,5 +73,12 @@ export class RateLimitedError extends AppError {
       retryAfterSeconds,
     });
     this.name = 'RateLimitedError';
+  }
+}
+
+export class RateLimitUnavailableError extends AppError {
+  constructor() {
+    super('RATE_LIMIT_UNAVAILABLE', 503, 'Serviço temporariamente indisponível. Tente novamente.');
+    this.name = 'RateLimitUnavailableError';
   }
 }

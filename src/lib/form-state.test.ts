@@ -28,7 +28,7 @@ describe('form-state (F6)', () => {
     expect(state.values).toBeUndefined();
   });
 
-  it('falha preserva os valores enviados para o usuário não redigitar', () => {
+  it('falha preserva valores não sensíveis, mas omite senha', () => {
     const state = failureFormState(
       new ConflictError('CNPJ já cadastrado para outra organização.'),
       sampleFormData(),
@@ -36,7 +36,17 @@ describe('form-state (F6)', () => {
     expect(state.ok).toBe(false);
     expect(state.message).toBe('CNPJ já cadastrado para outra organização.');
     expect(state.values?.['email']).toBe('carlos@gestor.com');
-    expect(state.values?.['password']).toBe('senha-forte-123');
+    expect(state.values?.['password']).toBeUndefined();
+  });
+
+  it('não devolve outros campos de autenticação na resposta de falha', () => {
+    const formData = new FormData();
+    formData.set('newPassword', 'senha-nova');
+    formData.set('accessToken', 'token-de-acesso');
+    formData.set('client_secret', 'segredo');
+    formData.set('fullName', 'Carlos Silva');
+
+    expect(collectFormValues(formData)).toEqual({ fullName: 'Carlos Silva' });
   });
 
   it('ValidationError expõe os erros de campo', () => {

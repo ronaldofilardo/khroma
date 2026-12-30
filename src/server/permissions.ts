@@ -8,6 +8,7 @@ export const PERMISSIONS = [
   'organization:create',
   'organization:update',
   'user:create',
+  'user:manage',
   'session:read-own',
   'session:revoke',
   'lead:read',

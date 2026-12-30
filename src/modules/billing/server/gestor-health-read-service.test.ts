@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 import { ForbiddenError, NotFoundError } from '@/server/errors';
 
 const txMock = {
@@ -28,7 +28,7 @@ const gestorSession: Session = {
   sessionId: 's1', userId: 'u1', organizationId: MGR_ID, role: 'GESTOR', scope: 'GESTOR',
   email: 'gestor@khroma.test', expiresAt: new Date(Date.now() + 60_000),
 };
-const coordSession: Session = { ...gestorSession, role: 'COORDENADOR' };
+const coordSession: Session = { ...gestorSession, role: 'COORDENADOR', scope: scopeFromRole('COORDENADOR') };
 
 describe('gestor-health-read-service', () => {
   beforeEach(() => {

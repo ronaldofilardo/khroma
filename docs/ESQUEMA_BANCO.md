@@ -3,7 +3,7 @@
 Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigentes em [README.md](./README.md)) + `ste-dev.md` §3.2
 
 > **Evolução 2026-12-25 (`20261225222500_rate_limit_buckets`):**
-> - Tabela global `rate_limit_buckets` (`key` `VARCHAR(180)` PK, `hits`, `window_ends_at`, `updated_at`, índice em `window_ends_at`) e função atômica `public.consume_rate_limit_bucket(p_key, p_limit, p_window_ms)` (sem PII, sem RLS — exceção operacional R-24 para rate limit serverless multi-instância; acessada com casts explícitos para Prisma em `src/server/rate-limit-pg.ts`).
+> - Tabela global `rate_limit_buckets` (`key` `VARCHAR(180)` PK, `hits`, `window_ends_at`, `updated_at`, índice em `window_ends_at`) e função atômica `public.consume_rate_limit_bucket(p_key, p_limit, p_window_ms)` (a aplicação grava HMAC-SHA256 da chave lógica com `RATE_LIMIT_KEY_SECRET`; dado pseudonimizado, sem RLS — exceção operacional R-24 para rate limit serverless multi-instância; acessada com casts explícitos para Prisma em `src/server/rate-limit-pg.ts`).
 
 > **Evoluções recentes (2026-12-08 → 2026-12-24):**
 > - **F38 (Geolocalização em duas camadas):** `GeolocationPolicyConfig`, `InstallationLocation`, `LocationSubdivision`, `InstallationPoint`, `LocationCheckin`, `LocationCheckinItem` e cache global `CepCoordinate` (exceção R-24 sem RLS).
@@ -806,7 +806,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `equipment_batches` | ✅ ALL | ✅ Distribuidor | — | — | — | — |
 | `equipment_requests` | ✅ ALL | ✅ Target/Requester | ✅ Requester | — | — | — |
 | `outbox_events` | ✅ READ | — | — | — | — | Dispatcher |
-| `rate_limit_buckets` | — | — | — | — | — | Global operacional (sem RLS, sem PII; função `consume_rate_limit_bucket`) |
+| `rate_limit_buckets` | — | — | — | — | — | Global operacional (sem RLS; chave HMAC pseudonimizada; função `consume_rate_limit_bucket`) |
 
 ---
 

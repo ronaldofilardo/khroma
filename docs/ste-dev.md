@@ -72,14 +72,15 @@ src/modules/
 
 A visibilidade opera em **dois eixos**: tenant (`organization_id`) e carteira (`managerId`, `integratorId`, `actor_org_id`). Cada eixo tem sua própria política permissiva, e a ausência de contexto nega tudo.
 
-**Contexto de sessão** — quatro variáveis (sendo `app.current_manager_id` preenchida automaticamente quando `scope === 'INTEGRADOR'`), todas com escopo de transação via `set_config(nome, valor, true)`. Escopo de sessão (`SET`) é proibido: um pooler em modo transaction troca a conexão entre transações e vazaria contexto para outro cliente.
+**Contexto de sessão** — cinco variáveis (sendo `app.current_manager_id` preenchida automaticamente quando `scope === 'INTEGRADOR'` e `app.current_equipment_batch_id` definida pelo fluxo de scanner após selecionar o lote), todas com escopo de transação via `set_config(nome, valor, true)`. Escopo de sessão (`SET`) é proibido: um pooler em modo transaction troca a conexão entre transações e vazaria contexto para outro cliente.
 
 | Variável | Conteúdo |
 |---|---|
 | `app.current_organization_id` | UUID da organização do ator (vazio em `AUTH`) |
 | `app.current_actor_id` | UUID do usuário autenticado (vazio em `AUTH`) |
-| `app.current_scope` | `SUPORTE` \| `GESTOR` \| `INTEGRADOR` \| `CONSUMIDOR` \| `PROCESSADOR` \| `AUTH` \| `SYSTEM` |
+| `app.current_scope` | `SUPORTE` \| `ESTOQUISTA` \| `GESTOR` \| `COORDENADOR` \| `INTEGRADOR` \| `CONSUMIDOR` \| `PROCESSADOR` \| `AUTH` \| `SYSTEM` |
 | `app.current_manager_id` | UUID do `manager_id` da organização (preenchido quando `scope === 'INTEGRADOR'`; vazio nos demais) |
+| `app.current_equipment_batch_id` | UUID do lote selecionado no scanner; vazio em transações sem fluxo de estoque |
 
 Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem isso, contexto vazio levantaria erro de cast e abortaria a query; com `NULLIF`, a comparação resulta `NULL`, que é falsa — negação silenciosa em vez de falha de servidor.
 
@@ -93,6 +94,8 @@ Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem is
 6. **SYSTEM** — `app.current_scope = 'SYSTEM'` (sem sessão, `executeSystemTransaction`): webhook Asaas e rotinas preguiçosas de bloqueio/liberação de acesso (Sprint F). Alcança `charges`, `charge_items`, `closing_reports`, `closing_report_lines`, `asaas_events`, `operational_fee_entries`, `access_blocks` (políticas `*_system_all`) e leitura de `delinquency_policies` (prazo do bloqueio). O ator é o SISTEMA: `AuditLog.actorId` nulo. `distribution_runs` e `distribution_lines` têm as mesmas políticas `*_system_all` por simetria com as demais tabelas de negócio, mas hoje a apuração é sempre disparada pelo SUPORTE.
 7. **Extrato do Gestor (ator de distribuição)** — `actor_org_id = app.current_organization_id` em `distribution_lines`, com `SELECT` nos `distribution_runs` que contêm alguma linha própria (subconsulta `EXISTS`). É o único caminho de leitura do parceiro nessas tabelas: o Gestor vê só as parcelas da sua carteira regional; o SUPORTE tem `ALL` pela via global e o integrador nenhuma política (não é ator de distribuição, §6.7 do escopo).
 8. **Processador (XEQMATE — `20261229011000_add_processador_role_rls`)** — escopo `PROCESSADOR` sem `SELECT` direto em `consumer_accounts`, `contract_items`, `charges`, `comodato_charges` ou `comodato_installments`. Lê apenas projeções operacionais não-sensíveis via funções SQL controladas (`list_processor_signal_accounts`, `list_processor_account_active_items`, `list_processor_outbox_signals`) e possui `INSERT` restrito em `outbox_events` (`target_system = 'XEQMATE'`) e `audit_logs`.
+9. **Estoquista (`20261230090000_role_scoped_rls`, `20261230100000_role_scoped_rls_write_guards`, `20261230110000_stock_batch_read_scope`, `20261230120000_stock_batch_completion_visibility`)** — escopo próprio, sem herdar o global SUPORTE. Restringe leitura a organização e sessão próprias, catálogo mínimo, lotes de recebimento (inclusive o lote concluído na transação atual) e registros relacionados ao lote selecionado; escrita limitada ao recebimento/estorno de inventário e às atualizações de progresso do pedido/alocação. O contexto `app.current_equipment_batch_id` é transacional e é definido pelo servidor no fluxo do scanner.
+10. **Coordenador (`20261230090000_role_scoped_rls`)** — escopo próprio de leitura regional de organizações, leads, eventos e rotas DDD da sua carteira. Não herda as escritas de GESTOR; `AS RESTRICTIVE` bloqueia leituras fora da allowlist e operações de escrita de negócio. Permanecem apenas mudanças pessoais de sessão, notificações e aceite legal.
 
 **Escopo `AUTH`** — caminho estreito usado por login, logout e validação de sessão, quando ainda não existe ator. Alcança somente:
 
@@ -106,7 +109,7 @@ Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem is
 
 **Tabelas de geolocalização (F38).** `geolocation_policy_configs` (SUPORTE `ALL`; `SELECT` para `SUPORTE`, `GESTOR`, `INTEGRADOR`, `SYSTEM`), `installation_locations` (SUPORTE `ALL`, `SYSTEM` `SELECT`, `INTEGRADOR` — inclui `FUNCIONARIO` — `ALL` no tenant, `GESTOR` apenas `SELECT` via carteira em `organizations.manager_id`), e `location_subdivisions`, `installation_points`, `location_checkins`, `location_checkin_items` (SUPORTE `ALL`, `INTEGRADOR` `ALL` no tenant, **zero policies para `GESTOR`** por segurança física — negação silenciosa com `FORCE ROW LEVEL SECURITY`). `location_checkins` não armazena `latitude`/`longitude` (minimização LGPD).
 
-**Tabelas Asaas próprio do integrador (F39).** `integrator_asaas_accounts` e `integrator_asaas_customers` têm `ENABLE` + `FORCE ROW LEVEL SECURITY` e checam explicitamente `users.role` via `app.current_actor_id` (além de `app.current_scope`), porque `scopeFromRole` mapeia `FUNCIONARIO`→`INTEGRADOR`, `COORDENADOR`→`GESTOR` e `ESTOQUISTA`→`SUPORTE`. Em `integrator_asaas_accounts`: `INTEGRADOR` (`ALL` no tenant), `GESTOR` (`ALL` via `organizations.manager_id` em `USING` e `WITH CHECK`), `SUPORTE` (`ALL`) e `SYSTEM` (`ALL`). Em `integrator_asaas_customers`: `INTEGRADOR`, `SUPORTE` e `SYSTEM`. As policies de leitura do `GESTOR` em `charges_gestor_portfolio`, `charge_items_gestor_portfolio` e `audit_logs_gestor_integrators_read` excluem o canal `INTEGRADOR_ASAAS` e as 7 ações `*_INTEGRADOR_ASAAS_*` para impedir vazamento de `Charge.totalAmount` ao Gestor. Para o painel de saúde financeira do Gestor, a função SQL `list_gestor_charge_health` (`20261220213500_f40_gestor_charge_health_fn`) expõe apenas contagens e estados agregados sem vazar valores financeiros individuais.
+**Tabelas Asaas próprio do integrador (F39).** `integrator_asaas_accounts` e `integrator_asaas_customers` têm `ENABLE` + `FORCE ROW LEVEL SECURITY` e checam explicitamente `users.role` via `app.current_actor_id` (além de `app.current_scope`), porque `scopeFromRole` mapeia `FUNCIONARIO`→`INTEGRADOR`, `COORDENADOR`→`COORDENADOR` e `ESTOQUISTA`→`ESTOQUISTA`. Em `integrator_asaas_accounts`: `INTEGRADOR` (`ALL` no tenant), `GESTOR` (`ALL` via `organizations.manager_id` em `USING` e `WITH CHECK`), `SUPORTE` (`ALL`) e `SYSTEM` (`ALL`). Em `integrator_asaas_customers`: `INTEGRADOR`, `SUPORTE` e `SYSTEM`. As policies de leitura do `GESTOR` em `charges_gestor_portfolio`, `charge_items_gestor_portfolio` e `audit_logs_gestor_integrators_read` excluem o canal `INTEGRADOR_ASAAS` e as 7 ações `*_INTEGRADOR_ASAAS_*` para impedir vazamento de `Charge.totalAmount` ao Gestor. Para o painel de saúde financeira do Gestor, a função SQL `list_gestor_charge_health` (`20261220213500_f40_gestor_charge_health_fn`) expõe apenas contagens e estados agregados sem vazar valores financeiros individuais.
 
 **Tabelas append-only.** `audit_logs` e `consent_records` têm apenas políticas de `INSERT` e `SELECT`, mais `REVOKE UPDATE, DELETE ... FROM PUBLIC` na migration. Em qualquer escopo, alteração afeta zero linhas.
 
@@ -130,7 +133,7 @@ Gestor possui ciclo de vida: `ACTIVE`, `SUSPENDED`, `DEPARTED`, `IN_CUSTODY`. Ao
 | SB-06 RLS multitenant | ✅ | Políticas em §3.2, com `ENABLE` e `FORCE ROW LEVEL SECURITY` |
 | SB-13 CORS | ✅ | Allowlist via `CORS_ALLOWED_ORIGINS`; middleware rejeita escrita com `Origin` não listada |
 | SB-12 Anti-XSS | ⏳ | Sanitização de exportação (prefixo em fórmulas) entra na F6, junto com os relatórios |
-| SB-14 Rate limit | ✅ | Híbrido: janela deslizante em memória (`MAX_BUCKETS = 1_000`, FIFO) + persistência em PostgreSQL (`rate_limit_buckets` / `consume_rate_limit_bucket`, `20261225222500_rate_limit_buckets`) nas rotas críticas em serverless multi-instância (`/entrar`, `/api/leads/ingest`, reporte de erro) |
+| SB-14 Rate limit | ✅ | Persistência atômica em PostgreSQL (`rate_limit_buckets` / `consume_rate_limit_bucket`, `20261225222500_rate_limit_buckets`) nas rotas críticas em serverless multi-instância (login, ingestão de leads, reporte de erro, webhooks, entitlement e lookups); falha do armazenamento é fail-closed (`503`), sem fallback local em produção |
 | SB-18 Backup | ⏳ | Restore testado antes do primeiro deploy em produção (F7) |
 | SB-19 Audit trail | ✅ | `AuditLog` append-only, com `correlationId`, `before`/`after` e `UPDATE`/`DELETE` revogados |
 | SB-22 Segredos | ✅ | `.env.example` só com nomes; nenhum literal no código; cofre a definir |
@@ -148,7 +151,7 @@ Registro R-45. Cada dívida abaixo é conhecida, tem fase de quitação e não �
 | A3 | Identidade visual definitiva (substituição opcional dos `.woff2` da Axiforma se adquiridos) | Decisão D1 | ✅ Aplicada em 2026-12-18 (tokens KHROMA + `Plus Jakarta Sans` + `JetBrains Mono`) |
 | A4 | Sem `prisma/seed.ts` em execução automatizada | F1 | F7 (seed em pipeline de provisionamento) |
 | A5 | Textos legais são rascunho | F1 | Revisão jurídica antes de produção |
-| A6 | Rate limiter híbrido: memória (`MAX_BUCKETS = 1_000`, FIFO) + PostgreSQL (`rate_limit_buckets`) | F1 | ✅ Evoluído em 2026-12-25 (`0b3697a`, `fff0cd5`) com persistência atômica nas rotas críticas |
+| A6 | Rate limiter PostgreSQL compartilhado; memória apenas para uso local/testes | F1 | ✅ Persistência atômica nas rotas críticas; fail-closed se o armazenamento falhar |
 
 ### 3.6 Rollback (R-26)
 
@@ -230,7 +233,7 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
 8. **Revisão do expurgo R-48 (2026-11-22):** `recordAcceptance`, `enqueueOutboxEvent`, `prune`, `newCorrelationId`, `cookieName` e `prismaForMaintenance` foram apagados por zero uso (produção **e** testes). Confirmar com o Dev Solo antes de qualquer feature que os reintroduza.
 9. **Suítes de caracterização grandes:** `catalog-services` (≈1 400 l) e `billing-services` (≈1 170 l) candidatas a divisão por sub-domínio (`legado.md` §6.4); 9 avisos `max-lines-per-function` em componentes de UI.
 10. **Git:** ✅ Repositório Git ativo em `main` (resolvido; pendência histórica de §3.6 encerrada em 2026-12-23).
-11. **Rate Limiting (SB-14):** ✅ Híbrido: em memória com janela deslizante e evicção FIFO (`MAX_BUCKETS = 1_000`) + persistência em PostgreSQL (`rate_limit_buckets` / função atômica `consume_rate_limit_bucket`, `20261225222500_rate_limit_buckets`) nas rotas críticas em serverless multi-instância (`/entrar`, `/api/leads/ingest`, reporte de erro).
+11. **Rate Limiting (SB-14):** ✅ PostgreSQL compartilhado e atômico (`rate_limit_buckets` / `consume_rate_limit_bucket`, `20261225222500_rate_limit_buckets`) em login, leads, reporte de erro, webhooks, entitlement e lookups; falha central retorna `503` sem fallback local em produção. `rate-limit.ts` fica para uso local/testes.
 12. **Pendência LGPD (`INTEGRADOR_ASAAS`):** atualizar `CONTRATO_INTEGRADOR` e `ANEXO_OPERADOR_DADOS` em `docs/juridico/` com o papel da Khroma na integração técnica com a conta Asaas própria do integrador e retenção de `Charge.totalAmount`/`AuditLog`.
 13. **Histórico de entregas (`§8.12–§8.24`):** movido para [archive/changelog-entregas.md](./archive/changelog-entregas.md) em 2026-12-26 para manter este **Hay** enxuto. Contagens vigentes do schema em [README.md](./README.md).
 

@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createCorrelationId } from '@/lib/logger';
+import { createCorrelationId, logger } from '@/lib/logger';
 import { extractTrustedClientIp } from '@/server/client-ip';
-import { consume, RATE_LIMITS } from '@/server/rate-limit';
+import { RATE_LIMITS } from '@/server/rate-limit';
+import { consumePersistent } from '@/server/rate-limit-pg';
 import { executeSystemTransaction } from '@/server/tenant-transaction';
 import { isXeqmateApiAuthorized } from '@/modules/equipment/server/entitlement-signature';
 import { verifyRealEntitlement } from '@/modules/equipment/server/entitlement-verify-service';
+import { toHttpResponse } from '@/server/respond';
 
 const querySchema = z
   .object({
@@ -16,11 +18,16 @@ const querySchema = z
     message: 'Informe serial ou contractItemId.',
   });
 
-export async function GET(request: Request): Promise<NextResponse> {
+export async function GET(request: Request): Promise<Response> {
   const correlationId = createCorrelationId();
   const baseHeaders = { 'Cache-Control': 'no-store', 'x-correlation-id': correlationId };
   const { ip: clientIp } = extractTrustedClientIp(request.headers);
-  const rate = consume({ key: `entitlements:verify:${clientIp ?? 'unknown'}`, ...RATE_LIMITS.global });
+  let rate;
+  try {
+    rate = await consumePersistent({ key: `entitlements:verify:${clientIp ?? 'unknown'}`, ...RATE_LIMITS.global });
+  } catch (error) {
+    return toHttpResponse(error, correlationId);
+  }
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'rate_limit_exceeded' },
@@ -59,7 +66,10 @@ export async function GET(request: Request): Promise<NextResponse> {
       headers: { ...baseHeaders, 'Server-Timing': `db;dur=${dbDuration}` },
     });
   } catch (error) {
-    console.error(JSON.stringify({ event: 'entitlement_verify_failed', correlationId, message: error instanceof Error ? error.message : 'unknown' }));
+    logger.error('entitlement_verify_failed', {
+      correlationId,
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    });
     return NextResponse.json({ error: 'processing_failed' }, { status: 500, headers: baseHeaders });
   }
 }

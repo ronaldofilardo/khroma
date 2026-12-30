@@ -29,17 +29,18 @@ export async function loginWithPassword(
   clientIp: string,
   clientUserAgent: string | null,
 ): Promise<LoginSuccess> {
-  const parsed = loginInputSchema.safeParse(rawInput);
-  if (!parsed.success) {
-    throw new ValidationError('Dados de login inválidos.', parsed.error.flatten().fieldErrors);
-  }
-  const input = parsed.data;
   const correlationId = createCorrelationId();
 
   const limit = await consumePersistent({ ...RATE_LIMITS.login, key: `login:ip:${clientIp}` });
   if (!limit.allowed) {
     throw new RateLimitedError(limit.retryAfterSeconds);
   }
+
+  const parsed = loginInputSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new ValidationError('Dados de login inválidos.', parsed.error.flatten().fieldErrors);
+  }
+  const input = parsed.data;
 
   const now = new Date();
 

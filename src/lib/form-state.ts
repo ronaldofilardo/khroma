@@ -24,11 +24,17 @@ export function successFormState(message: string): FormState {
   return { ok: true, message };
 }
 
-/** Copia campos de texto do formulário para reexibir após falha. */
+function isSensitiveFieldName(name: string): boolean {
+  const normalized = name.replace(/([a-z0-9])([A-Z])/g, '$1_$2');
+  return /(?:^|[_-])(?:password|passwd|secret|token|authorization|credential|api[_-]?key)(?:$|[_-])/i
+    .test(normalized);
+}
+
+/** Copia campos de texto não sensíveis para reexibir após falha. */
 export function collectFormValues(formData: FormData): Record<string, string> {
   const values: Record<string, string> = {};
   for (const [key, value] of formData.entries()) {
-    if (typeof value === 'string') values[key] = value;
+    if (typeof value === 'string' && !isSensitiveFieldName(key)) values[key] = value;
   }
   return values;
 }

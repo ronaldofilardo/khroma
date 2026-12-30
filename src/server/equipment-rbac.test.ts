@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { assertAuthorized } from './authorize';
-import type { Session, UserRole } from './session';
+import { scopeFromRole, type Session, type UserRole } from './session';
 
 function buildSession(role: UserRole): Session {
   return {
@@ -8,7 +8,7 @@ function buildSession(role: UserRole): Session {
     userId: 'user-01',
     organizationId: 'org-01',
     role,
-    scope: role === 'ESTOQUISTA' ? 'SUPORTE' : (role === 'COORDENADOR' ? 'GESTOR' : (role === 'FUNCIONARIO' ? 'INTEGRADOR' : role)),
+    scope: scopeFromRole(role),
     email: 'user@khroma.com',
     expiresAt: new Date(Date.now() + 3600000),
   };

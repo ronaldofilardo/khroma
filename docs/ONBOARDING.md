@@ -45,8 +45,16 @@ O fluxo central é: o **SUPORTE** licencia o **Gestor**, o **Gestor** licencia o
      ```text
      DATABASE_URL="postgresql://postgres:postgres@localhost:5432/khroma_db"
      ```
+   - Para `pnpm db:test:migrate`, configure `DATABASE_TEST_URL` apontando para um PostgreSQL de teste isolado cujo nome de database seja exatamente `khroma_db_test`. O script prioriza a variável de ambiente e depois `.env.local`/`.env`; nunca use a URL de produção.
+   - Para validar RLS no banco local, crie uma vez um role sem bypass e conceda acesso de tabela/sequência:
+     ```sql
+     CREATE ROLE khroma_rls_test NOLOGIN NOSUPERUSER NOBYPASSRLS;
+     GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO khroma_rls_test;
+     GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO khroma_rls_test;
+     ```
+     Depois execute `pnpm db:test:rls`. O teste exige um `DATABASE_TEST_URL` de `khroma_db_test`; não o rode como superuser nem contra produção.
    - `SEED_SUPPORT_EMAIL` e `SEED_SUPPORT_PASSWORD` são obrigatórios para o seed (a validação atual em `prisma/seed.ts` exige ao menos 8 caracteres, mas o `.env.example` recomenda 12+ — use 12+!).
-   - `FIELD_ENCRYPTION_KEY` (64 hex chars / 32 bytes) e `FIELD_HASH_PEPPER` são necessários para fluxos com dados restritos.
+   - `FIELD_ENCRYPTION_KEY` (64 hex chars / 32 bytes), `FIELD_HASH_PEPPER` e `RATE_LIMIT_KEY_SECRET` (mín. 32 bytes, mesmo valor em todas as instâncias) são necessários para os fluxos correspondentes.
    - Segredos de integração (`ASAAS_*`, `LEAD_INGESTION_SECRET`, `ACCEPTANCE_PROOF_SECRET`, `XEQMATE_*`) são *fail-closed* fora de `test`.
 3. **Aplique as migrations no banco local:**
    ```bash
@@ -94,7 +102,7 @@ src/
 │   ├── session.ts             # Sessão e getCachedSession()
 │   ├── audit.ts               # recordAudit (append-only)
 │   ├── rate-limit-pg.ts       # Rate limit persistente (PostgreSQL)
-│   ├── rate-limit.ts          # Rate limit em memória (sliding window FIFO)
+│   ├── rate-limit.ts          # Rate limit local/teste (sliding window FIFO)
 │   ├── persistence-errors.ts  # Tradução de erros Prisma (ex.: P2002 → conflito)
 │   └── respond.ts / errors.ts # Contrato de resposta e erros
 ├── modules/               # Fatias verticais por domínio (14 módulos)

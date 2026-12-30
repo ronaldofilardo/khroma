@@ -39,7 +39,7 @@ export type ProcessorSignalAccountDto = {
   readonly signal: XeqmateAccountSignalSummary;
 };
 
-export type ProcessorOutboxFeedEntry = {
+type ProcessorOutboxFeedEntry = {
   readonly id: string;
   readonly eventType: string;
   readonly status: string;

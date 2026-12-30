@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { resolveAutoCompletedSteps } from './onboarding-progress-resolver';
 
@@ -11,7 +11,7 @@ function makeSession(role: Session['role']): Session {
     organizationId: 'org-1',
     email: 'user@khroma.local',
     role,
-    scope: role === 'SUPORTE' ? 'SUPORTE' : role === 'GESTOR' || role === 'COORDENADOR' ? 'GESTOR' : 'INTEGRADOR',
+    scope: scopeFromRole(role),
   };
 }
 

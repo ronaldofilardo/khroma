@@ -39,7 +39,7 @@ describe('coordinator-rules (Validação do Coordenador e Escopo)', () => {
     ).toBe('A organização selecionada não possui um Gestor titular ativo.');
   });
 
-  it('scopeFromRole mapeia COORDENADOR para escopo GESTOR', () => {
-    expect(scopeFromRole('COORDENADOR')).toBe('GESTOR');
+  it('scopeFromRole mantém COORDENADOR em escopo isolado', () => {
+    expect(scopeFromRole('COORDENADOR')).toBe('COORDENADOR');
   });
 });

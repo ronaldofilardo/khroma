@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Session } from '@/server/session';
+import { scopeFromRole, type Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import {
   queryCoordenadorOverviewSummaryTx,
@@ -21,7 +21,7 @@ const coordSession: Session = {
   userId: 'u-1',
   organizationId: 'org-1',
   email: 'c@khroma.local',
-  role: 'COORDENADOR', scope: 'GESTOR',
+  role: 'COORDENADOR', scope: scopeFromRole('COORDENADOR'),
 };
 
 describe('painel-overview-summary-repository', () => {

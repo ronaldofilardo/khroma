@@ -12,7 +12,7 @@ import type { UserRole } from '@/server/session';
 const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   SUPORTE: [
     'organization:read', 'organization:create', 'organization:update',
-    'user:create',
+    'user:create', 'user:manage',
     'session:read-own', 'session:revoke',
     'lead:read', 'lead:assign', 'lead:delegate', 'lead:convert',
     'audit:read',
@@ -51,7 +51,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ],
   COORDENADOR: [
     'organization:read', 'session:read-own', 'session:revoke',
-    'lead:read', 'compliance:read', 'compliance:accept', 'config:read',
+    'lead:read', 'compliance:read', 'compliance:accept',
     'notification:read', 'notification:manage',
   ],
   INTEGRADOR: [

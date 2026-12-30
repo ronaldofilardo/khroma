@@ -52,6 +52,7 @@ Nomes e formatos ficam em [`.env.example`](../.env.example). Nunca versione valo
 | `XEQMATE_HMAC_SECRET` / `XEQMATE_API_TOKEN` | Integração XEQMATE é *fail-closed* fora de `test`. | Coordene janela de troca com o parceiro e atualize ambas as pontas. |
 | `ACCEPTANCE_PROOF_SECRET` | Provas futuras assinadas com nova chave (mín. 16 chars). | Registre a data da rotação no controle de auditoria; mantenha histórico de validação se aplicável. |
 | `FIELD_ENCRYPTION_KEY` / `FIELD_HASH_PEPPER` | **Crítico:** troca direta impede ler/buscar dados já criptografados ou hasheados. | Só rotacione com plano de re-cifragem/re-hash em lote e backup prévio verificado. |
+| `RATE_LIMIT_KEY_SECRET` | HMAC das chaves persistidas; deve ser idêntico em todas as instâncias. | Rotacionar muda todos os buckets e reinicia as janelas ativas; coordene em janela controlada. Configure no ambiente local e na Vercel. |
 
 ---
 
@@ -63,9 +64,14 @@ Nomes e formatos ficam em [`.env.example`](../.env.example). Nunca versione valo
 3. Confira se o pagamento chegou para a conta da operadora ou conta Asaas própria do integrador (`INTEGRADOR_ASAAS`).
 
 ### `rate_limit_buckets` bloqueando usuários (`429`)
-- O limitador é híbrido: memória FIFO (`src/server/rate-limit.ts`) + PostgreSQL persistente (`src/server/rate-limit-pg.ts` via `consume_rate_limit_bucket`).
-- A tabela `rate_limit_buckets` não guarda PII nem tem RLS.
-- Em bloqueio indevido após pico/NAT compartilhado, inspecione as chaves recentes (ex.: `login:*`, `error-report:*`) e remova apenas os registros expirados ou do identificador afetado.
+- O limitador distribuído usa PostgreSQL (`src/server/rate-limit-pg.ts` via `consume_rate_limit_bucket`) para login, leads, reporte de erro, webhooks, entitlement e lookups; os buckets são atômicos entre instâncias.
+- `key` armazena HMAC-SHA256 de IP/UUID usando `RATE_LIMIT_KEY_SECRET`; não guarda os identificadores em claro, mas permanece dado pseudonimizado. A tabela não tem RLS.
+- Em bloqueio indevido após pico/NAT compartilhado, os identificadores não podem ser distinguidos por prefixo porque as chaves são HMAC; não tente reconstruí-las nos logs. Remova apenas registros expirados ou identificados com segurança.
+- Na migração de chaves antigas em claro, depois de aguardar a maior janela ativa (60 s atualmente), elimine os buckets expirados para limpar os valores legados: `DELETE FROM public.rate_limit_buckets WHERE window_ends_at <= now();`.
+
+### Rate limit indisponível (`503`)
+- Os fluxos críticos falham fechados se o PostgreSQL ou `consume_rate_limit_bucket` não retornar resultado; não há fallback em memória em produção.
+- Verifique conectividade e logs `rate_limit_store_unavailable` / `rate_limit_store_invalid_result`. Após recuperar o banco, repita a requisição; não altere os buckets ativos para contornar a proteção.
 
 ### Eventos parados em `outbox_events`
 - Erros reportados por usuários (`USER_ERROR_REPORT → SUPPORT_QUEUE`) e eventos assíncronos passam pelo módulo `outbox` (`src/modules/outbox/server/outbox-service.ts`).

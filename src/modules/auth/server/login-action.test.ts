@@ -24,9 +24,20 @@ vi.mock('@/lib/logger', () => ({
 
 describe('login-action', () => {
   it('rejeita payload inválido com VALIDATION_ERROR', async () => {
+    consumePersistentMock.mockResolvedValueOnce({ allowed: true });
     await expect(loginWithPassword({ email: 'bad', password: '' }, '1.2.3.4', null)).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
     });
+    expect(consumePersistentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('propaga indisponibilidade do limitador persistente', async () => {
+    consumePersistentMock.mockRejectedValueOnce({ code: 'RATE_LIMIT_UNAVAILABLE', status: 503 });
+    await expect(loginWithPassword({}, '1.2.3.4', null)).rejects.toMatchObject({
+      code: 'RATE_LIMIT_UNAVAILABLE',
+      status: 503,
+    });
+    expect(authMock).not.toHaveBeenCalled();
   });
 
   it('rejeita quando rate limit bloqueia', async () => {

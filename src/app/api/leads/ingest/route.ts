@@ -28,10 +28,15 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const { ip: clientIp } = extractTrustedClientIp(request.headers);
-  const limit = await consumePersistent({
-    ...RATE_LIMITS.sensitive,
-    key: `leads:ip:${clientIp ?? 'unknown'}`,
-  });
+  let limit;
+  try {
+    limit = await consumePersistent({
+      ...RATE_LIMITS.sensitive,
+      key: `leads:ip:${clientIp ?? 'unknown'}`,
+    });
+  } catch (error) {
+    return toHttpResponse(error, correlationId);
+  }
   if (!limit.allowed) {
     return toHttpResponse(new RateLimitedError(limit.retryAfterSeconds), correlationId);
   }

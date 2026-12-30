@@ -39,7 +39,7 @@ describe('session-store', () => {
       expiresAt,
       user: { id: 'u-1', email: 'c@khroma.com', role: 'COORDENADOR', organizationId: 'org-1' },
     });
-    expect(session.scope).toBe('GESTOR');
+    expect(session.scope).toBe('COORDENADOR');
     expect(session.sessionId).toBe('sess-1');
   });
 

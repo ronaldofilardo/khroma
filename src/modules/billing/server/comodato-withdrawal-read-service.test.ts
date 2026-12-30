@@ -76,7 +76,7 @@ describe('comodato-withdrawal-read-service', () => {
 
   it('rejeita escopo não autorizado', async () => {
     await expect(
-      listComodatoWithdrawals({ ...baseSession, role: 'ESTOQUISTA', scope: 'SUPORTE' }),
+      listComodatoWithdrawals({ ...baseSession, role: 'ESTOQUISTA', scope: 'ESTOQUISTA' }),
     ).rejects.toThrow(ForbiddenError);
   });
 });

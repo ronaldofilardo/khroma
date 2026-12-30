@@ -1,6 +1,6 @@
-import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction, setEquipmentBatchContext, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError } from '@/server/errors';
+import { ConflictError, NotFoundError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { rollbackDemandAllocationOnRemoval } from './demand-allocation-rollback';
 
@@ -39,12 +39,14 @@ export async function removeScannedSerialFromBatch(
     if (typeof tx.$queryRaw === 'function') {
       await tx.$queryRaw`SELECT id FROM "equipment_batches" WHERE id = ${input.batchId}::uuid FOR UPDATE`;
     }
+    await setEquipmentBatchContext(tx, input.batchId);
     const batch = typeof tx.equipmentBatch.findUnique === 'function'
       ? await tx.equipmentBatch.findUnique({
           where: { id: input.batchId },
           select: { id: true, status: true, purchaseOrderId: true, purchaseOrderLineId: true },
         })
       : null;
+    if (!batch) throw new NotFoundError('Lote de equipamento não encontrado.');
     if (batch?.status === 'CANCELADO') {
       throw new ConflictError('Lote cancelado não permite alteração de seriais.');
     }

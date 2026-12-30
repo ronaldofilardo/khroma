@@ -36,7 +36,8 @@ async function applyContext(
         SELECT
           set_config('app.current_organization_id', ${context.organizationId}, true) AS org_id,
           set_config('app.current_actor_id', ${context.actorId}, true),
-          set_config('app.current_scope', ${context.scope}, true)
+          set_config('app.current_scope', ${context.scope}, true),
+          set_config('app.current_equipment_batch_id', '', true)
       )
       SELECT set_config(
         'app.current_manager_id',
@@ -55,7 +56,18 @@ async function applyContext(
       set_config('app.current_organization_id', ${context.organizationId}, true),
       set_config('app.current_actor_id', ${context.actorId}, true),
       set_config('app.current_scope', ${context.scope}, true),
-      set_config('app.current_manager_id', '', true)
+      set_config('app.current_manager_id', '', true),
+      set_config('app.current_equipment_batch_id', '', true)
+  `;
+}
+
+/** Restringe leituras e escritas do scanner ao lote validado nesta transação. */
+export async function setEquipmentBatchContext(
+  tx: TenantTransaction,
+  batchId: string,
+): Promise<void> {
+  await tx.$executeRaw`
+    SELECT set_config('app.current_equipment_batch_id', ${batchId}, true)
   `;
 }
 

@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
-import { consume, RATE_LIMITS } from '@/server/rate-limit';
+import { RATE_LIMITS } from '@/server/rate-limit';
+import { consumePersistent } from '@/server/rate-limit-pg';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import {
   markAllMyAvisosRead,
@@ -50,7 +51,7 @@ export async function toggleNotificationMuteAction(
 export async function refreshNotificationsAction(): Promise<FormState> {
   try {
     const session = await authenticateRequest();
-    const rate = consume({
+    const rate = await consumePersistent({
       key: `notif-refresh:${session.userId}`,
       limit: RATE_LIMITS.sensitive.limit,
       windowMs: RATE_LIMITS.sensitive.windowMs,
