@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { Heading } from '@/design-system/typography/heading';
+import { Label } from '@/design-system/typography/label';
 import type { ProcessorSignalAccountDto } from '@/modules/equipment/server/processor-signal-read';
 import { toggleProcessorSignalAction } from '@/modules/equipment/server/processor-signal-toggle-action';
 import { ProcessorToggleRow } from './ProcessorToggleRow';
@@ -54,7 +55,7 @@ export function ProcessorToggleTable({ accounts }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="processor-search" className="sr-only">Filtrar cliente ou integrador</label>
+          <Label htmlFor="processor-search" size="xs" className="sr-only">Filtrar cliente ou integrador</Label>
           <input
             id="processor-search"
             type="search"

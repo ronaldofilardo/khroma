@@ -3,7 +3,7 @@ import { findSessionByTokenHash, revokeSessionByTokenHash, toSession } from './s
 
 const { authTx } = vi.hoisted(() => ({
   authTx: {
-    session: { findFirst: vi.fn(), updateMany: vi.fn() },
+    session: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   },
 }));
 
@@ -13,12 +13,23 @@ vi.mock('@/server/tenant-transaction', () => ({
 
 describe('session-store', () => {
   it('busca sessão ativa por hash do token', async () => {
-    const expiresAt = new Date('2026-12-25T00:00:00Z');
-    const row = { id: 'sess-1', expiresAt, user: { id: 'u-1', email: 'a@khroma.com', role: 'GESTOR' as const, organizationId: 'org-1' } };
+    const expiresAt = new Date(Date.now() + 60_000);
+    const row = {
+      id: 'sess-1',
+      expiresAt,
+      createdAt: new Date(),
+      user: { id: 'u-1', email: 'a@khroma.com', role: 'GESTOR' as const, organizationId: 'org-1' },
+    };
     authTx.session.findFirst.mockResolvedValueOnce(row);
+    authTx.session.update.mockResolvedValueOnce({ id: 'sess-1' });
 
     const found = await findSessionByTokenHash('hash-1');
-    expect(found).toEqual(row);
+    expect(found?.id).toBe('sess-1');
+    expect(found?.expiresAt.getTime()).toBeGreaterThan(Date.now());
+    expect(authTx.session.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'sess-1' },
+      data: expect.objectContaining({ expiresAt: expect.any(Date) }),
+    }));
   });
 
   it('converte registro em Session com escopo derivado do papel', () => {

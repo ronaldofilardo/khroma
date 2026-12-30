@@ -1,5 +1,6 @@
 import { executeAuthTransaction } from '@/server/tenant-transaction';
 import { scopeFromRole, type Session, type UserRole } from '@/server/session';
+import { SESSION_ABSOLUTE_TTL_MS, sessionExpiry } from '@/server/session-token';
 
 /**
  * Validação e revogação de sessão no servidor (R-41, SB-04, SB-05).
@@ -11,6 +12,7 @@ import { scopeFromRole, type Session, type UserRole } from '@/server/session';
 type SessionRecord = {
   id: string;
   expiresAt: Date;
+  createdAt?: Date;
   user: {
     id: string;
     email: string;
@@ -21,22 +23,32 @@ type SessionRecord = {
 
 export async function findSessionByTokenHash(tokenHash: string): Promise<SessionRecord | null> {
   return executeAuthTransaction(async (tx) => {
+    const now = new Date();
     const record = await tx.session.findFirst({
       where: {
         tokenHash,
         revokedAt: null,
-        expiresAt: { gt: new Date() },
+        expiresAt: { gt: now },
+        createdAt: { gt: new Date(now.getTime() - SESSION_ABSOLUTE_TTL_MS) },
         user: { deletedAt: null, status: 'ACTIVE' },
       },
       select: {
         id: true,
         expiresAt: true,
+        createdAt: true,
         user: {
           select: { id: true, email: true, role: true, organizationId: true },
         },
       },
     });
-    return record;
+    if (record === null) return null;
+
+    const refreshedExpiresAt = sessionExpiry(now.getTime());
+    await tx.session.update({
+      where: { id: record.id },
+      data: { expiresAt: refreshedExpiresAt },
+    });
+    return { ...record, expiresAt: refreshedExpiresAt };
   });
 }
 

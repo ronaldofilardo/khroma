@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loginWithPassword, readClientIp } from './login-action';
+import { SESSION_ABSOLUTE_TTL_MS } from '@/server/session-token';
 
 const consumePersistentMock = vi.hoisted(() => vi.fn());
 const authMock = vi.hoisted(() => vi.fn());
@@ -57,6 +58,7 @@ describe('login-action', () => {
     const result = await loginWithPassword({ email: 'a@khroma.com', password: 'password123' }, '1.2.3.4', 'UA');
     expect(result.token).toBe('tok-ok');
     expect(result.session.userId).toBe('u-1');
+    expect(result.maxAgeSeconds).toBe(SESSION_ABSOLUTE_TTL_MS / 1000);
   });
 
   it('readClientIp retorna IP confiável ou unknown', async () => {

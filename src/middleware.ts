@@ -65,6 +65,9 @@ export function middleware(request: NextRequest): NextResponse {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', contentSecurityPolicy);
+  if (request.nextUrl.pathname.startsWith('/painel')) {
+    response.headers.set('Cache-Control', 'no-store, max-age=0, must-revalidate');
+  }
   return response;
 }
 

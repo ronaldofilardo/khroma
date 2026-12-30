@@ -6,6 +6,7 @@ import { RATE_LIMITS } from '@/server/rate-limit';
 import { consumePersistent } from '@/server/rate-limit-pg';
 import { toSession } from '@/server/session-store';
 import { executeAuthTransaction } from '@/server/tenant-transaction';
+import { SESSION_ABSOLUTE_TTL_MS } from '@/server/session-token';
 import { loginInputSchema } from '@/modules/auth/types';
 import { authenticateUser } from './login-attempt-service';
 
@@ -68,7 +69,7 @@ export async function loginWithPassword(
 
   return {
     token: outcome.token,
-    maxAgeSeconds: Math.floor((outcome.record.expiresAt.getTime() - Date.now()) / 1000),
+    maxAgeSeconds: Math.floor(SESSION_ABSOLUTE_TTL_MS / 1000),
     expiresAt: outcome.record.expiresAt,
     session,
   };

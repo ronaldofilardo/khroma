@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from '@/server/session';
 
 const txMock = {
@@ -50,7 +50,15 @@ function mockPageWithLocation() {
   }]);
 }
 
-afterEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-20T12:00:00.000Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
 
 describe('listStockTracking', () => {
   it('bloqueia acesso sem permissão equipment:stock-read (RBAC R-09)', async () => {
