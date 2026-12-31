@@ -12,6 +12,7 @@ const { mockTx } = vi.hoisted(() => ({
 
 vi.mock('@/server/tenant-transaction', () => ({
   executeTenantTransaction: vi.fn((_s, _p, cb: (tx: unknown) => unknown) => cb(mockTx)),
+  executeSystemTransaction: vi.fn((cb: (tx: unknown) => unknown) => cb(mockTx)),
 }));
 vi.mock('@/server/audit', () => ({ recordAudit: vi.fn() }));
 

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createDeadlineConfig } from '@/modules/billing/server/closing-deadline-config-service';
 
@@ -21,6 +22,7 @@ export async function createDeadlineConfigAction(
       validFrom: String(formData.get('validFrom') ?? ''),
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.SUPPORT_DEADLINE_CONFIGS);
     revalidatePath('/painel', 'layout');
     return successFormState('Prazos do fechamento versionados com sucesso.');
   } catch (error) {

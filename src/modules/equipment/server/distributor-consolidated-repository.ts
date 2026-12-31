@@ -1,4 +1,5 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
+import { getCachedPartnerProducts } from '@/server/catalog-cache';
 import { queryConsolidatedServicesTx } from './consolidated-services-repository';
 import type {
   DistributorConsolidatedEquipmentRowDto,
@@ -45,12 +46,8 @@ export async function queryDistributorConsolidatedTx(
   tx: TenantTransaction,
   distributorOrgId: string,
 ): Promise<DistributorConsolidatedPayloadDto> {
-  const [products, readyGroups, inTransitGroups, incomingRequests, outgoingRequests, services] = await Promise.all([
-    tx.product.findMany({
-      where: { deletedAt: null, active: true, isHardware: true },
-      orderBy: [{ code: 'asc' }, { name: 'asc' }],
-      select: { id: true, code: true, name: true },
-    }),
+  const [rawHardware, readyGroups, inTransitGroups, incomingRequests, outgoingRequests, services] = await Promise.all([
+    getCachedPartnerProducts({ hardwareOnly: true }, tx),
     tx.equipmentInventory.groupBy({
       by: ['productId'],
       where: { distributorOrgId, status: 'ESTOQUE_GESTOR', parentInventoryId: null },
@@ -84,6 +81,8 @@ export async function queryDistributorConsolidatedTx(
     queryConsolidatedServicesTx(tx, { kind: 'GESTOR', managerOrgId: distributorOrgId }),
   ]);
 
+  const products = [...rawHardware]
+    .sort((first, second) => first.code.localeCompare(second.code) || first.name.localeCompare(second.name));
   const readyByProduct = new Map(readyGroups.map((entry) => [entry.productId, entry._count._all]));
   const inTransitByProduct = new Map(inTransitGroups.map((entry) => [entry.productId, entry._count._all]));
   const demandByProduct = sumPendingByProduct(incomingRequests);

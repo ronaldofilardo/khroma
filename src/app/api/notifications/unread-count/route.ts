@@ -8,7 +8,7 @@ export async function GET(): Promise<Response> {
   const startedAt = performance.now();
   try {
     const authStartedAt = performance.now();
-    const session = await authenticateRequest();
+    const session = await authenticateRequest({ touchSession: false });
     const authDuration = (performance.now() - authStartedAt).toFixed(1);
     const dbStartedAt = performance.now();
     const counts = await getNotificationCounts(session);

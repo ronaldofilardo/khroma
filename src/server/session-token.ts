@@ -7,6 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
  */
 
 export const SESSION_TTL_MS = 30 * 60 * 1000;
+export const SESSION_REFRESH_THRESHOLD_MS = 5 * 60 * 1000;
 export const SESSION_ABSOLUTE_TTL_MS = 8 * 60 * 60 * 1000;
 export const SESSION_COOKIE_NAME = 'khroma_session';
 

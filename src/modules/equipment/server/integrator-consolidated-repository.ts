@@ -1,4 +1,5 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
+import { getCachedPartnerProducts } from '@/server/catalog-cache';
 import { queryConsolidatedServicesTx } from './consolidated-services-repository';
 import type {
   IntegratorConsolidatedEquipmentRowDto,
@@ -32,12 +33,8 @@ export async function queryIntegratorConsolidatedTx(
   tx: TenantTransaction,
   integratorOrgId: string,
 ): Promise<IntegratorConsolidatedPayloadDto> {
-  const [products, onHandGroups, inTransitGroups, installedGroups, openRequests, services] = await Promise.all([
-    tx.product.findMany({
-      where: { deletedAt: null, active: true, isHardware: true },
-      orderBy: [{ code: 'asc' }, { name: 'asc' }],
-      select: { id: true, code: true, name: true },
-    }),
+  const [rawHardware, onHandGroups, inTransitGroups, installedGroups, openRequests, services] = await Promise.all([
+    getCachedPartnerProducts({ hardwareOnly: true }, tx),
     tx.equipmentInventory.groupBy({
       by: ['productId'],
       where: { assignedOrgId: integratorOrgId, status: 'CONSIGNADO_INTEGRADOR', parentInventoryId: null },
@@ -65,6 +62,8 @@ export async function queryIntegratorConsolidatedTx(
     queryConsolidatedServicesTx(tx, { kind: 'INTEGRADOR', organizationId: integratorOrgId }),
   ]);
 
+  const products = [...rawHardware]
+    .sort((first, second) => first.code.localeCompare(second.code) || first.name.localeCompare(second.name));
   const onHandByProduct = new Map(onHandGroups.map((entry) => [entry.productId, entry._count._all]));
   const inTransitByProduct = new Map(inTransitGroups.map((entry) => [entry.productId, entry._count._all]));
   const installedByProduct = new Map(installedGroups.map((entry) => [entry.productId, entry._count._all]));

@@ -1,5 +1,6 @@
 import { executeTenantTransaction, type TenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { getCachedPartnerProducts } from '@/server/catalog-cache';
 import type { Session } from '@/server/session';
 
 export async function listIntegratorAvailableStock(session: Session) {
@@ -38,12 +39,11 @@ export async function listIntegratorAvailableStock(session: Session) {
   });
 }
 
-export function queryHardwareProductsTx(tx: TenantTransaction) {
-  return tx.product.findMany({
-    where: { isHardware: true, active: true, deletedAt: null },
-    select: { id: true, code: true, name: true, description: true },
-    orderBy: { code: 'asc' },
-  });
+export async function queryHardwareProductsTx(tx: TenantTransaction) {
+  const products = await getCachedPartnerProducts({ hardwareOnly: true }, tx);
+  return [...products]
+    .sort((first, second) => first.code.localeCompare(second.code))
+    .map(({ id, code, name, description }) => ({ id, code, name, description }));
 }
 
 export function queryIntegratorConsumersTx(tx: TenantTransaction, organizationId: string) {

@@ -16,6 +16,7 @@ export const CATALOG_PRODUCT_SELECT = {
   id: true,
   code: true,
   name: true,
+  description: true,
   isHardware: true,
   hasComodato: true,
   licensePrices: LICENSE_ORDER,

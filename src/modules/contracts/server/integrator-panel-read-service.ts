@@ -1,11 +1,10 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { getCachedPartnerProducts } from '@/server/catalog-cache';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from './integrator-scope-guard';
-import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import {
-  CATALOG_PRODUCT_SELECT,
   CHARGE_SELECT,
   ITEM_PRODUCT_SELECT,
   REQUEST_SELECT,
@@ -48,16 +47,7 @@ export async function listIntegratorPanel(session: Session, options?: Integrator
         },
         take: options?.accountLimit ?? 100,
       }),
-      tx.product.findMany({
-        where: {
-          deletedAt: null,
-          active: true,
-          ...(options?.crmPriceOnly ? { code: CRM_APP_SERVICE_CODE } : {}),
-        },
-        orderBy: { name: 'asc' },
-        select: CATALOG_PRODUCT_SELECT,
-        take: options?.crmPriceOnly ? 1 : 200,
-      }),
+      getCachedPartnerProducts({ crmPriceOnly: options?.crmPriceOnly }, tx),
       tx.charge.findMany({
         where: {
           organizationId: session.organizationId,
@@ -97,11 +87,10 @@ export async function listAvailableProducts(session: Session) {
   assertAuthorized(session, perm);
 
   return executeTenantTransaction(session, perm, async (tx) => {
-    return tx.product.findMany({
-      where: { deletedAt: null, active: true },
-      orderBy: { code: 'asc' },
-      select: { id: true, code: true, name: true },
-      take: 200,
-    });
+    const products = await getCachedPartnerProducts(undefined, tx);
+    return [...products]
+      .sort((first, second) => first.code.localeCompare(second.code))
+      .slice(0, 200)
+      .map(({ id, code, name }) => ({ id, code, name }));
   });
 }

@@ -75,13 +75,5 @@ export function mapRawProduct(product: RawCatalog['products'][number], now: Date
     baseServiceIds,
     associatedServiceIds: optionalServiceIds,
     serviceLinks,
-    inventorySerials: (product.equipmentInventories ?? []).map((inv) => ({
-      id: inv.id,
-      serialNumber: inv.serialNumber,
-      status: inv.status,
-      assignedOrgId: inv.assignedOrgId,
-      assignedOrgName: inv.assignedOrg?.name,
-      consumerAccountName: inv.currentConsumerAccount?.name ?? null,
-    })),
   };
 }

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { archiveProduct, setProductActive } from '@/modules/catalog/server/product-lifecycle-service';
 
@@ -19,6 +20,7 @@ export async function setProductActiveAction(
       active,
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG);
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/configuracoes');
     return successFormState(
@@ -44,6 +46,7 @@ export async function archiveProductAction(
       confirmCode: String(formData.get('confirmCode') ?? ''),
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG);
     revalidatePath('/painel', 'layout');
     revalidatePath('/painel/configuracoes');
     return successFormState(`Produto "${archived.code}" excluído do catálogo com sucesso.`);

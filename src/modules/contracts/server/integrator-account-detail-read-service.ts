@@ -1,5 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { getCachedPartnerProducts } from '@/server/catalog-cache';
 import { hasRolePermission } from '@/server/role-permissions';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
@@ -7,7 +8,6 @@ import { assertIntegratorScope } from './integrator-scope-guard';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import { queryInstalledBundleSerialsTx } from './installed-bundle-read';
 import {
-  CATALOG_PRODUCT_SELECT,
   CHARGE_SELECT,
   ITEM_PRODUCT_SELECT,
   REQUEST_SELECT,
@@ -44,7 +44,7 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
           },
         },
       }),
-      tx.product.findMany({ where: { deletedAt: null, active: true }, orderBy: { name: 'asc' }, select: CATALOG_PRODUCT_SELECT }),
+      getCachedPartnerProducts(undefined, tx),
       tx.charge.findMany({
         where: {
           organizationId: session.organizationId,

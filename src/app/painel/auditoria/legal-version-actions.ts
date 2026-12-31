@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { AppError } from '@/server/errors';
 import type { FormState } from '@/lib/form-state';
 import {
@@ -69,7 +70,10 @@ export async function publishLegalVersionAction(
 ): Promise<FormState> {
   const session = await authenticateRequest();
   return runAction(
-    () => publishLegalVersion(session, { versionId: String(formData.get('versionId') ?? '') }),
+    async () => {
+      await publishLegalVersion(session, { versionId: String(formData.get('versionId') ?? '') });
+      invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.LEGAL_VIGENT_VERSIONS);
+    },
     'Versão publicada como VIGENTE.',
   );
 }

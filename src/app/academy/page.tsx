@@ -6,7 +6,7 @@ import { ProfilesSection, ResourcesSection, RoadmapSection, SupportSection } fro
 
 /** Home pública do Academy: jornada guiada + escolha de perfil + recursos. */
 export default async function AcademyHomePage() {
-  const session = await tryAuthenticateRequest();
+  const session = await tryAuthenticateRequest({ touchSession: false });
   const showSupportManual = session?.role === 'SUPORTE';
 
   return (

@@ -49,12 +49,14 @@ async function fetchOverdueComodatoAccountIds(
 
 async function fetchAccountOutboxEvents(tx: TenantTransaction, accountIds: readonly string[]): Promise<readonly OutboxPulseRow[]> {
   if (typeof tx.$queryRaw === 'function') {
+    const limit = Math.max(accountIds.length * 25, 500);
     const rows = await tx.$queryRaw<RawOutboxRow[]>`
       SELECT "event_type", "payload", "created_at"
       FROM "outbox_events"
       WHERE "target_system" = 'XEQMATE'
         AND "payload"->'target'->>'consumerAccountId' = ANY(${accountIds}::text[])
       ORDER BY "created_at" DESC, "id" DESC
+      LIMIT ${limit}
     `;
     return rows.map((row) => ({ eventType: row.event_type, payload: row.payload, createdAt: row.created_at }));
   }

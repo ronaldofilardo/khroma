@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createCompany } from '@/modules/catalog/server/company-create-service';
 import { parseOptionalFormString } from './form-fields';
@@ -47,6 +48,9 @@ export async function createCompanyAction(
       confirmReplacement,
     });
 
+    if (createNewProduct) {
+      invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG);
+    }
     revalidatePath('/painel', 'layout');
     return successFormState(
       createNewProduct

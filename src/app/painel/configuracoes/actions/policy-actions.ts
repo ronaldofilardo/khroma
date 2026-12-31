@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createDelinquencyPolicy } from '@/modules/catalog/server/delinquency-policy-service';
 
@@ -22,6 +23,7 @@ export async function createDelinquencyPolicyAction(
       validFrom: String(formData.get('validFrom') ?? ''),
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.DELINQUENCY_POLICIES);
     revalidatePath('/painel', 'layout');
     return successFormState('Política de inadimplência versionada com sucesso.');
   } catch (error) {

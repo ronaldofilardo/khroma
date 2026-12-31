@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createFullProduct } from '@/modules/catalog/server/product-full-create-service';
 import { parseOptionalFormString } from './form-fields';
@@ -52,6 +53,7 @@ export async function createFullProductAction(
       associatedServiceIds,
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG);
     revalidatePath('/painel', 'layout');
     return successFormState('Produto completo cadastrado com sucesso.');
   } catch (error) {

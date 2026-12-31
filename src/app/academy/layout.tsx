@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AcademyLayout({ children }: { children: React.ReactNode }) {
-  const session = await tryAuthenticateRequest();
+  const session = await tryAuthenticateRequest({ touchSession: false });
   const showSupportManual = session?.role === 'SUPORTE';
 
   return <AcademyShell showSupportManual={showSupportManual}>{children}</AcademyShell>;

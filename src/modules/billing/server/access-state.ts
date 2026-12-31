@@ -1,4 +1,5 @@
 import { executeSystemTransaction } from '@/server/tenant-transaction';
+import { getCachedDelinquencyPolicies } from '@/server/global-config-cache';
 import { recordAudit } from '@/server/audit';
 import { findCurrentPolicy } from '@/modules/catalog/domain/catalog-vigency-rules';
 import { evaluateAccess } from '@/modules/billing/domain/billing-rules';
@@ -25,7 +26,7 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
         where: { organizationId, status: { in: ['AGUARDANDO_PAGAMENTO', 'VENCIDO'] } },
         select: { id: true, dueDate: true, status: true },
       }),
-      tx.delinquencyPolicy.findMany({ select: { blockAfterDays: true, validFrom: true, validTo: true } }),
+      getCachedDelinquencyPolicies(tx),
     ]);
 
     const policy = findCurrentPolicy(policies, today);

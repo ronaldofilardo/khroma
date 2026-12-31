@@ -7,7 +7,7 @@ describe('queryDistributorConsolidatedTx', () => {
     const mockTx = {
       product: {
         findMany: vi.fn()
-          .mockResolvedValueOnce([{ id: 'hw-1', code: 'TOT01', name: 'Totem' }])
+          .mockResolvedValueOnce([{ id: 'hw-1', code: 'TOT01', name: 'Totem', isHardware: true }])
           .mockResolvedValueOnce([{ id: 'srv-1', code: 'KMC-0101', name: 'Licença CRM' }]),
       },
       organization: {

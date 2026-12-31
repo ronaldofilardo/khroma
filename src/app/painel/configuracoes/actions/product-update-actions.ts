@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { updateFullProduct } from '@/modules/catalog/server/product-full-update-service';
 import { parseOptionalFormString } from './form-fields';
@@ -55,6 +56,7 @@ export async function updateFullProductAction(
       associatedServiceIds,
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG);
     revalidatePath('/painel', 'layout');
     return successFormState('Produto e repasses atualizados com sucesso.');
   } catch (error) {

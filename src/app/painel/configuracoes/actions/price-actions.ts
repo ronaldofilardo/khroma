@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { createLicensePrice } from '@/modules/catalog/server/license-price-service';
 
@@ -24,6 +25,7 @@ export async function createLicensePriceAction(
       validFrom: String(formData.get('validFrom') ?? ''),
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG);
     revalidatePath('/painel', 'layout');
     return successFormState('Preço de licença cadastrado com sucesso.');
   } catch (error) {

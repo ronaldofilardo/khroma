@@ -11,15 +11,6 @@ import type { ComodatoVersionDto } from './comodato-version-dto';
 
 export type { ComodatoVersionDto };
 
-export type InventorySerialDto = {
-  readonly id: string;
-  readonly serialNumber: string;
-  readonly status: string;
-  readonly assignedOrgId?: string | null;
-  readonly assignedOrgName?: string;
-  readonly consumerAccountName?: string | null;
-};
-
 export type ProductServiceLinkDto = {
   readonly serviceId: string;
   readonly serviceCode: string;
@@ -44,7 +35,6 @@ export type ProductDto = {
   readonly baseServiceIds?: readonly string[];
   readonly associatedServiceIds?: readonly string[];
   readonly serviceLinks?: readonly ProductServiceLinkDto[];
-  readonly inventorySerials?: readonly InventorySerialDto[];
 };
 
 export type CompanyDto = {

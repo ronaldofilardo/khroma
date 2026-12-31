@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { authenticateRequest } from '@/server/authenticate';
+import { GLOBAL_CACHE_TAGS, invalidateGlobalCacheTag } from '@/server/global-config-cache';
 import { ValidationError } from '@/server/errors';
 import { failureFormState, successFormState, type FormState } from '@/lib/form-state';
 import { publishComodatoVersion } from '@/modules/catalog/server/comodato-version-publish-service';
@@ -35,6 +36,8 @@ export async function publishComodatoVersionAction(
       entries,
     });
 
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.COMODATO_VERSIONS);
+    invalidateGlobalCacheTag(GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG);
     revalidatePath('/painel', 'layout');
     return successFormState(
       `Versão v${result.version} do comodato publicada (${result.changedCount} produto(s) atualizado(s)).`,

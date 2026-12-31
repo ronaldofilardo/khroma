@@ -1,6 +1,10 @@
 import { executeAuthTransaction } from '@/server/tenant-transaction';
 import { scopeFromRole, type Session, type UserRole } from '@/server/session';
-import { SESSION_ABSOLUTE_TTL_MS, sessionExpiry } from '@/server/session-token';
+import {
+  SESSION_ABSOLUTE_TTL_MS,
+  SESSION_REFRESH_THRESHOLD_MS,
+  sessionExpiry,
+} from '@/server/session-token';
 
 /**
  * Validação e revogação de sessão no servidor (R-41, SB-04, SB-05).
@@ -8,6 +12,11 @@ import { SESSION_ABSOLUTE_TTL_MS, sessionExpiry } from '@/server/session-token';
  * A busca ocorre sob escopo AUTH porque o ator ainda não é conhecido:
  * o token é a única credencial disponível. O escopo AUTH não alcança dado de negócio.
  */
+
+export type FindSessionOptions = {
+  /** Quando false, valida sem renovar expiresAt (ex.: polling de notificações e /academy). */
+  readonly touchSession?: boolean;
+};
 
 type SessionRecord = {
   id: string;
@@ -21,7 +30,10 @@ type SessionRecord = {
   };
 };
 
-export async function findSessionByTokenHash(tokenHash: string): Promise<SessionRecord | null> {
+export async function findSessionByTokenHash(
+  tokenHash: string,
+  options?: FindSessionOptions,
+): Promise<SessionRecord | null> {
   return executeAuthTransaction(async (tx) => {
     const now = new Date();
     const record = await tx.session.findFirst({
@@ -44,6 +56,11 @@ export async function findSessionByTokenHash(tokenHash: string): Promise<Session
     if (record === null) return null;
 
     const refreshedExpiresAt = sessionExpiry(now.getTime());
+    const shouldRefresh =
+      options?.touchSession !== false &&
+      refreshedExpiresAt.getTime() - record.expiresAt.getTime() >= SESSION_REFRESH_THRESHOLD_MS;
+    if (!shouldRefresh) return record;
+
     await tx.session.update({
       where: { id: record.id },
       data: { expiresAt: refreshedExpiresAt },

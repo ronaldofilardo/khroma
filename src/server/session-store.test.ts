@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { findSessionByTokenHash, revokeSessionByTokenHash, toSession } from './session-store';
 
 const { authTx } = vi.hoisted(() => ({
@@ -10,6 +10,10 @@ const { authTx } = vi.hoisted(() => ({
 vi.mock('@/server/tenant-transaction', () => ({
   executeAuthTransaction: vi.fn((cb: (tx: typeof authTx) => unknown) => cb(authTx)),
 }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 describe('session-store', () => {
   it('busca sessão ativa por hash do token', async () => {
@@ -30,6 +34,34 @@ describe('session-store', () => {
       where: { id: 'sess-1' },
       data: expect.objectContaining({ expiresAt: expect.any(Date) }),
     }));
+  });
+
+  it('não renova expiresAt quando touchSession é false', async () => {
+    const expiresAt = new Date(Date.now() + 60_000);
+    authTx.session.findFirst.mockResolvedValueOnce({
+      id: 'sess-2',
+      expiresAt,
+      createdAt: new Date(),
+      user: { id: 'u-1', email: 'a@khroma.com', role: 'GESTOR' as const, organizationId: 'org-1' },
+    });
+
+    const found = await findSessionByTokenHash('hash-2', { touchSession: false });
+    expect(found?.expiresAt).toEqual(expiresAt);
+    expect(authTx.session.update).not.toHaveBeenCalled();
+  });
+
+  it('não renova expiresAt quando sessão ainda está dentro da janela de throttle', async () => {
+    const expiresAt = new Date(Date.now() + 29 * 60_000);
+    authTx.session.findFirst.mockResolvedValueOnce({
+      id: 'sess-3',
+      expiresAt,
+      createdAt: new Date(),
+      user: { id: 'u-1', email: 'a@khroma.com', role: 'GESTOR' as const, organizationId: 'org-1' },
+    });
+
+    const found = await findSessionByTokenHash('hash-3');
+    expect(found?.expiresAt).toEqual(expiresAt);
+    expect(authTx.session.update).not.toHaveBeenCalled();
   });
 
   it('converte registro em Session com escopo derivado do papel', () => {

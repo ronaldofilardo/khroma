@@ -1,49 +1,20 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
+import { getCachedGlobalCatalogSlice } from '@/server/catalog-cache';
 import type { Session } from '@/server/session';
 
 /**
  * Leitura do catálogo para o painel de configurações (Sprint B, §6.1).
- * Escopo global: a RLS restringe a leitura aos parceiros com `config:read`.
+ * Coleções globais sem PII vêm do cache compartilhado; tabelas exclusivas
+ * do SUPORTE (Fornecedor, vínculos de repasse, participações) ficam sob RLS.
  */
 
 export async function listCatalog(session: Session) {
   assertAuthorized(session, 'config:read');
 
   return executeTenantTransaction(session, 'config:read', async (tx) => {
-    const [products, companies, links, prices, participations, policies, comodatoVersions] =
-      await Promise.all([
-      tx.product.findMany({
-        where: { deletedAt: null },
-        orderBy: { name: 'asc' },
-        include: {
-          licensePrices: { orderBy: { validFrom: 'desc' } },
-          hardwareServiceLinks: {
-            where: { service: { deletedAt: null } },
-            select: {
-              serviceId: true,
-              kind: true,
-              service: {
-                select: {
-                  id: true,
-                  code: true,
-                  name: true,
-                  licensePrices: { orderBy: { validFrom: 'desc' } },
-                },
-              },
-            },
-          },
-          equipmentInventories: tx.equipmentInventory
-            ? {
-                orderBy: { createdAt: 'desc' },
-                include: {
-                  assignedOrg: { select: { id: true, name: true } },
-                  currentConsumerAccount: { select: { id: true, name: true } },
-                },
-              }
-            : false,
-        },
-      }),
+    const [catalogSlice, companies, links, participations] = await Promise.all([
+      getCachedGlobalCatalogSlice(tx),
       tx.responsibleCompany.findMany({
         where: { deletedAt: null },
         orderBy: { name: 'asc' },
@@ -56,33 +27,21 @@ export async function listCatalog(session: Session) {
           company: { select: { name: true } },
         },
       }),
-      tx.licensePrice.findMany({
-        where: { product: { deletedAt: null } },
-        orderBy: { validFrom: 'desc' },
-        include: { product: { select: { code: true, name: true } } },
-      }),
       tx.productParticipation.findMany({
         where: { product: { deletedAt: null } },
         orderBy: { validFrom: 'desc' },
         include: { product: { select: { code: true, name: true } } },
       }),
-      tx.delinquencyPolicy.findMany({ orderBy: { validFrom: 'desc' } }),
-      typeof tx.comodatoPriceVersion?.findMany === 'function'
-        ? tx.comodatoPriceVersion.findMany({
-            orderBy: { version: 'desc' },
-            include: { _count: { select: { entries: true } } },
-          })
-        : Promise.resolve([]),
     ]);
 
     return {
-      products,
+      products: catalogSlice.products,
       companies,
       links,
-      prices,
+      prices: catalogSlice.prices,
       participations,
-      policies,
-      comodatoVersions: comodatoVersions ?? [],
+      policies: catalogSlice.policies,
+      comodatoVersions: catalogSlice.comodatoVersions,
     };
   });
 }

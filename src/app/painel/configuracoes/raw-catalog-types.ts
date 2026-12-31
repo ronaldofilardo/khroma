@@ -33,14 +33,6 @@ export type RawCatalog = {
         readonly licensePrices?: readonly (RawVigency & { readonly amount: DecimalLike })[];
       };
     }[];
-    readonly equipmentInventories?: readonly {
-      readonly id: string;
-      readonly serialNumber: string;
-      readonly status: string;
-      readonly assignedOrgId?: string | null;
-      readonly assignedOrg?: { readonly id: string; readonly name: string } | null;
-      readonly currentConsumerAccount?: { readonly id: string; readonly name: string } | null;
-    }[];
   }[];
   readonly companies: readonly {
     readonly id: string;

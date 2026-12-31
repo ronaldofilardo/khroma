@@ -35,6 +35,16 @@ describe('authenticate', () => {
     expect(session.sessionId).toBe('sess-1');
   });
 
+  it('repassa touchSession false para findSessionByTokenHash', async () => {
+    const expiresAt = new Date('2026-12-25T00:00:00Z');
+    cookiesMock.mockResolvedValueOnce({ get: () => ({ value: 'tok-passive' }) });
+    findSessionMock.mockResolvedValueOnce({
+      id: 'sess-2', expiresAt, user: { id: 'u-1', email: 'a@khroma.com', role: 'SUPORTE', organizationId: 'o-1' },
+    });
+    await authenticateRequest({ touchSession: false });
+    expect(findSessionMock).toHaveBeenCalledWith(expect.any(String), { touchSession: false });
+  });
+
   it('tryAuthenticateRequest retorna null em UNAUTHORIZED e propaga erro inesperado', async () => {
     cookiesMock.mockResolvedValueOnce({ get: () => undefined });
     expect(await tryAuthenticateRequest()).toBeNull();

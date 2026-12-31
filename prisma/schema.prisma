@@ -70,6 +70,10 @@ model Organization {
   @@index([kind])
   @@index([managerId])
   @@index([deletedAt])
+  // Índices únicos parciais em migration SQL (phase4b — WHERE deleted_at IS NULL):
+  // - organizations_document_hash_key (document_hash)
+  // - organizations_kind_name_key (kind, name)
+  // - organizations_asaas_customer_id_key (asaas_customer_id)
   @@map("organizations")
 }
 
@@ -127,6 +131,9 @@ model User {
   @@index([organizationId])
   @@index([role])
   @@index([deletedAt])
+  // Índices únicos parciais em migration SQL (WHERE deleted_at IS NULL):
+  // - users_email_key (email)
+  // - users_document_hash_key (document_hash)
   @@map("users")
 }
 
@@ -157,6 +164,7 @@ model LoginAttempt {
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  @@index([userId])
   @@index([email, createdAt])
   @@index([ipAddress, createdAt])
   @@map("login_attempts")
@@ -249,6 +257,8 @@ model Product {
   purchaseOrderLines         PurchaseOrderLine[]
 
   @@index([deletedAt])
+  // Índice único parcial em migration SQL (phase4b — WHERE deleted_at IS NULL):
+  // - products_code_key (code)
   @@map("products")
 }
 
@@ -270,6 +280,8 @@ model ResponsibleCompany {
   purchaseOrders   PurchaseOrder[]
 
   @@index([deletedAt])
+  // Índice único parcial em migration SQL (phase4b — WHERE deleted_at IS NULL):
+  // - responsible_companies_document_hash_key (document_hash)
   @@map("responsible_companies")
 }
 
@@ -291,6 +303,8 @@ model ProductCompanyLink {
 
   @@index([productId, validFrom])
   @@index([companyId])
+  // Índice único parcial em migration SQL:
+  // - product_company_links_open_product_unique (product_id) WHERE valid_to IS NULL
   @@map("product_company_links")
 }
 
@@ -414,6 +428,7 @@ model ProductParticipation {
 
   @@index([productId, status])
   @@index([productId, status, termMonths])
+  @@index([companyId])
   @@map("product_participations")
 }
 
@@ -586,6 +601,8 @@ model ContractItem {
   @@index([installationPointId])
   @@index([serialNumber, deletedAt])
   @@index([deletedAt])
+  // Índice parcial em migration SQL:
+  // - contract_items_serial_active_idx (serial_number, created_at DESC) WHERE serial_number IS NOT NULL AND deleted_at IS NULL AND replaced_by_item_id IS NULL
   @@map("contract_items")
 }
 
@@ -673,6 +690,9 @@ model IntegratorAsaasAccount {
 
   @@index([status])
   @@index([deletedAt])
+  // Índices únicos parciais em migration SQL (phase4b — WHERE deleted_at IS NULL):
+  // - integrator_asaas_accounts_organization_id_key (organization_id)
+  // - integrator_asaas_accounts_webhook_slug_key (webhook_slug)
   @@map("integrator_asaas_accounts")
 }
 
@@ -839,6 +859,8 @@ model ComodatoCharge {
   @@index([activationChargeId])
   @@index([dispatchDocumentId])
   @@index([equipmentRequestId])
+  // Índice único parcial em migration SQL:
+  // - comodato_charges_active_request_uidx (equipment_request_id) WHERE equipment_request_id IS NOT NULL AND status <> 'CANCELADA' AND deleted_at IS NULL
   @@map("comodato_charges")
 }
 
@@ -1235,6 +1257,7 @@ model Lead {
   @@index([phone, createdAt])
   @@index([ddd, status])
   @@index([assignedOrgId, status])
+  @@index([status])
   @@map("leads")
 }
 
@@ -1313,6 +1336,8 @@ model LegalDocumentVersion {
   acceptances Acceptance[]
 
   @@unique([documentId, version])
+  // Índice único parcial em migration SQL:
+  // - legal_document_versions_one_vigente_per_document_idx (document_id) WHERE status = 'VIGENTE'
   @@map("legal_document_versions")
 }
 
@@ -1336,7 +1361,9 @@ model Acceptance {
   version LegalDocumentVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
 
   @@index([subjectEmail, versionId])
+  @@index([versionId])
   @@index([userId])
+  @@index([userId, versionId])
   @@index([sessionId])
   @@map("legal_acceptances")
 }
@@ -1391,6 +1418,10 @@ model OutboxEvent {
   dispatchedAt DateTime?    @map("dispatched_at") @db.Timestamptz(3)
 
   @@index([status, createdAt])
+  @@index([createdAt(sort: Desc)])
+  // Índices parciais em migration SQL:
+  // - outbox_events_xeqmate_created_at_idx (target_system, created_at DESC) WHERE target_system = 'XEQMATE'
+  // - outbox_events_xeqmate_account_created_idx ((payload->'target'->>'consumerAccountId'), created_at DESC, id DESC) WHERE target_system = 'XEQMATE'
   @@map("outbox_events")
 }
 
@@ -1644,6 +1675,7 @@ model EquipmentRequest {
   @@index([targetOrgId, status])
   @@index([destination, status, createdAt(sort: Asc)])
   @@index([productId])
+  @@index([kitCameraProductId])
   @@index([consumerAccountId])
   @@index([contractItemId])
   @@index([originRequestId])
@@ -1760,7 +1792,11 @@ model IntegratorMarginConfig {
 
   @@index([organizationId, consumerAccountId])
   @@index([consumerAccountId])
+  @@index([productId])
   @@index([status])
+  // Índices únicos parciais em migration SQL:
+  // - integrator_margin_configs_one_active_per_product_idx (organization_id, consumer_account_id, product_id) WHERE status = 'ATIVO' AND deleted_at IS NULL
+  // - integrator_margin_configs_one_draft_per_product_idx (organization_id, consumer_account_id, product_id) WHERE status = 'RASCUNHO' AND deleted_at IS NULL
   @@map("integrator_margin_configs")
 }
 
@@ -1778,6 +1814,7 @@ model IntegratorMarginServiceItem {
   product      Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([marginConfigId])
+  @@index([productId])
   @@map("integrator_margin_service_items")
 }
 
@@ -1872,6 +1909,9 @@ model ClosingReportDispute {
   @@index([lineId])
   @@index([organizationId])
   @@index([managerId, status])
+  @@index([complementChargeId])
+  // Índice único parcial em migration SQL:
+  // - closing_report_disputes_one_open_per_line_idx (line_id) WHERE status = 'ABERTA'
   @@map("closing_report_disputes")
 }
 
@@ -2208,6 +2248,8 @@ model Notification {
 
   @@index([organizationId, kind, resolvedAt, createdAt])
   @@index([entityType, entityId])
+  // Índice único parcial em migration SQL:
+  // - notifications_open_dedupe_uidx (organization_id, dedupe_key) WHERE resolved_at IS NULL
   @@map("notifications")
 }
 
@@ -2224,6 +2266,7 @@ model NotificationRecipient {
 
   @@unique([notificationId, userId])
   @@index([userId, readAt, createdAt])
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@map("notification_recipients")
 }
 

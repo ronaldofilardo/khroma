@@ -7,7 +7,7 @@ describe('queryIntegratorConsolidatedTx', () => {
     const mockTx = {
       product: {
         findMany: vi.fn()
-          .mockResolvedValueOnce([{ id: 'hw-1', code: 'CAM01', name: 'Câmera' }])
+          .mockResolvedValueOnce([{ id: 'hw-1', code: 'CAM01', name: 'Câmera', isHardware: true }])
           .mockResolvedValueOnce([{ id: 'srv-1', code: 'MON01', name: 'Monitoramento' }]),
       },
       equipmentInventory: {
