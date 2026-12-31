@@ -11,11 +11,23 @@ export async function queryScopedComodatoChargesTx(
   tx: TenantTransaction,
   session: Session,
 ): Promise<ScopedComodatoRowDto[]> {
+  const managedOrgs =
+    session.scope === 'GESTOR'
+      ? await tx.organization.findMany({
+          where: { managerId: session.organizationId },
+          select: { id: true, name: true },
+        })
+      : null;
+
+  if (managedOrgs !== null && managedOrgs.length === 0) {
+    return [];
+  }
+
   const where =
     session.scope === 'SUPORTE'
       ? { deletedAt: null }
-      : session.scope === 'GESTOR'
-        ? { managerId: session.organizationId, deletedAt: null }
+      : managedOrgs !== null
+        ? { organizationId: { in: managedOrgs.map((org) => org.id) }, deletedAt: null }
         : { organizationId: session.organizationId, deletedAt: null };
 
   const rows = await tx.comodatoCharge.findMany({
@@ -36,9 +48,11 @@ export async function queryScopedComodatoChargesTx(
   const reqIds = [...new Set(rows.map((row) => row.equipmentRequestId).filter((id): id is string => Boolean(id)))];
 
   const [orgs, reqs] = await Promise.all([
-    orgIds.length > 0
-      ? tx.organization.findMany({ where: { id: { in: orgIds } }, select: { id: true, name: true } })
-      : [],
+    managedOrgs !== null
+      ? managedOrgs
+      : orgIds.length > 0
+        ? tx.organization.findMany({ where: { id: { in: orgIds } }, select: { id: true, name: true } })
+        : [],
     reqIds.length > 0
       ? tx.equipmentRequest.findMany({ where: { id: { in: reqIds } }, select: { id: true, requestCode: true } })
       : [],

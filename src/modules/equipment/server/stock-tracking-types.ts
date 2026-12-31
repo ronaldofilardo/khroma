@@ -15,6 +15,7 @@ export type StockLocationKind = 'CENTRAL' | 'MANAGER' | 'INTEGRATOR' | 'CLIENT';
 export type TrackingScopeFilter = {
   readonly assignedOrgId?: string;
   readonly distributorOrgId?: string;
+  readonly managerOrgId?: string;
 };
 
 export type StockTrackingRowDto = {

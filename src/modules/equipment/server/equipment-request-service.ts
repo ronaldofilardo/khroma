@@ -75,6 +75,7 @@ export async function createEquipmentRequest(
       requestId: created.id, requestCode: created.requestCode,
       destination: routing.destination, targetOrgId: routing.targetOrgId,
       quantity: created.quantity, actorId: session.userId,
+      requesterOrgId: session.organizationId, gestorOrgId: routing.managerId,
     });
     return created;
   });

@@ -2,14 +2,16 @@ import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
 import { hasRolePermission } from '@/server/role-permissions';
 import { listManagerStatement } from '@/modules/distribution/server/distribution-panel-read-service';
+import { listGestorDistributionInvoices } from '@/modules/distribution/server/gestor-distribution-invoice-service';
 import { getGestorPortfolioFinancialSummary } from '@/modules/billing/server/gestor-financial-360-read';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
 import { PortfolioFinancialSummaryCard } from './components/PortfolioFinancialSummaryCard';
 import { IntegratorFinancialRankingCard } from './components/IntegratorFinancialRankingCard';
+import { DistributionInvoiceSection } from './components/DistributionInvoiceSection';
 import { StatementTable, type StatementLineDto } from './components/StatementTable';
 
-export const metadata = { title: 'Extrato Financeiro 360 & Repasse' };
+export const metadata = { title: 'Extrato B2B & Repasse' };
 
 function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -36,9 +38,10 @@ export default async function ExtratoPage() {
     redirect('/painel');
   }
 
-  const [distributionData, financialSummary] = await Promise.all([
+  const [distributionData, financialSummary, invoices] = await Promise.all([
     listManagerStatement(session),
     getGestorPortfolioFinancialSummary(session),
+    listGestorDistributionInvoices(session),
   ]);
 
   const lines: StatementLineDto[] = distributionData.lines.map((raw) => ({
@@ -58,16 +61,18 @@ export default async function ExtratoPage() {
     <div className="flex flex-col gap-8">
       <div>
         <Heading as="h1" variant="h2">
-          Gestão Financeira 360 & Extrato de Repasse
+          Extrato B2B & Repasse
         </Heading>
         <Text tone="secondary" className="mt-1">
-          Acompanhamento integral do faturamento da sua carteira de integradores, inadimplência e apuração de repasses.
+          Acompanhamento de fechamentos B2B, comodatos dos integradores e apuração dos seus repasses.
         </Text>
       </div>
 
       <PortfolioFinancialSummaryCard summary={financialSummary} />
 
       <IntegratorFinancialRankingCard integrators={financialSummary.integrators} />
+
+      <DistributionInvoiceSection invoices={invoices} />
 
       <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
         <Heading as="h2" variant="h3" className="mb-1">

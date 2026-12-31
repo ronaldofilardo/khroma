@@ -97,6 +97,7 @@ export async function requestEquipmentForAssetsBatch(
       requestId: created[0]!.id, requestCode: created[0]!.requestCode,
       destination: routing.destination, targetOrgId: routing.targetOrgId,
       quantity: created.length, actorId: session.userId,
+      requesterOrgId: session.organizationId, gestorOrgId: org.managerId,
     });
     return { count: created.length, requests: created };
   });

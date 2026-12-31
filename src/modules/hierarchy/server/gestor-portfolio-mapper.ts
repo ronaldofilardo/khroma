@@ -29,7 +29,6 @@ type RawPortfolioConsumerRecord = {
     readonly status: string;
     readonly activationStatus: string;
   }[];
-  readonly charges: readonly { readonly status: string }[];
 };
 
 const DEFAULT_SIGNAL: XeqmateAccountSignalSummary = {
@@ -42,6 +41,7 @@ export function mapPortfolioConsumer(
   record: RawPortfolioConsumerRecord,
   integratorMap: ReadonlyMap<string, string>,
   signalMap: ReadonlyMap<string, XeqmateAccountSignalSummary>,
+  latestChargeMap: ReadonlyMap<string, { readonly status: string }>,
 ): PortfolioConsumerDto {
   const activeContractsCount = record.items.filter(
     (entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO',
@@ -60,7 +60,7 @@ export function mapPortfolioConsumer(
     equipmentSerials: record.items
       .map((contract) => contract.serialNumber)
       .filter((serial): serial is string => Boolean(serial)),
-    latestChargeStatus: record.charges[0]?.status ?? null,
+    latestChargeStatus: latestChargeMap.get(record.id)?.status ?? null,
     xeqmateSignal: signalMap.get(record.id) ?? DEFAULT_SIGNAL,
   };
 }

@@ -29,20 +29,15 @@ beforeEach(() => {
 });
 
 describe('equipment notification hooks', () => {
-  it('emite pedido direto ao central com targetOrganizationId null e groupCount do lote', async () => {
+  it('emite pedido direto ao central, avisa gestor e não auto-notifica distribuidor', async () => {
     await notifyEquipmentRequestCreated(tx, {
       requestId: 'req-1', requestCode: 'PED-001', destination: 'SUPORTE_CENTRAL',
-      targetOrgId: null, quantity: 12, actorId: 'user-1',
+      targetOrgId: null, quantity: 12, actorId: 'user-1', requesterOrgId: 'int-org', gestorOrgId: 'gestor-org',
     });
-    expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(
-      tx,
-      expect.objectContaining({
-        targetOrganizationId: null,
-        type: 'EQUIPMENT_REQUEST_CENTRAL',
-        groupCount: 12,
-        dedupeKey: 'equipment:request:req-1',
-      }),
-    );
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(1, tx, expect.objectContaining({ targetOrganizationId: null, type: 'EQUIPMENT_REQUEST_CENTRAL', groupCount: 12, dedupeKey: 'equipment:request:req-1' }));
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(2, tx, expect.objectContaining({ targetOrganizationId: 'gestor-org', type: 'GESTOR_PORTFOLIO_EQUIPMENT_ALERT', dedupeKey: 'gestor:equipment-request:req-1' }));
+    await notifyEquipmentRequestCreated(tx, { requestId: 'req-self', requestCode: 'PED-009', destination: 'SUPORTE_CENTRAL', targetOrgId: null, quantity: 1, actorId: 'g-1', requesterOrgId: 'gestor-org', gestorOrgId: 'gestor-org' });
+    expect(mocks.emitNotificationInTx).toHaveBeenCalledTimes(3);
   });
 
   it('emite pedido ao gestor distribuidor com targetOrganizationId do gestor', async () => {
@@ -114,10 +109,9 @@ describe('equipment notification hooks', () => {
     );
   });
 
-  it('emite RMA para o suporte central com serial na dedupeKey', async () => {
-    await notifyEquipmentRmaOpened(tx, { oldSerial: 'SN-OLD-01', kitId: 'kit-1', actorId: 'int-user' });
-    expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(
-      tx, expect.objectContaining({ targetOrganizationId: null, type: 'EQUIPMENT_RMA_OPENED', dedupeKey: 'equipment:rma:SN-OLD-01' }),
-    );
+  it('emite RMA para o suporte central (/painel/distribuicao) e alerta ao GESTOR', async () => {
+    await notifyEquipmentRmaOpened(tx, { oldSerial: 'SN-OLD-01', kitId: 'kit-1', actorId: 'int-user', organizationId: 'int-org', managerId: 'gestor-org' });
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(1, tx, expect.objectContaining({ targetOrganizationId: null, type: 'EQUIPMENT_RMA_OPENED', href: '/painel/distribuicao', dedupeKey: 'equipment:rma:SN-OLD-01' }));
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(2, tx, expect.objectContaining({ targetOrganizationId: 'gestor-org', type: 'GESTOR_PORTFOLIO_EQUIPMENT_ALERT', href: '/painel/distribuicao', dedupeKey: 'gestor:rma:SN-OLD-01' }));
   });
 });

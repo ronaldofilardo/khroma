@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Button } from '@/design-system/primitives/button';
 import {
   resolveIntegratorOperationalStatus,
@@ -89,6 +90,9 @@ export function IntegratorCard({
         {isSupport && integrator.inCustody !== true && (
           <IntegratorCustodyDialog integratorId={integrator.id} integratorName={integrator.name} />
         )}
+        <Link href={`/painel/gestores/integrador/${integrator.id}`} className="rounded border border-[var(--border-default)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-text)] hover:bg-[var(--surface-card)]">
+          Ver Detalhes
+        </Link>
         <Button size="sm" variant="outline" className="text-xs" onClick={() => onEdit(integrator)}>
           Editar Integrador
         </Button>

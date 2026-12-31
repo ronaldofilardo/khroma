@@ -57,4 +57,13 @@ describe('lead-assignment-service', () => {
     mockTx.lead.update.mockResolvedValueOnce({ id: LEAD_ID, status: 'CONVERTED' });
     expect((await updateLeadStatus(SUPORTE, { leadId: LEAD_ID, status: 'CONVERTED', details: 'OK' })).status).toBe('CONVERTED');
   });
+
+  it('bloqueia GESTOR ao converter lead e permite descartar na própria fila', async () => {
+    const gestor: Session = { ...SUPORTE, role: 'GESTOR', scope: 'GESTOR', organizationId: ORG_ID };
+    await expect(updateLeadStatus(gestor, { leadId: LEAD_ID, status: 'CONVERTED' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    mockTx.lead.findUnique.mockResolvedValueOnce({ id: LEAD_ID, status: 'ASSIGNED', assignedOrgId: ORG_ID });
+    mockTx.lead.update.mockResolvedValueOnce({ id: LEAD_ID, status: 'DISCARDED' });
+    expect((await updateLeadStatus(gestor, { leadId: LEAD_ID, status: 'DISCARDED' })).status).toBe('DISCARDED');
+  });
 });

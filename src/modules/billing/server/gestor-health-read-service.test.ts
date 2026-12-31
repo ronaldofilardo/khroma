@@ -8,6 +8,7 @@ const txMock = {
   closingReport: { findMany: vi.fn() },
   closingReportDispute: { groupBy: vi.fn() },
   consumerAccount: { findMany: vi.fn() },
+  accessBlock: { findMany: vi.fn() },
   dddRoute: { findMany: vi.fn() },
   lead: { count: vi.fn() },
   $queryRaw: vi.fn(),
@@ -46,6 +47,7 @@ describe('gestor-health-read-service', () => {
     txMock.consumerAccount.findMany.mockResolvedValue([
       { id: CON_ID, name: 'Condomínio Sol', organizationId: INT_ID, items: [{ status: 'LIGADO' }] },
     ]);
+    txMock.accessBlock.findMany.mockResolvedValue([]);
     txMock.$queryRaw.mockResolvedValue([
       {
         id: 'c1', organizationId: INT_ID, consumerAccountId: CON_ID, channel: 'INTEGRADOR_ASAAS',
@@ -67,6 +69,7 @@ describe('gestor-health-read-service', () => {
   });
 
   it('agrega KPIs, alertas, semáforo e omite totalAmount do payload', async () => {
+    txMock.accessBlock.findMany.mockResolvedValueOnce([{ organizationId: INT_ID, reason: 'Inadimplência B2B' }]);
     const result = await getGestorPortfolioHealth(gestorSession, NOW);
 
     expect(result.kpis.activeIntegratorsCount).toBe(1);
@@ -74,8 +77,10 @@ describe('gestor-health-read-service', () => {
     expect(result.kpis.overdue31to60Count).toBe(1);
     expect(result.kpis.activeLicensesCount).toBe(1);
     expect(result.kpis.openDisputesCount).toBe(1);
+    expect(result.attention.blockedIntegratorsCount).toBe(1);
     expect(result.attention.consumersOver30DaysCount).toBe(1);
     expect(result.attention.unassignedLeadsCount).toBe(3);
+    expect(result.integrators[0]?.hasActiveAccessBlock).toBe(true);
     expect(result.integrators[0]?.semaphore).toBe('VERMELHO');
     expect(result.integrators[0]?.isSyncStale).toBe(true);
     expect(JSON.stringify(result)).not.toContain('totalAmount');

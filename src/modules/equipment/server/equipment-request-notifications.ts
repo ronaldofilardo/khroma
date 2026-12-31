@@ -8,6 +8,8 @@ type RequestCreatedParams = {
   readonly targetOrgId: string | null;
   readonly quantity: number;
   readonly actorId: string;
+  readonly requesterOrgId?: string;
+  readonly gestorOrgId?: string | null;
 };
 
 type RequestEscalatedParams = {
@@ -56,6 +58,16 @@ export async function notifyEquipmentRequestCreated(tx: TenantTransaction, param
     entityType: 'EquipmentRequest', entityId: params.requestId,
     dedupeKey: `equipment:request:${params.requestId}`, groupCount: params.quantity, actorId: params.actorId,
   });
+  if (isCentral && params.gestorOrgId && params.gestorOrgId !== params.requesterOrgId) {
+    await emitNotificationInTx(tx, {
+      targetOrganizationId: params.gestorOrgId,
+      type: 'GESTOR_PORTFOLIO_EQUIPMENT_ALERT',
+      title: `Pedido ${params.requestCode} enviado ao Suporte Central`,
+      body: `${params.quantity} equipamento(s) solicitado(s) por integrador da sua carteira.`,
+      href: '/painel/distribuicao', entityType: 'EquipmentRequest', entityId: params.requestId,
+      dedupeKey: `gestor:equipment-request:${params.requestId}`, groupCount: params.quantity, actorId: params.actorId,
+    });
+  }
 }
 
 export async function notifyEquipmentRequestEscalated(tx: TenantTransaction, params: RequestEscalatedParams): Promise<void> {

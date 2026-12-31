@@ -65,6 +65,9 @@ export async function assignLead(session: Session, rawInput: unknown) {
 export async function updateLeadStatus(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'lead:convert');
   const input = updateLeadStatusInputSchema.parse(rawInput);
+  if (session.role === 'GESTOR' && input.status === 'CONVERTED') {
+    throw new ForbiddenError('Gestor não pode converter leads em cliente final; delegue a um integrador.');
+  }
 
   return executeTenantTransaction(session, 'lead:convert', async (tx) => {
     const lead = await tx.lead.findUnique({ where: { id: input.leadId } });

@@ -48,21 +48,25 @@ export function LeadPartnerStatusForm({
   statusFormAction,
   isStatusPending,
   onOpenConvertModal,
+  canConvert = true,
 }: {
   readonly lead: LeadItem;
   readonly statusFormAction: (payload: FormData) => void;
   readonly isStatusPending: boolean;
   readonly onOpenConvertModal: (lead: LeadItem) => void;
+  readonly canConvert?: boolean;
 }) {
   return (
     <div className="flex items-center gap-1.5">
-      <button
-        type="button"
-        onClick={() => onOpenConvertModal(lead)}
-        className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition"
-      >
-        Converter em Cliente
-      </button>
+      {canConvert && (
+        <button
+          type="button"
+          onClick={() => onOpenConvertModal(lead)}
+          className="rounded bg-[var(--accent-brand)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-brand-contrast)] hover:bg-[var(--accent-brand-hover)] transition"
+        >
+          Converter em Cliente
+        </button>
+      )}
       <form action={statusFormAction} className="inline-flex">
         <input type="hidden" name="leadId" value={lead.id} />
         <button

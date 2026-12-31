@@ -6,53 +6,55 @@ import { aggregateGestorPortfolio } from '@/modules/billing/domain/gestor-financ
 export type IntegratorFinancialCardDto = {
   readonly integratorId: string;
   readonly integratorName: string;
-  readonly totalBilled: number;
-  readonly totalReceived: number;
-  readonly totalOverdue: number;
-  readonly overdueChargesCount: number;
+  readonly closingBilled: number;
+  readonly closingPaid: number;
+  readonly closingOverdue: number;
+  readonly overdueClosingsCount: number;
+  readonly overdueComodatoCount: number;
 };
 
 export type GestorPortfolioFinancialSummaryDto = {
-  readonly totalPortfolioBilled: number;
-  readonly totalPortfolioReceived: number;
-  readonly totalPortfolioOverdue: number;
-  readonly overdueChargesTotalCount: number;
-  readonly gestorCommissionPercent: number;
-  readonly gestorEstimatedCommission: number;
+  readonly totalB2bBilled: number;
+  readonly totalB2bPaid: number;
+  readonly totalB2bOverdue: number;
+  readonly overdueClosingsTotalCount: number;
+  readonly overdueComodatoTotalCount: number;
   readonly integrators: readonly IntegratorFinancialCardDto[];
 };
 
 export async function getGestorPortfolioFinancialSummary(
   session: Session,
+  now: Date = new Date(),
 ): Promise<GestorPortfolioFinancialSummaryDto> {
   assertAuthorized(session, 'billing:read');
 
   return executeTenantTransaction(session, 'billing:read', async (tx) => {
-    const [gestorOrg, integrators] = await Promise.all([
-      tx.organization.findUnique({
-        where: { id: session.organizationId },
-        select: { commissionPercent: true },
+    const integrators = await tx.organization.findMany({
+      where: { managerId: session.organizationId, deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+
+    const integratorIds = integrators.map((integ) => integ.id);
+    if (integratorIds.length === 0) {
+      return aggregateGestorPortfolio({ integrators: [], closings: [], overdueComodatos: [], now });
+    }
+
+    const [closings, overdueComodatos] = await Promise.all([
+      tx.closingReport.findMany({
+        where: {
+          organizationId: { in: integratorIds },
+          status: { notIn: ['CANCELADO', 'SUBSTITUIDO'] },
+        },
+        select: { organizationId: true, status: true, totalAmount: true, cutoffDate: true, dueDate: true },
       }),
-      tx.organization.findMany({
-        where: { managerId: session.organizationId, deletedAt: null },
-        select: { id: true, name: true },
-        orderBy: { name: 'asc' },
+      tx.comodatoInstallment.groupBy({
+        by: ['organizationId'],
+        where: { organizationId: { in: integratorIds }, status: 'VENCIDA' },
+        _count: { _all: true },
       }),
     ]);
 
-    const commissionRate = Number(gestorOrg?.commissionPercent ?? 0);
-    const integratorIds = integrators.map((integ) => integ.id);
-    if (integratorIds.length === 0) {
-      return aggregateGestorPortfolio({ integrators: [], groupedCharges: [], commissionRate });
-    }
-
-    const groupedCharges = await tx.charge.groupBy({
-      by: ['organizationId', 'status'],
-      where: { organizationId: { in: integratorIds }, channel: { not: 'INTEGRADOR_ASAAS' }, deletedAt: null },
-      _sum: { totalAmount: true },
-      _count: { _all: true },
-    });
-
-    return aggregateGestorPortfolio({ integrators, groupedCharges, commissionRate });
+    return aggregateGestorPortfolio({ integrators, closings, overdueComodatos, now });
   });
 }

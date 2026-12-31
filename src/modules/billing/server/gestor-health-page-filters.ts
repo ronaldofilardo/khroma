@@ -9,6 +9,7 @@ export function filterHealthIntegrators(
   integradorId?: string,
 ): readonly GestorIntegratorHealthDto[] {
   const scoped = integradorId ? rows.filter((row) => row.integratorId === integradorId) : rows;
+  if (filtro === 'bloqueado') return scoped.filter((row) => row.hasActiveAccessBlock);
   if (filtro === 'fechamento_atrasado') return scoped.filter((row) => row.closingStatus === 'ATRASADO');
   if (filtro === 'asaas_atencao') {
     return scoped.filter(

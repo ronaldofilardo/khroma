@@ -4,7 +4,7 @@ import { ForbiddenError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { aggregatePortfolioHealth } from './gestor-health-aggregator';
 import { filterHealthConsumers, filterHealthIntegrators } from './gestor-health-page-filters';
-import { loadGestorHealthDataset, queryChargeHealthRows } from './gestor-health-repository';
+import { loadGestorHealthDataset, loadIntegratorsHealthSlices } from './gestor-health-repository';
 import type {
   GestorConsumerAttentionDto,
   GestorIntegratorHealthDto,
@@ -72,38 +72,9 @@ export async function queryGestorHealthPage(
         }),
       ]);
       const ids = integrators.map((org) => org.id);
-      const hasIds = ids.length > 0;
-      const [charges, asaasAccounts, closings, openDisputes, consumers] = await Promise.all([
-        hasIds ? queryChargeHealthRows(tx, ids) : Promise.resolve([]),
-        hasIds
-          ? tx.integratorAsaasAccount.findMany({
-              where: { organizationId: { in: ids }, deletedAt: null },
-              select: { organizationId: true, status: true, lastSyncAt: true },
-            })
-          : Promise.resolve([]),
-        hasIds
-          ? tx.closingReport.findMany({
-              where: { organizationId: { in: ids }, status: { notIn: ['CANCELADO', 'SUBSTITUIDO'] } },
-              select: { organizationId: true, period: true, version: true, status: true, cutoffDate: true, dueDate: true },
-              orderBy: [{ period: 'desc' }, { version: 'desc' }],
-            })
-          : Promise.resolve([]),
-        hasIds
-          ? tx.closingReportDispute.groupBy({
-              by: ['organizationId'],
-              where: { organizationId: { in: ids }, status: 'ABERTA' },
-              _count: { _all: true },
-            })
-          : Promise.resolve([]),
-        hasIds
-          ? tx.consumerAccount.findMany({
-              where: { organizationId: { in: ids }, deletedAt: null },
-              select: { id: true, name: true, organizationId: true, items: { where: { deletedAt: null }, select: { status: true } } },
-            })
-          : Promise.resolve([]),
-      ]);
+      const slices = await loadIntegratorsHealthSlices(tx, ids);
       const portfolio = aggregatePortfolioHealth(
-        { integrators, charges, asaasAccounts, closings, openDisputes, consumers, unassignedLeadsCount: 0 },
+        { integrators, ...slices, unassignedLeadsCount: 0 },
         now,
       );
       return {

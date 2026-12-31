@@ -18,6 +18,12 @@ export function classifyClosingHealth(latestReport: ClosingReportRef | null, now
   return getSaoPauloDateKey(deadline) < getSaoPauloDateKey(now) ? 'ATRASADO' : 'PENDENTE';
 }
 
+export function classifyPortfolioClosingHealth(reports: readonly ClosingReportRef[], now: Date): ClosingHealthStatus {
+  const states = reports.map((report) => classifyClosingHealth(report, now));
+  if (states.includes('ATRASADO')) return 'ATRASADO';
+  return states.includes('PENDENTE') ? 'PENDENTE' : 'EM_DIA';
+}
+
 export function classifyHealthSemaphore(input: {
   readonly closingStatus: ClosingHealthStatus;
   readonly connectionState: GestorAsaasConnectionState;
@@ -26,9 +32,10 @@ export function classifyHealthSemaphore(input: {
   readonly overdue60PlusCount: number;
   readonly openDisputesCount: number;
   readonly isSyncStale: boolean;
+  readonly hasActiveAccessBlock?: boolean;
 }): HealthSemaphore {
   const severeOverdue = input.overdue31to60Count + input.overdue60PlusCount;
-  if (input.closingStatus === 'ATRASADO' || input.connectionState === 'ERRO_CONEXAO' || severeOverdue > 0) return 'VERMELHO';
+  if (input.hasActiveAccessBlock || input.closingStatus === 'ATRASADO' || input.connectionState === 'ERRO_CONEXAO' || severeOverdue > 0) return 'VERMELHO';
   const hasWarning =
     input.connectionState === 'HABILITADO_NAO_CONECTADO' ||
     input.overdue1to30Count > 0 ||

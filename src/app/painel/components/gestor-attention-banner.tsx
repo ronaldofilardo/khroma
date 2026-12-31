@@ -13,6 +13,13 @@ type AttentionLink = {
 export function GestorAttentionBanner({ attention }: { readonly attention: GestorAttentionCounts }) {
   const entries: readonly AttentionLink[] = [
     {
+      key: 'bloqueados',
+      count: attention.blockedIntegratorsCount,
+      label: 'integrador(es) bloqueado(s)',
+      href: '/painel/saude-financeira?filtro=bloqueado',
+      critical: true,
+    },
+    {
       key: 'fechamento',
       count: attention.overdueClosingsCount,
       label: 'fechamento(s) atrasado(s)',

@@ -44,8 +44,21 @@ describe('comodato-admin-read', () => {
     await queryScopedComodatoChargesTx(mockTx, { ...baseSession, role: 'INTEGRADOR', scope: 'INTEGRADOR' });
 
     expect(mockTx.comodatoCharge.findMany).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { deletedAt: null } }));
-    expect(mockTx.comodatoCharge.findMany).toHaveBeenNthCalledWith(2, expect.objectContaining({ where: { managerId: 'org-1', deletedAt: null } }));
+    expect(mockTx.organization.findMany).toHaveBeenCalledWith({
+      where: { managerId: 'org-1' },
+      select: { id: true, name: true },
+    });
+    expect(mockTx.comodatoCharge.findMany).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ where: { organizationId: { in: ['org-1'] }, deletedAt: null } }),
+    );
     expect(mockTx.comodatoCharge.findMany).toHaveBeenNthCalledWith(3, expect.objectContaining({ where: { organizationId: 'org-1', deletedAt: null } }));
+  });
+
+  it('retorna lista vazia para GESTOR sem integradores vinculados', async () => {
+    vi.mocked(mockTx.organization.findMany).mockResolvedValueOnce([]);
+    expect(await queryScopedComodatoChargesTx(mockTx, { ...baseSession, role: 'GESTOR', scope: 'GESTOR' })).toEqual([]);
+    expect(mockTx.comodatoCharge.findMany).not.toHaveBeenCalled();
   });
 
   it('omite queries auxiliares quando lista está vazia', async () => {

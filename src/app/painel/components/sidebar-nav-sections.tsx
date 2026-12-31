@@ -38,12 +38,17 @@ export function getGestorNavSections(isDistributor?: boolean): readonly NavSecti
     },
   ];
 
-  if (isDistributor) {
-    sections.push({
-      sectionTitle: 'Distribuição de hardware',
-      items: [{ label: 'Estoque de Distribuição', href: '/painel/distribuicao' }],
-    });
-  }
+  sections.push(
+    isDistributor
+      ? {
+          sectionTitle: 'Distribuição de hardware',
+          items: [{ label: 'Estoque de Distribuição', href: '/painel/distribuicao' }],
+        }
+      : {
+          sectionTitle: 'Equipamentos da carteira',
+          items: [{ label: 'Equipamentos & Pedidos', href: '/painel/distribuicao' }],
+        },
+  );
 
   sections.push({
     sectionTitle: 'Equipe interna',

@@ -10,6 +10,7 @@ import {
 
 const mocks = vi.hoisted(() => {
   const tx = {
+    organization: { findMany: vi.fn() },
     geolocationPolicyConfig: { findFirst: vi.fn() },
     contractItem: { findMany: vi.fn() },
     closingReport: { findMany: vi.fn() },
@@ -74,15 +75,24 @@ describe('notification deadline rules & sync', () => {
     expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(mocks.tx, expect.objectContaining({ targetOrganizationId: null, type: 'LOCATION_SLA_EXPIRED' }));
   });
 
-  it('emite INTEGRATOR_OVERDUE_BRACKET por faixa ao GESTOR sem valores (F39)', async () => {
+  it('emite INTEGRATOR_OVERDUE_BRACKET (cutoffDate/GERADO) e GESTOR_LOCATION_SLA_ALERT sem valores', async () => {
+    mocks.tx.organization.findMany.mockResolvedValueOnce([{ id: 'int-1', name: 'Integrador Alfa' }]);
     mocks.tx.closingReport.findMany.mockResolvedValueOnce([
-      { id: 'rep-1', period: '2026-10', dueDate: new Date('2026-11-10T12:00:00Z') },
+      { id: 'rep-1', organizationId: 'int-1', period: '2026-10', cutoffDate: new Date('2026-11-10T12:00:00Z'), dueDate: null },
+    ]);
+    mocks.tx.geolocationPolicyConfig.findFirst.mockResolvedValueOnce({ pendingLocationSlaHours: 48 });
+    mocks.tx.contractItem.findMany.mockResolvedValueOnce([
+      { organizationId: 'int-1', paymentConfirmedAt: new Date('2026-12-18T10:00:00Z') },
     ]);
     const result = await syncDeadlineNotifications(buildSession('GESTOR'), NOW);
-    expect(result.syncedCount).toBe(1);
-    const call = mocks.emitNotificationInTx.mock.calls[0]?.[1];
-    expect(call.dedupeKey).toBe('gestor:overdue:rep-1:ATRASO_31_60');
-    expect(call.body).not.toMatch(/R\$|\d+[.,]\d{2}/);
+    expect(result.syncedCount).toBe(2);
+    const first = mocks.emitNotificationInTx.mock.calls[0]?.[1];
+    expect(first.dedupeKey).toBe('gestor:overdue:rep-1:ATRASO_31_60');
+    expect(first.title).toContain('Integrador Alfa');
+    expect(first.href).toBe('/painel/gestores/integrador/int-1?aba=financeiro-b2b');
+    expect(first.body).not.toMatch(/R\$|\d+[.,]\d{2}/);
+    const second = mocks.emitNotificationInTx.mock.calls[1]?.[1];
+    expect(second).toMatchObject({ type: 'GESTOR_LOCATION_SLA_ALERT', groupCount: 1, dedupeKey: 'gestor:location-sla:int-1' });
   });
 
   it('emite prazos próximos e parcelas pendentes agrupadas ao INTEGRADOR e visita ao FUNCIONARIO', async () => {

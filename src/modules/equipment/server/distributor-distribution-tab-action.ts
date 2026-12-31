@@ -10,6 +10,7 @@ import {
   queryDistributorReceivedTabTx,
   queryDistributorSentRequestsTx,
 } from './distributor-distribution-tab-repository';
+import { assertDistributorGestorOrSupport } from './distributor-scope-guard';
 
 const pageSchema = z.object({
   page: z.number().int().min(1).default(1),
@@ -28,9 +29,10 @@ export async function listDistributorReceivedTabAction(
     assertAuthorized(session, 'equipment:request:manage');
     const parsed = pageSchema.safeParse(rawInput);
     if (!parsed.success) return { ok: false, message: 'Parâmetros de paginação inválidos.' };
-    const data = await executeTenantTransaction(session, 'equipment:request:manage', (tx) =>
-      queryDistributorReceivedTabTx(tx, session, parsed.data),
-    );
+    const data = await executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
+      await assertDistributorGestorOrSupport(tx, session);
+      return queryDistributorReceivedTabTx(tx, session, parsed.data);
+    });
     return { ok: true, data };
   } catch (error) {
     return { ok: false, message: translateErrorMessage(error) };
@@ -45,9 +47,10 @@ export async function listDistributorSentTabAction(
     assertAuthorized(session, 'equipment:request');
     const parsed = pageSchema.safeParse(rawInput);
     if (!parsed.success) return { ok: false, message: 'Parâmetros de paginação inválidos.' };
-    const data = await executeTenantTransaction(session, 'equipment:request', (tx) =>
-      queryDistributorSentRequestsTx(tx, session.organizationId, parsed.data),
-    );
+    const data = await executeTenantTransaction(session, 'equipment:request', async (tx) => {
+      await assertDistributorGestorOrSupport(tx, session);
+      return queryDistributorSentRequestsTx(tx, session.organizationId, parsed.data);
+    });
     return { ok: true, data };
   } catch (error) {
     return { ok: false, message: translateErrorMessage(error) };
@@ -60,9 +63,10 @@ export async function listDistributorOperationalStockAction(): Promise<
   try {
     const session = await authenticateRequest();
     assertAuthorized(session, 'equipment:request:manage');
-    const data = await executeTenantTransaction(session, 'equipment:request:manage', (tx) =>
-      queryDistributorOperationalStockTx(tx, session.organizationId, 150),
-    );
+    const data = await executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
+      await assertDistributorGestorOrSupport(tx, session);
+      return queryDistributorOperationalStockTx(tx, session.organizationId, 150);
+    });
     return { ok: true, data };
   } catch (error) {
     return { ok: false, message: translateErrorMessage(error) };

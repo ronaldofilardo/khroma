@@ -97,6 +97,7 @@ export async function requestEquipmentForAsset(
       requestId: created.id, requestCode: created.requestCode,
       destination: routing.destination, targetOrgId: routing.targetOrgId,
       quantity: 1, actorId: session.userId,
+      requesterOrgId: session.organizationId, gestorOrgId: org.managerId,
     });
     return created;
   });

@@ -54,3 +54,23 @@ export async function getIntegratorRoutingInfo(session: Session) {
     queryIntegratorRoutingTx(tx, session.organizationId),
   );
 }
+
+export function queryGestorPortfolioRequestsTx(
+  tx: TenantTransaction,
+  managerOrgId: string,
+  limit = 100,
+) {
+  return tx.equipmentRequest.findMany({
+    where: {
+      deletedAt: null,
+      requesterOrg: { managerId: managerOrgId, deletedAt: null },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    include: {
+      ...REQUEST_INCLUDE,
+      requesterOrg: { select: { id: true, name: true } },
+      targetOrg: { select: { id: true, name: true } },
+    },
+  });
+}

@@ -40,6 +40,7 @@ export const PERMISSIONS = [
   'closing:dispute:resolve',
   'distribution:read',
   'distribution:manage',
+  'distribution:invoice:submit',
   'route:manage',
   'compliance:read',
   'compliance:manage',

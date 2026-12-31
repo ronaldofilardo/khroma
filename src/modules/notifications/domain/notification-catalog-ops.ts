@@ -14,6 +14,8 @@ type OpsNotificationType = Extract<
   | 'EQUIPMENT_PENDING_LOCATION'
   | 'EQUIPMENT_AWAITING_INSTALL'
   | 'LOCATION_VALIDATION_DUE'
+  | 'GESTOR_PORTFOLIO_EQUIPMENT_ALERT'
+  | 'GESTOR_LOCATION_SLA_ALERT'
 >;
 
 export const NOTIFICATION_CATALOG_OPS: Record<OpsNotificationType, NotificationSpec> = {
@@ -29,4 +31,6 @@ export const NOTIFICATION_CATALOG_OPS: Record<OpsNotificationType, NotificationS
   EQUIPMENT_PENDING_LOCATION: { kind: 'PENDENCIA', category: 'LOCALIZACAO', requiredPermission: 'location:checkin', allowedRoles: ['INTEGRADOR', 'FUNCIONARIO'], mutable: false, label: 'Localização pendente para ativar' },
   EQUIPMENT_AWAITING_INSTALL: { kind: 'PENDENCIA', category: 'ESTOQUE', requiredPermission: 'location:checkin', allowedRoles: ['FUNCIONARIO'], mutable: false, label: 'Equipamento aguardando instalação' },
   LOCATION_VALIDATION_DUE: { kind: 'PENDENCIA', category: 'LOCALIZACAO', requiredPermission: 'location:checkin', allowedRoles: ['FUNCIONARIO'], mutable: false, label: 'Localização a validar em visita' },
+  GESTOR_PORTFOLIO_EQUIPMENT_ALERT: { kind: 'AVISO', category: 'ESTOQUE', requiredPermission: 'equipment:request:manage', allowedRoles: ['GESTOR'], mutable: true, label: 'Pedido central ou RMA na carteira' },
+  GESTOR_LOCATION_SLA_ALERT: { kind: 'AVISO', category: 'LOCALIZACAO', requiredPermission: 'location:read', allowedRoles: ['GESTOR'], mutable: true, label: 'SLA de localização vencido na carteira' },
 };

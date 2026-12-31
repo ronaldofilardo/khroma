@@ -34,16 +34,18 @@ beforeEach(() => {
 });
 
 describe('billing & location notification hooks', () => {
-  it('cobre solicitação, envio e relato de pagamento da 1ª licença', async () => {
-    await notifyFirstLicenseBoletoRequested(tx, { chargeId: 'c1', consumerAccountId: 'a1', actorId: 'u-int' });
+  it('cobre solicitação, envio e relato de pagamento da 1ª licença (incluindo aviso ao GESTOR)', async () => {
+    await notifyFirstLicenseBoletoRequested(tx, { chargeId: 'c1', consumerAccountId: 'a1', actorId: 'u-int', organizationId: 'org-int', managerId: 'org-ges' });
     await notifyFirstLicenseBoletoSent(tx, { chargeId: 'c1', organizationId: 'org-int', actorId: 'u-sup' });
-    await notifyFirstLicensePaymentReported(tx, { chargeId: 'c1', organizationId: 'org-int', actorId: 'u-int' });
+    await notifyFirstLicensePaymentReported(tx, { chargeId: 'c1', organizationId: 'org-int', actorId: 'u-int', managerId: 'org-ges' });
 
     expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(1, tx, expect.objectContaining({ targetOrganizationId: null, type: 'FIRST_LICENSE_BOLETO_REQUESTED' }));
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(2, tx, expect.objectContaining({ targetOrganizationId: 'org-ges', type: 'GESTOR_FIRST_LICENSE_ACTIVITY', dedupeKey: 'gestor:first-license-request:c1' }));
     expect(mocks.resolveNotificationsInTx).toHaveBeenNthCalledWith(1, tx, { targetOrganizationId: null, dedupeKey: 'billing:first-license-request:c1', resolvedBy: 'u-sup' });
-    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(2, tx, expect.objectContaining({ targetOrganizationId: 'org-int', type: 'FIRST_LICENSE_BOLETO_SENT' }));
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(3, tx, expect.objectContaining({ targetOrganizationId: 'org-int', type: 'FIRST_LICENSE_BOLETO_SENT' }));
     expect(mocks.resolveNotificationsInTx).toHaveBeenNthCalledWith(2, tx, { targetOrganizationId: 'org-int', dedupeKey: 'billing:first-license-sent:c1', resolvedBy: 'u-int' });
-    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(3, tx, expect.objectContaining({ targetOrganizationId: null, type: 'FIRST_LICENSE_PAYMENT_REPORTED' }));
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(4, tx, expect.objectContaining({ targetOrganizationId: null, type: 'FIRST_LICENSE_PAYMENT_REPORTED' }));
+    expect(mocks.emitNotificationInTx).toHaveBeenNthCalledWith(5, tx, expect.objectContaining({ targetOrganizationId: 'org-ges', type: 'GESTOR_FIRST_LICENSE_ACTIVITY', dedupeKey: 'gestor:first-license-paid:c1' }));
   });
 
   it('confirma ativação com licença ativa e pendência de localização', async () => {
@@ -65,14 +67,15 @@ describe('billing & location notification hooks', () => {
 
   it('cobre ciclo de comodato: boleto, relato, confirmação, retirada e resolução', async () => {
     await notifyComodatoBoletoSent(tx, { installmentId: 'i1', organizationId: 'org-int', actorId: 'u-sup' });
-    await notifyComodatoPaymentReported(tx, { installmentId: 'i1', organizationId: 'org-int', actorId: 'u-int' });
+    await notifyComodatoPaymentReported(tx, { installmentId: 'i1', organizationId: 'org-int', actorId: 'u-int', managerId: 'org-ges' });
     await notifyComodatoPaymentConfirmed(tx, { installmentId: 'i1', organizationId: 'org-int', actorId: 'u-sup' });
     await notifyComodatoWithdrawalStarted(tx, { withdrawalId: 'w1', organizationId: 'org-int', managerId: 'org-ges', serialNumber: 'SN-1', actorId: 'u-int' });
     await notifyComodatoWithdrawalResolved(tx, { withdrawalId: 'w1', organizationId: 'org-int', managerId: 'org-ges', actorId: 'u-ges' });
 
     expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(tx, expect.objectContaining({ type: 'COMODATO_PAYMENT_REPORTED', targetOrganizationId: null }));
+    expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(tx, expect.objectContaining({ type: 'GESTOR_COMODATO_PAYMENT_REPORTED', targetOrganizationId: 'org-ges', href: '/painel/gestores/integrador/org-int?aba=financeiro-b2b' }));
     expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(tx, expect.objectContaining({ type: 'COMODATO_WITHDRAWAL_PENDING', targetOrganizationId: 'org-int' }));
-    expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(tx, expect.objectContaining({ type: 'COMODATO_WITHDRAWAL_STARTED', targetOrganizationId: 'org-ges' }));
+    expect(mocks.emitNotificationInTx).toHaveBeenCalledWith(tx, expect.objectContaining({ type: 'COMODATO_WITHDRAWAL_STARTED', targetOrganizationId: 'org-ges', href: '/painel/gestores/integrador/org-int?aba=financeiro-b2b' }));
     expect(mocks.resolveNotificationsInTx).toHaveBeenCalledWith(tx, { targetOrganizationId: 'org-ges', dedupeKey: 'billing:comodato-withdrawal-gestor:w1', resolvedBy: 'u-ges' });
   });
 

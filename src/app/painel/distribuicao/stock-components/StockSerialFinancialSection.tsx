@@ -16,6 +16,7 @@ export function StockSerialFinancialSection({
   readonly comodatoInstallments: readonly StockDetailInstallmentDto[];
   readonly licenseCharges: readonly StockDetailLicenseChargeDto[];
 }) {
+  const showLicenseAmount = licenseCharges.some((ch) => ch.totalAmount !== null);
   return (
     <div className="space-y-5">
       <section className="space-y-2">
@@ -65,7 +66,7 @@ export function StockSerialFinancialSection({
                 <tr>
                   <th className="px-2 py-1.5">Período</th>
                   <th className="px-2 py-1.5">Vencimento</th>
-                  <th className="px-2 py-1.5">Valor</th>
+                  {showLicenseAmount && <th className="px-2 py-1.5">Valor</th>}
                   <th className="px-2 py-1.5">Status</th>
                 </tr>
               </thead>
@@ -74,7 +75,9 @@ export function StockSerialFinancialSection({
                   <tr key={ch.id}>
                     <td className="px-2 py-1.5 font-mono">{ch.period}</td>
                     <td className="px-2 py-1.5">{fmtDate(ch.dueDateIso)}</td>
-                    <td className="px-2 py-1.5">{fmtMoney(ch.totalAmount)}</td>
+                    {showLicenseAmount && (
+                      <td className="px-2 py-1.5">{ch.totalAmount !== null ? fmtMoney(ch.totalAmount) : '—'}</td>
+                    )}
                     <td className="px-2 py-1.5 font-semibold">
                       {ch.status}{ch.paidAtIso ? ` (${fmtDate(ch.paidAtIso)})` : ch.integratorReportedPaidAtIso ? ' · Informado' : ''}
                     </td>

@@ -44,7 +44,7 @@ export async function GestorDistribuicaoSection({
       executeStockTrackingTx(
         tx,
         { page: 1, pageSize: 50, bucket: initialBucket, search: initialRequestCode ?? '' },
-        { scopeFilter: { distributorOrgId: session.organizationId }, includeSupplier: false, includeLocation: false },
+        { scopeFilter: { managerOrgId: session.organizationId }, includeSupplier: false, includeLocation: false },
       ),
       queryGestorIntegratorsTx(tx, session.organizationId),
       queryHardwareProductsTx(tx),

@@ -46,8 +46,9 @@ export async function getDistributorStockSerialDetail(
   }
   return executeTenantTransaction(session, 'equipment:request:manage', async (tx) => {
     const bundle = await fetchStockSerialDetailRecords(tx, serialNumber.trim(), {
-      scopeFilter: { distributorOrgId: session.organizationId },
+      scopeFilter: { managerOrgId: session.organizationId },
       includeSupplier: false,
+      includeChargeAmounts: session.role === 'SUPORTE',
     });
     if (!bundle) throw new NotFoundError('Equipamento não encontrado na sua carteira regional.');
     return mapStockSerialDetail(bundle, new Date());

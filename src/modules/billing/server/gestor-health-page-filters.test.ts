@@ -3,9 +3,9 @@ import { filterHealthConsumers, filterHealthIntegrators } from './gestor-health-
 import type { GestorConsumerAttentionDto, GestorIntegratorHealthDto } from './gestor-health-read-types';
 
 const integrators = [
-  { integratorId: 'i-1', closingStatus: 'ATRASADO', connectionState: 'CONECTADO' },
-  { integratorId: 'i-2', closingStatus: 'OK', connectionState: 'ERRO_CONEXAO' },
-  { integratorId: 'i-3', closingStatus: 'OK', connectionState: 'HABILITADO_NAO_CONECTADO' },
+  { integratorId: 'i-1', closingStatus: 'ATRASADO', connectionState: 'CONECTADO', hasActiveAccessBlock: false },
+  { integratorId: 'i-2', closingStatus: 'OK', connectionState: 'ERRO_CONEXAO', hasActiveAccessBlock: true },
+  { integratorId: 'i-3', closingStatus: 'OK', connectionState: 'HABILITADO_NAO_CONECTADO', hasActiveAccessBlock: false },
 ] as unknown as GestorIntegratorHealthDto[];
 
 const consumers = [
@@ -20,6 +20,7 @@ describe('gestor-health-page-filters', () => {
     expect(filterHealthIntegrators(integrators, undefined, 'i-1')).toHaveLength(1);
     expect(filterHealthIntegrators(integrators, 'fechamento_atrasado')).toHaveLength(1);
     expect(filterHealthIntegrators(integrators, 'asaas_atencao')).toHaveLength(2);
+    expect(filterHealthIntegrators(integrators, 'bloqueado')).toHaveLength(1);
   });
 
   it('filtra consumidores por id, atraso 30+ e faixas individuais', () => {

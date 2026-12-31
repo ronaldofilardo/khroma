@@ -47,7 +47,8 @@ function mapDetailLists(bundle: DetailBundle, currentContractId: string | undefi
     })),
     licenseCharges: charges.map((ch) => ({
       id: ch.id, period: ch.period, dueDateIso: ch.dueDate.toISOString(),
-      totalAmount: Number(ch.totalAmount), status: ch.status,
+      totalAmount: 'totalAmount' in ch && ch.totalAmount != null ? Number(ch.totalAmount) : null,
+      status: ch.status,
       paidAtIso: toIso(ch.paidAt), boletoSentAtIso: toIso(ch.boletoSentAt),
       integratorReportedPaidAtIso: toIso(ch.integratorReportedPaidAt),
     })),

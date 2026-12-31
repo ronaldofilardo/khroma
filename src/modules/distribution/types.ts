@@ -48,3 +48,9 @@ export const paySupplierGroupSchema = z.object({
   period: periodSchema,
   lineIds: z.array(z.string().uuid('ID de linha inválido.')).min(1, 'Nenhuma linha selecionada.'),
 });
+
+export const submitGestorDistributionInvoiceSchema = z.object({
+  period: periodSchema,
+  invoiceNumber: z.string().trim().min(1, 'Informe o número da Nota Fiscal.').max(80),
+  invoiceAmount: positiveMoneySchema,
+});

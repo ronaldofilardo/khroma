@@ -98,7 +98,7 @@ export async function requestServiceFirstBoleto(session: Session, rawInput: unkn
       entityId: charge.id,
       after: { consumerAccountId, serviceCount: candidates.length, totalAmount: charge.totalAmount },
     });
-    await notifyFirstLicenseBoletoRequested(tx, { chargeId: charge.id, consumerAccountId, actorId: session.userId });
+    await notifyFirstLicenseBoletoRequested(tx, { chargeId: charge.id, consumerAccountId, actorId: session.userId, organizationId: session.organizationId });
     return { chargeId: charge.id, serviceCount: candidates.length, totalAmount: charge.totalAmount };
   });
 }

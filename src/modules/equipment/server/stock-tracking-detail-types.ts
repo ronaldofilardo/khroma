@@ -60,7 +60,7 @@ export type StockDetailLicenseChargeDto = {
   readonly id: string;
   readonly period: string;
   readonly dueDateIso: string;
-  readonly totalAmount: number;
+  readonly totalAmount: number | null;
   readonly status: string;
   readonly paidAtIso: string | null;
   readonly boletoSentAtIso: string | null;

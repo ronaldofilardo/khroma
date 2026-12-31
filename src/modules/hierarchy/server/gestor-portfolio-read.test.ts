@@ -32,7 +32,6 @@ const SAMPLE_CONSUMER = {
   addressNumber: '100',
   organizationId: 'integ-01',
   items: [{ id: 'contr-01', serialNumber: 'TOT-01', status: 'LIGADO', activationStatus: 'ATIVO' }],
-  charges: [{ id: 'ch-01', status: 'PAGA' }],
 };
 
 describe('Gestor Portfolio Consumers Read', () => {
@@ -55,6 +54,14 @@ describe('Gestor Portfolio Consumers Read', () => {
         count: vi.fn().mockResolvedValue(120),
         groupBy: vi.fn().mockResolvedValue([{ organizationId: 'integ-01', _count: { _all: 120 } }]),
       },
+      $queryRaw: vi.fn().mockResolvedValue([
+        {
+          id: 'ch-01', organizationId: 'integ-01', consumerAccountId: 'cons-01', channel: 'INTEGRADOR_ASAAS',
+          status: 'PAGA', period: '2026-12', dueDate: new Date('2026-12-10T12:00:00Z'), paidAt: new Date(),
+          installmentNumber: 1, totalInstallments: 12, installmentLabel: null,
+          settlementSource: 'ASAAS_WEBHOOK', lastSyncedAt: new Date(), createdAt: new Date(),
+        },
+      ]),
     };
 
     const result = await listGestorPortfolioConsumers(buildGestorSession(), { page: 2, pageSize: 50 });

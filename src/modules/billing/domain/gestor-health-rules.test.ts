@@ -4,6 +4,7 @@ import {
   calculateMonthlyAdherence,
   classifyClosingHealth,
   classifyHealthSemaphore,
+  classifyPortfolioClosingHealth,
 } from './gestor-health-rules';
 
 describe('gestor-health-rules', () => {
@@ -45,12 +46,26 @@ describe('gestor-health-rules', () => {
   });
 
   it.each([
+    ['bloqueio ativo', { hasActiveAccessBlock: true }],
     ['fechamento atrasado', { closingStatus: 'ATRASADO' as const }],
     ['erro conexão', { connectionState: 'ERRO_CONEXAO' as const }],
     ['atraso 31-60', { overdue31to60Count: 1 }],
     ['atraso >60', { overdue60PlusCount: 1 }],
   ])('classifica semáforo VERMELHO por %s', (_, override) => {
     expect(classifyHealthSemaphore({ ...baseSemaphore, ...override })).toBe('VERMELHO');
+  });
+
+  it('classifica carteira de fechamentos sem mascarar atraso antigo por novo GERADO', () => {
+    expect(
+      classifyPortfolioClosingHealth(
+        [
+          { status: 'GERADO', cutoffDate: null, dueDate: new Date('2026-12-25T15:00:00Z') },
+          { status: 'VENCIDO', cutoffDate: null, dueDate: new Date('2026-11-10T15:00:00Z') },
+        ],
+        now,
+      ),
+    ).toBe('ATRASADO');
+    expect(classifyPortfolioClosingHealth([], now)).toBe('EM_DIA');
   });
 
   it.each([

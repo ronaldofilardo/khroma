@@ -21,6 +21,7 @@ function LeadActionsCell(props: LeadRowProps & { readonly isTerminal: boolean })
       statusFormAction={statusFormAction}
       isStatusPending={isStatusPending}
       onOpenConvertModal={onOpenConvertModal}
+      canConvert={!isGestor}
     />
   );
   if (isSupport) {
@@ -38,7 +39,7 @@ function LeadActionsCell(props: LeadRowProps & { readonly isTerminal: boolean })
           leadId={lead.id} currentAssignedOrgId={lead.assignedOrgId} currentOrgId={currentOrgId}
           partners={partners} delegateFormAction={delegateFormAction} isDelegatePending={isDelegatePending}
         />
-        {lead.status === 'ASSIGNED' && statusForm}
+        {lead.status === 'ASSIGNED' && lead.assignedOrgId === currentOrgId && statusForm}
       </div>
     );
   }

@@ -3,6 +3,8 @@ import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError } from '@/server/errors';
 import type { Session } from '@/server/session';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
+import { queryChargeHealthRows } from '@/modules/billing/server/gestor-health-repository';
+import { pickLatestChargeByConsumer } from './gestor-integrator-overview-mapper';
 import { mapPortfolioConsumer, type PortfolioConsumerDto } from './gestor-portfolio-mapper';
 
 export type { PortfolioConsumerDto };
@@ -55,7 +57,6 @@ export async function listGestorPortfolioConsumers(session: Session, filters?: G
         take: pageSize,
         include: {
           items: { where: { deletedAt: null }, select: { id: true, serialNumber: true, status: true, activationStatus: true } },
-          charges: { where: { deletedAt: null }, select: { id: true, status: true }, orderBy: { dueDate: 'desc' }, take: 1 },
         },
       }),
       tx.consumerAccount.count({ where: whereClause }),
@@ -64,17 +65,21 @@ export async function listGestorPortfolioConsumers(session: Session, filters?: G
 
     const integratorMap = new Map(integrators.map((integ) => [integ.id, integ.name]));
     const consumerCountsByIntegrator = Object.fromEntries(groupedCounts.map((row) => [row.organizationId, row._count._all]));
-    const signalMap = await loadXeqmateSignalsByAccounts(
-      tx,
-      records.map((rec) => ({
-        id: rec.id,
-        organizationId: rec.organizationId,
-        activeLicenseCount: rec.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
-      })),
-    );
+    const [signalMap, chargeRows] = await Promise.all([
+      loadXeqmateSignalsByAccounts(
+        tx,
+        records.map((rec) => ({
+          id: rec.id,
+          organizationId: rec.organizationId,
+          activeLicenseCount: rec.items.filter((entry) => entry.status === 'LIGADO' && entry.activationStatus === 'ATIVO').length,
+        })),
+      ),
+      records.length > 0 ? queryChargeHealthRows(tx, targetOrgIds) : Promise.resolve([]),
+    ]);
+    const latestChargeMap = pickLatestChargeByConsumer(chargeRows);
     const totalPages = Math.max(Math.ceil(totalCount / pageSize), 1);
     return {
-      consumers: records.map((record) => mapPortfolioConsumer(record, integratorMap, signalMap)),
+      consumers: records.map((record) => mapPortfolioConsumer(record, integratorMap, signalMap, latestChargeMap)),
       integrators,
       consumerCountsByIntegrator,
       hasMore: page < totalPages,

@@ -13,9 +13,12 @@ export type GestorChargeHealthRow = {
   readonly consumerAccountId: string;
   readonly channel: string;
   readonly status: string;
+  readonly split?: string;
   readonly period: string;
   readonly dueDate: Date;
   readonly paidAt: Date | null;
+  readonly boletoSentAt?: Date | null;
+  readonly integratorReportedPaidAt?: Date | null;
   readonly installmentNumber: number | null;
   readonly totalInstallments: number | null;
   readonly installmentLabel: string | null;
@@ -40,6 +43,8 @@ export type GestorIntegratorHealthDto = {
   readonly overdueTotalCount: number;
   readonly closingStatus: ClosingHealthStatus;
   readonly openDisputesCount: number;
+  readonly hasActiveAccessBlock: boolean;
+  readonly activeAccessBlockReason: string | null;
   readonly semaphore: HealthSemaphore;
 };
 
@@ -59,6 +64,7 @@ export type GestorConsumerAttentionDto = {
 
 export type GestorAttentionCounts = {
   readonly overdueClosingsCount: number;
+  readonly blockedIntegratorsCount: number;
   readonly asaasAttentionCount: number;
   readonly consumersOver30DaysCount: number;
   readonly openDisputesCount: number;

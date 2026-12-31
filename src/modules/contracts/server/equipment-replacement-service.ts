@@ -92,7 +92,7 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
       after: { replacedByItemId: replacement.id, status: replacement.status, migratedServicesCount: migratedServices.length, requiredServicesCount: requiredServices.length, reason: 'EQUIPMENT_REPLACEMENT' },
     });
     if (oldAsset.serialNumber) {
-      await notifyEquipmentRmaOpened(tx, { oldSerial: oldAsset.serialNumber, kitId: oldAsset.equipmentKitId, actorId: session.userId });
+      await notifyEquipmentRmaOpened(tx, { oldSerial: oldAsset.serialNumber, kitId: oldAsset.equipmentKitId, actorId: session.userId, organizationId: session.organizationId });
     }
     await emitXeqmateSignalsForItems(tx, { contractItemIds: [oldAsset.id], trigger: 'MANUALLY_DISABLED', authorized: false, status: 'HARDWARE_INACTIVE', reason: 'Equipamento substituído por RMA.' });
 

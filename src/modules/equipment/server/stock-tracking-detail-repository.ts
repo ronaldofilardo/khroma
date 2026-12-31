@@ -4,6 +4,7 @@ import type { TrackingScopeFilter } from './stock-tracking-list-repository';
 type DetailFetchOptions = {
   readonly scopeFilter?: TrackingScopeFilter;
   readonly includeSupplier?: boolean;
+  readonly includeChargeAmounts?: boolean;
 };
 
 const KIT_MEMBER_SELECT = {
@@ -12,7 +13,11 @@ const KIT_MEMBER_SELECT = {
   product: { select: { code: true, name: true } },
 } as const;
 
-async function fetchDetailCharges(tx: TenantTransaction, contractIds: readonly string[]) {
+async function fetchDetailCharges(
+  tx: TenantTransaction,
+  contractIds: readonly string[],
+  includeChargeAmounts: boolean,
+) {
   if (contractIds.length === 0) return [];
   return tx.charge.findMany({
     where: {
@@ -31,7 +36,8 @@ async function fetchDetailCharges(tx: TenantTransaction, contractIds: readonly s
     orderBy: { dueDate: 'desc' },
     take: 24,
     select: {
-      id: true, period: true, dueDate: true, totalAmount: true, status: true,
+      id: true, period: true, dueDate: true, status: true,
+      ...(includeChargeAmounts ? { totalAmount: true } : {}),
       paidAt: true, boletoSentAt: true, integratorReportedPaidAt: true,
     },
   });
@@ -45,10 +51,12 @@ export async function fetchStockSerialDetailRecords(
   const includeSupplier = options.includeSupplier ?? true;
   const assignedOrgId = options.scopeFilter?.assignedOrgId;
   const distributorOrgId = options.scopeFilter?.distributorOrgId;
+  const managerOrgId = options.scopeFilter?.managerOrgId;
   const where = {
     serialNumber,
     ...(assignedOrgId ? { assignedOrgId } : {}),
     ...(distributorOrgId ? { distributorOrgId } : {}),
+    ...(managerOrgId ? { OR: [{ distributorOrgId: managerOrgId }, { assignedOrg: { managerId: managerOrgId } }] } : {}),
   };
   const equipment = await tx.equipmentInventory.findFirst({
     where,
@@ -124,6 +132,6 @@ export async function fetchStockSerialDetailRecords(
   ]);
 
   const contractIds = contracts.flatMap((rec) => [rec.id, ...rec.childServices.map((svc) => svc.id)]);
-  const charges = await fetchDetailCharges(tx, contractIds);
+  const charges = await fetchDetailCharges(tx, contractIds, options.includeChargeAmounts ?? true);
   return { equipment, orgs, contracts, charges };
 }

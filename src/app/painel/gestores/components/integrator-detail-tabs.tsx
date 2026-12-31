@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { GestorIntegratorDetailHealthDto } from '@/modules/billing/server/gestor-health-read-service';
+import type { GestorIntegratorB2bSummaryDto } from '@/modules/billing/server/gestor-integrator-b2b-types';
 import type { IntegratorConsumerOverviewDto } from '@/modules/hierarchy/server/gestor-integrator-overview-read';
 import type { IntegratorAssetsSummaryDto } from '@/modules/hierarchy/server/integrator-assets-dto';
 import type { IntegratorChangeDto } from '@/modules/hierarchy/server/integrator-changes-read';
@@ -9,11 +10,13 @@ import { InventoryContainer } from './inventory-container';
 import { IntegratorConsumersOverview } from './integrator-consumers-overview';
 import { IntegratorChangesList } from '@/app/painel/components/integrator-changes-list';
 import { IntegratorHealthTab } from './integrator-health-tab';
+import { IntegratorB2bTab } from './integrator-b2b-tab';
 
-type DetailTab = 'saude' | 'clientes' | 'equipamentos' | 'alteracoes';
+type DetailTab = 'saude' | 'financeiro-b2b' | 'clientes' | 'equipamentos' | 'alteracoes';
 
 const TABS: readonly { readonly id: DetailTab; readonly label: string }[] = [
   { id: 'saude', label: 'Saúde' },
+  { id: 'financeiro-b2b', label: 'Financeiro B2B' },
   { id: 'clientes', label: 'Clientes' },
   { id: 'equipamentos', label: 'Equipamentos' },
   { id: 'alteracoes', label: 'Alterações' },
@@ -23,6 +26,7 @@ export function IntegratorDetailTabs({
   integratorId,
   initialTab,
   healthDetail,
+  b2bSummary,
   consumers,
   summary,
   changes,
@@ -30,6 +34,7 @@ export function IntegratorDetailTabs({
   readonly integratorId: string;
   readonly initialTab: DetailTab;
   readonly healthDetail: GestorIntegratorDetailHealthDto;
+  readonly b2bSummary: GestorIntegratorB2bSummaryDto;
   readonly consumers: readonly IntegratorConsumerOverviewDto[];
   readonly summary: IntegratorAssetsSummaryDto;
   readonly changes: readonly IntegratorChangeDto[];
@@ -56,6 +61,7 @@ export function IntegratorDetailTabs({
       </div>
 
       {activeTab === 'saude' && <IntegratorHealthTab detail={healthDetail} />}
+      {activeTab === 'financeiro-b2b' && <IntegratorB2bTab summary={b2bSummary} />}
       {activeTab === 'clientes' && (
         <IntegratorConsumersOverview integratorId={integratorId} consumers={consumers} />
       )}

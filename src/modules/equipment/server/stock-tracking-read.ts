@@ -70,6 +70,6 @@ export async function listDistributorStockTracking(session: Session, rawInput: P
   return runStockTrackingQuery(
     session,
     { ...parsed, distributorId: undefined, locationPrecision: undefined },
-    { permission: 'equipment:request:manage', scopeFilter: { distributorOrgId: session.organizationId }, includeSupplier: false, includeLocation: false },
+    { permission: 'equipment:request:manage', scopeFilter: { managerOrgId: session.organizationId }, includeSupplier: false, includeLocation: false },
   );
 }

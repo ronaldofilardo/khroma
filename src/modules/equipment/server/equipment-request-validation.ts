@@ -63,5 +63,5 @@ export async function validateEquipmentRequestCreation(
     if (!account) throw new NotFoundError('Conta de cliente não encontrada.');
   }
 
-  return routing;
+  return { ...routing, managerId: org.managerId };
 }

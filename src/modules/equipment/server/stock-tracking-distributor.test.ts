@@ -83,7 +83,10 @@ describe('getDistributorStockSerialDetail', () => {
 
     expect(findFirstArg.where).toEqual({
       serialNumber: 'NVR-100',
-      distributorOrgId: GESTOR_SESSION.organizationId,
+      OR: [
+        { distributorOrgId: GESTOR_SESSION.organizationId },
+        { assignedOrg: { managerId: GESTOR_SESSION.organizationId } },
+      ],
     });
     expect(findFirstArg.select.batch.select).not.toHaveProperty('supplier');
     expect(detail.serialNumber).toBe('NVR-100');

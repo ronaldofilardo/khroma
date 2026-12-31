@@ -6,13 +6,15 @@ const mocks = vi.hoisted(() => ({
   queryReceived: vi.fn(),
   querySent: vi.fn(),
   queryStock: vi.fn(),
+  findOrg: vi.fn(),
 }));
 
 vi.mock('@/server/authenticate', () => ({ authenticateRequest: mocks.authenticate }));
 vi.mock('@/server/authorize', () => ({ assertAuthorized: vi.fn() }));
 vi.mock('@/server/tenant-transaction', () => ({
   executeTenantTransaction: vi.fn(
-    async (_session: Session, _perm: string, callback: (tx: unknown) => Promise<unknown>) => callback({}),
+    async (_session: Session, _perm: string, callback: (tx: unknown) => Promise<unknown>) =>
+      callback({ organization: { findUnique: mocks.findOrg } }),
   ),
 }));
 vi.mock('@/lib/error-translator', () => ({
@@ -34,6 +36,7 @@ describe('distributor-distribution-tab-action', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.authenticate.mockResolvedValue({ userId: 'u-1', organizationId: 'org-1', role: 'GESTOR' });
+    mocks.findOrg.mockResolvedValue({ isDistributor: true });
     mocks.queryReceived.mockResolvedValue({ receivedRequests: [] });
     mocks.querySent.mockResolvedValue([]);
     mocks.queryStock.mockResolvedValue([]);
@@ -56,5 +59,10 @@ describe('distributor-distribution-tab-action', () => {
     expect(await listDistributorSentTabAction()).toEqual({ ok: false, message: 'e2' });
     mocks.authenticate.mockRejectedValueOnce(new Error('e3'));
     expect(await listDistributorOperationalStockAction()).toEqual({ ok: false, message: 'e3' });
+  });
+
+  it('bloqueia gestor não-distribuidor', async () => {
+    mocks.findOrg.mockResolvedValueOnce({ isDistributor: false });
+    expect((await listDistributorSentTabAction()).ok).toBe(false);
   });
 });
