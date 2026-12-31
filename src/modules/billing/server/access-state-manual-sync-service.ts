@@ -23,7 +23,7 @@ export async function runManualAccessStateSync(
   assertSupportScope(session);
 
   const orgIds = await executeTenantTransaction(session, 'closing:emit', async (tx) => {
-    const [chargeOrgs, reportOrgs, complementOrgs] = await Promise.all([
+    const [chargeOrgs, reportOrgs, complementOrgs, comodatoOrgs] = await Promise.all([
       tx.charge.findMany({
         where: { deletedAt: null, status: { in: ['EMITIDA', 'VENCIDA'] } },
         select: { organizationId: true },
@@ -39,6 +39,13 @@ export async function runManualAccessStateSync(
         select: { organizationId: true },
         distinct: ['organizationId'],
       }),
+      typeof tx.comodatoInstallment?.findMany === 'function'
+        ? tx.comodatoInstallment.findMany({
+            where: { status: { in: ['EMITIDA', 'VENCIDA'] } },
+            select: { organizationId: true },
+            distinct: ['organizationId'],
+          })
+        : Promise.resolve([]),
     ]);
 
     return Array.from(
@@ -46,6 +53,7 @@ export async function runManualAccessStateSync(
         ...chargeOrgs.map((row) => row.organizationId),
         ...reportOrgs.map((row) => row.organizationId),
         ...complementOrgs.map((row) => row.organizationId),
+        ...comodatoOrgs.map((row) => row.organizationId),
       ]),
     );
   });

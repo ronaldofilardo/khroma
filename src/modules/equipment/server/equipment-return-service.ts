@@ -31,7 +31,7 @@ export async function returnHardwareToGestor(session: Session, serialNumber: str
       },
     });
     if (!existing) throw new NotFoundError('Equipamento não encontrado.');
-    const isSuporteDirect = session.role === 'SUPORTE' && existing.distributorOrgId === null;
+    const isSuporteDirect = session.role === 'SUPORTE' && (existing.distributorOrgId === null || existing.status === 'RMA_DEFEITO');
     if (!isSuporteDirect && existing.distributorOrgId !== session.organizationId) {
       throw new ForbiddenError('Apenas o gestor distribuidor responsável pode recolher este totem.');
     }

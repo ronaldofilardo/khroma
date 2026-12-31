@@ -66,11 +66,14 @@ export async function syncIntegratorDeadlinesInTx(
     take: 50,
   });
   for (const withdrawal of withdrawals) {
-    if (!isWithinUpcomingWindow(withdrawal.returnDeadlineAt, now, COMODATO_SOON_DAYS)) continue;
+    const isOverdue = withdrawal.returnDeadlineAt.getTime() < now.getTime();
+    if (!isOverdue && !isWithinUpcomingWindow(withdrawal.returnDeadlineAt, now, COMODATO_SOON_DAYS)) continue;
     await emitNotificationInTx(tx, {
       targetOrganizationId: organizationId, type: 'COMODATO_WITHDRAWAL_PENDING',
-      title: 'Prazo de retirada de comodato próximo do fim',
-      body: 'Restam poucos dias da janela de 30 dias para devolver ou reinstalar.',
+      title: isOverdue ? 'Prazo de retirada de comodato vencido' : 'Prazo de retirada de comodato próximo do fim',
+      body: isOverdue
+        ? 'A janela de 30 dias foi excedida — regularize a devolução ou reinstalação para evitar multa.'
+        : 'Restam poucos dias da janela de 30 dias para devolver ou reinstalar.',
       href: '/painel/equipamentos', entityType: 'ComodatoWithdrawal', entityId: withdrawal.id,
       dedupeKey: `billing:comodato-withdrawal:${withdrawal.id}`, actorId: null,
     });

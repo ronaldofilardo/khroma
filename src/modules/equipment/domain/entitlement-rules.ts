@@ -45,8 +45,8 @@ export function evaluateEntitlementSignal(input: EntitlementEvaluationInput): En
   if (input.hasConsumerBlock) {
     return createSignal(input.serialNumber, false, 'CONSUMER_DEFAULT', 'STREAMING_TERMINATED', 'Cliente com fatura em atraso além da tolerância.', now);
   }
-  if (input.itemStatus === 'DESLIGADO') {
-    return createSignal(input.serialNumber, false, 'MANUALLY_DISABLED', 'STREAMING_TERMINATED', 'Serviço desabilitado manualmente pelo integrador.', now);
+  if (input.itemStatus === 'DESLIGADO' || input.activationStatus === 'DESATIVADO') {
+    return createSignal(input.serialNumber, false, 'MANUALLY_DISABLED', 'STREAMING_TERMINATED', 'Serviço desabilitado ou desativado no CRM.', now);
   }
   if (input.activationStatus === 'AGUARDANDO_PAGAMENTO') {
     return createSignal(input.serialNumber, false, 'PAYMENT_PENDING', 'STREAMING_TERMINATED', 'Aguardando confirmação de pagamento da 1ª licença.', now);
