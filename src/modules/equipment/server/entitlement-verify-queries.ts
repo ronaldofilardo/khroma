@@ -67,9 +67,24 @@ export async function loadFinancialFlags(
       })
     : null;
 
+  let hasProcessorManualCut = false;
+  if (typeof tx.$queryRaw === 'function') {
+    const latestCut = await tx.$queryRaw<Array<{ readonly is_cut: boolean }>>`
+      SELECT ("event_type" = 'LICENSE_REVOKED') AS is_cut
+      FROM "outbox_events"
+      WHERE "target_system" = 'XEQMATE'
+        AND "payload"->'target'->>'consumerAccountId' = ${consumerAccountId}
+        AND "payload"->>'trigger' IN ('PROCESSOR_SIMULATED_CUT', 'SUPPORT_SIMULATED_CUT', 'PROCESSOR_SIMULATED_RELEASE', 'SUPPORT_SIMULATED_RELEASE')
+      ORDER BY "created_at" DESC, "id" DESC
+      LIMIT 1
+    `;
+    hasProcessorManualCut = Boolean(latestCut[0]?.is_cut);
+  }
+
   return {
     hasIntegratorBlock: blocks.some((entry) => entry.scope === 'INTEGRADOR'),
     hasConsumerBlock: blocks.some((entry) => entry.scope === 'CONTA'),
     hasComodatoDefault: overdueComodato !== null,
+    hasProcessorManualCut,
   };
 }

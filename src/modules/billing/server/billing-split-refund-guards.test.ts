@@ -111,7 +111,7 @@ describe('guardas de split na 1ª licença e revogação por estorno', () => {
     expect(result.outcome).toBe('PROCESSED');
     expect(harness.tx.contractItem.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ['item-1'] }, organizationId: 'org-1' },
-      data: { activationStatus: 'BLOQUEADO' },
+      data: { activationStatus: 'BLOQUEADO', paymentConfirmedAt: null },
     });
     expect(harness.tx.equipmentInventory.updateMany).toHaveBeenCalledWith({
       where: { serialNumber: { in: ['SN-100'] }, assignedOrgId: 'org-1' },

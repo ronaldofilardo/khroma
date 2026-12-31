@@ -4,6 +4,7 @@ import { releaseIntegratorBlocksIfCurrent } from '@/modules/billing/server/integ
 import { applyConsumerChargePayment } from '@/modules/billing/server/asaas-payment-unlock';
 import { applyComodatoInstallmentPayment } from '@/modules/billing/server/asaas-comodato-webhook';
 import { applyComplementChargePayment } from '@/modules/billing/server/asaas-complement-payment';
+import { emitClosingSettlementXeqmateSignals } from '@/modules/billing/server/closing-xeqmate-sync';
 import { checkPaidAmountMismatch } from '@/modules/billing/server/asaas-amount-guard';
 import {
   getChargePaymentOutcome,
@@ -60,6 +61,9 @@ export async function applyPayment(
       report.organizationId,
       'Quitação do relatório de fechamento via webhook Asaas.',
     );
+    if (released === 0) {
+      await emitClosingSettlementXeqmateSignals(tx, { reportId: report.id, organizationId: report.organizationId });
+    }
     await recordAudit(tx, null, report.organizationId, {
       action: 'QUIT_CLOSING_REPORT',
       entityType: 'ClosingReport',

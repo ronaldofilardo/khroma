@@ -2,6 +2,7 @@ import type { ActivationConfirmedBy } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { syncInventoriesActivationStatus } from '@/modules/contracts/server/contract-inventory-activation-sync';
+import { emitNotificationInTx } from '@/modules/notifications/server/notification-emitter';
 import { evaluateRecordLocationGate } from './location-activation-guard';
 
 /**
@@ -56,6 +57,24 @@ export async function activateStandaloneComodatoHardware(
         confirmedBy: input.confirmedBy,
         confirmationReason: input.confirmationReason,
       },
+    });
+    await recordAudit(tx, input.actorUserId, input.organizationId, {
+      action: 'HOLD_ACTIVATION_PENDING_LOCATION',
+      entityType: 'ContractItem',
+      entityId: record.id,
+      before: { activationStatus: record.activationStatus },
+      after: { activationStatus: 'AGUARDANDO_LOCALIZACAO', comodatoChargeId: input.comodatoChargeId, confirmedBy: input.confirmedBy },
+    });
+    await emitNotificationInTx(tx, {
+      targetOrganizationId: input.organizationId,
+      type: 'EQUIPMENT_PENDING_LOCATION',
+      title: 'Equipamento em comodato aguardando localização',
+      body: 'Registre a posição GPS ou ponto interno para concluir a ativação do equipamento.',
+      href: `/painel/consumidores/${record.consumerAccountId}`,
+      entityType: 'ConsumerAccount',
+      entityId: record.consumerAccountId,
+      dedupeKey: `location:pending:${record.consumerAccountId}`,
+      actorId: input.actorUserId,
     });
     return 'PENDING_LOCATION';
   }

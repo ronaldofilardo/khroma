@@ -34,7 +34,7 @@ export async function revokeServicesForRefundedCharge(
   const revokedIds = activeRecords.map((record) => record.id);
   await tx.contractItem.updateMany({
     where: { id: { in: revokedIds }, organizationId: charge.organizationId },
-    data: { activationStatus: 'BLOQUEADO' },
+    data: { activationStatus: 'BLOQUEADO', paymentConfirmedAt: null },
   });
 
   const serials = [

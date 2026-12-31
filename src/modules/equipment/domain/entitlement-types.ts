@@ -39,6 +39,7 @@ export type EntitlementEvaluationInput = {
   readonly hasIntegratorBlock: boolean;
   readonly hasConsumerBlock: boolean;
   readonly hasComodatoDefault?: boolean;
+  readonly hasProcessorManualCut?: boolean;
 };
 
 export type EntitlementSignal = {

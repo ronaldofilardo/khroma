@@ -26,6 +26,17 @@ export async function releaseAccountBlockWhenFullyPaid(
   });
   if ((typeof remaining === 'number' ? remaining : 0) > 0) return 0;
 
+  if (typeof tx.comodatoInstallment?.count === 'function') {
+    const overdueComodato = await tx.comodatoInstallment.count({
+      where: {
+        organizationId: input.organizationId,
+        status: 'VENCIDA',
+        comodatoCharge: { consumerAccountId: input.consumerAccountId, deletedAt: null },
+      },
+    });
+    if ((typeof overdueComodato === 'number' ? overdueComodato : 0) > 0) return 0;
+  }
+
   return releaseBlocks(tx, input.organizationId, {
     scope: 'CONTA',
     consumerAccountId: input.consumerAccountId,

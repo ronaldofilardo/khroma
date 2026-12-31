@@ -86,4 +86,16 @@ describe('resolveXeqmateAccountSignal (OK Financeiro vs Liberação Processador)
     });
     expect(result.status).toBe('BLOQUEADO');
   });
+
+  it('não derruba conta com licenças ativas quando revogação é de item único (MANUALLY_DISABLED)', () => {
+    const result = resolveXeqmateAccountSignal({
+      activeLicenseCount: 4,
+      hasOpenBlock: false,
+      latestEventType: 'LICENSE_REVOKED',
+      latestPulseAt: '2026-12-30T22:00:00.000Z',
+      latestTrigger: 'MANUALLY_DISABLED',
+      hasProcessorReleaseSinceLastRevoke: true,
+    });
+    expect(result.status).toBe('ATIVO');
+  });
 });

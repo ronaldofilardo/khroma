@@ -16,7 +16,7 @@ export async function resolveBilledContractItemIds(
 ): Promise<string[]> {
   if (typeof tx.chargeItem?.findMany !== 'function') return [];
   const billedLines = await tx.chargeItem.findMany({
-    where: { chargeId, type: 'SERVICO', deletedAt: null },
+    where: { chargeId, type: { in: ['SERVICO', 'COMODATO'] }, deletedAt: null },
     select: {
       contractItemId: true,
       contractItemLinks: { select: { contractItemId: true } },

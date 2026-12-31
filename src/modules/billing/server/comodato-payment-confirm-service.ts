@@ -19,71 +19,51 @@ const confirmComodatoInputSchema = z.object({
 /** Etapa 4 do comodato: somente o SUPORTE confirma a 1ª parcela para liberar o equipamento. */
 export async function confirmComodatoPayment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'billing:comodato:confirm');
-  if (session.role !== 'SUPORTE') {
-    throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
-  }
+  if (session.role !== 'SUPORTE') throw new ForbiddenError('Acesso exclusivo do SUPORTE.');
 
   const parsed = confirmComodatoInputSchema.safeParse(rawInput);
   if (!parsed.success) {
-    throw new ValidationError(
-      'Dados inválidos para confirmação de comodato.',
-      parsed.error.flatten().fieldErrors,
-    );
+    throw new ValidationError('Dados inválidos para confirmação de comodato.', parsed.error.flatten().fieldErrors);
   }
 
   return executeTenantTransaction(session, 'billing:comodato:confirm', async (tx) => {
     const installment = await tx.comodatoInstallment.findUnique({
       where: { id: parsed.data.installmentId },
-      include: {
-        comodatoCharge: {
-          include: { installments: { select: { id: true, status: true } } },
-        },
-      },
+      include: { comodatoCharge: { include: { installments: { select: { id: true, status: true } } } } },
     });
     if (installment === null) throw new NotFoundError('Parcela de comodato não encontrada.');
     if (installment.installmentNumber === 1 && installment.comodatoCharge.activationChargeId) {
       throw new ConflictError('Confirme a 1ª parcela pela ativação da 1ª licença no Faturamento.');
     }
-    if (!canConfirmComodatoPayment(installment)) {
-      throw new ConflictError(resolveConfirmBlockReason(installment));
-    }
+    if (!canConfirmComodatoPayment(installment)) throw new ConflictError(resolveConfirmBlockReason(installment));
 
     const now = new Date();
-    await tx.comodatoInstallment.update({
-      where: { id: installment.id },
-      data: { status: 'PAGA', paidAt: now },
-    });
+    await tx.comodatoInstallment.update({ where: { id: installment.id }, data: { status: 'PAGA', paidAt: now } });
 
-    const nextStatuses = installment.comodatoCharge.installments.map((entry) =>
-      entry.id === installment.id ? 'PAGA' : entry.status,
-    );
+    const nextStatuses = installment.comodatoCharge.installments.map((entry) => (entry.id === installment.id ? 'PAGA' : entry.status));
     const nextHeaderStatus = resolveComodatoHeaderStatus(nextStatuses);
 
     await tx.comodatoCharge.update({
       where: { id: installment.comodatoChargeId, organizationId: installment.organizationId },
-      data: {
-        status: nextHeaderStatus,
-        confirmedBy: 'SUPORTE_MANUAL',
-        confirmationReason: parsed.data.reason,
-        updatedBy: session.userId,
-      },
+      data: { status: nextHeaderStatus, confirmedBy: 'SUPORTE_MANUAL', confirmationReason: parsed.data.reason, updatedBy: session.userId },
     });
     await syncComodatoElapsedOnInventory(tx, installment.comodatoChargeId);
+
     const linkedItemId = installment.comodatoCharge.contractItemId;
-    if (installment.installmentNumber === 1) {
-      await activateStandaloneComodatoHardware(tx, {
-        organizationId: installment.organizationId,
-        comodatoChargeId: installment.comodatoChargeId,
-        contractItemId: linkedItemId,
-        activationChargeId: installment.comodatoCharge.activationChargeId,
-        confirmedBy: 'SUPORTE_MANUAL',
-        confirmationReason: parsed.data.reason,
-        actorUserId: session.userId,
-        now,
-      });
-    }
-    if (linkedItemId) {
-      await emitXeqmateSignalsForItems(tx, { contractItemIds: [linkedItemId], trigger: 'COMODATO_PAID', authorized: true, status: 'ACTIVE', reason: 'Parcela de comodato confirmada pelo SUPORTE.' });
+    const hardwareOutcome = installment.installmentNumber === 1
+      ? await activateStandaloneComodatoHardware(tx, {
+          organizationId: installment.organizationId, comodatoChargeId: installment.comodatoChargeId,
+          contractItemId: linkedItemId, activationChargeId: installment.comodatoCharge.activationChargeId,
+          confirmedBy: 'SUPORTE_MANUAL', confirmationReason: parsed.data.reason, actorUserId: session.userId, now,
+        })
+      : 'SKIPPED';
+    if (linkedItemId && hardwareOutcome !== 'PENDING_LOCATION') {
+      const canEmit = hardwareOutcome === 'ACTIVATED'
+        || typeof tx.contractItem?.findFirst !== 'function'
+        || (await tx.contractItem.findFirst({ where: { id: linkedItemId, status: 'LIGADO', activationStatus: 'ATIVO', deletedAt: null }, select: { id: true } })) !== null;
+      if (canEmit) {
+        await emitXeqmateSignalsForItems(tx, { contractItemIds: [linkedItemId], trigger: 'COMODATO_PAID', authorized: true, status: 'ACTIVE', reason: 'Parcela de comodato confirmada pelo SUPORTE.' });
+      }
     }
 
     await recordAudit(tx, session.userId, installment.organizationId, {
@@ -103,8 +83,6 @@ function resolveConfirmBlockReason(installment: {
 }): string {
   if (installment.status === 'PAGA') return 'Esta parcela de comodato já foi confirmada.';
   if (installment.boletoSentAt === null) return 'Envie o boleto do equipamento antes de confirmar.';
-  if (installment.integratorReportedPaidAt === null) {
-    return 'Aguardando o integrador informar o pagamento do boleto do equipamento.';
-  }
+  if (installment.integratorReportedPaidAt === null) return 'Aguardando o integrador informar o pagamento do boleto do equipamento.';
   return 'Parcela fora da etapa de confirmação.';
 }

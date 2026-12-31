@@ -1,5 +1,6 @@
 import {
   FINANCIAL_OK_TRIGGERS,
+  ITEM_ONLY_REVOKE_TRIGGERS,
   SIGNAL_RELEASE_TRIGGERS,
 } from '../domain/xeqmate-account-status-rules';
 
@@ -9,7 +10,7 @@ export type OutboxPulseRow = {
   readonly createdAt: Date;
 };
 
-type IndexedAccountPulse = {
+export type IndexedAccountPulse = {
   readonly latestEventType: string;
   readonly latestPulseAt: string;
   readonly latestTrigger: string | null;
@@ -40,6 +41,10 @@ function readTrigger(payload: unknown): string | null {
   return typeof trigger === 'string' ? trigger : null;
 }
 
+function isItemOnlyRevoke(eventType: string, trigger: string | null): boolean {
+  return eventType === 'LICENSE_REVOKED' && trigger !== null && ITEM_ONLY_REVOKE_TRIGGERS.has(trigger);
+}
+
 export function indexAccountPulses(
   events: readonly OutboxPulseRow[],
   accountIds: ReadonlySet<string>,
@@ -51,6 +56,8 @@ export function indexAccountPulses(
     if (!accountId || !accountIds.has(accountId)) continue;
 
     const trigger = readTrigger(evt.payload);
+    if (isItemOnlyRevoke(evt.eventType, trigger)) continue;
+
     let state = states.get(accountId);
     if (!state) {
       state = {

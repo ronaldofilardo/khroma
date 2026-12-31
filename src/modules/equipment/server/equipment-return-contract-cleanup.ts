@@ -2,6 +2,7 @@ import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { emitXeqmateSignalsForItems } from './xeqmate-signal-emitter';
 
 /**
  * Desliga contratos, serviços filhos vinculados e CRM básico órfão ao devolver
@@ -45,6 +46,7 @@ export async function cleanupReturnedContractItems(
       where: { parentItemId: { in: parentIds }, deletedAt: null, status: 'LIGADO' },
       data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', disabledAt: now },
     });
+    await emitXeqmateSignalsForItems(tx, { contractItemIds: parentIds, trigger: 'MANUALLY_DISABLED', authorized: false, status: 'HARDWARE_INACTIVE', reason: 'Equipamento devolvido/recolhido do cliente.' });
   }
 
   await disableOrphanCrmIfEmpty(tx, consumerAccountId, now);

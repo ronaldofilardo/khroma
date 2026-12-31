@@ -57,6 +57,9 @@ export function evaluateEntitlementSignal(input: EntitlementEvaluationInput): En
   if (input.activationStatus === 'BLOQUEADO') {
     return createSignal(input.serialNumber, false, 'SERVICE_REVOKED', 'STREAMING_TERMINATED', 'Licença ou serviço bloqueado/revogado no CRM.', now);
   }
+  if (input.hasProcessorManualCut) {
+    return createSignal(input.serialNumber, false, 'SERVICE_REVOKED', 'STREAMING_TERMINATED', 'Sinal cortado manualmente no painel do Processador/Suporte.', now);
+  }
 
   return createSignal(input.serialNumber, true, 'ACTIVE', 'STREAMING_ALLOWED', 'Comodato e licença regulares; processamento liberado para a XEQMATE.', now);
 }

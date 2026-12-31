@@ -1,8 +1,5 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
-import {
-  resolveXeqmateAccountSignal,
-  type XeqmateAccountSignalSummary,
-} from '../domain/xeqmate-account-status-rules';
+import { resolveXeqmateAccountSignal, type XeqmateAccountSignalSummary } from '../domain/xeqmate-account-status-rules';
 import { indexAccountPulses, type OutboxPulseRow } from './xeqmate-pulse-indexer';
 
 type AccountSignalTarget = {
@@ -11,17 +8,14 @@ type AccountSignalTarget = {
   readonly activeLicenseCount: number;
 };
 
-type RawOutboxRow = {
-  readonly event_type: string;
-  readonly payload: unknown;
-  readonly created_at: Date;
-};
+type RawOutboxRow = { readonly event_type: string; readonly payload: unknown; readonly created_at: Date };
 
 function buildBlockedSets(
   blocks: readonly { readonly organizationId: string; readonly scope: string; readonly consumerAccountId: string | null }[],
+  overdueAccountIds: readonly string[],
 ) {
   const blockedOrgs = new Set<string>();
-  const blockedAccounts = new Set<string>();
+  const blockedAccounts = new Set<string>(overdueAccountIds);
   for (const block of blocks) {
     if (block.scope === 'INTEGRADOR') blockedOrgs.add(block.organizationId);
     if (block.scope === 'CONTA' && block.consumerAccountId) blockedAccounts.add(block.consumerAccountId);
@@ -29,10 +23,31 @@ function buildBlockedSets(
   return { blockedOrgs, blockedAccounts };
 }
 
-async function fetchAccountOutboxEvents(
+async function fetchOpenBlocks(tx: TenantTransaction, orgIds: readonly string[]) {
+  if (!tx.accessBlock || typeof tx.accessBlock.findMany !== 'function') return [];
+  const found = await tx.accessBlock.findMany({
+    where: { organizationId: { in: [...orgIds] }, endedAt: null },
+    select: { organizationId: true, scope: true, consumerAccountId: true },
+  });
+  return Array.isArray(found) ? found : [];
+}
+
+async function fetchOverdueComodatoAccountIds(
   tx: TenantTransaction,
+  orgIds: readonly string[],
   accountIds: readonly string[],
-): Promise<readonly OutboxPulseRow[]> {
+): Promise<readonly string[]> {
+  if (!tx.comodatoInstallment || typeof tx.comodatoInstallment.findMany !== 'function') return [];
+  const found = await tx.comodatoInstallment.findMany({
+    where: { organizationId: { in: [...orgIds] }, status: 'VENCIDA', comodatoCharge: { consumerAccountId: { in: [...accountIds] }, deletedAt: null } },
+    select: { comodatoCharge: { select: { consumerAccountId: true } } },
+  });
+  return (Array.isArray(found) ? found : [])
+    .map((row) => row.comodatoCharge?.consumerAccountId ?? null)
+    .filter((id): id is string => Boolean(id));
+}
+
+async function fetchAccountOutboxEvents(tx: TenantTransaction, accountIds: readonly string[]): Promise<readonly OutboxPulseRow[]> {
   if (typeof tx.$queryRaw === 'function') {
     const rows = await tx.$queryRaw<RawOutboxRow[]>`
       SELECT "event_type", "payload", "created_at"
@@ -43,16 +58,14 @@ async function fetchAccountOutboxEvents(
     `;
     return rows.map((row) => ({ eventType: row.event_type, payload: row.payload, createdAt: row.created_at }));
   }
-  if (tx.outboxEvent && typeof tx.outboxEvent.findMany === 'function') {
-    const found = await tx.outboxEvent.findMany({
-      where: { targetSystem: 'XEQMATE' },
-      orderBy: { createdAt: 'desc' },
-      take: 500,
-      select: { eventType: true, payload: true, createdAt: true },
-    });
-    return Array.isArray(found) ? found : [];
-  }
-  return [];
+  if (!tx.outboxEvent || typeof tx.outboxEvent.findMany !== 'function') return [];
+  const found = await tx.outboxEvent.findMany({
+    where: { targetSystem: 'XEQMATE' },
+    orderBy: { createdAt: 'desc' },
+    take: 500,
+    select: { eventType: true, payload: true, createdAt: true },
+  });
+  return Array.isArray(found) ? found : [];
 }
 
 export async function loadXeqmateSignalsByAccounts(
@@ -64,20 +77,14 @@ export async function loadXeqmateSignalsByAccounts(
 
   const orgIds = [...new Set(accounts.map((acc) => acc.organizationId))];
   const accountIdList = accounts.map((acc) => acc.id);
-  const accountIdSet = new Set(accountIdList);
-
-  const [blocks, events] = await Promise.all([
-    tx.accessBlock && typeof tx.accessBlock.findMany === 'function'
-      ? tx.accessBlock.findMany({
-          where: { organizationId: { in: orgIds }, endedAt: null },
-          select: { organizationId: true, scope: true, consumerAccountId: true },
-        })
-      : Promise.resolve([]),
+  const [blocks, overdueIds, events] = await Promise.all([
+    fetchOpenBlocks(tx, orgIds),
+    fetchOverdueComodatoAccountIds(tx, orgIds, accountIdList),
     fetchAccountOutboxEvents(tx, accountIdList),
   ]);
 
-  const { blockedOrgs, blockedAccounts } = buildBlockedSets(Array.isArray(blocks) ? blocks : []);
-  const pulseMap = indexAccountPulses(events, accountIdSet);
+  const { blockedOrgs, blockedAccounts } = buildBlockedSets(blocks, overdueIds);
+  const pulseMap = indexAccountPulses(events, new Set(accountIdList));
 
   for (const acc of accounts) {
     const pulse = pulseMap.get(acc.id);

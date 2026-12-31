@@ -4,6 +4,7 @@ import { findCurrentPolicy } from '@/modules/catalog/domain/catalog-vigency-rule
 import { evaluateAccess } from '@/modules/billing/domain/billing-rules';
 import { openBlock } from '@/modules/billing/server/access-block-service';
 import { syncOverdueComplements } from '@/modules/billing/server/complement-access-sync';
+import { startOfDay } from '@/modules/billing/domain/billing-date-utils';
 
 /**
  * Estado de acesso: avaliação preguiça de vencidos e bloqueio auditado (D-21).
@@ -79,6 +80,13 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
     }
 
     const hasOverdueComplement = await syncOverdueComplements(tx, organizationId, today);
+
+    if (typeof tx.comodatoInstallment?.updateMany === 'function') {
+      await tx.comodatoInstallment.updateMany({
+        where: { organizationId, status: 'EMITIDA', dueDate: { lt: startOfDay(today) } },
+        data: { status: 'VENCIDA' },
+      });
+    }
 
     if (evaluation.integradorBlock || hasOverdueComplement) {
       await openBlock(tx, organizationId, {

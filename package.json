@@ -30,6 +30,7 @@
     "db:deploy:remote": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:catalog": "tsx scripts/seed-catalog.ts",
+    "db:seed:processor": "tsx scripts/seed-processor.ts",
     "db:test:migrate": "node scripts/migrate-test-db.mjs",
     "db:test:rls": "node scripts/test-rls-role-scopes.mjs",
     "db:test:rate-limit": "node scripts/test-rate-limit-pg.mjs"

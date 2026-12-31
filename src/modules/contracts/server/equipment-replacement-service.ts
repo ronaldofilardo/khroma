@@ -11,6 +11,7 @@ import { syncRmaEquipmentServices } from './equipment-rma-service-sync';
 import { reconcileOpenRequestsOnAssetRemoval } from './contract-item-request-guard';
 import { clearItemLocationOnSwap } from '@/modules/locations/server/location-reset-service';
 import { notifyEquipmentRmaOpened } from '@/modules/equipment/server/equipment-custody-notifications';
+import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 
 export async function replaceKitEquipment(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -93,6 +94,7 @@ export async function replaceKitEquipment(session: Session, rawInput: unknown) {
     if (oldAsset.serialNumber) {
       await notifyEquipmentRmaOpened(tx, { oldSerial: oldAsset.serialNumber, kitId: oldAsset.equipmentKitId, actorId: session.userId });
     }
+    await emitXeqmateSignalsForItems(tx, { contractItemIds: [oldAsset.id], trigger: 'MANUALLY_DISABLED', authorized: false, status: 'HARDWARE_INACTIVE', reason: 'Equipamento substituído por RMA.' });
 
     return { ...replacement, migratedServices: [...migratedServices, ...requiredServices] };
   });

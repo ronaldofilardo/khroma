@@ -27,17 +27,20 @@ describe('entitlement-verify-queries', () => {
       hasIntegratorBlock: false,
       hasConsumerBlock: false,
       hasComodatoDefault: false,
+      hasProcessorManualCut: false,
     });
 
     const tx = {
       accessBlock: { findMany: vi.fn().mockResolvedValue([{ scope: 'INTEGRADOR' }, { scope: 'CONTA' }]) },
       comodatoInstallment: { findFirst: vi.fn().mockResolvedValue({ id: 'inst-1' }) },
+      $queryRaw: vi.fn().mockResolvedValue([{ is_cut: true }]),
     } as unknown as TenantTransaction;
 
     expect(await loadFinancialFlags(tx, 'org-1', 'acc-1', 'item-1')).toEqual({
       hasIntegratorBlock: true,
       hasConsumerBlock: true,
       hasComodatoDefault: true,
+      hasProcessorManualCut: true,
     });
   });
 });

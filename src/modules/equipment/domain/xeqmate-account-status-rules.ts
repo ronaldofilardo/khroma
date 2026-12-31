@@ -24,6 +24,11 @@ export const FINANCIAL_OK_TRIGGERS: ReadonlySet<string> = new Set([
   'ACCESS_RELEASED',
 ]);
 
+export const ITEM_ONLY_REVOKE_TRIGGERS: ReadonlySet<string> = new Set([
+  'MANUALLY_DISABLED',
+  'SERVICE_REVOKED',
+]);
+
 type ResolveAccountSignalInput = {
   readonly activeLicenseCount: number;
   readonly hasOpenBlock: boolean;
@@ -38,7 +43,9 @@ export function resolveXeqmateAccountSignal(
   input: ResolveAccountSignalInput,
 ): XeqmateAccountSignalSummary {
   const meta = { lastPulseAt: input.latestPulseAt, lastTrigger: input.latestTrigger };
-  if (input.hasOpenBlock || input.latestEventType === 'LICENSE_REVOKED') {
+  const isAccountRevoke = input.latestEventType === 'LICENSE_REVOKED'
+    && !ITEM_ONLY_REVOKE_TRIGGERS.has(input.latestTrigger ?? '');
+  if (input.hasOpenBlock || isAccountRevoke) {
     return { status: 'BLOQUEADO', ...meta, readyToRelease: false };
   }
   if (input.activeLicenseCount === 0) {

@@ -33,6 +33,7 @@ type Props = {
   readonly status: XeqmateAccountSignalStatus;
   readonly lastPulseAt?: string | null;
   readonly triggerLabel?: string | null;
+  readonly readyToRelease?: boolean;
   readonly hideWhenInactive?: boolean;
   readonly showPartnerName?: boolean;
 };
@@ -41,12 +42,15 @@ export function XeqmateSignalBadge({
   status,
   lastPulseAt,
   triggerLabel,
+  readyToRelease = false,
   hideWhenInactive = false,
   showPartnerName = false,
 }: Props) {
   if (hideWhenInactive && status === 'INATIVO') return null;
   const config = BADGE_CONFIG[status];
-  const label = showPartnerName ? config.partner : config.neutral;
+  const label = status === 'AGUARDANDO_SINAL' && readyToRelease
+    ? (showPartnerName ? 'OK financeiro · Aguardando XEQMATE' : 'OK financeiro · Aguardando Processador')
+    : (showPartnerName ? config.partner : config.neutral);
   const titleParts = [
     triggerLabel ? `Motivo: ${triggerLabel}` : null,
     lastPulseAt ? `Último pulso: ${new Date(lastPulseAt).toLocaleString('pt-BR')}` : 'Aguardando liberação do sinal',

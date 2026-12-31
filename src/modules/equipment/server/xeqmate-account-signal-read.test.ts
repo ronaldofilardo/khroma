@@ -32,6 +32,21 @@ describe('loadXeqmateSignalsByAccounts', () => {
     expect(map.get('ca-religar')?.readyToRelease).toBe(true);
   });
 
+  it('ignora MANUALLY_DISABLED de item único e mantém conta ATIVO enquanto há outras licenças', async () => {
+    const tx = {
+      accessBlock: { findMany: vi.fn().mockResolvedValueOnce([]) },
+      outboxEvent: {
+        findMany: vi.fn().mockResolvedValueOnce([
+          { eventType: 'LICENSE_REVOKED', payload: { trigger: 'MANUALLY_DISABLED', target: { consumerAccountId: 'ca-1' } }, createdAt: new Date('2026-12-30T10:00:00Z') },
+          { eventType: 'LICENSE_GRANTED', payload: { trigger: 'PROCESSOR_SIMULATED_RELEASE', target: { consumerAccountId: 'ca-1' } }, createdAt: new Date('2026-12-20T10:00:00Z') },
+        ]),
+      },
+    } as unknown as TenantTransaction;
+
+    const map = await loadXeqmateSignalsByAccounts(tx, [{ id: 'ca-1', organizationId: 'o-1', activeLicenseCount: 4 }]);
+    expect(map.get('ca-1')?.status).toBe('ATIVO');
+  });
+
   it('tolera tx sem accessBlock/outboxEvent (fallback defensivo)', async () => {
     const map = await loadXeqmateSignalsByAccounts(
       {} as unknown as TenantTransaction,

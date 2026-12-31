@@ -59,7 +59,7 @@ export async function notifyActivationConfirmed(
     await emitNotificationInTx(tx, {
       targetOrganizationId: params.organizationId, type: 'LICENSE_STATUS_CHANGED',
       title: `${params.activatedCount} licença(s) ativada(s)`,
-      body: 'Os serviços confirmados estão liberados para uso.',
+      body: 'Pagamento confirmado. OK financeiro enviado ao Processador para liberação do sinal.',
       href: `/painel/consumidores/${params.consumerAccountId}`, entityType: 'ConsumerAccount', entityId: params.consumerAccountId,
       dedupeKey: `billing:license-activated:${params.chargeId}`, groupCount: params.activatedCount, actorId: params.actorId,
     });

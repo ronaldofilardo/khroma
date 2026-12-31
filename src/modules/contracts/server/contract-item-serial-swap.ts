@@ -6,6 +6,7 @@ import {
   markInventoryInstalled,
   releaseInventoryToConsigned,
 } from './contract-inventory-sync';
+import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 
 /** Troca o vínculo de estoque consignado ao alterar o S/N de hardware Khroma. */
 export async function swapAssetSerialInventory(
@@ -35,6 +36,9 @@ export async function swapAssetSerialInventory(
       organizationId,
       consumerAccountId: asset.consumerAccountId,
     });
+    if (asset.serialNumber !== trimmedSn) {
+      await emitXeqmateSignalsForItems(tx, { contractItemIds: [asset.id], trigger: 'MANUALLY_DISABLED', authorized: false, status: 'HARDWARE_INACTIVE', reason: 'S/N substituído no equipamento do cliente.' });
+    }
   }
   if (trimmedSn) {
     await markInventoryInstalled(tx, {

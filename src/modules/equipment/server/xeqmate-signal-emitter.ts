@@ -93,6 +93,7 @@ export async function emitXeqmateSignalsForScope(
     organizationId: params.organizationId,
     status: 'LIGADO',
     deletedAt: null,
+    ...(params.authorized ? { activationStatus: 'ATIVO' } : {}),
     ...(params.consumerAccountId !== null ? { consumerAccountId: params.consumerAccountId } : {}),
     ...(excluded.length > 0 ? { id: { notIn: [...excluded] } } : {}),
   };

@@ -27,10 +27,10 @@ export function XeqmateClientControlTable({ accounts }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] p-4">
         <div>
           <Heading as="h2" variant="card" className="font-bold">
-            Controle de Sinal por Cliente Final (Simulação SUPORTE)
+            Controle de Sinal por Cliente Final (Contingência SUPORTE)
           </Heading>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Libera ou corta o sinal lógico para a XEQMATE sem alterar boletos ou faturamento.
+            Operação titular no perfil Processador (/painel/processador). Use aqui apenas como contingência ou auditoria.
           </p>
         </div>
         {feedback && (
@@ -63,7 +63,7 @@ export function XeqmateClientControlTable({ accounts }: Props) {
                   <td className="p-3 text-[var(--color-text-secondary)]">{acc.integratorName}</td>
                   <td className="p-3 text-center font-mono text-[var(--color-text-primary)]">{acc.activeLicenseCount}</td>
                   <td className="p-3">
-                    <XeqmateSignalBadge status={acc.signal.status} lastPulseAt={acc.signal.lastPulseAt} showPartnerName />
+                    <XeqmateSignalBadge status={acc.signal.status} lastPulseAt={acc.signal.lastPulseAt} readyToRelease={acc.signal.readyToRelease} showPartnerName />
                   </td>
                   <td className="p-3 text-right">
                     {!hasPaidLicenses ? (
