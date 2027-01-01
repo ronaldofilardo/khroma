@@ -1,6 +1,6 @@
 # Documentação do KHROMA CRM
 
-Índice canônico da pasta `docs/`. **Fonte única de verdade** para versão do schema e commit base — última revisão: **2026-12-26** (commit base `6c58b74`, **69 models**, **50 enums**, **94 migrations**).
+Índice canônico da pasta `docs/`. **Fonte única de verdade** para versão do schema e commit base — última revisão: **2026-12-31** (commit base `3c4cd3f`, **69 models**, **50 enums**, **101 migrations**).
 
 > **Novo na equipe?** Comece pelo [`README.md`](../README.md) da raiz e pelo **[`ONBOARDING.md`](./ONBOARDING.md)**.
 
@@ -48,6 +48,8 @@ Planos e especificações já concluídos ou substituídos, preservados apenas p
 - [`archive/plano-asaas-integrador.md`](./archive/plano-asaas-integrador.md) — Spec F39 Asaas próprio do integrador. *(Nota: preserva cabeçalho "Draft Finalizado", mas já está implementado no código e migrations; pendência LGPD transferida para `ste-dev.md` §8.)*
 - [`archive/plano-gestor-saude-financeira.md`](./archive/plano-gestor-saude-financeira.md) — Spec de Saúde Financeira do Gestor. *(Nota: preserva cabeçalho "Draft Finalizado", mas já está implementado via `20261220213500_f40_gestor_charge_health_fn` e `gestor-integrator-overview-read.ts`.)*
 - [`archive/changelog-entregas.md`](./archive/changelog-entregas.md) — Diário histórico de entregas `ste-dev.md` §8.12–§8.24 (extraído em 2026-12-26 para manter o Hay enxuto).
+- [`archive/plano-correcao-seguranca-lgpd.md`](./archive/plano-correcao-seguranca-lgpd.md) — Plano de correção de segurança e LGPD (itens de código concluídos/absorvidos em `CHECKLIST_SEGURANCA.md`; itens externos em `ste-dev.md` §8).
+- [`archive/plano-execucao-auditoria-geral.md`](./archive/plano-execucao-auditoria-geral.md) — Plano de execução da auditoria geral (Fases 1–3 e 5–8 concluídas; Fases 4 e 9 acompanhadas em `ste-dev.md` §8).
 
 ## 4. Peanuts & Verificação de Deriva (`docs-drift`)
 

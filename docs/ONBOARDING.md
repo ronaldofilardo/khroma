@@ -54,6 +54,7 @@ O fluxo central é: o **SUPORTE** licencia o **Gestor**, o **Gestor** licencia o
      ```
      Depois execute `pnpm db:test:rls`. O teste exige um `DATABASE_TEST_URL` de `khroma_db_test`; não o rode como superuser nem contra produção.
    - `SEED_SUPPORT_EMAIL` e `SEED_SUPPORT_PASSWORD` são obrigatórios para o seed (a validação atual em `prisma/seed.ts` exige ao menos 8 caracteres, mas o `.env.example` recomenda 12+ — use 12+!).
+   - Para habilitar o papel `PROCESSADOR` (XEQMATE) localmente, defina `SEED_PROCESSOR_ORG_NAME`, `SEED_PROCESSOR_NAME`, `SEED_PROCESSOR_EMAIL` e `SEED_PROCESSOR_PASSWORD` e rode `pnpm db:seed:processor` (`scripts/seed-processor.ts`).
    - `FIELD_ENCRYPTION_KEY` (64 hex chars / 32 bytes), `FIELD_HASH_PEPPER` e `RATE_LIMIT_KEY_SECRET` (mín. 32 bytes, mesmo valor em todas as instâncias) são necessários para os fluxos correspondentes.
    - Segredos de integração (`ASAAS_*`, `LEAD_INGESTION_SECRET`, `ACCEPTANCE_PROOF_SECRET`, `XEQMATE_*`) são *fail-closed* fora de `test`.
 3. **Aplique as migrations no banco local:**
@@ -99,7 +100,10 @@ src/
 │   ├── authorize.ts           # RBAC por permissão atômica (assertAuthorized)
 │   ├── permissions.ts         # Catálogo de permissões
 │   ├── role-permissions.ts    # Matriz papel → permissões
-│   ├── session.ts             # Sessão e getCachedSession()
+│   ├── session.ts             # Sessão e getCachedSession() / getCachedPassiveSession()
+│   ├── session-store.ts       # Persistência de sessão (idle 30 min, absoluto 8h, throttle 5 min)
+│   ├── catalog-cache.ts       # Cache global não-PII do catálogo (120s, tags)
+│   ├── global-config-cache.ts # Cache global não-PII de políticas/prazos/geo (120s, tags)
 │   ├── audit.ts               # recordAudit (append-only)
 │   ├── rate-limit-pg.ts       # Rate limit persistente (PostgreSQL)
 │   ├── rate-limit.ts          # Rate limit local/teste (sliding window FIFO)
@@ -183,6 +187,8 @@ Diagrama visual do fluxo: [`ARQUITETURA_UML.md`](./ARQUITETURA_UML.md) §2.
 ```bash
 pnpm test src/server/authorize.test.ts   # um arquivo específico
 pnpm test                                # suíte inteira (Vitest)
+pnpm db:test:rls                         # integração RLS por escopo de papel (khroma_db_test)
+pnpm db:test:rate-limit                  # concorrência do rate limit em PostgreSQL
 pnpm lint                                # ESLint (inclui limites de tamanho/complexidade)
 pnpm typecheck                           # tsc --noEmit
 pnpm deps:check                          # dependency-cruiser

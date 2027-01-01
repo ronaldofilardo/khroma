@@ -43,11 +43,11 @@ export const INTEGRADOR_CLIENTES_SECTIONS: readonly AcademySection[] = [
           },
           {
             title: 'Peça a 1ª licença em 1 clique',
-            description: 'Se quiser adiantar, marque "Já solicitar 1ª licença ao vincular" antes de salvar.',
+            description: 'Se quiser adiantar, marque "Já solicitar 1ª licença ao vincular" antes de salvar. No boleto da 1ª licença, você pode clicar em "Gerar Boleto via Asaas" / "Abrir Boleto Asaas" ou informar pagamento.',
           },
           {
             title: 'Clique em "+ Vincular à Conta"',
-            description: 'O aparelho passa a aparecer na ficha do cliente para registrar a localização.',
+            description: 'O aparelho passa a aparecer na ficha do cliente. A liberação do sinal exige pagamento confirmado e check-in de GPS válido.',
           },
         ],
       },
@@ -63,7 +63,7 @@ export const INTEGRADOR_CLIENTES_SECTIONS: readonly AcademySection[] = [
         columns: ['Etiqueta na tela', 'O que significa', 'O que você faz'],
         rows: [
           ['AGUARDANDO S/N', 'Falta informar o número de série da etiqueta.', 'Informe ou atribua o S/N do aparelho.'],
-          ['AGUARDANDO PAGAMENTO', 'O 1º boleto ainda não foi confirmado.', 'Pague e clique para informar pagamento.'],
+          ['AGUARDANDO PAGAMENTO', 'O 1º boleto ainda não foi confirmado.', 'Use "Gerar Boleto via Asaas" / "Abrir Boleto Asaas", pague e informe o pagamento.'],
           ['AGUARDANDO LOCALIZAÇÃO', 'Boleto pago, mas falta o check-in no local.', 'Faça o registro de GPS no cliente.'],
           ['INSTALADO (aguardando ativação)', 'Aparelho vinculado, sem licença ativa ainda.', 'Solicite a ativação da 1ª licença.'],
           ['ATIVO (Comodato) / EQUIPAMENTO ATIVO', 'Equipamento em uso regular.', 'Nenhuma ação pendente.'],
@@ -71,6 +71,7 @@ export const INTEGRADOR_CLIENTES_SECTIONS: readonly AcademySection[] = [
           ['LICENÇA ATIVA', 'Licença liberada e funcionando.', 'Acompanhe no fechamento mensal.'],
           ['LICENÇA BLOQUEADA', 'Licença parada por pendência ou bloqueio.', 'Confira pagamentos ou fale com o suporte.'],
           ['DESLIGADO (não cobrado)', 'Item desligado. Não entra na fatura.', 'Ligue novamente só quando for usar.'],
+          ['DESATIVADO', 'Item desativado: sinal permanece bloqueado (fail-closed) mesmo em nova verificação.', 'Solicite nova ativação apenas se for religar o serviço.'],
         ],
       },
     ],

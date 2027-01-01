@@ -42,7 +42,7 @@ export const FUNCIONARIO_FLOWCHART: ProfileFlowchart = {
       sublabel: 'Leitura operacional',
       actor: 'FUNCIONARIO',
       summary: 'Consulte a lista de clientes e confira os equipamentos vinculados a cada conta (sem dados financeiros).',
-      sectionId: 'clientes',
+      sectionId: 'consumidores',
       panelHref: '/painel/consumidores',
     },
     {

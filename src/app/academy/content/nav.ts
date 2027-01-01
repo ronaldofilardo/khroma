@@ -26,12 +26,12 @@ export const PUBLIC_NAV: readonly NavItem[] = [
 export const SUPPORT_PROFILE: ProfileCard = {
   slug: 'suporte',
   label: 'Suporte Global',
-  tagline: 'Rede, faturamento, estoque, demanda e auditoria',
+  tagline: 'Visão Executiva, rede, faturamento, Setup, estoque e auditoria',
   icon: 'life-buoy',
 };
 
 export const PUBLIC_PROFILES: readonly ProfileCard[] = [
-  { slug: 'gestor', label: 'Gestor Regional', tagline: 'Carteira, saúde financeira, integradores e distribuição', icon: 'briefcase' },
+  { slug: 'gestor', label: 'Gestor Regional', tagline: 'Carteira, Extrato B2B, NF de repasse e distribuição', icon: 'briefcase' },
   { slug: 'coordenador', label: 'Coordenador', tagline: 'Triagem e acompanhamento de leads da região', icon: 'users' },
   { slug: 'integrador', label: 'Integrador', tagline: 'Clientes, equipamentos, GPS e financeiro', icon: 'handshake' },
   { slug: 'funcionario', label: 'Funcionário', tagline: 'Operação técnica e check-in de localização', icon: 'clipboard' },

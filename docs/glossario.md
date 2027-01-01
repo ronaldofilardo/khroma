@@ -1,6 +1,6 @@
 # KHROMA CRM — Glossário Canônico
 
-**Versão:** 2.3 · **Data:** 2026-12-26
+**Versão:** 2.4 · **Data:** 2026-12-31
 
 Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda entidade, operação e rótulo de interface entra aqui antes de ser codificado. Sinônimo não registrado é proibido no código, na UI e nos relatórios.
 
@@ -24,8 +24,9 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Organização | `organization` | Organização | Pessoa jurídica cadastrada no CRM. É a unidade de tenant. Naturezas: `OPERADORA` (SUPORTE), `PARCEIRA` (Gestor e Integrador), `CONSUMIDORA` (cliente final). |
 | Natureza da organização | `organizationKind` | Natureza | `OPERADORA`, `PARCEIRA`, `CONSUMIDORA`. |
 | Usuário de acesso | `user` | Usuário | Credencial de acesso vinculada a uma organização e a um papel. |
-| SUPORTE | `SUPORTE` | Suporte Global Khroma | Papel da operadora. Homologa produtos, cadastra empresas fornecedoras, dá entrada em lotes, gerencia estoque central e parametriza o sistema. |
-| Processador | `PROCESSADOR` | Processador | Parceiro externo responsável pelo processamento de imagens e entrega nos seus equipamentos/aplicativos (ex.: XEQMATE). Acessa exclusivamente o status operacional de adimplência e o simulador de toggle de sinal (`/painel/processador`), sem acesso a valores financeiros, margens ou PII. |
+| SUPORTE | `SUPORTE` | Suporte Global Khroma | Papel da operadora. Homologa produtos, cadastra empresas fornecedoras, dá entrada em lotes, gerencia estoque central e parametriza o sistema (menu **Setup**). |
+| Estoquista | `ESTOQUISTA` | Estoquista | Papel operacional da operadora focado em entrada de lotes via scanner (`/painel/distribuicao/scanner`) e movimentação física de hardware, sem acesso financeiro ou a notificações. |
+| Processador | `PROCESSADOR` | Processador | Parceiro externo responsável pelo processamento de imagens e entrega nos seus equipamentos/aplicativos (ex.: XEQMATE). Acessa exclusivamente o status operacional de adimplência, o painel de itens sem PII (`productCode`, `productName`, `serialNumber`, `activationStatus`, `needsSignalRelease`) e o simulador de toggle de sinal (`/painel/processador`), sem acesso a valores financeiros, margens ou PII. |
 | Gestor / Master | `GESTOR` | Gestor | Papel que administra uma carteira comercial de Integradores. |
 | Gestor Distribuidor | `isDistributor: true` | Distribuidor Autorizado | Gestor regional credenciado com armazém físico de hardware, que recebe remessas da Khroma e abastece integradores da sua carteira. |
 | Coordenador | `COORDENADOR` | Coordenador | Papel de equipe do Gestor ou do Integrador, com permissões delegadas. |
@@ -131,6 +132,8 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Conta Asaas do Integrador | `IntegratorAsaasAccount` | Asaas Próprio | Configuração da conta Asaas própria do Integrador (canal `INTEGRADOR_ASAAS`, F39). |
 | Cliente Asaas do Integrador | `IntegratorAsaasCustomer` | Cliente no Asaas Próprio | Mapeamento entre `ConsumerAccount` e `asaasCustomerId` na conta Asaas própria do Integrador. |
 | Repasse | `settlement` | Repasse | Valor devido a Gestor ou Integrador, calculado sobre a cobrança paga. |
+| Nota Fiscal de Distribuição | `DistributionInvoice` | NF de Repasse / Fornecedor | Documento fiscal enviado por Gestor (em `/painel/extrato`) ou registrado para Fornecedor (em `/painel/apuracao`), agrupado por período e com unicidade parcial por organização emissora (`distribution_invoices`). |
+| Extrato B2B & Repasse | `gestorIntegratorB2b` | Extrato / Financeiro B2B | Visão financeira B2B do Gestor sobre fechamentos, comodatos, retiradas 30d e repasses da carteira, com omissão física de valores B2C cobrados pelo integrador ao consumidor final. |
 | Regra de repasse | `settlementRule` | Regra de repasse | Percentual ou valor fixo configurado pelo SUPORTE. |
 | Inadimplência | `delinquency` | Inadimplência | Condição de cobrança vencida que aciona suspensão. |
 | Máquina de inadimplência | `delinquencyPolicy` | Política de inadimplência | Prazos e efeitos configuráveis exclusivamente pelo SUPORTE. |
@@ -143,7 +146,8 @@ Vocabulário controlado do projeto. Regra R-01: **um conceito = um nome**. Toda 
 | Destinatário | `NotificationRecipient` | Destinatário | Registro individual por usuário com estado de leitura (`readAt`). Isolado por `user_id` via RLS. |
 | Preferência de aviso | `NotificationPreference` | Preferências | Configuração individual de silenciamento por tipo de `AVISO`. Nunca se aplica a `PENDENCIA`. |
 | Pendência | `PENDENCIA` | Pendência | Notificação que exige ação no sistema. Só sai do contador quando resolvida, mesmo já lida. |
-| Aviso | `AVISO` | Aviso | Notificação informativa. Sai do contador ao ser lida; avisos lidos permanecem visíveis por 30 dias. |
+| Aviso | `AVISO` | Aviso | Notificação informativa. Sai do contador ao ser lida; avisos lidos permanecem visíveis por 30 dias. Inclui avisos proativos ao Gestor (`GESTOR_FIRST_LICENSE_ACTIVITY`, `GESTOR_COMODATO_PAYMENT_REPORTED`, `GESTOR_PORTFOLIO_EQUIPMENT_ALERT`, `GESTOR_LOCATION_SLA_ALERT`). |
+| Setup | `configuracoes` | Setup | Menu de parametrização da operadora (`SUPORTE` em `/painel/configuracoes`), reunindo Produtos & Serviços, Empresas Fornecedoras, Inadimplência, Prazos do fechamento, Geolocalização e Usuários (`SUPORTE` e `PROCESSADOR`). |
 
 ### 2.9 Operação e governança
 

@@ -18,8 +18,8 @@ export const COORDENADOR_PAGE: AcademyPage = {
           type: 'paragraphs',
           items: [
             'No primeiro acesso, leia e aceite os termos vigentes na tela "Aceite os termos para continuar".',
-            'A home mostra cards de Leads na região, Em aberto e Convertidos, com o botão "Abrir leads da região".',
-            'O sino no topo abre a Central de Notificações (/painel/notificacoes), separando Pendências e Avisos.',
+            'A home mostra cards de Leads na região, Em aberto e Convertidos, com a faixa recolhível "Entenda o fluxo completo" (com alternador "Meu fluxo" / "Fluxo do integrador" para consulta somente leitura).',
+            'No topo ficam o sino da Central de Notificações (/painel/notificacoes) e o botão "Reportar erro" (envia descrição e rota sem imagem, gerando protocolo para o suporte).',
           ],
         },
       ],
@@ -55,9 +55,11 @@ export const COORDENADOR_PAGE: AcademyPage = {
         {
           type: 'defgrid',
           items: [
+            { term: 'Escopo regional (somente leitura)', definition: 'Acesso restrito a leads, eventos, rotas DDD, organizações/usuários da carteira, documentos legais e notificações próprias — sem escritas de Gestor.' },
             { term: 'Financeiro', definition: 'Extrato, faturamento e apuração ficam com GESTOR ou SUPORTE.' },
             { term: 'Estoque', definition: 'Distribuição e pedidos de equipamento não aparecem no seu menu.' },
             { term: 'Equipe e Configurações', definition: 'Gestão de equipe, produtos, preços e prazos ficam fora do seu perfil.' },
+            { term: 'Sessão', definition: 'Por segurança, o sistema desconecta após 30 min de inatividade ou 8 h contínuas de uso.' },
           ],
         },
       ],

@@ -66,7 +66,7 @@ src/modules/
 └── outbox/         # Fila transacional (outbox_events) para processamento assíncrono   [Peanut]
 ```
 
-> **Nota histórica (R-03):** os monolitos antigos (`catalog-service.ts`, `billing-service.ts`, `configuracoes/actions.ts` e posteriormente `consumer-charge-service.ts`) foram decompostos em serviços menores por sub-domínio, sem fachada/barrel temporário. O kernel transversal fica em `src/server/` (`tenant-transaction.ts`, `authorize.ts`, `audit.ts`, `persistence-errors.ts`, `rate-limit-pg.ts`, `rate-limit.ts`). Os entrypoints reais de cada módulo estão documentados no respectivo `README.md` (Peanut).
+> **Nota histórica (R-03):** os monolitos antigos (`catalog-service.ts`, `billing-service.ts`, `configuracoes/actions.ts` e posteriormente `consumer-charge-service.ts`) foram decompostos em serviços menores por sub-domínio, sem fachada/barrel temporário. O kernel transversal fica em `src/server/` (`tenant-transaction.ts`, `authorize.ts`, `audit.ts`, `persistence-errors.ts`, `rate-limit-pg.ts`, `rate-limit.ts`, `catalog-cache.ts`, `global-config-cache.ts`, `session-store.ts`, `session-token.ts`, `authenticate.ts`). Os entrypoints reais de cada módulo estão documentados no respectivo `README.md` (Peanut).
 
 ### 3.2 RLS e visibilidade hierárquica
 
@@ -93,9 +93,10 @@ Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem is
 5. **Catálogo do SUPORTE** — tabelas de configuração globais (`products`, `responsible_companies`, `product_company_links`, `license_prices`, `product_participations`, `delinquency_policies`): escrita somente em `SUPORTE`; `products` tem `SELECT` para parceiros autenticados (`config:read`, Sprint B §6.1) e `license_prices` tem `SELECT` adicional para `INTEGRADOR` (o integrador paga esse valor ao SUPORTE e apura o faturamento do seu painel — Sprints C/D). As demais não são lidas por parceiros.
 6. **SYSTEM** — `app.current_scope = 'SYSTEM'` (sem sessão, `executeSystemTransaction`): webhook Asaas e rotinas preguiçosas de bloqueio/liberação de acesso (Sprint F). Alcança `charges`, `charge_items`, `closing_reports`, `closing_report_lines`, `asaas_events`, `operational_fee_entries`, `access_blocks` (políticas `*_system_all`) e leitura de `delinquency_policies` (prazo do bloqueio). O ator é o SISTEMA: `AuditLog.actorId` nulo. `distribution_runs` e `distribution_lines` têm as mesmas políticas `*_system_all` por simetria com as demais tabelas de negócio, mas hoje a apuração é sempre disparada pelo SUPORTE.
 7. **Extrato do Gestor (ator de distribuição)** — `actor_org_id = app.current_organization_id` em `distribution_lines`, com `SELECT` nos `distribution_runs` que contêm alguma linha própria (subconsulta `EXISTS`). É o único caminho de leitura do parceiro nessas tabelas: o Gestor vê só as parcelas da sua carteira regional; o SUPORTE tem `ALL` pela via global e o integrador nenhuma política (não é ator de distribuição, §6.7 do escopo).
-8. **Processador (XEQMATE — `20261229011000_add_processador_role_rls`)** — escopo `PROCESSADOR` sem `SELECT` direto em `consumer_accounts`, `contract_items`, `charges`, `comodato_charges` ou `comodato_installments`. Lê apenas projeções operacionais não-sensíveis via funções SQL controladas (`list_processor_signal_accounts`, `list_processor_account_active_items`, `list_processor_outbox_signals`) e possui `INSERT` restrito em `outbox_events` (`target_system = 'XEQMATE'`) e `audit_logs`.
+8. **Processador (XEQMATE — `20261229011000_add_processador_role_rls`, `20261230225500_p0_account_vs_item_revoke_signal`, `20261230231000_p1_processor_items_and_notify_scope`)** — escopo `PROCESSADOR` sem `SELECT` direto em `consumer_accounts`, `contract_items`, `charges`, `comodato_charges` ou `comodato_installments`. Lê apenas projeções operacionais não-sensíveis via funções SQL controladas (`list_processor_signal_accounts`, `list_processor_account_items_overview`, `list_processor_outbox_signals`) e possui `INSERT` restrito em `outbox_events` (`target_system = 'XEQMATE'`) e `audit_logs`.
 9. **Estoquista (`20261230090000_role_scoped_rls`, `20261230100000_role_scoped_rls_write_guards`, `20261230110000_stock_batch_read_scope`, `20261230120000_stock_batch_completion_visibility`)** — escopo próprio, sem herdar o global SUPORTE. Restringe leitura a organização e sessão próprias, catálogo mínimo, lotes de recebimento (inclusive o lote concluído na transação atual) e registros relacionados ao lote selecionado; escrita limitada ao recebimento/estorno de inventário e às atualizações de progresso do pedido/alocação. O contexto `app.current_equipment_batch_id` é transacional e é definido pelo servidor no fluxo do scanner.
-10. **Coordenador (`20261230090000_role_scoped_rls`)** — escopo próprio de leitura regional de organizações, leads, eventos e rotas DDD da sua carteira. Não herda as escritas de GESTOR; `AS RESTRICTIVE` bloqueia leituras fora da allowlist e operações de escrita de negócio. Permanecem apenas mudanças pessoais de sessão, notificações e aceite legal.
+10. **Coordenador (`20261230090000_role_scoped_rls`, `20261231100000_f41_gestor_rls_hardening`)** — escopo próprio de leitura regional de organizações, leads, eventos e rotas DDD da sua carteira, além de leitura em `legal_documents`/`legal_document_versions` e `INSERT` em `audit_logs`. Não herda as escritas de GESTOR; `AS RESTRICTIVE` bloqueia leituras fora da allowlist e operações de escrita de negócio. Permanecem apenas mudanças pessoais de sessão, notificações e aceite legal.
+11. **Hardening B2B/RLS do Gestor (`20261231100000_f41_gestor_rls_hardening`, `20261231110000_f42_gestor_charge_health_split_and_timestamps`, `20261231120000_f43_gestor_proactive_notification_types`, verificado em `scripts/test-rls-gestor-hardening.mjs`)** — `GESTOR` pode inserir usuários `INTEGRADOR` em orgs `PARCEIRA` da carteira, revogar sessões de `COORDENADOR`, gerenciar `integrator_asaas_customers` da carteira e ler hardware/pedidos da carteira (`equipment_requests`, `equipment_request_fulfillments`, `equipment_movements`, `equipment_dispatch_documents`, `equipment_batches`) mesmo quando não-distribuidor; fica bloqueado de `DELETE` em `organizations`, `equipment_inventories` e `integrator_asaas_accounts` (policies `FOR ALL` substituídas) e protegido por trigger de coluna em `contract_items` (`guard_contract_items_gestor_update`); comodato acompanha `organizations.manager_id` ao vivo; `list_gestor_charge_health` expõe parcelas split e timestamps sem vazar valores monetários B2C.
 
 **Escopo `AUTH`** — caminho estreito usado por login, logout e validação de sessão, quando ainda não existe ator. Alcança somente:
 
@@ -113,7 +114,7 @@ Toda comparação usa `NULLIF(current_setting('app.x', true), '')::uuid`. Sem is
 
 **Tabelas append-only.** `audit_logs` e `consent_records` têm apenas políticas de `INSERT` e `SELECT`, mais `REVOKE UPDATE, DELETE ... FROM PUBLIC` na migration. Em qualquer escopo, alteração afeta zero linhas.
 
-**Desvio documentado:** `// ste-exception R-24` — o padrão canônico da STE-DEV assume um único caminho de acesso por tabela; este sistema possui sete caminhos de negócio mais um caminho de autenticação, por design.
+**Desvio documentado:** `// ste-exception R-24` — o padrão canônico da STE-DEV assume um único caminho de acesso por tabela; este sistema possui múltiplos caminhos de negócio (tenant, carteiras, `SUPORTE`, `ESTOQUISTA`, `PROCESSADOR`, `COORDENADOR`, `SYSTEM`, distribuição) mais o caminho `AUTH`, e caches globais não-PII (`catalog-cache.ts` e `global-config-cache.ts`, `unstable_cache` 120s via `executeSystemTransaction` após `assertAuthorized`), por design.
 
 **Denormalização deliberada:** `integratorId` e `managerId` nas tabelas de carteira (`Organization`, `Contract`, `License`, `Charge`, `Ticket`) para evitar subconsulta por linha e manter performance em listagens.
 
@@ -149,7 +150,7 @@ Registro R-45. Cada dívida abaixo é conhecida, tem fase de quitação e não �
 | A1 | MFA do SUPORTE não implementado (schema pronto) | F1 | F2 |
 | A2 | Sanitização de exportação (CSV/XLSX) não implementada | F1 | F6 |
 | A3 | Identidade visual definitiva (substituição opcional dos `.woff2` da Axiforma se adquiridos) | Decisão D1 | ✅ Aplicada em 2026-12-18 (tokens KHROMA + `Plus Jakarta Sans` + `JetBrains Mono`) |
-| A4 | Sem `prisma/seed.ts` em execução automatizada | F1 | F7 (seed em pipeline de provisionamento) |
+| A4 | Sem `prisma/seed.ts` em execução automatizada | F1 | F7 (seed em pipeline de provisionamento; `scripts/seed-processor.ts` criado para bootstrap do `PROCESSADOR`) |
 | A5 | Textos legais são rascunho | F1 | Revisão jurídica antes de produção |
 | A6 | Rate limiter PostgreSQL compartilhado; memória apenas para uso local/testes | F1 | ✅ Persistência atômica nas rotas críticas; fail-closed se o armazenamento falhar |
 
@@ -224,7 +225,7 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
 ## 8. Pendências Pré-Produção
 
 1. **Modelo de assinatura no Asaas:** recorrência automática vs. cobrança manual por ciclo (pré-condição de F4/F5).
-2. **Identidade visual:** logotipo, paleta e tipografia KHROMA (tokens provisórios na F1, troca posterior sem redesign).
+2. **Identidade visual:** ✅ Aplicada em 2026-12-18 (tokens KHROMA + `Plus Jakarta Sans` + `JetBrains Mono`, ver §3.5 A3).
 3. **Dados do controlador:** razão social, CNPJ, endereço, encarregado/canal (CF-08, CF-12).
 4. **Contratos de operadores:** Asaas, e-mail, hospedagem (CF-11).
 5. **Runbook de incidente:** comunicação à ANPD (CF-09).
@@ -241,17 +242,19 @@ O CRM registra exclusivamente o **estado lógico/operacional** dos dispositivos 
 
 ## 9. Matriz de Cadastro (quem cadastra quem)
 
-| Entidade criada | SUPORTE | Gestor | Coordenador | Integrador | Funcionário |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Gestor (Master) | ✅ exclusivo | — | — | — | — |
-| Coordenador | ✅ | ✅ | — | — | — |
-| Integrador | ✅ | ✅ | — | — | — |
-| Funcionário | ✅ | — | — | ✅ | — |
-| Organização consumidora | ✅ | — | — | ✅ | ✅ (se delegado) |
-| Perfil / Permissão / Catálogo | ✅ exclusivo | — | — | — | — |
-| Regra de repasse | ✅ exclusivo | — | — | — | — |
-| Parâmetros de inadimplência | ✅ exclusivo | — | — | — | — |
-| Distribuição de lead | ✅ exclusivo | — | — | — | — |
+| Entidade criada | SUPORTE | Estoquista | Processador | Gestor | Coordenador | Integrador | Funcionário |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Gestor (Master) | ✅ exclusivo | — | — | — | — | — | — |
+| Coordenador | ✅ | — | — | ✅ | — | — | — |
+| Integrador | ✅ | — | — | ✅ | — | — | — |
+| Funcionário | ✅ | — | — | — | — | ✅ | — |
+| Estoquista | ✅ exclusivo | — | — | — | — | — | — |
+| Processador | ✅ exclusivo | — | — | — | — | — | — |
+| Organização consumidora | ✅ | — | — | — | — | ✅ | ✅ (se delegado) |
+| Perfil / Permissão / Catálogo | ✅ exclusivo | — | — | — | — | — | — |
+| Regra de repasse | ✅ exclusivo | — | — | — | — | — | — |
+| Parâmetros de inadimplência | ✅ exclusivo | — | — | — | — | — | — |
+| Distribuição de lead | ✅ exclusivo | — | — | — | — | — | — |
 
 ---
 
@@ -288,7 +291,7 @@ Valor fixo e imutável: R$ 299,00 ou R$ 1.234,00, a taxa é R$ 2,00. Não é per
 
 ---
 
-**Última atualização:** 2026-12-26  
+**Última atualização:** 2026-12-31  
 **Próxima revisão:** ao concluir revisão jurídica pré-produção (F7)
 
 ---

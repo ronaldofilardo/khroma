@@ -1,6 +1,8 @@
 # TRD — KHROMA CRM
 **Documento de Requisitos Técnicos**  
-Versão: 1.3 | Data: 2026-12-26 | Contagens e commit base: ver [README.md](./README.md) (fonte única) + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+Versão: 1.4 | Data: 2026-12-31 | Contagens e commit base: ver [README.md](./README.md) (fonte única) + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+
+> **Atualizações técnicas 2026-12-27 → 2026-12-31 (`bf098ee` → `3c4cd3f`):** Visão Executiva SUPORTE (`/painel/financeiro-executivo`), `DistributionInvoice` por período/fornecedor/gestor (`/painel/apuracao` e `/painel/extrato`), `FlowStepsStrip`, papel `PROCESSADOR` (`/painel/processador` + `scripts/seed-processor.ts` + hardening de sinal XEQMATE), menu `Setup` (`/painel/configuracoes` + aba Usuários), limites de sessão (`SESSION_ABSOLUTE_TTL_MS = 8h`, throttle `SESSION_REFRESH_THRESHOLD_MS = 5 min`, `getCachedPassiveSession`), caches globais não-PII (`catalog-cache.ts` e `global-config-cache.ts`, TTL `120s` com `revalidateTag`), índices de auditoria/outbox (`20261231000000`) e hardening B2B/RLS do Gestor (`f41–f43`, `scripts/test-rls-gestor-hardening.mjs`).
 
 > **Atualizações técnicas recentes (2026-12-19 → 2026-12-24):** Vercel `gru1` com Fluid Compute, pooler PgBouncer (`connection_limit=5&pool_timeout=10`), Vitest 4, cobertura global ≥ 80% (`07b85d0`), `minimatch` override `^11.0.8`, bloqueio de indexação (`X-Robots-Tag` + `src/app/robots.ts`), pushdown CTE em `stock-tracking-*` e `equipment-map-repository.ts`, `loadIntegratorEquipmentPageData` consolidado (2→1 tx tenant), índices `20261223120000_stock_performance_indexes` + 8 migrations de 2026-12-24 (RLS `ddd_routes`/least-privilege, 3 FKs `Restrict` + 25 índices, índices únicos parciais, drop PII plaintext de `consumer_accounts` e índice parcial `outbox_events_xeqmate_created_at_idx`), `pnpm deps:check` com 0 violações/0 ciclos (`9afb4c1`), remoção de `@prisma/client` do domínio e da UI (`e5ae2f5`, `df0e4cd`, `fd75425`), `AppError` semântico em `equipment` (`d21d0d5`, `317f48e`), otimizações de listas (`f263433`), paginação server-side em `/painel/integradores` (`5966f60`) e build fix `67f5f9c`. Detalhes em [`archive/changelog-entregas.md`](./archive/changelog-entregas.md) §8.19–8.24.
 
@@ -65,24 +67,27 @@ Versão: 1.3 | Data: 2026-12-26 | Contagens e commit base: ver [README.md](./REA
 /entrar                              → Login (Server Action)
 /painel                              → Dashboard autenticado (layout com sidebar)
   /painel/integradores               → CRUD Integradores (Gestor/SUPORTE)
-  /painel/coordenadores              → CRUD Coordenadores
-  /painel/funcionarios               → CRUD Funcionários (Integrador)
+  /painel/gestores                   → Gestores e detalhe /painel/gestores/integrador/[integratorId]?aba=financeiro-b2b
+  /painel/equipe                     → Coordenadores (Gestor) e Funcionários (Integrador)
   /painel/consumidores               → Organizações consumidoras (Integrador)
-  /painel/equipamentos               → Inventário, remessas, comodato
-  /painel/contratos                  → Contratos, itens, habilitação
-  /painel/cobrancas                  → Charges, boletos, taxa R$ 2,00
-  /painel/fechamentos                → ClosingReport, linhas 1:1 + fee
-  /painel/inadimplencia              → DelinquencyCase, AccessBlock
-  /painel/distribuicao               → DistributionRun/Lines (Gestor/SUPORTE)
-  /painel/leads                      → Caixa entrada, triagem, atribuição (SUPORTE)
-  /painel/configuracoes              → Catálogo, SPE, participações, preços, DDD, políticas (SUPORTE)
-  /painel/auditoria                  → AuditLog paginado/filtravel (SUPORTE)
-  /painel/usuarios                   → Gestão usuários, status, MFA, sessões
+  /painel/equipamentos               → Inventário, remessas, comodato (Integrador)
+  /painel/financeiro                 → Cobranças, fechamentos e Asaas próprio (Integrador)
+  /painel/financeiro-executivo       → Visão Executiva e simulador (SUPORTE)
+  /painel/faturamento                → Faturamento (SUPORTE)
+  /painel/apuracao                   → Apuração, DistributionRun/Lines e DistributionInvoice (SUPORTE)
+  /painel/extrato                    → Extrato B2B & Repasse + NF de repasse (Gestor)
+  /painel/saude-financeira           → Saúde Financeira da carteira sem receita B2C (Gestor)
+  /painel/distribuicao               → Estoque central/distribuidor ou leitura de carteira (Gestor) e /scanner (Estoquista)
+  /painel/leads                      → Caixa entrada, triagem, atribuição (SUPORTE) e /painel/meus-leads
+  /painel/configuracoes              → Setup: Catálogo, SPE, participações, preços, prazos, geo e Usuários (SUPORTE)
+  /painel/processador                → Simulador de sinal XEQMATE sem PII (PROCESSADOR)
+  /painel/simulador                  → Simulador de sinal XEQMATE (SUPORTE)
+  /painel/auditoria                  → AuditLog paginado/filtrável (SUPORTE)
 /termos                              → LegalDocumentVersion VIGENTE (público)
 /privacidade                         → LegalDocumentVersion VIGENTE (público)
 /api/leads/ingest                    → Ingestão lead (segredo, rate limit, Zod)
-/api/asaas/webhook                   → Webhook Asaas (HMAC, idempotência)
-/api/signals                         → OperationalSignal (futuro, schema pronto)
+/api/webhooks/asaas                  → Webhook Asaas operadora e /[slug] para integrador (HMAC, idempotência)
+/api/v1/entitlements/verify          → Verificação de entitlement XEQMATE (HMAC + fail-closed)
 ```
 
 ### 2.3 Padrões de Código (Frontend)
@@ -104,7 +109,7 @@ Versão: 1.3 | Data: 2026-12-26 | Contagens e commit base: ver [README.md](./REA
 - **Bundle:** Next.js otimiza automaticamente; `next build` analisa
 - **Imagens:** `next/image` (não usado ainda — Zero Imagem)
 - **Fonts:** fontes variáveis locais self-hosted (`4c6dc54`), sem dependência externa em runtime (compatível com CSP `font-src 'self'`)
-- **Cache:** `fetch` com `next: { revalidate: 60 }` em dados semi-estáticos (catálogo); `no-store` em dados sensíveis
+- **Cache:** `unstable_cache` com TTL `120s` e invalidação por tag (`GLOBAL_CACHE_TAGS` / `invalidateGlobalCacheTag`) em `src/server/catalog-cache.ts` (`CATALOG_REVALIDATE_SECONDS = 120`) e `src/server/global-config-cache.ts` (`DEFAULT_REVALIDATE_SECONDS = 120`) apenas para dados globais não-PII; `Cache-Control: no-store` em dados sensíveis e APIs privadas.
 - **Streaming:** `Suspense` em listas paginadas pesadas
 
 ---
@@ -156,7 +161,7 @@ src/modules/
 | **Server Actions = API** | `src/app/**/actions/*.ts` — validação Zod + `assertAuthorized` + `executeTenantTransaction` |
 | **Kernel transversal** | `src/server/audit.ts` (`recordAudit`), `src/server/persistence-errors.ts` (`isUniqueConstraintError`) |
 | **Contexto de transação** | `executeTenantTransaction(ctx, fn)` injeta `app.current_organization_id`, `app.current_actor_id`, `app.current_scope` via `set_config(..., true)` |
-| **RLS forçada** | Toda tabela negócio: `ENABLE ROW LEVEL SECURITY`, `FORCE ROW LEVEL SECURITY`, policies nos 7 caminhos |
+| **RLS forçada** | Toda tabela negócio: `ENABLE ROW LEVEL SECURITY`, `FORCE ROW LEVEL SECURITY`, policies nos caminhos RLS (`ste-dev.md` §3.2) |
 | **Autorização** | `assertAuthorized(ctx, 'perm:action')` — permissão atômica, nunca `role` |
 | **Auditoria** | `recordAudit(actorId, action, entityType, entityId, before, after, correlationId)` em **toda** escrita |
 | **Soft delete** | `deletedAt` + `archive` action; `DELETE` físico só anonimização aprovada |
@@ -171,21 +176,27 @@ src/modules/
 #### 4.3.1 Autenticação & Sessão (`src/server/`)
 | Arquivo | Responsabilidade |
 |---------|------------------|
-| `authenticate.ts` | Valida credencial, argon2id verify, lockout 5×/15min, cria sessão |
+| `authenticate.ts` | Valida credencial, `getCachedSession`, `getCachedPassiveSession` (`touchSession: false`), `tryAuthenticateRequest` |
 | `session.ts` | `createSession`, `validateSession`, `revokeSession`, `revokeAllUserSessions` |
-| `session-token.ts` | Token opaco 32 bytes → SHA-256 no banco; cookie `HttpOnly`/`Secure`/`SameSite=Strict` |
-| `session-store.ts` | Revalida `User.status = ACTIVE` a cada request; limpa expiradas |
+| `session-token.ts` | Token opaco 32 bytes → SHA-256 no banco; `SESSION_TTL_MS` (30 min), `SESSION_ABSOLUTE_TTL_MS` (8h), `SESSION_REFRESH_THRESHOLD_MS` (5 min) |
+| `session-store.ts` | `findSessionByTokenHash(tokenHash, options?: FindSessionOptions)`: revalida `User.status = ACTIVE`, aplica teto absoluto de 8h e throttle de 5 min na renovação |
 | `password.ts` | `hashPassword` (argon2id), `verifyPassword`, `generatePassword` (D-31) |
 | `authorize.ts` | `assertAuthorized`, `checkPermission`, matriz de permissões por papel |
+| `catalog-cache.ts` / `global-config-cache.ts` | Caches globais não-PII (`unstable_cache` 120s + `revalidateTag`) via `executeSystemTransaction` após `assertAuthorized` |
 
-#### 4.3.2 Cobrança Asaas (`src/modules/billing/server/`)
+#### 4.3.2 Cobrança Asaas & B2B (`src/modules/billing/server/`, `distribution`, `equipment`, `notifications`)
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `consumer-charge-service.ts` | Emissão `Charge` (canal `ASAAS`/`OWN`), itens, taxa R$ 2,00, reemissão, cancelamento |
 | `asaas-webhook-service.ts` | Verificação HMAC, idempotência `event_id`, processamento `PAYMENT_RECEIVED`/`PAYMENT_OVERDUE` |
 | `closing-report-service.ts` | Gera `ClosingReport` (linhas LICENSE 1:1 + FEE), emite cobrança SUPORTE, data limite |
 | `operational-fee-entry.ts` | `OperationalFeeEntry` append-only (`APURADA`/`ESTORNO`), nunca DELETE |
-| `access-state.ts` | `AccessBlock` lazy evaluation (scope `CONTA`/`INTEGRADOR`), idempotente |
+| `access-state.ts` / `comodato-overdue-sync.ts` | `AccessBlock` lazy evaluation (`CONTA`/`INTEGRADOR`), exclui `INTEGRADOR_ASAAS` do bloqueio consumidor, sincroniza comodatos vencidos |
+| `gestor-financial-360-read.ts` / `gestor-integrator-b2b-read.ts` | Visão 360° e aba `financeiro-b2b` do Gestor sem expor receita B2C |
+| `gestor-distribution-invoice-service.ts` | Envio e listagem de `DistributionInvoice` (NF de repasse do Gestor) |
+| `processor-signal-read.ts` / `processor-signal-toggle-service.ts` | Leitura sem PII e toggle manual do `PROCESSADOR` (sinal XEQMATE) |
+| `distributor-scope-guard.ts` / `stock-tracking-scope-sql.ts` | Guarda `assertDistributorGestorOrSupport` e escopo `managerOrgId` (inclui envios diretos `SUPORTE_CENTRAL`) |
+| `deadline-sync-gestor-sla.ts` | Emissão proativa dos avisos do Gestor (1ª licença, comodato, equipamento e SLA de localização) |
 
 #### 4.3.3 Licenciamento & Acesso (`src/modules/licensing/server/`, `src/modules/access/server/`)
 - `LicensePrice` vigente obrigatório para licenciar
@@ -299,19 +310,22 @@ OutboxEvent → targetSystem: OMNI, MARTES, MKT, LUX
 - **Naming:** `YYYYMMDDHHMMSS_descriptive_name` (ex: `20261122223700_f8_lgpd_audit_and_soft_delete`)
 - **Política:** Apenas aditivas (criam tabelas, enums, policies, índices); **nunca edita migração aplicada**
 - **Rollback:** `prisma migrate resolve --rolled-back <migration_name>` + restore snapshot
-- **Seed:** `prisma/seed.ts` idempotente (OPERADORA + SUPORTE inicial + catálogo base)
+- **Seed:** `prisma/seed.ts` idempotente (OPERADORA + SUPORTE inicial + catálogo base) e `scripts/seed-processor.ts` (`pnpm db:seed:processor` para usuário/org `PROCESSADOR` XEQMATE)
 - **Validação:** `prisma validate` no CI; `prisma migrate deploy` em staging/prod
 
-### 5.4 Políticas RLS (Resumo dos 7 Caminhos)
+### 5.4 Políticas RLS (Resumo dos Caminhos + Hardening `f41–f43`)
 | Caminho | Contexto | Tabelas | Política |
 |---------|----------|---------|----------|
 | **1. Tenant** | `current_organization_id` | Todas negócio | `organization_id = current_org` |
-| **2. Carteira Gestor** | `current_actor_id` + `scope=GESTOR` | `Organization`, `ConsumerAccount`, `ContractItem`, `Charge`, `ClosingReport` | `manager_id = current_actor_id` |
-| **3. Carteira Integrador** | `current_actor_id` + `scope=INTEGRADOR` | `ConsumerAccount`, `ContractItem`, `Charge`, `EquipmentInventory` | `integrator_id = current_actor_id` |
-| **4. Global SUPORTE** | `scope=SUPORTE` | Todas | `true` (acesso total + custódia) |
+| **2. Carteira Gestor** | `current_actor_id` + `scope=GESTOR` | `Organization`, `User` (insert `INTEGRADOR`), `Session` (revoga `COORDENADOR`), `ConsumerAccount`, `ContractItem` (trigger coluna), `Charge`, `ClosingReport`, `Comodato*` (`manager_id` ao vivo), `Equipment*` (carteira) | `manager_id = current_actor_id` (hardening `f41` sem `FOR ALL` / `DELETE` e `list_gestor_charge_health` sem receita B2C) |
+| **3. Carteira Integrador** | `current_actor_id` + `scope=INTEGRADOR` | `ConsumerAccount`, `ContractItem`, `Charge`, `EquipmentInventory`, `ComodatoChargeInventory` | `integrator_id = current_actor_id` |
+| **4. Global SUPORTE & Estoquista** | `scope=SUPORTE` / `ESTOQUISTA` | Todas (`SUPORTE`) / estoque físico (`ESTOQUISTA`) | `true` (`SUPORTE`) ou escopo físico restrito (`ESTOQUISTA`) |
 | **5. Catálogo SUPORTE** | `scope=SUPORTE` (escrita) / parceiros (leitura `config:read`) | `Product`, `ResponsibleCompany`, `ProductCompanyLink`, `LicensePrice`, `ProductParticipation`, `DelinquencyPolicy` | Escrita só SUPORTE; `Product` SELECT parceiros |
 | **6. SYSTEM** | `scope=SYSTEM` (sem sessão) | `Charge`, `ChargeItem`, `ClosingReport`, `AsaasEvent`, `OperationalFeeEntry`, `AccessBlock`, `DelinquencyPolicy` (leitura) | `*_system_all` policies |
-| **7. Extrato Gestor Distribuição** | `current_organization_id` | `DistributionLine`, `DistributionRun` (via subquery) | `actor_org_id = current_org` |
+| **7. Extrato Gestor Distribuição** | `current_organization_id` | `DistributionLine`, `DistributionRun`, `DistributionInvoice` | `actor_org_id = current_org` |
+| **8. Processador (XEQMATE)** | `scope=PROCESSADOR` | `list_processor_signal_accounts`, `list_processor_account_items_overview` | Escopo `PROCESSADOR`, sem PII/valores, `REVOKE ALL` de `anon`/`authenticated` |
+
+> Verificação automatizada de isolamento por papel e hardening: `pnpm db:test:rls` (`scripts/test-rls-role-scopes.mjs`) e `scripts/test-rls-gestor-hardening.mjs`.
 
 ---
 

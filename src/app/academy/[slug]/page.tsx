@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { PUBLIC_PAGES, getPublicPage } from '../content/pages';
 import { GESTOR_FLOWCHART } from '../content/flowcharts/gestor';
 import { INTEGRADOR_FLOWCHART } from '../content/flowcharts/integrador';
+import { COORDENADOR_FLOWCHART } from '../content/flowcharts/coordenador';
+import { FUNCIONARIO_FLOWCHART } from '../content/flowcharts/funcionario';
 import { ArticleView } from '../components/article-view';
 
 export const dynamic = 'force-dynamic';
@@ -29,8 +31,13 @@ export default async function AcademySlugPage({ params }: { params: Promise<{ sl
   const page = getPublicPage(slug);
   if (!page) notFound();
 
-  const flowchart =
-    slug === 'gestor' ? GESTOR_FLOWCHART : slug === 'integrador' ? INTEGRADOR_FLOWCHART : undefined;
+  const flowchartsBySlug = {
+    gestor: GESTOR_FLOWCHART,
+    integrador: INTEGRADOR_FLOWCHART,
+    coordenador: COORDENADOR_FLOWCHART,
+    funcionario: FUNCIONARIO_FLOWCHART,
+  } as const;
+  const flowchart = slug in flowchartsBySlug ? flowchartsBySlug[slug as keyof typeof flowchartsBySlug] : undefined;
 
   return <ArticleView page={page} flowchart={flowchart} />;
 }

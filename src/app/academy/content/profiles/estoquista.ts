@@ -17,7 +17,8 @@ export const ESTOQUISTA_PAGE: AcademyPage = {
         {
           type: 'paragraphs',
           items: [
-            'Ao entrar no painel, você vai direto para o Leitor de Estoque. Este perfil é isento de aceite de termos e não usa a Central de Notificações.',
+            'Ao entrar no painel, você vai direto para o Leitor de Estoque. Este perfil é isento de aceite de termos, não usa a Central de Notificações e tem escopo restrito ao lote de recebimento ativo (sem dados pessoais de clientes ou financeiros).',
+            'No cabeçalho, ao lado de "Ajuda", use "Reportar erro" para avisar o suporte sobre falhas (envia texto e rota, sem captura de tela). Sessões expiram após 30 min de inatividade ou 8 h contínuas.',
           ],
         },
         {
@@ -49,7 +50,7 @@ export const ESTOQUISTA_PAGE: AcademyPage = {
             'Conferir código, produto e quantidade esperada antes de começar.',
             'Separar fisicamente as unidades marcadas como "Reservado — Pedido PED-YYYY-NNNNN (separar para expedição)".',
             'Estornar leituras erradas na hora para evitar retrabalho.',
-            'Avisar o SUPORTE em caso de divergência de quantidade ou produto fora do lote.',
+            'Avisar o SUPORTE via botão "Reportar erro" em caso de falha ou divergência de quantidade/produto fora do lote.',
           ],
         },
       ],

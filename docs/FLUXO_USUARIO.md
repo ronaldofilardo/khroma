@@ -1,6 +1,6 @@
 # Fluxo do Usuário — KHROMA CRM
 **Documento de Fluxos de Tela (User Flows)**  
-Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
+Versão: 1.4 | Data: 2026-12-31 | Base: Commit `3c4cd3f` + `ste-dev.md` + `docs/archive/escopo-consolidado-khroma-crm.md`
 
 > **Novos fluxos adicionados após 2026-12-06:**
 > - **Rastreio Unificado por Série:** `/painel/distribuicao` (Suporte e Gestor Distribuidor) e `/painel/equipamentos` (Integrador), com filtros por estágio, drawer 360° e atualização sob demanda.
@@ -11,6 +11,10 @@ Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + `docs/
 > - **Performance de Listas & Paginação (`f263433`, `5966f60`):** carregamento sob demanda por aba em `/painel/auditoria`, skeletons granulares (`loading.tsx`) nas 9 listas principais e paginação + busca server-side (`?pagina=`, `?busca=`) em `/painel/integradores` com contagem real de clientes por integrador.
 > - **Visão Consolidada em Distribuição e Equipamentos (`6c58b74`):** nova aba padrão `consolidated` em `/painel/distribuicao` (`Suporte` e `Gestor Distribuidor`) e `/painel/equipamentos` (`Integrador`), reunindo KPIs e tabelas consolidadas de equipamentos e serviços com carregamento sob demanda por aba.
 > - **Reporte de Erro In-App (`0b3697a`):** botão `ReportErrorButton` no cabeçalho (`painel-header.tsx` e `EstoquistaHeader.tsx`) e boundary `global-error.tsx`, permitindo relatar erros sem anexos visuais (Zero Imagem), com sanitização de rota e redação de campos sensíveis em `outbox_events`.
+> - **Visão Executiva, Apuração & `DistributionInvoice` (`bf098ee`, `7964415`, `3c4cd3f`):** `/painel/financeiro-executivo` (abas `resumo`, `comodato`, `simulador` para `SUPORTE`), `/painel/apuracao` agrupado por período/fornecedor com envio de `DistributionInvoice`, e `/painel/extrato` (Extrato B2B & Repasse do `GESTOR` com envio de NF de repasse).
+> - **Faixa Visual de Fluxo (`dedcde2`):** `FlowStepsStrip` e `PanelFlowchartModal` exibidos no topo de `/painel`, com alternância de perspectiva e link para `/academy`.
+> - **Papel `PROCESSADOR` & Sinal XEQMATE (`fe98e34`, `2ae8b04`, `29e57e3`):** `/painel/processador` com toggle manual de sinal por conta, painel de itens sem PII (`ProcessorAccountItemsPanel`), bloqueio automático por inadimplência de comodato (`comodato-overdue-sync.ts`), retorno `RMA_DEFEITO` e corte fail-closed em `DESATIVADO`.
+> - **Hardening B2B do `GESTOR` & Setup (`1bf3a40`, `3541f26`, `3c4cd3f`):** menu `Configurações` renomeado para `Setup` (com aba `Usuários` para `SUPORTE` e `PROCESSADOR`), aba `?aba=financeiro-b2b` em `/painel/gestores/integrador/[integratorId]`, e visão somente leitura de equipamentos/pedidos para `GESTOR` não-distribuidor em `/painel/distribuicao`.
 
 ---
 
@@ -81,7 +85,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[🟦 Tela: /painel - Dashboard SUPORTE] --> B{🟨 Decisão: Ação desejada?}
-    B -->|Cadastrar Gestor| C[🟦 Tela: /painel/integradores/novo - Tipo: Gestor]
+    B -->|Cadastrar Gestor| C[🟦 Tela: /painel/gestores - Novo Gestor]
     C --> D[🟦 Formulário: Razão social, CNPJ, Telefone, E-mail]
     D --> E{🟨 Decisão: CNPJ válido e único?}
     E -->|Não| F[🟦 Erro: CNPJ inválido ou já cadastrado.]
@@ -90,7 +94,7 @@ flowchart TD
     G --> H[🟨 Sucesso: Gestor criado. Senha: [gerada]. Anote agora.]
     H --> I[🟦 Tela: /painel/integradores - Lista atualizada]
     
-    B -->|Cadastrar Integrador| J[🟦 Tela: /painel/integradores/novo - Tipo: Integrador]
+    B -->|Cadastrar Integrador| J[🟦 Tela: /painel/integradores - Novo Integrador]
     J --> K[🟦 Formulário: Razão social, CNPJ, Telefone, E-mail, Canal: ASAAS/OWN]
     K --> L{🟨 Decisão: CNPJ válido e único?}
     L -->|Não| M[🟦 Erro: CNPJ inválido ou já cadastrado.]
@@ -98,15 +102,15 @@ flowchart TD
     L -->|Sim| N[🟦 Tela: Confirmação - Senha gerada exibida 1x]
     N --> O[🟨 Sucesso: Integrador criado. Canal fixo: ASAAS/OWN.]
     
-    B -->|Configurar Catálogo| P[🟦 Tela: /painel/configuracoes/produtos]
-    P --> Q[🟦 Tela: /painel/configuracoes/produtos/novo]
+    B -->|Configurar Catálogo| P[🟦 Tela: /painel/configuracoes - Setup: Produtos & Serviços]
+    P --> Q[🟦 Tela: /painel/configuracoes - Setup: Produtos & Serviços]
     Q --> R[🟦 Formulário: Código, Nome, Descrição, Hardware/Serviço, Comodato]
     R --> S{🟨 Decisão: Código único?}
     S -->|Não| T[🟦 Erro: Código já existe.]
     T --> R
     S -->|Sim| U[🟨 Sucesso: Produto cadastrado.]
     
-    B -->|Configurar Participações| V[🟦 Tela: /painel/configuracoes/participacoes]
+    B -->|Configurar Participações| V[🟦 Tela: /painel/configuracoes - Setup: Participações]
     V --> W[🟦 Tela: Nova Participação - Produto, Ator, Papel, %, Vigência]
     W --> X{🟨 Decisão: Soma 100% por produto?}
     X -->|Não| Y[🟦 Aviso: Soma não fecha 100%. Deseja continuar?]
@@ -126,8 +130,12 @@ flowchart TD
 ### Formato Textual Resumido
 
 **Tela: Dashboard SUPORTE** (`/painel`)
-- KPIs: Integradores ativos, Consumidoras, Licenças, Taxa arrecadada
-- Menu lateral: Integradores, Coordenadores, Configurações, Auditoria, Usuários
+- KPIs: Indicadores da operação (Integradores ativos, Clientes/Consumidoras reais, Licenças, Taxa arrecadada) + `FlowStepsStrip` (`PanelFlowchartModal`)
+- Menu lateral (`sidebar-support-nav-sections.tsx`):
+  - **Operação:** Indicadores & KPIs (`/painel`), Leads Recebidos (`/painel/leads`), Roteamento por DDD (`/painel/rotas-ddd`)
+  - **Rede comercial:** Gestores (`/painel/gestores`), Integradores da Rede (`/painel/integradores`), Carteiras em Custódia (`/painel/custodia`)
+  - **Financeiro:** Visão Executiva (`/painel/financeiro-executivo` — abas `resumo`, `comodato`, `simulador`), Faturamento (`/painel/faturamento`), Apuração & Distribuição (`/painel/apuracao` — fechamento por período/fornecedor e `DistributionInvoice`)
+  - **Plataforma:** Setup (`/painel/configuracoes` — abas Produtos & Serviços, Empresas Fornecedoras, Inadimplência, Prazos do fechamento, Geolocalização e Usuários `SUPORTE`/`PROCESSADOR`), Gestão de Estoque (`/painel/distribuicao`), Integrações Externas (`/painel/integracoes`), Simulador de Sinal (`/painel/simulador`), Trilha de Auditoria (`/painel/auditoria`)
 
 **Decisão: Ação desejada?**
 - **Cadastrar Gestor** → **Tela: Novo Integrador (Tipo: Gestor)** → Formulário CNPJ obrigatório → **Decisão: CNPJ válido/único?** → Erro/Sucesso → Senha gerada 1x → Lista atualizada
@@ -144,7 +152,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[🟦 Tela: /painel - Dashboard Gestor] --> B{🟨 Decisão: Ação desejada?}
-    B -->|Cadastrar Integrador| C[🟦 Tela: /painel/integradores/novo]
+    B -->|Cadastrar Integrador| C[🟦 Tela: /painel/integradores - Novo Integrador]
     C --> D[🟦 Formulário: Razão social, CNPJ, Telefone, E-mail, Canal: ASAAS/OWN]
     D --> E{🟨 Decisão: CNPJ válido e único?}
     E -->|Não| F[🟦 Erro: CNPJ inválido ou já cadastrado.]
@@ -152,7 +160,7 @@ flowchart TD
     E -->|Sim| G[🟦 Tela: Confirmação - Senha gerada exibida 1x]
     G --> H[🟨 Sucesso: Integrador criado na minha carteira.]
     
-    B -->|Cadastrar Coordenador| I[🟦 Tela: /painel/coordenadores/novo]
+    B -->|Cadastrar Coordenador| I[🟦 Tela: /painel/equipe - Novo Coordenador]
     I --> J[🟦 Formulário: Nome, E-mail, CPF, Telefone]
     J --> K{🟨 Decisão: E-mail único?}
     K -->|Não| L[🟦 Erro: E-mail já cadastrado.]
@@ -161,9 +169,9 @@ flowchart TD
     
     B -->|Ver Carteira| N[🟦 Tela: /painel/integradores - Lista minha carteira]
     N --> O[🟦 Tela: /painel/consumidores - Consumidoras dos meus integradores]
-    O --> P[🟦 Tela: /painel/fechamentos - Relatórios da carteira]
+    O --> P[🟦 Tela: /painel/extrato e /painel/saude-financeira]
     
-    B -->|Leads Atribuídos| Q[🟦 Tela: /painel/leads - Meus leads]
+    B -->|Leads Atribuídos| Q[🟦 Tela: /painel/meus-leads]
     Q --> R{🟨 Decisão: Lead qualificado?}
     R -->|Sim - Converter| S[🟦 Tela: Converter Lead → Org Consumidora + 1ª Cobrança]
     S --> T{🟨 Decisão: Dados válidos?}
@@ -172,14 +180,18 @@ flowchart TD
     T -->|Sim| V[🟨 Sucesso: Lead CONVERTED. Consumidora + Charge criada.]
     R -->|Não - Descartar| W[🟨 Sucesso: Lead DISCARDED.]
     
-    B -->|Configurar DDD| X[🟦 Tela: /painel/configuracoes/ddd - Visualização apenas]
+    B -->|Configurar DDD| X[🟦 Tela: /painel/distribuicao - Estoque / Equipamentos]
 ```
 
 ### Formato Textual Resumido
 
 **Tela: Dashboard Gestor** (`/painel`)
-- KPIs: Minha carteira (Integradores, Consumidoras, Licenças, Faturamento)
-- Menu: Integradores, Coordenadores, Consumidoras, Fechamentos, Leads
+- KPIs: Minha carteira (Integradores, Clientes, Licenças, Saúde Financeira) + `FlowStepsStrip`
+- Menu (`getGestorNavSections`):
+  - **Minha carteira:** Resumo da Carteira (`/painel`), Saúde Financeira (`/painel/saude-financeira`), Leads da Região (`/painel/meus-leads`), Extrato de Repasse (`/painel/extrato` — Extrato B2B & Repasse + `DistributionInvoiceSection`)
+  - **Integradores:** Meus Integradores (`/painel/integradores`, detalhe em `/painel/gestores/integrador/[integratorId]?aba=financeiro-b2b`), Contestações (`/painel/contestacoes`)
+  - **Distribuição / Equipamentos:** Estoque de Distribuição (se `isDistributor`) ou Equipamentos & Pedidos somente leitura (`/painel/distribuicao`)
+  - **Equipe interna:** Coordenadores (`/painel/equipe`)
 
 **Decisão: Ação?**
 - **Cadastrar Integrador** → Formulário + Canal fixo → **Decisão: CNPJ único?** → Erro/Sucesso + Senha gerada
@@ -195,14 +207,14 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[🟦 Tela: /painel - Dashboard Integrador] --> B{🟨 Decisão: Ação desejada?}
-    B -->|Cadastrar Consumidora| C[🟦 Tela: /painel/consumidoras/novo]
+    B -->|Cadastrar Consumidora| C[🟦 Tela: /painel/consumidores - Novo Cliente]
     C --> D[🟦 Formulário: Nome, Tipo, Dia vencimento 1-31, CPF/CNPJ, Endereço, Responsável]
     D --> E{🟨 Decisão: Dados válidos?}
     E -->|Não| F[🟦 Erro: Campos obrigatórios / CPF/CNPJ inválido.]
     F --> D
     E -->|Sim| G[🟨 Sucesso: Consumidora criada.]
     
-    B -->|Cadastrar Equipamento| H[🟦 Tela: /painel/equipamentos/novo]
+    B -->|Cadastrar Equipamento| H[🟦 Tela: /painel/equipamentos - Novo Equipamento]
     H --> I[🟦 Formulário: Produto (hardware), Nº Série, Consumidora, Local/Identificação]
     I --> J{🟨 Decisão: S/N único?}
     J -->|Não| K[🟦 Erro: Número de série já cadastrado.]
@@ -211,7 +223,7 @@ flowchart TD
     L --> M{🟨 Decisão: Confirmar instalação?}
     M -->|Sim| N[🟨 Sucesso: EquipmentInventory = INSTALADO. Comodato 24m iniciado.]
     
-    B -->|Contratar Serviço| O[🟦 Tela: /painel/contratos/novo]
+    B -->|Contratar Serviço| O[🟦 Tela: /painel/consumidores - Habilitar Serviço/Licença]
     O --> P[🟦 Seleciona: Consumidora, Equipamento, Serviço (filho), Qtd Licenças]
     P --> Q{🟨 Decisão: LicensePrice vigente existe?}
     Q -->|Não| R[🟦 Erro: Sem preço vigente. Não é possível licenciar.]
@@ -220,21 +232,21 @@ flowchart TD
     S --> T{🟨 Decisão: Confirmar contratação?}
     T -->|Sim| U[🟨 Sucesso: ContractItem LIGADO + Charge 1ª parcela emitida.]
     
-    B -->|Cobranças| V[🟦 Tela: /painel/cobrancas - Lista charges]
+    B -->|Cobranças| V[🟦 Tela: /painel/financeiro - Cobranças]
     V --> W{🟨 Decisão: Ação na charge?}
     W -->|Reemitir| X[🟨 Sucesso: Nova charge emitida. Nova taxa se ASAAS.]
     W -->|Cancelar| Y[🟦 Tela: Confirma cancelamento]
     Y --> Z{🟨 Decisão: Confirmar?}
     Z -->|Sim| AA[🟨 Sucesso: Charge CANCELADA. Estorno taxa se já paga.]
     
-    B -->|Fechamentos| AB[🟦 Tela: /painel/fechamentos - Meus relatórios]
+    B -->|Fechamentos| AB[🟦 Tela: /painel/financeiro - Fechamentos]
     AB --> AC{🟨 Decisão: Relatório aguardando pagamento?}
     AC -->|Sim| AD[🟦 Tela: Pagar fechamento - Boleto Asaas SUPORTE]
     AD --> AE{🟨 Decisão: Pagamento confirmado?}
     AE -->|Sim| AF[🟨 Sucesso: Fechamento QUITADO. Equipamentos liberados.]
     AE -->|Não - Vencido| AG[🟥 Bloqueio: AccessBlock INTEGRADOR. Equipamentos não liberados.]
     
-    B -->|Funcionários| AH[🟦 Tela: /painel/funcionarios/novo]
+    B -->|Funcionários| AH[🟦 Tela: /painel/equipe - Novo Funcionário]
     AH --> AI[🟦 Formulário: Nome, E-mail, CPF, Telefone]
     AI --> AJ{🟨 Decisão: E-mail único?}
     AJ -->|Não| AK[🟦 Erro: E-mail já existe.]
@@ -245,8 +257,14 @@ flowchart TD
 ### Formato Textual Resumido
 
 **Tela: Dashboard Integrador** (`/painel`)
-- KPIs: Minhas consumidoras, Equipamentos instalados, Licenças ativas, Próximos vencimentos
-- Menu: Consumidoras, Equipamentos, Contratos, Cobranças, Fechamentos, Funcionários
+- KPIs: Meus clientes, Equipamentos instalados, Licenças ativas, Próximos vencimentos + `FlowStepsStrip`
+- Menu (`getIntegratorNavSections`):
+  - **Minha operação:** Resumo (`/painel`), Meus Leads (`/painel/meus-leads`), Meus Equipamentos & Pedidos (`/painel/equipamentos`), Clientes (`/painel/consumidores`), Financeiro (`/painel/financeiro`)
+  - **Equipe técnica:** Funcionários (`/painel/equipe`)
+
+### Fluxos Resumidos: `PROCESSADOR` e `ESTOQUISTA`
+- **`PROCESSADOR` (`/painel/processador`):** acessa o simulador de sinal XEQMATE por conta e itens sem PII (`ProcessorToggleRow` + `ProcessorAccountItemsPanel`), alternando liberação/corte manual; bloqueia automaticamente por inadimplência de comodato (`comodato-overdue-sync.ts`) e aplica corte fail-closed em `DESATIVADO`.
+- **`ESTOQUISTA` (`/painel/distribuicao/scanner`):** executa entrada física de hardware via scanner, sem acesso financeiro ou a notificações.
 
 **Decisão: Ação?**
 - **Consumidora** → Formulário (dueDay 1-31 livre) → **Decisão: Válido?** → Erro/Sucesso
@@ -360,29 +378,30 @@ flowchart TD
 
 ## 10. Resumo: Matriz de Telas por Papel
 
-| Tela / Rota | SUPORTE | Gestor | Coordenador | Integrador | Funcionário |
-|-------------|:-------:|:------:|:-----------:|:----------:|:-----------:|
-| `/entrar` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/primeiro-acesso` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/painel` (Dashboard) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/painel/integradores` (CRUD) | ✅ C/R/U/D | ✅ C/R/U/D (carteira) | ✅ R | — | — |
-| `/painel/coordenadores` | ✅ | ✅ C/R/U/D | — | — | — |
-| `/painel/funcionarios` | ✅ | — | — | ✅ C/R/U/D | — |
-| `/painel/consumidoras` | ✅ R | ✅ R (carteira) | ✅ R (delegado) | ✅ C/R/U/D | ✅ R (delegado) |
-| `/painel/equipamentos` | ✅ R | ✅ R | ✅ R | ✅ C/R/U/D | ✅ R |
-| `/painel/equipamentos/solicitacoes` | ✅ R/U | ✅ R/U | — | ✅ C/R | — |
-| `/painel/contratos` | ✅ R | ✅ R | ✅ R | ✅ C/R/U/D | ✅ R |
-| `/painel/cobrancas` | ✅ R | ✅ R | ✅ R | ✅ C/R/U | — |
-| `/painel/fechamentos` | ✅ R/U | ✅ R | — | ✅ R/U | — |
-| `/painel/inadimplencia` | ✅ R/U | ✅ R | — | ✅ R | — |
-| `/painel/distribuicao` | ✅ R/U | ✅ R (sua parcela) | — | — | — |
-| `/painel/leads` | ✅ C/R/U/D | ✅ R/U (atribuídos) | — | ✅ R/U (atribuídos) | — |
-| `/painel/configuracoes` | ✅ C/R/U/D | — | — | — | — |
-| `/painel/auditoria` | ✅ R | 🟥 Bloqueio | 🟥 Bloqueio | 🟥 Bloqueio | 🟥 Bloqueio |
-| `/painel/usuarios` | ✅ C/R/U/D | ✅ R/U (próprios) | ✅ R/U (próprios) | ✅ R/U (próprios) | ✅ R (próprio) |
-| `/termos`, `/privacidade` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/api/leads/ingest` | ✅ (segredo) | — | — | — | — |
-| `/api/asaas/webhook` | ✅ (HMAC) | — | — | — | — |
+| Tela / Rota | SUPORTE | Estoquista | Processador | Gestor | Coordenador | Integrador | Funcionário |
+|-------------|:-------:|:----------:|:-----------:|:------:|:-----------:|:----------:|:-----------:|
+| `/entrar`, `/primeiro-acesso` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/painel` (Dashboard + `FlowStepsStrip`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/painel/integradores` | ✅ C/R/U/D | — | — | ✅ C/R/U/D (carteira) | ✅ R | — | — |
+| `/painel/gestores`, `/painel/gestores/integrador/[integratorId]` | ✅ R/U | — | — | ✅ R (aba `financeiro-b2b`) | — | — | — |
+| `/painel/custodia`, `/painel/rotas-ddd` | ✅ R/U | — | — | — | — | — | — |
+| `/painel/equipe` (Coordenadores / Funcionários) | — | — | — | ✅ C/R/U/D | — | ✅ C/R/U/D | — |
+| `/painel/consumidores` / `/painel/carteira-consumidores` | ✅ R | — | — | ✅ R (carteira) | ✅ R (delegado) | ✅ C/R/U/D | ✅ R (delegado) |
+| `/painel/equipamentos` | — | — | — | — | — | ✅ C/R/U/D | ✅ R |
+| `/painel/distribuicao` | ✅ C/R/U/D | ✅ R/U | — | ✅ R/U (distrib.) / R (carteira) | — | — | — |
+| `/painel/distribuicao/scanner` | ✅ C | ✅ C | — | — | — | — | — |
+| `/painel/financeiro` | — | — | — | — | — | ✅ C/R/U | — |
+| `/painel/financeiro-executivo`, `/painel/faturamento`, `/painel/apuracao` | ✅ C/R/U | — | — | — | — | — | — |
+| `/painel/saude-financeira`, `/painel/extrato`, `/painel/contestacoes` | — | — | — | ✅ R/U (B2B) | — | — | — |
+| `/painel/leads`, `/painel/meus-leads` | ✅ C/R/U/D (`/leads`) | — | — | ✅ R/U (`/meus-leads`) | ✅ R/U (`/meus-leads`) | ✅ R/U (`/meus-leads`) | — |
+| `/painel/configuracoes` (**Setup** + aba Usuários) | ✅ C/R/U/D | — | — | — | — | — | — |
+| `/painel/integracoes`, `/painel/simulador`, `/painel/auditoria` | ✅ C/R/U | — | — | 🟥 Bloqueio | 🟥 Bloqueio | 🟥 Bloqueio | 🟥 Bloqueio |
+| `/painel/processador` | — | — | ✅ R/U (sinal) | 🟥 Bloqueio | 🟥 Bloqueio | 🟥 Bloqueio | 🟥 Bloqueio |
+| `/painel/notificacoes` | ✅ R/U | — | — | ✅ R/U | ✅ R/U | ✅ R/U | ✅ R/U |
+| `/termos`, `/privacidade`, `/academy` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/api/leads/ingest` | ✅ (segredo) | — | — | — | — | — | — |
+| `/api/webhooks/asaas`, `/api/webhooks/asaas/[slug]` | ✅ (HMAC) | — | — | — | — | ✅ (próprio) | — |
+| `/api/v1/entitlements/verify` | ✅ (HMAC) | — | ✅ (HMAC) | — | — | — | — |
 
 ---
 

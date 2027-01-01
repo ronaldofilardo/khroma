@@ -19,7 +19,7 @@ Guia prático para **deploy, migrations remotas, rollback, rotação de segredos
      ```
    - Só depois publique o código que passa a usar as novas colunas/tabelas.
    - Remoção de colunas antigas fica para um deploy posterior.
-4. Após o primeiro deploy em ambiente novo, execute o bootstrap idempotente da operadora com as variáveis `SEED_SUPPORT_EMAIL` e `SEED_SUPPORT_PASSWORD` definidas no ambiente:
+4. Após o primeiro deploy em ambiente novo, execute o bootstrap idempotente da operadora com as variáveis `SEED_SUPPORT_EMAIL` e `SEED_SUPPORT_PASSWORD` definidas no ambiente (e, se aplicável ao ambiente, `pnpm db:seed:processor` com `SEED_PROCESSOR_*` para o processador XEQMATE):
    ```bash
    pnpm db:seed
    ```

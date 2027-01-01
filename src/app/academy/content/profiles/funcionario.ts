@@ -19,9 +19,9 @@ export const FUNCIONARIO_PAGE: AcademyPage = {
           type: 'paragraphs',
           items: [
             'No primeiro acesso, aceite os termos vigentes na tela "Aceite os termos para continuar".',
-            'A home mostra clientes na carteira e ativos ligados ou aguardando ativação, com os atalhos disponíveis para o perfil.',
-            'O perfil Funcionário não acessa dados financeiros; solicite apoio ao Integrador responsável.',
-            'O sino no topo abre a Central de Notificações (/painel/notificacoes) apenas com avisos operacionais — sem notificações financeiras.',
+            'No topo ficam a faixa recolhível "Entenda o fluxo completo" (com atalhos para o seu fluxo técnico), o sino de avisos operacionais (/painel/notificacoes) e o botão "Reportar erro" (envia descrição e rota sem imagem).',
+            'A home mostra clientes na carteira e ativos ligados ou aguardando ativação. O perfil tem escopo de campo e leitura operacional — sem acesso a dados financeiros, leads, estoque ou gestão de equipe.',
+            'Por segurança, a sessão expira após 30 min de inatividade ou 8 h contínuas de uso.',
           ],
         },
       ],

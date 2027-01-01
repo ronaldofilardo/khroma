@@ -25,7 +25,7 @@ export const FUNCIONARIO_CAMPO_SECTIONS: readonly AcademySection[] = [
         type: 'callout',
         tone: 'warn',
         title: 'Sem internet no local?',
-        text: 'O check-in fica salvo na fila do aparelho. Quando a internet voltar, abra o cliente e clique em "Sincronizar agora". NÃO clique em "Sair" antes de sincronizar, pois sair apaga os check-ins pendentes.',
+        text: 'O check-in fica salvo na fila do aparelho. Quando a internet voltar, abra o cliente e clique em "Sincronizar agora". NÃO clique em "Sair" nem deixe a sessão expirar (30 min parado / 8 h máx.) antes de sincronizar.',
       },
     ],
   },

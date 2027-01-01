@@ -2,20 +2,20 @@
 
 ## Ordem recomendada
 
-### 1. Corrigir os testes existentes
+### 1. Corrigir os testes existentes (Concluído)
 
 1. Tornar o teste de rastreamento de estoque deterministico em relacao ao relogio.
 2. Substituir a label HTML crua por `Label` no painel do processador.
 3. Executar `pnpm typecheck`, `pnpm lint`, `pnpm test` e `pnpm build`.
 4. Criterio: todos os testes e a build de producao verdes.
 
-### 2. Completar a sessao
+### 2. Completar a sessao (Concluído — `df0e7ca`, `c58aa2f`)
 
 1. Adicionar `lastActivityAt` e `absoluteExpiresAt` ao registro de sessao.
-2. Revogar apos 30 minutos de inatividade.
-3. Revogar quando atingir 8 horas mesmo com atividade continua.
-4. Renovar apenas a expirada por inatividade e nunca aumentar a expiracao absoluta.
-5. Cobrir renovacao, expiracao por inatividade, expiracao absoluta e revogacao em testes.
+2. Revogar apos 30 minutos de inatividade (`SESSION_TTL_MS`).
+3. Revogar quando atingir 8 horas mesmo com atividade continua (`SESSION_ABSOLUTE_TTL_MS`).
+4. Renovar apenas a expirada por inatividade com throttle (`SESSION_REFRESH_THRESHOLD_MS = 5 min` e `touchSession: false` em `getCachedPassiveSession`) e nunca aumentar a expiracao absoluta.
+5. Cobrir renovacao, expiracao por inatividade, expiracao absoluta e revogacao em testes (`session-store.test.ts`, `authenticate.test.ts`).
 
 ### 3. Implementar redefinicao de senha
 
@@ -26,25 +26,25 @@
 5. Revogar todas as sessoes apos trocar a senha.
 6. Invalidar tentativas anteriores e testar token valido, expirado e reutilizado.
 
-### 4. Complementar bloqueio progressivo
+### 4. Complementar bloqueio progressivo (Parcialmente concluído — `3541f26`)
 
 1. Manter bloqueio temporario de cinco tentativas.
 2. Aplicar atraso progressivo por conta e IP.
-3. Usar bucket persistente no PostgreSQL.
+3. Usar bucket persistente no PostgreSQL (`rate_limit_buckets` / `consume_rate_limit_bucket` com `RATE_LIMIT_KEY_SECRET` HMAC-SHA256 e `pnpm db:test:rate-limit` — concluído).
 4. Evitar bloqueio permanente e impacto excessivo em IP compartilhado.
 5. Testar sucesso, falha, expiracao e reset.
 
-### 5. Corrigir cache privado
+### 5. Corrigir cache privado (Concluído — `3541f26`, `c58aa2f`)
 
 1. Identificar painel, dados pessoais, cobrancas, permissoes e exportacoes.
-2. Aplicar `Cache-Control: no-store, max-age=0, must-revalidate`.
-3. Nao usar cache compartilhado para dados pessoais, cobrancas ou permissoes.
+2. Aplicar `Cache-Control: no-store, max-age=0, must-revalidate` em rotas privadas e APIs sensíveis (`/api/auth/*`, `/api/lookup/*`, `/api/v1/entitlements/verify`, `/api/webhooks/asaas*`).
+3. Nao usar cache compartilhado para dados pessoais, cobrancas ou permissoes; cache global (`catalog-cache.ts` e `global-config-cache.ts`) isolado apenas a dados não-PII.
 4. Testar os cabecalhos HTTP das respostas privadas.
 
-### 6. Validar ambiente na inicializacao
+### 6. Validar ambiente na inicializacao (Parcialmente concluído — `3541f26`, `2ae8b04`)
 
 1. Centralizar a validacao de todas as variaveis produtivas.
-2. Exigir `DATABASE_URL`, `DIRECT_URL`, chaves criptograficas, segredos de webhook e HMAC.
+2. Exigir `DATABASE_URL`, `DIRECT_URL`, chaves criptograficas, segredos de webhook e HMAC (incluindo `RATE_LIMIT_KEY_SECRET` e `SEED_PROCESSOR_*` em `.env.example`).
 3. Validar tamanho, formato e URLs.
 4. Nunca registrar valores secretos.
 5. Falhar o inicio antes de receber requisicoes.
@@ -111,9 +111,9 @@ Cada alerta deve indicar severidade, responsavel, canal, runbook e resolucao.
 2. Bloquear merge com lint, testes, build, seguranca ou audit falhando.
 3. Exigir lockfile congelado e auditoria de dependencias.
 
-### 16. Executar auditoria de vulnerabilidades
+### 16. Executar auditoria de vulnerabilidades (Em andamento — `3541f26`)
 
-1. Executar `pnpm audit:security`.
+1. Executar `pnpm audit:security` (`minimatch` atualizado para `^11.0.25` via override em `package.json`, `pnpm db:test:rls` e `scripts/test-rls-gestor-hardening.mjs` ativos).
 2. Corrigir critica e alta imediatamente.
 3. Registrar vulnerabilidades nao exploraveis com justificativa.
 

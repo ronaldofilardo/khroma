@@ -2,6 +2,39 @@ import type { AcademySection } from '../types';
 
 export const SUPORTE_FINANCEIRO_SECTIONS: readonly AcademySection[] = [
   {
+    id: 'financeiro-executivo',
+    title: 'Visão Executiva (/painel/financeiro-executivo)',
+    blocks: [
+      {
+        type: 'paragraphs',
+        items: [
+          'Painel estratégico exclusivo do SUPORTE em 3 abas: Resumo Executivo · Comodato & Margens · Simulador Mensal.',
+        ],
+      },
+      {
+        type: 'defgrid',
+        title: 'Abas da Visão Executiva',
+        items: [
+          {
+            term: 'Resumo Executivo',
+            definition:
+              'Indicadores principais, banner de atenção financeira, gráfico Caixa vs. Competência e barra de divisão de receita com taxa operacional líquida.',
+          },
+          {
+            term: 'Comodato & Margens',
+            definition:
+              'Aging de comodato, inventário e pedidos em aberto, retiradas urgentes e tabela de margens por serviço.',
+          },
+          {
+            term: 'Simulador Mensal',
+            definition:
+              'Projeção de caixa e receita a partir do catálogo ativo para apoiar decisões de precificação e crescimento.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'faturamento',
     title: 'Central de faturamento (/painel/faturamento)',
     blocks: [
@@ -29,37 +62,20 @@ export const SUPORTE_FINANCEIRO_SECTIONS: readonly AcademySection[] = [
         items: [
           {
             term: 'Boletos de Comodato em lote',
-            definition: 'Agrupados por Integrador › Cliente opaco (sem dados pessoais). Use "Selecionar todos" e "Enviar Boleto (N · R$ X,XX)".',
+            definition:
+              'Agrupados por Integrador › Cliente opaco (sem dados pessoais). Use "Selecionar todos" e "Enviar Boleto (N · R$ X,XX)".',
           },
           {
             term: 'Retiradas de comodato (30 dias)',
-            definition: 'Acompanhe prazos e acione "Iniciar retirada", "Registrar devolução", "Reinstalar" ou "Aplicar multa 20%" quando vencido.',
+            definition:
+              'Acompanhe prazos e acione "Iniciar retirada", "Registrar devolução", "Reinstalar" ou "Aplicar multa 20%" quando vencido.',
           },
           {
             term: 'Onboarding assistido Asaas',
-            definition: 'Em /painel/faturamento/integradores/[integratorId]/asaas, salve a chave, configure o aviso automático e escolha ambiente Produção ou Sandbox (teste).',
+            definition:
+              'Em /painel/faturamento/integradores/[integratorId]/asaas, salve a chave, configure o aviso automático e escolha ambiente Produção ou Sandbox (teste).',
           },
         ],
-      },
-    ],
-  },
-  {
-    id: 'apuracao',
-    title: 'Apuração & distribuição de receitas (/painel/apuracao)',
-    blocks: [
-      {
-        type: 'steps',
-        items: [
-          { title: 'Gerar fechamentos do período', description: 'Base: licenças quitadas nos fechamentos do mês.' },
-          { title: '+ Gerar Lote de Apuração (AAAA-MM)', description: 'Cada linha aceita Nº de NF opcional ("NF dispensada").' },
-          { title: 'Marcar como pago e conciliar', description: 'Status PREVISTO → PAGO → CONCILIADO.' },
-        ],
-      },
-      {
-        type: 'callout',
-        tone: 'trust',
-        title: 'Regras de ouro',
-        text: 'A taxa de R$ 2,00 fica fora da base e pertence ao SUPORTE. Participações aprovadas somam 100% da base (Gestor e Fornecedor). O integrador nunca entra na distribuição.',
       },
     ],
   },

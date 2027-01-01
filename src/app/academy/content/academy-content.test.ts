@@ -3,6 +3,8 @@ import { PUBLIC_NAV, PUBLIC_PROFILES, ROADMAP } from './nav';
 import { PUBLIC_PAGES, SUPORTE_PAGE } from './pages';
 import { GESTOR_FLOWCHART } from './flowcharts/gestor';
 import { INTEGRADOR_FLOWCHART } from './flowcharts/integrador';
+import { COORDENADOR_FLOWCHART } from './flowcharts/coordenador';
+import { FUNCIONARIO_FLOWCHART } from './flowcharts/funcionario';
 import { SUPORTE_FLOWCHART } from './flowcharts/suporte';
 import type { AcademyPage } from './types';
 import type { ProfileFlowchart } from './flowchart-types';
@@ -18,6 +20,8 @@ function serializePublicText(): string {
     roadmap: ROADMAP,
     gestorFlowchart: GESTOR_FLOWCHART,
     integradorFlowchart: INTEGRADOR_FLOWCHART,
+    coordenadorFlowchart: COORDENADOR_FLOWCHART,
+    funcionarioFlowchart: FUNCIONARIO_FLOWCHART,
   });
 }
 
@@ -54,7 +58,7 @@ describe('academy-content contracts', () => {
     const allContent = JSON.stringify({
       publicPages: PUBLIC_PAGES,
       supportPage: SUPORTE_PAGE,
-      flowcharts: [GESTOR_FLOWCHART, INTEGRADOR_FLOWCHART, SUPORTE_FLOWCHART],
+      flowcharts: [GESTOR_FLOWCHART, INTEGRADOR_FLOWCHART, COORDENADOR_FLOWCHART, FUNCIONARIO_FLOWCHART, SUPORTE_FLOWCHART],
     });
     expect(allContent).not.toMatch(FORBIDDEN_INTERNAL_PATTERN);
   });
@@ -64,6 +68,8 @@ describe('academy-content contracts', () => {
       publicPages: PUBLIC_PAGES,
       gestorFlowchart: GESTOR_FLOWCHART,
       integradorFlowchart: INTEGRADOR_FLOWCHART,
+      coordenadorFlowchart: COORDENADOR_FLOWCHART,
+      funcionarioFlowchart: FUNCIONARIO_FLOWCHART,
     });
     const forbiddenHits = hrefs.filter((href) =>
       FORBIDDEN_PUBLIC_ROUTES.some((route) => href === route || href.startsWith(`${route}/`) || href.startsWith(`${route}?`)),
@@ -78,8 +84,12 @@ describe('academy-content contracts', () => {
   it('mantém todos os sectionId dos fluxogramas apontando para seções válidas', () => {
     const gestorPage = PUBLIC_PAGES.find((page) => page.slug === 'gestor')!;
     const integradorPage = PUBLIC_PAGES.find((page) => page.slug === 'integrador')!;
+    const coordenadorPage = PUBLIC_PAGES.find((page) => page.slug === 'coordenador')!;
+    const funcionarioPage = PUBLIC_PAGES.find((page) => page.slug === 'funcionario')!;
     expect(findMissingFlowchartSections(GESTOR_FLOWCHART, gestorPage)).toEqual([]);
     expect(findMissingFlowchartSections(INTEGRADOR_FLOWCHART, integradorPage)).toEqual([]);
+    expect(findMissingFlowchartSections(COORDENADOR_FLOWCHART, coordenadorPage)).toEqual([]);
+    expect(findMissingFlowchartSections(FUNCIONARIO_FLOWCHART, funcionarioPage)).toEqual([]);
     expect(findMissingFlowchartSections(SUPORTE_FLOWCHART, SUPORTE_PAGE)).toEqual([]);
   });
 });

@@ -10,66 +10,40 @@ export const GESTOR_CARTEIRA_SECTIONS: readonly AcademySection[] = [
         items: [
           'No primeiro acesso, aceite os termos vigentes na tela "Aceite os termos para continuar".',
           'A home "Minha Carteira Regional" mostra a saúde operacional e a adimplência dos integradores com quantidades, status e prazos — sem valores monetários cobrados dos clientes finais.',
-          'Os atalhos rápidos abrem "+ Novo Integrador" e "+ Novo Coordenador". O sino no topo leva à Central de Notificações (/painel/notificacoes).',
+          'No topo do painel ficam a faixa recolhível "Entenda o fluxo completo" (com alternador para consultar o "Fluxo do integrador" e mapa interativo), o sino da Central de Notificações (/painel/notificacoes) e o botão "Reportar erro" (envia descrição e rota sem imagem, gerando protocolo para o suporte).',
+        ],
+      },
+      {
+        type: 'defgrid',
+        title: 'Notificações proativas da carteira',
+        items: [
+          {
+            term: '1ª licença',
+            definition: 'Aviso de solicitação de boleto e pagamento informado por integrador, abrindo a aba Financeiro B2B.',
+          },
+          {
+            term: 'Comodato',
+            definition: 'Aviso de pagamento de parcela informado e início de retirada de comodato na carteira.',
+          },
+          {
+            term: 'Equipamento / RMA',
+            definition: 'Aviso de abertura de RMA de equipamento substituído em kit na carteira, abrindo /painel/distribuicao.',
+          },
+          {
+            term: 'SLA de localização',
+            definition: 'Alerta de equipamentos aguardando localização além do SLA (padrão 48h), agrupados por integrador.',
+          },
         ],
       },
       {
         type: 'checklist',
         title: 'Ao iniciar o dia',
         items: [
-          'Confira o sino de notificações (Pendências que exigem ação e Avisos).',
+          'Confira o sino de notificações (Pendências que exigem ação e Avisos proativos).',
           'Revise a tabela de saúde dos integradores e alertas de atenção.',
-          'Conclua etapas pendentes do guia de primeiros passos, se houver.',
           'Verifique novos contatos em "Leads da Região".',
+          'Atenção à sessão: logout automático após 30 min de inatividade ou 8 h de uso contínuo.',
         ],
-      },
-    ],
-  },
-  {
-    id: 'saude-financeira',
-    title: 'Saúde Financeira (/painel/saude-financeira)',
-    blocks: [
-      {
-        type: 'paragraphs',
-        items: [
-          'A aba "Saúde Financeira" reúne o acompanhamento regional sem exibir valores cobrados pelo integrador ao cliente final.',
-          'Alterne entre as abas "Integradores" e "Clientes em atenção" para priorizar quem precisa de apoio.',
-        ],
-      },
-      {
-        type: 'defgrid',
-        title: 'Indicadores de leitura rápida',
-        items: [
-          { term: 'Semáforo de saúde', definition: '"Saudável" (verde), "Atenção" (amarelo) ou "Crítico" (vermelho).' },
-          { term: 'Situação do fechamento', definition: '"Em dia", "Pendente" ou "Atrasado".' },
-          { term: 'Conexão Asaas', definition: 'Mostra se o integrador não usa Asaas, está habilitado sem conectar, conectado ou com erro de conexão.' },
-          { term: 'Atualização dos dados', definition: 'Os dados dependem do aviso automático do Asaas e da revisão feita pelo integrador (o gestor não dispara revisão manual).' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'meus-leads',
-    title: 'Leads da região (meus leads)',
-    blocks: [
-      {
-        type: 'paragraphs',
-        items: [
-          'Contatos capturados na sua região em /painel/meus-leads. O gestor distribui os atendimentos entre os integradores da carteira.',
-        ],
-      },
-      {
-        type: 'steps',
-        items: [
-          { title: 'Vincule o lead a um integrador', description: 'Use o campo "Vincular/Alterar" na coluna Integrador / Ações.' },
-          { title: 'Atenda e converta', description: 'Com status Atribuído, aparecem "✓ Converter em Cliente" e "Descartar".' },
-          { title: 'Acompanhe o status', description: 'Sem Rota → Atribuído → Convertido ou Descartado.' },
-        ],
-      },
-      {
-        type: 'callout',
-        tone: 'accent',
-        text: 'O coordenador da região acompanha e faz triagem dos leads da região, mas não troca o integrador nem converte/descarta sem permissão específica — essas ações ficam com o Gestor ou o Integrador.',
       },
     ],
   },

@@ -8,6 +8,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P1
 **Dependência:** nenhuma
+**Status:** Concluída em 2026-12-31 (`docs/README.md` atualizado para 69 models, 50 enums e 101 migrations; `pnpm docs:drift` verde).
 
 1. Atualizar em `docs/README.md` as contagens de models e migrations para corresponder ao schema e às migrations atuais.
 2. Executar `pnpm docs:drift`.
@@ -19,6 +20,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P1
 **Dependência:** ambiente de teste PostgreSQL dedicado e seguro
+**Status:** Concluída para escopos e hardening de Gestor/Processador (`20261230090000_role_scoped_rls`, `20261230100000_role_scoped_rls_write_guards`, `20261230225500`–`20261230231000`, `20261231100000_f41_gestor_rls_hardening`, `20261231110000_f42_gestor_charge_health_split_and_timestamps`), validada por `pnpm db:test:rls` (`scripts/test-rls-role-scopes.mjs`) e `scripts/test-rls-gestor-hardening.mjs`.
 
 1. Mapear papel, escopo de sessão, permissões RBAC e políticas RLS por tabela.
 2. Resolver a equivalência atual de `ESTOQUISTA → SUPORTE` e dos papéis delegados. O banco deve distinguir os papéis quando uma política conceder acesso global ou de carteira.
@@ -33,6 +35,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P1
 **Dependência:** nenhuma
+**Status:** Concluída em `3541f26` (`src/app/api/auth/logout/route.ts` e `route.test.ts` validam revogação no banco antes de reportar sucesso e usam logging estruturado seguro).
 
 1. Alterar `/api/auth/logout` para não retornar sucesso quando a revogação no banco falhar.
 2. Definir o comportamento do cookie local quando a revogação falhar sem mascarar que a sessão pode continuar válida no servidor.
@@ -73,6 +76,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P2
 **Dependência:** inventário das rotas que retornam dados privados
+**Status:** Concluída para rotas críticas (`3541f26` aplicou `Cache-Control: no-store` e redação em `/api/auth/*`, `/api/lookup/*`, `/api/v1/entitlements/verify` e `/api/webhooks/asaas*`; `c58aa2f` isolou caches globais não-PII em `catalog-cache.ts` e `global-config-cache.ts`).
 
 1. Listar rotas autenticadas que retornam dados pessoais, financeiros ou de autorização.
 2. Aplicar `Cache-Control: no-store` em respostas privadas de sucesso e erro, incluindo `/api/lookup/*`.
@@ -85,6 +89,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P2
 **Dependência:** métricas de frequência de autenticação e escrita
+**Status:** Concluída em `c58aa2f` (`SESSION_REFRESH_THRESHOLD_MS = 5 min` em `session-token.ts`/`session-store.ts` e `touchSession?: boolean` / `getCachedPassiveSession` em `authenticate.ts`, preservando inatividade de 30 min e teto absoluto de 8h).
 
 1. Medir leituras, updates e contenção por sessão sob múltiplas requisições paralelas.
 2. Se necessário, renovar `expiresAt` apenas quando abaixo de um limiar definido.
@@ -97,6 +102,7 @@ Este documento organiza as correções e verificações recomendadas na auditori
 
 **Prioridade:** P3
 **Dependência:** fases críticas sem bloqueios
+**Status:** Concluída para `minimatch` (`^11.0.25` em `package.json`, `3541f26`) e limpeza Knip/`deps:check` (`299c0bc`).
 
 1. Atualizar a resolução de `minimatch` para versão corrigida e atualizar o lockfile.
 2. Executar novamente `pnpm audit:security` e revisar a árvore de dependências.

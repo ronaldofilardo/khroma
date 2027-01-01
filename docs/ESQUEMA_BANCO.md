@@ -1,6 +1,15 @@
 # Esquema do Banco de Dados — KHROMA CRM
 **Matriz de Acesso por Tabela (RLS + Permissões)**  
-Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigentes em [README.md](./README.md)) + `ste-dev.md` §3.2
+Versão: 1.4 | Data: 2026-12-31 | Base: `prisma/schema.prisma` (contagens vigentes em [README.md](./README.md)) + `ste-dev.md` §3.2
+
+> **Evoluções 2026-12-29 → 2026-12-31 (`20261229011000` → `20261231120000`):**
+> - **Papel `PROCESSADOR` & Sinal XEQMATE (`20261229011000`, `20261230225500`, `20261230231000`):** `UserRole` inclui `PROCESSADOR`; funções SQL controladas `list_processor_signal_accounts(INTEGER)` (separa revogação de item único de corte de conta) e `list_processor_account_items_overview(UUID[])` com `REVOKE ALL` de `anon`/`authenticated`; `emit_notification_in_tx` inclui escopo `PROCESSADOR` e exclui `ESTOQUISTA`/`PROCESSADOR` como destinatários.
+> - **Escopos `ESTOQUISTA` & `COORDENADOR` + Gestão de Usuários (`20261230090000`–`20261230190000`):** `users.documentEncrypted`/`documentHash`, `app.current_equipment_batch_id` transacional, `role_scope_update_guard` (`AS RESTRICTIVE FOR UPDATE`), escopos dedicados sem herança de `SUPORTE` ou `GESTOR`.
+> - **Índices de Auditoria, Outbox & Throttle de Sessão (`20261231000000_audit_indexes_and_outbox_jsonb`, `c58aa2f`):** `login_attempts_user_id_idx`, `legal_acceptances_version_id_idx`, `legal_acceptances_user_id_version_id_idx`, `product_participations_company_id_idx`, `leads_status_idx`, `closing_report_disputes_complement_charge_id_idx`, `integrator_margin_configs_product_id_idx`, `integrator_margin_service_items_product_id_idx`, `equipment_requests_combo_camera_product_id_idx`, `notification_recipients_user_id_created_at_id_idx`, `outbox_events_created_at_idx`, índice parcial JSONB `outbox_events_xeqmate_account_created_idx` (`WHERE target_system = 'XEQMATE'`) e `users_document_hash_key` parcial (`WHERE deleted_at IS NULL`).
+> - **Hardening RLS & Privacidade B2B do Gestor (`20261231100000`–`20261231120000` — `f41–f43`):**
+>   - `f41`: `users_manager_portfolio_insert`, `sessions_org_admin_team_read`/`_revoke`, remoção de `FOR ALL` em `organizations`, `equipment_inventories`, `integrator_asaas_accounts` e `comodato_charge_inventories`, trigger de coluna `guard_contract_items_gestor_update()`, `manager_id` ao vivo em `comodato_*`, `SELECT` de carteira em `equipment_*` para `GESTOR`, `integrator_asaas_customers_gestor_portfolio_select`/`_delete`, e `COORDENADOR` em `legal_*`/`audit_logs`.
+>   - `f42`: `list_gestor_charge_health(UUID[])` sem filtro `split = 'UNICO'`, expondo `split`, `boleto_sent_at` e `integrator_reported_paid_at` (sem valores monetários B2C); índice único parcial `distribution_invoices_period_actor_org_id_invoice_number_uidx`.
+>   - `f43`: 4 novos valores em `NotificationType` (`GESTOR_FIRST_LICENSE_ACTIVITY`, `GESTOR_COMODATO_PAYMENT_REPORTED`, `GESTOR_PORTFOLIO_EQUIPMENT_ALERT`, `GESTOR_LOCATION_SLA_ALERT`).
 
 > **Evolução 2026-12-25 (`20261225222500_rate_limit_buckets`):**
 > - Tabela global `rate_limit_buckets` (`key` `VARCHAR(180)` PK, `hits`, `window_ends_at`, `updated_at`, índice em `window_ends_at`) e função atômica `public.consume_rate_limit_bucket(p_key, p_limit, p_window_ms)` (a aplicação grava HMAC-SHA256 da chave lógica com `RATE_LIMIT_KEY_SECRET`; dado pseudonimizado, sem RLS — exceção operacional R-24 para rate limit serverless multi-instância; acessada com casts explícitos para Prisma em `src/server/rate-limit-pg.ts`).
@@ -24,17 +33,18 @@ Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigent
 
 ---
 
-## 1. Legenda de Acesso (7 Caminhos RLS)
+## 1. Legenda de Acesso (Caminhos RLS)
 
 | Caminho | Contexto (`app.current_scope`) | Quem Acessa | Condição RLS |
 |---------|-------------------------------|-------------|--------------|
 | **1. Tenant** | `SUPORTE` \| `GESTOR` \| `INTEGRADOR` \| `CONSUMIDOR` | Dono da organização | `organization_id = current_organization_id` |
-| **2. Carteira Gestor** | `GESTOR` | Gestor da carteira | `manager_id = current_actor_id` |
+| **2. Carteira Gestor** | `GESTOR` | Gestor da carteira | `manager_id = current_actor_id` (ou `organizations.manager_id` ao vivo) |
 | **3. Carteira Integrador** | `INTEGRADOR` | Integrador dono | `integrator_id = current_actor_id` |
 | **4. Global SUPORTE** | `SUPORTE` | SUPORTE (operadora) | `true` (acesso total + custódia) |
 | **5. Catálogo SUPORTE** | `SUPORTE` (escrita) / Parceiros (leitura `config:read`) | SUPORTE escreve; Gestor/Integrador leem catálogo | `scope = 'SUPORTE'` para escrita; `config:read` para SELECT em `products` |
-| **6. SYSTEM** | `SYSTEM` (sem sessão, `executeSystemTransaction`) | Webhook Asaas, Jobs preguiçosos | `*_system_all` policies |
-| **7. Extrato Gestor Distribuição** | `GESTOR` (ator de distribuição) | Gestor vê suas parcelas | `actor_org_id = current_organization_id` em `distribution_lines` |
+| **6. SYSTEM** | `SYSTEM` (sem sessão, `executeSystemTransaction`) | Webhook Asaas, Jobs preguiçosos, caches globais não-PII | `*_system_all` policies |
+| **7. Extrato Gestor Distribuição** | `GESTOR` (ator de distribuição) | Gestor vê suas parcelas e envia NF | `actor_org_id = current_organization_id` em `distribution_lines` e `distribution_invoices` |
+| **8. Processador / Estoquista / Coordenador** | `PROCESSADOR` \| `ESTOQUISTA` \| `COORDENADOR` | Escopos dedicados sem herança de `SUPORTE`/`GESTOR` | Funções SQL `list_processor_*`, lote `app.current_equipment_batch_id` e leitura regional |
 
 > **Nota:** `app.current_organization_id`, `app.current_actor_id`, `app.current_scope` injetados via `set_config(..., true)` (escopo de transação) em `executeTenantTransaction` / `executeSystemTransaction`.
 
@@ -60,7 +70,7 @@ Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigent
 | Caminho | Permissão |
 |---------|-----------|
 | 1. Tenant | SELECT/UPDATE/DELETE própria org |
-| 2. Carteira Gestor | SELECT/UPDATE integradores da carteira (`manager_id = actor`) |
+| 2. Carteira Gestor | SELECT/INSERT/UPDATE integradores da carteira (`organizations_manager_portfolio_select`/`_insert`/`_update`, sem `DELETE`) |
 | 3. Carteira Integrador | — |
 | 4. Global SUPORTE | ALL (inclui `inCustody = true`) |
 | 5. Catálogo | — |
@@ -79,7 +89,9 @@ Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigent
 | `email` | VarChar(254) | **UNIQUE** |
 | `fullName` | VarChar(160) | — |
 | `passwordHash` | Text | Argon2id (nunca em DTO) |
-| `role` | Enum `UserRole` | `SUPORTE` \| `GESTOR` \| `COORDENADOR` \| `INTEGRADOR` \| `FUNCIONARIO` \| `ESTOQUISTA` |
+| `role` | Enum `UserRole` | `SUPORTE` \| `ESTOQUISTA` \| `PROCESSADOR` \| `GESTOR` \| `COORDENADOR` \| `INTEGRADOR` \| `FUNCIONARIO` |
+| `documentEncrypted` | Text? | AES-256-GCM (CPF/documento, `20261230190000`) |
+| `documentHash` | VarChar? | Índice único parcial `users_document_hash_key` (`WHERE deleted_at IS NULL`, `20261231000000`) |
 | `status` | Enum `UserStatus` | `ACTIVE` \| `SUSPENDED` \| `DEPARTED` \| `IN_CUSTODY` |
 | `mfaSecretEncrypted` | Text? | AES-256-GCM |
 | `mfaEnabled` | Boolean | `@default(false)` |
@@ -93,7 +105,7 @@ Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigent
 | Caminho | Permissão |
 |---------|-----------|
 | 1. Tenant | SELECT próprios dados (`users_self_read` — SELECT only) |
-| 2. Carteira Gestor | SELECT usuários da carteira (Gestor vê Integradores/Funcionários) |
+| 2. Carteira Gestor | SELECT usuários da carteira + `users_manager_portfolio_insert` (`GESTOR` org admin insere `INTEGRADOR` em org `PARCEIRA` da carteira) |
 | 3. Carteira Integrador | SELECT próprios funcionários |
 | 4. Global SUPORTE | ALL |
 | 5. Catálogo | — |
@@ -113,11 +125,11 @@ Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigent
 | `tokenHash` | Text | **UNIQUE** — SHA-256 do token opaco |
 | `ipAddress` | VarChar(45)? | — |
 | `userAgent` | VarChar(512)? | — |
-| `expiresAt` | Timestamptz | TTL 30 min |
+| `expiresAt` | Timestamptz | TTL 30 min (`SESSION_TTL_MS`), throttle de 5 min (`SESSION_REFRESH_THRESHOLD_MS`) e teto absoluto de 8h (`SESSION_ABSOLUTE_TTL_MS`) |
 | `revokedAt` | Timestamptz? | Logout revoga no servidor |
-| `createdAt` | Timestamptz | — |
+| `createdAt` | Timestamptz | Base do teto absoluto de 8h |
 
-**Acesso RLS:** Apenas escopo `AUTH` (login/logout/validação). `userId` usado para limpeza.
+**Acesso RLS:** Escopo `AUTH` (login/logout/validação) + `sessions_org_admin_team_read`/`_revoke` (`GESTOR` revoga `COORDENADOR`; `INTEGRADOR` revoga `FUNCIONARIO`) + `role_scope_update_guard` (`AS RESTRICTIVE FOR UPDATE`). `userId` usado para limpeza.
 
 ---
 
@@ -155,7 +167,7 @@ Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigent
 | Caminho | Permissão |
 |---------|-----------|
 | 4. Global SUPORTE | SELECT (paginado, filtros) |
-| 6. SYSTEM | INSERT (actorId = null) |
+| 6. SYSTEM / Escopos autenticados | `audit_logs_append` (`INSERT` para `SUPORTE`, `GESTOR`, `COORDENADOR`, `INTEGRADOR`, `CONSUMIDOR`, `PROCESSADOR`, `AUTH`, `SYSTEM`) |
 | Demais | — |
 
 **Permissão App:** `audit:read` (apenas SUPORTE)
@@ -184,7 +196,7 @@ Versão: 1.3 | Data: 2026-12-26 | Base: `prisma/schema.prisma` (contagens vigent
 | `legal_document_versions` | `id` UUID | `documentId` + `version` UNIQUE; `status`: `RASCUNHO` \| `PENDENTE_VALIDACAO_JURIDICA` \| `VIGENTE` \| `SUBSTITUIDA`; imutável após `VIGENTE` |
 | `acceptances` | `id` UUID | `versionId` + `subjectEmail`; `userAgent`, `ipAddress`; append-only |
 
-**Acesso:** `legal:document:manage` (SUPORTE), `legal:acceptance:read` (SUPORTE); `/termos` e `/privacidade` servem versão `VIGENTE` publicamente.
+**Acesso:** `legal:document:manage` (SUPORTE), `legal:acceptance:read` (SUPORTE); `legal_documents_authenticated_read` e `legal_document_versions_authenticated_read` incluem `COORDENADOR`; `/termos` e `/privacidade` servem versão `VIGENTE` publicamente. Índices `legal_acceptances_version_id_idx` e `legal_acceptances_user_id_version_id_idx` (`20261231000000`).
 
 ---
 
@@ -356,7 +368,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `apiKeyEncrypted` | Text | AES-256-GCM |
 | `status` | Enum | `CONNECTED` \| `DISCONNECTED` \| `ERROR` |
 
-**Acesso:** SUPORTE/Gestor (cadastro). `channel:manage`. Credenciais criptografadas.
+**Acesso:** SUPORTE/Gestor (`integrator_asaas_accounts_gestor_portfolio_select`/`_insert`/`_update`, sem `DELETE`). `channel:manage`. Credenciais criptografadas. Para `integrator_asaas_customers`, `GESTOR` possui `integrator_asaas_customers_gestor_portfolio_select` e `_delete` (`20261231100000`).
 
 ---
 
@@ -479,7 +491,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `addressSnapshot` | VarChar(300)? | Endereço no momento instalação |
 | `deletedAt` | Timestamptz? | — |
 
-**Acesso RLS:** Igual `consumer_accounts` (caminhos 1, 2, 4).
+**Acesso RLS:** Igual `consumer_accounts` (caminhos 1, 2, 4), protegido pelo trigger `BEFORE UPDATE` `guard_contract_items_gestor_update()` (`20261231100000`) que restringe `GESTOR` à desativação por retorno (`status='DESLIGADO'`, `activation_status='DESATIVADO'`).
 
 **Regra Crítica:** `status = LIGADO` + `activationStatus = ATIVO` → entra no **Fechamento** (retrato do momento).
 
@@ -677,9 +689,9 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | Caminho | Permissão |
 |---------|-----------|
 | 4. Global SUPORTE | ALL |
-| 7. Extrato Gestor | SELECT próprias (`actor_org_id = current_organization_id`) |
+| 7. Extrato Gestor | SELECT próprias (`actor_org_id = current_organization_id`) + `distribution_invoices` (índice único parcial `distribution_invoices_period_actor_org_id_invoice_number_uidx`) |
 
-> **Regra:** Integrador **não** é ator de distribuição (D-22, D-23). Taxa R$ 2,00 100% SUPORTE (D-24).
+> **Regra:** Integrador **não** é ator de distribuição (D-22, D-23). Taxa R$ 2,00 100% SUPORTE (D-24). Para saúde financeira do Gestor, `list_gestor_charge_health(UUID[])` (`20261231110000`) retorna parcelas `split`, `boleto_sent_at` e `integrator_reported_paid_at` sem expor valores monetários B2C. Comodato (`comodato_charges`, `comodato_installments`, `comodato_charge_inventories`, `comodato_withdrawals`) checa `organizations.manager_id` ao vivo (`20261231100000`).
 
 ---
 
@@ -707,8 +719,8 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | Caminho | Permissão |
 |---------|-----------|
 | 1. Tenant | Integrador vê `CONSIGNADO_INTEGRADOR` + `INSTALADO` próprios |
-| 2. Carteira Gestor | Gestor vê `ESTOQUE_GESTOR` + `EM_TRANSITO_INTEGRADOR` da carteira |
-| 4. Global SUPORTE | ALL (estoque central, trânsito, custódia) |
+| 2. Carteira Gestor | `equipment_inventories_gestor_distributor_select`/`_update` + `SELECT` de carteira em `equipment_requests`, `equipment_request_fulfillments`, `equipment_movements`, `equipment_dispatch_documents` e `equipment_batches` (`20261231100000`, inclusive envios diretos `SUPORTE_CENTRAL`) |
+| 4. Global SUPORTE / 8. Estoquista | SUPORTE ALL; `ESTOQUISTA` restrito ao lote `app.current_equipment_batch_id` (`20261230110000`/`120000`) |
 | 6. SYSTEM | — |
 
 ---
@@ -755,7 +767,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 |-------|------|-------|
 | `id` | UUID | PK |
 | `eventType` | VarChar(80) | `PRODUCT_UPSERTED`, `COMPANY_UPSERTED`, `PARTICIPATION_APPROVED`, `DDD_ROUTE_CHANGED`, `PARTNER_CREATED`, `POLICY_CHANGED` |
-| `targetSystem` | VarChar(40) | `OMNI` \| `MARTES` \| `MKT` \| `LUX` |
+| `targetSystem` | VarChar(40) | `OMNI` \| `MARTES` \| `MKT` \| `LUX` \| `XEQMATE` \| `USER_ERROR_REPORT` |
 | `payload` | Json | **NUNCA dados restritos/criptografados** |
 | `status` | Enum `OutboxStatus` | `PENDING` \| `PROCESSING` \| `COMPLETED` \| `FAILED` |
 | `attempts` | Int | `@default(0)` |
@@ -763,7 +775,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 | `createdAt` | Timestamptz | — |
 | `dispatchedAt` | Timestamptz? | — |
 
-**Acesso:** SUPORTE (`integration:outbox:read`). Dispatcher roda como SYSTEM.
+**Acesso:** SUPORTE (`integration:outbox:read`), `PROCESSADOR` (`INSERT` restrito a `XEQMATE` + funções `list_processor_signal_accounts` e `list_processor_account_items_overview`). Dispatcher roda como SYSTEM. Índices parciais `outbox_events_xeqmate_created_at_idx`, `outbox_events_xeqmate_account_created_idx` (JSONB `consumerAccountId`) e `outbox_events_created_at_idx` (`20261231000000`).
 
 **Regra:** Gravado **na mesma transação** da mudança de negócio. HMAC + retry exponencial + dead-letter.
 
@@ -771,42 +783,45 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 
 ## 12. Resumo: Matriz de Leitura por Papel
 
-| Tabela | SUPORTE | Gestor | Integrador | Coordenador | Funcionário | SYSTEM |
-|--------|:-------:|:------:|:----------:|:-----------:|:-----------:|:------:|
-| `organizations` | ✅ ALL | ✅ Carteira | ✅ Própria | — | — | — |
-| `users` | ✅ ALL | ✅ Carteira | ✅ Próprios/Funcionários | ✅ Próprio | ✅ Próprio | — |
-| `sessions` | — | — | — | — | — | AUTH |
-| `login_attempts` | ✅ Segurança | — | — | — | — | AUTH |
-| `audit_logs` | ✅ READ | — | — | — | — | INSERT |
-| `consent_records` | ✅ | — | — | — | — | — |
-| `legal_documents` | ✅ MANAGE | — | — | — | — | — |
-| `products` | ✅ CRUD | ✅ READ (`config:read`) | ✅ READ (`config:read`) | — | — | SELECT |
-| `responsible_companies` | ✅ CRUD | — | — | — | — | — |
-| `product_company_links` | ✅ CRUD | — | — | — | — | — |
-| `product_participations` | ✅ CRUD | — | — | — | — | SELECT |
-| `license_prices` | ✅ CRUD | — | ✅ READ (próprias) | — | — | SELECT |
-| `delinquency_policies` | ✅ CRUD | — | — | — | — | SELECT (blockAfterDays) |
-| `ddd_routes` | ✅ CRUD | ✅ READ (próprias) | ✅ READ (próprias) | — | — | — |
-| `receipt_channels` | ✅ READ | ✅ READ (carteira) | ✅ READ (própria) | — | — | — |
-| `integrator_asaas_accounts` | ✅ CRUD | ✅ CRUD (carteira) | — | — | — | — |
-| `leads` | ✅ ALL | ✅ Atribuídos | ✅ Atribuídos | — | — | — |
-| `consumer_accounts` | ✅ ALL | ✅ Carteira | ✅ Próprias | ✅ Delegado | ✅ Delegado | — |
-| `contract_items` | ✅ ALL | ✅ Carteira | ✅ Próprias | ✅ Delegado | ✅ Delegado | — |
-| `equipment_combos` | ✅ ALL | ✅ Carteira | ✅ Próprias | — | — | — |
-| `charges` | ✅ ALL | ✅ Carteira | ✅ Próprias | — | — | ✅ Webhook |
-| `charge_items` | ✅ ALL | ✅ Carteira | ✅ Próprias | — | — | — |
-| `asaas_events` | — | — | — | — | — | ✅ INSERT/SELECT |
-| `operational_fee_entries` | ✅ ALL | ✅ Carteira | ✅ Próprias | — | — | — |
-| `closing_reports` | ✅ ALL | ✅ Carteira | ✅ Próprias | — | — | ✅ INSERT (geração) |
-| `closing_report_lines` | ✅ ALL | ✅ Carteira | ✅ Próprias | — | — | — |
-| `access_blocks` | ✅ ALL | ✅ Carteira | ✅ Próprias | — | — | ✅ INSERT/UPDATE (lazy eval) |
-| `distribution_runs` | ✅ ALL | ✅ Extrato (caminho 7) | — | — | — | — |
-| `distribution_lines` | ✅ ALL | ✅ Extrato (caminho 7) | — | — | — | — |
-| `equipment_inventories` | ✅ ALL | ✅ Carteira (estoque/transito) | ✅ Consignado/Instalado | — | — | — |
-| `equipment_batches` | ✅ ALL | ✅ Distribuidor | — | — | — | — |
-| `equipment_requests` | ✅ ALL | ✅ Target/Requester | ✅ Requester | — | — | — |
-| `outbox_events` | ✅ READ | — | — | — | — | Dispatcher |
-| `rate_limit_buckets` | — | — | — | — | — | Global operacional (sem RLS; chave HMAC pseudonimizada; função `consume_rate_limit_bucket`) |
+| Tabela | SUPORTE | Estoquista | Processador | Gestor | Integrador | Coordenador | Funcionário | SYSTEM |
+|--------|:-------:|:----------:|:-----------:|:------:|:----------:|:-----------:|:-----------:|:------:|
+| `organizations` | ✅ ALL | ✅ Própria | — | ✅ Carteira (sem DELETE) | ✅ Própria | ✅ Carteira (READ) | — | — |
+| `users` | ✅ ALL | ✅ Próprio | ✅ Próprio | ✅ Carteira (+INSERT `INTEGRADOR`) | ✅ Próprios/Funcionários | ✅ Próprio | ✅ Próprio | — |
+| `sessions` | — | — | — | ✅ Revoga `COORDENADOR` | ✅ Revoga `FUNCIONARIO` | — | — | AUTH |
+| `login_attempts` | ✅ Segurança | — | — | — | — | — | — | AUTH |
+| `audit_logs` | ✅ READ/INSERT | — | ✅ INSERT | ✅ INSERT | ✅ INSERT | ✅ READ/INSERT | — | INSERT |
+| `consent_records` | ✅ | — | — | — | — | — | — | — |
+| `legal_documents` | ✅ MANAGE | — | — | ✅ READ | ✅ READ | ✅ READ | ✅ READ | — |
+| `products` | ✅ CRUD | ✅ READ min | — | ✅ READ (`config:read`) | ✅ READ (`config:read`) | ✅ READ | ✅ READ | SELECT |
+| `responsible_companies` | ✅ CRUD | — | — | — | — | — | — | — |
+| `product_company_links` | ✅ CRUD | — | — | — | — | — | — | — |
+| `product_participations` | ✅ CRUD | — | — | — | — | — | — | SELECT |
+| `license_prices` | ✅ CRUD | — | — | — | ✅ READ (próprias) | — | — | SELECT |
+| `delinquency_policies` | ✅ CRUD | — | — | — | — | — | — | SELECT (blockAfterDays) |
+| `ddd_routes` | ✅ CRUD | — | — | ✅ READ (próprias) | ✅ READ (próprias) | ✅ READ | — | — |
+| `receipt_channels` | ✅ READ | — | — | ✅ READ (carteira) | ✅ READ (própria) | — | — | — |
+| `integrator_asaas_accounts` | ✅ CRUD | — | — | ✅ C/R/U (carteira) | ✅ ALL (própria) | — | — | — |
+| `integrator_asaas_customers` | ✅ ALL | — | — | ✅ R/D (carteira) | ✅ ALL (própria) | — | — | ✅ ALL |
+| `leads` | ✅ ALL | — | — | ✅ Atribuídos | ✅ Atribuídos | ✅ Carteira (READ) | — | — |
+| `consumer_accounts` | ✅ ALL | — | — | ✅ Carteira | ✅ Próprias | ✅ Delegado | ✅ Delegado | — |
+| `contract_items` | ✅ ALL | — | — | ✅ Carteira (+trigger) | ✅ Próprias | ✅ Delegado | ✅ Delegado | — |
+| `equipment_combos` | ✅ ALL | — | — | ✅ Carteira | ✅ Próprias | — | — | — |
+| `charges` | ✅ ALL | — | — | ✅ Carteira (sem `INTEGRADOR_ASAAS`) | ✅ Próprias | — | — | ✅ Webhook |
+| `charge_items` | ✅ ALL | — | — | ✅ Carteira (sem `INTEGRADOR_ASAAS`) | ✅ Próprias | — | — | — |
+| `asaas_events` | — | — | — | — | — | — | — | ✅ INSERT/SELECT |
+| `operational_fee_entries` | ✅ ALL | — | — | ✅ Carteira | ✅ Próprias | — | — | — |
+| `closing_reports` | ✅ ALL | — | — | ✅ Carteira | ✅ Próprias | — | — | ✅ INSERT (geração) |
+| `closing_report_lines` | ✅ ALL | — | — | ✅ Carteira | ✅ Próprias | — | — | — |
+| `access_blocks` | ✅ ALL | — | — | ✅ Carteira | ✅ Próprias | — | — | ✅ INSERT/UPDATE (lazy eval) |
+| `distribution_runs` | ✅ ALL | — | — | ✅ Extrato (caminho 7) | — | — | — | — |
+| `distribution_lines` | ✅ ALL | — | — | ✅ Extrato (caminho 7) | — | — | — | — |
+| `distribution_invoices` | ✅ ALL | — | — | ✅ Extrato (caminho 7) | — | — | — | — |
+| `equipment_inventories` | ✅ ALL | ✅ Lote/Scanner | — | ✅ Carteira/Distrib. (sem DELETE) | ✅ Consignado/Instalado | — | — | — |
+| `equipment_batches` | ✅ ALL | ✅ Lote atual | — | ✅ Carteira/Distribuidor | — | — | — | — |
+| `equipment_requests` | ✅ ALL | ✅ Lote atual | — | ✅ Carteira/Target/Requester | ✅ Requester | — | — | — |
+| `outbox_events` | ✅ READ | — | ✅ INSERT `XEQMATE` + funções SQL | — | — | — | — | Dispatcher |
+| `notifications` / `notification_recipients` | ✅ ALL | — | ✅ Emissão (`emit_notification_in_tx`) | ✅ Próprias/Carteira | ✅ Próprias | ✅ Próprias | ✅ Próprias | — |
+| `rate_limit_buckets` | — | — | — | — | — | — | — | Global operacional (sem RLS; chave HMAC pseudonimizada; função `consume_rate_limit_bucket`) |
 
 ---
 
@@ -816,7 +831,7 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 |-----------|---------------|
 | **PK** | `id UUID @default(uuid()) @db.Uuid` |
 | **Tenant** | `organizationId UUID` (ou `managerId`/`integratorId`/`actorOrgId` conforme caso) |
-| **RLS** | `ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY` + policies nos 7 caminhos |
+| **RLS** | `ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY` + policies nos caminhos RLS documentados (§1 e `ste-dev.md` §3.2) |
 | **Soft Delete** | `deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)` + índice |
 | **Dinheiro** | `Decimal @db.Decimal(12, 2)` — **Nunca float** |
 | **Datas** | `DateTime @db.Timestamptz(3)` — UTC no banco |
@@ -826,5 +841,5 @@ Pendências do PDF (D-26) — `status`: `PENDENTE_VALIDACAO` \| `VALIDADO`; vig�
 
 ---
 
-**Fim do Esquema do Banco v1.3**  
+**Fim do Esquema do Banco v1.4**  
 **Próxima revisão:** Ao adicionar novas tabelas nas Fases F3–F7 — validar RLS e matriz de acesso com Tech Lead.

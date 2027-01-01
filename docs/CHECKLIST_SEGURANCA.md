@@ -1,6 +1,12 @@
 # Checklist de Segurança — KHROMA CRM
 **15 Testes Obrigatórios de Segurança**  
-Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP Top 10 + LGPD
+Versão: 1.4 | Data: 2026-12-31 | Base: Commit `3c4cd3f` + `ste-dev.md` + OWASP Top 10 + LGPD
+
+> **Adendo 2026-12-30 → 2026-12-31 (Sessão, Caches Globais, Sinal Processador & Hardening Gestor `f41–f43`):**
+> - **Limites & Throttle de Sessão (`df0e7ca`, `c58aa2f`):** teto absoluto de **8 h** (`SESSION_ABSOLUTE_TTL_MS`), inatividade de **30 min** (`SESSION_TTL_MS`), throttle de renovação de **5 min** (`SESSION_REFRESH_THRESHOLD_MS`) em `session-store.ts`/`session-token.ts` e modo passivo (`getCachedPassiveSession` / `touchSession: false`) em `authenticate.ts`.
+> - **Caches Globais Não-PII (`c58aa2f`):** `src/server/catalog-cache.ts` e `src/server/global-config-cache.ts` (`unstable_cache` 120s + `GLOBAL_CACHE_TAGS` / `revalidateTag`) executam após `assertAuthorized` e aceite legal, excluindo explicitamente `responsible_companies`, `product_company_links`, `product_participations` e `ddd_routes`.
+> - **Isolamento `PROCESSADOR` & XEQMATE (`2ae8b04`, `29e57e3`):** `list_processor_signal_accounts` (`20261230225500`) e `list_processor_account_items_overview` (`20261230231000`) com `REVOKE ALL` de `anon`/`authenticated`, sem PII/valores; corte fail-closed em `DESATIVADO` e seed dedicado `pnpm db:seed:processor` (`SEED_PROCESSOR_*`).
+> - **Hardening RLS & Privacidade B2B do `GESTOR` (`3c4cd3f` — `f41–f43`):** remoção das policies `FOR ALL` remanescentes (`organizations`, `equipment_inventories`, `integrator_asaas_accounts`, `comodato_charge_inventories`), trigger de coluna `guard_contract_items_gestor_update()`, checagem ao vivo de `organizations.manager_id` em comodato, `list_gestor_charge_health` sem filtro `UNICO` e sem valores monetários, omissão de `totalAmount` para `GESTOR` em `stock-tracking`, permissão `distribution:invoice:submit` e suíte `scripts/test-rls-gestor-hardening.mjs`.
 
 > **Adendo 2026-12-25 → 2026-12-26 (CI gate, rate limit PostgreSQL, reporte de erro e fontes locais):**
 > - **CI Gate (`.github/workflows/ci.yml`, `0b3697a`):** pipeline automatizado executando `pnpm db:generate`, `pnpm deps:check`, `pnpm audit:security` e `bash scripts/verificar.sh --trilha sistema` (que inclui `deadcode` como etapa interna).
@@ -19,7 +25,6 @@ Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP 
 > - **Hardening de endpoints & dependências (`9cfbe91`, `9a6e2d1`):** revisão de `/api/leads/ingest`, `/api/lookup/cep`, `/api/lookup/cnpj`, rate limit, segredos, upgrade para Vitest 4 e override `minimatch: ^11.0.8`.
 > - **Bloqueio de indexação (`bb8d283`):** header `X-Robots-Tag` e `src/app/robots.ts`.
 > - **RLS & funções SQL (`d0cec40`, `20261221100000`/`110000`, `20261220213500`):** ondas 1–2 de correções RLS financeiras/segurança, `FORCE RLS` nas tabelas de notificações e `list_gestor_charge_health` (sem vazar valores financeiros do integrador).
-> - **Pendência LGPD aberta (`docs/archive/plano-asaas-integrador.md:518`):** atualizar `CONTRATO_INTEGRADOR` e `ANEXO_OPERADOR_DADOS` em `docs/juridico/` com o papel da Khroma na integração técnica com a conta Asaas própria do integrador (`INTEGRADOR_ASAAS`) e retenção de `Charge.totalAmount`/`AuditLog`.
 
 ---
 
@@ -27,7 +32,7 @@ Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP 
 
 | # | Teste | Status | Evidência / Local | Responsável |
 |---|-------|--------|-------------------|-------------|
-| 1 | **Missing RLS** | ✅ PASS | RLS forçada em 32 tabelas, 7 caminhos, `FORCE ROW LEVEL SECURITY` | Tech Lead |
+| 1 | **Missing RLS** | ✅ PASS | RLS forçada em todas as tabelas multi-tenant, caminhos RLS documentados em `ste-dev.md` §3.2, `FORCE ROW LEVEL SECURITY` | Tech Lead |
 | 2 | **IDOR** | ✅ PASS | UUID v4 em todas rotas públicas, `assertAuthorized` atômico nas mutações/queries (com ramificações pontuais de shell/rota em `painel/layout.tsx` e `academy/suporte/page.tsx`) | Dev |
 | 3 | **Prompt Injection** | ⚠️ N/A | Sem IA/LLM no produto (Zero Imagem, sem chat) | — |
 | 4 | **Secrets Leakage** | ✅ PASS | `.env.example` limpo (sem duplicata/host real); logger com `redactFields` recursivo (`src/lib/logger.ts`) | DevOps |
@@ -37,7 +42,7 @@ Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP 
 | 8 | **Supply Chain Attack** | ✅ ACTIVE | `.github/workflows/ci.yml` executa `pnpm db:generate`, `pnpm deps:check`, `pnpm audit:security` e `bash scripts/verificar.sh --trilha sistema` | CI/CD |
 | 9 | **Rate Limit** | ✅ ACTIVE | PostgreSQL atômico compartilhado (`rate_limit_buckets`) em login, leads, reporte de erro, webhooks, entitlement e lookups; fail-closed (`503`) se o armazenamento falhar | DevOps |
 | 10 | **Middleware Bypass** | ✅ PASS | `src/middleware.ts` roda em Edge; CORS allowlist; headers CSP/HSTS; rejeita escrita `Origin` não listada | Dev |
-| 11 | **Unauthenticated API** | ✅ PASS | Todas `/api/*` e Server Actions exigem `assertAuthorized`; `/api/leads/ingest` usa segredo + rate limit; `/api/asaas/webhook` valida HMAC | Dev |
+| 11 | **Unauthenticated API** | ✅ PASS | Todas `/api/*` e Server Actions exigem `assertAuthorized`; `/api/leads/ingest` usa segredo + rate limit; `/api/webhooks/asaas` (e `/api/webhooks/asaas/[slug]`) valida HMAC | Dev |
 | 12 | **Cache Auth Bypass** | ✅ PASS | `no-store` em dados sensíveis; `revalidatePath('layout')` + tags; sem cache de sessão/permissão | Dev |
 | 13 | **Permissive RLS** | ✅ PASS | Policies restritivas por caminho; `NULLIF(current_setting(...), '')::uuid` nega silenciosamente contexto vazio | Tech Lead |
 | 14 | **DDoS** | ⚠️ MITIGATED | Rate limit PostgreSQL compartilhado nas rotas críticas; não substitui WAF/mitigação volumétrica, ainda pendentes de validação operacional | DevOps |
@@ -54,9 +59,8 @@ Versão: 1.3 | Data: 2026-12-26 | Base: Commit `6c58b74` + `ste-dev.md` + OWASP 
 **Objetivo:** Garantir que **todas** tabelas de negócio tenham RLS habilitada e forçada.
 
 **Critério de Aceite:**
-- [x] `ENABLE ROW LEVEL SECURITY` em 32 tabelas (migração `20261122223700_f8_lgpd_audit_and_soft_delete` + posteriores)
-- [x] `FORCE ROW LEVEL SECURITY` — owners não bypassam
-- [x] Policies nos **7 caminhos** documentados (`ste-dev.md` §3.2):
+- [x] `ENABLE ROW LEVEL SECURITY` e `FORCE ROW LEVEL SECURITY` em todas as tabelas multi-tenant (incluindo `20261122223700`, `20261230090000_role_scoped_rls`, `20261230100000` e `20261231100000_f41_gestor_rls_hardening` com eliminação das policies `FOR ALL` remanescentes e trigger `guard_contract_items_gestor_update`)
+- [x] Policies nos **caminhos RLS** documentados (`ste-dev.md` §3.2), incluindo `PROCESSADOR`, `ESTOQUISTA`, `COORDENADOR` e hardening `f41–f43`:
   1. Tenant (`organization_id = current_organization_id`)
   2. Carteira Gestor (`manager_id = current_actor_id` + scope `GESTOR`)
   3. Carteira Integrador (`integrator_id = current_actor_id` + scope `INTEGRADOR`)
@@ -191,7 +195,7 @@ pnpm build && rg "ASAAS_API_KEY|ENCRYPTION_KEY" .next/
 
 **Critério de Aceite:**
 - [x] **Zero** `password`, `apiKey`, `secret`, `token` literais em `.ts`, `.js`, `.json`, `.sql`, `.md`
-- [x] `prisma/seed.ts` usa `process.env.SEED_SUPORTE_PASSWORD` ou gera via `generatePassword()`
+- [x] `prisma/seed.ts` usa `SEED_SUPPORT_EMAIL`/`SEED_SUPPORT_PASSWORD` e `scripts/seed-processor.ts` (`pnpm db:seed:processor`) usa `SEED_PROCESSOR_*` de `.env.example` (sem literal no código)
 - [x] Senha inicial **gerada pelo sistema** (D-31) — `generatePassword()` em `src/server/password.ts` — exibida 1x no cadastro
 - [x] MFA secret gerado runtime (`speakeasy`/`otplib` futuro) — não no seed
 - [x] Asaas credentials criptografadas em `integrator_asaas_accounts.apiKeyEncrypted` (AES-256-GCM)
@@ -220,7 +224,7 @@ cat prisma/seed.ts | rg "khroma123|senha123|password123"  # Deve ser vazio
 - [x] **Logout** revoga no servidor (`revokedAt`) **antes** de limpar cookie (SB-05)
 - [x] **MFA** para SUPORTE (schema pronto `mfaSecretEncrypted`, `mfaEnabled`; UI F2)
 - [x] **Senha:** argon2id (memoryCost 19456, timeCost 2, parallelism 1) — `@node-rs/argon2`
-- [x] **Session token:** opaco 32 bytes → SHA-256 no banco; TTL 30 min; rotação automática
+- [x] **Session token:** opaco 32 bytes → SHA-256 no banco; inatividade 30 min (`SESSION_TTL_MS`), teto absoluto 8h (`SESSION_ABSOLUTE_TTL_MS`), throttle de renovação 5 min (`SESSION_REFRESH_THRESHOLD_MS`) e modo passivo (`getCachedPassiveSession` / `touchSession: false`)
 
 **Teste Manual:**
 ```bash
@@ -292,7 +296,7 @@ cat prisma/seed.ts | rg "khroma123|senha123|password123"  # Deve ser vazio
 
 **Critério de Aceite:**
 - [x] `src/middleware.ts` roda em **Vercel Edge Runtime** — executa **antes** de qualquer Server Component/Action
-- [x] **Matcher** cobre `/painel/:path*` + `/api/:path*` (exceto `/api/leads/ingest`, `/api/asaas/webhook`, `/entrar`, `/termos`, `/privacidade`)
+- [x] **Matcher** cobre `/painel/:path*` + `/api/:path*` (exceto `/api/leads/ingest`, `/api/webhooks/asaas`, `/api/webhooks/asaas/[slug]`, `/entrar`, `/termos`, `/privacidade`)
 - [x] **CORS Allowlist** (`CORS_ALLOWED_ORIGINS`) — middleware rejeita **escrita** (POST/PUT/DELETE/PATCH) com `Origin` não listada (SB-13)
 - [x] **Security Headers** injetados no middleware:
   ```typescript
@@ -308,7 +312,7 @@ cat prisma/seed.ts | rg "khroma123|senha123|password123"  # Deve ser vazio
   }
   ```
 - [x] **Não há** `next.config.ts` `middleware: false` ou `experimental.middlewarePrefetch` que desative
-- [x] Rotas públicas (`/entrar`, `/termos`, `/privacidade`, `/api/leads/ingest`, `/api/asaas/webhook`) **explicitamente** excluídas do matcher — não por falha
+- [x] Rotas públicas (`/entrar`, `/termos`, `/privacidade`, `/api/leads/ingest`, `/api/webhooks/asaas`, `/api/webhooks/asaas/[slug]`) **explicitamente** excluídas do matcher — não por falha
 
 **Teste:**
 ```bash
@@ -334,7 +338,7 @@ cat prisma/seed.ts | rg "khroma123|senha123|password123"  # Deve ser vazio
 - [x] **Todas** API Routes (`src/app/api/**/route.ts`) usam `executeTenantTransaction` + `assertAuthorized`
 - [x] **Exceções documentadas e seguras:**
   - `/api/leads/ingest` → **segredo HMAC** + rate limit estrito + schema Zod + 202 async
-  - `/api/asaas/webhook` → **HMAC verification** + idempotência `event_id` + scope `SYSTEM`
+  - `/api/webhooks/asaas` (e `/api/webhooks/asaas/[slug]`) → **HMAC verification** + idempotência `event_id` + scope `SYSTEM`
   - `/entrar` (login) → escopo `AUTH` (válido)
 - [x] **Nenhuma** rota `/api/*` retorna dados sem `assertAuthorized`
 - [x] **Nenhuma** Server Action chamada diretamente do cliente sem validação
@@ -370,7 +374,7 @@ done
 **Objetivo:** Prevenir que cache (CDN, Next.js, browser) sirva conteúdo autenticado para usuário errado.
 
 **Critério de Aceite:**
-- [x] **Dados sensíveis:** `fetch` com `cache: 'no-store'` em Server Components/Actions
+- [x] **Dados sensíveis:** `Cache-Control: no-store` em APIs privadas (`/api/auth/*`, `/api/lookup/*`, `/api/v1/entitlements/verify`, `/api/webhooks/asaas*`) e `cache: 'no-store'` em dados autenticados; caches globais (`catalog-cache.ts` e `global-config-cache.ts`, `unstable_cache` 120s + `GLOBAL_CACHE_TAGS`) restritos a dados não-PII após `assertAuthorized`
 - [x] **Revalidação:** `revalidatePath('layout')` + **tags** (`revalidateTag('contract-items')`) — não `revalidatePath('/painel')` (não limpa subpáginas, F10)
 - [x] **Nenhum** `export const dynamic = 'force-static'` em rotas autenticadas
 - [x] **Cookies:** `HttpOnly`, `Secure`, `SameSite=Strict` — **não** acessíveis via JS, não enviados em cross-site
@@ -379,7 +383,7 @@ done
 
 **Teste:**
 ```bash
-# 1. Login User A → acessar /painel/consumidoras → inspecionar response headers
+# 1. Login User A → acessar /painel/consumidores → inspecionar response headers
 #    Cache-Control: private, no-store, must-revalidate
 # 2. Logout → Login User B → mesmo URL → dados User B (não cached User A)
 # 3. Abrir DevTools Application → Cache Storage → vazio para rotas /painel/*

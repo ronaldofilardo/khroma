@@ -1,6 +1,6 @@
 # PRD — KHROMA CRM
 **Documento de Requisitos do Produto**  
-Versão: 1.3 | Data: 2026-12-26 | Status: Em evolução (contagens e commit base em [README.md](./README.md))
+Versão: 1.4 | Data: 2026-12-31 | Status: Em evolução (contagens e commit base em [README.md](./README.md))
 
 > **Entregas consolidadas após 2026-12-06** (detalhes em [`archive/changelog-entregas.md`](./archive/changelog-entregas.md)): Renomeio "Combo" → "Kit" (§8.12), Margem do Integrador e trava comercial (§8.13–8.15), Rastreio Unificado de Estoque por Série (§8.16), Serviços Básicos múltiplos e separação `KMC-0101` (§8.17), Identidade Visual KHROMA 60/30/10 (§8.18), Otimização de Performance de Carregamento (§8.19), Central de Notificações In-App (§8.20), F38 Geolocalização, F39 Asaas próprio do integrador, Saúde Financeira do Gestor, F40 Demanda & Compras, F41 Serviços só em câmeras, Hardening/SEO/Performance de Estoque (§8.21), Otimização de Carregamento de Listas + Paginação Server-Side em `/painel/integradores` + Botão gerar boleto Asaas em `/painel/consumidores` (§8.22) e Hardening RLS/LGPD/Arquitetura + cobertura global ≥ 80% (§8.23), além de CI gate, rate limit persistente em PostgreSQL, reporte de erro in-app, Web Vitals, build Turbopack com fontes locais, otimização de carregamento no painel e **Visão Consolidada** em `/painel/distribuicao` e `/painel/equipamentos` (§8.24).
 
@@ -47,8 +47,8 @@ Sistema de licenciamento e gestão comercial B2B para operação de serviços de
 | **F2b** | ✅ | **Leads** | Ingestão autenticada por segredo (`POST /api/leads/ingest`), DDD routing, estados `NEW`→`UNROUTED`→`ASSIGNED`→`CONVERTED`/`DISCARDED`/`DUPLICATE`, caixa de entrada SUPORTE |
 | **F3** | ✅ | **Ativos & Catálogo** | Organização consumidora, Unidade, Equipamento (S/N, rastreio unificado, comodato 24m), F38 Geolocalização, F40 Demanda & Compras, F41 Categorias de hardware, `OperationalSignal` (sem imagem) |
 | **F4** | ✅ | **Licenciamento & Acesso** | Licença, Item, Escopo, Saldo (`contratado − ativo`), Contrato (lock otimista), `UserSeat` → **Direito de Uso** (UI), Cálculo do **Acesso Efetivo** (7 condições), `KMC-0101`/`KMS-0101` |
-| **F5** | ✅ | **Comercial & Cobrança** | `ReceiptChannel` (`OWN`/`ASAAS`), F39 Asaas próprio do integrador, `Charge`/`ChargeItem`, webhook idempotente, `OperationalFeeEntry` append-only (R$ 2,00 / estorno), `ClosingReport`, Saúde Financeira do Gestor, inadimplência |
-| **F6** | ✅ | **Operação** | Central de notificações in-app, reporte de erro Zero Imagem, Visão Consolidada, transferência de carteira, auditoria e exportações CSV com proteção anti-fórmula |
+| **F5** | ✅ | **Comercial & Cobrança** | `ReceiptChannel` (`OWN`/`ASAAS`), F39 Asaas próprio do integrador, `Charge`/`ChargeItem`, webhook idempotente, `OperationalFeeEntry` append-only (R$ 2,00 / estorno), `ClosingReport`, Saúde Financeira do Gestor (`list_gestor_charge_health`), Extrato B2B & Repasse (`/painel/extrato` + `DistributionInvoice`) e aba `financeiro-b2b` no detalhe do integrador, inadimplência (inclui `comodato-overdue-sync.ts`) |
+| **F6** | ✅ | **Operação** | Central de notificações in-app (inclui 4 avisos proativos do Gestor: 1ª licença, comodato, equipamento, SLA de localização), reporte de erro Zero Imagem, Visão Consolidada, visão somente leitura em `/painel/distribuicao` para Gestor não-distribuidor, papel `PROCESSADOR` (`/painel/processador` + fluxo de sinal XEQMATE), transferência de carteira, auditoria e exportações CSV com proteção anti-fórmula |
 | **F7** | ⏳ | **Entrega** | Revisão jurídica (`docs/juridico/`), MFA admin (`SB-01`), backup/restore testado (`SB-18`), WAF e runbooks ANPD/DDoS pré-produção |
 
 ---
@@ -75,6 +75,8 @@ Sistema de licenciamento e gestão comercial B2B para operação de serviços de
 ### 4.1 Papéis e Hierarquia
 ```
 SUPORTE (Operadora KHROMA)
+  ├── Estoquista → entrada física de lotes via scanner e estoque central
+  ├── Processador (ex.: XEQMATE) → status de sinal por conta/item sem PII (/painel/processador)
   └── cadastra Gestor/Master (exclusivo)
         └── cadastra Coordenador e Integrador
               ├── Coordenador → delega a Funcionário
@@ -84,35 +86,39 @@ SUPORTE (Operadora KHROMA)
 ```
 
 ### 4.2 Matriz de Cadastro (quem cadastra quem)
-| Entidade criada | SUPORTE | Gestor | Coordenador | Integrador | Funcionário | Estoquista |
-|----------------|:-------:|:------:|:-----------:|:----------:|:-----------:|:----------:|
-| Gestor (Master) | ✅ exclusivo | — | — | — | — | — |
-| Coordenador | ✅ | ✅ | — | — | — | — |
-| Integrador | ✅ | ✅ | — | — | — | — |
-| Funcionário | ✅ | — | — | ✅ | — | — |
-| Estoquista | ✅ | — | — | — | — | — |
-| Organização consumidora | ✅ | — | — | ✅ | ✅ (se delegado) | — |
-| Perfil/Permissão/Catálogo | ✅ exclusivo | — | — | — | — | — |
-| Regra de repasse | ✅ exclusivo | — | — | — | — | — |
-| Parâmetros de inadimplência | ✅ exclusivo | — | — | — | — | — |
-| Distribuição de lead | ✅ exclusivo | — | — | — | — | — |
+| Entidade criada | SUPORTE | Estoquista | Processador | Gestor | Coordenador | Integrador | Funcionário |
+|----------------|:-------:|:----------:|:-----------:|:------:|:-----------:|:----------:|:-----------:|
+| Gestor (Master) | ✅ exclusivo | — | — | — | — | — | — |
+| Coordenador | ✅ | — | — | ✅ | — | — | — |
+| Integrador | ✅ | — | — | ✅ | — | — | — |
+| Funcionário | ✅ | — | — | — | — | ✅ | — |
+| Estoquista | ✅ | — | — | — | — | — | — |
+| Processador | ✅ | — | — | — | — | — | — |
+| Organização consumidora | ✅ | — | — | — | — | ✅ | ✅ (se delegado) |
+| Perfil/Permissão/Catálogo | ✅ exclusivo | — | — | — | — | — | — |
+| Regra de repasse | ✅ exclusivo | — | — | — | — | — | — |
+| Parâmetros de inadimplência | ✅ exclusivo | — | — | — | — | — | — |
+| Distribuição de lead | ✅ exclusivo | — | — | — | — | — | — |
 
-### 4.3 Permissões por Papel (Resumo — 6 papéis ativos em `src/server/role-permissions.ts`)
-| Permissão | SUPORTE | Estoquista | Gestor | Coordenador | Integrador | Funcionário |
-|-----------|:-------:|:----------:|:------:|:-----------:|:----------:|:-----------:|
-| `config:*` (produto, empresa, participação, preço, DDD, política, parâmetro) | ✅ | — | — | — | — | — |
-| `config:read` (catálogo) | ✅ | — | ✅ | ✅ | ✅ | ✅ |
-| `equipment:stock-entry`, `equipment:catalog-min` | ✅ | ✅ | — | — | — | — |
-| `channel:manage` (ReceiptChannel) | ✅ | — | — | — | — | — |
-| `conta:read/manage` (organizações consumidoras) | ✅ (`read`) | — | ✅ (`read`) | — | ✅ (`read/manage`) | ✅ (`read`) |
-| `billing:read/manage/asaas:manage` | ✅ (`read/asaas`) | — | ✅ (`read/asaas`) | — | ✅ (`read/manage/asaas`) | — |
-| `closing:generate/emit/dispute` | ✅ (`gen/emit/resolve`) | — | ✅ (`resolve`) | — | ✅ (`dispute`) | — |
-| `distribution:read/manage` | ✅ (`read/manage`) | — | ✅ (`read`) | — | — | — |
-| `compliance:read/manage/accept` | ✅ (`all`) | — | ✅ (`read/accept`) | ✅ (`read/accept`) | ✅ (`read/accept`) | ✅ (`read/accept`) |
-| `lead:*` | ✅ (`all`) | — | ✅ (`read/delegate/convert`) | ✅ (`read`) | ✅ (`read/delegate/convert`) | — |
-| `location:*` | ✅ (`read/create/manage`) | — | ✅ (`read`) | — | ✅ (`all`) | ✅ (`read/checkin/create`) |
-| `notification:read/manage` | ✅ | — | ✅ | ✅ | ✅ | ✅ |
-| `organization:read/create/update`, `user:create` | ✅ | `read` | ✅ | `read` | ✅ | `read` |
+### 4.3 Permissões por Papel (Resumo — 7 papéis ativos em `src/server/role-permissions.ts`)
+| Permissão | SUPORTE | Estoquista | Processador | Gestor | Coordenador | Integrador | Funcionário |
+|-----------|:-------:|:----------:|:-----------:|:------:|:-----------:|:----------:|:-----------:|
+| `config:*` (produto, empresa, participação, preço, DDD, política, parâmetro) | ✅ | — | — | — | — | — | — |
+| `config:read` (catálogo) | ✅ | — | — | ✅ | ✅ | ✅ | ✅ |
+| `equipment:stock-entry`, `equipment:catalog-min` | ✅ | ✅ | — | — | — | — | — |
+| `equipment:signal:simulate`, `equipment:purchase-order:manage` | ✅ | — | — | — | — | — | — |
+| `processor:signal:read`, `processor:signal:toggle` | — | — | ✅ | — | — | — | — |
+| `processor:user:manage` | ✅ | — | — | — | — | — | — |
+| `channel:manage` (ReceiptChannel) | ✅ | — | — | — | — | — | — |
+| `conta:read/manage` (organizações consumidoras) | ✅ (`read`) | — | — | ✅ (`read`) | — | ✅ (`read/manage`) | ✅ (`read`) |
+| `billing:read/manage/asaas:manage` | ✅ (`read/asaas`) | — | — | ✅ (`read/asaas`) | — | ✅ (`read/manage/asaas`) | — |
+| `closing:generate/emit/dispute` | ✅ (`gen/emit/resolve`) | — | — | ✅ (`resolve`) | — | ✅ (`dispute`) | — |
+| `distribution:read/manage`, `distribution:invoice:submit` | ✅ (`read/manage`) | — | — | ✅ (`read`, `invoice:submit`) | — | — | — |
+| `compliance:read/manage/accept` | ✅ (`all`) | — | — | ✅ (`read/accept`) | ✅ (`read/accept`) | ✅ (`read/accept`) | ✅ (`read/accept`) |
+| `lead:*` | ✅ (`all`) | — | — | ✅ (`read/delegate/convert`) | ✅ (`read`) | ✅ (`read/delegate/convert`) | — |
+| `location:*` | ✅ (`read/create/manage`) | — | — | ✅ (`read`) | — | ✅ (`all`) | ✅ (`read/checkin/create`) |
+| `notification:read/manage` | ✅ | — | — | ✅ | ✅ | ✅ | ✅ |
+| `organization:read/create/update`, `user:create` | ✅ | `read` | — | ✅ | `read` | ✅ | `read` |
 
 > **Decisão sobre Feature Flags por tenant:** fora de escopo nesta versão. A modularização é garantida por fatias verticais (`src/modules/*`) e regras do `dependency-cruiser`; a habilitação comercial por cliente ocorre pelo catálogo de produtos/serviços e licenças, sem motor de feature flags em runtime.
 
@@ -158,6 +164,7 @@ SUPORTE (Operadora KHROMA)
 - Query Prisma com RLS: p95 < 200 ms para listagens paginadas (20 itens)
 - Cálculo do Acesso Efetivo (7 condições) < 50 ms por item
 - Suporte a 1.000 usuários simultâneos (RLS + pooler transação)
+- Caches globais não-PII (`src/server/catalog-cache.ts` e `src/server/global-config-cache.ts`, TTL 120s com tags), throttle de renovação de sessão (`SESSION_REFRESH_THRESHOLD_MS`) e índices de auditoria/outbox (`20261231000000_audit_indexes_and_outbox_jsonb`)
 
 ### 6.2 Segurança & Conformidade (LGPD)
 | Controle | Implementação |
@@ -173,7 +180,7 @@ SUPORTE (Operadora KHROMA)
 
 ### 6.3 Arquitetura & Isolamento
 - **Multi-tenant:** `organization_id` em toda tabela de negócio + RLS `AS RESTRICTIVE` + `FORCE ROW LEVEL SECURITY`
-- **7 caminhos de acesso** (desvio documentado `// ste-exception R-24`):
+- **Caminhos de acesso RLS** (desvio documentado `// ste-exception R-24`):
   1. Tenant (`organization_id = current_organization_id`)
   2. Carteira Gestor (`manager_id = current_actor_id` + scope `GESTOR`)
   3. Carteira Integrador (`integrator_id = current_actor_id` + scope `INTEGRADOR`)
@@ -181,6 +188,7 @@ SUPORTE (Operadora KHROMA)
   5. Catálogo SUPORTE (escrita só SUPORTE; `products` SELECT parceiros)
   6. SYSTEM (webhook Asaas, jobs preguiçosos — `scope = 'SYSTEM'`, `actorId` nulo)
   7. Extrato Gestor distribuição (`actor_org_id` em `distribution_lines`)
+  8. Escopos dedicados (`PROCESSADOR`, `ESTOQUISTA`, `COORDENADOR`) + hardening B2B do Gestor (`ste-dev.md` §3.2)
 - **Contexto de transação:** `set_config('app.current_organization_id', ...)`, `set_config('app.current_actor_id', ...)`, `set_config('app.current_scope', ...)` — **escopo de transação**, nunca sessão (evita vazamento em pooler)
 - **Soft delete:** `deletedAt` + verbo `archive`; `DELETE` físico só anonimização aprovada
 
@@ -230,11 +238,11 @@ SUPORTE (Operadora KHROMA)
 4. Se não quitado na data limite: `AccessBlock` (scope `INTEGRADOR`) + `DelinquencyCase` aberto
 5. Distribuição: `DistributionRun` por produto/período, base = licenças quitadas no fechamento, taxa fora da base, linhas por ator (SUPORTE, SPE, Gestor) conforme `ProductParticipation` APROVADA
 
-### 7.5 Inadimplência do Consumidor (F6)
-1. Job diário verifica `Charge` vencida > `DelinquencyPolicy.blockAfterDays` (padrão 5, configurável SUPORTE)
-2. Se dentro do prazo: sem bloqueio, apenas notificação (e-mail futuro)
-3. Se ultrapassado: `AccessBlock` (scope `CONTA`) + `DelinquencyCase` status `BLOQUEADO` → `AuditLog`
-4. Pagamento confirmado (webhook) → `DelinquencyCase` = `REGULARIZADO`, `AccessBlock.endedAt` = now → acesso restabelecido imediato
+### 7.5 Inadimplência do Consumidor e Comodato (F6)
+1. Job/avaliação (`ensureAccessState`) verifica `Charge` vencida > `DelinquencyPolicy.blockAfterDays` (padrão 5, configurável SUPORTE; exclui cobranças `INTEGRADOR_ASAAS` do bloqueio automático) e executa `syncOverdueComodatoInstallments` (`comodato-overdue-sync.ts`)
+2. Se dentro do prazo: sem bloqueio, apenas notificação
+3. Se ultrapassado ou comodato vencido: `AccessBlock` (`CONTA` ou `INTEGRATOR_DEFAULT`) + `DelinquencyCase` status `BLOQUEADO` → `AuditLog` e sinal `ACCESS_BLOCKED` ao XEQMATE (`evaluateEntitlementSignal` aplica corte fail-closed em `DESATIVADO`)
+4. Pagamento confirmado (webhook) → `DelinquencyCase` = `REGULARIZADO`, `AccessBlock.endedAt` = now → acesso restabelecido imediato (inclusive após retorno `RMA_DEFEITO`)
 
 ### 7.6 Custódia e Transferência de Carteira (F2)
 1. SUPORTE marca Gestor `DEPARTED` → transação única com lock:
@@ -382,7 +390,7 @@ Uma feature/entrega está **Done** quando:
 - [ ] **Código:** PR aprovado por 1+ dev; sem `console.log`/`debugger`; tipos estritos (`any` proibido)
 - [ ] **Testes:** Unitários domínio puro > 90% cobertura; Integração `hierarchy-service`/`catalog-service`/`billing-service` verdes
 - [ ] **Auditoria:** Toda escrita com `recordAudit(actorId, action, entityType, entityId, before, after, correlationId)`
-- [ ] **RLS:** Nova tabela nasce com `ENABLE ROW LEVEL SECURITY`, `FORCE ROW LEVEL SECURITY`, policies nos 7 caminhos
+- [ ] **RLS:** Nova tabela nasce com `ENABLE ROW LEVEL SECURITY`, `FORCE ROW LEVEL SECURITY`, policies nos caminhos RLS (`ste-dev.md` §3.2)
 - [ ] **LGPD:** Campo sensível → criptografia + hash + máscara + finalidade/retenção no `glossario.md`
 - [ ] **Acessibilidade:** Rótulo associado, foco visível, contraste AA, navegação teclado, `axe-core` no CI
 - [ ] **Performance:** Lighthouse > 90; query Prisma paginada p95 < 200ms; Acesso Efetivo < 50ms
@@ -446,6 +454,7 @@ Uma feature/entrega está **Done** quando:
 | 1.0 | 2026-12-06 | [Autor] | Criação inicial baseada no código (F1✅, F2🔄) e documentação consolidada v1.1 |
 | 1.2 | 2026-12-24 | Equipe / EGM | Sincronização pós-F38–F41, hardening RLS/LGPD e otimização de listas |
 | 1.3 | 2026-12-26 | Equipe / EGM | Sincronização `6c58b74` (CI gate, rate limit PG, Visão Consolidada), fonte única em `README.md` e alinhamento F2–F7 |
+| 1.4 | 2026-12-31 | Equipe / EGM | Sincronização `3c4cd3f` (7 papéis com `PROCESSADOR`, sinal XEQMATE, caches globais não-PII, throttle de sessão, hardening B2B do Gestor, `DistributionInvoice` e avisos proativos) |
 
 ---
 
