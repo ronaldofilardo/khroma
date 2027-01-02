@@ -171,22 +171,8 @@ model LoginAttempt {
 }
 
 // ---------------------------------------------------------------------------
-// Conformidade: consentimento versionado e trilha de auditoria append-only.
+// Conformidade: trilha de auditoria append-only.
 // ---------------------------------------------------------------------------
-
-model ConsentRecord {
-  id              String   @id @default(uuid()) @db.Uuid
-  subjectEmail    String   @map("subject_email") @db.VarChar(254)
-  purpose         String   @map("purpose") @db.VarChar(80)
-  documentVersion String   @map("document_version") @db.VarChar(20)
-  granted         Boolean  @map("granted")
-  ipAddress       String?  @map("ip_address") @db.VarChar(45)
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  @@index([subjectEmail, purpose])
-  @@index([createdAt])
-  @@map("consent_records")
-}
 
 model AuditLog {
   id             String   @id @default(uuid()) @db.Uuid
@@ -253,7 +239,6 @@ model Product {
   comodatoCharges            ComodatoCharge[]
   comodatoPriceEntries       ComodatoPriceEntry[]
   marginConfigs              IntegratorMarginConfig[]
-  marginServiceItems         IntegratorMarginServiceItem[]
   purchaseOrderLines         PurchaseOrderLine[]
 
   @@index([deletedAt])
@@ -1799,7 +1784,6 @@ model IntegratorMarginConfig {
   finalClientAmount Decimal @map("final_client_amount") @db.Decimal(12, 2)
 
   secondInstallmentAmount  Decimal? @map("second_installment_amount") @db.Decimal(12, 2)
-  secondInstallmentDetails Json?    @map("second_installment_details")
 
   status    MarginConfigStatus @default(RASCUNHO) @map("status")
   notes     String?            @map("notes") @db.VarChar(500)
@@ -1812,7 +1796,6 @@ model IntegratorMarginConfig {
   organization    Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   consumerAccount ConsumerAccount               @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
   product         Product                       @relation(fields: [productId], references: [id], onDelete: Restrict)
-  serviceItems    IntegratorMarginServiceItem[]
 
   @@index([organizationId, consumerAccountId])
   @@index([consumerAccountId])
@@ -1822,24 +1805,6 @@ model IntegratorMarginConfig {
   // - integrator_margin_configs_one_active_per_product_idx (organization_id, consumer_account_id, product_id) WHERE status = 'ATIVO' AND deleted_at IS NULL
   // - integrator_margin_configs_one_draft_per_product_idx (organization_id, consumer_account_id, product_id) WHERE status = 'RASCUNHO' AND deleted_at IS NULL
   @@map("integrator_margin_configs")
-}
-
-model IntegratorMarginServiceItem {
-  id             String   @id @default(uuid()) @db.Uuid
-  marginConfigId String   @map("margin_config_id") @db.Uuid
-  productId      String   @map("product_id") @db.Uuid
-  productName    String   @map("product_name") @db.VarChar(160)
-  licensePrice   Decimal  @map("license_price") @db.Decimal(12, 2)
-  quantity       Int      @default(1) @map("quantity")
-  totalAmount    Decimal  @map("total_amount") @db.Decimal(12, 2)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  marginConfig IntegratorMarginConfig @relation(fields: [marginConfigId], references: [id], onDelete: Cascade)
-  product      Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
-
-  @@index([marginConfigId])
-  @@index([productId])
-  @@map("integrator_margin_service_items")
 }
 
 model IntegratorAccountMarginDefault {
