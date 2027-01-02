@@ -32,26 +32,31 @@ export async function assignLead(session: Session, rawInput: unknown) {
       throw new ValidationError('Organização de destino inválida ou não é parceira.');
     }
 
-    const updated = await tx.lead.update({
-      where: { id: input.leadId },
+    const transitioned = await tx.lead.updateMany({
+      where: { id: input.leadId, status: { notIn: ['CONVERTED', 'DISCARDED', 'DUPLICATE'] } },
       data: {
         status: 'ASSIGNED',
         assignedOrgId: partner.id,
         assignedAt: new Date(),
-        events: {
-          create: {
-            action: 'MANUALLY_ASSIGNED',
-            actorId: session.userId,
-            details: {
-              previousAssignedOrgId: lead.assignedOrgId,
-              newAssignedOrgId: partner.id,
-              partnerName: partner.name,
-              reason: input.reason ?? null,
-            },
-          },
+      },
+    });
+    if (transitioned.count !== 1) {
+      throw new ConflictError('Leads encerrados ou duplicados não podem ser reatribuídos.');
+    }
+    await tx.leadEvent?.create?.({
+      data: {
+        leadId: input.leadId,
+        action: 'MANUALLY_ASSIGNED',
+        actorId: session.userId,
+        details: {
+          previousAssignedOrgId: lead.assignedOrgId,
+          newAssignedOrgId: partner.id,
+          partnerName: partner.name,
+          reason: input.reason ?? null,
         },
       },
     });
+    const updated = { id: input.leadId, assignedOrgId: partner.id };
 
     await notifyLeadAssigned(tx, {
       leadId: updated.id, leadName: lead.name, previousOrgId: lead.assignedOrgId,

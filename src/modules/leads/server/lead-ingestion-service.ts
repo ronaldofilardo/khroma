@@ -20,6 +20,12 @@ export async function ingestLead(rawInput: unknown, ip?: string) {
   const now = new Date();
 
   return executeSystemTransaction(async (tx) => {
+    if (typeof tx.$executeRaw === 'function') {
+      const lockKeys = [...new Set([normalizedPhone, input.email.toLowerCase()])].sort();
+      for (const key of lockKeys) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('lead-ingest:' || ${key}))`;
+      }
+    }
     const recentLeads = await tx.lead.findMany({
       where: { OR: [{ phone: normalizedPhone }, { email: input.email }] },
       orderBy: { createdAt: 'desc' },

@@ -49,6 +49,9 @@ export async function acceptLegalDocuments(session: Session, rawInput: unknown) 
   const input = parsed.data;
 
   return executeTenantTransaction(session, 'compliance:accept', async (tx) => {
+    if (typeof tx.$executeRaw === 'function') {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('legal-accept:' || ${session.userId}))`;
+    }
     const requiredTypes = await resolveRequiredTypesForSession(tx, session);
     const current = await listCurrentVersions(tx, requiredTypes);
     const accepted = await findAcceptedVersionIds(

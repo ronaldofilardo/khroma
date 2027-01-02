@@ -9,6 +9,7 @@ const INT_ID = '33333333-3333-4333-8333-333333333333';
 const mocks = vi.hoisted(() => ({
   leadFindUnique: vi.fn(),
   leadUpdate: vi.fn(),
+  leadUpdateMany: vi.fn(),
   orgFindUnique: vi.fn(),
   dddRouteFindFirst: vi.fn(),
   notifyLeadDelegated: vi.fn().mockResolvedValue(undefined),
@@ -17,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/server/tenant-transaction', () => ({
   executeTenantTransaction: vi.fn(async (_session, _perm, cb) =>
     cb({
-      lead: { findUnique: mocks.leadFindUnique, update: mocks.leadUpdate },
+      lead: { findUnique: mocks.leadFindUnique, update: mocks.leadUpdate, updateMany: mocks.leadUpdateMany },
       organization: { findUnique: mocks.orgFindUnique },
       dddRoute: { findFirst: mocks.dddRouteFindFirst },
     }),
@@ -52,11 +53,11 @@ describe('lead terminal guards & UNROUTED delegation', () => {
     mocks.leadFindUnique.mockResolvedValue({ id: LEAD_ID, name: 'Ana', status: 'UNROUTED', assignedOrgId: null, ddd: '11' });
     mocks.orgFindUnique.mockResolvedValue({ id: INT_ID, name: 'Int 1', kind: 'PARCEIRA', managerId: ORG_ID, deletedAt: null });
     mocks.dddRouteFindFirst.mockResolvedValue({ id: 'route-1' });
-    mocks.leadUpdate.mockResolvedValue({ id: LEAD_ID, assignedOrgId: INT_ID });
+    mocks.leadUpdateMany.mockResolvedValue({ count: 1 });
 
     const res = await delegateLeadToIntegrator(makeSession('GESTOR', 'GESTOR', ORG_ID), { leadId: LEAD_ID, integratorOrgId: INT_ID });
     expect(res.assignedOrgId).toBe(INT_ID);
-    expect(mocks.leadUpdate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'ASSIGNED' }) }));
+    expect(mocks.leadUpdateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'ASSIGNED' }) }));
   });
 
   it('bloqueia delegação de lead já CONVERTED', async () => {

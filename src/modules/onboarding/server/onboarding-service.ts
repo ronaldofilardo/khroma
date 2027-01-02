@@ -14,6 +14,9 @@ export async function completeOnboardingStep(
   totalSteps = 4,
 ): Promise<OnboardingStatusDto> {
   return executeTenantTransaction(session, 'session:read-own', async (tx) => {
+    if (typeof tx.$queryRaw === 'function') {
+      await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${session.userId}::uuid FOR UPDATE`;
+    }
     const user = await tx.user.findUnique({
       where: { id: session.userId },
       select: {

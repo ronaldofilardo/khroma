@@ -7,7 +7,8 @@ const ORG_ID = '22222222-2222-4222-8222-222222222222';
 
 const { mockTx } = vi.hoisted(() => ({
   mockTx: {
-    lead: { findUnique: vi.fn(), update: vi.fn() },
+    lead: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    leadEvent: { create: vi.fn() },
     organization: { findUnique: vi.fn() },
   },
 }));
@@ -39,7 +40,7 @@ describe('lead-assignment-service', () => {
 
     mockTx.lead.findUnique.mockResolvedValueOnce({ id: LEAD_ID, status: 'NEW', name: 'Ana', assignedOrgId: null });
     mockTx.organization.findUnique.mockResolvedValueOnce({ id: ORG_ID, name: 'Gestor', kind: 'PARCEIRA', deletedAt: null, users: [{ id: 'g-1' }] });
-    mockTx.lead.update.mockResolvedValueOnce({ id: LEAD_ID, assignedOrgId: ORG_ID });
+    mockTx.lead.updateMany.mockResolvedValueOnce({ count: 1 });
     expect((await assignLead(SUPORTE, { leadId: LEAD_ID, assignedOrgId: ORG_ID, reason: 'DDD' })).assignedOrgId).toBe(ORG_ID);
   });
 

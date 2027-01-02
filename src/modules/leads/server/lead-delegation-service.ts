@@ -57,26 +57,32 @@ export async function delegateLeadToIntegrator(session: Session, rawInput: unkno
 
     await assertGestorCanDelegateLead(tx, session, lead, integrator.managerId);
 
-    const updated = await tx.lead.update({
-      where: { id: input.leadId },
+    const nextStatus = lead.status === 'NEW' || lead.status === 'UNROUTED' ? 'ASSIGNED' : lead.status;
+    const transitioned = await tx.lead.updateMany({
+      where: { id: input.leadId, status: { notIn: ['CONVERTED', 'DISCARDED', 'DUPLICATE'] } },
       data: {
         assignedOrgId: integrator.id,
         assignedAt: new Date(),
-        status: lead.status === 'NEW' || lead.status === 'UNROUTED' ? 'ASSIGNED' : lead.status,
-        events: {
-          create: {
-            action: 'DELEGATED_TO_INTEGRATOR',
-            actorId: session.userId,
-            details: {
-              previousAssignedOrgId: lead.assignedOrgId,
-              newAssignedOrgId: integrator.id,
-              integratorName: integrator.name,
-              notes: input.notes ?? null,
-            },
-          },
+        status: nextStatus,
+      },
+    });
+    if (transitioned.count !== 1) {
+      throw new ConflictError('Leads encerrados ou duplicados não podem ser delegados.');
+    }
+    await tx.leadEvent?.create?.({
+      data: {
+        leadId: input.leadId,
+        action: 'DELEGATED_TO_INTEGRATOR',
+        actorId: session.userId,
+        details: {
+          previousAssignedOrgId: lead.assignedOrgId,
+          newAssignedOrgId: integrator.id,
+          integratorName: integrator.name,
+          notes: input.notes ?? null,
         },
       },
     });
+    const updated = { id: input.leadId, assignedOrgId: integrator.id };
 
     await notifyLeadDelegated(tx, {
       leadId: updated.id, leadName: lead.name, previousOrgId: lead.assignedOrgId,

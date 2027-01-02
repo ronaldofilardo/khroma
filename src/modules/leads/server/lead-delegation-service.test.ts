@@ -3,7 +3,8 @@ import type { Session } from '@/server/session';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
 
 const mockTx = {
-  lead: { findUnique: vi.fn(), update: vi.fn() },
+  lead: { findUnique: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+  leadEvent: { create: vi.fn() },
   organization: { findUnique: vi.fn() },
   dddRoute: { findFirst: vi.fn() },
 };
@@ -37,7 +38,7 @@ describe('delegateLeadToIntegrator', () => {
       id: integratorOrgId, name: 'Int A', kind: 'PARCEIRA', managerId: 'org-g', deletedAt: null,
     });
     mockTx.dddRoute.findFirst.mockResolvedValue({ id: 'route-1' });
-    mockTx.lead.update.mockResolvedValue({ id: leadId, assignedOrgId: integratorOrgId });
+    mockTx.lead.updateMany.mockResolvedValue({ count: 1 });
   });
 
   it('lança NotFoundError e ValidationError quando lead ou integrador é inválido', async () => {
