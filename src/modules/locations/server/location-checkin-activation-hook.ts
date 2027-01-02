@@ -3,6 +3,7 @@ import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { collectSerialsToActivate } from '@/modules/billing/server/service-activation-serials';
 import { syncInventoriesActivationStatus } from '@/modules/contracts/server/contract-inventory-activation-sync';
+import { lockConsumerAccount } from '@/modules/contracts/server/consumer-crm-service';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import type { LocationCheckinOutcome } from '../domain/location-types';
 
@@ -36,6 +37,7 @@ export async function promotePendingLocationItemsOnCheckin(
   const kitIds = [...new Set(params.checkedInAssets.map((asset) => asset.equipmentKitId).filter((id): id is string => Boolean(id)))];
   if (assetIds.length === 0) return [];
 
+  await lockConsumerAccount(tx, params.consumerAccountId);
   const pendingRecords = await tx.contractItem.findMany({
     where: {
       consumerAccountId: params.consumerAccountId,
@@ -60,10 +62,17 @@ export async function promotePendingLocationItemsOnCheckin(
 
   const promotedIds: string[] = [];
   for (const record of pendingRecords) {
-    await tx.contractItem.update({
-      where: { id: record.id, organizationId: params.session.organizationId },
+    const updated = await tx.contractItem.updateMany({
+      where: {
+        id: record.id,
+        organizationId: params.session.organizationId,
+        status: 'LIGADO',
+        activationStatus: 'AGUARDANDO_LOCALIZACAO',
+        deletedAt: null,
+      },
       data: { activationStatus: 'ATIVO', enabledAt: params.now },
     });
+    if (updated.count !== 1) continue;
     const serials = await collectSerialsToActivate(tx, record, params.consumerAccountId);
     await syncInventoriesActivationStatus(tx, params.session.organizationId, serials, 'ATIVO');
     await recordAudit(tx, params.session.userId, params.session.organizationId, {
@@ -75,6 +84,7 @@ export async function promotePendingLocationItemsOnCheckin(
     });
     promotedIds.push(record.id);
   }
+  if (promotedIds.length === 0) return [];
 
   await emitXeqmateSignalsForItems(tx, {
     contractItemIds: promotedIds,

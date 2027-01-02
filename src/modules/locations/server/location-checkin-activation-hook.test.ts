@@ -15,7 +15,7 @@ describe('promotePendingLocationItemsOnCheckin', () => {
     const tx = {
       contractItem: {
         findMany: vi.fn().mockResolvedValueOnce([{ id: 'srv-1', serialNumber: null, equipmentKitId: null, parentItem: { serialNumber: 'TOT-01' } }]).mockResolvedValueOnce([]),
-        update: vi.fn().mockResolvedValue({}),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
       equipmentInventory: {
         updateMany: invUpdate,

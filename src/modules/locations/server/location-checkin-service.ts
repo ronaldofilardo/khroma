@@ -1,5 +1,6 @@
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/server/errors';
+import { isUniqueConstraintError } from '@/server/persistence-errors';
 import type { Session } from '@/server/session';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { isOfflineCheckinExpired } from '../domain/checkin-validation-rules';
@@ -64,40 +65,38 @@ export async function recordLocationCheckin(session: Session, rawInput: unknown)
     throw new ValidationError('Horário do check-in não pode estar no futuro.');
   }
 
-  return executeTenantTransaction(session, 'location:checkin', async (tx) => {
-    const duplicate = await findIdempotentCheckinResult(tx, session.organizationId, payload.clientEventId);
-    if (duplicate) return duplicate;
-    const policy = await getGeolocationPolicy(tx);
-    if (payload.wasOffline && isOfflineCheckinExpired(capturedAt, now, policy.offlineQueueMaxHours)) {
-      throw new ValidationError(`Check-in offline expirado (prazo máximo de ${policy.offlineQueueMaxHours}h).`);
-    }
-    const targetIds = payload.entries.map((entry) => entry.contractItemId);
-    const { location, point } = await resolveCheckinTargets(tx, session, payload, policy);
-    const assets = await tx.contractItem.findMany({
-      where: { id: { in: [...targetIds] }, organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, deletedAt: null },
-      select: { id: true, equipmentKitId: true, installationPointId: true, requireStrongProof: true, installedAt: true, installedBy: true },
+  try {
+    return await executeTenantTransaction(session, 'location:checkin', async (tx) => {
+      const duplicate = await findIdempotentCheckinResult(tx, session.organizationId, payload.clientEventId);
+      if (duplicate) return duplicate;
+      const policy = await getGeolocationPolicy(tx);
+      if (payload.wasOffline && isOfflineCheckinExpired(capturedAt, now, policy.offlineQueueMaxHours)) {
+        throw new ValidationError(`Check-in offline expirado (prazo máximo de ${policy.offlineQueueMaxHours}h).`);
+      }
+      const targetIds = payload.entries.map((entry) => entry.contractItemId);
+      const { location, point } = await resolveCheckinTargets(tx, session, payload, policy);
+      const assets = await tx.contractItem.findMany({
+        where: { id: { in: [...targetIds] }, organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, deletedAt: null },
+        select: { id: true, equipmentKitId: true, installationPointId: true, requireStrongProof: true, installedAt: true, installedBy: true },
+      });
+      if (assets.length !== new Set(targetIds).size) throw new NotFoundError('Um ou mais equipamentos não pertencem a este cliente.');
+      const reading = toCoords(payload.latitude, payload.longitude);
+      const anchor = toCoords(location.latitude, location.longitude);
+      const { distanceMeters, closerLocationWarning } = await computeProximity(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, locationId: location.id, noSignal: payload.noSignal, reading, anchor });
+      const isIndoor = Boolean(point?.isIndoor);
+      const evaluation = evaluateAssetsForCheckin({ assets, payload, isIndoor, targetPointId: point?.id ?? null, radiusMeters: location.radiusMeters, distanceMeters, policy });
+      await maybeAnchorLocation(tx, session, now, { kind: payload.kind, noSignal: payload.noSignal, reading, anchor, accuracyMeters: payload.accuracyMeters, locationId: location.id });
+      const assetCoords = buildAssetCoords(payload.kind, payload.noSignal, reading, payload.accuracyMeters, location);
+      const saved = await persistCheckinAndSyncAssets(tx, { session, payload, assets, reasonByAsset: evaluation.reasonByAsset, outcome: evaluation.outcome, locationId: location.id, addressSnapshot: location.addressSnapshot, pointId: point?.id ?? null, isIndoor, distanceMeters, assetCoords, now, capturedAt });
+      await resolveLocationNotificationsOnCheckin(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, kind: payload.kind, actorId: session.userId });
+      const hasAnchorAfterCheckin = anchor !== null || (payload.kind === 'REGISTER' && !payload.noSignal && reading !== null);
+      const anchorNotice = await emitGpsAnchorPendingNoticeIfNeeded(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, locationId: location.id, locationName: location.name, hasAnchorCoords: hasAnchorAfterCheckin, outcome: evaluation.outcome, actorId: session.userId });
+      return { checkinId: saved.checkinId, outcome: evaluation.outcome, distanceMeters, closerLocationWarning, gpsAnchorPending: anchorNotice.gpsAnchorPending, gpsAnchorWarning: anchorNotice.gpsAnchorWarning, updatedItemIds: assets.map((asset) => asset.id) };
     });
-    if (assets.length !== new Set(targetIds).size) throw new NotFoundError('Um ou mais equipamentos não pertencem a este cliente.');
-    const reading = toCoords(payload.latitude, payload.longitude);
-    const anchor = toCoords(location.latitude, location.longitude);
-    const { distanceMeters, closerLocationWarning } = await computeProximity(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, locationId: location.id, noSignal: payload.noSignal, reading, anchor });
-    const isIndoor = Boolean(point?.isIndoor);
-    const evaluation = evaluateAssetsForCheckin({ assets, payload, isIndoor, targetPointId: point?.id ?? null, radiusMeters: location.radiusMeters, distanceMeters, policy });
-    await maybeAnchorLocation(tx, session, now, { kind: payload.kind, noSignal: payload.noSignal, reading, anchor, accuracyMeters: payload.accuracyMeters, locationId: location.id });
-    const assetCoords = buildAssetCoords(payload.kind, payload.noSignal, reading, payload.accuracyMeters, location);
-    const saved = await persistCheckinAndSyncAssets(tx, { session, payload, assets, reasonByAsset: evaluation.reasonByAsset, outcome: evaluation.outcome, locationId: location.id, addressSnapshot: location.addressSnapshot, pointId: point?.id ?? null, isIndoor, distanceMeters, assetCoords, now, capturedAt });
-    await resolveLocationNotificationsOnCheckin(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, kind: payload.kind, actorId: session.userId });
-    const hasAnchorAfterCheckin =
-      anchor !== null || (payload.kind === 'REGISTER' && !payload.noSignal && reading !== null);
-    const anchorNotice = await emitGpsAnchorPendingNoticeIfNeeded(tx, {
-      organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId,
-      locationId: location.id, locationName: location.name,
-      hasAnchorCoords: hasAnchorAfterCheckin, outcome: evaluation.outcome, actorId: session.userId,
-    });
-    return {
-      checkinId: saved.checkinId, outcome: evaluation.outcome, distanceMeters, closerLocationWarning,
-      gpsAnchorPending: anchorNotice.gpsAnchorPending, gpsAnchorWarning: anchorNotice.gpsAnchorWarning,
-      updatedItemIds: assets.map((asset) => asset.id),
-    };
-  });
+  } catch (error) {
+    if (!payload.clientEventId || !isUniqueConstraintError(error)) throw error;
+    const replay = await executeTenantTransaction(session, 'location:checkin', (tx) => findIdempotentCheckinResult(tx, session.organizationId, payload.clientEventId));
+    if (replay) return replay;
+    throw error;
+  }
 }
