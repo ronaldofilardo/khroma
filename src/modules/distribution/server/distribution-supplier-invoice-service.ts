@@ -7,6 +7,10 @@ import { recordAudit } from '@/server/audit';
 import { validateSupplierInvoiceSchema } from '@/modules/distribution/types';
 import { roundAmount, toNumber } from '@/modules/billing/domain/decimal-rules';
 import { assertSupportScope } from './distribution-scope-guard';
+import {
+  linkDistributionLinesToInvoice,
+  upsertValidatedDistributionInvoice,
+} from './distribution-invoice-upsert';
 
 /**
  * Registra e valida a NF recebida do fornecedor/gestor para um grupo de linhas no período.
@@ -38,29 +42,16 @@ export async function validateSupplierInvoice(session: Session, rawInput: unknow
     const now = new Date();
     const invoiceId = randomUUID();
 
-    await tx.$executeRaw`
-      INSERT INTO "distribution_invoices" (
-        "id", "period", "actor_company_id", "actor_org_id",
-        "invoice_number", "invoice_amount", "validated_at", "validated_by", "updated_at"
-      )
-      VALUES (
-        ${invoiceId}::uuid,
-        ${parsed.data.period},
-        ${parsed.data.actorCompanyId}::uuid,
-        ${parsed.data.actorOrgId}::uuid,
-        ${parsed.data.invoiceNumber},
-        ${parsed.data.invoiceAmount}::decimal,
-        ${now},
-        ${session.userId}::uuid,
-        ${now}
-      )
-      ON CONFLICT ("period", "actor_company_id", "invoice_number")
-      DO UPDATE SET
-        "invoice_amount" = EXCLUDED."invoice_amount",
-        "validated_at" = EXCLUDED."validated_at",
-        "validated_by" = EXCLUDED."validated_by",
-        "updated_at" = EXCLUDED."updated_at"
-    `;
+    await upsertValidatedDistributionInvoice(tx, {
+      invoiceId,
+      period: parsed.data.period,
+      actorCompanyId: parsed.data.actorCompanyId,
+      actorOrgId: parsed.data.actorOrgId,
+      invoiceNumber: parsed.data.invoiceNumber,
+      invoiceAmount: parsed.data.invoiceAmount,
+      validatedBy: session.userId,
+      now,
+    });
 
     await tx.distributionLine.updateMany({
       where: { id: { in: lines.map((line) => line.id) } },
@@ -72,18 +63,13 @@ export async function validateSupplierInvoice(session: Session, rawInput: unknow
       },
     });
 
-    await tx.$executeRaw`
-      UPDATE "distribution_lines"
-      SET "invoice_id" = (
-        SELECT "id" FROM "distribution_invoices"
-        WHERE "period" = ${parsed.data.period}
-          AND "invoice_number" = ${parsed.data.invoiceNumber}
-          AND ("actor_company_id" IS NOT DISTINCT FROM ${parsed.data.actorCompanyId}::uuid)
-        ORDER BY "updated_at" DESC
-        LIMIT 1
-      )
-      WHERE "id" = ANY(${lines.map((line) => line.id)}::uuid[])
-    `;
+    await linkDistributionLinesToInvoice(tx, {
+      period: parsed.data.period,
+      invoiceNumber: parsed.data.invoiceNumber,
+      actorCompanyId: parsed.data.actorCompanyId,
+      actorOrgId: parsed.data.actorOrgId,
+      lineIds: lines.map((line) => line.id),
+    });
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'VALIDATE_SUPPLIER_INVOICE',

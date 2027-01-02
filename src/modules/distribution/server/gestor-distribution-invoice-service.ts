@@ -60,17 +60,9 @@ export async function submitGestorDistributionInvoice(session: Session, rawInput
   const { period, invoiceNumber, invoiceAmount } = parsed.data;
 
   return executeTenantTransaction(session, 'distribution:invoice:submit', async (tx) => {
-    const existing = await tx.$queryRaw<{ readonly id: string }[]>`
-      SELECT "id" FROM "distribution_invoices"
-      WHERE "period" = ${period} AND "actor_org_id" = ${session.organizationId}::uuid AND "invoice_number" = ${invoiceNumber}
-      LIMIT 1
-    `;
-    if (existing.length > 0) {
-      throw new ConflictError('Esta Nota Fiscal já foi enviada para este período.');
-    }
     const invoiceId = randomUUID();
     const now = new Date();
-    await tx.$executeRaw`
+    const inserted = await tx.$queryRaw<{ readonly id: string }[]>`
       INSERT INTO "distribution_invoices" (
         "id", "period", "actor_company_id", "actor_org_id",
         "invoice_number", "invoice_amount", "validated_at", "validated_by", "submitted_by", "updated_at"
@@ -78,7 +70,13 @@ export async function submitGestorDistributionInvoice(session: Session, rawInput
         ${invoiceId}::uuid, ${period}, NULL, ${session.organizationId}::uuid,
         ${invoiceNumber}, ${invoiceAmount}::decimal, NULL, NULL, ${session.userId}::uuid, ${now}
       )
+      ON CONFLICT ("period", "actor_org_id", "invoice_number") WHERE "actor_org_id" IS NOT NULL
+      DO NOTHING
+      RETURNING "id"
     `;
+    if (inserted.length === 0) {
+      throw new ConflictError('Esta Nota Fiscal já foi enviada para este período.');
+    }
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'SUBMIT_GESTOR_DISTRIBUTION_INVOICE', entityType: 'DistributionInvoice',
       entityId: invoiceId, after: { period, invoiceNumber, invoiceAmount },

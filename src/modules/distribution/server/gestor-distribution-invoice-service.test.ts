@@ -41,18 +41,17 @@ describe('gestor-distribution-invoice-service', () => {
   });
 
   it('envia nova NF de repasse quando não há duplicidade', async () => {
-    mockTx.$queryRaw.mockResolvedValueOnce([]);
-    mockTx.$executeRaw.mockResolvedValueOnce(1);
+    mockTx.$queryRaw.mockResolvedValueOnce([{ id: 'new-1' }]);
 
     const created = await submitGestorDistributionInvoice(GESTOR_SESSION, {
       period: '2026-12', invoiceNumber: 'NF-999', invoiceAmount: '1.250,50',
     });
     expect(created.id).toBeTruthy();
-    expect(mockTx.$executeRaw).toHaveBeenCalledTimes(1);
+    expect(mockTx.$queryRaw).toHaveBeenCalledTimes(1);
   });
 
   it('rejeita NF duplicada no mesmo período com ConflictError', async () => {
-    mockTx.$queryRaw.mockResolvedValueOnce([{ id: 'existing-1' }]);
+    mockTx.$queryRaw.mockResolvedValueOnce([]);
 
     await expect(
       submitGestorDistributionInvoice(GESTOR_SESSION, {
