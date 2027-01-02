@@ -37,10 +37,6 @@ export const deleteContractItemInputSchema = z.object({
   itemId: z.string().uuid('ID de ativo inválido.'),
 });
 
-export const enableAllAccountAssetsInputSchema = z.object({
-  consumerAccountId: z.string().uuid('ID de conta inválido.'),
-});
-
 export const addAccountServicesInputSchema = z.object({
   consumerAccountId: z.string().uuid('ID de conta inválido.'),
   parentItemId: z.string().uuid('ID de ativo pai inválido.').optional(),

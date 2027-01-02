@@ -28,17 +28,6 @@ export const createProductInputSchema = z.object({
   equipmentPrice: equipmentPriceField,
 });
 
-export const updateProductInputSchema = z.object({
-  productId: z.string().uuid('ID de produto inválido.'),
-  name: z.string().trim().min(2, 'Nome deve ter ao menos 2 caracteres.').max(160).optional(),
-  description: z.string().trim().max(500, 'Descrição deve ter no máximo 500 caracteres.').optional(),
-  isHardware: z.boolean().optional(), hardwareCategory: hardwareCategorySchema.nullable().optional(),
-  hasComodato: z.boolean().optional(),
-  comodatoMonths: z.number().int().positive().nullable().optional(),
-  equipmentPrice: equipmentPriceField,
-  active: z.boolean().optional(),
-});
-
 export const updateFullProductInputSchema = z.object({
   productId: z.string().uuid('ID de produto inválido.'),
   name: z.string().trim().min(2, 'Nome deve ter ao menos 2 caracteres.').max(160),

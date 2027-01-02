@@ -4,7 +4,7 @@ import { Text } from '@/design-system/typography/text';
 import { KhromaIconCircle } from '@/design-system/primitives/khroma-icon-circle';
 import { KhromaChevron } from '@/design-system/primitives/khroma-chevron';
 
-export type UnassignedIntegrator = {
+type UnassignedIntegrator = {
   readonly id: string;
   readonly name: string;
   readonly paymentFlow?: 'DIRETO' | 'VIA_INTEGRADOR' | null;

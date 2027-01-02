@@ -5,7 +5,7 @@ import type { EquipmentMapResponseDto, MapPinDto } from '@/modules/equipment/dom
 import type { EquipmentMapQueryInput } from '@/modules/equipment/equipment-map-schemas';
 import { getEquipmentMapAction } from '@/modules/equipment/server/equipment-map-action';
 
-export type MapAsyncState =
+type MapAsyncState =
   | { readonly status: 'loading'; readonly payload: EquipmentMapResponseDto | null }
   | { readonly status: 'error'; readonly message: string; readonly payload: EquipmentMapResponseDto | null }
   | { readonly status: 'success'; readonly payload: EquipmentMapResponseDto };

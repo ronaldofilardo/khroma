@@ -13,7 +13,7 @@ import type { ChargeDto } from '@/app/painel/financeiro/dto';
 import { AsaasChargeLinkButton } from './asaas-charge-link-button';
 import { AsaasManualPayModal } from './asaas-manual-pay-modal';
 
-export function CancelButton({ chargeId }: { readonly chargeId: string }) {
+function CancelButton({ chargeId }: { readonly chargeId: string }) {
   const [state, formAction, pending] = useActionState(cancelChargeAction, initialFormState);
 
   return (
@@ -27,7 +27,7 @@ export function CancelButton({ chargeId }: { readonly chargeId: string }) {
   );
 }
 
-export function MarkPaidButton({ chargeId }: { readonly chargeId: string }) {
+function MarkPaidButton({ chargeId }: { readonly chargeId: string }) {
   const [state, formAction, pending] = useActionState(markOwnChargePaidAction, initialFormState);
 
   return (
@@ -42,7 +42,7 @@ export function MarkPaidButton({ chargeId }: { readonly chargeId: string }) {
 }
 
 /** Etapa 3 do fluxo manual da 1ª licença: relata o pagamento ao SUPORTE. */
-export function ReportPaymentButton({ chargeId }: { readonly chargeId: string }) {
+function ReportPaymentButton({ chargeId }: { readonly chargeId: string }) {
   const [state, formAction, pending] = useActionState(
     reportActivationPaymentAction,
     initialFormState,

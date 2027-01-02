@@ -7,7 +7,7 @@ export type OpenCheckinOptions = {
   readonly kind?: 'REGISTER' | 'VALIDATE';
 };
 
-export type AccountLocationContextValue = {
+type AccountLocationContextValue = {
   readonly canCheckin: boolean;
   readonly openCheckin: (options?: OpenCheckinOptions) => void;
   readonly lastNotice: string | null;

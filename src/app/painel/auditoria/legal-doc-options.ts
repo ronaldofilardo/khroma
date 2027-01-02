@@ -1,6 +1,6 @@
 import type { LegalDocumentType } from '@/modules/compliance/domain/acceptance-policy-rules';
 
-export interface LegalDocumentTypeOption {
+interface LegalDocumentTypeOption {
   readonly value: LegalDocumentType;
   readonly label: string;
 }

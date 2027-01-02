@@ -7,7 +7,7 @@ Apuração e distribuição de repasses por produto a partir de licenças quitad
 - **Geração e rascunho:** `distribution-generation-service.ts`, `distribution-draft-service.ts`, `distribution-seed-collection-service.ts`, `distribution-catalog-loader.ts`, `distribution-rule-builder.ts`, `distribution-prorata-units.ts`
 - **Coleta de seeds:** `distribution-activation-seeds.ts`, `distribution-comodato-seeds.ts`, `distribution-complement-seeds.ts`, `distribution-seed-accumulator.ts`
 - **Persistência e transições:** `distribution-run-persistence-service.ts`, `distribution-run-transition-service.ts`
-- **Linhas / faturamento:** `distribution-line-invoice-service.ts`, `distribution-line-payment-service.ts`
+- **Faturamento / repasses:** `distribution-supplier-invoice-service.ts`, `distribution-supplier-payment-service.ts`, `gestor-distribution-invoice-service.ts`, `distribution-invoice-upsert.ts`
 - **Leitura e guarda de escopo:** `distribution-panel-read-service.ts`, `distribution-scope-guard.ts`
 
 ## Invariantes e cuidados

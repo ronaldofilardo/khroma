@@ -5,7 +5,7 @@ Contas de consumidor final, itens contratados, kits de equipamentos, licenças C
 ## Entrypoints principais (`src/modules/contracts/server/`)
 
 - **Contas de consumidor:** `consumer-account-create-service.ts`, `consumer-account-update-service.ts`, `consumer-account-lead-convert.ts`, `consumer-crm-service.ts`, `consumer-crm-license-service.ts`
-- **Itens contratados:** `contract-item-create-service.ts`, `contract-item-update-service.ts`, `contract-item-status-service.ts`, `contract-item-delete-service.ts`, `contract-item-bulk-enable-service.ts`, `contract-item-add-services-service.ts`
+- **Itens contratados:** `contract-item-create-service.ts`, `contract-item-update-service.ts`, `contract-item-status-service.ts`, `contract-item-delete-service.ts`, `contract-item-add-services-service.ts`, `contract-item-locked-read.ts`
 - **Kits e hardware:** `equipment-kit-service.ts`, `equipment-kit-append-service.ts`, `equipment-kit-rename-service.ts`, `assign-hardware-serial-service.ts`, `equipment-replacement-service.ts`
 - **Leituras de painel:** `integrator-panel-read-service.ts`, `integrator-account-detail-read-service.ts`, `installed-bundle-read.ts`, `painel-overview-summary-read.ts`
 - **Vínculo de comprovantes:** `receipt-link-read.ts`, `receipt-link-apply-service.ts`, `receipt-link-actions.ts`

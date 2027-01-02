@@ -1,7 +1,7 @@
 import type { StockKpiBucket } from '@/modules/equipment/domain/stock-tracking-stage-types';
 import type { StockTrackingScope } from '@/modules/equipment/server/stock-tracking-types';
 
-export type BucketFilterSpec = {
+type BucketFilterSpec = {
   readonly bucket: StockKpiBucket;
   readonly label: string;
 };

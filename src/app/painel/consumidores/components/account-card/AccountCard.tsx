@@ -14,7 +14,7 @@ import { useEditAssetModal } from './hooks/useEditAssetModal';
 import { useDeleteAssetModal } from './hooks/useDeleteAssetModal';
 import { useModalMarginControl } from './hooks/useModalMarginControl';
 
-export interface AccountCardProps {
+interface AccountCardProps {
   readonly account: AccountDto; readonly products: readonly ProductOptionDto[];
   readonly canManage: boolean; readonly showAccountName?: boolean;
   readonly requestRouting?: { readonly destination: string; readonly targetName: string } | null;

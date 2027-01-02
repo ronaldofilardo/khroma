@@ -11,7 +11,7 @@ export interface RouteRecord {
   readonly active: boolean;
 }
 
-export interface DddRouteTableProps {
+interface DddRouteTableProps {
   readonly routes: readonly RouteRecord[];
   readonly partners: readonly PartnerOption[];
 }

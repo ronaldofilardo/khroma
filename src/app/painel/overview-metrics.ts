@@ -7,7 +7,7 @@ type OverviewManager = {
   readonly integrators: readonly OverviewIntegrator[];
 };
 
-export type OverviewMetrics = {
+type OverviewMetrics = {
   readonly totalIntegrators: number;
   readonly asaasIntegratorsCount: number;
   readonly ownPaymentIntegratorsCount: number;

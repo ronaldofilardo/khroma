@@ -4,13 +4,13 @@ import { FUNCIONARIO_FLOWCHART } from '@/app/academy/content/flowcharts/funciona
 import { GESTOR_FLOWCHART } from '@/app/academy/content/flowcharts/gestor';
 import { INTEGRADOR_FLOWCHART } from '@/app/academy/content/flowcharts/integrador';
 
-export type FlowchartViewData = {
+type FlowchartViewData = {
   readonly flowchart: ProfileFlowchart;
   readonly manualBaseHref: string;
   readonly stripSteps: readonly DiagramNode[];
 };
 
-export type PanelFlowGuide = FlowchartViewData & {
+type PanelFlowGuide = FlowchartViewData & {
   readonly storageKey: string;
   readonly referenceLabel?: string;
   readonly referenceView?: FlowchartViewData;
@@ -29,7 +29,7 @@ const FLOWCHART_BY_ROLE: Readonly<Record<string, RoleEntry>> = {
   FUNCIONARIO: { flowchart: FUNCIONARIO_FLOWCHART, manualBaseHref: '/academy/funcionario' },
 };
 
-export function extractStripSteps(flowchart: ProfileFlowchart): readonly DiagramNode[] {
+function extractStripSteps(flowchart: ProfileFlowchart): readonly DiagramNode[] {
   return flowchart.nodes.filter((node) => node.kind === 'main' || node.kind === 'branch');
 }
 

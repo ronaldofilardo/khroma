@@ -11,7 +11,7 @@ import {
   getPersonBadge,
 } from '@/app/painel/consumidores/components/consumer-document-format';
 
-export const KIND_OPTIONS = [
+const KIND_OPTIONS = [
   { value: 'CONDOMINIO', label: 'Condomínio' },
   { value: 'EMPRESA', label: 'Empresa' },
   { value: 'INDUSTRIA', label: 'Indústria' },

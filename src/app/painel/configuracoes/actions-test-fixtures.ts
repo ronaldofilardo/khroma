@@ -10,11 +10,6 @@ const mocks = vi.hoisted(() => ({
   createFullProduct: vi.fn(),
   updateFullProduct: vi.fn(),
   createDelinquencyPolicy: vi.fn(),
-  approveParticipation: vi.fn(),
-  createParticipation: vi.fn(),
-  updateParticipation: vi.fn(),
-  createProductLink: vi.fn(),
-  endProductLink: vi.fn(),
 }));
 
 vi.mock('next/cache', () => ({
@@ -39,21 +34,6 @@ vi.mock('@/modules/catalog/server/product-full-update-service', () => ({
 }));
 vi.mock('@/modules/catalog/server/delinquency-policy-service', () => ({
   createDelinquencyPolicy: mocks.createDelinquencyPolicy,
-}));
-vi.mock('@/modules/catalog/server/participation-create-service', () => ({
-  createParticipation: mocks.createParticipation,
-}));
-vi.mock('@/modules/catalog/server/participation-approval-service', () => ({
-  approveParticipation: mocks.approveParticipation,
-}));
-vi.mock('@/modules/catalog/server/participation-update-service', () => ({
-  updateParticipation: mocks.updateParticipation,
-}));
-vi.mock('@/modules/catalog/server/product-link-create-service', () => ({
-  createProductLink: mocks.createProductLink,
-}));
-vi.mock('@/modules/catalog/server/product-link-end-service', () => ({
-  endProductLink: mocks.endProductLink,
 }));
 
 export const SESSION: Session = {

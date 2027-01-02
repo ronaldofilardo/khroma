@@ -7,9 +7,7 @@ import { DddRouteForm } from './ddd-route-form';
 import type { PartnerOption } from './partner-option';
 import { DddRouteTable, type RouteRecord } from './ddd-route-table';
 
-export type { RouteRecord, PartnerOption };
-
-export interface DddRoutesManagerProps {
+interface DddRoutesManagerProps {
   readonly routes: readonly RouteRecord[];
   readonly partners: readonly PartnerOption[];
 }

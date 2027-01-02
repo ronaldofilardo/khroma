@@ -5,7 +5,7 @@ import { FieldError } from '@/design-system/primitives/form-feedback';
 import type { FormState } from '@/lib/form-state';
 import { INPUT_CLASS } from '@/design-system/tokens/input';
 
-export const DUE_DAY_OPTIONS = Array.from({ length: 31 }, (_, index) => ({
+const DUE_DAY_OPTIONS = Array.from({ length: 31 }, (_, index) => ({
   value: String(index + 1),
   label: `Dia ${index + 1}`,
 }));

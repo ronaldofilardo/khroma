@@ -10,7 +10,7 @@ import {
 
 export type { AccountBadgeTone, AccountStatusBadge };
 
-export type AccountOperationalSummary = {
+type AccountOperationalSummary = {
   readonly equipmentCount: number;
   readonly serviceCount: number;
   readonly hasPending: boolean;

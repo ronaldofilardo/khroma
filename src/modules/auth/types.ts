@@ -13,10 +13,3 @@ export const loginInputSchema = z
     password: passwordSchema,
   })
   .strict();
-
-export type AuthenticatedSessionDto = {
-  readonly userId: string;
-  readonly email: string;
-  readonly role: string;
-  readonly organizationId: string;
-};

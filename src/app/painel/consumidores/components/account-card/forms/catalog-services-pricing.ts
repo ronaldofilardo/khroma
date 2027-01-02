@@ -1,7 +1,7 @@
 import type { ProductOptionDto } from '@/app/painel/consumidores/dto';
 import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 
-export type ServicesBreakdown = {
+type ServicesBreakdown = {
   readonly servicesPrice: number;
   readonly requiredServicesCount: number;
   readonly optionalServicesCount: number;

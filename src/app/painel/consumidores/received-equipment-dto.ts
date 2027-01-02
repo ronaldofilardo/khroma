@@ -1,7 +1,4 @@
 import type { AssetDto } from './dto';
-import type { OpenAssetRequestDto } from './open-asset-request-dto';
-
-export type { OpenAssetRequestDto };
 
 export type PendingReceivedEquipmentDto = {
   readonly id: string;

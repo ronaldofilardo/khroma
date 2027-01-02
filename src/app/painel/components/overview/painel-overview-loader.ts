@@ -23,7 +23,7 @@ export type PainelOverviewPayload =
   | { readonly kind: 'INTEGRADOR'; readonly summary: IntegratorOverviewProps }
   | { readonly kind: 'FUNCIONARIO'; readonly summary: FuncionarioOverviewProps };
 
-export type PainelOverviewBundle = {
+type PainelOverviewBundle = {
   readonly onboarding: OnboardingStatusDto;
   readonly overviewData: PainelOverviewPayload;
 };

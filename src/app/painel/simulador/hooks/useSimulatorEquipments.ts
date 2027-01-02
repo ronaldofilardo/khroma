@@ -5,7 +5,7 @@ import { listStockTrackingAction } from '@/modules/equipment/server/stock-tracki
 import type { StockTrackingPageDto } from '@/modules/equipment/server/stock-tracking-types';
 import type { StockTrackingQueryInput } from '@/modules/equipment/stock-tracking-schemas';
 
-export type EquipmentsAsyncState =
+type EquipmentsAsyncState =
   | { readonly status: 'loading'; readonly pageData: StockTrackingPageDto | null }
   | { readonly status: 'error'; readonly message: string; readonly pageData: StockTrackingPageDto | null }
   | { readonly status: 'success'; readonly pageData: StockTrackingPageDto };

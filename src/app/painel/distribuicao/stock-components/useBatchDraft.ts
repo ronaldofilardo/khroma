@@ -1,20 +1,6 @@
 import { useState } from 'react';
 import type { ProductBatchDraft } from './BatchProductCard';
 
-export function findDuplicateSerial(entries: readonly ProductBatchDraft[]): string | null {
-  const seen = new Set<string>();
-  for (const record of entries) {
-    for (const raw of record.serialNumbers) {
-      const serial = raw.trim();
-      if (serial) {
-        if (seen.has(serial)) return serial;
-        seen.add(serial);
-      }
-    }
-  }
-  return null;
-}
-
 export function useBatchDraft(initialProductId: string) {
   const [entries, setEntries] = useState<readonly ProductBatchDraft[]>([
     { productId: initialProductId, quantity: 1, serialNumbers: [''] },

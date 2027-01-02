@@ -1,13 +1,13 @@
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 
-export type ComodatoPreviewEntry = {
+type ComodatoPreviewEntry = {
   readonly id: string;
   readonly description: string;
   readonly serialNumber: string;
   readonly installmentAmount: number | null;
 };
 
-export type FirstBoletoPreviewTotals = {
+type FirstBoletoPreviewTotals = {
   readonly servicesTotal: number;
   readonly comodatoHardwares: readonly ComodatoPreviewEntry[];
   readonly comodatoTotal: number;

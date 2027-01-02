@@ -30,12 +30,4 @@ export const MAP_LOCATION_KIND_LABELS: Record<MapPinLocationKind, string> = {
   MANAGER: 'Gestor',
 };
 
-export const MAP_SEVERITY_LABELS: Record<MapPinSeverity, string> = {
-  danger: 'Alerta / Bloqueado / RMA',
-  pending: 'Aguardando licença / localização',
-  active: 'Ativo / Instalado',
-  transit: 'Em trânsito / Estoque parceiro',
-  neutral: 'Neutro / Outros',
-};
-
 export const MAP_SEVERITY_ORDER: readonly MapPinSeverity[] = ['danger', 'pending', 'active', 'transit', 'neutral'];

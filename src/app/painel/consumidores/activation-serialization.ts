@@ -7,7 +7,7 @@ import {
 } from '@/modules/billing/domain/activation-workflow-rules';
 import { chargeSplitLabel, type ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
-export type AccountActivation = {
+type AccountActivation = {
   readonly activationChargeId: string | null;
   readonly activationStep: ActivationWorkflowStep | null;
   readonly canReportPayment: boolean;

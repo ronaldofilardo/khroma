@@ -4,13 +4,12 @@ Estrutura de locais/unidades, política de geolocalização, check-in operaciona
 
 ## Entrypoints principais (`src/modules/locations/server/`)
 
-- **Estrutura e repositório:** `location-structure-service.ts`, `location-repository.ts`, `location-panel-read.ts`, `location-archive-service.ts`, `location-reset-service.ts`
+- **Estrutura e repositório:** `location-structure-service.ts`, `location-repository.ts`, `location-panel-read.ts`, `location-reset-service.ts`
 - **Geolocalização e check-in:** `geolocation-policy-service.ts`, `geolocation-policy-read.ts`, `location-checkin-service.ts`, `location-checkin-resolve.ts`, `location-checkin-persist.ts`, `location-checkin-activation-hook.ts`
 - **Notificações:** `location-notification-hooks.ts`
 
 ## Invariantes e cuidados
 
-- Exclusão de local usa arquivamento lógico (`location-archive-service.ts`), preservando histórico de check-ins e vínculos.
 - Check-ins respeitam a política de geolocalização configurada em `geolocation-policy-service.ts`.
 - Permissões específicas de localização são validadas pelo kernel (`src/server/location-rbac.test.ts`).
 

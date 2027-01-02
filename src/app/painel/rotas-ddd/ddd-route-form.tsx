@@ -5,7 +5,7 @@ import type { PartnerOption } from './partner-option';
 import { DddRouteFields } from './ddd-route-fields';
 import { Heading } from '@/design-system/typography/heading';
 
-export interface DddRouteFormProps {
+interface DddRouteFormProps {
   readonly formState: FormState;
   readonly formAction: (payload: FormData) => void;
   readonly isPending: boolean;

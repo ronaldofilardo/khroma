@@ -15,16 +15,6 @@ function resolveReadingFields(
   };
 }
 
-export function isBatchProofBlocked(
-  isIndoor: boolean,
-  noSignal: boolean,
-  accuracyMeters: number | undefined,
-  maxAccuracyMeters: number,
-): boolean {
-  if (noSignal) return true;
-  return Boolean(isIndoor && accuracyMeters !== undefined && accuracyMeters > maxAccuracyMeters);
-}
-
 export function buildCheckinPayload(params: {
   readonly consumerAccountId: string;
   readonly locationId: string | null;

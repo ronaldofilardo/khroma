@@ -11,8 +11,6 @@ import type {
 import { ProductCreateModalForm } from './product-create-modal-form';
 import { ProductEditFullForm } from './product-edit-full-form';
 
-export { ProductCreateModalForm };
-
 export function ProductFullModal({
   isOpen,
   onClose,

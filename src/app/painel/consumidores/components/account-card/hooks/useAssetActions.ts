@@ -8,14 +8,6 @@ import {
 import { useRequestNonKhromaEquipment } from './useAssetSecondaryActions';
 import { useAddAccountServices } from './useAddAccountServices';
 
-export {
-  useCreateContractItem,
-  useUpdateContractItem,
-  useDeleteContractItem,
-  useRequestNonKhromaEquipment,
-  useAddAccountServices,
-};
-
 export function useAssetActions() {
   const createContractItem = useCreateContractItem();
   const updateContractItem = useUpdateContractItem();

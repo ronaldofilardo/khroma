@@ -1,6 +1,6 @@
 import type { DistributionLineDto, DistributionRunDto, RawRun } from './dto-types';
 
-export type { DistributionLineDto, DistributionRunDto };
+export type { DistributionRunDto };
 
 function toNumber(value: { toString(): string } | number): number {
   return typeof value === 'number' ? value : Number(String(value));

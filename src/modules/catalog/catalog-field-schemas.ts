@@ -32,12 +32,6 @@ export const nonNegativeMoneySchema = z
   .transform((value) => Number(value.replace(',', '.')))
   .refine((value) => Number.isFinite(value) && value >= 0, 'O valor não pode ser negativo.');
 
-export const percentSchema = z
-  .string()
-  .trim()
-  .regex(/^\d{1,3}([.,]\d{1,2})?$/, 'Parcela inválida: use números com até 2 casas decimais.')
-  .transform((value) => Number(value.replace(',', '.')));
-
 export const daysSchema = z
   .string()
   .trim()

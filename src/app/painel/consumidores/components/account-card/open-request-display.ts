@@ -1,7 +1,7 @@
 import type { EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
 import type { AssetDto, OpenAssetRequestDto } from '@/app/painel/consumidores/dto';
 
-export type OpenRequestDisplay = {
+type OpenRequestDisplay = {
   readonly label: string;
   readonly badgeClass: string;
 };

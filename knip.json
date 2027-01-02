@@ -1,6 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/app/**/*.{ts,tsx}"],
+  "entry": [
+    "src/app/**/{page,layout,route,loading,error,global-error,not-found,template,default}.{ts,tsx}"
+  ],
   "project": ["src/**/*.{ts,tsx}", "prisma/**/*.ts"],
   "ignoreDependencies": ["postcss", "tailwindcss"]
 }

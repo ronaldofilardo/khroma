@@ -1,6 +1,6 @@
 import type { EquipmentRequestDestination, EquipmentRequestStatus } from '@/modules/equipment/domain/request-status';
 
-export type { EquipmentItemDto, CustodyActionState } from '@/app/painel/distribuicao/types';
+export type { EquipmentItemDto } from '@/app/painel/distribuicao/types';
 export { initialCustodyActionState } from '@/app/painel/distribuicao/types';
 
 export type RequestActionState = { readonly ok: boolean; readonly message: string };

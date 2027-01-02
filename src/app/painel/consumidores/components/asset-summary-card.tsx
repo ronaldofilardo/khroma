@@ -2,7 +2,7 @@
 
 import type { AssetDto } from '@/app/painel/consumidores/dto';
 
-export function formatMoney(amount: number): string {
+function formatMoney(amount: number): string {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 

@@ -1,6 +1,6 @@
 import type { StockSemanticTone } from '@/modules/equipment/domain/stock-tracking-stage-types';
 
-export type StockBadgeTone = 'neutral' | 'notice' | 'warning' | 'success' | 'danger';
+type StockBadgeTone = 'neutral' | 'notice' | 'warning' | 'success' | 'danger';
 
 const BADGE_TONE_BY_SEMANTIC: Record<StockSemanticTone, StockBadgeTone> = {
   neutral: 'neutral',

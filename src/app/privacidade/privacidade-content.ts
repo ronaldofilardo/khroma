@@ -1,4 +1,4 @@
-export interface PrivacySection {
+interface PrivacySection {
   readonly heading: string;
   readonly body: string;
 }
@@ -26,6 +26,6 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   },
   {
     heading: '6. Segurança',
-    body: 'Aplicamos HTTPS/TLS, hash de senha argon2id, MFA, RBAC no servidor, isolamento RLS no banco de dados (inclusive em tabelas de compliance), trilha AuditLog append-only e criptografia AES-256-GCM em nível de campo para organizações, vínculos de menores e novos cadastros de contas consumidoras (com migração progressiva do legado).',
+    body: 'Aplicamos HTTPS/TLS, hash de senha argon2id, RBAC no servidor, isolamento RLS no banco de dados (inclusive em tabelas de compliance), trilha AuditLog append-only e criptografia AES-256-GCM em nível de campo para organizações, vínculos de menores e novos cadastros de contas consumidoras (com migração progressiva do legado).',
   },
 ] as const;

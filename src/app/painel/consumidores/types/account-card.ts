@@ -5,12 +5,6 @@ export interface ValidationResult {
   readonly tone: 'neutral' | 'success' | 'warning' | 'error';
 }
 
-export interface PriceBreakdown {
-  readonly hardwarePrice: number;
-  readonly servicesPrice: number;
-  readonly totalMonthlyEstimate: number;
-}
-
 export interface ServiceCheckboxItem {
   readonly id: string;
   readonly code: string;
@@ -51,14 +45,4 @@ export interface NonKhromaFormData {
   readonly marginPercent?: number;
   readonly includeProductsInMargin?: boolean;
   readonly contractTermMonths?: number;
-}
-
-export interface EditAssetFormData {
-  readonly itemId: string;
-  readonly description: string;
-  readonly serialNumber: string;
-}
-
-export interface DeleteAssetFormData {
-  readonly itemId: string;
 }

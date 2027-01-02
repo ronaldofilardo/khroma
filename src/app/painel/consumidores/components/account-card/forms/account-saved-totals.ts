@@ -6,7 +6,7 @@ import type { ComposerPreviewData } from './composer-preview';
 import { buildSavedNamesSummary, formatMergedDetail, type SavedNamesSummary } from './succinct-summary-list';
 import { buildTermPriceMap, resolveSavedAssetPrice } from './term-price-lookup';
 
-export type AccountSavedTotals = {
+type AccountSavedTotals = {
   readonly hasSavedBillable: boolean;
   readonly equipmentCount: number;
   readonly equipmentAmount: number;

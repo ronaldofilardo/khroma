@@ -1,7 +1,7 @@
 import type { AccountDto } from '@/app/painel/consumidores/dto';
 import { summarizeAccountOperationalStatus } from './account-status-summary';
 
-export type AccountListFilter = {
+type AccountListFilter = {
   readonly term: string;
   readonly pendingOnly: boolean;
 };
