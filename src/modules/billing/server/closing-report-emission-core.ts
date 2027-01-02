@@ -32,6 +32,7 @@ export async function commitClosingReportCore(tx: TenantTransaction, input: Comm
     ? { acceptedAt: input.acceptedAt, acceptedBy: input.acceptedBy ?? input.actorUserId }
     : {};
 
+  await assertOpenDisputesUnchanged(tx, report.id, prepared.openDisputeIds);
   if (prepared.mode === 'ZERO') {
     return emitZeroBalanceClosingReport(tx, {
       reportId: report.id,
@@ -46,7 +47,6 @@ export async function commitClosingReportCore(tx: TenantTransaction, input: Comm
     });
   }
 
-  await assertOpenDisputesUnchanged(tx, report.id, prepared.openDisputeIds);
   if (prepared.includedConfirmedDisputeIds.length > 0) {
     await tx.closingReportDispute.updateMany({
       where: {

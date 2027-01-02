@@ -59,7 +59,7 @@ describe('intervenção do SUPORTE em contestações', () => {
       resolveClosingDispute(buildSession('SUPORTE'), { disputeId: DISPUTE_ID, decision: 'CANCELADA' }),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
 
-    harness.tx.closingReportDispute.update.mockResolvedValue({ id: DISPUTE_ID, status: 'CANCELADA' });
+    harness.tx.closingReportDispute.updateMany.mockResolvedValue({ count: 1 });
     await resolveClosingDispute(buildSession('SUPORTE'), {
       disputeId: DISPUTE_ID,
       decision: 'CANCELADA',

@@ -1,5 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
+import { ConflictError } from '@/server/errors';
 
 /** Encerra fechamento sem boleto quando o saldo líquido após contestações é zero (G3). */
 export async function emitZeroBalanceClosingReport(
@@ -17,16 +18,20 @@ export async function emitZeroBalanceClosingReport(
   },
 ) {
   const targetStatus = params.openDisputes > 0 ? 'AGUARDANDO_RESOLUCAO' : 'QUITADO';
-  const updated = await tx.closingReport.update({
-    where: { id: params.reportId },
-    data: {
-      status: targetStatus,
-      heldAmount: params.excludedAmount,
-      asaasChargeId: null,
-      ...(targetStatus === 'QUITADO' ? { paidAt: params.now } : {}),
-      ...params.acceptStamp,
-    },
+  const data = {
+    status: targetStatus,
+    heldAmount: params.excludedAmount,
+    asaasChargeId: null,
+    ...(targetStatus === 'QUITADO' ? { paidAt: params.now } : {}),
+    ...params.acceptStamp,
+  } as const;
+  const result = await tx.closingReport.updateMany({
+    where: { id: params.reportId, status: 'GERADO' },
+    data,
   });
+  if (result.count !== 1) {
+    throw new ConflictError('Fechamento já emitido ou substituído.');
+  }
   await recordAudit(tx, params.actorUserId, params.organizationId, {
     action: 'EMIT_CLOSING_REPORT',
     entityType: 'ClosingReport',
@@ -39,5 +44,5 @@ export async function emitZeroBalanceClosingReport(
       chargedAmount: 0,
     },
   });
-  return updated;
+  return { id: params.reportId, ...data };
 }

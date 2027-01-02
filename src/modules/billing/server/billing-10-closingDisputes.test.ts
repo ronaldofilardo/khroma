@@ -106,7 +106,7 @@ describe('gestor nas contestações', () => {
       managerId: 'org-1',
       organizationId: 'int-1',
     });
-    harness.tx.closingReportDispute.update.mockResolvedValue({ id: DISPUTE_ID, status: 'CONFIRMADA' });
+    harness.tx.closingReportDispute.updateMany.mockResolvedValue({ count: 1 });
 
     const resolved = await resolveClosingDispute(buildSession('GESTOR'), {
       disputeId: DISPUTE_ID,

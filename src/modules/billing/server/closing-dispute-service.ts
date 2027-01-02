@@ -3,6 +3,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
+import { isUniqueConstraintError } from '@/server/persistence-errors';
 import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { getContestationError } from '@/modules/billing/domain/closing-cycle-rules';
@@ -43,6 +44,9 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
       throw new ConflictError('Apenas linhas de licença (2ª ou 3ª+ parcela) podem ser contestadas.');
     }
 
+    if (typeof tx.$queryRaw === 'function') {
+      await tx.$queryRaw`SELECT "id" FROM "closing_reports" WHERE "id" = ${line.reportId}::uuid FOR UPDATE`;
+    }
     const report = await tx.closingReport.findFirst({
       where: { id: line.reportId, organizationId: session.organizationId },
       select: { id: true, status: true, cutoffDate: true, managerId: true },
@@ -67,17 +71,25 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
         : null;
     const effectiveManagerId = liveOrg !== null && liveOrg !== undefined ? liveOrg.managerId : report.managerId;
 
-    const dispute = await tx.closingReportDispute.create({
-      data: {
-        reportId: report.id,
-        lineId: line.id,
-        organizationId: session.organizationId,
-        managerId: effectiveManagerId,
-        reasonCode: input.reasonCode,
-        reason: resolvedReason.reason,
-        openedBy: session.userId,
-      },
-    });
+    let dispute;
+    try {
+      dispute = await tx.closingReportDispute.create({
+        data: {
+          reportId: report.id,
+          lineId: line.id,
+          organizationId: session.organizationId,
+          managerId: effectiveManagerId,
+          reasonCode: input.reasonCode,
+          reason: resolvedReason.reason,
+          openedBy: session.userId,
+        },
+      });
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new ConflictError('Esta linha já possui contestação registrada.');
+      }
+      throw error;
+    }
 
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'OPEN_CLOSING_DISPUTE',

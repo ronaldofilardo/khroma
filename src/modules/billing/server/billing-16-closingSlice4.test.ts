@@ -52,7 +52,7 @@ describe('Slice 4 — resolução, guarda G5, lote, histórico e SLA', () => {
       reportId: REPORT_ID, report: { id: REPORT_ID, status: 'AGUARDANDO_PAGAMENTO' },
     });
     harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'org-1' });
-    harness.tx.closingReportDispute.update.mockResolvedValue({ id: DISPUTE_1, status: 'CONFIRMADA', resolutionNote: 'Confirmado apos analise.' });
+    harness.tx.closingReportDispute.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.closingReportDispute.findMany.mockResolvedValue([{ line: { amount: 40 } }]);
     harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, heldAmount: 40 });
 
@@ -60,8 +60,11 @@ describe('Slice 4 — resolução, guarda G5, lote, histórico e SLA', () => {
       disputeId: DISPUTE_1, decision: 'CONFIRMADA', note: 'Confirmado apos analise.',
     });
 
-    expect(harness.tx.closingReportDispute.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ resolutionNote: 'Confirmado apos analise.' }) }),
+    expect(harness.tx.closingReportDispute.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: DISPUTE_1, status: 'ABERTA' },
+        data: expect.objectContaining({ resolutionNote: 'Confirmado apos analise.' }),
+      }),
     );
     expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
       where: { id: REPORT_ID },

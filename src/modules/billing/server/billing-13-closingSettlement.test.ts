@@ -66,10 +66,7 @@ describe('quitação manual do fechamento e complementar', () => {
       status: 'ABERTA',
       managerId: null,
     });
-    harness.tx.closingReportDispute.update.mockResolvedValue({
-      id: DISPUTE_ID,
-      status: 'CANCELADA',
-    });
+    harness.tx.closingReportDispute.updateMany.mockResolvedValue({ count: 1 });
 
     const resolved = await resolveClosingDispute(buildSession('SUPORTE'), {
       disputeId: DISPUTE_ID,
@@ -88,15 +85,15 @@ describe('quitação manual do fechamento e complementar', () => {
       totalAmount: 100,
       cutoffDate: new Date('2026-11-21T12:00:00.000Z'),
     });
-    harness.tx.closingReportDispute.findMany.mockResolvedValue([
-      { status: 'CANCELADA', line: { amount: 100 } },
-    ]);
-    harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, status: 'QUITADO' });
+    harness.tx.closingReportDispute.findMany
+      .mockResolvedValueOnce([{ status: 'CANCELADA', line: { amount: 100 } }])
+      .mockResolvedValueOnce([]);
+    harness.tx.closingReport.updateMany.mockResolvedValue({ count: 1 });
 
     const updated = await emitClosingReport(buildSession('SUPORTE'), { reportId: REPORT_ID });
     expect(updated.status).toBe('QUITADO');
-    expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
-      where: { id: REPORT_ID },
+    expect(harness.tx.closingReport.updateMany).toHaveBeenCalledWith({
+      where: { id: REPORT_ID, status: 'GERADO' },
       data: { status: 'QUITADO', heldAmount: 100, asaasChargeId: null, paidAt: FROZEN_NOW },
     });
   });

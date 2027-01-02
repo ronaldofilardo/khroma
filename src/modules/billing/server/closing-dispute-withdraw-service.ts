@@ -55,7 +55,12 @@ export async function withdrawClosingDispute(session: Session, rawInput: unknown
         : null;
     const effectiveManagerId = liveOrg !== null && liveOrg !== undefined ? liveOrg.managerId : dispute.managerId;
 
-    await tx.closingReportDispute.delete({ where: { id: dispute.id } });
+    const deleted = await tx.closingReportDispute.deleteMany({
+      where: { id: dispute.id, status: 'ABERTA' },
+    });
+    if (deleted.count !== 1) {
+      throw new ConflictError('Apenas contestações em aberto podem ser retiradas.');
+    }
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'WITHDRAW_CLOSING_DISPUTE',
       entityType: 'ClosingReportDispute',

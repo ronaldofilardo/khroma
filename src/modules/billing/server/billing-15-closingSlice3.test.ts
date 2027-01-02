@@ -65,12 +65,12 @@ describe('Slice 3 — contestação 1-clique (2ª/3ª+), desfazer e finalizaçã
       id: DISPUTE_ID, status: 'ABERTA', lineId: LINE_ID, reportId: REPORT_ID,
       report: { status: 'GERADO', cutoffDate: FUTURE_CUTOFF },
     });
-    harness.tx.closingReportDispute.delete.mockResolvedValue({ id: DISPUTE_ID });
+    harness.tx.closingReportDispute.deleteMany.mockResolvedValue({ count: 1 });
 
     const res = await withdrawClosingDispute(buildSession('INTEGRADOR'), { disputeId: DISPUTE_ID });
 
     expect(res).toEqual({ id: DISPUTE_ID, withdrawn: true });
-    expect(harness.tx.closingReportDispute.delete).toHaveBeenCalledWith({ where: { id: DISPUTE_ID } });
+    expect(harness.tx.closingReportDispute.deleteMany).toHaveBeenCalledWith({ where: { id: DISPUTE_ID, status: 'ABERTA' } });
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'WITHDRAW_CLOSING_DISPUTE', entityId: DISPUTE_ID }),
     });

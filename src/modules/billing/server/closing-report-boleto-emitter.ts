@@ -18,6 +18,7 @@ export type PreparedClosingEmission =
       readonly total: number;
       readonly excludedAmount: number;
       readonly openDisputes: number;
+      readonly openDisputeIds: readonly string[];
     }
   | {
       readonly mode: 'BOLETO';
@@ -43,14 +44,14 @@ export async function prepareClosingReportEmission(
 ): Promise<PreparedClosingEmission> {
   const excluded = await tx.closingReportDispute.findMany({
     where: { reportId: params.reportId, status: { in: ['ABERTA', 'CANCELADA'] } },
-    select: { status: true, line: { select: { amount: true } } },
+    select: { id: true, status: true, line: { select: { amount: true } } },
   });
   const excludedAmount = sumAmounts(excluded.map((dispute) => toNumber(dispute.line.amount)));
   const total = toNumber(params.totalAmount);
   const chargedAmount = computeChargedAmount(total, excludedAmount);
   if (chargedAmount <= 0) {
-    const openDisputes = excluded.filter((dispute) => dispute.status === 'ABERTA').length;
-    return { mode: 'ZERO', total, excludedAmount, openDisputes };
+    const openRows = excluded.filter((dispute) => dispute.status === 'ABERTA');
+    return { mode: 'ZERO', total, excludedAmount, openDisputes: openRows.length, openDisputeIds: openRows.map((dispute) => dispute.id) };
   }
 
   const organization = await tx.organization.findUnique({
@@ -77,11 +78,7 @@ export async function prepareClosingReportEmission(
   }
   const snapshot = await snapshotClosingDisputesForEmission(tx, params.reportId);
   return {
-    mode: 'BOLETO',
-    total,
-    excludedAmount,
-    chargedAmount,
-    dueDate,
+    mode: 'BOLETO', total, excludedAmount, chargedAmount, dueDate,
     includedConfirmedDisputeIds: snapshot.includedConfirmedDisputeIds,
     openDisputeIds: snapshot.openDisputeIds,
   };

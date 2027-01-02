@@ -35,13 +35,13 @@ describe('Slice 2 — deadlocks, prazos, G9/G11 e transferência de gestor', () 
     harness.tx.closingReportDispute.findMany.mockResolvedValue([
       { status: 'ABERTA', line: { amount: 100 } },
     ]);
-    harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, status: 'AGUARDANDO_RESOLUCAO' });
+    harness.tx.closingReport.updateMany.mockResolvedValue({ count: 1 });
 
     const updated = await emitClosingReport(buildSession('SUPORTE'), { reportId: REPORT_ID });
 
     expect(updated.status).toBe('AGUARDANDO_RESOLUCAO');
-    expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
-      where: { id: REPORT_ID },
+    expect(harness.tx.closingReport.updateMany).toHaveBeenCalledWith({
+      where: { id: REPORT_ID, status: 'GERADO' },
       data: { status: 'AGUARDANDO_RESOLUCAO', heldAmount: 100, asaasChargeId: null },
     });
   });
@@ -101,7 +101,7 @@ describe('Slice 2 — deadlocks, prazos, G9/G11 e transferência de gestor', () 
       id: DISPUTE_ID, status: 'ABERTA', managerId: 'gestor-antigo', organizationId: INTEGRATOR_ID,
     });
     harness.tx.organization.findUnique.mockResolvedValue({ managerId: 'org-1' });
-    harness.tx.closingReportDispute.update.mockResolvedValue({ id: DISPUTE_ID, status: 'CONFIRMADA' });
+    harness.tx.closingReportDispute.updateMany.mockResolvedValue({ count: 1 });
 
     const resolved = await resolveClosingDispute(buildSession('GESTOR'), {
       disputeId: DISPUTE_ID, decision: 'CONFIRMADA', note: 'Confirmado pelo novo gestor.',

@@ -56,15 +56,19 @@ export async function resolveClosingDispute(session: Session, rawInput: unknown)
     const effectiveManagerId = await loadEffectiveManagerId(tx, dispute.organizationId, dispute.managerId);
     const isSupportIntervention = assertDisputeResolvable(session, dispute, effectiveManagerId);
 
-    const updated = await tx.closingReportDispute.update({
-      where: { id: dispute.id },
-      data: {
-        status: input.decision,
-        resolvedBy: session.userId,
-        resolvedAt: new Date(),
-        resolutionNote: trimmedNote,
-      },
+    const resolvedAt = new Date();
+    const updateData = {
+      status: input.decision,
+      resolvedBy: session.userId,
+      resolvedAt,
+      resolutionNote: trimmedNote,
+    } as const;
+    const transitioned = await tx.closingReportDispute.updateMany({
+      where: { id: dispute.id, status: 'ABERTA' },
+      data: updateData,
     });
+    if (transitioned.count !== 1) throw new ConflictError('Contestação já resolvida.');
+    const updated = { ...dispute, ...updateData };
     await syncPostEmissionHeldAmount(tx, dispute.reportId, dispute.report?.status);
     await recordAudit(tx, session.userId, dispute.organizationId, {
       action: 'RESOLVE_CLOSING_DISPUTE',
