@@ -55,6 +55,7 @@ describe('Contract Inventory Sync & Serial Guard', () => {
 
   it('sincroniza inventario ao alterar serialNumber em updateContractItem', async () => {
     harness.tx.contractItem.findFirst
+      .mockResolvedValueOnce({ consumerAccountId: data.ACCOUNT_ID })
       .mockResolvedValueOnce({
         id: data.ASSET_ID,
         organizationId: 'org-1',

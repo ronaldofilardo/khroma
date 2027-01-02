@@ -23,6 +23,10 @@ vi.mock('@/server/tenant-transaction', () => ({
   ),
 }));
 vi.mock('./integrator-scope-guard', () => ({ assertIntegratorScope: vi.fn() }));
+vi.mock('./consumer-crm-service', () => ({
+  CRM_APP_SERVICE_CODE: 'KMC-0101',
+  lockConsumerAccount: vi.fn(),
+}));
 vi.mock('./contract-item-serial-swap', () => ({ swapAssetSerialInventory: mocks.swapSerial }));
 vi.mock('./contract-inventory-activation-sync', () => ({ syncInventoryActivationStatus: mocks.syncActivation }));
 vi.mock('./contract-item-request-guard', () => ({ reconcileOpenRequestsOnAssetRemoval: mocks.reconcileRequests }));

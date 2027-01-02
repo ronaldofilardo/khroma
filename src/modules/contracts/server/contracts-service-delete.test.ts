@@ -8,21 +8,23 @@ beforeEach(resetContractsHarness);
 describe("Remoção e devolução ao estoque", () => {
 it('devolve equipamento ao estoque consignado do integrador ao remover ativo', async () => {
     const ASSET_TO_DELETE_ID = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
+    const deleteAsset = {
+      id: ASSET_TO_DELETE_ID,
+      consumerAccountId: data.ACCOUNT_ID,
+      organizationId: 'org-1',
+      productId: data.PRODUCT_ID,
+      serialNumber: 'SN-TESTE-999',
+      status: 'LIGADO',
+      description: 'Totem de Entrada',
+      product: { code: 'TOT01', name: 'Totem com camera' },
+      consumerAccount: { id: data.ACCOUNT_ID, name: 'Condomínio Village' },
+      childServices: [],
+      replacedFromItem: null,
+      replacedByItemId: null,
+    };
     harness.tx.contractItem.findFirst
-      .mockResolvedValueOnce({
-        id: ASSET_TO_DELETE_ID,
-        consumerAccountId: data.ACCOUNT_ID,
-        organizationId: 'org-1',
-        productId: data.PRODUCT_ID,
-        serialNumber: 'SN-TESTE-999',
-        status: 'LIGADO',
-        description: 'Totem de Entrada',
-        product: { code: 'TOT01', name: 'Totem com camera' },
-        consumerAccount: { id: data.ACCOUNT_ID, name: 'Condomínio Village' },
-        childServices: [],
-        replacedFromItem: null,
-        replacedByItemId: null,
-      })
+      .mockResolvedValueOnce({ consumerAccountId: data.ACCOUNT_ID })
+      .mockResolvedValueOnce(deleteAsset)
       .mockResolvedValueOnce(null);
 
     const result = await deleteContractItem(data.buildSession(), { itemId: ASSET_TO_DELETE_ID });

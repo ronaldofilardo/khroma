@@ -6,9 +6,9 @@ import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import {
   CRM_APP_SERVICE_CODE,
-  lockConsumerAccount,
   reconcileConsumerAccountCrmService,
 } from './consumer-crm-service';
+import { lockAndLoadContractItemForDelete } from './contract-item-locked-read';
 import { deleteContractItemInputSchema } from '@/modules/contracts/contract-item-schemas';
 import { assertIntegratorScope } from './integrator-scope-guard';
 import { releaseInventoryToConsigned } from './contract-inventory-sync';
@@ -45,20 +45,8 @@ export async function deleteContractItem(session: Session, rawInput: unknown) {
   const input = parsed.data;
 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
-    const asset = await tx.contractItem.findFirst({
-      where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
-      include: {
-        product: { select: { id: true, code: true, name: true } },
-        consumerAccount: { select: { id: true, name: true } },
-        childServices: {
-          where: { deletedAt: null },
-          select: { id: true, description: true, productId: true, status: true, activationStatus: true },
-        },
-        replacedFromItem: { select: { id: true } },
-      },
-    });
+    const asset = await lockAndLoadContractItemForDelete(tx, input.itemId, session.organizationId);
     if (asset === null) throw new NotFoundError('Ativo não encontrado.');
-    await lockConsumerAccount(tx, asset.consumerAccountId);
     if (asset.product?.code === CRM_APP_SERVICE_CODE) {
       throw new ValidationError('A licença básica do CRM é gerenciada automaticamente.');
     }

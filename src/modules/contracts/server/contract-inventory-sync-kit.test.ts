@@ -72,20 +72,22 @@ describe('Propagação de bundleComponents e limpeza de pedidos no soft-delete',
   });
 
   it('deleteContractItem cancela EquipmentRequest PENDENTE sem fulfillments', async () => {
-    harness.tx.contractItem.findFirst.mockResolvedValueOnce({
-      id: data.ASSET_ID,
-      consumerAccountId: data.ACCOUNT_ID,
-      organizationId: 'org-1',
-      productId: data.PRODUCT_ID,
-      serialNumber: null,
-      status: 'DESLIGADO',
-      description: 'Totem pendente',
-      product: { code: 'TOT01', name: 'Totem' },
-      consumerAccount: { id: data.ACCOUNT_ID, name: 'Conta Alpha' },
-      childServices: [],
-      replacedFromItem: null,
-      replacedByItemId: null,
-    });
+    harness.tx.contractItem.findFirst
+      .mockResolvedValueOnce({ consumerAccountId: data.ACCOUNT_ID })
+      .mockResolvedValueOnce({
+        id: data.ASSET_ID,
+        consumerAccountId: data.ACCOUNT_ID,
+        organizationId: 'org-1',
+        productId: data.PRODUCT_ID,
+        serialNumber: null,
+        status: 'DESLIGADO',
+        description: 'Totem pendente',
+        product: { code: 'TOT01', name: 'Totem' },
+        consumerAccount: { id: data.ACCOUNT_ID, name: 'Conta Alpha' },
+        childServices: [],
+        replacedFromItem: null,
+        replacedByItemId: null,
+      });
 
     harness.tx.equipmentRequest.findMany.mockResolvedValueOnce([
       { id: 'req-open-1', requestCode: 'REQ-001', status: 'PENDENTE', _count: { fulfillments: 0 } },

@@ -63,19 +63,19 @@ describe('deleteContractItem', () => {
   });
 
   it('bloqueia licença CRM e ativo com histórico de substituição', async () => {
-    mockTx.contractItem.findFirst.mockResolvedValueOnce({
+    mockTx.contractItem.findFirst.mockResolvedValue({
       id: itemId, consumerAccountId: 'acc-1', product: { code: 'KMC-0101' }, replacedByItemId: null, replacedFromItem: null,
     });
     await expect(deleteContractItem(session, { itemId })).rejects.toThrow(ValidationError);
 
-    mockTx.contractItem.findFirst.mockResolvedValueOnce({
+    mockTx.contractItem.findFirst.mockResolvedValue({
       id: itemId, consumerAccountId: 'acc-1', product: { code: 'CAM' }, replacedByItemId: 'item-2', replacedFromItem: null,
     });
     await expect(deleteContractItem(session, { itemId })).rejects.toThrow(ConflictError);
   });
 
   it('remove ativo com serviços filhos, devolve S/N e arquiva kit vazio', async () => {
-    mockTx.contractItem.findFirst.mockResolvedValueOnce({
+    mockTx.contractItem.findFirst.mockResolvedValue({
       id: itemId, consumerAccountId: 'acc-1', productId: 'p-1', product: { code: 'CAM' },
       consumerAccount: { id: 'acc-1', name: 'Cliente' }, description: 'Cam', serialNumber: 'SN-1',
       status: 'DESLIGADO', equipmentKitId: 'kit-1', childServices: [{ id: 'c-1' }],
@@ -90,7 +90,7 @@ describe('deleteContractItem', () => {
 
   it('mantém kit quando ainda restam itens ativos e omite release sem serial', async () => {
     mockTx.contractItem.count.mockResolvedValueOnce(2);
-    mockTx.contractItem.findFirst.mockResolvedValueOnce({
+    mockTx.contractItem.findFirst.mockResolvedValue({
       id: itemId, consumerAccountId: 'acc-1', productId: null, product: null,
       consumerAccount: { id: 'acc-1', name: 'Cliente' }, description: 'Terceiro', serialNumber: null,
       status: 'DESLIGADO', equipmentKitId: 'kit-1', childServices: [],
