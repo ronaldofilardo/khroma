@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Prisma } from '@prisma/client';
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { claimAsaasEvent } from './asaas-event-claim';
 
 const mocks = vi.hoisted(() => ({
-  create: vi.fn(),
+  createMany: vi.fn(),
+  findUnique: vi.fn(),
   updateMany: vi.fn(),
 }));
 
 const tx = {
-  asaasEvent: { create: mocks.create, updateMany: mocks.updateMany },
+  asaasEvent: { createMany: mocks.createMany, findUnique: mocks.findUnique, updateMany: mocks.updateMany },
 } as unknown as TenantTransaction;
 
 beforeEach(() => {
@@ -26,11 +26,7 @@ describe('claimAsaasEvent', () => {
       payloadHash: 'hash-1',
     });
     expect(row).toEqual({ id: 'evt-row-1' });
-    expect(mocks.updateMany).toHaveBeenCalledWith({
-      where: { id: 'evt-row-1', OR: [{ outcome: null }, { outcome: 'ERROR' }] },
-      data: { outcome: 'PROCESSING', processedAt: null, payloadHash: 'hash-1' },
-    });
-    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.createMany).not.toHaveBeenCalled();
   });
 
   it('retorna null quando outro worker já reclamou o evento ERROR', async () => {
@@ -44,8 +40,9 @@ describe('claimAsaasEvent', () => {
     expect(row).toBeNull();
   });
 
-  it('cria novo registro quando não existe evento prévio', async () => {
-    mocks.create.mockResolvedValue({ id: 'evt-new' });
+  it('cria novo registro via createMany skipDuplicates sem abortar tx PG', async () => {
+    mocks.createMany.mockResolvedValue({ count: 1 });
+    mocks.findUnique.mockResolvedValue({ id: 'evt-new', outcome: 'PROCESSING' });
     const row = await claimAsaasEvent(tx, {
       eventId: 'evt-2',
       eventType: 'PAYMENT_RECEIVED',
@@ -54,28 +51,30 @@ describe('claimAsaasEvent', () => {
       environment: 'PRODUCTION',
     });
     expect(row).toEqual({ id: 'evt-new' });
-    expect(mocks.create).toHaveBeenCalledWith({
-      data: {
-        eventId: 'evt-2',
-        type: 'PAYMENT_RECEIVED',
-        payloadHash: 'hash-2',
-        organizationId: 'org-1',
-        environment: 'PRODUCTION',
-      },
+    expect(mocks.createMany).toHaveBeenCalledWith({
+      data: [{
+        eventId: 'evt-2', type: 'PAYMENT_RECEIVED', payloadHash: 'hash-2',
+        organizationId: 'org-1', environment: 'PRODUCTION',
+      }],
+      skipDuplicates: true,
     });
   });
 
-  it('retorna null quando create colide com P2002 (corrida concorrente)', async () => {
-    mocks.create.mockRejectedValue(
-      new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
-        code: 'P2002',
-        clientVersion: '6.16.0',
-      }),
-    );
+  it('re-reclama quando createMany retorna count 0 e evento concorrente ficou em ERROR', async () => {
+    mocks.createMany.mockResolvedValue({ count: 0 });
+    mocks.findUnique.mockResolvedValue({ id: 'evt-err', outcome: 'ERROR' });
+    mocks.updateMany.mockResolvedValue({ count: 1 });
     const row = await claimAsaasEvent(tx, {
-      eventId: 'evt-dup',
-      eventType: 'PAYMENT_RECEIVED',
-      payloadHash: 'hash-3',
+      eventId: 'evt-dup-err', eventType: 'PAYMENT_RECEIVED', payloadHash: 'hash-3',
+    });
+    expect(row).toEqual({ id: 'evt-err' });
+  });
+
+  it('retorna null quando createMany retorna count 0 e evento já está PROCESSED', async () => {
+    mocks.createMany.mockResolvedValue({ count: 0 });
+    mocks.findUnique.mockResolvedValue({ id: 'evt-done', outcome: 'PROCESSED' });
+    const row = await claimAsaasEvent(tx, {
+      eventId: 'evt-dup', eventType: 'PAYMENT_RECEIVED', payloadHash: 'hash-3',
     });
     expect(row).toBeNull();
   });

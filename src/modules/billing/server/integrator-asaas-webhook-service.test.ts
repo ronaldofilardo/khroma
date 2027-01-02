@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Prisma } from '@prisma/client';
 import { UnauthorizedError } from '@/server/errors';
 import { AsaasApiError } from './integrator-asaas-http';
 
 const txMock = {
   integratorAsaasAccount: { findUnique: vi.fn(), update: vi.fn() },
-  asaasEvent: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
+  asaasEvent: { findUnique: vi.fn(), createMany: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   charge: { findFirst: vi.fn(), update: vi.fn() },
   operationalFeeEntry: { createMany: vi.fn() },
   auditLog: { create: vi.fn() },
@@ -35,8 +34,8 @@ describe('integrator-asaas-webhook-service', () => {
       id: 'acc_1', organizationId: ORG_ID, environment: 'PRODUCTION',
       apiKeyEncrypted: 'enc:api_key', webhookTokenEncrypted: `enc:${TOKEN}`, deletedAt: null,
     });
-    txMock.asaasEvent.findUnique.mockResolvedValue(null);
-    txMock.asaasEvent.create.mockResolvedValue({ id: 'ae_1' });
+    txMock.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'ae_1', outcome: 'PROCESSING' });
+    txMock.asaasEvent.createMany.mockResolvedValue({ count: 1 });
     txMock.charge.findFirst.mockResolvedValue({
       id: 'chg_1', status: 'EMITIDA', totalAmount: 100, settlementSource: null, isSandbox: false,
     });
@@ -55,14 +54,14 @@ describe('integrator-asaas-webhook-service', () => {
     await expect(
       processIntegratorAsaasWebhook({ slug: 'slug-1234567890123456', accessToken: TOKEN, rawBody: makeBody('PAYMENT_RECEIVED') }),
     ).rejects.toMatchObject({ isTransient: true });
-    expect(txMock.asaasEvent.create).not.toHaveBeenCalled();
+    expect(txMock.asaasEvent.createMany).not.toHaveBeenCalled();
   });
 
   it('retorna DUPLICATE em corrida concorrente (P2002)', async () => {
     getPaymentMock.mockResolvedValue({ id: 'pay_1', status: 'CONFIRMED', value: 100 });
-    txMock.asaasEvent.create.mockRejectedValue(
-      new Prisma.PrismaClientKnownRequestError('Unique constraint', { code: 'P2002', clientVersion: '5.17.0' }),
-    );
+    txMock.asaasEvent.createMany.mockResolvedValue({ count: 0 });
+    txMock.asaasEvent.findUnique.mockReset();
+    txMock.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'ae_1', outcome: 'PROCESSED' });
     const res = await processIntegratorAsaasWebhook({ slug: 'slug-1234567890123456', accessToken: TOKEN, rawBody: makeBody('PAYMENT_CONFIRMED') });
     expect(res.outcome).toBe('DUPLICATE');
   });
@@ -122,6 +121,8 @@ describe('integrator-asaas-webhook-service', () => {
     expect(ignored.outcome).toBe('IGNORED');
 
     txMock.charge.findFirst.mockResolvedValue({ id: 'chg_1', status: 'EMITIDA', totalAmount: 100, settlementSource: null, isSandbox: false });
+    txMock.asaasEvent.findUnique.mockReset();
+    txMock.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'ae_2', outcome: 'PROCESSING' });
     const canceled = await processIntegratorAsaasWebhook({ slug: 'slug-1234567890123456', accessToken: TOKEN, rawBody: makeBody('PAYMENT_DELETED', 'evt_d2') });
     expect(canceled.outcome).toBe('PROCESSED');
   });

@@ -1,6 +1,5 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
-import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
 import { revokeServicesForRefundedCharge } from '@/modules/billing/server/service-revocation-service';
 import { applyComodatoInstallmentRefund } from '@/modules/billing/server/asaas-comodato-webhook';
@@ -16,14 +15,20 @@ export async function applyPaymentDeletion(
   tx: TenantTransaction,
   asaasChargeId: string,
 ): Promise<string> {
-  const charge = await tx.charge.findUnique({
+  const chargeRef = await tx.charge.findUnique({
     where: { asaasChargeId },
-    include: { items: { select: { type: true } }, feeEntries: { select: { kind: true } } },
+    select: { id: true, organizationId: true, channel: true, status: true },
   });
-  if (charge !== null) {
-    if (charge.channel === 'INTEGRADOR_ASAAS') return 'IGNORED';
-    if (charge.status !== 'PAGA') return 'IGNORED';
-    await lockChargeForUpdate(tx, charge.id);
+  if (chargeRef !== null) {
+    if (chargeRef.channel === 'INTEGRADOR_ASAAS') return 'IGNORED';
+    if (chargeRef.status !== 'PAGA') return 'IGNORED';
+    await lockChargeForUpdate(tx, chargeRef.id);
+    const charge = await tx.charge.findUnique({
+      where: { asaasChargeId },
+      include: { items: { select: { type: true } }, feeEntries: { select: { kind: true } } },
+    });
+    if (charge === null || charge.channel === 'INTEGRADOR_ASAAS' || charge.status !== 'PAGA') return 'IGNORED';
+
     const updated = await tx.charge.update({
       where: { id: charge.id, organizationId: charge.organizationId, status: 'PAGA' },
       data: { status: 'ESTORNADA', paidAt: null },
@@ -32,20 +37,21 @@ export async function applyPaymentDeletion(
     const hasFee = charge.items.some((line) => line.type === 'FEE');
     const alreadyApurada = charge.feeEntries.some((entry) => entry.kind === 'APURADA');
     const alreadyEstorno = charge.feeEntries.some((entry) => entry.kind === 'ESTORNO');
+    let feeReversed = false;
     if (hasFee && alreadyApurada && !alreadyEstorno) {
-      try {
-        await tx.operationalFeeEntry.create({
-          data: {
+      const inserted = await tx.operationalFeeEntry.createMany({
+        data: [
+          {
             organizationId: charge.organizationId,
             chargeId: charge.id,
             kind: 'ESTORNO',
             amount: -OPERATIONAL_FEE_AMOUNT,
             reason: 'Estorno do pagamento: taxa apurada devolvida (ledger append-only).',
           },
-        });
-      } catch (error) {
-        if (!isUniqueConstraintError(error)) throw error;
-      }
+        ],
+        skipDuplicates: true,
+      });
+      feeReversed = inserted.count === 1;
     }
 
     const revocation = await revokeServicesForRefundedCharge(tx, charge);
@@ -56,11 +62,7 @@ export async function applyPaymentDeletion(
       entityType: 'Charge',
       entityId: charge.id,
       before: { status: 'PAGA' },
-      after: {
-        status: updated.status,
-        feeReversed: hasFee && alreadyApurada && !alreadyEstorno,
-        revokedItems: revocation.revokedCount,
-      },
+      after: { status: updated.status, feeReversed, revokedItems: revocation.revokedCount },
     });
     return 'PROCESSED';
   }

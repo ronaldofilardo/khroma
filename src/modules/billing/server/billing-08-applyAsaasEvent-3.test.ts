@@ -17,7 +17,8 @@ afterEach(() => {
 
 describe('applyAsaasEvent (porta de ativação da 1ª licença)', () => {
   it('quita a 1ª licença sem ativar: a liberação fica para o SUPORTE (P2)', async () => {
-    harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-1' });
+    harness.tx.asaasEvent.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'event-1', outcome: 'PROCESSING' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',
@@ -51,7 +52,8 @@ describe('applyAsaasEvent (porta de ativação da 1ª licença)', () => {
   });
 
   it('nunca ativa itens AGUARDANDO_PAGAMENTO pelo webhook mesmo em ciclos seguintes (Opção A)', async () => {
-    harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-1' });
+    harness.tx.asaasEvent.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'event-1', outcome: 'PROCESSING' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',

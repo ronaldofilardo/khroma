@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { scopeFromRole, type Session, type UserRole } from '@/server/session';
 
 export const FROZEN_NOW = new Date('2026-11-22T12:00:00.000Z');
@@ -47,11 +46,4 @@ export function buildSession(role: UserRole = 'INTEGRADOR'): Session {
 
 export function daysAgo(days: number): Date {
   return new Date(FROZEN_NOW.getTime() - days * 86_400_000);
-}
-
-export function uniqueConstraintError(): Prisma.PrismaClientKnownRequestError {
-  return new Prisma.PrismaClientKnownRequestError('Unique constraint failed.', {
-    code: 'P2002',
-    clientVersion: '6.16.0',
-  });
 }

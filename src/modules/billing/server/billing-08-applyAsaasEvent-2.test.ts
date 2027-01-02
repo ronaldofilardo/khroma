@@ -22,7 +22,8 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
       event: 'PAYMENT_DELETED',
       payment: { id: 'asaas_sim_1' },
     };
-    harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-2' });
+    harness.tx.asaasEvent.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'event-2', outcome: 'PROCESSING' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',
@@ -32,7 +33,7 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
       feeEntries: [{ kind: 'APURADA' }],
     });
     harness.tx.charge.update.mockResolvedValue({ id: CHARGE_ID, status: 'ESTORNADA' });
-    harness.tx.operationalFeeEntry.create.mockResolvedValue({});
+    harness.tx.operationalFeeEntry.createMany.mockResolvedValue({ count: 1 });
 
     const result = await applyAsaasEvent(paymentDeleted);
 
@@ -41,8 +42,9 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
       where: { id: CHARGE_ID, organizationId: 'org-1', status: 'PAGA' },
       data: { status: 'ESTORNADA', paidAt: null },
     });
-    expect(harness.tx.operationalFeeEntry.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ kind: 'ESTORNO', amount: -2 }),
+    expect(harness.tx.operationalFeeEntry.createMany).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ kind: 'ESTORNO', amount: -2 })],
+      skipDuplicates: true,
     });
     expect(harness.tx.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'REFUND_CHARGE' }),
@@ -55,7 +57,8 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
       event: 'PAYMENT_DELETED',
       payment: { id: 'asaas_sim_1' },
     };
-    harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-2' });
+    harness.tx.asaasEvent.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'event-2', outcome: 'PROCESSING' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',
@@ -72,7 +75,8 @@ describe('applyAsaasEvent (Webhook) (parte 2)', () => {
   });
 
   it('marca o evento como erro quando a aplicação falha', async () => {
-    harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-1' });
+    harness.tx.asaasEvent.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'event-1', outcome: 'PROCESSING' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',

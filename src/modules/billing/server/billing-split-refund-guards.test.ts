@@ -60,7 +60,8 @@ describe('guardas de split na 1ª licença e revogação por estorno', () => {
   });
 
   it('applyPayment não ativa nem desbloqueia 2º boleto split SERVICO com outro aberto', async () => {
-    harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-split' });
+    harness.tx.asaasEvent.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'event-split', outcome: 'PROCESSING' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',
@@ -91,7 +92,8 @@ describe('guardas de split na 1ª licença e revogação por estorno', () => {
       event: 'PAYMENT_DELETED',
       payment: { id: 'asaas_sim_1' },
     };
-    harness.tx.asaasEvent.create.mockResolvedValue({ id: 'event-refund' });
+    harness.tx.asaasEvent.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.asaasEvent.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'event-refund', outcome: 'PROCESSING' });
     harness.tx.charge.findUnique.mockResolvedValue({
       id: CHARGE_ID,
       organizationId: 'org-1',
