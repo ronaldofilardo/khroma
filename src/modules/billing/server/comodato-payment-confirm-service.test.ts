@@ -6,7 +6,8 @@ const INST_ID = '11111111-1111-4111-8111-111111111111';
 
 const { mockTx } = vi.hoisted(() => ({
   mockTx: {
-    comodatoInstallment: { findUnique: vi.fn(), update: vi.fn() },
+    $queryRaw: vi.fn().mockResolvedValue([]),
+    comodatoInstallment: { findUnique: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     comodatoCharge: { update: vi.fn() },
   },
 }));

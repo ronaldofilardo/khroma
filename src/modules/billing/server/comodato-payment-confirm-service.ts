@@ -4,11 +4,11 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { canConfirmComodatoPayment } from '@/modules/billing/domain/comodato-manual-workflow-rules';
-import { resolveComodatoHeaderStatus } from '@/modules/billing/domain/comodato-workflow-rules';
 import { syncComodatoElapsedOnInventory } from './comodato-inventory-sync';
 import { activateStandaloneComodatoHardware } from './comodato-hardware-activation-service';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 import { notifyComodatoPaymentConfirmed } from './billing-comodato-notifications';
+import { lockComodatoChargeForUpdate, recomputeComodatoHeaderStatus } from './comodato-lock';
 import type { Session } from '@/server/session';
 
 const confirmComodatoInputSchema = z.object({
@@ -37,11 +37,16 @@ export async function confirmComodatoPayment(session: Session, rawInput: unknown
     }
     if (!canConfirmComodatoPayment(installment)) throw new ConflictError(resolveConfirmBlockReason(installment));
 
+    await lockComodatoChargeForUpdate(tx, installment.comodatoChargeId);
     const now = new Date();
-    await tx.comodatoInstallment.update({ where: { id: installment.id }, data: { status: 'PAGA', paidAt: now } });
+    const updated = await tx.comodatoInstallment.updateMany({
+      where: { id: installment.id, status: { in: ['EMITIDA', 'VENCIDA'] } },
+      data: { status: 'PAGA', paidAt: now },
+    });
+    if (updated.count === 0) throw new ConflictError('Esta parcela de comodato já foi confirmada.');
 
-    const nextStatuses = installment.comodatoCharge.installments.map((entry) => (entry.id === installment.id ? 'PAGA' : entry.status));
-    const nextHeaderStatus = resolveComodatoHeaderStatus(nextStatuses);
+    const fallback = installment.comodatoCharge.installments.map((entry) => (entry.id === installment.id ? 'PAGA' : entry.status));
+    const nextHeaderStatus = await recomputeComodatoHeaderStatus(tx, installment.comodatoChargeId, fallback);
 
     await tx.comodatoCharge.update({
       where: { id: installment.comodatoChargeId, organizationId: installment.organizationId },
