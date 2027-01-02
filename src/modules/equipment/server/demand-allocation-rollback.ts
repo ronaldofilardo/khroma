@@ -44,17 +44,12 @@ export async function rollbackDemandAllocationOnRemoval(
   }
 
   const lineId = batch?.purchaseOrderLineId;
-  if (!lineId || typeof tx.purchaseOrderLine?.findUnique !== 'function') return;
+  if (!lineId || typeof tx.purchaseOrderLine?.updateMany !== 'function') return;
 
-  const line = await tx.purchaseOrderLine.findUnique({
-    where: { id: lineId },
-    select: { id: true, receivedQuantity: true },
+  const decremented = await tx.purchaseOrderLine.updateMany({
+    where: { id: lineId, receivedQuantity: { gt: 0 } },
+    data: { receivedQuantity: { decrement: 1 } },
   });
-  if (!line || line.receivedQuantity <= 0) return;
-
-  await tx.purchaseOrderLine.update({
-    where: { id: lineId },
-    data: { receivedQuantity: line.receivedQuantity - 1 },
-  });
+  if (decremented.count === 0) return;
   await syncPurchaseOrderStatusAfterRollback(tx, actorId, batch?.purchaseOrderId);
 }

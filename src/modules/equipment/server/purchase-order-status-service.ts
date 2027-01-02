@@ -17,11 +17,14 @@ export async function markPurchaseOrderSent(session: Session, purchaseOrderId: s
       throw new ConflictError('Apenas pedidos em rascunho podem ser marcados como enviados.');
     }
 
-    const updated = await tx.purchaseOrder.update({
-      where: { id: order.id },
+    const transitioned = await tx.purchaseOrder.updateMany({
+      where: { id: order.id, status: 'RASCUNHO' },
       data: { status: 'ENVIADO', sentAt: new Date(), updatedBy: session.userId },
-      select: { id: true, code: true, status: true, sentAt: true },
     });
+    if (transitioned.count !== 1) {
+      throw new ConflictError('Apenas pedidos em rascunho podem ser marcados como enviados.');
+    }
+    const updated = { id: order.id, code: order.code, status: 'ENVIADO' as const, sentAt: new Date() };
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'SEND_PURCHASE_ORDER',
       entityType: 'PurchaseOrder',
@@ -49,6 +52,17 @@ export async function cancelPurchaseOrder(session: Session, purchaseOrderId: str
       throw new ConflictError('Não é possível cancelar pedido que já possui unidades recebidas.');
     }
 
+    const canceled = await tx.purchaseOrder.updateMany({
+      where: {
+        id: order.id,
+        status: { in: ['RASCUNHO', 'ENVIADO'] },
+        lines: { every: { receivedQuantity: 0 } },
+      },
+      data: { status: 'CANCELADO', updatedBy: session.userId },
+    });
+    if (canceled.count !== 1) {
+      throw new ConflictError('Não é possível cancelar este pedido após recebimento ou encerramento.');
+    }
     const lineIds = order.lines.map((line) => line.id);
     if (lineIds.length > 0) {
       await tx.demandAllocation.updateMany({
@@ -56,11 +70,7 @@ export async function cancelPurchaseOrder(session: Session, purchaseOrderId: str
         data: { status: 'CANCELADA', updatedBy: session.userId },
       });
     }
-    const updated = await tx.purchaseOrder.update({
-      where: { id: order.id },
-      data: { status: 'CANCELADO', updatedBy: session.userId },
-      select: { id: true, code: true, status: true },
-    });
+    const updated = { id: order.id, code: order.code, status: 'CANCELADO' as const };
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'CANCEL_PURCHASE_ORDER',
       entityType: 'PurchaseOrder',

@@ -42,19 +42,19 @@ export async function createPurchaseOrder(session: Session, rawInput: unknown) {
     if (!supplier) throw new ValidationError('Fornecedor não encontrado ou inativo.');
 
     const productIds = input.lines.map((line) => line.productId);
+    if (typeof tx.$executeRaw === 'function') {
+      const sortedIds = [...new Set(productIds)].sort();
+      for (const productId of sortedIds) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('po-alloc:' || ${productId}))`;
+      }
+    }
     const pendingRequests = await tx.equipmentRequest.findMany({
       where: { destination: 'SUPORTE_CENTRAL', status: 'PENDENTE', isKit: false, deletedAt: null, productId: { in: productIds } },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: {
-        id: true,
-        productId: true,
-        quantity: true,
-        createdAt: true,
+        id: true, productId: true, quantity: true, createdAt: true,
         _count: { select: { fulfillments: true } },
-        demandAllocations: {
-          where: { status: { in: ['PREVISTA', 'RESERVADA'] } },
-          select: { id: true },
-        },
+        demandAllocations: { where: { status: { in: ['PREVISTA', 'RESERVADA'] } }, select: { id: true } },
       },
     });
 

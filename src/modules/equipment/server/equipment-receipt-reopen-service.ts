@@ -5,6 +5,7 @@ import {
   type EscalatedKitStatusRow,
 } from '../domain/kit-reopen-serials-rules';
 import { reserveInventoriesForOriginRequest } from './equipment-receipt-reserve-query';
+import { lockEquipmentRequest } from './equipment-request-lock';
 
 export type ReopenedRequestSummary = {
   readonly id: string;
@@ -89,6 +90,8 @@ export async function reopenEscalatedOriginsOnReceipt(
   }
 
   const { serialsByOrigin, originMeta } = collectReopenCandidates(suporteRequests, serialsBySuporteRequestId);
+  const originIds = [...new Set(suporteRequests.map((sup) => sup.originRequest?.id).filter((id): id is string => Boolean(id)))].sort();
+  for (const originId of originIds) await lockEquipmentRequest(tx, originId);
   const summaries: ReopenedRequestSummary[] = [];
   for (const [originId, serials] of serialsByOrigin.entries()) {
     const meta = originMeta.get(originId);

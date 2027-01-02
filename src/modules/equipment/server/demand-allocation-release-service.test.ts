@@ -41,9 +41,10 @@ describe('releaseDemandAllocationsForRequest', () => {
       { id: 'r-2', quantity: 2, _count: { fulfillments: 0 }, demandAllocations: [{ id: 'prev-1', status: 'PREVISTA' }] },
     ]);
 
+    mockTx.demandAllocation.updateMany.mockResolvedValue({ count: 1 });
     const res = await releaseDemandAllocationsForRequest('r-1', 'u-1');
     expect(res).toEqual({ released: 2, reassigned: 2 });
-    expect(mockTx.demandAllocation.update).toHaveBeenCalledTimes(1);
+    expect(mockTx.demandAllocation.updateMany).toHaveBeenCalledTimes(2);
     expect(mockTx.demandAllocation.create).toHaveBeenCalledTimes(1);
   });
 });

@@ -10,7 +10,7 @@ import {
   releaseGestorReservedInventories,
   reopenOriginIfNoPendingSiblings,
 } from './equipment-request-reopen-guard';
-import { releaseDemandAllocationsForRequest } from './demand-allocation-release-service';
+import { releaseDemandAllocationsForRequestInTx } from './demand-allocation-release-service';
 
 export async function updateEquipmentRequestStatus(
   session: Session,
@@ -18,6 +18,7 @@ export async function updateEquipmentRequestStatus(
     readonly requestId: string;
     readonly status: 'RECUSADO' | 'CANCELADO';
     readonly responseNotes?: string;
+    readonly releaseAllocations?: boolean;
   },
 ) {
   assertAuthorized(session, 'equipment:request:manage');
@@ -68,6 +69,9 @@ export async function updateEquipmentRequestStatus(
       session.userId,
     );
     await releaseGestorReservedInventories(tx, existing.id, session.userId);
+    if (input.releaseAllocations && existing.destination === 'SUPORTE_CENTRAL') {
+      await releaseDemandAllocationsForRequestInTx(tx, existing.id, session.userId);
+    }
 
     await recordEquipmentAudit(tx, session, {
       action: 'UPDATE_EQUIPMENT_REQUEST_STATUS',
@@ -95,9 +99,5 @@ export async function updateEquipmentRequestStatusWithRelease(
     readonly responseNotes?: string;
   },
 ) {
-  const result = await updateEquipmentRequestStatus(session, input);
-  if (result.destination === 'SUPORTE_CENTRAL') {
-    await releaseDemandAllocationsForRequest(result.id, session.userId);
-  }
-  return result;
+  return updateEquipmentRequestStatus(session, { ...input, releaseAllocations: true });
 }

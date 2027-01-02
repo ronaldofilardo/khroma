@@ -8,7 +8,7 @@ import {
 
 const { mockTx } = vi.hoisted(() => ({
   mockTx: {
-    purchaseOrder: { findFirst: vi.fn(), update: vi.fn() },
+    purchaseOrder: { findFirst: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     demandAllocation: { updateMany: vi.fn() },
   },
 }));
@@ -32,7 +32,7 @@ describe('purchase-order-status-service', () => {
     await expect(markPurchaseOrderSent(SUPORTE, 'po-1')).rejects.toMatchObject({ code: 'CONFLICT' });
 
     mockTx.purchaseOrder.findFirst.mockResolvedValueOnce({ id: 'po-1', code: 'PO-1', status: 'RASCUNHO' });
-    mockTx.purchaseOrder.update.mockResolvedValueOnce({ id: 'po-1', code: 'PO-1', status: 'ENVIADO', sentAt: new Date() });
+    mockTx.purchaseOrder.updateMany.mockResolvedValueOnce({ count: 1 });
     expect((await markPurchaseOrderSent(SUPORTE, 'po-1')).status).toBe('ENVIADO');
   });
 
@@ -47,7 +47,7 @@ describe('purchase-order-status-service', () => {
     await expect(cancelPurchaseOrder(SUPORTE, 'po-1')).rejects.toMatchObject({ code: 'CONFLICT' });
 
     mockTx.purchaseOrder.findFirst.mockResolvedValueOnce({ id: 'po-1', code: 'PO-1', status: 'ENVIADO', lines: [{ id: 'l-1', receivedQuantity: 0 }] });
-    mockTx.purchaseOrder.update.mockResolvedValueOnce({ id: 'po-1', code: 'PO-1', status: 'CANCELADO' });
+    mockTx.purchaseOrder.updateMany.mockResolvedValueOnce({ count: 1 });
     expect((await cancelPurchaseOrder(SUPORTE, 'po-1')).status).toBe('CANCELADO');
   });
 

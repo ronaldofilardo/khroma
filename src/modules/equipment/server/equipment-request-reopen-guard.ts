@@ -3,6 +3,7 @@ import {
   hasPendingKitEscalation,
   type EscalatedKitStatusRow,
 } from '../domain/kit-reopen-serials-rules';
+import { lockEquipmentRequest } from './equipment-request-lock';
 
 /** Reabre o pedido original somente quando não restam escalonamentos pendentes ou em trânsito. */
 export async function reopenOriginIfNoPendingSiblings(
@@ -15,6 +16,7 @@ export async function reopenOriginIfNoPendingSiblings(
   if (!originRequestId || typeof tx.equipmentRequest?.findUnique !== 'function') {
     return { reopened: false };
   }
+  await lockEquipmentRequest(tx, originRequestId);
   const origin = await tx.equipmentRequest.findUnique({
     where: { id: originRequestId },
     select: {

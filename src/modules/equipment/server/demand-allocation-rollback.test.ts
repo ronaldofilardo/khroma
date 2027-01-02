@@ -7,8 +7,7 @@ describe('rollbackDemandAllocationOnRemoval', () => {
     const mockTx = {
       demandAllocation: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       purchaseOrderLine: {
-        findUnique: vi.fn().mockResolvedValue({ id: 'line-1', receivedQuantity: 2 }),
-        update: vi.fn().mockResolvedValue({ id: 'line-1', receivedQuantity: 1 }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         findMany: vi.fn().mockResolvedValue([{ quantity: 3, receivedQuantity: 1 }]),
       },
       purchaseOrder: { update: vi.fn().mockResolvedValue({ id: 'po-1', status: 'RECEBIMENTO_PARCIAL' }) },
@@ -24,9 +23,9 @@ describe('rollbackDemandAllocationOnRemoval', () => {
       where: { inventoryId: 'inv-1', status: 'RESERVADA' },
       data: { status: 'PREVISTA', inventoryId: null, updatedBy: 'actor-1' },
     });
-    expect(mockTx.purchaseOrderLine.update).toHaveBeenCalledWith({
-      where: { id: 'line-1' },
-      data: { receivedQuantity: 1 },
+    expect(mockTx.purchaseOrderLine.updateMany).toHaveBeenCalledWith({
+      where: { id: 'line-1', receivedQuantity: { gt: 0 } },
+      data: { receivedQuantity: { decrement: 1 } },
     });
     expect(mockTx.purchaseOrder.update).toHaveBeenCalledWith({
       where: { id: 'po-1' },
@@ -38,8 +37,7 @@ describe('rollbackDemandAllocationOnRemoval', () => {
     const mockTx = {
       demandAllocation: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       purchaseOrderLine: {
-        findUnique: vi.fn().mockResolvedValue({ id: 'line-1', receivedQuantity: 1 }),
-        update: vi.fn().mockResolvedValue({ id: 'line-1', receivedQuantity: 0 }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         findMany: vi.fn().mockResolvedValue([{ quantity: 2, receivedQuantity: 0 }]),
       },
       purchaseOrder: { update: vi.fn().mockResolvedValue({ id: 'po-1', status: 'ENVIADO' }) },
