@@ -5,7 +5,13 @@ import { AccountAssetOverview, AccountStatusBadges } from './account-list-row-su
 import { summarizeAccountOperationalStatus } from './account-status-summary';
 import { LogicalSignalBadge } from '@/design-system/feedback/logical-signal-badge';
 
-export function AccountListRow({ account }: { readonly account: AccountDto }) {
+export function AccountListRow({
+  account,
+  canReadBilling = true,
+}: {
+  readonly account: AccountDto;
+  readonly canReadBilling?: boolean;
+}) {
   const summary = summarizeAccountOperationalStatus(account);
 
   return (
@@ -31,30 +37,34 @@ export function AccountListRow({ account }: { readonly account: AccountDto }) {
         </div>
 
         <div className="flex items-center gap-4 sm:gap-6">
-          <div className="text-right">
-            <div className="text-xs font-medium text-[var(--text-muted)]">
-              Contratado
-            </div>
-            <div className="text-sm font-semibold text-[var(--text-primary)]">
-              {formatMoney(account.contractedTotal)}
-              <span className="text-xs font-normal text-[var(--text-muted)]">/mês</span>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-xs font-medium text-[var(--text-muted)]">
-              Faturando
-            </div>
-            <div
-              className={
-                account.monthlyTotal > 0
-                  ? 'text-sm font-semibold text-[var(--status-active-text)]'
-                  : 'text-sm font-semibold text-[var(--text-primary)]'
-              }
-            >
-              {formatMoney(account.monthlyTotal)}
-              <span className="text-xs font-normal text-[var(--text-muted)]">/mês</span>
-            </div>
-          </div>
+          {canReadBilling && (
+            <>
+              <div className="text-right">
+                <div className="text-xs font-medium text-[var(--text-muted)]">
+                  Contratado
+                </div>
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  {formatMoney(account.contractedTotal)}
+                  <span className="text-xs font-normal text-[var(--text-muted)]">/mês</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-xs font-medium text-[var(--text-muted)]">
+                  Faturando
+                </div>
+                <div
+                  className={
+                    account.monthlyTotal > 0
+                      ? 'text-sm font-semibold text-[var(--status-active-text)]'
+                      : 'text-sm font-semibold text-[var(--text-primary)]'
+                  }
+                >
+                  {formatMoney(account.monthlyTotal)}
+                  <span className="text-xs font-normal text-[var(--text-muted)]">/mês</span>
+                </div>
+              </div>
+            </>
+          )}
           <svg
             aria-hidden="true"
             viewBox="0 0 16 16"

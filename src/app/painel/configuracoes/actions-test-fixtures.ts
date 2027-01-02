@@ -9,7 +9,6 @@ const mocks = vi.hoisted(() => ({
   updateCompany: vi.fn(),
   createFullProduct: vi.fn(),
   updateFullProduct: vi.fn(),
-  createLicensePrice: vi.fn(),
   createDelinquencyPolicy: vi.fn(),
   approveParticipation: vi.fn(),
   createParticipation: vi.fn(),
@@ -18,7 +17,10 @@ const mocks = vi.hoisted(() => ({
   endProductLink: vi.fn(),
 }));
 
-vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
+vi.mock('next/cache', () => ({
+  revalidatePath: mocks.revalidatePath,
+  unstable_cache: (loader: unknown) => loader,
+}));
 vi.mock('@/server/authenticate', () => ({
   authenticateRequest: mocks.authenticateRequest,
   tryAuthenticateRequest: mocks.tryAuthenticateRequest,
@@ -34,9 +36,6 @@ vi.mock('@/modules/catalog/server/product-full-create-service', () => ({
 }));
 vi.mock('@/modules/catalog/server/product-full-update-service', () => ({
   updateFullProduct: mocks.updateFullProduct,
-}));
-vi.mock('@/modules/catalog/server/license-price-service', () => ({
-  createLicensePrice: mocks.createLicensePrice,
 }));
 vi.mock('@/modules/catalog/server/delinquency-policy-service', () => ({
   createDelinquencyPolicy: mocks.createDelinquencyPolicy,

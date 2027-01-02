@@ -10,6 +10,7 @@ import { toProductDtos } from './product-serialization';
 import { buildOpenRequestMap } from './open-request-mapping';
 import { buildAccountActivation } from './activation-serialization';
 import { applyAccountMargins } from './margin-serialization';
+import { stripAccountFinancials, stripProductPrices } from './panel-redaction';
 
 function resolveProjectedCrmAddition(
   items: AccountDto['items'],
@@ -39,9 +40,13 @@ export function toPanelDto(
   now: Date,
   availableStock: readonly RawAvailableStock[] = [],
   installedBundles?: ReadonlyMap<string, readonly string[]>,
+  options?: { readonly canReadBilling?: boolean },
 ): PanelDto {
+  const canReadBilling = options?.canReadBilling ?? true;
   const products = toProductDtos(raw.products, now, availableStock);
-  const crmCatalogPrice = products.find((prod) => prod.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null;
+  const crmCatalogPrice = canReadBilling
+    ? (products.find((prod) => prod.code === CRM_APP_SERVICE_CODE)?.currentPrice ?? null)
+    : null;
   const serialsByProduct = new Map(
     products.map((product) => [product.id, product.availableSerials ?? []]),
   );
@@ -73,6 +78,7 @@ export function toPanelDto(
         };
       }),
     };
+    if (!canReadBilling) return stripAccountFinancials(mappedAccount);
     return applyAccountMargins(
       mappedAccount,
       raw.activeMargins ?? [],
@@ -81,5 +87,8 @@ export function toPanelDto(
     );
   });
 
-  return { accounts, products };
+  return {
+    accounts,
+    products: canReadBilling ? products : stripProductPrices(products),
+  };
 }

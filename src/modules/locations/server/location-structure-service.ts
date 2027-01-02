@@ -12,7 +12,7 @@ import {
 import { getGeolocationPolicy } from './geolocation-policy-service';
 
 function ensureFieldScope(session: Session): void {
-  if (session.scope !== 'INTEGRADOR' && session.scope !== 'SUPORTE') {
+  if (session.scope !== 'INTEGRADOR' && session.scope !== 'FUNCIONARIO' && session.scope !== 'SUPORTE') {
     throw new ForbiddenError('Acesso não permitido para gestão de locais.');
   }
 }

@@ -18,6 +18,25 @@ import { assertIntegratorScope } from './integrator-scope-guard';
 import { syncInventoryActivationStatus } from './contract-inventory-activation-sync';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
 
+async function lockAndLoadContractItem(
+  tx: Parameters<typeof lockConsumerAccount>[0],
+  itemId: string,
+  organizationId: string,
+) {
+  const query = {
+    where: { id: itemId, organizationId, deletedAt: null },
+    include: {
+      product: { select: { id: true, code: true, name: true, isHardware: true, hardwareCategory: true, hasComodato: true, active: true, licensePrices: true } },
+      parentItem: { select: { serialNumber: true } },
+      consumerAccount: { select: { contractTermMonths: true } },
+    },
+  } as const;
+  const probe = await tx.contractItem.findFirst(query);
+  if (probe === null) return null;
+  await lockConsumerAccount(tx, probe.consumerAccountId);
+  return (await tx.contractItem.findFirst(query)) ?? probe;
+}
+
 /** Liga/desliga o licenciamento do ativo e sincroniza a 1ª licença na mesma transação. */
 export async function setAssetStatus(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'conta:manage');
@@ -30,17 +49,9 @@ export async function setAssetStatus(session: Session, rawInput: unknown) {
   const input = parsed.data;
 
   return executeTenantTransaction(session, 'conta:manage', async (tx) => {
-    const asset = await tx.contractItem.findFirst({
-      where: { id: input.itemId, organizationId: session.organizationId, deletedAt: null },
-      include: {
-        product: { select: { id: true, code: true, name: true, isHardware: true, hardwareCategory: true, hasComodato: true, active: true, licensePrices: true } },
-        parentItem: { select: { serialNumber: true } },
-        consumerAccount: { select: { contractTermMonths: true } },
-      },
-    });
+    const asset = await lockAndLoadContractItem(tx, input.itemId, session.organizationId);
 
     assertAssetStatusToggleable(asset, input.status, asset?.consumerAccount?.contractTermMonths ?? 24);
-    await lockConsumerAccount(tx, asset.consumerAccountId);
     await assertAssetCanBeEnabled(tx, asset, input.status);
 
     const now = new Date();

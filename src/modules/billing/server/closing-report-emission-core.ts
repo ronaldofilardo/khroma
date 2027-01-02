@@ -5,6 +5,7 @@ import { isRecordNotFoundError } from '@/server/persistence-errors';
 import { emitZeroBalanceClosingReport } from '@/modules/billing/server/closing-report-zero-settlement';
 import type { PreparedClosingEmission } from './closing-report-boleto-emitter';
 import { notifyClosingReportCommitted } from './billing-closing-notifications';
+import { assertOpenDisputesUnchanged } from './closing-report-emission-guard';
 
 type EmissionReportSnapshot = {
   readonly id: string;
@@ -45,10 +46,18 @@ export async function commitClosingReportCore(tx: TenantTransaction, input: Comm
     });
   }
 
-  await tx.closingReportDispute.updateMany({
-    where: { reportId: report.id, status: 'CONFIRMADA', chargedAt: null },
-    data: { chargedAt: now },
-  });
+  await assertOpenDisputesUnchanged(tx, report.id, prepared.openDisputeIds);
+  if (prepared.includedConfirmedDisputeIds.length > 0) {
+    await tx.closingReportDispute.updateMany({
+      where: {
+        id: { in: [...prepared.includedConfirmedDisputeIds] },
+        reportId: report.id,
+        status: 'CONFIRMADA',
+        chargedAt: null,
+      },
+      data: { chargedAt: now },
+    });
+  }
   let updated;
   try {
     updated = await tx.closingReport.update({

@@ -12,6 +12,7 @@ export const createParticipationInputSchema = z.object({
   productId: z.string().uuid('ID de produto inválido.'),
   actor: participationActorSchema,
   role: z.string().trim().min(2, 'Papel deve ter ao menos 2 caracteres.').max(80),
+  termMonths: z.coerce.number().int().min(12).max(60).optional(),
   shareAmount: moneySchema.optional(),
   sharePercent: percentSchema.optional(),
   validFrom: vigencyDateSchema,

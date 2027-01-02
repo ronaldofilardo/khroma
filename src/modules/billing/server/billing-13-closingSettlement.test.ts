@@ -26,7 +26,7 @@ describe('quitação manual do fechamento e complementar', () => {
       organizationId: 'int-1',
       status: 'AGUARDANDO_PAGAMENTO',
     });
-    harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, status: 'QUITADO' });
+    harness.tx.closingReport.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.accessBlock.findMany.mockResolvedValue([{ id: 'blk-1' }]);
     harness.tx.accessBlock.updateMany.mockResolvedValue({ count: 1 });
 
@@ -44,10 +44,7 @@ describe('quitação manual do fechamento e complementar', () => {
       organizationId: 'int-1',
       status: 'AGUARDANDO_PAGAMENTO',
     });
-    harness.tx.closingComplementCharge.update.mockResolvedValue({
-      id: COMPLEMENT_ID,
-      status: 'QUITADO',
-    });
+    harness.tx.closingComplementCharge.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.accessBlock.findMany.mockResolvedValue([]);
 
     const updated = await settleComplementCharge(buildSession('SUPORTE'), { id: COMPLEMENT_ID });

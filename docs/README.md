@@ -1,6 +1,6 @@
 # Documentação do KHROMA CRM
 
-Índice canônico da pasta `docs/`. **Fonte única de verdade** para versão do schema e commit base — última revisão: **2026-12-31** (commit base `3c4cd3f`, **69 models**, **50 enums**, **101 migrations**).
+Índice canônico da pasta `docs/`. **Fonte única de verdade** para versão do schema e commit base — última revisão: **2027-01-02** (commit base `3c4cd3f`, **69 models**, **53 enums**, **107 migrations**).
 
 > **Novo na equipe?** Comece pelo [`README.md`](../README.md) da raiz e pelo **[`ONBOARDING.md`](./ONBOARDING.md)**.
 

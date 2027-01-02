@@ -64,7 +64,7 @@ describe('listBillingPanel (Painel do Integrador) (parte 1)', () => {
     const longOverdue = {
       id: CHARGE_ID,
       consumerAccountId: ACCOUNT_ID,
-      dueDate: daysAgo(10),
+      dueDate: daysAgo(16),
       status: 'EMITIDA',
     };
     harness.tx.charge.findMany.mockResolvedValueOnce([longOverdue]);

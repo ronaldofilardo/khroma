@@ -25,8 +25,7 @@ export const ROLE_CHECKLISTS: Record<string, readonly OnboardingStepDefinition[]
     { id: 'METRICS', title: 'Indicadores & Repasse', description: 'Acompanhe a volumetria de equipamentos ativos e taxas operacionais.', actionHref: '/painel/extrato', actionLabel: 'Ver Extrato', completionMode: 'MANUAL' },
   ],
   COORDENADOR: [
-    { id: 'LEADS', title: 'Triagem de Oportunidades', description: 'Receba, qualifique e distribua leads aos integradores regionais.', actionHref: '/painel/leads', actionLabel: 'Triar Leads', completionMode: 'MANUAL' },
-    { id: 'INTEGRATORS', title: 'Integradores Regionais', description: 'Acompanhe o desempenho e a carga operacional dos integradores.', actionHref: '/painel/gestores', actionLabel: 'Ver Carteira', completionMode: 'MANUAL' },
+    { id: 'LEADS', title: 'Acompanhamento de Oportunidades', description: 'Acompanhe os leads regionais atribuídos à sua carteira (somente leitura).', actionHref: '/painel/meus-leads', actionLabel: 'Ver Leads da Região', completionMode: 'MANUAL' },
   ],
   INTEGRADOR: [
     { id: 'TERMS', title: 'Termo de Adesão', description: 'Formalize sua adesão digital às regras e termos de conformidade.', actionHref: '/termos', actionLabel: 'Revisar Termos', completionMode: 'AUTO' },

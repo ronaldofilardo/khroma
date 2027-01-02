@@ -1,13 +1,20 @@
-import type { UserRole } from '@prisma/client';
+type SupportUserRole =
+  | 'SUPORTE'
+  | 'ESTOQUISTA'
+  | 'PROCESSADOR'
+  | 'GESTOR'
+  | 'COORDENADOR'
+  | 'INTEGRADOR'
+  | 'FUNCIONARIO';
 
-export type SupportUserOrganizationContext = {
+type SupportUserOrganizationContext = {
   readonly kind: 'OPERADORA' | 'PARCEIRA' | 'CONSUMIDORA';
   readonly managerId: string | null;
-  readonly activeUserRoles: readonly UserRole[];
+  readonly activeUserRoles: readonly SupportUserRole[];
   readonly managerHasActiveGestor: boolean;
 };
 
-function canCreateProcessor(roles: readonly UserRole[]): boolean {
+function canCreateProcessor(roles: readonly SupportUserRole[]): boolean {
   return roles.every((role) => role === 'PROCESSADOR');
 }
 
@@ -40,11 +47,11 @@ function canCreateEmployee(organization: SupportUserOrganizationContext): boolea
 
 export function getSupportCreatableRoles(
   organization: SupportUserOrganizationContext,
-): readonly UserRole[] {
+): readonly SupportUserRole[] {
   if (organization.kind === 'OPERADORA') return ['SUPORTE', 'ESTOQUISTA'];
   if (organization.kind !== 'PARCEIRA') return [];
 
-  const roles: UserRole[] = [];
+  const roles: SupportUserRole[] = [];
   if (canCreateProcessor(organization.activeUserRoles)) roles.push('PROCESSADOR');
   if (canCreateManager(organization)) roles.push('GESTOR');
   if (canCreateCoordinator(organization)) roles.push('COORDENADOR');

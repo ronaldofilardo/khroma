@@ -39,6 +39,9 @@ export async function createDeadlineConfig(session: Session, rawInput: unknown) 
   }
 
   return executeTenantTransaction(session, 'config:policy:manage', async (tx) => {
+    if (typeof tx.$queryRaw === 'function') {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('support_deadline_config_version'))`;
+    }
     const configs = await tx.supportDeadlineConfig.findMany({
       select: {
         id: true,
@@ -59,7 +62,12 @@ export async function createDeadlineConfig(session: Session, rawInput: unknown) 
     const lastVersion = await tx.supportDeadlineConfig.aggregate({ _max: { version: true } });
     const version = (lastVersion._max.version ?? 0) + 1;
 
-    if (current !== null) {
+    if (typeof tx.supportDeadlineConfig.updateMany === 'function') {
+      await tx.supportDeadlineConfig.updateMany({
+        where: { validTo: null, validFrom: { lte: input.validFrom } },
+        data: { validTo: input.validFrom },
+      });
+    } else if (current !== null) {
       await tx.supportDeadlineConfig.update({
         where: { id: current.id },
         data: { validTo: input.validFrom },

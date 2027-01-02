@@ -26,6 +26,8 @@ export function AccountLocationBar(props: {
   const hardwareAssets = props.items.filter((entry) => entry.isHardware && entry.replacedByItemId === null);
   const locatedCount = hardwareAssets.filter((entry) => Boolean(entry.locationSummary && (entry.locationSummary.locationName || entry.locationSummary.latitude !== null))).length;
   const pendingCount = hardwareAssets.length - locatedCount;
+  const unanchoredLocations = props.locations.filter((loc) => loc.latitude === null || loc.longitude === null);
+  const showAnchorWarning = unanchoredLocations.length > 0 && hardwareAssets.some((entry) => entry.activationStatus === 'ATIVO');
   const notice = syncNotice ?? locationCtx?.lastNotice ?? null;
 
   const refreshQueue = useCallback(async () => {
@@ -83,6 +85,11 @@ export function AccountLocationBar(props: {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-1.5 text-xs text-[var(--status-pending-text)]">
           <span>{offlineCount} check-in(s) salvo(s) offline aguardando sincronização.</span>
           <button type="button" disabled={syncing} onClick={() => void runSync()} className="font-semibold underline disabled:opacity-50">{syncing ? 'Sincronizando...' : 'Sincronizar agora'}</button>
+        </div>
+      )}
+      {showAnchorWarning && (
+        <div role="status" className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-3 py-1.5 text-xs text-[var(--status-pending-text)]">
+          Há {unanchoredLocations.length} local(is) com equipamento ativo sem âncora GPS cadastrada. Registre o GPS na entrada/fachada para concluir o georreferenciamento.
         </div>
       )}
       {notice && <p className="text-xs text-[var(--status-info-text)]">{notice}</p>}

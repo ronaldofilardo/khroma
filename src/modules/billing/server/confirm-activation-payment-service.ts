@@ -1,7 +1,7 @@
 import { assertAuthorized } from '@/server/authorize';
 import { ForbiddenError, NotFoundError, ConflictError, ValidationError } from '@/server/errors';
 import { executeTenantTransaction } from '@/server/tenant-transaction';
-import { activateServicesForCharge } from '@/modules/billing/server/service-activation-service';
+import { activateFirstLicenseIfApplicable } from '@/modules/billing/server/first-license-activation-tx';
 import { countChargePendingLocationItems, recordConfirmActivationAudit } from '@/modules/billing/server/activation-confirm-audit';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
 import { canConfirmPayment } from '@/modules/billing/domain/activation-workflow-rules';
@@ -10,7 +10,6 @@ import { getConfirmBlockReason } from '@/modules/billing/server/activation-confi
 import { recordActivationFeeIfAsaas } from '@/modules/billing/server/activation-fee-ledger';
 import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
-import { confirmComodatoInstallmentsForChargeInTx } from '@/modules/billing/server/activation-comodato-sync';
 import { notifyActivationConfirmed } from './billing-activation-notifications';
 import type { Session } from '@/server/session';
 
@@ -66,10 +65,14 @@ export async function confirmActivationPayment(session: Session, rawInput: unkno
 
     await recordActivationFeeIfAsaas(tx, charge);
 
-    const activation = await activateServicesForCharge(
-      tx, charge, 'SUPORTE_MANUAL', parsed.data.reason, session.userId, parsed.data.locationBypassReason,
-    );
-    await confirmComodatoInstallmentsForChargeInTx(tx, { chargeId: charge.id, now, reason: parsed.data.reason, actorUserId: session.userId });
+    const activation = await activateFirstLicenseIfApplicable(tx, charge, {
+      confirmedBy: 'SUPORTE_MANUAL',
+      reason: parsed.data.reason,
+      actorUserId: session.userId,
+      locationBypassReason: parsed.data.locationBypassReason,
+      now,
+      force: true,
+    });
 
     const released = await releaseAccountBlockWhenFullyPaid(tx, {
       organizationId: charge.organizationId,

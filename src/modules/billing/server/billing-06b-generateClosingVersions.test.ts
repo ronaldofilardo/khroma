@@ -49,8 +49,8 @@ describe('generateClosingReport (versões do fechamento)', () => {
       data: expect.objectContaining({ version: 2 }),
       include: { lines: true },
     });
-    expect(harness.tx.closingReport.update).toHaveBeenCalledWith({
-      where: { id: PREVIOUS_ID },
+    expect(harness.tx.closingReport.updateMany).toHaveBeenCalledWith({
+      where: { id: PREVIOUS_ID, status: { in: ['GERADO', 'AGUARDANDO_RESOLUCAO'] } },
       data: { status: 'SUBSTITUIDO', supersededById: REPORT_ID },
     });
   });

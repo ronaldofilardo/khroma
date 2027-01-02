@@ -6,7 +6,7 @@ import { SESSION_COOKIE_NAME, hashSessionToken } from '@/server/session-token';
 import type { Session } from '@/server/session';
 import { findSessionByTokenHash, toSession } from '@/server/session-store';
 
-export type AuthenticateOptions = {
+type AuthenticateOptions = {
   /** Quando false, valida sem renovar o idle timeout da sessão. */
   readonly touchSession?: boolean;
 };

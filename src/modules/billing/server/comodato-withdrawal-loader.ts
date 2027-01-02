@@ -10,7 +10,7 @@ export async function loadWithdrawableComodato(
 ) {
   const inventory = await tx.equipmentInventory.findUnique({
     where: { id: inventoryId },
-    select: { id: true, serialNumber: true, assignedOrgId: true, currentConsumerAccountId: true },
+    select: { id: true, serialNumber: true, status: true, assignedOrgId: true, currentConsumerAccountId: true },
   });
   if (inventory === null) throw new NotFoundError('Equipamento não encontrado.');
   if (session.scope === 'INTEGRADOR' && inventory.assignedOrgId !== session.organizationId) {

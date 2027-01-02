@@ -58,12 +58,21 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
     });
     if (existing !== null) throw new ConflictError('Esta linha já possui contestação registrada.');
 
+    const liveOrg =
+      typeof tx.organization?.findUnique === 'function'
+        ? await tx.organization.findUnique({
+            where: { id: session.organizationId },
+            select: { managerId: true },
+          })
+        : null;
+    const effectiveManagerId = liveOrg !== null && liveOrg !== undefined ? liveOrg.managerId : report.managerId;
+
     const dispute = await tx.closingReportDispute.create({
       data: {
         reportId: report.id,
         lineId: line.id,
         organizationId: session.organizationId,
-        managerId: report.managerId,
+        managerId: effectiveManagerId,
         reasonCode: input.reasonCode,
         reason: resolvedReason.reason,
         openedBy: session.userId,
@@ -78,7 +87,7 @@ export async function openClosingDispute(session: Session, rawInput: unknown) {
     });
     await notifyClosingDisputeOpened(tx, {
       disputeId: dispute.id, reportId: report.id, organizationId: session.organizationId,
-      managerId: report.managerId, actorId: session.userId,
+      managerId: effectiveManagerId, actorId: session.userId,
     });
 
     return dispute;

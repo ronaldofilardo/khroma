@@ -46,7 +46,7 @@ describe('guardas de split na 1ª licença e revogação por estorno', () => {
       split: 'UNICO',
     });
     harness.tx.charge.count.mockResolvedValueOnce(1).mockResolvedValueOnce(1);
-    harness.tx.charge.update.mockResolvedValue({ id: CHARGE_ID, status: 'PAGA', paidAt: FROZEN_NOW });
+    harness.tx.charge.updateMany.mockResolvedValue({ count: 1 });
 
     await markOwnChargePaid(buildSession(), { chargeId: CHARGE_ID });
 

@@ -6,6 +6,7 @@ import type { Session } from '@/server/session';
 import { assertIntegratorScope } from '@/modules/billing/server/integrator-scope';
 import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
 import { countPriorPaidCharges } from '@/modules/billing/server/prior-paid-charges';
+import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import { isActivationCharge } from '@/modules/billing/domain/activation-charge-rules';
 import { chargeIdInputSchema } from '@/modules/billing/types';
 
@@ -24,6 +25,7 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
   }
 
   return executeTenantTransaction(session, 'billing:manage', async (tx) => {
+    await lockChargeForUpdate(tx, parsed.data.chargeId);
     const charge = await tx.charge.findFirst({
       where: { id: parsed.data.chargeId, organizationId: session.organizationId, deletedAt: null },
       select: {
@@ -59,10 +61,18 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
     }
 
     const now = new Date();
-    const updated = await tx.charge.update({
-      where: { id: charge.id, organizationId: session.organizationId },
+    const updated = await tx.charge.updateMany({
+      where: {
+        id: charge.id,
+        organizationId: session.organizationId,
+        status: { in: ['EMITIDA', 'VENCIDA'] },
+        deletedAt: null,
+      },
       data: { status: 'PAGA', paidAt: now },
     });
+    if (updated.count !== 1) {
+      throw new ConflictError('Cobrança não está mais em aberto.');
+    }
     const released = await releaseAccountBlockWhenFullyPaid(tx, {
       organizationId: session.organizationId,
       consumerAccountId: charge.consumerAccountId,
@@ -76,13 +86,13 @@ export async function markOwnChargePaid(session: Session, rawInput: unknown) {
       entityId: charge.id,
       before: { status: charge.status },
       after: {
-        status: updated.status,
+        status: 'PAGA',
         paidAt: now,
         releasedBlocks: released,
         activatedItems: 0,
       },
     });
 
-    return updated;
+    return { ...charge, status: 'PAGA' as const, paidAt: now };
   });
 }

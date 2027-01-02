@@ -329,9 +329,35 @@ model ProductServiceLink {
   service  Product @relation("ServiceToHardwares", fields: [serviceId], references: [id], onDelete: Cascade)
 
   @@unique([hardwareId, serviceId])
-  @@index([hardwareId])
   @@index([serviceId])
   @@map("product_service_links")
+}
+
+enum PersonType {
+  PF
+  PJ
+
+  @@map("person_type")
+}
+
+enum DistributionLineInvoiceStatus {
+  AGUARDANDO_NF
+  NF_INFORMADA
+  NF_VALIDADA
+  DISPENSADA
+
+  @@map("distribution_line_invoice_status")
+}
+
+enum ClosingDisputeReasonCode {
+  LICENCA_INATIVA
+  EQUIPAMENTO_DEVOLVIDO
+  VALOR_DIVERGENTE
+  DUPLICIDADE
+  CLIENTE_CANCELADO
+  OUTRA
+
+  @@map("closing_dispute_reason_code")
 }
 
 // Preço de licença 1:1 por produto. Sem preço vigente, o licenciamento é recusado.
@@ -382,7 +408,7 @@ model ComodatoPriceEntry {
   price48   Decimal? @map("price_48") @db.Decimal(12, 2)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  version ComodatoPriceVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  version ComodatoPriceVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
   product Product              @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@unique([versionId, productId])
@@ -476,13 +502,13 @@ model ConsumerAccount {
   contractTermMonths Int                 @default(24) @map("contract_term_months")
   activationSplit    Boolean             @default(true) @map("activation_split")
   asaasCustomerId    String?             @unique @map("asaas_customer_id") @db.VarChar(80)
-  personType                String?             @map("person_type") @db.VarChar(4)
+  personType                PersonType?         @map("person_type")
   documentEncrypted         String?             @map("document_encrypted")
   documentHash              String?             @map("document_hash")
-  cep                       String?             @map("cep") @db.VarChar(9)
-  addressNumber             String?             @map("address_number") @db.VarChar(20)
-  phone                     String?             @map("phone") @db.VarChar(20)
-  email                     String?             @map("email") @db.VarChar(160)
+  cep                       String?             @map("cep") @db.VarChar(12)
+  addressNumber             String?             @map("address_number") @db.VarChar(40)
+  phone                     String?             @map("phone") @db.VarChar(40)
+  email                     String?             @map("email") @db.VarChar(254)
   responsibleName           String?             @map("responsible_name") @db.VarChar(160)
   responsibleCpfEncrypted   String?             @map("responsible_cpf_encrypted")
   responsibleCpfHash        String?             @map("responsible_cpf_hash")
@@ -1030,7 +1056,7 @@ model AsaasEvent {
   processedAt    DateTime? @map("processed_at") @db.Timestamptz(3)
   outcome        String?   @map("outcome") @db.VarChar(40)
   organizationId String?   @map("organization_id") @db.Uuid
-  environment    String?   @map("environment") @db.VarChar(20)
+  environment    IntegratorAsaasEnvironment? @map("environment")
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([receivedAt])
@@ -1152,7 +1178,7 @@ model DistributionLine {
   status             DistributionLineStatus @default(PREVISTO) @map("status")
   invoiceId          String?                @map("invoice_id") @db.Uuid
   invoiceNumber      String?                @map("invoice_number") @db.VarChar(80)
-  invoiceStatus      String                 @default("AGUARDANDO_NF") @map("invoice_status") @db.VarChar(30)
+  invoiceStatus      DistributionLineInvoiceStatus @default(AGUARDANDO_NF) @map("invoice_status")
   invoiceValidatedAt DateTime?              @map("invoice_validated_at") @db.Timestamptz(3)
   paidAt             DateTime?              @map("paid_at") @db.Timestamptz(3)
   description        String                 @map("description") @db.VarChar(200)
@@ -1240,7 +1266,7 @@ model Lead {
   origin        String     @map("origin") @db.VarChar(80) // ex: "landing-page", "campanha-sp"
   name          String     @map("name") @db.VarChar(160)
   email         String     @map("email") @db.VarChar(254)
-  phone         String     @map("phone") @db.VarChar(20) // Normalizado E.164
+  phone         String     @map("phone") @db.VarChar(40) // Normalizado E.164
   ddd           String?    @map("ddd") @db.Char(2)
   message       String?    @map("message") @db.VarChar(1000)
   status        LeadStatus @default(NEW) @map("status")
@@ -1270,7 +1296,7 @@ model LeadEvent {
   details   Json?    @map("details")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Restrict)
 
   @@index([leadId, createdAt])
   @@map("lead_events")
@@ -1362,7 +1388,6 @@ model Acceptance {
 
   @@index([subjectEmail, versionId])
   @@index([versionId])
-  @@index([userId])
   @@index([userId, versionId])
   @@index([sessionId])
   @@map("legal_acceptances")
@@ -1585,7 +1610,7 @@ model PurchaseOrderLine {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  purchaseOrder PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  purchaseOrder PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
   product       Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
   batches       EquipmentBatch[]
   allocations   DemandAllocation[]
@@ -1693,7 +1718,6 @@ model EquipmentRequestFulfillment {
   inventory EquipmentInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
 
   @@unique([requestId, inventoryId])
-  @@index([requestId])
   @@index([inventoryId, dispatchedAt(sort: Desc)])
   @@map("equipment_request_fulfillments")
 }
@@ -1891,7 +1915,7 @@ model ClosingReportDispute {
   organizationId     String               @map("organization_id") @db.Uuid
   managerId          String?              @map("manager_id") @db.Uuid
   status             ClosingDisputeStatus @default(ABERTA) @map("status")
-  reasonCode         String               @default("OUTRA") @map("reason_code") @db.VarChar(40)
+  reasonCode         ClosingDisputeReasonCode @default(OUTRA) @map("reason_code")
   reason             String               @map("reason") @db.VarChar(500)
   resolutionNote     String?              @map("resolution_note") @db.VarChar(500)
   openedBy           String?              @map("opened_by") @db.Uuid
@@ -2101,6 +2125,7 @@ model LocationCheckin {
   capturedAt        DateTime               @map("captured_at") @db.Timestamptz(3)
   syncedAt          DateTime               @default(now()) @map("synced_at") @db.Timestamptz(3)
   wasOffline        Boolean                @default(false) @map("was_offline")
+  clientEventId     String?                @map("client_event_id") @db.VarChar(64)
 
   consumerAccount ConsumerAccount       @relation(fields: [consumerAccountId], references: [id], onDelete: Restrict)
   location        InstallationLocation  @relation(fields: [locationId], references: [id], onDelete: Restrict)
@@ -2125,7 +2150,7 @@ model LocationCheckinItem {
   relocationReason String?             @map("relocation_reason") @db.VarChar(500)
   createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  checkin      LocationCheckin @relation(fields: [checkinId], references: [id], onDelete: Cascade)
+  checkin      LocationCheckin @relation(fields: [checkinId], references: [id], onDelete: Restrict)
   contractItem ContractItem    @relation(fields: [contractItemId], references: [id], onDelete: Restrict)
 
   @@index([organizationId])

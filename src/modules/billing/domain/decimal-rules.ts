@@ -9,7 +9,23 @@ export function toNumber(value: NumericLike): number {
   return typeof value === 'number' ? value : Number(String(value));
 }
 
-/** Arredonda valor numérico com precisão explícita (padrão 2 casas). */
+/** Arredonda valor numérico half-up com precisão explícita (evita viés IEEE-754 em .005). */
 export function roundAmount(value: number, precision = 2): number {
-  return Number(value.toFixed(precision));
+  const factor = 10 ** precision;
+  const scaled = value * factor;
+  const eps = Number.EPSILON * Math.max(1, Math.abs(scaled)) * 4;
+  return Math.round(scaled + (value >= 0 ? eps : -eps)) / factor;
+}
+
+/** Converte valor monetário em inteiro de centavos com arredondamento half-up. */
+export function toCents(value: NumericLike): number {
+  const numeric = toNumber(value);
+  const scaled = numeric * 100;
+  const eps = Number.EPSILON * Math.max(1, Math.abs(scaled)) * 4;
+  return Math.round(scaled + (numeric >= 0 ? eps : -eps));
+}
+
+/** Converte inteiro de centavos em number com 2 casas decimais exatas. */
+export function fromCents(cents: number): number {
+  return Math.round(cents) / 100;
 }

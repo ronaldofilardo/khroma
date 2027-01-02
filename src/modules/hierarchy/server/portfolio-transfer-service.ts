@@ -8,6 +8,7 @@ import { canTransferPortfolio } from '@/modules/hierarchy/domain/hierarchy-actor
 import { transferPortfolioInputSchema } from '@/modules/hierarchy/types';
 import { notifyAccountStatusChanged, notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
 import { departOriginManagerTeam } from './portfolio-transfer-departure';
+import { transferActiveDddRoutes } from './portfolio-transfer-routes';
 
 export async function transferPortfolio(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:update');
@@ -61,6 +62,9 @@ export async function transferPortfolio(session: Session, rawInput: unknown) {
     });
 
     await departOriginManagerTeam(tx, input.fromManagerOrgId);
+    const transferredRoutesCount = await transferActiveDddRoutes(
+      tx, input.fromManagerOrgId, input.toManagerOrgId, session.userId,
+    );
 
     await tx.auditLog.create({
       data: {
@@ -80,6 +84,7 @@ export async function transferPortfolio(session: Session, rawInput: unknown) {
           fromManagerOrgId: input.fromManagerOrgId,
           toManagerOrgId: input.toManagerOrgId,
           transferredCount: updatedCount.count,
+          transferredRoutesCount,
           originManagerStatus: 'DEPARTED',
           reason: input.reason,
         },

@@ -87,7 +87,7 @@ describe('Slice 2 — deadlocks, prazos, G9/G11 e transferência de gestor', () 
     harness.tx.closingReport.findFirst.mockResolvedValue({
       id: REPORT_ID, organizationId: INTEGRATOR_ID, status: 'AGUARDANDO_PAGAMENTO',
     });
-    harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, status: 'QUITADO' });
+    harness.tx.closingReport.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.closingReport.count.mockResolvedValue(1);
     harness.tx.closingComplementCharge.count.mockResolvedValue(0);
 

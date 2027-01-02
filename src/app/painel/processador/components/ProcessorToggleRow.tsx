@@ -46,7 +46,9 @@ export function ProcessorToggleRow({ account, isPending, isRowBusy, onToggle }: 
             onClick={() => setExpanded((prev) => !prev)}
             className="flex items-center gap-1.5 text-left hover:underline"
           >
-            <span className="font-mono text-[10px] text-[var(--color-text-secondary)]">{expanded ? '▼' : '▶'}</span>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={`h-3.5 w-3.5 text-[var(--color-text-secondary)] transition-transform ${expanded ? 'rotate-90' : ''}`}>
+              <path d="M6 4l4 4-4 4" />
+            </svg>
             <span>{account.name}</span>
           </button>
         </td>
@@ -65,7 +67,7 @@ export function ProcessorToggleRow({ account, isPending, isRowBusy, onToggle }: 
                 type="button"
                 disabled={isPending}
                 onClick={() => onToggle(account.id, 'RELEASE')}
-                className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-pending-text)] hover:opacity-90 disabled:opacity-50"
+                className="rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--status-pending-text)] hover:opacity-90 disabled:opacity-50"
               >
                 Liberar novos
               </button>

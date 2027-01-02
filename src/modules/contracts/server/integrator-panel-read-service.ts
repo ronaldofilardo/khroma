@@ -1,8 +1,9 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
 import { getCachedPartnerProducts } from '@/server/catalog-cache';
+import { hasRolePermission } from '@/server/role-permissions';
 import type { Session } from '@/server/session';
-import { assertIntegratorScope } from './integrator-scope-guard';
+import { assertIntegratorTeamScope } from './integrator-scope-guard';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import {
   CHARGE_SELECT,
@@ -24,7 +25,9 @@ type IntegratorPanelOptions = {
 
 export async function listIntegratorPanel(session: Session, options?: IntegratorPanelOptions) {
   assertAuthorized(session, 'conta:read');
-  assertIntegratorScope(session);
+  assertIntegratorTeamScope(session);
+  const canReadBilling = hasRolePermission(session.role, 'billing:read');
+  const canReadEquipment = hasRolePermission(session.role, 'equipment:request');
 
   return executeTenantTransaction(session, 'conta:read', async (tx) => {
     const [accounts, products, charges, openRequests] = await Promise.all([
@@ -48,25 +51,29 @@ export async function listIntegratorPanel(session: Session, options?: Integrator
         take: options?.accountLimit ?? 100,
       }),
       getCachedPartnerProducts({ crmPriceOnly: options?.crmPriceOnly }, tx),
-      tx.charge.findMany({
-        where: {
-          organizationId: session.organizationId,
-          channel: { not: 'INTEGRADOR_ASAAS' },
-          deletedAt: null,
-        },
-        orderBy: { createdAt: 'asc' },
-        select: CHARGE_SELECT,
-        take: options?.chargeLimit ?? 300,
-      }),
-      tx.equipmentRequest.findMany({
-        where: {
-          requesterOrgId: session.organizationId,
-          status: { in: ['PENDENTE', 'ENCAMINHADO_SUPORTE'] },
-        },
-        orderBy: { createdAt: 'asc' },
-        select: REQUEST_SELECT,
-        take: 100,
-      }),
+      canReadBilling
+        ? tx.charge.findMany({
+            where: {
+              organizationId: session.organizationId,
+              channel: { not: 'INTEGRADOR_ASAAS' },
+              deletedAt: null,
+            },
+            orderBy: { createdAt: 'asc' },
+            select: CHARGE_SELECT,
+            take: options?.chargeLimit ?? 300,
+          })
+        : Promise.resolve([]),
+      canReadEquipment
+        ? tx.equipmentRequest.findMany({
+            where: {
+              requesterOrgId: session.organizationId,
+              status: { in: ['PENDENTE', 'ENCAMINHADO_SUPORTE'] },
+            },
+            orderBy: { createdAt: 'asc' },
+            select: REQUEST_SELECT,
+            take: 100,
+          })
+        : Promise.resolve([]),
     ]);
 
     const xeqmateSignals = await loadXeqmateSignalsByAccounts(

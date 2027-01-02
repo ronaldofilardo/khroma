@@ -6,6 +6,7 @@ import { applyComodatoInstallmentPayment } from '@/modules/billing/server/asaas-
 import { applyComplementChargePayment } from '@/modules/billing/server/asaas-complement-payment';
 import { emitClosingSettlementXeqmateSignals } from '@/modules/billing/server/closing-xeqmate-sync';
 import { checkPaidAmountMismatch } from '@/modules/billing/server/asaas-amount-guard';
+import { lockChargeForUpdate } from '@/modules/billing/server/charge-lock';
 import {
   getChargePaymentOutcome,
   getReportPaymentOutcome,
@@ -25,17 +26,23 @@ export async function applyPayment(
     include: { items: { select: { type: true } } },
   });
   if (charge) {
-    if (charge.channel === 'INTEGRADOR_ASAAS') return 'IGNORED';
-    if (getChargePaymentOutcome(charge.status) === 'IGNORED') return 'IGNORED';
+    await lockChargeForUpdate(tx, charge.id);
+    const lockedCharge =
+      (await tx.charge.findUnique({
+        where: { id: charge.id },
+        include: { items: { select: { type: true } } },
+      })) ?? charge;
+    if (lockedCharge.channel === 'INTEGRADOR_ASAAS') return 'IGNORED';
+    if (getChargePaymentOutcome(lockedCharge.status) === 'IGNORED') return 'IGNORED';
     const mismatch = await checkPaidAmountMismatch(tx, {
-      organizationId: charge.organizationId,
+      organizationId: lockedCharge.organizationId,
       entityType: 'Charge',
-      entityId: charge.id,
-      total: charge.totalAmount,
+      entityId: lockedCharge.id,
+      total: lockedCharge.totalAmount,
       paidValue,
     });
     if (mismatch) return 'AMOUNT_MISMATCH';
-    await applyConsumerChargePayment(tx, charge, new Date());
+    await applyConsumerChargePayment(tx, lockedCharge, new Date());
     return 'PROCESSED';
   }
 

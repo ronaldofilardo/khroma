@@ -22,6 +22,14 @@ module.exports = {
       },
     },
     {
+      name: 'ui-no-crypto-import',
+      comment:
+        'R-31: componentes client/design-system não importam helpers de criptografia do servidor.',
+      severity: 'error',
+      from: { path: '^src/(modules/.*/components|design-system)/' },
+      to: { path: 'src/lib/encrypt' },
+    },
+    {
       name: 'server-no-ui-import',
       comment:
         'APIs, RBAC e repositórios não dependem de componentes de UI.',

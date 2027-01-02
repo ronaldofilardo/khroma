@@ -7,7 +7,13 @@ import { AccountListRow } from './account-list-row';
 import { AccountListToolbar } from './account-list-toolbar';
 import { filterAccounts } from './account-list-filter';
 
-export function AccountList({ accounts }: { readonly accounts: readonly AccountDto[] }) {
+export function AccountList({
+  accounts,
+  canReadBilling = true,
+}: {
+  readonly accounts: readonly AccountDto[];
+  readonly canReadBilling?: boolean;
+}) {
   const [term, setTerm] = useState('');
   const [pendingOnly, setPendingOnly] = useState(false);
   const visibleAccounts = useMemo(
@@ -35,7 +41,7 @@ export function AccountList({ accounts }: { readonly accounts: readonly AccountD
       ) : (
         <div className="flex flex-col gap-2">
           {visibleAccounts.map((account) => (
-            <AccountListRow key={account.id} account={account} />
+            <AccountListRow key={account.id} account={account} canReadBilling={canReadBilling} />
           ))}
         </div>
       )}

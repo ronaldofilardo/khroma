@@ -1,5 +1,5 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
-import { CRM_APP_SERVICE_CODE, CRM_BASE_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 
 /** Verifica se a conta já possui solicitação de equipamento, cobrança ou licença faturável ligada. */
 export async function hasAccountCommercialCommitment(
@@ -25,7 +25,7 @@ export async function hasAccountCommercialCommitment(
       ? tx.contractItem.count({
           where: {
             consumerAccountId, deletedAt: null, isThirdPartyHardware: false, productId: { not: null },
-            product: { code: { notIn: [CRM_APP_SERVICE_CODE, CRM_BASE_SERVICE_CODE] } },
+            product: { code: { not: CRM_APP_SERVICE_CODE } },
             OR: [{ status: 'LIGADO' }, { activationStatus: { not: 'DESATIVADO' } }],
           },
         })

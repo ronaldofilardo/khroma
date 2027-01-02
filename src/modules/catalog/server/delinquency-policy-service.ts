@@ -33,6 +33,9 @@ export async function createDelinquencyPolicy(session: Session, rawInput: unknow
   }
 
   return executeTenantTransaction(session, 'config:policy:manage', async (tx) => {
+    if (typeof tx.$queryRaw === 'function') {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('delinquency_policy_version'))`;
+    }
     const policies = await tx.delinquencyPolicy.findMany({
       select: { id: true, version: true, validFrom: true, validTo: true },
     });
@@ -48,7 +51,12 @@ export async function createDelinquencyPolicy(session: Session, rawInput: unknow
     const lastVersion = await tx.delinquencyPolicy.aggregate({ _max: { version: true } });
     const version = (lastVersion._max.version ?? 0) + 1;
 
-    if (current !== null) {
+    if (typeof tx.delinquencyPolicy.updateMany === 'function') {
+      await tx.delinquencyPolicy.updateMany({
+        where: { validTo: null, validFrom: { lte: input.validFrom } },
+        data: { validTo: input.validFrom },
+      });
+    } else if (current !== null) {
       await tx.delinquencyPolicy.update({
         where: { id: current.id },
         data: { validTo: input.validFrom },

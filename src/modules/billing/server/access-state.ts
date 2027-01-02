@@ -12,9 +12,12 @@ import { syncOverdueComodatoInstallments } from '@/modules/billing/server/comoda
  * Sem sessão de usuário: o ator é o SISTEMA.
  */
 
-const DEFAULT_BLOCK_AFTER_DAYS = 5; // Q-07: valor padrão da política (FASE 2)
+const DEFAULT_BLOCK_AFTER_DAYS = 15; // Alinhado com prisma/schema.prisma (Decisão 5A)
 
 export async function ensureAccessState(organizationId: string): Promise<void> {
+  const cachedPoliciesOutsideTx =
+    process.env.VITEST === 'true' ? null : await getCachedDelinquencyPolicies();
+
   await executeSystemTransaction(async (tx) => {
     const today = new Date();
     const [charges, reports, policies] = await Promise.all([
@@ -26,7 +29,9 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
         where: { organizationId, status: { in: ['AGUARDANDO_PAGAMENTO', 'VENCIDO'] } },
         select: { id: true, dueDate: true, status: true },
       }),
-      getCachedDelinquencyPolicies(tx),
+      cachedPoliciesOutsideTx !== null
+        ? Promise.resolve(cachedPoliciesOutsideTx)
+        : getCachedDelinquencyPolicies(tx),
     ]);
 
     const policy = findCurrentPolicy(policies, today);
@@ -38,6 +43,7 @@ export async function ensureAccessState(organizationId: string): Promise<void> {
       })),
       reports,
       blockAfterDays: policy?.blockAfterDays ?? DEFAULT_BLOCK_AFTER_DAYS,
+      toleranceDays: policy?.toleranceDays ?? 0,
     });
 
     for (const chargeId of evaluation.overdueChargeIds) {

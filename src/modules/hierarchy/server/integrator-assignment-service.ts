@@ -6,6 +6,7 @@ import type { Session } from '@/server/session';
 import { getAssignmentValidationError } from '@/modules/hierarchy/domain/hierarchy-manager-rules';
 import { assignIntegratorInputSchema } from '@/modules/hierarchy/types';
 import { notifyAccountStatusChanged, notifyPortfolioLinkChanged } from './hierarchy-notification-hooks';
+import { reactivateCustodiedUsers } from './integrator-custody-reactivate';
 
 /**
  * Atribui integrador em custódia direta a um Gestor titular (F9).
@@ -61,6 +62,7 @@ export async function assignIntegratorToManager(session: Session, rawInput: unkn
       where: { id: input.integratorOrganizationId },
       data: { managerId: input.managerOrganizationId, inCustody: false },
     });
+    const reactivatedUsersCount = await reactivateCustodiedUsers(tx, input.integratorOrganizationId);
 
     await tx.auditLog.create({
       data: {
@@ -74,6 +76,7 @@ export async function assignIntegratorToManager(session: Session, rawInput: unkn
         after: {
           managerId: input.managerOrganizationId,
           inCustody: false,
+          reactivatedUsersCount,
           reason: input.reason ?? null,
         },
       },

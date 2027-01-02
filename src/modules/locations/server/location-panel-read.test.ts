@@ -8,7 +8,8 @@ vi.mock('./location-repository', () => ({ listAccountLocations: mocks.listLocati
 vi.mock('./geolocation-policy-service', () => ({ getGeolocationPolicy: mocks.getPolicy }));
 vi.mock('@/server/tenant-transaction', () => ({
   executeTenantTransaction: vi.fn(
-    async (_session: Session, _perm: string, callback: (tx: unknown) => Promise<unknown>) => callback({}),
+    async (_session: Session, _perm: string, callback: (tx: unknown) => Promise<unknown>) =>
+      callback({ consumerAccount: { findFirst: vi.fn(async () => ({ organizationId: 'org-1' })) } }),
   ),
 }));
 

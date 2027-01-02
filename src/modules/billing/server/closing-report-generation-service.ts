@@ -47,6 +47,9 @@ export async function generateClosingReport(
   }
 
   return executeTenantTransaction(session, 'closing:generate', async (tx) => {
+    if (typeof tx.$executeRaw === 'function') {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`closing-gen:${integratorId}:${input.period}`}))`;
+    }
     const now = new Date();
     const ctx = await loadClosingGenerationContext(tx, integratorId, input.period, now);
 
@@ -73,10 +76,17 @@ export async function generateClosingReport(
     });
 
     if (ctx.latestId !== null) {
-      await tx.closingReport.update({
-        where: { id: ctx.latestId },
-        data: { status: 'SUBSTITUIDO', supersededById: report.id },
-      });
+      if (typeof tx.closingReport.updateMany === 'function') {
+        await tx.closingReport.updateMany({
+          where: { id: ctx.latestId, status: { in: ['GERADO', 'AGUARDANDO_RESOLUCAO'] } },
+          data: { status: 'SUBSTITUIDO', supersededById: report.id },
+        });
+      } else {
+        await tx.closingReport.update({
+          where: { id: ctx.latestId },
+          data: { status: 'SUBSTITUIDO', supersededById: report.id },
+        });
+      }
     }
 
     await recordAudit(tx, session.userId, integratorId, {

@@ -10,7 +10,7 @@ export type OutboxPulseRow = {
   readonly createdAt: Date;
 };
 
-export type IndexedAccountPulse = {
+type IndexedAccountPulse = {
   readonly latestEventType: string;
   readonly latestPulseAt: string;
   readonly latestTrigger: string | null;

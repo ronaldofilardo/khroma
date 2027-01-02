@@ -1,7 +1,9 @@
 import type { ParticipationRule, ValidationResult } from './distribution-types';
 
 export function round2(value: number): number {
-  return Math.round(value * 100) / 100;
+  const scaled = value * 100;
+  const eps = Number.EPSILON * Math.max(1, Math.abs(scaled)) * 4;
+  return Math.round(scaled + (value >= 0 ? eps : -eps)) / 100;
 }
 
 /**

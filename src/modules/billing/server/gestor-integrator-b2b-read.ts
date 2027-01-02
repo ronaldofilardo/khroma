@@ -6,14 +6,6 @@ import { queryChargeHealthRows } from './gestor-health-repository';
 import { mapIntegratorB2bSummary } from './gestor-integrator-b2b-mapper';
 import type { GestorIntegratorB2bSummaryDto } from './gestor-integrator-b2b-types';
 
-export type {
-  GestorIntegratorB2bSummaryDto,
-  GestorIntegratorClosingDto,
-  GestorIntegratorComodatoDto,
-  GestorIntegratorFirstLicenseDto,
-  GestorIntegratorWithdrawalDto,
-} from './gestor-integrator-b2b-types';
-
 export async function getGestorIntegratorB2bSummary(
   session: Session,
   integratorId: string,

@@ -26,7 +26,8 @@ describe('applyAsaasEvent (Webhook) (parte 1)', () => {
       items: [{ type: 'FEE' }],
     });
     harness.tx.charge.update.mockResolvedValue({ id: CHARGE_ID, status: 'PAGA' });
-    harness.tx.operationalFeeEntry.create.mockResolvedValue({});
+    harness.tx.operationalFeeEntry.createMany.mockResolvedValue({ count: 1 });
+    harness.tx.charge.count.mockResolvedValue(1);
     harness.tx.accessBlock.findMany.mockResolvedValue([]);
 
     const result = await applyAsaasEvent(paymentReceived);
@@ -36,8 +37,9 @@ describe('applyAsaasEvent (Webhook) (parte 1)', () => {
       where: { id: CHARGE_ID, organizationId: 'org-1' },
       data: { status: 'PAGA', paidAt: FROZEN_NOW },
     });
-    expect(harness.tx.operationalFeeEntry.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ kind: 'APURADA', amount: 2, chargeId: CHARGE_ID }),
+    expect(harness.tx.operationalFeeEntry.createMany).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ kind: 'APURADA', amount: 2, chargeId: CHARGE_ID })],
+      skipDuplicates: true,
     });
     expect(harness.tx.asaasEvent.update).toHaveBeenCalledWith({
       where: { id: 'event-1' },

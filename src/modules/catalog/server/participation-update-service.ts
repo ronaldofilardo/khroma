@@ -1,6 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { NotFoundError, ValidationError } from '@/server/errors';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { updateParticipationInputSchema } from '@/modules/catalog/participation-schemas';
@@ -28,11 +28,14 @@ export async function updateParticipation(session: Session, rawInput: unknown) {
     if (existing === null) {
       throw new NotFoundError('Participação não encontrada.');
     }
+    if (existing.status === 'APROVADA') {
+      throw new ConflictError('Participação aprovada é imutável; crie uma nova vigência.');
+    }
 
     let calculatedPercent = input.sharePercent ?? Number(existing.sharePercent);
     if (input.shareAmount !== undefined) {
       const currentPrice = await tx.licensePrice.findFirst({
-        where: { productId: existing.productId, termMonths: 24, validTo: null },
+        where: { productId: existing.productId, termMonths: existing.termMonths ?? 24, validTo: null },
         orderBy: { validFrom: 'desc' },
         select: { amount: true },
       });

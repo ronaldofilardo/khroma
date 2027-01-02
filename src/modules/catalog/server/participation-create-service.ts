@@ -37,8 +37,9 @@ export async function createParticipation(session: Session, rawInput: unknown) {
     });
     if (product === null) throw new NotFoundError('Produto não encontrado.');
 
+    const targetTermMonths = input.termMonths ?? 24;
     const currentPrice = await tx.licensePrice.findFirst({
-      where: { productId: product.id, termMonths: 24, validTo: null },
+      where: { productId: product.id, termMonths: targetTermMonths, validTo: null },
       orderBy: { validFrom: 'desc' },
       select: { amount: true },
     });
@@ -75,6 +76,7 @@ export async function createParticipation(session: Session, rawInput: unknown) {
     const participation = await tx.productParticipation.create({
       data: {
         productId: product.id,
+        termMonths: input.termMonths ?? null,
         actor: input.actor,
         role: input.role,
         sharePercent: effectivePercent,

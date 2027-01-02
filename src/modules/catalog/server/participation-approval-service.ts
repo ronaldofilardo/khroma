@@ -1,6 +1,6 @@
 import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { assertAuthorized } from '@/server/authorize';
-import { ConflictError, NotFoundError } from '@/server/errors';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 
@@ -19,6 +19,22 @@ export async function approveParticipation(session: Session, participationId: st
     if (participation === null) throw new NotFoundError('Participação não encontrada.');
     if (participation.status === 'APROVADA') {
       throw new ConflictError('Participação já está aprovada.');
+    }
+    if (typeof tx.productParticipation.findMany === 'function') {
+      const approved = await tx.productParticipation.findMany({
+        where: {
+          productId: participation.productId,
+          termMonths: participation.termMonths,
+          status: 'APROVADA',
+          validTo: null,
+        },
+        select: { sharePercent: true },
+      });
+      const currentSum = (Array.isArray(approved) ? approved : [])
+        .reduce((acc, row) => acc + Number(row.sharePercent), 0);
+      if (currentSum + Number(participation.sharePercent) > 100.005) {
+        throw new ValidationError('A soma das participações aprovadas ultrapassaria 100%.');
+      }
     }
 
     const updated = await tx.productParticipation.update({

@@ -8,6 +8,7 @@ import { getOperationalFee, getPeriodDueDate, planConsumerCharge } from '@/modul
 import { canSimulateAsaasBoleto } from './asaas-charge-creator';
 import { buildChargeLines, toPrismaChargeItemCreates } from './charge-lines-builder';
 import { syncActivationComodatoForChargeInTx } from './activation-comodato-emitter';
+import { lockAndAssertNoActiveCharge } from './charge-emission-guard';
 import type { ChargeSplitKind } from '@/modules/billing/domain/charge-split';
 
 type EmitChargeSource = 'PAINEL_FINANCEIRO' | 'SOLICITACAO_ATIVACAO';
@@ -33,6 +34,13 @@ function resolveInlineAsaasChargeId(channel: string, precomputed: string | null 
 /** Emite a cobrança do consumidor com a regra dos 3 ciclos (D-33), sem HTTP dentro de tx. */
 export async function emitConsumerCharge(tx: TenantTransaction, input: EmitConsumerChargeInput) {
   const split = input.split ?? 'UNICO';
+  await lockAndAssertNoActiveCharge(tx, {
+    organizationId: input.session.organizationId,
+    consumerAccountId: input.account.id,
+    period: input.period,
+    split,
+    source: input.source,
+  });
   const plan = planConsumerCharge({
     sequence: input.sequence,
     monthlyTotal: input.account.monthlyTotal,

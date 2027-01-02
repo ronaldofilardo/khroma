@@ -38,6 +38,7 @@ describe('access-block-service (sync activation)', () => {
     harness.tx.accessBlock.findMany.mockResolvedValue([
       { id: 'block-1', reason: 'Inadimplência' },
     ]);
+    harness.tx.accessBlock.findFirst.mockResolvedValue(null);
     harness.tx.accessBlock.update.mockResolvedValue({});
     harness.tx.contractItem.findMany.mockResolvedValue([
       { id: 'item-1', serialNumber: null, parentItem: { serialNumber: 'SN-999' } },

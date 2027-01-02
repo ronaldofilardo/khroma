@@ -32,6 +32,9 @@ export async function generateDistributionRun(session: Session, rawInput: unknow
   const period = parsed.data.period;
 
   return executeTenantTransaction(session, 'distribution:manage', async (tx) => {
+    if (typeof tx.$executeRaw === 'function') {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`dist-gen:${period}`}))`;
+    }
     await assertNoRunForPeriod(tx, period);
     const reports = await loadQuitadoReports(tx, period);
     const hasOpenDispute = reports.some((rep) =>

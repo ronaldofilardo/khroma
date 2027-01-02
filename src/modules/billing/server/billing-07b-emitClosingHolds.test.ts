@@ -45,8 +45,8 @@ describe('emitClosingReport (retenção e contestação)', () => {
   it('retira da cobrança principal as linhas em contestação aberta ou cancelada', async () => {
     mockReadyReport(CUTOFF_PASSED);
     harness.tx.closingReportDispute.findMany.mockResolvedValue([
-      { line: { amount: 2 } },
-      { line: { amount: 5 } },
+      { id: 'd-1', status: 'ABERTA', line: { amount: 2 } },
+      { id: 'd-2', status: 'ABERTA', line: { amount: 5 } },
     ]);
     harness.tx.closingReport.update.mockResolvedValue({ id: REPORT_ID, status: 'AGUARDANDO_PAGAMENTO' });
 

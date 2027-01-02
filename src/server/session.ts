@@ -9,6 +9,7 @@ export type ActorScope =
   | 'GESTOR'
   | 'COORDENADOR'
   | 'INTEGRADOR'
+  | 'FUNCIONARIO'
   | 'CONSUMIDOR'
   | 'PROCESSADOR';
 
@@ -34,13 +35,14 @@ export type Session = {
   readonly expiresAt: Date;
 };
 
-/** Deriva o escopo RLS a partir do papel. Coordenador e Funcionário herdam o tenant. */
+/** Deriva o escopo RLS a partir do papel. Cada papel tem seu próprio escopo de menor privilégio. */
 export function scopeFromRole(role: UserRole): ActorScope {
   if (role === 'SUPORTE') return 'SUPORTE';
   if (role === 'ESTOQUISTA') return 'ESTOQUISTA';
   if (role === 'PROCESSADOR') return 'PROCESSADOR';
   if (role === 'GESTOR') return 'GESTOR';
   if (role === 'COORDENADOR') return 'COORDENADOR';
-  if (role === 'INTEGRADOR' || role === 'FUNCIONARIO') return 'INTEGRADOR';
+  if (role === 'INTEGRADOR') return 'INTEGRADOR';
+  if (role === 'FUNCIONARIO') return 'FUNCIONARIO';
   return 'CONSUMIDOR';
 }

@@ -5,7 +5,7 @@ import type { Session } from '@/server/session';
 import type { UserRole } from '@prisma/client';
 import { getSupportCreatableRoles } from '@/modules/hierarchy/domain/support-user-role-rules';
 
-export type SupportManagedUserInput = {
+type SupportManagedUserInput = {
   readonly fullName: string;
   readonly email: string;
   readonly document: string;

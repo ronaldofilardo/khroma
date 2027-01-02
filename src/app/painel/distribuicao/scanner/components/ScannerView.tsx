@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import type { OpenBatchCardData } from '../types';
-import { useBarcodeScanner } from '@/hooks/use-barcode-scanner';
+import { useQrFallbackScanner } from '@/hooks/use-qr-fallback-scanner';
 import { useScannerAudio } from '@/hooks/use-scanner-audio';
 import { scanSerialAction, removeSerialAction } from '@/modules/equipment/server/stock-scanner-actions';
 import { BatchSelectorCard } from './BatchSelectorCard';
@@ -59,7 +59,7 @@ export function ScannerView({ initialBatches }: { readonly initialBatches: reado
     });
   };
 
-  const { videoRef, cameraActive, cameraError, hasTorch, torchActive, toggleTorch } = useBarcodeScanner({
+  const { videoRef, cameraActive, cameraError, hasTorch, torchActive, toggleTorch } = useQrFallbackScanner({
     onDetected: handleScan,
     isPaused: !selectedBatchId || isCompleted,
   });

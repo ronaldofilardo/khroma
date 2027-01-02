@@ -4,6 +4,7 @@ import type { TenantTransaction } from '@/server/tenant-transaction';
 import { collectSerialsToActivate } from '@/modules/billing/server/service-activation-serials';
 import { syncInventoriesActivationStatus } from '@/modules/contracts/server/contract-inventory-activation-sync';
 import { emitXeqmateSignalsForItems } from '@/modules/equipment/server/xeqmate-signal-emitter';
+import type { LocationCheckinOutcome } from '../domain/location-types';
 
 type CheckedInAssetRef = {
   readonly id: string;
@@ -12,8 +13,8 @@ type CheckedInAssetRef = {
 
 /**
  * Promove automaticamente itens já pagos que aguardavam apenas o check-in GPS
- * (`AGUARDANDO_LOCALIZACAO` → `ATIVO`), sincroniza inventário (incluindo
- * componentes de kit) e emite os sinais Xeqmate na mesma transação.
+ * (`AGUARDANDO_LOCALIZACAO` → `ATIVO`), incluindo check-ins válidos indoor/sem
+ * sinal (Decisão 8A), sincroniza inventário e emite os sinais Xeqmate.
  */
 export async function promotePendingLocationItemsOnCheckin(
   tx: TenantTransaction,
@@ -22,10 +23,15 @@ export async function promotePendingLocationItemsOnCheckin(
     readonly consumerAccountId: string;
     readonly checkedInAssets: readonly CheckedInAssetRef[];
     readonly hasValidCoords: boolean;
+    readonly outcome?: LocationCheckinOutcome;
     readonly now: Date;
   },
 ): Promise<string[]> {
-  if (!params.hasValidCoords || typeof tx.contractItem?.findMany !== 'function') return [];
+  const allowWithoutCoords =
+    params.outcome === 'INTERNAL_QR_ONLY' || params.outcome === 'NO_SIGNAL_EXCEPTION';
+  if ((!params.hasValidCoords && !allowWithoutCoords) || typeof tx.contractItem?.findMany !== 'function') {
+    return [];
+  }
   const assetIds = params.checkedInAssets.map((asset) => asset.id);
   const kitIds = [...new Set(params.checkedInAssets.map((asset) => asset.equipmentKitId).filter((id): id is string => Boolean(id)))];
   if (assetIds.length === 0) return [];

@@ -5,9 +5,13 @@ import { ValidationError } from '@/server/errors';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import { toNumber } from '@/modules/billing/server/amount';
+import { sumAmounts } from '@/modules/billing/domain/billing-rules';
+import { roundAmount } from '@/modules/billing/domain/decimal-rules';
 import { computeReturnDeadline } from '@/modules/billing/domain/comodato-withdrawal-rules';
+import type { EquipmentStatus } from '@/modules/equipment/domain/equipment-status';
 import { loadWithdrawableComodato } from './comodato-withdrawal-loader';
 import { cancelWithdrawalOpenInstallments } from './comodato-withdrawal-effects';
+import { syncWithdrawalInventoryAndContracts } from './comodato-withdrawal-sync';
 import { notifyComodatoWithdrawalStarted } from './billing-comodato-notifications';
 
 const startWithdrawalSchema = z.object({
@@ -45,20 +49,21 @@ export async function startComodatoWithdrawal(session: Session, rawInput: unknow
     });
     await tx.equipmentInventory.update({
       where: { id: inventory.id },
-      data: { status: 'CONSIGNADO_INTEGRADOR', currentConsumerAccountId: null, updatedBy: session.userId },
+      data: { status: 'CONSIGNADO_INTEGRADOR', activationStatus: 'DESATIVADO', currentConsumerAccountId: null, updatedBy: session.userId },
     });
-    if (charge.contractItemId && typeof tx.contractItem?.updateMany === 'function') {
-      await tx.contractItem.updateMany({
-        where: {
-          organizationId: charge.organizationId,
-          deletedAt: null,
-          OR: [{ id: charge.contractItemId }, { parentItemId: charge.contractItemId }],
-        },
-        data: { status: 'DESLIGADO', activationStatus: 'DESATIVADO', updatedBy: session.userId },
-      });
-    }
+    await syncWithdrawalInventoryAndContracts(tx, {
+      organizationId: charge.organizationId,
+      inventoryId: inventory.id,
+      serialNumber: inventory.serialNumber,
+      previousStatus: inventory.status as EquipmentStatus,
+      contractItemId: charge.contractItemId,
+      actorUserId: session.userId,
+      reason: parsed.data.reason ?? 'Retirada de equipamento em comodato.',
+    });
 
-    const firstOpen = openInstallments[0];
+    const totalRemaining = sumAmounts(openInstallments.map((entry) => toNumber(entry.amount)));
+    const effectiveInstallmentAmount =
+      openInstallments.length > 0 ? roundAmount(totalRemaining / openInstallments.length) : 0;
     const withdrawal = await tx.comodatoWithdrawal.create({
       data: {
         organizationId: charge.organizationId,
@@ -68,7 +73,7 @@ export async function startComodatoWithdrawal(session: Session, rawInput: unknow
         consumerAccountId: charge.consumerAccountId ?? inventory.currentConsumerAccountId,
         status: 'AGUARDANDO_DESTINO',
         remainingInstallments: openInstallments.length,
-        installmentAmount: firstOpen ? toNumber(firstOpen.amount) : 0,
+        installmentAmount: effectiveInstallmentAmount,
         withdrawnAt: now,
         returnDeadlineAt,
         createdBy: session.userId,

@@ -1,5 +1,13 @@
 import { AppError, ValidationError } from '@/server/errors';
 import { translateErrorMessage } from '@/lib/error-translator';
+import {
+  initialFormState,
+  successFormState,
+  type FieldErrors,
+  type FormState,
+} from '@/lib/form-state-client';
+
+export { initialFormState, successFormState, type FieldErrors, type FormState };
 
 /**
  * Estado de formulário devolvido por Server Actions (F6).
@@ -8,21 +16,6 @@ import { translateErrorMessage } from '@/lib/error-translator';
  * são reaplicados antes do reset (react.dev — Preserving form values after an Action).
  * Em sucesso, `values` é omitido e o formulário volta a ficar vazio.
  */
-
-export type FieldErrors = Readonly<Record<string, readonly string[]>>;
-
-export type FormState = {
-  readonly ok: boolean;
-  readonly message: string;
-  readonly fieldErrors?: FieldErrors;
-  readonly values?: Readonly<Record<string, string>>;
-};
-
-export const initialFormState: FormState = { ok: false, message: '' };
-
-export function successFormState(message: string): FormState {
-  return { ok: true, message };
-}
 
 function isSensitiveFieldName(name: string): boolean {
   const normalized = name.replace(/([a-z0-9])([A-Z])/g, '$1_$2');

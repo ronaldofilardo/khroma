@@ -10,6 +10,10 @@ import { evaluateAssetsForCheckin, persistCheckinAndSyncAssets } from './locatio
 import { resolveCheckinTargets } from './location-checkin-resolve';
 import { listAccountAnchoredLocations } from './location-repository';
 import { resolveLocationNotificationsOnCheckin } from './location-notification-hooks';
+import { emitGpsAnchorPendingNoticeIfNeeded } from './location-anchor-notice';
+import { findIdempotentCheckinResult } from './location-checkin-idempotency';
+
+const MAX_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
 
 type Coords = { readonly latitude: number; readonly longitude: number } | null;
 
@@ -50,14 +54,19 @@ async function maybeAnchorLocation(
 
 export async function recordLocationCheckin(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'location:checkin');
-  if (session.scope !== 'INTEGRADOR') throw new ForbiddenError('Check-in restrito à equipe do Integrador.');
+  if (session.scope !== 'INTEGRADOR' && session.scope !== 'FUNCIONARIO') throw new ForbiddenError('Check-in restrito à equipe do Integrador.');
   const parsed = recordLocationCheckinSchema.safeParse(rawInput);
   if (!parsed.success) throw new ValidationError('Dados inválidos para check-in de localização.', parsed.error.flatten().fieldErrors);
   const payload = parsed.data;
   const now = new Date();
   const capturedAt = payload.capturedAt ? new Date(payload.capturedAt) : now;
+  if (capturedAt.getTime() > now.getTime() + MAX_FUTURE_CLOCK_SKEW_MS) {
+    throw new ValidationError('Horário do check-in não pode estar no futuro.');
+  }
 
   return executeTenantTransaction(session, 'location:checkin', async (tx) => {
+    const duplicate = await findIdempotentCheckinResult(tx, session.organizationId, payload.clientEventId);
+    if (duplicate) return duplicate;
     const policy = await getGeolocationPolicy(tx);
     if (payload.wasOffline && isOfflineCheckinExpired(capturedAt, now, policy.offlineQueueMaxHours)) {
       throw new ValidationError(`Check-in offline expirado (prazo máximo de ${policy.offlineQueueMaxHours}h).`);
@@ -78,6 +87,17 @@ export async function recordLocationCheckin(session: Session, rawInput: unknown)
     const assetCoords = buildAssetCoords(payload.kind, payload.noSignal, reading, payload.accuracyMeters, location);
     const saved = await persistCheckinAndSyncAssets(tx, { session, payload, assets, reasonByAsset: evaluation.reasonByAsset, outcome: evaluation.outcome, locationId: location.id, addressSnapshot: location.addressSnapshot, pointId: point?.id ?? null, isIndoor, distanceMeters, assetCoords, now, capturedAt });
     await resolveLocationNotificationsOnCheckin(tx, { organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId, kind: payload.kind, actorId: session.userId });
-    return { checkinId: saved.checkinId, outcome: evaluation.outcome, distanceMeters, closerLocationWarning, updatedItemIds: assets.map((asset) => asset.id) };
+    const hasAnchorAfterCheckin =
+      anchor !== null || (payload.kind === 'REGISTER' && !payload.noSignal && reading !== null);
+    const anchorNotice = await emitGpsAnchorPendingNoticeIfNeeded(tx, {
+      organizationId: session.organizationId, consumerAccountId: payload.consumerAccountId,
+      locationId: location.id, locationName: location.name,
+      hasAnchorCoords: hasAnchorAfterCheckin, outcome: evaluation.outcome, actorId: session.userId,
+    });
+    return {
+      checkinId: saved.checkinId, outcome: evaluation.outcome, distanceMeters, closerLocationWarning,
+      gpsAnchorPending: anchorNotice.gpsAnchorPending, gpsAnchorWarning: anchorNotice.gpsAnchorWarning,
+      updatedItemIds: assets.map((asset) => asset.id),
+    };
   });
 }

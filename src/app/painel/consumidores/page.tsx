@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCachedSession } from '@/server/authenticate';
+import { hasRolePermission } from '@/server/role-permissions';
 import { listIntegratorPanel } from '@/modules/contracts/server/integrator-panel-read-service';
 import { Heading } from '@/design-system/typography/heading';
 import { Text } from '@/design-system/typography/text';
@@ -26,8 +27,9 @@ export default async function ConsumidoresPage() {
     redirect('/painel');
   }
 
+  const canReadBilling = hasRolePermission(session.role, 'billing:read');
   const rawPanel = await listIntegratorPanel(session, { crmPriceOnly: true });
-  const panel = toPanelDto(rawPanel, new Date());
+  const panel = toPanelDto(rawPanel, new Date(), [], undefined, { canReadBilling });
   const canManage = session.role === 'INTEGRADOR';
 
   return (
@@ -52,7 +54,7 @@ export default async function ConsumidoresPage() {
         )}
       </div>
 
-      <AccountsSection accounts={panel.accounts} canManage={canManage} />
+      <AccountsSection accounts={panel.accounts} canManage={canManage} canReadBilling={canReadBilling} />
     </div>
   );
 }

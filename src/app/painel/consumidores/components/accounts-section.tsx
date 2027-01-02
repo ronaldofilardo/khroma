@@ -14,9 +14,11 @@ const ConsumerCreateModal = dynamic(() => import('./consumer-create-modal').then
 export function AccountsSection({
   accounts,
   canManage,
+  canReadBilling = canManage,
 }: {
   readonly accounts: readonly AccountDto[];
   readonly canManage: boolean;
+  readonly canReadBilling?: boolean;
 }) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
@@ -38,7 +40,7 @@ export function AccountsSection({
         )}
       </div>
 
-      {accounts.length > 0 && <AccountsSummaryCards accounts={accounts} />}
+      {canReadBilling && accounts.length > 0 && <AccountsSummaryCards accounts={accounts} />}
 
       {accounts.length === 0 ? (
         <div className="rounded-lg border border-dashed border-[var(--border-default)] p-8 text-center">
@@ -55,7 +57,7 @@ export function AccountsSection({
           )}
         </div>
       ) : (
-        <AccountList accounts={accounts} />
+        <AccountList accounts={accounts} canReadBilling={canReadBilling} />
       )}
 
       {canManage && isCreateModalOpen && (

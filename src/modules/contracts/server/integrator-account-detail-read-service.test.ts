@@ -48,12 +48,16 @@ describe('getIntegratorAccountDetail', () => {
     );
   });
 
-  it('não consulta nem retorna margens para FUNCIONARIO (RBAC margin:read)', async () => {
+  it('não consulta nem retorna margens, cobranças ou pedidos para FUNCIONARIO (RBAC)', async () => {
     mocks.tx.consumerAccount.findFirst.mockResolvedValue({ id: 'acc-1', items: [] });
 
     const detail = await getIntegratorAccountDetail(sessionOf('FUNCIONARIO'), 'acc-1');
 
     expect(detail?.activeMargins).toEqual([]);
+    expect(detail?.charges).toEqual([]);
+    expect(detail?.openRequests).toEqual([]);
+    expect(mocks.tx.charge.findMany).not.toHaveBeenCalled();
+    expect(mocks.tx.equipmentRequest.findMany).not.toHaveBeenCalled();
     expect(mocks.tx.integratorMarginConfig.findMany).not.toHaveBeenCalled();
     expect(mocks.tx.integratorAccountMarginDefault.findUnique).not.toHaveBeenCalled();
     expect(detail?.marginDefault).toBeNull();

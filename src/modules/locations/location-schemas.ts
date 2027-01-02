@@ -58,6 +58,7 @@ export const recordLocationCheckinSchema = z.object({
   reason: optionalText(500),
   capturedAt: z.string().datetime().optional(),
   wasOffline: z.boolean().default(false),
+  clientEventId: z.string().trim().min(1).max(64).optional(),
   entries: z.array(checkinEntrySchema).length(1, 'Selecione exatamente um equipamento por check-in.'),
 }).refine((val) => Boolean(val.locationId || val.locationName?.trim()), {
   message: 'Informe ou selecione o local de instalação.',

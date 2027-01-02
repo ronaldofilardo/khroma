@@ -19,9 +19,15 @@ const STEP_BADGE: Readonly<Record<string, string>> = {
   ATIVO: 'confirmado',
 };
 
-function GroupBadge({ group }: { readonly group: ActivationGroupDto }) {
+function GroupBadge({
+  group,
+  canReadBilling,
+}: {
+  readonly group: ActivationGroupDto;
+  readonly canReadBilling: boolean;
+}) {
   const tone = group.step === 'ATIVO' ? 'text-[var(--status-active-text)]' : 'text-[var(--status-pending-text)]';
-  const showBoletoMeta = group.step === 'BOLETO_ENVIADO' || group.step === 'PAGO_INFORMADO';
+  const showBoletoMeta = canReadBilling && (group.step === 'BOLETO_ENVIADO' || group.step === 'PAGO_INFORMADO');
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5 rounded border border-[var(--status-pending-border)] bg-[var(--status-pending-surface)] px-2 py-1 text-xs font-semibold">
       <span className={tone}>{group.label}:</span>
@@ -62,7 +68,7 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
           </div>
         )}
 
-        <AccountFinancialOverview account={account} canManage={canManage} />
+        {canManage && <AccountFinancialOverview account={account} canManage={canManage} />}
 
         <div className="flex flex-wrap items-center gap-2">
           {account.logicalSignal && (
@@ -79,7 +85,7 @@ export const AccountCardHeader: FC<AccountCardHeaderProps> = ({
 
           {account.activationGroups.map((group) => (
             <span key={group.chargeId} className="flex flex-wrap items-center gap-2">
-              <GroupBadge group={group} />
+              <GroupBadge group={group} canReadBilling={canManage} />
               {canManage && (group.step === 'BOLETO_ENVIADO' || group.step === 'PAGO_INFORMADO') && (
                 <GenerateAsaasBoletoButton
                   chargeId={group.chargeId}

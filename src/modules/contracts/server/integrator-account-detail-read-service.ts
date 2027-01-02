@@ -4,26 +4,25 @@ import { getCachedPartnerProducts } from '@/server/catalog-cache';
 import { hasRolePermission } from '@/server/role-permissions';
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
-import { assertIntegratorScope } from './integrator-scope-guard';
+import { assertIntegratorTeamScope } from './integrator-scope-guard';
 import { loadXeqmateSignalsByAccounts } from '@/modules/equipment/server/xeqmate-account-signal-read';
 import { queryInstalledBundleSerialsTx } from './installed-bundle-read';
-import {
-  CHARGE_SELECT,
-  ITEM_PRODUCT_SELECT,
-  REQUEST_SELECT,
-} from './integrator-panel-selects';
+import { ITEM_PRODUCT_SELECT } from './integrator-panel-selects';
+import { loadAccountDetailOptionalReads } from './account-detail-optional-reads';
 
 /**
- * Leitura detalhada de uma única conta do Integrador (R-50), incluindo margens
- * ativas e termos travados apenas quando o papel possui `margin:read`.
+ * Leitura detalhada de uma única conta do Integrador (R-50), incluindo margens,
+ * cobranças e remessas apenas quando o papel possui as permissões RBAC.
  */
 export async function getIntegratorAccountDetail(session: Session, accountId: string) {
   assertAuthorized(session, 'conta:read');
-  assertIntegratorScope(session);
+  assertIntegratorTeamScope(session);
+  const canReadBilling = hasRolePermission(session.role, 'billing:read');
+  const canReadEquipment = hasRolePermission(session.role, 'equipment:request');
   const canReadMargin = hasRolePermission(session.role, 'margin:read');
 
   return executeTenantTransaction(session, 'conta:read', async (tx) => {
-    const [account, products, charges, openRequests, activeMargins, marginDefault] = await Promise.all([
+    const [account, products, optionalReads] = await Promise.all([
       tx.consumerAccount.findFirst({
         where: { id: accountId, organizationId: session.organizationId, deletedAt: null },
         include: {
@@ -45,33 +44,13 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
         },
       }),
       getCachedPartnerProducts(undefined, tx),
-      tx.charge.findMany({
-        where: {
-          organizationId: session.organizationId,
-          consumerAccountId: accountId,
-          channel: { not: 'INTEGRADOR_ASAAS' },
-          deletedAt: null,
-        },
-        orderBy: { createdAt: 'asc' },
-        select: CHARGE_SELECT,
+      loadAccountDetailOptionalReads(tx, {
+        organizationId: session.organizationId,
+        accountId,
+        canReadBilling,
+        canReadEquipment,
+        canReadMargin,
       }),
-      tx.equipmentRequest.findMany({
-        where: { requesterOrgId: session.organizationId, consumerAccountId: accountId, status: { in: ['PENDENTE', 'ENCAMINHADO_SUPORTE'] } },
-        orderBy: { createdAt: 'asc' },
-        select: REQUEST_SELECT,
-      }),
-      canReadMargin
-        ? tx.integratorMarginConfig.findMany({
-            where: { organizationId: session.organizationId, consumerAccountId: accountId, status: 'ATIVO', deletedAt: null },
-            select: { productId: true, marginPercent: true, marginAmount: true, finalClientAmount: true },
-          })
-        : Promise.resolve([]),
-      canReadMargin && tx.integratorAccountMarginDefault
-        ? tx.integratorAccountMarginDefault.findUnique({
-            where: { consumerAccountId: accountId },
-            select: { marginPercent: true, includeProductsInMargin: true, lockedAt: true },
-          })
-        : Promise.resolve(null),
     ]);
 
     if (account === null) return null;
@@ -96,6 +75,12 @@ export async function getIntegratorAccountDetail(session: Session, accountId: st
       }]),
       queryInstalledBundleSerialsTx(tx, session.organizationId, installedSerials),
     ]);
-    return { accounts: [account], products, charges, openRequests, activeMargins, marginDefault, xeqmateSignals, installedBundles };
+    return {
+      accounts: [account],
+      products,
+      ...optionalReads,
+      xeqmateSignals,
+      installedBundles,
+    };
   });
 }

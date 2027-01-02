@@ -1,5 +1,6 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { isUniqueConstraintError } from '@/server/persistence-errors';
+import type { AsaasEnvironment } from './integrator-asaas-http';
 
 interface ClaimAsaasEventInput {
   readonly existingId?: string | null;
@@ -7,7 +8,7 @@ interface ClaimAsaasEventInput {
   readonly eventType: string;
   readonly payloadHash: string;
   readonly organizationId?: string;
-  readonly environment?: string;
+  readonly environment?: AsaasEnvironment;
 }
 
 /**

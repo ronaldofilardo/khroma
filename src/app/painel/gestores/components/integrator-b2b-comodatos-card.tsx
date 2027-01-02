@@ -76,7 +76,7 @@ export function IntegratorB2bComodatosCard({
                     <td className="py-2 pr-3 tabular-nums">
                       {fmtDate(wd.returnDeadlineIso)}
                       {wd.isOverdue && (
-                        <span className="ml-2 rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--status-danger-text)]">
+                        <span className="ml-2 rounded bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-xs font-bold text-[var(--status-danger-text)]">
                           Prazo vencido
                         </span>
                       )}

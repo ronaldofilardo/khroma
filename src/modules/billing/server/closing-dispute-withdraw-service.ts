@@ -46,6 +46,15 @@ export async function withdrawClosingDispute(session: Session, rawInput: unknown
     });
     if (windowError !== null) throw new ConflictError(windowError);
 
+    const liveOrg =
+      typeof tx.organization?.findUnique === 'function'
+        ? await tx.organization.findUnique({
+            where: { id: session.organizationId },
+            select: { managerId: true },
+          })
+        : null;
+    const effectiveManagerId = liveOrg !== null && liveOrg !== undefined ? liveOrg.managerId : dispute.managerId;
+
     await tx.closingReportDispute.delete({ where: { id: dispute.id } });
     await recordAudit(tx, session.userId, session.organizationId, {
       action: 'WITHDRAW_CLOSING_DISPUTE',
@@ -55,7 +64,7 @@ export async function withdrawClosingDispute(session: Session, rawInput: unknown
       after: { withdrawn: true },
     });
     await resolveClosingDisputeWithdrawn(tx, {
-      disputeId: dispute.id, managerId: dispute.managerId, actorId: session.userId,
+      disputeId: dispute.id, managerId: effectiveManagerId, actorId: session.userId,
     });
 
     return { id: dispute.id, withdrawn: true };

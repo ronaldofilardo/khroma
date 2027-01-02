@@ -23,6 +23,9 @@ export async function paySupplierGroup(session: Session, rawInput: unknown) {
   }
 
   return executeTenantTransaction(session, 'distribution:manage', async (tx) => {
+    if (typeof tx.$executeRaw === 'function') {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`dist-pay:${parsed.data.period}`}))`;
+    }
     const lines = await tx.distributionLine.findMany({
       where: { id: { in: parsed.data.lineIds }, run: { period: parsed.data.period } },
       select: { id: true, runId: true, actor: true, status: true, invoiceStatus: true },
@@ -43,10 +46,13 @@ export async function paySupplierGroup(session: Session, rawInput: unknown) {
     if (payableIds.length === 0) throw new ConflictError('Todas as linhas deste grupo já estão pagas ou conciliadas.');
 
     const now = new Date();
-    await tx.distributionLine.updateMany({
-      where: { id: { in: payableIds } },
+    const updated = await tx.distributionLine.updateMany({
+      where: { id: { in: payableIds }, status: 'PREVISTO' },
       data: { status: 'PAGO', paidAt: now, updatedBy: session.userId },
     });
+    if (typeof updated?.count === 'number' && updated.count !== payableIds.length) {
+      throw new ConflictError('Parte das linhas já foi alterada por outro operador.');
+    }
 
     const runIds = Array.from(new Set(lines.map((line) => line.runId)));
     const allSiblingLines = await tx.distributionLine.findMany({

@@ -27,7 +27,7 @@ export function GestorHealthTableRow({ row }: { readonly row: GestorIntegratorHe
         {row.hasActiveAccessBlock && (
           <span
             title={row.activeAccessBlockReason ?? undefined}
-            className="ml-2 inline-flex rounded-[var(--radius-sm)] border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--status-danger-text)]"
+            className="ml-2 inline-flex rounded-[var(--radius-sm)] border border-[var(--status-danger-border)] bg-[var(--status-danger-surface)] px-1.5 py-0.5 text-xs font-bold uppercase text-[var(--status-danger-text)]"
           >
             Bloqueado
           </span>

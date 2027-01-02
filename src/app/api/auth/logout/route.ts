@@ -13,6 +13,7 @@ import { revokeSessionByTokenHash } from '@/server/session-store';
 export async function POST(request: Request): Promise<Response> {
   const correlationId = createCorrelationId();
   const origin = request.headers.get('origin');
+  const selfOrigin = new URL(request.url).origin;
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
@@ -25,7 +26,7 @@ export async function POST(request: Request): Promise<Response> {
         errorName: error instanceof Error ? error.name : 'UnknownError',
       });
       const response = toHttpResponse(error, correlationId);
-      for (const [name, value] of new Headers(corsHeaders(origin))) {
+      for (const [name, value] of new Headers(corsHeaders(origin, selfOrigin))) {
         response.headers.set(name, value);
       }
       return response;
@@ -37,7 +38,7 @@ export async function POST(request: Request): Promise<Response> {
     headers: {
       'x-correlation-id': correlationId,
       'cache-control': 'no-store',
-      ...corsHeaders(origin),
+      ...corsHeaders(origin, selfOrigin),
     },
   });
 
@@ -53,8 +54,9 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 export function OPTIONS(request: Request): Response {
+  const selfOrigin = new URL(request.url).origin;
   return new Response(null, {
     status: 204,
-    headers: corsHeaders(request.headers.get('origin')),
+    headers: corsHeaders(request.headers.get('origin'), selfOrigin),
   });
 }

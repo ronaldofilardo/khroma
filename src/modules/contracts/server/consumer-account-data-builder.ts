@@ -22,7 +22,8 @@ type ConsumerProfileInput = Pick<
 
 function buildConsumerProfileData(input: ConsumerProfileInput) {
   const docDigits = (input.document ?? '').replace(/\D/g, '');
-  const personType = docDigits.length === 14 ? 'PJ' : docDigits.length === 11 ? 'PF' : null;
+  const personType: 'PF' | 'PJ' | null =
+    docDigits.length === 14 ? 'PJ' : docDigits.length === 11 ? 'PF' : null;
   const isPj = personType === 'PJ';
   const rawDocument = toOpt(input.document);
   const rawResponsibleCpf = isPj ? toOpt(input.responsibleCpf) : null;

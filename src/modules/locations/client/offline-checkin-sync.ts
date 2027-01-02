@@ -38,6 +38,7 @@ async function runSyncLoop(params: {
         ...entry.payload,
         wasOffline: true,
         capturedAt: entry.capturedAt,
+        clientEventId: entry.queueId,
       });
       if (outcome.ok) {
         await params.store.remove(entry.queueId);

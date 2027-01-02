@@ -3,11 +3,13 @@
 import { headers } from 'next/headers';
 import type { Prisma } from '@prisma/client';
 import { createCorrelationId, logger, redactFields } from '@/lib/logger';
-import { getCachedSession } from '@/server/authenticate';
+import { translateErrorMessage } from '@/lib/error-translator';
+import { authenticateRequest } from '@/server/authenticate';
+import { assertAuthorized } from '@/server/authorize';
 import { RateLimitedError, ValidationError } from '@/server/errors';
 import { RATE_LIMITS } from '@/server/rate-limit';
 import { consumePersistent } from '@/server/rate-limit-pg';
-import { executeSystemTransaction } from '@/server/tenant-transaction';
+import { executeTenantTransaction } from '@/server/tenant-transaction';
 import {
   buildErrorReportPayload,
   errorReportInputSchema,
@@ -26,7 +28,8 @@ export async function submitErrorReportAction(
 ): Promise<ErrorReportActionResult> {
   const correlationId = createCorrelationId();
   try {
-    const session = await getCachedSession();
+    const session = await authenticateRequest();
+    assertAuthorized(session, 'session:read-own');
     const rate = await consumePersistent({
       ...RATE_LIMITS.sensitive,
       key: `error-report:user:${session.userId}`,
@@ -54,7 +57,7 @@ export async function submitErrorReportAction(
     const redacted = redactFields(rawPayload);
     const payload = JSON.parse(JSON.stringify(redacted)) as Prisma.InputJsonObject;
 
-    await executeSystemTransaction(async (tx) => {
+    await executeTenantTransaction(session, 'session:read-own', async (tx) => {
       await tx.outboxEvent.create({
         data: {
           eventType: 'USER_ERROR_REPORT',
@@ -78,7 +81,7 @@ export async function submitErrorReportAction(
     });
     return {
       success: false,
-      message: error instanceof Error ? error.message : 'Não foi possível enviar o reporte.',
+      message: translateErrorMessage(error),
     };
   }
 }

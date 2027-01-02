@@ -1,8 +1,8 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
-import { isUniqueConstraintError } from '@/server/persistence-errors';
 import { releaseAccountBlockWhenFullyPaid } from '@/modules/billing/server/activation-unlock';
 import { OPERATIONAL_FEE_AMOUNT } from '@/modules/billing/domain/billing-rules';
+import { activateFirstLicenseIfApplicable } from './first-license-activation-tx';
 
 type PaidConsumerCharge = {
   readonly id: string;
@@ -25,20 +25,26 @@ export async function applyConsumerChargePayment(
 
   const hasFee = charge.items.some((line) => line.type === 'FEE');
   if (hasFee) {
-    try {
-      await tx.operationalFeeEntry.create({
-        data: {
+    await tx.operationalFeeEntry.createMany({
+      data: [
+        {
           organizationId: charge.organizationId,
           chargeId: charge.id,
           kind: 'APURADA',
           amount: OPERATIONAL_FEE_AMOUNT,
           reason: 'Taxa de boleto Asaas cobrada do consumidor.',
         },
-      });
-    } catch (error) {
-      if (!isUniqueConstraintError(error)) throw error;
-    }
+      ],
+      skipDuplicates: true,
+    });
   }
+
+  const activation = await activateFirstLicenseIfApplicable(tx, charge, {
+    confirmedBy: 'GATEWAY',
+    reason: 'Quitação automática via webhook Asaas.',
+    actorUserId: null,
+    now,
+  });
 
   const released = await releaseAccountBlockWhenFullyPaid(tx, {
     organizationId: charge.organizationId,
@@ -57,7 +63,8 @@ export async function applyConsumerChargePayment(
       paidAt: now,
       feeRegistered: hasFee,
       releasedBlocks: released,
-      activatedItems: 0,
+      activatedItems: activation.activatedCount,
+      pendingLocationItems: activation.pendingLocationCount,
     },
   });
 }

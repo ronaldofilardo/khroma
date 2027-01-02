@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto';
-import { executeSystemTransaction, type TenantTransaction } from '@/server/tenant-transaction';
+import { executeSystemTransaction } from '@/server/tenant-transaction';
 import { verifyAsaasPayment } from '@/modules/billing/server/asaas-fetch-back';
 import { parseGlobalAsaasWebhookPayload } from './asaas-webhook-payload';
 import { applyPayment } from './asaas-payment-application-service';
 import { applyPaymentDeletion } from './asaas-refund-application-service';
-import { recordAudit } from '@/server/audit';
-import { notifyAsaasEventAnomaly, notifyClosingReportOverdue } from './billing-asaas-notifications';
+import { notifyAsaasEventAnomaly } from './billing-asaas-notifications';
 import { claimAsaasEvent } from './asaas-event-claim';
-import { lockChargeForUpdate } from './charge-lock';
+import { applyGlobalOverdue } from './asaas-overdue-service';
 
 type WebhookResult = { readonly outcome: string };
 
@@ -18,30 +17,6 @@ const TERMINAL_OUTCOMES = new Set([
   'AMOUNT_MISMATCH',
   'NOT_FOUND',
 ]);
-
-async function applyGlobalOverdue(tx: TenantTransaction, asaasChargeId: string): Promise<string> {
-  const charge = await tx.charge.findUnique({ where: { asaasChargeId } });
-  if (charge && charge.channel !== 'INTEGRADOR_ASAAS' && charge.status === 'EMITIDA') {
-    await lockChargeForUpdate(tx, charge.id);
-    await tx.charge.update({ where: { id: charge.id, organizationId: charge.organizationId, status: 'EMITIDA' }, data: { status: 'VENCIDA' } });
-    await recordAudit(tx, null, charge.organizationId, {
-      action: 'MARK_CHARGE_OVERDUE', entityType: 'Charge', entityId: charge.id,
-      before: { status: 'EMITIDA' }, after: { status: 'VENCIDA' },
-    });
-    return 'PROCESSED';
-  }
-  const report = await tx.closingReport.findUnique({ where: { asaasChargeId } });
-  if (report && report.status === 'AGUARDANDO_PAGAMENTO') {
-    await tx.closingReport.update({ where: { id: report.id, organizationId: report.organizationId, status: 'AGUARDANDO_PAGAMENTO' }, data: { status: 'VENCIDO' } });
-    await recordAudit(tx, null, report.organizationId, {
-      action: 'MARK_REPORT_OVERDUE', entityType: 'ClosingReport', entityId: report.id,
-      before: { status: 'AGUARDANDO_PAGAMENTO' }, after: { status: 'VENCIDO' },
-    });
-    await notifyClosingReportOverdue(tx, { reportId: report.id, organizationId: report.organizationId });
-    return 'PROCESSED';
-  }
-  return charge || report ? 'IGNORED' : 'NOT_FOUND';
-}
 
 async function persistWebhookError(eventId: string, eventType: string, payloadHash: string): Promise<void> {
   try {

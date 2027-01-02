@@ -8,6 +8,7 @@ import { resolvePaymentConfiguration } from '@/modules/hierarchy/domain/hierarch
 import { updateIntegratorInputSchema } from '@/modules/hierarchy/types';
 import { assertNoManagerCycle, assertValidIntegratorTarget } from './integrator-target-guard';
 import { assertNoOpenIntegratorAsaasCharges } from './integrator-asaas-disable-guard';
+import { reactivateCustodiedUsers } from './integrator-custody-reactivate';
 
 export async function updateIntegrator(session: Session, rawInput: unknown) {
   assertAuthorized(session, 'organization:update');
@@ -69,38 +70,16 @@ export async function updateIntegrator(session: Session, rawInput: unknown) {
       },
     });
 
+    const reactivatedUsersCount = org.inCustody && !resolvedInCustody ? await reactivateCustodiedUsers(tx, org.id) : 0;
     if (titularUser) {
-      await tx.user.update({
-        where: { id: titularUser.id },
-        data: {
-          fullName: input.fullName,
-          email: input.email.toLowerCase(),
-        },
-      });
+      await tx.user.update({ where: { id: titularUser.id }, data: { fullName: input.fullName, email: input.email.toLowerCase() } });
     }
-
     await tx.auditLog.create({
       data: {
-        actorId: session.userId,
-        action: 'UPDATE_INTEGRATOR',
-        entityType: 'Organization',
-        entityId: org.id,
-        organizationId: org.id,
-        correlationId: createCorrelationId(),
-        before: {
-          name: org.name,
-          paymentFlow: org.paymentFlow,
-          managerId: org.managerId,
-          inCustody: org.inCustody,
-          settlementDay: org.settlementDay,
-        },
-        after: {
-          name: updatedOrg.name,
-          paymentFlow: updatedOrg.paymentFlow,
-          managerId: updatedOrg.managerId,
-          inCustody: updatedOrg.inCustody,
-          settlementDay: updatedOrg.settlementDay,
-        },
+        actorId: session.userId, action: 'UPDATE_INTEGRATOR', entityType: 'Organization',
+        entityId: org.id, organizationId: org.id, correlationId: createCorrelationId(),
+        before: { name: org.name, paymentFlow: org.paymentFlow, managerId: org.managerId, inCustody: org.inCustody, settlementDay: org.settlementDay },
+        after: { name: updatedOrg.name, paymentFlow: updatedOrg.paymentFlow, managerId: updatedOrg.managerId, inCustody: updatedOrg.inCustody, reactivatedUsersCount, settlementDay: updatedOrg.settlementDay },
       },
     });
 

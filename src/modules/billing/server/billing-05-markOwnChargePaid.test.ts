@@ -25,19 +25,21 @@ describe('markOwnChargePaid (Quitação manual de canal próprio)', () => {
       period: '2026-12',
     });
     harness.tx.charge.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
-    harness.tx.charge.update.mockResolvedValue({
-      id: CHARGE_ID,
-      status: 'PAGA',
-      paidAt: FROZEN_NOW,
-    });
+    harness.tx.charge.updateMany.mockResolvedValue({ count: 1 });
     harness.tx.accessBlock.findMany.mockResolvedValue([{ id: 'block-1', reason: 'Motivo antigo' }]);
+    harness.tx.accessBlock.findFirst.mockResolvedValue(null);
     harness.tx.accessBlock.update.mockResolvedValue({});
 
     const result = await markOwnChargePaid(buildSession(), { chargeId: CHARGE_ID });
 
     expect(result.status).toBe('PAGA');
-    expect(harness.tx.charge.update).toHaveBeenCalledWith({
-      where: { id: CHARGE_ID, organizationId: 'org-1' },
+    expect(harness.tx.charge.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: CHARGE_ID,
+        organizationId: 'org-1',
+        status: { in: ['EMITIDA', 'VENCIDA'] },
+        deletedAt: null,
+      },
       data: { status: 'PAGA', paidAt: FROZEN_NOW },
     });
     expect(harness.tx.accessBlock.update).toHaveBeenCalledWith({

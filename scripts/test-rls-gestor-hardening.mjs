@@ -157,7 +157,7 @@ async function main() {
       `;
 
       // Grant EXECUTE on SECURITY DEFINER helper inside SAVEPOINT before SET LOCAL ROLE
-      await tx.$executeRawUnsafe('GRANT EXECUTE ON FUNCTION public.current_actor_is_org_admin(UUID) TO khroma_rls_test');
+      await tx.$executeRawUnsafe('GRANT EXECUTE ON FUNCTION public.current_actor_is_org_admin(UUID), public.current_actor_is_integrator_owner(UUID) TO khroma_rls_test');
       await tx.$executeRawUnsafe('SET LOCAL ROLE khroma_rls_test');
 
       // S1.1: GESTOR inserts INTEGRADOR in own PARCEIRA org; denied for SUPORTE or outsider org

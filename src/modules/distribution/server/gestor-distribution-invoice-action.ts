@@ -5,7 +5,7 @@ import { authenticateRequest } from '@/server/authenticate';
 import { translateErrorMessage } from '@/lib/error-translator';
 import { submitGestorDistributionInvoice } from './gestor-distribution-invoice-service';
 
-export type SubmitGestorInvoiceResult =
+type SubmitGestorInvoiceResult =
   | { readonly ok: true; readonly id: string }
   | { readonly ok: false; readonly message: string };
 

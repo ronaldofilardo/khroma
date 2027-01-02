@@ -10,7 +10,7 @@ import type {
   ProcessorSignalAccountDto,
 } from '../domain/processor-signal-types';
 
-export type { ProcessorAccountAssetDto, ProcessorOutboxFeedEntry, ProcessorSignalAccountDto };
+export type { ProcessorAccountAssetDto, ProcessorSignalAccountDto };
 
 type RawAccountRow = {
   readonly consumer_account_id: string;

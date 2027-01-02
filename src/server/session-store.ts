@@ -13,7 +13,7 @@ import {
  * o token é a única credencial disponível. O escopo AUTH não alcança dado de negócio.
  */
 
-export type FindSessionOptions = {
+type FindSessionOptions = {
   /** Quando false, valida sem renovar expiresAt (ex.: polling de notificações e /academy). */
   readonly touchSession?: boolean;
 };

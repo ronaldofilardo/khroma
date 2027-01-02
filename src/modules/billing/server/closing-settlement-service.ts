@@ -37,14 +37,13 @@ export async function settleClosingReport(session: Session, rawInput: unknown) {
     }
 
     const now = new Date();
-    const updated = await tx.closingReport.update({
-      where: { id: report.id, organizationId: report.organizationId },
+    const res = await tx.closingReport.updateMany({
+      where: { id: report.id, organizationId: report.organizationId, status: { in: ['AGUARDANDO_PAGAMENTO', 'VENCIDO'] } },
       data: { status: 'QUITADO', paidAt: now },
     });
+    if (res.count !== 1) throw new ConflictError('Fechamento já quitado ou alterado.');
     const released = await releaseIntegratorBlocksIfCurrent(
-      tx,
-      report.organizationId,
-      'Quitação manual do fechamento pelo SUPORTE.',
+      tx, report.organizationId, 'Quitação manual do fechamento pelo SUPORTE.',
     );
     await emitClosingSettlementXeqmateSignals(tx, { reportId: report.id, organizationId: report.organizationId });
 
@@ -53,7 +52,7 @@ export async function settleClosingReport(session: Session, rawInput: unknown) {
       before: { status: report.status }, after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
     });
     await notifyClosingSettled(tx, { entityId: report.id, organizationId: report.organizationId, isComplement: false, actorId: session.userId });
-    return updated;
+    return { ...report, status: 'QUITADO' as const, paidAt: now };
   });
 }
 
@@ -78,19 +77,14 @@ export async function settleComplementCharge(session: Session, rawInput: unknown
     }
 
     const now = new Date();
-    const updated = await tx.closingComplementCharge.update({
-      where: { id: charge.id },
+    const res = await tx.closingComplementCharge.updateMany({
+      where: { id: charge.id, status: { in: ['AGUARDANDO_PAGAMENTO', 'VENCIDO'] } },
       data: { status: 'QUITADO', paidAt: now },
     });
-    await trySettleResolvedClosingReport(tx, {
-      reportId: charge.reportId,
-      now,
-      actorId: session.userId,
-    });
+    if (res.count !== 1) throw new ConflictError('Cobrança complementar já quitada ou alterada.');
+    await trySettleResolvedClosingReport(tx, { reportId: charge.reportId, now, actorId: session.userId });
     const released = await releaseIntegratorBlocksIfCurrent(
-      tx,
-      charge.organizationId,
-      'Quitação manual da cobrança complementar pelo SUPORTE.',
+      tx, charge.organizationId, 'Quitação manual da cobrança complementar pelo SUPORTE.',
     );
     await emitComplementSettlementXeqmateSignals(tx, charge.organizationId);
 
@@ -99,6 +93,6 @@ export async function settleComplementCharge(session: Session, rawInput: unknown
       before: { status: charge.status }, after: { status: 'QUITADO', paidAt: now, releasedBlocks: released },
     });
     await notifyClosingSettled(tx, { entityId: charge.id, organizationId: charge.organizationId, isComplement: true, actorId: session.userId });
-    return updated;
+    return { ...charge, status: 'QUITADO' as const, paidAt: now };
   });
 }

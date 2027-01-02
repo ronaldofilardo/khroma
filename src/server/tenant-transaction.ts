@@ -30,7 +30,7 @@ async function applyContext(
   tx: TenantTransaction,
   context: { organizationId: string; actorId: string; scope: string },
 ): Promise<void> {
-  if (context.scope === 'INTEGRADOR' && context.organizationId !== '') {
+  if ((context.scope === 'INTEGRADOR' || context.scope === 'FUNCIONARIO') && context.organizationId !== '') {
     await tx.$executeRaw`
       WITH ctx AS MATERIALIZED (
         SELECT

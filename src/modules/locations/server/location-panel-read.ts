@@ -24,10 +24,13 @@ export async function getAccountLocationsPanel(
 ): Promise<{ readonly locations: readonly SerializedLocationDto[]; readonly policy: GeolocationPolicyValues }> {
   assertAuthorized(session, 'location:read');
   return executeTenantTransaction(session, 'location:read', async (tx) => {
-    const [rawLocations, policy] = await Promise.all([
-      listAccountLocations(tx, session.organizationId, consumerAccountId),
-      getGeolocationPolicy(tx),
-    ]);
+    const account = await tx.consumerAccount.findFirst({
+      where: { id: consumerAccountId, deletedAt: null },
+      select: { organizationId: true },
+    });
+    const policy = await getGeolocationPolicy(tx);
+    if (!account) return { locations: [], policy };
+    const rawLocations = await listAccountLocations(tx, account.organizationId, consumerAccountId);
     const locations: SerializedLocationDto[] = rawLocations.map((loc) => ({
       id: loc.id,
       name: loc.name,

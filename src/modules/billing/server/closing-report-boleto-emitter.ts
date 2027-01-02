@@ -10,6 +10,7 @@ import {
 } from '@/modules/billing/domain/closing-deadline-rules';
 import { createAsaasBoleto } from './asaas-charge-creator';
 import { ensureGlobalAsaasCustomerForOrg } from './asaas-global-customer-resolver';
+import { snapshotClosingDisputesForEmission } from './closing-report-emission-guard';
 
 export type PreparedClosingEmission =
   | {
@@ -24,6 +25,8 @@ export type PreparedClosingEmission =
       readonly excludedAmount: number;
       readonly chargedAmount: number;
       readonly dueDate: Date;
+      readonly includedConfirmedDisputeIds: readonly string[];
+      readonly openDisputeIds: readonly string[];
     };
 
 /** Fase A (somente leitura na tx): calcula saldo líquido e vencimento do fechamento. */
@@ -72,7 +75,16 @@ export async function prepareClosingReportEmission(
     if (!params.allowEarlyDueDateBump) throw new ValidationError(dueError, { dueDate: [dueError] });
     dueDate = addDays(params.now, deadline.minDaysBeforeDue);
   }
-  return { mode: 'BOLETO', total, excludedAmount, chargedAmount, dueDate };
+  const snapshot = await snapshotClosingDisputesForEmission(tx, params.reportId);
+  return {
+    mode: 'BOLETO',
+    total,
+    excludedAmount,
+    chargedAmount,
+    dueDate,
+    includedConfirmedDisputeIds: snapshot.includedConfirmedDisputeIds,
+    openDisputeIds: snapshot.openDisputeIds,
+  };
 }
 
 /** Fase B (fora da transação Prisma — R-40): resolve cliente e cria boleto real no Asaas. */

@@ -11,8 +11,8 @@ const notifyOverdueMock = vi.hoisted(() => vi.fn());
 const { mockTx } = vi.hoisted(() => ({
   mockTx: {
     asaasEvent: { findUnique: vi.fn(), upsert: vi.fn(), update: vi.fn() },
-    charge: { findUnique: vi.fn(), update: vi.fn() },
-    closingReport: { findUnique: vi.fn(), update: vi.fn() },
+    charge: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn(async () => ({ count: 1 })) },
+    closingReport: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn(async () => ({ count: 1 })) },
   },
 }));
 

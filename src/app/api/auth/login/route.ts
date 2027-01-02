@@ -14,6 +14,7 @@ import type { AuthenticatedSessionDto } from '@/modules/auth/types';
 export async function POST(request: Request): Promise<Response> {
   const correlationId = createCorrelationId();
   const origin = request.headers.get('origin');
+  const selfOrigin = new URL(request.url).origin;
 
   try {
     let rawBody: unknown;
@@ -39,7 +40,7 @@ export async function POST(request: Request): Promise<Response> {
       headers: {
         'x-correlation-id': correlationId,
         'cache-control': 'no-store',
-        ...corsHeaders(origin),
+        ...corsHeaders(origin, selfOrigin),
       },
     });
 
@@ -60,8 +61,9 @@ export async function POST(request: Request): Promise<Response> {
 
 /** Preflight CORS com allowlist (R-42, SB-13). */
 export function OPTIONS(request: Request): Response {
+  const selfOrigin = new URL(request.url).origin;
   return new Response(null, {
     status: 204,
-    headers: corsHeaders(request.headers.get('origin')),
+    headers: corsHeaders(request.headers.get('origin'), selfOrigin),
   });
 }

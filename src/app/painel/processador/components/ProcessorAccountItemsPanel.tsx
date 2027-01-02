@@ -32,12 +32,12 @@ export function ProcessorAccountItemsPanel({ assets }: Props) {
             <span className="font-mono font-semibold text-[var(--color-text-primary)]">
               {asset.productCode}
             </span>
-            <span className="rounded bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-secondary)]">
+            <span className="rounded bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-xs text-[var(--color-text-secondary)]">
               {asset.isHardware ? (asset.isThirdPartyHardware ? 'Terceiro' : 'Hardware Khroma') : 'Serviço'}
             </span>
           </div>
           <p className="mt-0.5 truncate text-[var(--color-text-primary)]">{asset.productName}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
             {asset.serialNumber && (
               <span className="font-mono text-[var(--color-text-secondary)]">S/N: {asset.serialNumber}</span>
             )}

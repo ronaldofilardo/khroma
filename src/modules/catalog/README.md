@@ -7,7 +7,7 @@ Catálogo comercial de produtos/serviços, planos, preços de licença, empresas
 - **Leitura:** `catalog-read.ts`
 - **Produtos e serviços:** `product-service.ts`, `product-full-create-service.ts`, `product-full-update-service.ts`, `product-lifecycle-service.ts`, `product-hardware-service-sync.ts`
 - **Empresas e vínculos:** `company-create-service.ts`, `company-update-service.ts`, `company-link-service.ts`, `company-link-replacement-service.ts`, `company-product-attach-service.ts`, `company-actor-repass-service.ts`
-- **Participações e preços:** `participation-create-service.ts`, `participation-update-service.ts`, `participation-approval-service.ts`, `license-price-service.ts`, `product-link-create-service.ts`, `product-link-end-service.ts`
+- **Participações e vínculos:** `participation-create-service.ts`, `participation-update-service.ts`, `participation-approval-service.ts`, `product-link-create-service.ts`, `product-link-end-service.ts`
 - **Comodato e inadimplência:** `comodato-version-publish-service.ts`, `comodato-license-sync.ts`, `delinquency-policy-service.ts`
 
 ## Invariantes e cuidados

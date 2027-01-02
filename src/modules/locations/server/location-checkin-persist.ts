@@ -66,6 +66,7 @@ export async function persistCheckinAndSyncAssets(
       actorUserId: session.userId, accuracyMeters: payload.accuracyMeters ?? null, distanceMeters: params.distanceMeters,
       isIndoor: params.isIndoor, proofMethod: payload.proofMethod, reason: payload.reason ?? null,
       capturedAt: params.capturedAt, syncedAt: now, wasOffline: payload.wasOffline,
+      ...(payload.clientEventId ? { clientEventId: payload.clientEventId } : {}),
       checkinItems: {
         create: params.assets.map((asset) => ({
           organizationId: session.organizationId, contractItemId: asset.id, proofMethod: payload.proofMethod,
@@ -93,7 +94,7 @@ export async function persistCheckinAndSyncAssets(
   await promotePendingLocationItemsOnCheckin(tx, {
     session, consumerAccountId: payload.consumerAccountId,
     checkedInAssets: params.assets.map((asset) => ({ id: asset.id, equipmentKitId: asset.equipmentKitId ?? null })),
-    hasValidCoords: latValue !== null && lngValue !== null, now,
+    hasValidCoords: latValue !== null && lngValue !== null, outcome: params.outcome, now,
   });
   return { checkinId: checkin.id };
 }

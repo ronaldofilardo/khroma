@@ -9,22 +9,24 @@ import {
 export { formatGeolocationError, INSECURE_CONTEXT_ERROR, selectBetterReading, shouldFallbackToCoarse, type GeolocationReading };
 
 type CaptureOptions = { readonly timeoutMs?: number; readonly targetAccuracyMeters?: number };
+type GeoCaptureState =
+  | { readonly status: 'idle' }
+  | { readonly status: 'capturing'; readonly reading: GeolocationReading | null }
+  | { readonly status: 'success'; readonly reading: GeolocationReading }
+  | { readonly status: 'error'; readonly message: string };
 
 /**
- * Leitura única sob demanda de GPS (ao abrir o check-in ou ao clicar em capturar —
- * zero rastreamento contínuo). Usa fallback coarse quando alta precisão falha.
+ * Leitura única sob demanda de GPS com estado por união discriminada
+ * (nunca mantém leitura antiga e erro ativos simultaneamente).
  */
 export function useGeolocationCapture(options: CaptureOptions = {}) {
-  const timeoutMs = options.timeoutMs ?? 15000;
-  const highAccuracyTimeoutMs = Math.min(timeoutMs, 6000);
+  const highAccuracyTimeoutMs = Math.min(options.timeoutMs ?? 15000, 6000);
   const targetAccuracyMeters = options.targetAccuracyMeters ?? 15;
   const watchIdRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bestRef = useRef<GeolocationReading | null>(null);
   const captureSeqRef = useRef(0);
-  const [reading, setReading] = useState<GeolocationReading | null>(null);
-  const [capturing, setCapturing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<GeoCaptureState>({ status: 'idle' });
 
   const clearActiveWatch = useCallback(() => {
     if (timerRef.current !== null) { clearTimeout(timerRef.current); timerRef.current = null; }
@@ -37,38 +39,44 @@ export function useGeolocationCapture(options: CaptureOptions = {}) {
   const stopWatch = useCallback(() => {
     captureSeqRef.current += 1;
     clearActiveWatch();
-    setCapturing(false);
+    setState((prev) =>
+      prev.status === 'capturing'
+        ? prev.reading ? { status: 'success', reading: prev.reading } : { status: 'idle' }
+        : prev,
+    );
   }, [clearActiveWatch]);
 
   const runCoarseFallback = useCallback((seq: number, fallbackCode: number) => {
     clearActiveWatch();
-    if (captureSeqRef.current !== seq || bestRef.current !== null) { setCapturing(false); return; }
+    if (captureSeqRef.current !== seq || bestRef.current !== null) { stopWatch(); return; }
     navigator.geolocation.getCurrentPosition(
       (position) => {
         if (captureSeqRef.current !== seq) return;
         const best = selectBetterReading(bestRef.current, toGeolocationReading(position));
         bestRef.current = best;
-        setReading(best);
-        setCapturing(false);
+        setState({ status: 'success', reading: best });
       },
       (geoError) => {
         if (captureSeqRef.current !== seq) return;
-        setCapturing(false);
-        if (bestRef.current === null) setError(formatGeolocationError(geoError.code || fallbackCode));
+        if (bestRef.current !== null) { setState({ status: 'success', reading: bestRef.current }); return; }
+        setState({ status: 'error', message: formatGeolocationError(geoError.code || fallbackCode) });
       },
       { enableHighAccuracy: false, maximumAge: 300000, timeout: 15000 },
     );
-  }, [clearActiveWatch]);
+  }, [clearActiveWatch, stopWatch]);
 
   const capture = useCallback(() => {
-    stopWatch();
-    if (process.env.NODE_ENV === 'production' && typeof window !== 'undefined' && !window.isSecureContext) { setError(INSECURE_CONTEXT_ERROR); return; }
-    if (typeof navigator === 'undefined' || !navigator.geolocation) { setError('Geolocalização não suportada neste navegador.'); return; }
+    clearActiveWatch();
     captureSeqRef.current += 1;
+    if (process.env.NODE_ENV === 'production' && typeof window !== 'undefined' && !window.isSecureContext) {
+      setState({ status: 'error', message: INSECURE_CONTEXT_ERROR }); return;
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setState({ status: 'error', message: 'Geolocalização não suportada neste navegador.' }); return;
+    }
     const seq = captureSeqRef.current;
     bestRef.current = null;
-    setError(null);
-    setCapturing(true);
+    setState({ status: 'capturing', reading: null });
     timerRef.current = setTimeout(() => {
       if (captureSeqRef.current !== seq) return;
       if (bestRef.current !== null) { stopWatch(); return; }
@@ -79,21 +87,28 @@ export function useGeolocationCapture(options: CaptureOptions = {}) {
         if (captureSeqRef.current !== seq) return;
         const best = selectBetterReading(bestRef.current, toGeolocationReading(position));
         bestRef.current = best;
-        setReading(best);
-        if (best.accuracyMeters <= targetAccuracyMeters) stopWatch();
+        if (best.accuracyMeters <= targetAccuracyMeters) {
+          clearActiveWatch();
+          setState({ status: 'success', reading: best });
+        } else {
+          setState({ status: 'capturing', reading: best });
+        }
       },
       (geoError) => {
         if (captureSeqRef.current !== seq) return;
         if (bestRef.current !== null) { stopWatch(); return; }
         if (shouldFallbackToCoarse(geoError.code)) { runCoarseFallback(seq, geoError.code); return; }
-        stopWatch();
-        setError(formatGeolocationError(geoError.code));
+        clearActiveWatch();
+        setState({ status: 'error', message: formatGeolocationError(geoError.code) });
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: highAccuracyTimeoutMs },
     );
-  }, [highAccuracyTimeoutMs, runCoarseFallback, stopWatch, targetAccuracyMeters]);
+  }, [clearActiveWatch, highAccuracyTimeoutMs, runCoarseFallback, stopWatch, targetAccuracyMeters]);
 
-  useEffect(() => stopWatch, [stopWatch]);
+  useEffect(() => () => { captureSeqRef.current += 1; clearActiveWatch(); }, [clearActiveWatch]);
 
+  const reading = state.status === 'success' || state.status === 'capturing' ? state.reading : null;
+  const capturing = state.status === 'capturing';
+  const error = state.status === 'error' ? state.message : null;
   return { reading, capturing, error, capture, cancel: stopWatch };
 }

@@ -34,7 +34,6 @@ beforeEach(() => {
 describe('global-config-cache', () => {
   it('expõe tags estáveis apenas para tabelas globais sem PII', () => {
     expect(Object.values(GLOBAL_CACHE_TAGS)).toEqual([
-      'global:legal-vigent-versions',
       'global:delinquency-policies',
       'global:support-deadline-configs',
       'global:geolocation-policy',

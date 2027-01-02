@@ -80,6 +80,6 @@ describe('buildKitConfirmationSummary', () => {
     expect(summary.equipments).toHaveLength(1);
     expect(summary.equipments[0]?.services[0]?.name).toBe('Botão S.O.S.');
     expect(summary.supportMonthlyTotal).toBe(68.41);
-    expect(summary.clientMonthlyTotal).toBe(84.8);
+    expect(summary.clientMonthlyTotal).toBe(84.81);
   });
 });

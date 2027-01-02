@@ -1,7 +1,7 @@
 import { recordAudit } from '@/server/audit';
 import type { Session } from '@/server/session';
 import type { TenantTransaction } from '@/server/tenant-transaction';
-import { CRM_APP_SERVICE_CODE, CRM_BASE_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
+import { CRM_APP_SERVICE_CODE } from '@/modules/contracts/domain/consumer-crm';
 import { hasAccountCommercialCommitment } from './commercial-terms-commitment';
 
 function hasTermsDelegates(tx: TenantTransaction): boolean {
@@ -24,7 +24,7 @@ export async function unlockCommercialTermsIfAccountEmpty(
         deletedAt: null,
         OR: [
           { productId: null },
-          { product: { code: { notIn: [CRM_APP_SERVICE_CODE, CRM_BASE_SERVICE_CODE] } } },
+          { product: { code: { not: CRM_APP_SERVICE_CODE } } },
         ],
       },
     }),

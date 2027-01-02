@@ -1,7 +1,12 @@
 import type { TenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { emitXeqmateSignalsForScope } from '@/modules/equipment/server/xeqmate-signal-emitter';
-import { syncContractItemsToActive, syncContractItemsToBlocked } from './access-block-activation-sync';
+import { syncContractItemsToBlocked } from './access-block-activation-sync';
+import {
+  finalizeReleasedScope,
+  lockAccessBlockScope,
+  syncIntegratorAccountsToBlocked,
+} from './access-block-guards';
 import { notifyAccessBlockChanged } from './billing-asaas-notifications';
 
 /** Escopo e motivo de um bloqueio de acesso em aberto (D-21). */
@@ -17,6 +22,7 @@ export async function openBlock(
   organizationId: string,
   input: AccessBlockInput,
 ): Promise<void> {
+  await lockAccessBlockScope(tx, organizationId, input.scope, input.consumerAccountId);
   const open = await tx.accessBlock.findFirst({
     where: {
       organizationId,
@@ -39,6 +45,8 @@ export async function openBlock(
 
   if (input.scope === 'CONTA' && input.consumerAccountId !== null) {
     await syncContractItemsToBlocked(tx, organizationId, input.consumerAccountId, input.reason);
+  } else if (input.scope === 'INTEGRADOR') {
+    await syncIntegratorAccountsToBlocked(tx, organizationId, input.reason);
   }
 
   await recordAudit(tx, null, organizationId, {
@@ -60,6 +68,7 @@ export async function releaseBlocks(
   organizationId: string,
   input: AccessBlockInput,
 ): Promise<number> {
+  await lockAccessBlockScope(tx, organizationId, input.scope, input.consumerAccountId);
   const open = await tx.accessBlock.findMany({
     where: {
       organizationId,
@@ -68,6 +77,8 @@ export async function releaseBlocks(
       endedAt: null,
     },
   });
+  if (open.length === 0) return 0;
+
   const now = new Date();
   for (const block of open) {
     await tx.accessBlock.update({
@@ -83,16 +94,6 @@ export async function releaseBlocks(
     });
   }
 
-  if (input.scope === 'CONTA' && input.consumerAccountId !== null) {
-    await syncContractItemsToActive(tx, organizationId, input.consumerAccountId, input.reason);
-  }
-  if (open.length > 0) {
-    await emitXeqmateSignalsForScope(tx, {
-      organizationId, consumerAccountId: input.consumerAccountId, trigger: 'ACCESS_RELEASED',
-      authorized: true, status: 'ACTIVE', reason: input.reason,
-    });
-    await notifyAccessBlockChanged(tx, { organizationId, scope: input.scope, consumerAccountId: input.consumerAccountId, blocked: false });
-  }
-
+  await finalizeReleasedScope(tx, organizationId, input);
   return open.length;
 }

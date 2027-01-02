@@ -55,7 +55,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'notification:read', 'notification:manage',
   ],
   INTEGRADOR: [
-    'organization:read', 'organization:create', 'organization:update',
+    'organization:read', 'organization:update',
     'user:create',
     'session:read-own', 'session:revoke',
     'lead:read', 'lead:delegate', 'lead:convert', 'compliance:read',

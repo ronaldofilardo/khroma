@@ -9,7 +9,7 @@ const state = vi.hoisted(() => ({
     equipmentInventory: { findUnique: vi.fn(), update: vi.fn() },
     equipmentMovement: { createMany: vi.fn() },
     consumerAccount: { findFirst: vi.fn() },
-    contractItem: { findFirst: vi.fn(), updateMany: vi.fn() },
+    contractItem: { findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
     comodatoWithdrawal: { findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
     comodatoChargeInventory: { findFirst: vi.fn(), update: vi.fn() },
     comodatoInstallment: { updateMany: vi.fn() },
@@ -49,9 +49,10 @@ afterEach(() => vi.useRealTimers());
 describe('comodato withdrawal lifecycle', () => {
   it('pausa parcelas, desliga ativo do Cliente A e abre janela de 30 dias', async () => {
     state.tx.equipmentInventory.findUnique.mockResolvedValue({
-      id: INV_ID, serialNumber: 'SN-1', assignedOrgId: 'org-int', currentConsumerAccountId: ACC_ID,
+      id: INV_ID, serialNumber: 'SN-1', status: 'INSTALADO', assignedOrgId: 'org-int', currentConsumerAccountId: ACC_ID,
     });
     state.tx.comodatoWithdrawal.findFirst.mockResolvedValue(null);
+    state.tx.contractItem.findMany.mockResolvedValue([{ id: 'hw-1' }]);
     state.tx.comodatoChargeInventory.findFirst.mockResolvedValue({
       id: 'link-1',
       comodatoCharge: {
@@ -70,8 +71,9 @@ describe('comodato withdrawal lifecycle', () => {
       where: { id: 'com-1' },
       data: { status: 'PAGA', updatedBy: 'u-int' },
     });
+    expect(state.tx.equipmentMovement.createMany).toHaveBeenCalledTimes(1);
     expect(state.tx.contractItem.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ OR: [{ id: 'hw-1' }, { parentItemId: 'hw-1' }] }),
+      where: expect.objectContaining({ id: { in: ['hw-1'] }, organizationId: 'org-int' }),
       data: expect.objectContaining({ status: 'DESLIGADO', activationStatus: 'DESATIVADO' }),
     }));
   });

@@ -29,24 +29,27 @@ type AccessEvaluation = {
  * Avaliação preguiça e idempotente do acesso. Pagamento antes do prazo da
  * política nunca cria bloco (o bloco só nasce após `blockAfterDays`).
  */
+function isChargePastGrace(charge: ChargeSnapshot, todayMs: number, graceDays: number): boolean {
+  const unpaid = charge.blockEligible !== false && (charge.status === 'EMITIDA' || charge.status === 'VENCIDA');
+  return unpaid && todayMs > addDays(charge.dueDate, graceDays).getTime();
+}
+
 export function evaluateAccess(input: {
   readonly today: Date;
   readonly charges: readonly ChargeSnapshot[];
   readonly reports: readonly ReportSnapshot[];
   readonly blockAfterDays: number;
+  readonly toleranceDays?: number;
 }): AccessEvaluation {
   const overdueChargeIds: string[] = [];
   const contaBlocks: { consumerAccountId: string; reason: string }[] = [];
   const blockedAccounts = new Set<string>();
+  const todayMs = input.today.getTime();
+  const graceDays = input.blockAfterDays + (input.toleranceDays ?? 0);
 
   for (const charge of input.charges) {
-    const pastDue = charge.dueDate.getTime() < input.today.getTime();
-    if (pastDue && charge.status === 'EMITIDA') {
-      overdueChargeIds.push(charge.id);
-    }
-    const unpaid = charge.blockEligible !== false && (charge.status === 'EMITIDA' || charge.status === 'VENCIDA');
-    const graceEnd = addDays(charge.dueDate, input.blockAfterDays);
-    if (unpaid && input.today.getTime() > graceEnd.getTime() && !blockedAccounts.has(charge.consumerAccountId)) {
+    if (charge.dueDate.getTime() < todayMs && charge.status === 'EMITIDA') overdueChargeIds.push(charge.id);
+    if (isChargePastGrace(charge, todayMs, graceDays) && !blockedAccounts.has(charge.consumerAccountId)) {
       blockedAccounts.add(charge.consumerAccountId);
       contaBlocks.push({
         consumerAccountId: charge.consumerAccountId,

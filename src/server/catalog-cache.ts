@@ -91,7 +91,7 @@ const loadCachedPartnerProducts = unstable_cache(
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [GLOBAL_CACHE_TAGS.ACTIVE_PRODUCTS_CATALOG] },
 );
 
-export type PartnerProductsOptions = {
+type PartnerProductsOptions = {
   readonly crmPriceOnly?: boolean;
   readonly hardwareOnly?: boolean;
 };

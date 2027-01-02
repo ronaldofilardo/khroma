@@ -21,4 +21,9 @@ describe('onboarding por perfil', () => {
       expect(new Set(ids).size).toBe(ids.length);
     },
   );
+
+  it('checklist do COORDENADOR aponta apenas para rotas permitidas (somente leitura)', () => {
+    const hrefs = ROLE_CHECKLISTS.COORDENADOR?.map((step) => step.actionHref) ?? [];
+    expect(hrefs).toEqual(['/painel/meus-leads']);
+  });
 });

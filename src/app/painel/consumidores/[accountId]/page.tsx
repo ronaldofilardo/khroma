@@ -47,6 +47,7 @@ export default async function ConsumerAccountPage({
 
   const [{ accountId }, query] = await Promise.all([params, searchParams]);
   const canManage = session.role === 'INTEGRADOR';
+  const canReadBilling = hasRolePermission(session.role, 'billing:read');
   const canCheckin = hasRolePermission(session.role, 'location:checkin');
   const canCreateLocation = hasRolePermission(session.role, 'location:create');
   const [rawDetail, availableStock, routingInfo, locationPanel] = await Promise.all([
@@ -57,7 +58,7 @@ export default async function ConsumerAccountPage({
   ]);
   if (rawDetail === null) redirect('/painel/consumidores');
 
-  const panel = toPanelDto(rawDetail, new Date(), availableStock, rawDetail.installedBundles);
+  const panel = toPanelDto(rawDetail, new Date(), availableStock, rawDetail.installedBundles, { canReadBilling });
   const account = panel.accounts[0];
   const rawAccount = rawDetail.accounts[0];
   if (account === undefined || rawAccount === undefined) redirect('/painel/consumidores');

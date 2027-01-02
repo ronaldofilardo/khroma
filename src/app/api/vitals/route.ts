@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { logger } from '@/lib/logger';
+import { extractTrustedClientIp } from '@/server/client-ip';
+import { consumePersistent } from '@/server/rate-limit-pg';
+
+const MAX_PAYLOAD_BYTES = 2048;
 
 const webVitalSchema = z.object({
   name: z.enum(['CLS', 'FCP', 'FID', 'INP', 'LCP', 'TTFB']),
@@ -18,8 +22,24 @@ const webVitalSchema = z.object({
  * Não grava PII, query strings, cookies nem banco de dados — apenas métrica técnica.
  */
 export async function POST(request: Request): Promise<Response> {
+  const contentLength = Number(request.headers.get('content-length') ?? '0');
+  if (contentLength > MAX_PAYLOAD_BYTES) {
+    return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+  }
+  const clientIp = extractTrustedClientIp(request.headers).ip ?? 'unknown';
+  const rate = await consumePersistent({ key: `vitals:ip:${clientIp}`, limit: 60, windowMs: 60_000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Rate limit exceeded' },
+      { status: 429, headers: { 'retry-after': String(rate.retryAfterSeconds) } },
+    );
+  }
   try {
-    const body: unknown = await request.json();
+    const rawText = await request.text();
+    if (rawText.length > MAX_PAYLOAD_BYTES) {
+      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+    }
+    const body: unknown = JSON.parse(rawText);
     const parsed = webVitalSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid metric payload' }, { status: 400 });
