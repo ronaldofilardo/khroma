@@ -58,9 +58,24 @@ export async function authenticateUser(
   }
 
   const passwordMatches = await matchesPassword(inputPassword, user.passwordHash);
-  if (!passwordMatches || user.status !== 'ACTIVE') {
+  await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${user.id}::uuid FOR UPDATE`;
+  const fresh = (await tx.user.findUnique({
+    where: { id: user.id },
+    select: { status: true, failedLoginCount: true, lockedUntil: true },
+  })) ?? { status: user.status, failedLoginCount: user.failedLoginCount, lockedUntil: user.lockedUntil };
+
+  const lockedAfterHash = decideLockout(
+    { failedLoginCount: fresh.failedLoginCount, lockedUntil: fresh.lockedUntil },
+    now,
+  );
+  if (lockedAfterHash.kind === 'DENY') {
+    logger.warn('Login recusado: conta bloqueada.', { userId: user.id, correlationId });
+    return { kind: 'LOCKED', retryAfterSeconds: lockedAfterHash.retryAfterSeconds };
+  }
+
+  if (!passwordMatches || fresh.status !== 'ACTIVE') {
     const next = nextStateAfterFailure(
-      { failedLoginCount: user.failedLoginCount, lockedUntil: user.lockedUntil },
+      { failedLoginCount: fresh.failedLoginCount, lockedUntil: fresh.lockedUntil },
       now,
     );
     await tx.user.update({

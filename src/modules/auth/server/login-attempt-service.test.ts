@@ -11,9 +11,14 @@ vi.mock('./login-session-grant', () => ({ grantLoginSession: grantMock }));
 
 const NOW = new Date('2026-12-24T12:00:00Z');
 
-function createTx(user: unknown) {
+function createTx(user: unknown, freshUser: unknown = user) {
   return {
-    user: { findFirst: vi.fn().mockResolvedValue(user), update: vi.fn() },
+    $queryRaw: vi.fn().mockResolvedValue([]),
+    user: {
+      findFirst: vi.fn().mockResolvedValue(user),
+      findUnique: vi.fn().mockResolvedValue(freshUser),
+      update: vi.fn(),
+    },
     loginAttempt: { create: vi.fn() },
   } as unknown as TenantTransaction;
 }
