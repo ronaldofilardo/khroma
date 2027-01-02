@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { logger, redactFields } from '@/lib/logger';
 
 describe('redactFields', () => {
@@ -52,6 +52,11 @@ describe('redactFields', () => {
 });
 
 describe('logger', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
   it('emits structured JSON with redacted nested fields', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
@@ -61,5 +66,25 @@ describe('logger', () => {
     const parsed = JSON.parse(String(errorSpy.mock.calls[0]?.[0])) as Record<string, unknown>;
     expect(parsed['correlationId']).toBe('cid-1');
     expect(parsed['context']).toEqual({ password: '[REDACTED]' });
+  });
+
+  it('omits debug logs by default when LOG_LEVEL is unset', () => {
+    vi.stubEnv('LOG_LEVEL', '');
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    logger.debug('Sessão validada.', { userId: 'u-1' });
+
+    expect(infoSpy).not.toHaveBeenCalled();
+  });
+
+  it('emits debug logs when LOG_LEVEL is set to debug', () => {
+    vi.stubEnv('LOG_LEVEL', 'debug');
+    const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    logger.debug('Sessão validada.', { userId: 'u-1' });
+
+    expect(infoSpy).toHaveBeenCalledTimes(1);
+    const parsed = JSON.parse(String(infoSpy.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(parsed['level']).toBe('debug');
   });
 });

@@ -29,6 +29,11 @@ const nextConfig: NextConfig = {
     root: path.resolve(process.cwd()),
   },
   serverExternalPackages: ['@node-rs/argon2'],
+  logging: {
+    incomingRequests: {
+      ignore: [/\/api\/notifications\/unread-count/],
+    },
+  },
   eslint: {
     // ESLint já é gate em .github/workflows/ci.yml e scripts/verificar.sh.
     ignoreDuringBuilds: true,

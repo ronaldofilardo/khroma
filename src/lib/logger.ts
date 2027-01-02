@@ -69,18 +69,32 @@ function emit(level: LogLevel, message: string, fields: LogFields): void {
   else console.info(line);
 }
 
+const LEVEL_NAMES: readonly LogLevel[] = ['debug', 'info', 'warn', 'error'];
+
+function getMinLevel(): LogLevel {
+  const raw = process.env['LOG_LEVEL']?.toLowerCase();
+  if (raw === 'debug' || raw === 'info' || raw === 'warn' || raw === 'error') {
+    return raw;
+  }
+  return 'info';
+}
+
+function shouldEmit(level: LogLevel): boolean {
+  return LEVEL_NAMES.indexOf(level) >= LEVEL_NAMES.indexOf(getMinLevel());
+}
+
 export const logger = {
   debug(message: string, fields: LogFields = {}): void {
-    if (process.env.NODE_ENV !== 'production') emit('debug', message, fields);
+    if (shouldEmit('debug')) emit('debug', message, fields);
   },
   // eslint-disable-next-line id-denylist -- 'info' é o nome canônico do método de log
   info(message: string, fields: LogFields = {}): void {
-    emit('info', message, fields);
+    if (shouldEmit('info')) emit('info', message, fields);
   },
   warn(message: string, fields: LogFields = {}): void {
-    emit('warn', message, fields);
+    if (shouldEmit('warn')) emit('warn', message, fields);
   },
   error(message: string, fields: LogFields = {}): void {
-    emit('error', message, fields);
+    if (shouldEmit('error')) emit('error', message, fields);
   },
 };
