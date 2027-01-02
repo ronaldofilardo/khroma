@@ -3,7 +3,7 @@ import type { Session } from '@/server/session';
 import { ConflictError } from '@/server/errors';
 
 const txMock = {
-  charge: { findFirst: vi.fn(), update: vi.fn() },
+  charge: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
   integratorAsaasAccount: { findUnique: vi.fn() },
   operationalFeeEntry: { createMany: vi.fn() },
   auditLog: { create: vi.fn() },

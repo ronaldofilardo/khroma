@@ -3,7 +3,8 @@ import { applySyncedPaymentStatus, isAsaasPaidStatus } from './integrator-asaas-
 
 const { mockTx } = vi.hoisted(() => ({
   mockTx: {
-    charge: { findFirst: vi.fn(), update: vi.fn() },
+    $queryRaw: vi.fn().mockResolvedValue([]),
+    charge: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     operationalFeeEntry: { createMany: vi.fn() },
   },
 }));

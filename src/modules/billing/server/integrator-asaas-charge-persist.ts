@@ -2,6 +2,7 @@ import { executeTenantTransaction } from '@/server/tenant-transaction';
 import { recordAudit } from '@/server/audit';
 import { ForbiddenError, ValidationError } from '@/server/errors';
 import { isIntegratorAsaasEnabled } from '@/modules/billing/domain/gestor-asaas-status-rules';
+import { lockConsumerAccount } from '@/modules/contracts/server/consumer-crm-service';
 import type { Session } from '@/server/session';
 import {
   createOrReuseDraftCharge,
@@ -41,6 +42,7 @@ export async function prepareIntegratorAsaasCharge(
     if (!isIntegratorAsaasEnabled(org.paymentFlow, org.usesAsaas)) {
       throw new ForbiddenError('O uso do Asaas não está habilitado para este integrador.');
     }
+    await lockConsumerAccount(tx, consumer.id);
 
     const existing = await tx.charge.findFirst({
       where: {

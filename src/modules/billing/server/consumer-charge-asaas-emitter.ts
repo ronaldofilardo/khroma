@@ -29,7 +29,10 @@ export async function emitAsaasBoletosForBatchCharges(
       asaasCustomerId,
     });
     await executeSystemTransaction((tx) =>
-      tx.charge.update({ where: { id: charge.id, organizationId }, data: { asaasChargeId } }),
+      tx.charge.updateMany({
+        where: { id: charge.id, organizationId, asaasChargeId: null },
+        data: { asaasChargeId },
+      }),
     );
     issued += 1;
   }

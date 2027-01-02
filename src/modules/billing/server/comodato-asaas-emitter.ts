@@ -35,8 +35,8 @@ export async function emitAsaasBoletosForComodato(comodatoChargeId: string): Pro
       asaasCustomerId,
     });
     await executeSystemTransaction((tx) =>
-      tx.comodatoInstallment.update({
-        where: { id: installment.id, organizationId: charge.organizationId },
+      tx.comodatoInstallment.updateMany({
+        where: { id: installment.id, organizationId: charge.organizationId, asaasChargeId: null },
         data: { asaasChargeId },
       }),
     );

@@ -28,7 +28,7 @@ export async function lockAndAssertNoActiveCharge(
       period: params.period,
       split: params.split,
       deletedAt: null,
-      status: { in: ['EMITIDA', 'VENCIDA'] },
+      status: { in: ['EMITIDA', 'VENCIDA', 'PAGA'] },
       channel: { not: 'INTEGRADOR_ASAAS' },
     },
     select: { id: true },
