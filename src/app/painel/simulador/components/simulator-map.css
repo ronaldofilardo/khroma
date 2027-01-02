@@ -1,3 +1,6 @@
+/* Hallmark · checked: 2027-01-02 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · built: the project · redesign: polish · v2.0.0 */
+
 .leaflet-container {
   position: relative;
   overflow: hidden;
@@ -11,6 +14,12 @@
 .khroma-map-pin-wrapper {
   background: transparent;
   border: none;
+  border-radius: 9999px;
+}
+
+.khroma-map-pin-wrapper:focus-visible {
+  outline: 2px solid var(--accent-brand);
+  outline-offset: 4px;
 }
 
 .khroma-map-pin,
@@ -20,9 +29,13 @@
   justify-content: center;
   border-radius: 9999px;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: var(--accent-brand-contrast);
-  border: 2px solid var(--accent-brand-contrast);
+  line-height: 1;
+  color: var(--map-pin-fg);
+  border: 2px solid var(--map-pin-ring);
+  outline: 1.5px solid var(--map-pin-outline);
+  transition: transform 120ms ease;
 }
 
 .khroma-map-pin {
@@ -35,10 +48,29 @@
   width: 38px;
   height: 38px;
   font-size: 12px;
+  border-width: 2.5px;
+  outline-width: 2px;
 }
 
-.khroma-map-pin--danger { background-color: var(--status-danger-text); }
-.khroma-map-pin--pending { background-color: var(--status-pending-text); }
-.khroma-map-pin--active { background-color: var(--status-active-text); }
-.khroma-map-pin--transit { background-color: var(--accent-brand); }
-.khroma-map-pin--neutral { background-color: var(--text-secondary); }
+.khroma-map-pin-wrapper:hover .khroma-map-pin,
+.khroma-map-pin-wrapper:hover .khroma-map-cluster {
+  transform: scale(1.08);
+}
+
+.khroma-map-pin--danger { background-color: var(--map-pin-danger); }
+.khroma-map-pin--pending { background-color: var(--map-pin-pending); }
+.khroma-map-pin--active { background-color: var(--map-pin-active); }
+.khroma-map-pin--transit { background-color: var(--map-pin-transit); }
+.khroma-map-pin--neutral { background-color: var(--map-pin-neutral); }
+
+@media (prefers-reduced-motion: reduce) {
+  .khroma-map-pin,
+  .khroma-map-cluster {
+    transition: none;
+  }
+
+  .khroma-map-pin-wrapper:hover .khroma-map-pin,
+  .khroma-map-pin-wrapper:hover .khroma-map-cluster {
+    transform: none;
+  }
+}

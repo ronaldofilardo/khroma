@@ -73,6 +73,16 @@
   --status-info-text: oklch(0.430 0.125 282.8);
   --status-info-border: oklch(0.860 0.055 282.8);
 
+  /* Pins de mapa (invariantes ao tema: tiles OpenStreetMap sao sempre claros) */
+  --map-pin-fg: oklch(0.995 0.002 283);
+  --map-pin-ring: oklch(0.995 0.002 283);
+  --map-pin-outline: oklch(0.160 0.012 283 / 0.88);
+  --map-pin-danger: oklch(0.500 0.190 25);     /* #b71824 · 6.53:1 vs branco */
+  --map-pin-pending: oklch(0.520 0.115 62);    /* #97570d · 5.61:1 vs branco */
+  --map-pin-active: oklch(0.470 0.125 148);    /* #166d2e · 6.36:1 vs branco */
+  --map-pin-transit: oklch(0.490 0.175 282.8); /* #574abe · 6.60:1 vs branco */
+  --map-pin-neutral: oklch(0.360 0.016 283);   /* #3c3c46 · 10.74:1 vs branco */
+
   /* Sombras desativadas por diretriz do Manual KHROMA (elevação por degrau e moldura 1px) */
   --shadow-sm: none;
   --shadow-md: none;
